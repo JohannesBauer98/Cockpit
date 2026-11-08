@@ -48,7 +48,8 @@ class FactoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'factory').mkdir()
-            for checks, risk in [('unknown', 'normal'), ('core', 'low')]:
+            policy['modules'][0]['id'] = 'accidentally-empty'
+            for checks, risk in [('unknown', 'normal'), ('core', 'low'), ('', 'normal')]:
                 policy['modules'][0]['checks']['PP_CHECK_MODULES'] = checks
                 policy['modules'][0]['risk'] = risk
                 (root / 'factory/ownership.json').write_text(json.dumps(policy))
