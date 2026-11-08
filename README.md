@@ -99,16 +99,13 @@ Full product parity is not established. Some statement layouts, CSV fields, Flex
 Use macOS, Swift 6.1 or newer, Python 3, and Apple Command Line Tools or Xcode. Run from the repository root:
 
 ```sh
-python3 tools/build-native.py
-open dist/Cockpit.app
+python3 tools/dev.py open
 ```
 
 Run the integrated checks with the public example portfolio:
 
 ```sh
-python3 tools/check-native.py
-python3 native/UITests/check.py
-python3 -m unittest discover -s tools -p 'test_native_release.py'
+python3 tools/dev.py verify
 ```
 
 The checks use the public example portfolio `reference/synthetic.xml`. Set `COCKPIT_EXAMPLE_XML` to check a different PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. See [Development](docs/DEVELOPMENT.md) for isolated sessions, screenshot capture and packaging, and [Verification](docs/VERIFICATION.md) for check scope and independent PP comparisons.

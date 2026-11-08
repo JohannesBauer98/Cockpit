@@ -241,6 +241,7 @@
       "tools/build-native.py",
       "tools/build-dmg.py",
       "tools/native_toolchain.py",
+      "tools/native_bundle.py",
       "tools/native_icon.py",
       "tools/icon.swift",
       "tools/release-native.py",
