@@ -7,7 +7,7 @@
 <p align="center">A native macOS portfolio tracker, local-first and compatible with Portfolio Performance XML.</p>
 
 <p align="center">
-  <a href="https://github.com/JohannesBauer98/Cockpit/releases"><img alt="Latest release" src="https://img.shields.io/badge/Latest_release-Downloads-214f43"></a>
+  <a href="https://github.com/JohannesBauer98/Cockpit/releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/Latest_release-Downloads-214f43"></a>
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-222222">
   <a href="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml"><img alt="Native macOS quality gate" src="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml/badge.svg"></a>
@@ -45,15 +45,23 @@ Screenshots use example data in an isolated database. Click an image to inspect 
 | **Statement import preview** | **Security details** |
 | [![PDF statement import preview](docs/images/pdf-import.png)](docs/images/pdf-import.png) | [![Security details and price chart](docs/images/security.png)](docs/images/security.png) |
 
+## Downloads
+
+Download **Cockpit 0.4.1** from [Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest):
+
+- [Apple Silicon DMG](https://github.com/JohannesBauer98/Cockpit/releases/download/0.4.1/Cockpit-macOS-arm64.dmg)
+- [Matching source archive](https://github.com/JohannesBauer98/Cockpit/releases/download/0.4.1/Cockpit-Quellcode.zip)
+- [Release notes](https://github.com/JohannesBauer98/Cockpit/releases/tag/0.4.1)
+
 ## Installation
 
 Requires **macOS 14 or later** and an **Apple Silicon Mac** for the published build.
 
-1. Download the DMG attached to the newest available build on [GitHub Releases](https://github.com/JohannesBauer98/Cockpit/releases).
+1. Download the DMG from [Downloads](#downloads) or the latest [Release](https://github.com/JohannesBauer98/Cockpit/releases/latest).
 2. Open it and drag **Cockpit** into **Applications**.
 3. Open Cockpit from Applications.
 
-Test builds use an **ad hoc signature** and are not notarized. If macOS blocks the first launch, dismiss the alert, then use **System Settings → Privacy & Security → Open Anyway** for Cockpit and confirm the launch. On older macOS versions, **Control-click → Open** may also be available. See [Apple's instructions](https://support.apple.com/en-us/102445). Downloads from a private release require repository access. If no release is available yet, use the source build below.
+Test builds use an **ad hoc signature** and are not notarized. If macOS blocks the first launch, dismiss the alert, then use **System Settings → Privacy & Security → Open Anyway** for Cockpit and confirm the launch. On older macOS versions, **Control-click → Open** may also be available. See [Apple's instructions](https://support.apple.com/en-us/102445). Downloads from a private release require repository access.
 
 ## Getting started
 
