@@ -3,6 +3,37 @@
   "matching": "first matching module wins; paths use shell globs",
   "modules": [
     {
+      "id": "docs.prose",
+      "paths": [
+        "README.md",
+        "docs/QUICKSTART.md",
+        "docs/images/*.png"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": ""
+      },
+      "guide": "docs/DEVELOPMENT.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "app.presentation",
+      "paths": [
+        "native/Sources/CockpitApp/Features/Allocation/Views/AllocationCharts.swift",
+        "native/Sources/CockpitApp/Features/Dashboards/Views/DashboardCharts.swift",
+        "native/Sources/CockpitApp/DesignSystem/ContextPageTitle.swift",
+        "native/Modules/App/AppContracts/Resources/en.lproj/Localizable.strings",
+        "native/Modules/App/AppContracts/Resources/de.lproj/Localizable.strings",
+        ".github/factory/scene-map.yml"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": ""
+      },
+      "guide": "docs/DEVELOPMENT.md",
+      "risk": "normal",
+      "view_checks": true
+    },
+    {
       "id": "app.shared",
       "paths": [
         "native/Modules/App/**",
@@ -201,5 +232,23 @@
       "risk": "high",
       "view_checks": true
     }
-  ]
+  ],
+  "ci": {
+    "package_paths": [
+      "native/Package.swift",
+      "native/Resources/**",
+      "native/ThirdParty/**",
+      "tools/build-native.py",
+      "tools/build-dmg.py",
+      "tools/native_toolchain.py",
+      "tools/native_icon.py",
+      "tools/icon.swift",
+      "tools/release-native.py",
+      "tools/package-native.py",
+      "tools/native_release.py",
+      "tools/oracle/upstream.json",
+      "LICENSE",
+      "NOTICE"
+    ]
+  }
 }

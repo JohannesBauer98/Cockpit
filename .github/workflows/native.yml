@@ -6,6 +6,12 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Verification scope
+        type: choice
+        options: [checks, package]
+        default: checks
 
 concurrency:
   group: native-${{ github.event.pull_request.number || github.ref }}
@@ -19,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      native-required: ${{ steps.plan.outputs.native-required }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,18 +35,43 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MODE: ${{ inputs.mode }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
           python3 tools/affected-checks.py --validate
           if [ "$EVENT" = pull_request ]; then
             matrix=$(python3 tools/affected-checks.py --matrix --base "$BASE_SHA")
+          elif [ "$EVENT" = push ] || [ "$MODE" = package ] || [ "$REF_TYPE" = tag ]; then
+            matrix=$(python3 tools/affected-checks.py --matrix --full --package)
           else
             matrix=$(python3 tools/affected-checks.py --matrix --full)
           fi
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          MATRIX="$matrix" python3 - <<'PY'
+          import json, os
+          matrix = json.loads(os.environ['MATRIX'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('native-required=' + str(bool(matrix['include'])).lower() + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('### Selected verification\n```json\n' + json.dumps(matrix, indent=2) + '\n```\n')
+          PY
+
+  tooling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check release, ownership, reference and screenshot tooling
+        run: |
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          node --test .github/factory/*.test.cjs
 
   native:
     name: Native checks (${{ matrix.module }})
-    needs: plan
+    needs: [plan, tooling]
+    if: needs.plan.outputs.native-required == 'true'
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -49,15 +81,23 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check release tooling
+      - name: Identify Swift cache compatibility
+        id: swift
         run: |
-          python3 -m unittest discover -s tools -p 'test_native_release.py'
-          python3 -m unittest discover -s tools -p 'test_factory.py'
-          python3 -m unittest discover -s tools -p 'test_reference_cases.py'
-          python3 -m unittest discover -s tools -p 'test_software_factory.py'
-          python3 -m unittest discover -s tools -p 'test_capture_screenshots.py'
-          node --test .github/factory/policy.test.cjs
+          echo "fingerprint=$(python3 tools/native_toolchain.py)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        if: github.ref_type != 'tag'
+        with:
+          path: |
+            .local/swift/build
+            .local/swift/clang
+            .local/swift/modules
+            .local/swift/cache
+          key: swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-${{ github.sha }}
+          restore-keys: |
+            swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-
       - name: Check native business rules and public reference cases
+        if: matrix.module != ''
         env:
           PP_CHECK_MODULES: ${{ matrix.module }}
           PP_LOCAL_OAUTH_CHECK: '1'
@@ -68,6 +108,9 @@ jobs:
         env:
           COCKPIT_EXAMPLE_XML: reference/synthetic.xml
         run: python3 native/UITests/check.py
+      - name: Build and verify the debug application
+        if: ${{ !matrix.package }}
+        run: python3 tools/build-native.py --debug
       - name: Build and verify the Apple Silicon disk image
         if: matrix.package
         shell: bash
@@ -78,6 +121,12 @@ jobs:
             version_args=(--version "${GITHUB_REF_NAME#v}")
           fi
           python3 tools/build-dmg.py "${version_args[@]}"
+      - name: Check optimized native rules for a release tag
+        if: github.ref_type == 'tag'
+        env:
+          PP_LOCAL_OAUTH_CHECK: '1'
+          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
+        run: python3 tools/check-native.py --configuration release
       - name: Archive the matching application sources
         if: matrix.package
         run: |
@@ -97,15 +146,20 @@ jobs:
 
   native-result:
     name: native
-    needs: [plan, native]
+    needs: [plan, tooling, native]
     if: always()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Require the complete selected matrix
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
+          TOOLING_RESULT: ${{ needs.tooling.result }}
           NATIVE_RESULT: ${{ needs.native.result }}
-        run: test "$PLAN_RESULT" = success && test "$NATIVE_RESULT" = success
+          NATIVE_REQUIRED: ${{ needs.plan.outputs.native-required }}
+        run: python3 tools/ci-result.py
 
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
