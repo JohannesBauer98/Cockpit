@@ -61,7 +61,20 @@ Requires **macOS 14 or later** and an **Apple Silicon Mac** for the published bu
 2. Open it and drag **Cockpit** into **Applications**.
 3. Open Cockpit from Applications.
 
-Test builds use an **ad hoc signature** and are not notarized. If macOS blocks the first launch, dismiss the alert, then use **System Settings → Privacy & Security → Open Anyway** for Cockpit and confirm the launch. On older macOS versions, **Control-click → Open** may also be available. See [Apple's instructions](https://support.apple.com/en-us/102445). Downloads from a private release require repository access.
+### If macOS blocks the first launch
+
+**The published build, including Cockpit 0.4.3, is ad hoc signed and is not notarized by Apple.** It has no Apple-verified Developer ID signature. macOS Gatekeeper may therefore block it with a message such as “Apple could not verify that Cockpit is free of malware.”
+
+If you trust this release and want to open it:
+
+1. Drag Cockpit from the DMG into **Applications**, then try opening it.
+2. Dismiss the warning.
+3. Open **System Settings → Privacy & Security** and scroll to **Security**.
+4. Click **Open Anyway** next to the message about Cockpit, authenticate if requested, and confirm **Open**.
+
+macOS saves this exception for subsequent launches. See [Apple's instructions](https://support.apple.com/en-us/102445). Newly built DMGs and build packages also include [macOS First Launch.txt](docs/macos-first-launch.txt) with these steps. If the warning says the app is damaged or will damage your computer, report the exact wording so it can be investigated.
+
+Downloads from a private release require repository access.
 
 ## Getting started
 
