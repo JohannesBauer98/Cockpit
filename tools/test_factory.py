@@ -94,7 +94,7 @@ class FactoryTests(unittest.TestCase):
     def test_packaging_is_independent_of_risk_and_mandatory_for_release_inputs(self):
         planner = load('affected-checks')
         for path in ['native/Package.swift', 'native/Resources/Cockpit.icns',
-                     'tools/build-native.py', 'tools/oracle/upstream.json', 'LICENSE']:
+                     'tools/build-native.py', 'tools/native_bundle.py', 'tools/oracle/upstream.json', 'LICENSE']:
             item = planner.plan([path])['include'][0]
             self.assertTrue(item['package'])
             self.assertEqual(item['module'].split(','), planner.ALL)

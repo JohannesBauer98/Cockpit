@@ -4,9 +4,9 @@ from pathlib import Path
 import argparse
 import plistlib
 import re
-import shutil
 import subprocess
 
+from native_bundle import package_bundle
 from native_icon import verified_app_icon
 from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
@@ -21,6 +21,16 @@ parser.add_argument("--version", default=DEFAULT_VERSION, help="Set the bundle v
 args = parser.parse_args()
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
     parser.error("--version requires MAJOR.MINOR.PATCH")
+bundle = args.output.resolve()
+if bundle.suffix != ".app":
+    parser.error("--output must end in .app")
+if bundle.exists():
+    try:
+        existing = plistlib.loads((bundle / "Contents/Info.plist").read_bytes())
+    except (OSError, ValueError):
+        parser.error("--output already exists and is not a Cockpit application bundle")
+    if not isinstance(existing, dict) or existing.get("CFBundleIdentifier") != "de.johannes.cockpit":
+        parser.error("--output already exists and is not a Cockpit application bundle")
 configuration = "debug" if args.debug else "release"
 icon = verified_app_icon(ROOT)
 sdk = macos_sdk()
@@ -30,15 +40,12 @@ subprocess.run(["python3", str(ROOT / "tools/check-app-boundaries.py")], check=T
 common = swiftpm_command("build", sdk) + ["-c", configuration]
 subprocess.run(common + ["--product", "Cockpit"], env=environment, check=True, cwd=ROOT)
 binary_directory = Path(subprocess.check_output(common + ["--show-bin-path"], env=environment, text=True, cwd=ROOT).strip().splitlines()[-1])
-bundle = args.output.resolve()
-contents = bundle / "Contents"
-(contents / "MacOS").mkdir(parents=True, exist_ok=True)
-(contents / "Resources").mkdir(parents=True, exist_ok=True)
-shutil.copy2(binary_directory / "Cockpit", contents / "MacOS" / "Cockpit")
 localizations = "Cockpit_AppContracts.bundle"
-shutil.copytree(
-    binary_directory / localizations, contents / "Resources" / localizations, dirs_exist_ok=True)
-shutil.copy2(icon, contents / "Resources" / "Cockpit.icns")
+files = {
+    "MacOS/Cockpit": binary_directory / "Cockpit",
+    "Resources/" + localizations: binary_directory / localizations,
+    "Resources/Cockpit.icns": icon,
+}
 info = {
     "CFBundleName": "Cockpit", "CFBundleDisplayName": "Cockpit",
     "CFBundleIdentifier": "de.johannes.cockpit", "CFBundleExecutable": "Cockpit",
@@ -53,16 +60,10 @@ info = {
     }],
     "NSHumanReadableCopyright": "Cockpit. Includes components derived from Portfolio Performance.",
 }
-# Remove obsolete root notices from previously built bundles as well.
-for legacy_notice in ("LICENSE", "NOTICE"):
-    (contents / "Resources" / legacy_notice).unlink(missing_ok=True)
 third_party = ROOT / "native" / "ThirdParty"
 if third_party.is_dir():
-    shutil.copytree(third_party, contents / "Resources" / "ThirdParty", dirs_exist_ok=True)
+    files["Resources/ThirdParty"] = third_party
 if args.data_directory:
     info["CockpitDataDirectory"] = str(args.data_directory.resolve())
-with (contents / "Info.plist").open("wb") as handle:
-    plistlib.dump(info, handle)
-subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)
-subprocess.run(["codesign", "--verify", "--strict", str(bundle)], check=True)
-print(f"Built native macOS app: {bundle}")
+rebuilt = package_bundle(bundle, files, plistlib.dumps(info), ROOT / ".local/swift/bundles")
+print(f"{'Built' if rebuilt else 'Reused'} native macOS app: {bundle}")

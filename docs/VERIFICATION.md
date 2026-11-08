@@ -42,6 +42,8 @@ gate, and version tags also run optimized native assertions without restored cac
 | --- | --- | --- |
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 native/UITests/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
+| Development checks | `python3 tools/dev.py check --affected` | Existing ownership-selected checks and Python tooling tests; no app packaging |
+| Feature completion | `python3 tools/dev.py verify --open` | Full debug native checks including local OAuth, complete views and startup languages, Python tooling tests, signed debug app, isolated launch for manual verification |
 | Release tooling | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Check summary validation, verification inputs, and PDF corpus counts |
 | Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
 | Visible smoke test | App build with a fresh SQLite file under `.local` | The windows and controls actually exercised |

@@ -4,4 +4,4 @@ Keep the dependency direction in [Package.swift](Package.swift). Shared types an
 
 Place new Swift files in the feature or adapter directory that owns the behavior. SwiftPM discovers sources recursively. Feature directories and scoped AGENTS.md/README.md files are discovered automatically. Update the manifest for other new targets or resources; feature targets must never depend on peers. Preserve the macOS 14 deployment target and verify with the SDK selected by the repository tools.
 
-Run `python3 tools/check-native.py` for module checks and `python3 native/UITests/check.py` for app logic. Use `python3 tools/build-native.py` for the signed bundle.
+During iteration, use `python3 tools/dev.py check --affected` or focused `check --modules <modules>` / `check --views` commands. Use `python3 tools/dev.py build` for the signed debug bundle and `python3 tools/dev.py open` for an isolated launch. Run `python3 tools/dev.py verify --open` at feature completion. The original check/build entry points remain available; `build-native.py` still defaults to release for packaging.

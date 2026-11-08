@@ -133,7 +133,7 @@ jobs:
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
+            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
