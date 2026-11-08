@@ -38,9 +38,18 @@
     "classification-editor-accounts",
     "classification-editor-inactive",
     "classification-editor-all",
+    "classification-picker",
+    "classification-picker-dark",
     "classification-editor-privacy",
     "allocation-comparison",
     "allocation-comparison-privacy"
+  ],
+  "native/Sources/CockpitApp/Features/Allocation/State/TaxonomyAssignmentList.swift": [
+    "classification-editor-accounts",
+    "classification-editor-inactive",
+    "classification-editor-all",
+    "classification-picker",
+    "classification-picker-dark"
   ],
   "native/Sources/CockpitApp/Features/Analysis/Views/*": [
     "performance",
@@ -94,6 +103,8 @@
     "classification-editor-accounts",
     "classification-editor-inactive",
     "classification-editor-all",
+    "classification-picker",
+    "classification-picker-dark",
     "classification-editor-privacy",
     "allocation-comparison",
     "allocation-comparison-privacy",
@@ -132,6 +143,8 @@
     "classification-editor-accounts",
     "classification-editor-inactive",
     "classification-editor-all",
+    "classification-picker",
+    "classification-picker-dark",
     "classification-editor-privacy",
     "allocation-comparison",
     "allocation-comparison-privacy",

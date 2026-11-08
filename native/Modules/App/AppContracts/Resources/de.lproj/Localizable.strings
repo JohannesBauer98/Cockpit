@@ -1902,3 +1902,17 @@
 "Let's go" = "Los geht’s";
 
 "This is your current portfolio. Use the File menu to open another file or make a backup." = "Du arbeitest in deinem eigenen Portfolio. Über Datei kannst du ein anderes öffnen oder ein Backup anlegen.";
+
+"Create categories and assign securities or accounts." = "Kategorien anlegen und Wertpapiere oder Konten zuordnen.";
+"Create Subcategory" = "Unterkategorie anlegen";
+"Under “%@”" = "Unter „%@“";
+"Assign Securities & Accounts" = "Wertpapiere & Konten zuordnen";
+"Assign existing entries to “%@”." = "Vorhandene Einträge der Kategorie „%@“ zuordnen.";
+"Assign Security or Account" = "Wertpapier oder Konto zuordnen";
+"Search securities or accounts …" = "Wertpapier oder Konto suchen …";
+"No matching securities or accounts" = "Keine passenden Wertpapiere oder Konten";
+"Try another search, type or status filter." = "Probiere eine andere Suche, Art oder Statusauswahl.";
+"Assign to: %@" = "Zuordnung zu: %@";
+"Assign Selection" = "Auswahl zuordnen";
+"Already assigned" = "Bereits zugeordnet";
+"Assignment Share" = "Zuordnungsanteil";
