@@ -5,5 +5,6 @@ enum CoreSuites {
     CrossCurrencyCheckSuite.self,
     MarketDataFreshnessCheckSuite.self,
     PaymentsBoundaryCheckSuite.self,
+    QuoteCurrencyConversionCheckSuite.self,
   ]
 }

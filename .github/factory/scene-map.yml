@@ -105,7 +105,8 @@
     "walkthrough-analysis",
     "walkthrough-finish",
     "walkthrough-overview-narrow",
-    "walkthrough-analysis-dark"
+    "walkthrough-analysis-dark",
+    "index-currency-repair"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -180,5 +181,18 @@
   "native/Sources/CockpitApp/CockpitApp.swift": [
     "walkthrough-welcome",
     "walkthrough-finish"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/EntityEditor.swift": [
+    "index-currency-repair",
+    "quote-warnings"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/Components/Securities/IndexCurrencyRepairSheet.swift": [
+    "index-currency-repair",
+    "quote-warnings"
+  ],
+  "native/Sources/CockpitApp/AppShell/Views/DataFreshnessControl.swift": [
+    "data-check",
+    "quote-warnings",
+    "index-currency-repair"
   ]
 }
