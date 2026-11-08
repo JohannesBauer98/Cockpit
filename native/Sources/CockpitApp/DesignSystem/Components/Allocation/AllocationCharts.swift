@@ -33,6 +33,8 @@ package struct AllocationRingChart: View {
   package var totalLabel = L10n.text("Total")
   package var height: CGFloat = 180
   package var emphasizesTotal = false
+  package var displaysPercentages = false
+  package var centerValue: String? = nil
   @State private var selection = ChartSelection<String>()
 
   private let innerRadius: CGFloat = 0.70
@@ -41,6 +43,7 @@ package struct AllocationRingChart: View {
   package var body: some View {
     FinancialContent(minHeight: height) { chart }
       .onChange(of: slices.map(\.id)) { _, _ in selection.reset() }
+      .onChange(of: slices.map(\.amount)) { _, _ in selection.reset() }
       .onChange(of: currency) { _, _ in selection.reset() }
       .onChange(of: hidesFinancialValues) { _, _ in selection.reset() }
   }
@@ -58,7 +61,10 @@ package struct AllocationRingChart: View {
       .cornerRadius(2)
       .foregroundStyle(slice.color.opacity(selected == nil || selected?.id == slice.id ? 1 : 0.32))
       .accessibilityLabel(slice.title)
-      .accessibilityValue("\(slice.money(currency)), \(share(slice, total: total))")
+      .accessibilityValue(
+        displaysPercentages
+          ? formattedValue(slice.amount)
+          : "\(slice.money(currency)), \(share(slice, total: total))")
     }
     .chartLegend(.hidden)
     .chartBackground { proxy in
@@ -68,8 +74,7 @@ package struct AllocationRingChart: View {
           let hole = min(plot.width, plot.height) * innerRadius * outerRadius
           let showsEmphasizedTotal = emphasizesTotal && selected == nil
           let amount = Text(
-            selected?.money(currency)
-              ?? total.formatted(.currency(code: currency).locale(WorkbenchFormat.locale))
+            selected.map { formattedValue($0.amount) } ?? centerValue ?? formattedValue(total)
           )
           .font(showsEmphasizedTotal ? .title2.weight(.semibold) : .headline)
           .monospacedDigit().lineLimit(1)
@@ -80,7 +85,7 @@ package struct AllocationRingChart: View {
               .foregroundStyle(.secondary)
               .lineLimit(2)
             if !showsEmphasizedTotal { amount }
-            if let selected {
+            if let selected, !displaysPercentages {
               Text(share(selected, total: total))
                 .font(.caption2.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(.secondary)
@@ -118,9 +123,16 @@ package struct AllocationRingChart: View {
       total > 0 ? NSDecimalNumber(decimal: slice.amount / total * 100).doubleValue : nil)
   }
 
+  private func formattedValue(_ amount: Decimal) -> String {
+    displaysPercentages
+      ? WorkbenchFormat.percent(NSDecimalNumber(decimal: amount).doubleValue)
+      : amount.formatted(.currency(code: currency).locale(WorkbenchFormat.locale))
+  }
+
   package init(
     slices: [Slice], currency: String, title: String, totalLabel: String = L10n.text("Total"),
-    height: CGFloat = 180, emphasizesTotal: Bool = false
+    height: CGFloat = 180, emphasizesTotal: Bool = false,
+    displaysPercentages: Bool = false, centerValue: String? = nil
   ) {
     self.slices = slices
     self.currency = currency
@@ -128,5 +140,7 @@ package struct AllocationRingChart: View {
     self.totalLabel = totalLabel
     self.height = height
     self.emphasizesTotal = emphasizesTotal
+    self.displaysPercentages = displaysPercentages
+    self.centerValue = centerValue
   }
 }

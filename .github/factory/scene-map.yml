@@ -42,7 +42,11 @@
     "classification-picker-dark",
     "classification-editor-privacy",
     "allocation-comparison",
-    "allocation-comparison-privacy"
+    "allocation-comparison-privacy",
+    "allocation-comparison-dark",
+    "allocation-comparison-narrow",
+    "allocation-comparison-open",
+    "allocation-comparison-excessive"
   ],
   "native/Sources/CockpitApp/Features/Allocation/State/TaxonomyAssignmentList.swift": [
     "classification-editor-accounts",

@@ -1695,6 +1695,15 @@
 "%@ categories" = "%@ Kategorien";
 
 "Current Distribution" = "Aktuelle Verteilung";
+"Desired Distribution" = "Gewünschte Verteilung";
+"How your assets are allocated today." = "So ist dein Vermögen heute verteilt.";
+"Your target weights for the top-level categories." = "Deine Zielgewichte für die oberste Kategorieebene.";
+"Target Weight Assigned" = "Zielgewicht vergeben";
+"Not Yet Allocated" = "Noch nicht verteilt";
+"Categories and Assignments" = "Kategorien und Zuordnungen";
+"%@ target weight still open" = "%@ Zielgewicht noch offen";
+"Target weights total %@. Reduce them to 100% to display the chart." = "Die Zielgewichte ergeben %@. Reduziere sie auf 100 %, um das Diagramm anzuzeigen.";
+"Complete the missing or invalid target weights to display the chart." = "Ergänze fehlende oder ungültige Zielgewichte, um das Diagramm anzuzeigen.";
 
 "Other / Unassigned" = "Weitere / Nicht zugeordnet";
 
