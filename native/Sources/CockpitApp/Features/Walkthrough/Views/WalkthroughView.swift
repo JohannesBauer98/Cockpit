@@ -64,7 +64,7 @@ package struct WalkthroughView<Preview: View>: View {
         Text(L10n.text("Explore with sample data. Your own files stay untouched."))
           .foregroundStyle(.secondary)
         preview(.welcome)
-          .frame(height: 235).clipped()
+          .frame(minHeight: 235)
           .allowsHitTesting(false).accessibilityHidden(true)
         Label(L10n.text("About 2½ minutes"), systemImage: "clock")
           .font(.subheadline).foregroundStyle(.secondary)
