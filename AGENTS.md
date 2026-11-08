@@ -8,6 +8,7 @@ Cockpit is a native Swift and SwiftUI application for macOS. Each portfolio live
 2. Read the scoped `AGENTS.md`, the [development guide](docs/DEVELOPMENT.md), and relevant [comparison evidence](reference/README.md).
 3. Before changing financial rules or import behavior, consult the pinned PP source under `work/pp-<version>` (version and source revision in `tools/oracle/upstream.json`). Use the original JAR identified by the pin to obtain independent reference values.
 4. Run the relevant checks, build the app, and exercise the affected workflow in the running app. Report the changed areas, checks and results, and outstanding findings. Record only the scope actually verified.
+5. For UI changes, follow the [UI guidelines](docs/UI_GUIDELINES.md), reuse existing components and interaction patterns, and document new shared patterns there. Include the completed UI checklist in the change report or PR description.
 
 ```sh
 python3 tools/check-native.py
