@@ -1,4 +1,5 @@
 @testable import CockpitApp
+import FeatureAccounts
 import CoreGraphics
 import CoreText
 import Foundation
@@ -8,6 +9,30 @@ import PortfolioMarketData
 import PortfolioPersistence
 
 @MainActor func checkLedgerDetailReports() throws {
+  for count in [0, 1, 2, 10, 15, 16, 23, 30, 31] {
+    for size in [10, 15] {
+      let pages = PortfolioPositionsPage(totalCount: count, pageSize: size)
+      let indices = (0..<pages.pageCount).flatMap { index in
+        Array(PortfolioPositionsPage(totalCount: count, pageSize: size, requestedPage: index).range)
+      }
+      try require(indices == Array(0..<count),
+        "Position pages cover every row exactly once across size and boundary cases")
+    }
+  }
+  let last = PortfolioPositionsPage(totalCount: 23, requestedPage: 1)
+  let shrunk = PortfolioPositionsPage(totalCount: 2, requestedPage: 1)
+  try require(last.range == 15..<23 && last.pageCount == 2 && shrunk.range == 0..<2,
+    "The final page includes its last position and a shrinking report clamps stale pages")
+  let notes = PortfolioDetailNote.grouped(
+    portfolio: ["Shared", "Portfolio only", "Shared"],
+    referenceAccount: ["Shared", "Account only", "Account only"])
+  try require(notes.map(\.message) == ["Shared", "Portfolio only", "Account only"]
+    && notes[0].affectsPortfolio && notes[0].affectsReferenceAccount
+    && notes[1].affectsPortfolio && !notes[1].affectsReferenceAccount
+    && !notes[2].affectsPortfolio && notes[2].affectsReferenceAccount
+    && PortfolioDetailNote.grouped(portfolio: [], referenceAccount: []).isEmpty,
+    "Identical notes appear once, preserve both scopes and retain distinct messages")
+
   let security = Security(
     id: "detail-security", name: "Wertpapier", currency: "USD",
     prices: [Price(date: "2025-01-01", value: "12")])

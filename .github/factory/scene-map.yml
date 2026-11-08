@@ -346,5 +346,26 @@
     "booking-purchase-privacy",
     "booking-sale",
     "booking-deposit"
+  ],
+  "native/Sources/CockpitApp/Features/Accounts/Views/LedgerDetailPage.swift": [
+    "portfolio-detail",
+    "portfolio-positions",
+    "portfolio-positions-dark",
+    "portfolio-positions-privacy",
+    "portfolio-empty"
+  ],
+  "native/Sources/CockpitApp/Features/Accounts/Views/PortfolioNotesButton.swift": [
+    "portfolio-detail",
+    "portfolio-positions",
+    "portfolio-positions-dark",
+    "portfolio-positions-privacy",
+    "portfolio-empty"
+  ],
+  "native/Sources/CockpitApp/Features/Accounts/State/PortfolioDetailPresentation.swift": [
+    "portfolio-detail",
+    "portfolio-positions",
+    "portfolio-positions-dark",
+    "portfolio-positions-privacy",
+    "portfolio-empty"
   ]
 }
