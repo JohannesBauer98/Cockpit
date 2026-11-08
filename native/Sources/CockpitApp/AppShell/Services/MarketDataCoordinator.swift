@@ -181,6 +181,7 @@ import UniformTypeIdentifiers
       var histories: [(Security, QuoteResult)] = []
       var latestQuotes: [(Security, LatestQuote)] = []
       var messages: [String] = []
+      var currencyIssues = QuoteCurrencyIssues()
       @MainActor func access(for security: Security) async throws -> (String?, String?) {
         let token =
           security.feed == "PP" && ppQuoteRequiresAuthentication(security.ticker ?? "")
@@ -204,6 +205,8 @@ import UniformTypeIdentifiers
           } catch is CancellationError {
             if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
             return
+          } catch let conflict as QuoteCurrencyConflict {
+            currencyIssues.append(conflict, security: security, latest: false)
           } catch {
             messages.append(
               L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
@@ -224,6 +227,8 @@ import UniformTypeIdentifiers
           } catch is CancellationError {
             if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
             return
+          } catch let conflict as QuoteCurrencyConflict {
+            currencyIssues.append(conflict, security: security, latest: true)
           } catch {
             messages.append(
               L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
@@ -242,6 +247,7 @@ import UniformTypeIdentifiers
           "The portfolio changed during quote retrieval. Please retry the update.")]
         return
       }
+      messages += currencyIssues.messages
       var updated = document
       var accepted: Set<String> = []
       var historyCount = 0
