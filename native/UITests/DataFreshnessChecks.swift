@@ -51,6 +51,18 @@ import PortfolioPersistence
     "Current data is green, but a failed latest retrieval remains visible")
   try expect(status(true) == .checking && status(true, true) == .updating,
     "Calculation and retrieval have explicit non-green pending states")
+  let quoteNotes = quoteAttentionMessages(["Provider note", "Provider note", "", "Source note"])
+  try expect(quoteNotes == ["Provider note", "Source note"],
+    "The toolbar count and details deduplicate the same quote findings in source order")
+  try expect(DataFreshnessStatus(snapshot: snapshot, busy: false, updating: false,
+    failed: false, quoteNoteCount: quoteNotes.count) == .attention,
+    "Quote retrieval notes remain visible even when held security prices are current")
+  try expect(DataFreshnessStatus(snapshot: nil, busy: false, updating: false,
+    failed: false, quoteNoteCount: 1) == .attention,
+    "A source warning remains accessible before a freshness snapshot is available")
+  try expect(DataFreshnessStatus(snapshot: snapshot, busy: true, updating: true,
+    failed: false, quoteNoteCount: 1) == .updating,
+    "A retry reports its running state while preserving the source notes in its details")
   try expect(DataFreshnessStatus(snapshot: nil, busy: false, updating: false, failed: false) == .unavailable,
     "Unavailable calculations never fall back to green")
   try expect(model.commitReplacement(document, name: "Replacement", description: "Fixture",

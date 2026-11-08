@@ -33,9 +33,9 @@ package struct TradesPage: View {
       $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
     }
     PageTitle(
-      "Trades", L10n.text("Open positions and completed trades by portfolio."))
+      title: "Trades", subtitle: L10n.text("Open positions and completed trades by portfolio.")
+    ) { ReportScopePicker(model: model) }
     HStack(alignment: .top) {
-      ReportScopePicker(model: model).labelsHidden()
       Spacer(minLength: 12)
       PeriodPicker(model: model)
     }
