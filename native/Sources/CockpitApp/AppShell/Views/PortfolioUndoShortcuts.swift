@@ -17,15 +17,18 @@ import SwiftUI
 
 struct PortfolioUndoShortcuts: NSViewRepresentable {
   let model: FeatureModel
+  @Environment(\.isEnabled) private var isEnabled
 
   func makeNSView(context: Context) -> ShortcutView {
     let view = ShortcutView()
     view.model = model
+    view.shortcutsEnabled = isEnabled
     return view
   }
 
   func updateNSView(_ view: ShortcutView, context: Context) {
     view.model = model
+    view.shortcutsEnabled = isEnabled
   }
 
   static func dismantleNSView(_ view: ShortcutView, coordinator: ()) {
@@ -34,6 +37,7 @@ struct PortfolioUndoShortcuts: NSViewRepresentable {
 
   final class ShortcutView: NSView {
     weak var model: FeatureModel?
+    var shortcutsEnabled = true
     private var monitor: Any?
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -57,7 +61,7 @@ struct PortfolioUndoShortcuts: NSViewRepresentable {
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
-      guard let model, model.databaseReady, let window, event.window === window,
+      guard shortcutsEnabled, let model, model.databaseReady, let window, event.window === window,
         window.isKeyWindow, window.attachedSheet == nil, NSApp.modalWindow == nil,
         event.charactersIgnoringModifiers?.lowercased() == "z"
       else { return event }

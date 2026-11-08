@@ -3,6 +3,7 @@ import AppContracts
 import DesignSystem
 import FeatureAccounts
 import FeatureAllocation
+import FeatureWalkthrough
 import PortfolioIO
 import PortfolioMarketData
 import PortfolioCore
@@ -17,12 +18,18 @@ import SwiftUI
     let section: AppSection?
     var size: NSSize {
       NSSize(
-        width: id == "payments-matrix-narrow" ? 1060 : 1360,
-        height: id.hasPrefix("allocation-comparison") ? 1300 : 900)
+        width: id == "walkthrough-overview-narrow" ? 1080 : id == "payments-matrix-narrow" ? 1060 : 1360,
+        height: id == "walkthrough-overview-narrow" ? 700 : id.hasPrefix("allocation-comparison") ? 1300 : 900)
     }
   }
 
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
+    + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
+    + [Scene(id: "walkthrough-overview-month", section: nil),
+       Scene(id: "walkthrough-overview-narrow", section: nil),
+       Scene(id: "walkthrough-overview-empty", section: nil),
+       Scene(id: "walkthrough-finish-privacy", section: nil),
+       Scene(id: "walkthrough-analysis-dark", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
@@ -72,7 +79,7 @@ import SwiftUI
       NSTimeZone.default = TimeZone(secondsFromGMT: 0)!
       let app = NSApplication.shared
       app.setActivationPolicy(.accessory)
-      app.appearance = NSAppearance(named: .aqua)
+      app.appearance = NSAppearance(named: scene.id.hasSuffix("-dark") ? .darkAqua : .aqua)
       NSAnimationContext.current.duration = 0
       let database = URL(fileURLWithPath: databasePath)
       let store = try PortfolioStore.createNew(database)
@@ -170,7 +177,7 @@ import SwiftUI
         ]
       }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
-      let model = scene.section == nil
+      let model = ["launch", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
         : AppModel(store: store)
       let formatter = ISO8601DateFormatter()
@@ -195,12 +202,18 @@ import SwiftUI
       }
       let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
+      let walkthroughStep = scene.id.hasPrefix("walkthrough-")
+        ? WalkthroughStep(rawValue: String(scene.id.split(separator: "-")[1])) : nil
+      let walkthroughState = WalkthroughState(step: walkthroughStep ?? .welcome)
+      if let section = walkthroughStep?.section { model.selection = section }
+      if walkthroughStep == .finish { model.selection = .overview }
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
-        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"))
+        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
+        showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish)
         .overlay {
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)
@@ -235,10 +248,17 @@ import SwiftUI
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
         }
-        .environment(\.colorScheme, .light)
+        .walkthroughGuide(state: walkthroughState, isPresented: walkthroughStep != nil,
+          hasOpenDocument: model.databaseReady)
+        .onChange(of: model.period) { _, _ in
+          if walkthroughStep != nil { walkthroughState.recordInteraction("period") }
+        }
+        .environment(\.colorScheme, scene.id.hasSuffix("-dark") ? .dark : .light)
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
-      let hosting = NSHostingController(rootView: view)
+      // Match the live window's proposed viewport; safe-area guide footers must not
+      // make NSHostingController expand the screenshot to its unconstrained ideal height.
+      let hosting = NSHostingController(rootView: view.frame(width: scene.size.width, height: scene.size.height))
       let window = CaptureWindow(contentViewController: hosting)
       window.title = "Cockpit"
       window.setContentSize(scene.size)
@@ -259,6 +279,15 @@ import SwiftUI
           }
           guard !model.busy, model.error == nil else { throw CaptureError.reportFailed }
           try await Task.sleep(for: .seconds(2))
+          if scene.id == "walkthrough-overview-month" {
+            // Change the period after the first frame, matching the interactive regression.
+            model.period = .month
+            for _ in 0..<200 {
+              if !model.busy { break }
+              try await Task.sleep(for: .milliseconds(100))
+            }
+            try await Task.sleep(for: .milliseconds(200))
+          }
           window.contentView?.layoutSubtreeIfNeeded()
           window.displayIfNeeded()
           let content = hosting.view

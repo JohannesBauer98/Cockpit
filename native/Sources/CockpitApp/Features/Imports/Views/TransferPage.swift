@@ -247,6 +247,7 @@ package struct BookingImportOptions: Equatable {
 }
 
 package struct BookingImportPanel: View {
+  @Environment(\.guidanceInteraction) private var guidanceInteraction
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
   private let initialTargets: BookingImportTargets?
@@ -303,6 +304,7 @@ package struct BookingImportPanel: View {
           }
           .frame(maxWidth: 330)
           .disabled(loading || pdfRequest != nil)
+          .guidanceTarget("imports")
           Spacer(minLength: 0)
         }
         if model.document.accounts.isEmpty
@@ -334,6 +336,7 @@ package struct BookingImportPanel: View {
     }
     .onChange(of: options.account) { _, _ in options.pdfTransferAccount = "" }
     .onChange(of: options.kind) { _, _ in
+      guidanceInteraction("imports")
       options.pdfTransferAccount = ""
       urls = []
       flexSources = []

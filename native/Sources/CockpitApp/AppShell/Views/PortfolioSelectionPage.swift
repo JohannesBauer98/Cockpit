@@ -34,7 +34,7 @@ struct PortfolioSelectionPage: View {
               Label(L10n.text("Open File …"), systemImage: "folder")
             }
             .buttonStyle(.borderedProminent)
-          }
+          }.guidanceTarget("files")
         }
         if model.recentPortfolios.isEmpty {
           Panel {
