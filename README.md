@@ -47,11 +47,11 @@ Screenshots use example data in an isolated database. Click an image to inspect 
 
 ## Downloads
 
-Download **Cockpit 0.4.3** from [Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest):
+Download **Cockpit 0.4.4** from [Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest):
 
-- [Apple Silicon DMG](https://github.com/JohannesBauer98/Cockpit/releases/download/v0.4.3/Cockpit-0.4.3-macOS-arm64.dmg)
-- [Matching source archive](https://github.com/JohannesBauer98/Cockpit/releases/download/v0.4.3/Cockpit-Quellcode.zip)
-- [Release notes](https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.4.3)
+- [Apple Silicon DMG](https://github.com/JohannesBauer98/Cockpit/releases/download/v0.4.4/Cockpit-0.4.4-macOS-arm64.dmg)
+- [Matching source archive](https://github.com/JohannesBauer98/Cockpit/releases/download/v0.4.4/Cockpit-Quellcode.zip)
+- [Release notes](https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.4.4)
 
 ## Installation
 
@@ -63,7 +63,7 @@ Requires **macOS 14 or later** and an **Apple Silicon Mac** for the published bu
 
 ### If macOS blocks the first launch
 
-**The published build, including Cockpit 0.4.3, is ad hoc signed and is not notarized by Apple.** It has no Apple-verified Developer ID signature. macOS Gatekeeper may therefore block it with a message such as “Apple could not verify that Cockpit is free of malware.”
+**The published build, including Cockpit 0.4.4, is ad hoc signed and is not notarized by Apple.** It has no Apple-verified Developer ID signature. macOS Gatekeeper may therefore block it with a message such as “Apple could not verify that Cockpit is free of malware.”
 
 If you trust this release and want to open it:
 

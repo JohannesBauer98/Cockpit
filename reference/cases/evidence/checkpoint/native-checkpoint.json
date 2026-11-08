@@ -1,33 +1,33 @@
 {
-  "checkedAt": "2026-11-08T17:44:56.745273+00:00",
-  "runId": "20261108T173120Z-be973355",
+  "checkedAt": "2026-11-08T19:27:14.720627+00:00",
+  "runId": "20261108T191333Z-a3403d6b",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "b792cd8c3b9bc14bbe02dae22df8043615738051ffe56040332e43594e973c3f",
+  "sourceTreeSha256": "151c279735572a9650326e9f9d441352eb4f6cb95b21f785954018c92ae982ad",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded",
-  "appVersion": "0.4.3",
-  "appBuildNumber": "0.4.3",
-  "releaseBinarySha256": "9465150ae0e8ea0eda6d608b460a93dd414cb33591148726c9ca2c2e1e849605",
-  "releaseInfoPlistSha256": "e5c77c1dfc54a117a72ca4aa8d9068fc26fe14be092841310bde6cd899d604dd",
+  "appVersion": "0.4.4",
+  "appBuildNumber": "0.4.4",
+  "releaseBinarySha256": "3b3e8809fed99306ec3020e2b000fef07148f8d0b878087254cf6e15812b3085",
+  "releaseInfoPlistSha256": "744d03be629038d6122dcd5db99a91097efa07a92d7e1dc5bec042bb14e73292",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 37977,
-    "core": 1531,
+    "total": 37987,
+    "core": 1538,
     "xmlAndImports": 35090,
     "sqlite": 87,
-    "marketData": 1262,
+    "marketData": 1265,
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
-  "nativeViewAssertions": 1841,
+  "nativeViewAssertions": 1870,
   "optimizedNativeChecks": {
-    "total": 37977,
-    "core": 1531,
+    "total": 37987,
+    "core": 1538,
     "xmlAndImports": 35090,
     "sqlite": 87,
-    "marketData": 1262,
+    "marketData": 1265,
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
@@ -36,37 +36,37 @@
   ],
   "logs": {
     "release-tool-tests": {
-      "path": ".local/releases/20261108T173120Z-be973355/release-tool-tests.log",
-      "sha256": "138be6c28b7ac345ad5e358601bf14e9f604f3d3e1091145731fdfedb4eb64d4",
+      "path": ".local/releases/20261108T191333Z-a3403d6b/release-tool-tests.log",
+      "sha256": "a0aaba130eea8aace6734b8ea10f4aff5e3ba82cd903b1dd93563a9be28ea53b",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261108T173120Z-be973355/native-checks.log",
-      "sha256": "9139e87ee01e15765b48d5bf02f931134ba23251e66f88d2dd91c7f8ae36925f",
+      "path": ".local/releases/20261108T191333Z-a3403d6b/native-checks.log",
+      "sha256": "86ac5a9b87ecfbf6ae04635a205f60afa1c002391342ec68aa77b927452f38c6",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261108T173120Z-be973355/optimized-native-checks.log",
-      "sha256": "8d335ae9f83102cc237bd6836f8104259cc36699bf5ede9312694dc22ec0174c",
+      "path": ".local/releases/20261108T191333Z-a3403d6b/optimized-native-checks.log",
+      "sha256": "af7fad20cf16cdd1f455233abc1adbd9dcf753d084383c11d0435ae35cf3c6c6",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261108T173120Z-be973355/view-checks.log",
-      "sha256": "f839dde520a3f42ff66766ba2cd1717e26da4be4a2c619153245250b314479f3",
+      "path": ".local/releases/20261108T191333Z-a3403d6b/view-checks.log",
+      "sha256": "843ad0dc854b70135ca29abc62e583fe6124dffc33a735eb464a3940ea7fbf5a",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261108T173120Z-be973355/release-build.log",
-      "sha256": "c0fd32c0e1e6e2b52a82359bd7b495a7ffb14715b4f20174015c9d7fe0f6f0ab",
+      "path": ".local/releases/20261108T191333Z-a3403d6b/release-build.log",
+      "sha256": "59b560b7568aabede0f12e268b13a5a2ca2e7bc4bd42e6d6e849e8669ccb7d8e",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261108T173120Z-be973355/signature.log",
+      "path": ".local/releases/20261108T191333Z-a3403d6b/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "6400bf9c71e876b2b688dcd76733ef5116ac85af04cb99256ee30ec4d4bfe7a8",
+  "verificationInputsSha256": "a09cc2dc68459081e274d79c3443b383654a1ff866b3545fa69333f5f85c0eb1",
   "exampleXmlSha256": "cc9c81fbb9b26ee0c189d15df3d9193c2cf042439ba06d6f74079aa8eca5b547",
   "optionalInputSha256": {},
   "limitations": [
