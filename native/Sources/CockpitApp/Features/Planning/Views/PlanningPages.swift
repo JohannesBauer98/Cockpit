@@ -25,9 +25,6 @@ package struct WatchlistsPage: View {
         }.buttonStyle(.borderedProminent)
       }
       QuoteUpdateProgress(model: model)
-      DataWarnings(
-        title: L10n.text("Quote Update Notes"), messages: model.quoteWarnings, maxMessageHeight: 120
-      )
       if lists.isEmpty {
         Panel {
           EmptyPanel(
@@ -371,30 +368,34 @@ package struct PlansPage: View {
       title: L10n.text("Investment Plans"),
       subtitle: L10n.text("Manage recurring purchases and account transactions.")
     ) {
-      Button {
-        editor = EditableItem(row: nil)
-      } label: {
-        Label(L10n.text("Add investment plan"), systemImage: "plus")
-      }.buttonStyle(.borderedProminent)
+      if !model.document.plans.isEmpty { addPlan }
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(
-          L10n.text("Investment Plans"), L10n.text("Review dates and generate due transactions")
-        ).padding(
-          [.top, .horizontal], 14)
         if model.document.plans.isEmpty {
           EmptyPanel(
-            L10n.text("No investment plans"),
-            L10n.text("Create an investment plan to record recurring transactions."),
-            symbol: "calendar.badge.clock")
+            title: L10n.text("No investment plans"),
+            message: L10n.text("Create an investment plan to record recurring transactions."),
+            symbol: "calendar.badge.clock"
+          ) { addPlan }
         } else {
+          PanelTitle(
+            L10n.text("Investment Plans"), L10n.text("Review dates and generate due transactions")
+          ).padding([.top, .horizontal], 14)
           table
         }
       }
     }
     .sheet(item: $editor) { item in PlanSheet(row: item.row, model: model) }
     .sheet(item: $schedule) { row in ScheduleSheet(row: row, model: model) }
+  }
+
+  private var addPlan: some View {
+    Button {
+      editor = EditableItem(row: nil)
+    } label: {
+      Label(L10n.text("Add investment plan"), systemImage: "plus")
+    }.buttonStyle(.borderedProminent)
   }
 
   private var table: some View {

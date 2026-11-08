@@ -52,26 +52,25 @@ package struct SecuritiesPage: View {
         subtitle: L10n.text("Security details, quotes and holdings.")
       ) {
         HStack {
-          let active = model.document.securities.filter { $0.retired != true }
-          let historical = active.contains(where: canUpdateHistoricalQuotes)
-          let latest = active.contains(where: canUpdateLatestQuote)
-          if historical || latest {
-            QuoteUpdateMenu(
-              historical: historical, latest: latest, disabled: model.busy || model.quoteUpdating
-            ) {
-              model.updateAllQuotes(mode: $0)
+          MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Securities"))) {
+            let active = model.document.securities.filter { $0.retired != true }
+            let historical = active.contains(where: canUpdateHistoricalQuotes)
+            let latest = active.contains(where: canUpdateLatestQuote)
+            if historical || latest {
+              QuoteUpdateMenu(
+                historical: historical, latest: latest, disabled: model.busy || model.quoteUpdating
+              ) {
+                model.updateAllQuotes(mode: $0)
+              }
             }
-          }
-          DividendUpdateMenu(
-            model: model,
-            selection: tab == "list" ? selectedSecurities(selectedIds, visible: filtered) : [])
-          Button {
-            discovering = true
-          } label: {
-            Label(L10n.text("Search for securities …"), systemImage: "magnifyingglass")
-          }
-          .sheet(isPresented: $discovering) {
-            SecurityDiscoverySheet(model: model, openExisting: { focusedId = $0 })
+            DividendUpdateMenu(
+              model: model,
+              selection: tab == "list" ? selectedSecurities(selectedIds, visible: filtered) : [])
+            Button {
+              discovering = true
+            } label: {
+              Label(L10n.text("Search for securities …"), systemImage: "magnifyingglass")
+            }
           }
           Button {
             edit(.security(nil))
@@ -81,8 +80,10 @@ package struct SecuritiesPage: View {
           .buttonStyle(.borderedProminent)
         }
       }
+      .sheet(isPresented: $discovering) {
+        SecurityDiscoverySheet(model: model, openExisting: { focusedId = $0 })
+      }
       QuoteUpdateProgress(model: model)
-      DataWarnings(title: L10n.text("Quote Update Notes"), messages: model.quoteWarnings)
       DividendUpdateStatus(model: model)
       Picker(L10n.text("View"), selection: $tab) {
         Text(L10n.text("Security Details")).tag("list")
@@ -214,17 +215,11 @@ package struct SecuritiesPage: View {
       ) { row in StatusPill(active: row.retired != true) }.width(
         min: 58, ideal: 75)
       TableColumn(" ") { row in
-        HStack {
-          Button {
-            focusedId = row.id
-          } label: {
-            Image(systemName: "chevron.right")
-          }
-          .buttonStyle(.borderless).help(L10n.text("Open details"))
-          .accessibilityLabel(L10n.text("Open details for %@", row.name))
-          EditButton(label: L10n.text("Edit %@", row.name)) { edit(.security(row)) }
+        MoreActionsMenu(L10n.text("More actions for %@", row.name)) {
+          Button(L10n.text("Open details")) { focusedId = row.id }
+          Button(L10n.text("Edit")) { edit(.security(row)) }
         }
-      }.width(58)
+      }.width(34)
     }
     .contextMenu(forSelectionType: String.self) { ids in
       let selected = selectedSecurities(ids, visible: rows)
@@ -460,7 +455,6 @@ package struct SecurityDetail: View {
             }
           }
         }
-        DataWarnings(title: L10n.text("Quote Update Notes"), messages: model.quoteWarnings)
       }.padding(14)
     }
     Panel {

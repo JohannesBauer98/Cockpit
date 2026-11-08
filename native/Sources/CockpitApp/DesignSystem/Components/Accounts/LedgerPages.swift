@@ -122,8 +122,14 @@ package struct BookingTable: View {
         FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
           .monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: 110)
-      TableColumn(" ") { row in EditButton(label: L10n.text("Edit transaction")) { edit(row) } }
-        .width(30)
+      TableColumn(" ") { row in
+        MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction"))) {
+          Button(L10n.text("Edit transaction")) { edit(row) }
+          if let duplicate, BookingCopyDraft.supports(row, in: document) {
+            Button(L10n.text("Duplicate transaction …")) { duplicate(row.id) }
+          }
+        }
+      }.width(34)
     }
     .contextMenu(forSelectionType: String.self) { ids in
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) {

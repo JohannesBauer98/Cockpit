@@ -21,7 +21,8 @@ import SwiftUI
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
-       Scene(id: "quote-warnings", section: .overview)]
+       Scene(id: "quote-warnings", section: .overview),
+       Scene(id: "data-check", section: .overview)]
     + ["allocation-comparison", "allocation-comparison-privacy"].map {
       Scene(id: $0, section: .allocation)
     }
@@ -109,7 +110,7 @@ import SwiftUI
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
-      if scene.id == "quote-warnings" {
+      if ["quote-warnings", "data-check"].contains(scene.id) {
         // Metadata-only examples make same-name listings and an alternate latest
         // ticker visible without a network request or changes to financial inputs.
         let listings = [
@@ -134,7 +135,7 @@ import SwiftUI
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
-        screenshotQuoteWarnings: scene.id == "quote-warnings")
+        screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id))
         .overlay {
           if scene.id.hasPrefix("classification-editor") {
             Color.black.opacity(0.18)

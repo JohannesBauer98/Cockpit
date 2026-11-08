@@ -18,11 +18,13 @@ import SwiftUI
 enum DataFreshnessStatus: Equatable {
   case checking, updating, current, attention, notRequired, unavailable
 
-  init(snapshot: MarketDataFreshness?, busy: Bool, updating: Bool, failed: Bool) {
+  init(snapshot: MarketDataFreshness?, busy: Bool, updating: Bool, failed: Bool, quoteNoteCount: Int = 0) {
     if updating {
       self = .updating
     } else if busy {
       self = .checking
+    } else if quoteNoteCount > 0 {
+      self = .attention
     } else if let snapshot {
       if failed {
         self = .attention
@@ -74,7 +76,8 @@ struct DataFreshnessControl: View {
       snapshot: model.marketDataFreshness, busy: model.busy,
       updating: model.quoteUpdating || model.exchangeRatesUpdating,
       failed: model.marketDataActivity.quotes.failed
-        || model.marketDataActivity.exchangeRates.failed)
+        || model.marketDataActivity.exchangeRates.failed,
+      quoteNoteCount: quoteAttentionMessages(model.quoteWarnings).count)
   }
 
   var body: some View {
@@ -82,7 +85,7 @@ struct DataFreshnessControl: View {
       Button {
         showingDetails.toggle()
       } label: {
-        Label(status.title, systemImage: status.symbol)
+        Label(badgeTitle, systemImage: status.symbol)
           .labelStyle(.titleAndIcon)
           .font(.system(size: 11, weight: .medium))
           .foregroundStyle(status.color)
@@ -94,12 +97,47 @@ struct DataFreshnessControl: View {
       .fixedSize()
       .help(L10n.text("Show data freshness and update times"))
       .accessibilityIdentifier("data-freshness-status")
-      .popover(isPresented: $showingDetails, arrowEdge: .bottom) { details }
+      .popover(isPresented: $showingDetails, arrowEdge: .bottom) {
+        DataFreshnessDetails(model: model, close: { showingDetails = false })
+      }
       .onChange(of: FeatureModel.day(context.date)) { _, _ in model.refresh() }
     }
   }
 
-  private var details: some View {
+  private var badgeTitle: String {
+    let count = quoteAttentionMessages(model.quoteWarnings).count
+    return status.title + (count == 0 ? "" : " · \(count)")
+  }
+}
+
+func quoteAttentionMessages(_ messages: [String]) -> [String] {
+  var seen = Set<String>()
+  return messages.filter { !$0.isEmpty && seen.insert($0).inserted }
+}
+
+/// The toolbar and deterministic scene present the same detailed status view.
+struct DataFreshnessDetails: View {
+  @ObservedObject var model: FeatureModel
+  var close: () -> Void = {}
+
+  private var status: DataFreshnessStatus {
+    DataFreshnessStatus(
+      snapshot: model.marketDataFreshness, busy: model.busy,
+      updating: model.quoteUpdating || model.exchangeRatesUpdating,
+      failed: model.marketDataActivity.quotes.failed || model.marketDataActivity.exchangeRates.failed,
+      quoteNoteCount: quoteAttentionMessages(model.quoteWarnings).count)
+  }
+
+  var body: some View {
+    ViewThatFits(in: .vertical) {
+      content.fixedSize(horizontal: false, vertical: true)
+      ScrollView { content }
+    }
+    .frame(width: 420).frame(maxHeight: 650)
+    .accessibilityIdentifier("data-freshness-details")
+  }
+
+  private var content: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(L10n.text("Data freshness")).font(.headline)
       Text(
@@ -115,6 +153,20 @@ struct DataFreshnessControl: View {
       Text(L10n.text("Retrieval times refer to the latest requested update."))
         .font(.caption).foregroundStyle(.secondary)
       Divider()
+      if !model.quoteWarnings.isEmpty {
+        DataWarnings(
+          title: L10n.text("Quote data needs attention"),
+          messages: quoteAttentionMessages(model.quoteWarnings), maxMessageHeight: 150,
+          initiallyExpanded: true)
+        Text(L10n.text("Some quote data may be out of date. Please review the details and quote sources."))
+          .font(.caption).foregroundStyle(.secondary)
+        ViewThatFits(in: .horizontal) {
+          HStack { quoteActions }
+          VStack(alignment: .leading) { quoteActions }
+        }
+        Divider()
+      }
+      QuoteUpdateProgress(model: model)
       if let snapshot = model.marketDataFreshness {
         group(
           L10n.text("Security quotes"), items: snapshot.quotes,
@@ -138,8 +190,16 @@ struct DataFreshnessControl: View {
           .disabled(model.busy || model.quoteUpdating || model.exchangeRatesUpdating || !canRefresh)
       }
     }
-    .padding(18).frame(width: 390)
-    .accessibilityIdentifier("data-freshness-details")
+    .padding(18)
+  }
+
+  @ViewBuilder private var quoteActions: some View {
+    Button(L10n.text("Review quote sources")) {
+      close()
+      model.selection = .securities
+    }
+    Button(L10n.text("Retry quote update")) { model.updateAllQuotes() }
+      .disabled(model.busy || model.quoteUpdating || !hasQuoteSource)
   }
 
   private func group(

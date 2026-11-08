@@ -203,7 +203,7 @@ package struct PageTitle<Actions: View>: View {
 
   package var body: some View {
     ViewThatFits(in: .horizontal) {
-      HStack(alignment: .bottom, spacing: 18) {
+      HStack(alignment: .center, spacing: 18) {
         heading
         Spacer(minLength: 12)
         actions()
@@ -217,8 +217,8 @@ package struct PageTitle<Actions: View>: View {
   }
 
   package var heading: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Text(title).font(.system(size: 34, weight: .semibold)).tracking(-1.1)
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title).font(.system(size: 26, weight: .semibold)).tracking(-0.5)
         .accessibilityAddTraits(.isHeader)
       Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)

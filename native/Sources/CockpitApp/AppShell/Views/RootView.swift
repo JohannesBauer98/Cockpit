@@ -164,23 +164,13 @@ struct RootView: View {
       }
       .id(model.selection == .accounts ? ledgerDetail : nil)
       .background(WorkbenchStyle.background)
-      .safeAreaInset(edge: .top, spacing: 0) {
-        if !model.quoteWarnings.isEmpty {
-          VStack(alignment: .leading, spacing: 8) {
-            DataWarnings(title: L10n.text("Quote data needs attention"),
-              messages: model.quoteWarnings, maxMessageHeight: 140,
-              initiallyExpanded: screenshotQuoteWarnings)
-            HStack {
-              Text(L10n.text("Some quote data may be out of date. Please review the details and quote sources."))
-                .font(.caption).foregroundStyle(.secondary)
-              Spacer()
-              Button(L10n.text("Review quote sources")) { model.selection = .securities }
-              Button(L10n.text("Retry quote update")) { model.updateAllQuotes() }
-                .disabled(model.quoteUpdating || !model.document.securities.contains {
-                  $0.retired != true && (canUpdateHistoricalQuotes($0) || canUpdateLatestQuote($0))
-                })
-            }
-          }.padding(12).background(.bar)
+      .overlay(alignment: .topTrailing) {
+        if screenshotQuoteWarnings {
+          DataFreshnessDetails(model: model)
+            .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WorkbenchStyle.panelBorder))
+            .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+            .padding(12)
         }
       }
       .toolbar { toolbar }
@@ -218,25 +208,9 @@ struct RootView: View {
   }
 
   private func sidebarSection(_ name: String, sections: [AppSection]) -> some View {
-    let selectionAccent: Color? =
-      switch model.selection {
-      case .allocation: AllocationStyle.accent
-      case .trades: WorkbenchStyle.accent
-      default: nil
-      }
-    return Section(name) {
+    Section(name) {
       ForEach(sections) { section in
-        let label = Label(section.title, systemImage: section.icon)
-        Group {
-          if section == .trades && model.selection == .trades {
-            label.foregroundStyle(.white)
-          } else {
-            label
-          }
-        }
-        .tag(section)
-        .listItemTint(selectionAccent)
-        .listRowBackground(section == model.selection ? selectionAccent ?? .clear : .clear)
+        Label(section.title, systemImage: section.icon).tag(section)
       }
     }
   }
@@ -286,28 +260,14 @@ struct RootView: View {
       .labelsHidden()
       .help(L10n.text("Valuation Date"))
     }
-    if [.overview, .transactions].contains(model.selection) {
+    if model.selection == .overview {
       Button {
-        let context: BookingContext
-        if model.selection == .transactions {
-          context = BookingContext(
-            owner: bookingScope.target, type: bookingCreationType(bookingType))
-        } else {
-          context = BookingContext()
-        }
-        createBooking(context)
+        createBooking(BookingContext())
       } label: {
         Label(L10n.text("Record Transaction"), systemImage: "plus")
       }
       .help(L10n.text("Record Transaction"))
       .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
-    }
-    if model.selection == .securities {
-      Button {
-        presentEditor(.security(nil))
-      } label: {
-        Label(L10n.text("Add Security"), systemImage: "plus")
-      }
     }
   }
 

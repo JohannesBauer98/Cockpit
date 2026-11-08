@@ -24,9 +24,11 @@ package struct CurrenciesPage: View {
       if model.exchangeRatesUpdating {
         ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Loading ECB rates"))
       }
-      Button(action: model.updateExchangeRates) {
-        Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
-      }.disabled(model.exchangeRatesUpdating)
+      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Currencies"))) {
+        Button(action: model.updateExchangeRates) {
+          Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
+        }.disabled(model.exchangeRatesUpdating)
+      }
     }
     Picker(L10n.text("Currency view"), selection: $tab) {
       ForEach(CurrencyTab.allCases) { item in
@@ -114,11 +116,13 @@ package struct CurrenciesPage: View {
           title: L10n.text("Historical Quotes"),
           subtitle: L10n.text("Saved rates in the selected period: %@", String(rows.count))
         ) {
-          Button {
-            export(selected, rows: rows)
-          } label: {
-            Label(L10n.text("Period as CSV …"), systemImage: "square.and.arrow.up")
-          }.disabled(rows.isEmpty)
+          MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Historical Quotes"))) {
+            Button {
+              export(selected, rows: rows)
+            } label: {
+              Label(L10n.text("Period as CSV …"), systemImage: "square.and.arrow.up")
+            }.disabled(rows.isEmpty)
+          }
         }.padding([.horizontal, .top], 14)
         SortableTable(Array(rows.reversed())) { sort in
           TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.id })) { row in
