@@ -1,6 +1,7 @@
 import AppKit
 import AppContracts
 import DesignSystem
+import FeatureAccounts
 import FeatureAllocation
 import PortfolioIO
 import PortfolioCore
@@ -23,6 +24,9 @@ import SwiftUI
     + [Scene(id: "security-detail", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview)]
+    + ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
+      Scene(id: $0, section: .groups)
+    }
     + ["allocation-comparison", "allocation-comparison-privacy"].map {
       Scene(id: $0, section: .allocation)
     }
@@ -101,6 +105,21 @@ import SwiftUI
           portfolioIds: document.portfolios.map(\.id).sorted(),
           accountIds: document.accounts.map(\.id).sorted())]
       }
+      if scene.id.hasPrefix("group-editor") {
+        document.accounts += [
+          Account(id: "screenshot-inactive-cash", name: "Archived cash", currency: "EUR", retired: true),
+          Account(id: "screenshot-inactive-usd", name: "Archived USD", currency: "USD", retired: true),
+        ]
+        document.portfolios += [
+          Portfolio(id: "screenshot-inactive-depot", name: "Archived investments", retired: true),
+          Portfolio(id: "screenshot-inactive-shares", name: "Archived shares", retired: true),
+        ]
+        document.portfolioGroups = [PortfolioGroup(
+          id: "screenshot-group", name: "Cockpit Example",
+          portfolioIds: ["screenshot-inactive-depot", "screenshot-inactive-shares"],
+          accountIds: ["screenshot-inactive-cash", "screenshot-inactive-usd"],
+          accountWeights: ["screenshot-inactive-cash": 2500])]
+      }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
       let model = scene.section == nil
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
@@ -137,6 +156,17 @@ import SwiftUI
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id))
         .overlay {
+          if scene.id.hasPrefix("group-editor") {
+            Color.black.opacity(0.18)
+            PortfolioGroupEditor(
+              original: document.portfolioGroups?.first, model: model,
+              showInactive: scene.id == "group-editor-inactive", onSave: { _ in })
+              .environment(\.hidesFinancialValues, scene.id == "group-editor-privacy")
+              .tint(WorkbenchStyle.accent)
+              .background(.background)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
           if scene.id.hasPrefix("classification-editor") {
             Color.black.opacity(0.18)
             TaxonomySheet(

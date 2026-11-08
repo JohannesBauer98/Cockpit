@@ -15,6 +15,11 @@
     "securities",
     "security-detail"
   ],
+  "native/Sources/CockpitApp/Features/Accounts/Views/PortfolioGroupEditor.swift": [
+    "group-editor",
+    "group-editor-inactive",
+    "group-editor-privacy"
+  ],
   "native/Sources/CockpitApp/Features/Accounts/Views/GroupedAccountsPage.swift": [
     "groups"
   ],
