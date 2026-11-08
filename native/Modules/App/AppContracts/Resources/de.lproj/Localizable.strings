@@ -1762,3 +1762,11 @@
 "Add to target" = "Zuführen";
 "Reduce to target" = "Reduzieren";
 "Please review the quote source." = "Bitte die Kursquelle prüfen.";
+"Show inactive" = "Inaktive anzeigen";
+"%@ inactive entries" = "%@ inaktive Einträge";
+"%@ selected inactive entries are hidden." = "%@ ausgewählte inaktive Einträge sind ausgeblendet.";
+"Your selection is preserved." = "Die Auswahl bleibt erhalten.";
+"Try another search, member type or show inactive entries." = "Versuche einen anderen Suchbegriff oder Typ oder blende inaktive Einträge ein.";
+"%@ active · %@ inactive" = "%@ aktiv · %@ inaktiv";
+"%@ active" = "%@ aktiv";
+"%@ inactive selected" = "davon %@ inaktiv";
