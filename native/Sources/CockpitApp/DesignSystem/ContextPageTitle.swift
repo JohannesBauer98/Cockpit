@@ -19,6 +19,7 @@ package struct MoreActionsMenu<Content: View>: View {
     }
     .menuStyle(.borderlessButton)
     .menuIndicator(.hidden)
+    .tint(.secondary)
     .fixedSize()
     .help(title)
     .accessibilityLabel(title)
@@ -67,13 +68,10 @@ package struct ContextPageTitle<Choices: View, Options: View, Actions: View>: Vi
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) {
         Menu(content: choices) {
-          HStack(spacing: 8) {
-            Text(title).font(.system(size: 26, weight: .semibold)).tracking(-0.5)
-              .lineLimit(1)
-            Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
-          }
+          Text(title).font(.system(size: 26, weight: .semibold)).tracking(-0.5)
+            .lineLimit(1).foregroundStyle(.primary)
         }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden)
+        .menuStyle(.borderlessButton).menuIndicator(.visible).tint(.primary)
         .fixedSize(horizontal: true, vertical: false)
         .help(switchLabel).accessibilityLabel(switchLabel).accessibilityValue(title)
         options()
