@@ -57,7 +57,7 @@ private struct CockpitApp: App {
           ).disabled(!model.databaseReady)
           Button(L10n.text("Back Up Database …"), action: model.chooseBackup).disabled(
             !model.databaseReady)
-        }.disabled(walkthrough.isPresented)
+        }
       }
       CommandGroup(after: .undoRedo) {
         Group {
@@ -65,7 +65,7 @@ private struct CockpitApp: App {
             !model.databaseReady || model.history.isEmpty)
           Button(L10n.text("Redo Change"), action: model.redo).disabled(
             !model.databaseReady || !model.redoAvailable)
-        }.disabled(walkthrough.isPresented)
+        }
       }
       CommandGroup(after: .toolbar) {
         Group {
@@ -76,7 +76,7 @@ private struct CockpitApp: App {
           Divider()
           Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
             !model.databaseReady)
-        }.disabled(walkthrough.isPresented)
+        }
       }
       CommandGroup(replacing: .help) {
         Button(L10n.text("Replay Tour")) { walkthrough.replay() }

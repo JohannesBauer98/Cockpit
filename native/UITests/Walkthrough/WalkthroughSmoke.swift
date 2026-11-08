@@ -3,6 +3,7 @@ import FeatureWalkthrough
 import Foundation
 import PortfolioCore
 import PortfolioIO
+import PortfolioPersistence
 
 @testable import CockpitApp
 
@@ -41,6 +42,29 @@ struct WalkthroughSmokeSuite: ViewCheckSuite {
         ? "Schritt 6 von 6" : "Step 6 of 6"),
       "The tour exposes localized copy and progress")
 
+    state.show(.overview)
+    state.recordInteraction("imports")
+    try require(state.triedSteps.isEmpty, "Unrelated controls do not complete the current tour activity")
+    state.recordInteraction("period")
+    try require(state.triedSteps.contains(.overview), "Changing the actual period records a tried activity")
+    state.show(.analysis)
+    state.recordInteraction("allocation-view")
+    try require(state.triedSteps.contains(.analysis), "The real allocation switch reports its activity through the shared guidance callback")
+    state.restart()
+    try require(state.step == .welcome && state.triedSteps.isEmpty, "A replay starts with fresh activity feedback")
+    for viewport in [CGSize(width: 1080, height: 700), CGSize(width: 1360, height: 900)] {
+      for target in [CGRect(x: 15, y: 330, width: 190, height: 30),
+        CGRect(x: viewport.width - 355, y: 90, width: 330, height: 30),
+        CGRect(x: 300, y: 290, width: 330, height: 30),
+        CGRect(x: 0, y: viewport.height - 28, width: viewport.width, height: 28)] {
+        let placement = WalkthroughPlacement.resolve(target: target, viewport: viewport,
+          card: CGSize(width: 350, height: 270), centered: false)
+        try require(CGRect(origin: .zero, size: viewport).contains(placement.frame)
+          && !placement.frame.intersects(target),
+          "Contextual cards stay inside the viewport without covering the highlighted control")
+      }
+    }
+
     let preferences = WalkthroughPreferences(directory: root, defaults: nil)
     let coordinator = WalkthroughCoordinator(preferences: preferences)
     coordinator.offerIfNeeded(hasOpenDocument: false)
@@ -78,7 +102,8 @@ struct WalkthroughSmokeSuite: ViewCheckSuite {
       directory: root.appendingPathComponent("finder"), defaults: nil))
     finder.offerIfNeeded(hasOpenDocument: false)
     finder.openedDocument()
-    try require(!finder.isPresented, "A late Finder document dismisses the automatic tour")
+    try require(finder.isPresented && finder.state.step == .overview,
+      "A document opened during the tour becomes the live portfolio without ending the guide")
     let openAtLaunch = WalkthroughCoordinator(preferences: WalkthroughPreferences(
       directory: root.appendingPathComponent("open"), defaults: nil))
     openAtLaunch.offerIfNeeded(hasOpenDocument: true)
@@ -97,34 +122,41 @@ struct WalkthroughSmokeSuite: ViewCheckSuite {
     migrated.offerIfNeeded(hasOpenDocument: false)
     try require(!migrated.isPresented, "Migrated preferences identify an existing installation")
 
-    let savedPreferences = UserDefaults.standard.dictionaryRepresentation()
-    let sample = try WalkthroughSample()
-    let document = sample.model.document
-    let options = sample.model.options
-    let expected = try calculateOverview(document, options: options)
-    try require(sample.model.overview == expected
-      && sample.allocation.totalValue == expected.totalValue,
-      "Native chart and allocation values are computed by existing Core rules")
-    sample.model.period = .month
-    let monthly = try calculateOverview(document, options: sample.model.options)
-    try require(sample.model.period == .month && sample.model.overview == monthly,
-      "Sample chart period changes recalculate only the in-memory report")
-    sample.model.period = .custom
-    sample.model.customStartDate = WorkbenchFormat.day("2025-05-01")!
-    try require(sample.model.options.from == "2025-04-30",
-      "The sample custom period uses the native inclusive-start convention")
-    var edited = document
-    edited.accounts.removeAll()
-    sample.model.document = edited
-    sample.model.createDatabase(root.appendingPathComponent("must-not-exist.sqlite"))
-    sample.model.updateAllQuotes()
-    try require(sample.model.document == document
-      && !FileManager.default.fileExists(atPath: root.appendingPathComponent("must-not-exist.sqlite").path)
-      && sample.model.activeDatabaseURL == nil && sample.model.recentPortfolios.isEmpty
-      && !sample.model.quoteUpdating,
-      "The sample adapter cannot edit, create a file, remember portfolios or download quotes")
-    try require(NSDictionary(dictionary: UserDefaults.standard.dictionaryRepresentation()).isEqual(to: savedPreferences),
-      "Constructing and using the sample does not change application preferences")
+    let emptyModel = AppModel(dataDirectory: root.appendingPathComponent("empty"), catalogDefaults: nil)
+    try require(!emptyModel.databaseReady && emptyModel.document.accounts.isEmpty
+      && emptyModel.document.securities.isEmpty && emptyModel.document.transactions.isEmpty,
+      "An installation without a portfolio contains no generated sample data")
+    let database = root.appendingPathComponent("own.sqlite")
+    let store = try PortfolioStore.createNew(database)
+    let document = try parsePortfolioXML(String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+    try store.save(document, name: "Own portfolio", description: "Isolated tour check")
+    let model = AppModel(store: store)
+    let identity = model.documentIdentity
+    let revision = model.documentRevision
+    let ownDocument = model.document
+    let ownHistory = model.history.map(\.id)
+    let navigation = WalkthroughState()
+    let guide = WalkthroughCoordinator(preferences: reopenedPreferences)
+    guide.replay()
+    for step in WalkthroughStep.allCases {
+      navigation.show(step)
+      if let section = step.section { model.selection = section }
+    }
+    guide.openedDocument()
+    guide.dismiss(.finished)
+    try require(model.activeDatabaseURL == database && model.document == ownDocument
+      && model.documentIdentity == identity && model.documentRevision == revision
+      && model.history.map(\.id) == ownHistory,
+      "Tour navigation uses the open portfolio without creating, importing or editing any data")
+    try require(WalkthroughStep.overview.section == .overview
+      && WalkthroughStep.imports.section == .transfer && WalkthroughStep.analysis.section == .allocation,
+      "Guide destinations are the actual application sections")
+    guide.replay()
+    guide.state.show(.imports)
+    guide.openedDocument()
+    try require(guide.isPresented && guide.state.step == .imports,
+      "Switching documents after file setup preserves the current guide step")
+    guide.dismiss(.skipped)
     let source = try String(contentsOf: existingFile, encoding: .utf8)
     try require(source == "[]", "Existing catalog bytes remain untouched")
     let roundTrip = try JSONDecoder().decode(WalkthroughProgress.self,

@@ -2,265 +2,218 @@ import AppContracts
 import DesignSystem
 import SwiftUI
 
-/// The shell supplies existing app charts; this feature never imports another feature.
-package struct WalkthroughView<Preview: View>: View {
-  @ObservedObject private var state: WalkthroughState
-  private let preview: (WalkthroughStep) -> Preview
-  private let onSkip: () -> Void
-  private let onFinish: () -> Void
-  private let onNewFile: () -> Void
-  private let onOpenFile: () -> Void
+/// Compact help, attached to existing controls by the layer below.
+package struct WalkthroughView: View {
+  @ObservedObject var state: WalkthroughState
+  let hasOpenDocument: Bool
+  var isAtDestination = true
+  var onSkip: () -> Void = {}
+  var onFinish: () -> Void = {}
+  var onNewFile: () -> Void = {}
+  var onReveal: () -> Void = {}
   @AccessibilityFocusState private var headingFocused: Bool
 
-  package init(
-    state: WalkthroughState,
-    onSkip: @escaping () -> Void, onFinish: @escaping () -> Void,
-    onNewFile: @escaping () -> Void, onOpenFile: @escaping () -> Void,
-    @ViewBuilder preview: @escaping (WalkthroughStep) -> Preview
-  ) {
-    self.state = state
-    self.onSkip = onSkip
-    self.onFinish = onFinish
-    self.onNewFile = onNewFile
-    self.onOpenFile = onOpenFile
-    self.preview = preview
-  }
+  private var welcome: Bool { state.step == .welcome }
+  private var tried: Bool { state.triedSteps.contains(state.step) }
 
   package var body: some View {
-    VStack(spacing: 0) {
-      ScrollView {
-        if state.step.isWorkbench { workbench } else { introduction }
+    VStack(alignment: .leading, spacing: welcome ? 22 : 16) {
+      HStack {
+        Label(L10n.text("A quick look around"), systemImage: "sparkle")
+          .font(.system(size: 11, weight: .semibold)).tracking(0.3)
+          .foregroundStyle(WorkbenchStyle.teal)
+        Spacer()
+        Button(action: onSkip) {
+          Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(.secondary).frame(width: 23, height: 23)
+            .background(WorkbenchStyle.background, in: Circle())
+        }
+        .buttonStyle(.plain).keyboardShortcut(.cancelAction)
+        .accessibilityLabel(L10n.text("Skip tour"))
+        .accessibilityIdentifier("walkthrough-skip")
       }
-      .defaultScrollAnchor(.top)
-      .id(state.step)
-      if state.step.isWorkbench { coach }
-      Divider()
-      navigation
+      if welcome {
+        Image(systemName: "chart.line.uptrend.xyaxis")
+          .font(.system(size: 31, weight: .medium)).foregroundStyle(WorkbenchStyle.teal)
+          .frame(width: 68, height: 68)
+          .background(WorkbenchStyle.teal.opacity(0.09), in: RoundedRectangle(cornerRadius: 20))
+          .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(WorkbenchStyle.teal.opacity(0.12)))
+          .accessibilityHidden(true)
+      }
+      VStack(alignment: .leading, spacing: 9) {
+        Text(state.step.title)
+          .font(.system(size: welcome ? 27 : 20, weight: .semibold))
+          .tracking(welcome ? -0.5 : -0.25)
+          .accessibilityAddTraits(.isHeader).accessibilityFocused($headingFocused)
+        Text(state.step == .file && hasOpenDocument
+          ? L10n.text("This is your current portfolio. Use the File menu to open another file or make a backup.")
+          : hasOpenDocument ? state.step.message : state.step.emptyMessage)
+          .font(.system(size: 13)).lineSpacing(3).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      if welcome {
+        HStack(spacing: 7) {
+          Label(L10n.text("About 2 minutes"), systemImage: "clock")
+          Text("·").accessibilityHidden(true)
+          Text(L10n.text("At your own pace"))
+        }.font(.system(size: 11)).foregroundStyle(.secondary)
+      } else if tried {
+        Label(L10n.text("Tried it"), systemImage: "checkmark.circle.fill")
+          .font(.system(size: 11, weight: .medium)).foregroundStyle(WorkbenchStyle.teal)
+      } else if !isAtDestination, let section = state.step.section {
+        Button(L10n.text("Show %@", section.title), action: onReveal)
+          .buttonStyle(.link).font(.system(size: 12))
+          .accessibilityIdentifier("walkthrough-reveal")
+      } else if !hasOpenDocument && state.step != .file {
+        Button(L10n.text("Create your portfolio file …"), action: onNewFile)
+          .buttonStyle(.link).font(.system(size: 12))
+          .accessibilityIdentifier("walkthrough-new")
+      }
+      VStack(spacing: 14) {
+        if !welcome {
+          HStack(spacing: 5) {
+            ForEach(WalkthroughStep.allCases) { step in
+              Capsule().fill(step.index <= state.step.index
+                ? WorkbenchStyle.teal : Color.secondary.opacity(0.14))
+                .frame(height: 3)
+            }
+          }.accessibilityHidden(true)
+        }
+        HStack(spacing: 10) {
+          if welcome {
+            Button(L10n.text("Not now"), action: onSkip)
+              .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(.secondary)
+          } else {
+            Text(state.step.progressLabel).font(.system(size: 11)).foregroundStyle(.secondary)
+              .accessibilityIdentifier("walkthrough-progress")
+          }
+          Spacer(minLength: 4)
+          if !welcome {
+            Button { state.back() } label: {
+              Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
+                .frame(width: 22, height: 22)
+            }.buttonStyle(.borderless).accessibilityLabel(L10n.text("Back"))
+              .accessibilityIdentifier("walkthrough-back")
+          }
+          Button(action: advance) {
+            HStack(spacing: 7) {
+              Text(welcome ? L10n.text("Start tour")
+                : state.step == .finish ? L10n.text("Let's go") : L10n.text("Next"))
+              Image(systemName: state.step == .finish ? "checkmark" : "arrow.right")
+                .font(.system(size: 10, weight: .semibold))
+            }.font(.system(size: 12, weight: .medium)).padding(.vertical, 3)
+          }
+          .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+          .accessibilityIdentifier("walkthrough-next")
+        }
+      }
     }
-    .background(WorkbenchStyle.background)
-    .tint(WorkbenchStyle.accent)
-    .environment(\.locale, AppLanguage.current.locale)
+    .padding(welcome ? 28 : 22)
+    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 17))
+    .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(WorkbenchStyle.panelBorder))
+    .shadow(color: .black.opacity(0.13), radius: 24, y: 9)
+    .tint(WorkbenchStyle.teal)
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("walkthrough")
     .onAppear { headingFocused = true }
     .onChange(of: state.step) { _, _ in headingFocused = true }
-    .onExitCommand(perform: onSkip)
-    .onMoveCommand { direction in
-      if direction == .left { state.back() }
-      if direction == .right { advance() }
-    }
-  }
-
-  private var introduction: some View {
-    VStack(spacing: 20) {
-      Image(systemName: state.step.symbol)
-        .font(.system(size: 36, weight: .medium))
-        .foregroundStyle(WorkbenchStyle.teal)
-        .frame(width: 76, height: 76)
-        .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 18))
-        .accessibilityHidden(true)
-      heading
-      switch state.step {
-      case .welcome:
-        Text(L10n.text("Explore with sample data. Your own files stay untouched."))
-          .foregroundStyle(.secondary)
-        preview(.welcome)
-          .frame(minHeight: 235)
-          .allowsHitTesting(false).accessibilityHidden(true)
-        Label(L10n.text("About 2½ minutes"), systemImage: "clock")
-          .font(.subheadline).foregroundStyle(.secondary)
-      case .file:
-        fileDiagram
-        Text(L10n.text("Already use Portfolio Performance? Import its XML after creating a file."))
-          .font(.subheadline).foregroundStyle(.secondary)
-      case .finish:
-        HStack(spacing: 20) {
-          fileAction("New Portfolio File …", "Start with an empty file", "doc.badge.plus", onNewFile)
-          fileAction("Open File …", "Continue with a Cockpit file", "folder", onOpenFile)
-        }
-        Text(L10n.text("To use Portfolio Performance data, create a file first, then import PP XML."))
-          .font(.subheadline).foregroundStyle(.secondary)
-        Label(
-          L10n.text("Hide values with the eye button. Back up your file from the File menu."),
-          systemImage: "eye"
-        )
-        .font(.subheadline).padding(14).frame(maxWidth: .infinity)
-        .background(WorkbenchStyle.background, in: RoundedRectangle(cornerRadius: 10))
-        Text(L10n.text("Replay this tour from Help.")).font(.caption).foregroundStyle(.secondary)
-      default: EmptyView()
-      }
-    }
-    .multilineTextAlignment(.center)
-    .padding(30)
-    .frame(maxWidth: 880)
-    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 18))
-    .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(WorkbenchStyle.panelBorder))
-    .padding(28)
-    .frame(maxWidth: .infinity)
-  }
-
-  private var heading: some View {
-    VStack(spacing: 10) {
-      Text(state.step.title)
-        .font(.system(size: state.step.isWorkbench ? 27 : 34, weight: .semibold))
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityFocused($headingFocused)
-      Text(state.step.message)
-        .font(.title3).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-    }
-  }
-
-  private var fileDiagram: some View {
-    VStack(spacing: 16) {
-      Label(L10n.text("My Portfolio"), systemImage: "doc.text")
-        .font(.title2.weight(.semibold)).foregroundStyle(WorkbenchStyle.teal)
-        .padding(20)
-      Image(systemName: "arrow.down").foregroundStyle(.tertiary).accessibilityHidden(true)
-      HStack(spacing: 24) {
-        diagramCard("Accounts", "Cash and transactions", "wallet.bifold")
-        diagramCard("Portfolios", "Securities and holdings", "chart.xyaxis.line")
-      }
-    }.padding(.vertical, 10)
-  }
-
-  private func diagramCard(_ title: String, _ caption: String, _ symbol: String) -> some View {
-    VStack(spacing: 9) {
-      Image(systemName: symbol).font(.title).foregroundStyle(WorkbenchStyle.teal)
-        .accessibilityHidden(true)
-      Text(L10n.text(title)).font(.headline)
-      Text(L10n.text(caption)).font(.subheadline).foregroundStyle(.secondary)
-    }
-    .frame(maxWidth: .infinity).padding(24)
-    .background(WorkbenchStyle.background, in: RoundedRectangle(cornerRadius: 12))
-  }
-
-  private func fileAction(
-    _ title: String, _ caption: String, _ symbol: String, _ action: @escaping () -> Void
-  ) -> some View {
-    Button(action: action) {
-      VStack(spacing: 12) {
-        Image(systemName: symbol).font(.system(size: 34)).foregroundStyle(WorkbenchStyle.teal)
-          .accessibilityHidden(true)
-        Text(L10n.text(title)).font(.headline)
-        Text(L10n.text(caption)).font(.subheadline).foregroundStyle(.secondary)
-      }
-      .padding(26).frame(maxWidth: .infinity, minHeight: 160)
-      .background(WorkbenchStyle.background, in: RoundedRectangle(cornerRadius: 12))
-      .contentShape(RoundedRectangle(cornerRadius: 12))
-    }
-    .buttonStyle(.plain)
-    .accessibilityIdentifier(title == "Open File …" ? "walkthrough-open" : "walkthrough-new")
-  }
-
-  private var workbench: some View {
-    HStack(alignment: .top, spacing: 0) {
-      sidebar.frame(width: 200)
-      VStack(alignment: .leading, spacing: 18) {
-        HStack {
-          Text(state.step == .overview ? L10n.text("Overview")
-            : state.step == .imports ? L10n.text("Import & Export") : L10n.text("Allocation"))
-            .font(.largeTitle.weight(.semibold))
-          Spacer()
-          Label(L10n.text("Sample portfolio"), systemImage: "square.stack.3d.up")
-            .font(.caption.weight(.medium)).foregroundStyle(WorkbenchStyle.teal)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(WorkbenchStyle.teal.opacity(0.10), in: Capsule())
-        }
-        if state.step == .imports {
-          WalkthroughImportPreview()
-        } else {
-          preview(state.step)
-            .accessibilityLabel(L10n.text("Read-only sample portfolio"))
-        }
-
-      }
-      .padding(24)
-    }
-  }
-
-  // Keep the explanation visible even when the sample content needs scrolling at 1080 × 700.
-  private var coach: some View {
-    HStack {
-      Spacer(minLength: 0)
-      VStack(alignment: .leading, spacing: 10) {
-        heading
-        Text(state.step == .overview
-          ? L10n.text("All values shown are sample data.")
-          : state.step == .imports
-            ? L10n.text("This tour does not import anything.")
-            : L10n.text("Start with one view. Explore the rest later."))
-          .font(.subheadline).foregroundStyle(.secondary)
-      }
-      .padding(20).frame(maxWidth: 720, alignment: .leading)
-      .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 14))
-      .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(WorkbenchStyle.teal.opacity(0.35)))
-    }
-    .padding(.horizontal, 24).padding(.bottom, 16)
-  }
-
-  private var sidebar: some View {
-    VStack(alignment: .leading, spacing: 5) {
-      Label("Cockpit", systemImage: "chart.line.uptrend.xyaxis")
-        .font(.headline).foregroundStyle(WorkbenchStyle.teal).padding(.bottom, 14)
-      sidebarGroup("Portfolio", [.overview, .securities, .accounts, .groups, .watchlists])
-      sidebarGroup("Analysis", [.performance, .allocation, .trades, .payments, .dashboards])
-      sidebarGroup("Transactions & Import", [.transactions, .plans, .transfer])
-      sidebarGroup("Administration", [.currencies, .settings])
-    }
-    .padding(14)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(.quaternary.opacity(0.45))
-    .accessibilityElement(children: .combine)
-  }
-
-  private func sidebarGroup(_ title: String, _ sections: [AppSection]) -> some View {
-    VStack(alignment: .leading, spacing: 3) {
-      Text(L10n.text(title)).font(.caption).foregroundStyle(.secondary).padding(.top, 8)
-      ForEach(sections) { section in
-        let selected = (state.step == .overview && section == .overview)
-          || (state.step == .imports && section == .transfer)
-          || (state.step == .analysis && section == .allocation)
-        Label(section.title, systemImage: section.icon)
-          .font(.subheadline).lineLimit(1).padding(.vertical, 5).padding(.horizontal, 6)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .foregroundStyle(selected ? WorkbenchStyle.teal : Color.primary)
-          .background(selected ? WorkbenchStyle.teal.opacity(0.13) : .clear,
-            in: RoundedRectangle(cornerRadius: 6))
-      }
-    }
-  }
-
-  private var navigation: some View {
-    HStack(spacing: 16) {
-      if state.step != .finish {
-        Button(L10n.text("Skip tour"), action: onSkip)
-          .accessibilityIdentifier("walkthrough-skip")
-      }
-      Button(L10n.text("Back")) { state.back() }
-        .disabled(state.step == .welcome)
-        .accessibilityIdentifier("walkthrough-back")
-      Spacer(minLength: 8)
-      HStack(spacing: 8) {
-        ForEach(WalkthroughStep.allCases) { step in
-          Circle().fill(step == state.step ? WorkbenchStyle.teal : Color.secondary.opacity(0.25))
-            .frame(width: 8, height: 8)
-        }
-      }.accessibilityHidden(true)
-      Text(state.step.progressLabel).font(.subheadline).foregroundStyle(.secondary)
-        .accessibilityIdentifier("walkthrough-progress")
-      Spacer(minLength: 8)
-      Button(
-        state.step == .welcome ? L10n.text("Start tour")
-          : state.step == .finish ? L10n.text("Finish tour") : L10n.text("Next"),
-        action: advance
-      )
-      .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
-      .accessibilityIdentifier("walkthrough-next")
-    }
-    .padding(.horizontal, 28).padding(.vertical, 18)
-    .background(WorkbenchStyle.panel)
   }
 
   private func advance() {
     if state.step == .finish { onFinish() } else { state.next() }
+  }
+}
+
+private struct GuideArrow: Shape {
+  func path(in rect: CGRect) -> Path {
+    Path { path in
+      path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+      path.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+      path.closeSubpath()
+    }
+  }
+}
+
+private struct WalkthroughOverlay: View {
+  @ObservedObject var state: WalkthroughState
+  let anchors: [String: Anchor<CGRect>]
+  let hasOpenDocument: Bool
+  let isAtDestination: Bool
+  let onSkip: () -> Void
+  let onFinish: () -> Void
+  let onNewFile: () -> Void
+  let onReveal: () -> Void
+  @State private var height: CGFloat = 0
+
+  var body: some View {
+    GeometryReader { proxy in
+      let welcome = state.step == .welcome
+      let centered = welcome || state.step == .finish
+      let width = min(welcome ? 420.0 : 350.0, proxy.size.width - 40)
+      let placement = WalkthroughPlacement.resolve(
+        target: anchors[state.step.target].map { proxy[$0] }, viewport: proxy.size,
+        card: CGSize(width: width, height: height > 0 ? height : 280), centered: centered)
+      if centered {
+        Color.black.opacity(0.10).allowsHitTesting(false).accessibilityHidden(true)
+      }
+      WalkthroughView(
+        state: state, hasOpenDocument: hasOpenDocument, isAtDestination: isAtDestination,
+        onSkip: onSkip, onFinish: onFinish, onNewFile: onNewFile, onReveal: onReveal)
+        .frame(width: width).fixedSize(horizontal: false, vertical: true)
+        .background {
+          GeometryReader { card in
+            Color.clear
+              .onAppear { height = card.size.height }
+              .onChange(of: card.size.height) { _, value in height = value }
+          }
+        }
+        .offset(x: placement.frame.minX, y: placement.frame.minY)
+      if let arrow = placement.arrow, let point = placement.arrowPoint {
+        GuideArrow().fill(WorkbenchStyle.panel)
+          .frame(width: 17, height: 10)
+          .rotationEffect(.degrees(arrow == .top ? 0 : arrow == .bottom ? 180 : arrow == .leading ? -90 : 90))
+          .position(point).allowsHitTesting(false).accessibilityHidden(true)
+      }
+    }
+    .animation(.easeInOut(duration: 0.18), value: state.step)
+  }
+}
+
+private struct WalkthroughGuide: ViewModifier {
+  @ObservedObject var state: WalkthroughState
+  let isPresented: Bool
+  let hasOpenDocument: Bool
+  let isAtDestination: Bool
+  let onSkip: () -> Void
+  let onFinish: () -> Void
+  let onNewFile: () -> Void
+  let onReveal: () -> Void
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.guidanceTarget, isPresented ? state.step.target : nil)
+      .environment(\.guidanceInteraction, { [isPresented, state] target in
+        if isPresented { state.recordInteraction(target) }
+      })
+      .overlayPreferenceValue(GuidanceBounds.self) { anchors in
+        if isPresented {
+          WalkthroughOverlay(state: state, anchors: anchors, hasOpenDocument: hasOpenDocument,
+            isAtDestination: isAtDestination, onSkip: onSkip, onFinish: onFinish,
+            onNewFile: onNewFile, onReveal: onReveal)
+        }
+      }
+  }
+}
+
+extension View {
+  package func walkthroughGuide(
+    state: WalkthroughState, isPresented: Bool, hasOpenDocument: Bool, isAtDestination: Bool = true,
+    onSkip: @escaping () -> Void = {}, onFinish: @escaping () -> Void = {},
+    onNewFile: @escaping () -> Void = {}, onReveal: @escaping () -> Void = {}
+  ) -> some View {
+    modifier(WalkthroughGuide(state: state, isPresented: isPresented, hasOpenDocument: hasOpenDocument,
+      isAtDestination: isAtDestination, onSkip: onSkip, onFinish: onFinish,
+      onNewFile: onNewFile, onReveal: onReveal))
   }
 }
