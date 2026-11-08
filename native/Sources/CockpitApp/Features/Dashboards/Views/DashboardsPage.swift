@@ -62,6 +62,7 @@ package struct DashboardsPage: View {
   @State private var expanded: [String: Bool] = [:]
   @State private var completed: AnalysisKey?
   @State private var failure: String?
+  @State private var showingProfiles = false
 
   private var dashboard: Dashboard? {
     model.document.dashboards.first { $0.id == selection } ?? model.document.dashboards.first
@@ -84,42 +85,40 @@ package struct DashboardsPage: View {
         VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { dashboardPage }
       }
       .task(id: key) { await load() }
+      .sheet(isPresented: $showingProfiles) {
+        ChartProfilesSheet(model: model, initialSet: .assets, initialProfileId: nil, onSave: { _ in })
+      }
     }
   }
 
   @ViewBuilder private var dashboardPage: some View {
-    PageTitle(
-      title: "Dashboards",
-      subtitle: L10n.text("Custom views for metrics and charts.")
-    ) {
-      ChartProfileManagerButton(model: model, initialSet: .assets)
-      Button {
-        editor = EditableItem(row: nil)
-      } label: {
-        Label(L10n.text("Add Dashboard"), systemImage: "plus")
-      }.buttonStyle(.borderedProminent)
-    }
     if let dashboard {
-      HStack {
-        Picker(
-          "Dashboard",
-          selection: Binding(
-            get: { dashboard.id },
-            set: {
-              selection = $0
-              expanded = [:]
-            })
-        ) {
-          ForEach(model.document.dashboards) { Text($0.name).tag($0.id) }
-        }.frame(maxWidth: 330)
-        Button {
-          editor = EditableItem(row: dashboard)
-        } label: {
-          Label(L10n.text("Edit"), systemImage: "pencil")
+      ContextPageTitle(
+        title: dashboard.name, subtitle: "Dashboards", switchLabel: L10n.text("Switch dashboard")
+      ) {
+        ForEach(model.document.dashboards) { item in
+          Button {
+            selection = item.id
+            expanded = [:]
+          } label: {
+            if item.id == dashboard.id { Label(item.name, systemImage: "checkmark") }
+            else { Text(item.name) }
+          }
         }
-        Spacer()
-        ReportScopePicker(model: model)
-      }
+        Divider()
+        Button { editor = EditableItem(row: nil) } label: {
+          Label(L10n.text("Add Dashboard"), systemImage: "plus")
+        }
+      } options: {
+        MoreActionsMenu(L10n.text("More actions for %@", dashboard.name)) {
+          Button { editor = EditableItem(row: dashboard) } label: {
+            Label(L10n.text("Edit Dashboard"), systemImage: "pencil")
+          }
+          Button { showingProfiles = true } label: {
+            Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
+          }
+        }
+      } actions: { ReportScopePicker(model: model) }
       if !pending, let failure {
         DataWarnings(
           title: L10n.text("Could Not Calculate Dashboard"), messages: [failure])
@@ -135,6 +134,16 @@ package struct DashboardsPage: View {
         dashboardLayout(dashboard)
       }
     } else {
+      PageTitle(title: "Dashboards", subtitle: L10n.text("Custom views for metrics and charts.")) {
+        MoreActionsMenu(L10n.text("More actions for %@", "Dashboards")) {
+          Button { showingProfiles = true } label: {
+            Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
+          }
+        }
+        Button { editor = EditableItem(row: nil) } label: {
+          Label(L10n.text("Add Dashboard"), systemImage: "plus")
+        }.buttonStyle(.borderedProminent)
+      }
       Panel {
         EmptyPanel(
           L10n.text("No Dashboards"),

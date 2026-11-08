@@ -796,6 +796,9 @@
 "Monthly" = "Monatlich";
 "Months" = "Monate";
 "More actions for %@" = "Weitere Aktionen für %@";
+"Switch dashboard" = "Dashboard wechseln";
+"Switch account group" = "Kontengruppe wechseln";
+"No account groups yet" = "Noch keine Kontengruppen";
 "More results are available. Refine your search." = "Weitere Treffer verfügbar. Verfeinere den Suchbegriff.";
 "Move Column Left" = "Spalte nach links verschieben";
 "Move Column Right" = "Spalte nach rechts verschieben";
