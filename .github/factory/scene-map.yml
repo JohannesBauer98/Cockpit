@@ -106,7 +106,8 @@
     "walkthrough-finish",
     "walkthrough-overview-narrow",
     "walkthrough-analysis-dark",
-    "index-currency-repair"
+    "index-currency-repair",
+    "walkthrough-overview-month"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -139,7 +140,8 @@
     "walkthrough-analysis",
     "walkthrough-finish",
     "walkthrough-overview-narrow",
-    "walkthrough-analysis-dark"
+    "walkthrough-analysis-dark",
+    "walkthrough-overview-month"
   ],
   "native/Sources/CockpitApp/AppShell/Services/QuoteRefresh.swift": [
     "quote-warnings"
@@ -162,7 +164,8 @@
     "walkthrough-analysis",
     "walkthrough-finish",
     "walkthrough-overview-narrow",
-    "walkthrough-analysis-dark"
+    "walkthrough-analysis-dark",
+    "walkthrough-overview-month"
   ],
   "native/Sources/CockpitApp/AppShell/Views/WalkthroughPresentation.swift": [
     "walkthrough-welcome",
@@ -172,7 +175,8 @@
     "walkthrough-analysis",
     "walkthrough-finish",
     "walkthrough-overview-narrow",
-    "walkthrough-analysis-dark"
+    "walkthrough-analysis-dark",
+    "walkthrough-overview-month"
   ],
   "native/Sources/CockpitApp/AppShell/Services/WalkthroughCoordinator.swift": [
     "walkthrough-welcome",

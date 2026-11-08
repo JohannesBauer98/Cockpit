@@ -25,7 +25,8 @@ import SwiftUI
 
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
     + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
-    + [Scene(id: "walkthrough-overview-narrow", section: nil),
+    + [Scene(id: "walkthrough-overview-month", section: nil),
+       Scene(id: "walkthrough-overview-narrow", section: nil),
        Scene(id: "walkthrough-analysis-dark", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
@@ -272,6 +273,11 @@ import SwiftUI
           }
           guard !model.busy, model.error == nil else { throw CaptureError.reportFailed }
           try await Task.sleep(for: .seconds(2))
+          if scene.id == "walkthrough-overview-month" {
+            // Change the period after the first frame, matching the interactive regression.
+            walkthroughSample?.model.period = .month
+            try await Task.sleep(for: .milliseconds(200))
+          }
           window.contentView?.layoutSubtreeIfNeeded()
           window.displayIfNeeded()
           let content = hosting.view
