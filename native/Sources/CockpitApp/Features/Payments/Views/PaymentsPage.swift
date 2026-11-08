@@ -70,10 +70,13 @@ package struct PaymentsPage: View {
       if matrix.totals.isEmpty {
         Panel {
           EmptyPanel(
-            L10n.text("No Payments in This Period"),
-            L10n.text(
+            title: L10n.text("No Payments in This Period"),
+            message: L10n.text(
               "Choose another payment type, period or reporting scope."),
-            symbol: "banknote")
+            symbol: "banknote"
+          ) {
+            if mode.usesGross { displayMenu }
+          }
         }
       } else {
         results(report, matrix: matrix)
@@ -88,25 +91,14 @@ package struct PaymentsPage: View {
     Picker(L10n.text("Payment Type"), selection: $mode) {
       ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
     }.frame(maxWidth: 200)
-    if mode.usesGross {
-      Toggle(L10n.text("Gross"), isOn: $gross).help(L10n.text("Income before fees and taxes"))
-    }
+    Picker(L10n.text("Payment View"), selection: $view) {
+      ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+    }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
     Spacer(minLength: 0)
     PeriodPicker(model: model)
   }
 
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
-    HStack {
-      Picker(L10n.text("Payment View"), selection: $view) {
-        ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
-      Spacer()
-      if view == .chart || view == .matrix {
-        Picker(L10n.text("Grouping"), selection: $grouping) {
-          ForEach(PaymentGrouping.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.frame(maxWidth: 170)
-      }
-    }
     switch view {
     case .chart: chartPanel(matrix, currency: report.currency)
     case .matrix: matrixPanel(matrix, currency: report.currency)
@@ -116,9 +108,9 @@ package struct PaymentsPage: View {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
           PanelTitle(
-            L10n.text("Related Transactions"),
-            L10n.text("%@ original transactions for this report", String(rows.count))
-          )
+            title: L10n.text("Related Transactions"),
+            subtitle: L10n.text("%@ original transactions for this report", String(rows.count))
+          ) { if mode.usesGross { displayMenu } }
           .padding([.horizontal, .top], 14)
           if rows.isEmpty {
             EmptyPanel(
@@ -129,6 +121,42 @@ package struct PaymentsPage: View {
           }
         }
       }
+    }
+  }
+
+  private var displaySummary: String {
+    var labels: [String] = []
+    if view == .chart || view == .matrix { labels.append(L10n.legacyText(grouping.rawValue)) }
+    if mode.usesGross { labels.append(gross ? L10n.text("Gross") : L10n.text("Net")) }
+    if view == .chart && cumulative && grouping != .year {
+      labels.append(L10n.text("Cumulative by Year"))
+    }
+    return labels.joined(separator: " · ")
+  }
+
+  private var displayMenu: some View {
+    HStack(spacing: 6) {
+      Text(displaySummary).font(.caption).foregroundStyle(.secondary)
+      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Payments"))) {
+        displayOptions
+      }
+    }
+  }
+
+  @ViewBuilder private var displayOptions: some View {
+    if view == .chart || view == .matrix {
+      Picker(L10n.text("Grouping"), selection: $grouping) {
+        ForEach(PaymentGrouping.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+      }
+    }
+    if mode.usesGross {
+      Toggle(L10n.text("Gross"), isOn: $gross).help(L10n.text("Income before fees and taxes"))
+    }
+    if view == .chart && grouping != .year {
+      Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
+    }
+    if view == .matrix {
+      Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired)
     }
   }
 
@@ -186,7 +214,7 @@ package struct PaymentsPage: View {
           title: mode.title,
           subtitle: L10n.text("Total in Period · %@", total)
         ) {
-          if grouping != .year { Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative) }
+          displayMenu
         }
         PaymentsChart(
           matrix: matrix, grouping: grouping, currency: currency,
@@ -227,14 +255,20 @@ package struct PaymentsPage: View {
               "%@ assets · Total covers the entire reporting period",
               String(matrix.rows.count))
         ) {
-          Button {
-            export(matrix, currency: currency)
-          } label: {
-            Label(L10n.text("Export Matrix as CSV …"), systemImage: "square.and.arrow.up")
+          HStack(spacing: 6) {
+            Text(displaySummary).font(.caption).foregroundStyle(.secondary)
+            MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Payment Matrix"))) {
+              displayOptions
+              Divider()
+              Button {
+                export(matrix, currency: currency)
+              } label: {
+                Label(L10n.text("Export Matrix as CSV …"), systemImage: "square.and.arrow.up")
+              }
+            }
           }
         }
         HStack {
-          Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired)
           Spacer(minLength: 0)
           if maxPage > 0 {
             Button {
@@ -334,6 +368,7 @@ package struct PaymentsPage: View {
           ) {
             ForEach(years, id: \.self) { Text(String($0)).tag($0) }
           }.frame(maxWidth: 175)
+          if mode.usesGross { displayMenu }
         }
         LazyVGrid(
           columns: [GridItem(.adaptive(minimum: 112), spacing: 8)],

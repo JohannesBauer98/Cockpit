@@ -1,5 +1,6 @@
 {
   "native/Sources/CockpitApp/AppShell/Views/*": [
+    "data-check",
     "overview",
     "watchlist",
     "security-detail"
@@ -30,7 +31,11 @@
     "allocation-comparison-privacy"
   ],
   "native/Sources/CockpitApp/Features/Analysis/Views/*": [
+    "performance",
     "trades"
+  ],
+  "native/Sources/CockpitApp/Features/Currencies/Views/*": [
+    "currencies"
   ],
   "native/Sources/CockpitApp/Features/Bookings/Views/*": [
     "transactions"
@@ -45,6 +50,15 @@
     "settings"
   ],
   "native/Sources/CockpitApp/DesignSystem/*": [
+    "securities",
+    "groups",
+    "performance",
+    "allocation",
+    "trades",
+    "transactions",
+    "plans",
+    "currencies",
+    "data-check",
     "overview",
     "dashboard",
     "payments",
@@ -57,6 +71,7 @@
     "dashboard"
   ],
   "native/Sources/CockpitApp/ScreenshotScenes.swift": [
+    "data-check",
     "overview",
     "dashboard",
     "payments",

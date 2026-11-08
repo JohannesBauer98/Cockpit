@@ -74,15 +74,15 @@ package struct BookingPage: View {
           title: L10n.text("Transaction Journal"),
           subtitle: L10n.text("%@ visible transactions", String(rows.count))
         ) {
-          Menu {
-            Button(L10n.text("Current view as CSV …")) {
-              export(ordered, document: document, filename: "Buchungsansicht.csv")
-            }.disabled(ordered.isEmpty)
-            Button(L10n.text("Selection as CSV …")) {
-              export(selected, document: document, filename: "Buchungsauswahl.csv")
-            }.disabled(selected.isEmpty)
-          } label: {
-            Label(L10n.text("Export"), systemImage: "square.and.arrow.up")
+          MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction Journal"))) {
+            Menu(L10n.text("Export")) {
+              Button(L10n.text("Current view as CSV …")) {
+                export(ordered, document: document, filename: "Buchungsansicht.csv")
+              }.disabled(ordered.isEmpty)
+              Button(L10n.text("Selection as CSV …")) {
+                export(selected, document: document, filename: "Buchungsauswahl.csv")
+              }.disabled(selected.isEmpty)
+            }
           }.disabled(rows.isEmpty)
         }.padding([.top, .horizontal], 14)
         ViewThatFits(in: .horizontal) {

@@ -22,35 +22,31 @@ package struct GroupedAccountsPage: View {
     let groups = model.document.portfolioGroups ?? []
     let selected = groups.first { $0.id == selectedId } ?? groups.first
     let hasMembers = !model.document.accounts.isEmpty || !model.document.portfolios.isEmpty
-    PageTitle(
-      title: L10n.text("Account Groups"),
-      subtitle: L10n.text("Analyze selected accounts and portfolios together.")
-    ) {
-      Button {
-        editor = EditableItem(row: nil)
-      } label: {
-        Label(L10n.text("Create group"), systemImage: "plus")
-      }.buttonStyle(.borderedProminent).disabled(!hasMembers)
-    }
-    DataWarnings(
-      title: L10n.text("Notes on imported groups"),
-      messages: model.document.warnings.filter { $0.hasPrefix("PP-Gruppe ") })
     if let selected {
-      HStack {
-        Picker(
-          L10n.text("Account group"),
-          selection: Binding(get: { selected.id }, set: { selectedId = $0 })
-        ) {
-          ForEach(groups) { group in Text(group.name).tag(group.id) }
-        }.frame(maxWidth: 290)
-        Button {
-          editor = EditableItem(row: selected)
-        } label: {
-          Label(L10n.text("Edit"), systemImage: "pencil")
+      ContextPageTitle(
+        title: selected.name, subtitle: L10n.text("Account Groups"),
+        switchLabel: L10n.text("Switch account group")
+      ) {
+        ForEach(groups) { group in
+          Button { selectedId = group.id } label: {
+            if group.id == selected.id { Label(group.name, systemImage: "checkmark") }
+            else { Text(group.name) }
+          }
         }
-        Spacer(minLength: 0)
-        PeriodPicker(model: model)
-      }
+        Divider()
+        Button { editor = EditableItem(row: nil) } label: {
+          Label(L10n.text("Create group"), systemImage: "plus")
+        }.disabled(!hasMembers)
+      } options: {
+        MoreActionsMenu(L10n.text("More actions for %@", selected.name)) {
+          Button { editor = EditableItem(row: selected) } label: {
+            Label(L10n.text("Edit"), systemImage: "pencil")
+          }
+        }
+      } actions: { PeriodPicker(model: model) }
+      DataWarnings(
+        title: L10n.text("Notes on imported groups"),
+        messages: model.document.warnings.filter { $0.hasPrefix("PP-Gruppe ") })
       if let error {
         DataWarnings(
           title: L10n.text("Could not value the account group"), messages: [error])
@@ -78,9 +74,15 @@ package struct GroupedAccountsPage: View {
         }
       }
     } else {
+      PageTitle(
+        L10n.text("Account Groups"),
+        L10n.text("Analyze selected accounts and portfolios together."))
+      DataWarnings(
+        title: L10n.text("Notes on imported groups"),
+        messages: model.document.warnings.filter { $0.hasPrefix("PP-Gruppe ") })
       Panel {
         EmptyPanel(
-          title: "Noch keine Kontengruppen",
+          title: L10n.text("No account groups yet"),
           message: L10n.text(
             "A group can report on accounts and portfolios together."),
           symbol: "rectangle.3.group"

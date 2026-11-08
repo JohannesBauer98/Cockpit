@@ -398,6 +398,7 @@ package struct PerformanceProfilePanel: View {
   @Binding package var selection: String
   @State private var rendered: DashboardReportResult?
   @State private var completed: AnalysisKey?
+  @State private var showingProfiles = false
 
   private var profiles: [ChartProfile] {
     DashboardChartCatalog(model.document.chartProfiles).profiles(isReturn: true)
@@ -416,10 +417,16 @@ package struct PerformanceProfilePanel: View {
           title: L10n.text("Return over Time"),
           subtitle: L10n.text("Time-weighted return and selected comparisons")
         ) {
-          ChartProfileManagerButton(
-            model: model, initialSet: .performance, initialProfileId: profileId
-          ) { profile in
-            if profile?.set == .performance { selection = profile?.id ?? "" }
+          HStack(spacing: 8) {
+            if !profiles.isEmpty {
+              ChartProfilePicker(profiles: profiles, selection: $selection)
+                .labelsHidden().frame(maxWidth: 250)
+            }
+            MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Return over Time"))) {
+              Button { showingProfiles = true } label: {
+                Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
+              }
+            }
           }
         }
         if profiles.isEmpty {
@@ -428,7 +435,6 @@ package struct PerformanceProfilePanel: View {
             currency: model.overview?.baseCurrency ?? model.document.baseCurrency,
             returnSeries: true)
         } else {
-          ChartProfilePicker(profiles: profiles, selection: $selection).frame(maxWidth: 350)
           if completed != key {
             ProgressView(L10n.text("Calculating Chart"))
               .frame(maxWidth: .infinity, minHeight: 110)
@@ -449,6 +455,11 @@ package struct PerformanceProfilePanel: View {
       }.padding(14)
     }
     .task(id: key) { await load() }
+    .sheet(isPresented: $showingProfiles) {
+      ChartProfilesSheet(model: model, initialSet: .performance, initialProfileId: profileId) { profile in
+        if profile?.set == .performance { selection = profile?.id ?? "" }
+      }
+    }
     .onChange(of: model.documentIdentity) { _, _ in
       completed = nil
       rendered = nil

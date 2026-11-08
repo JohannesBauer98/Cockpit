@@ -33,9 +33,9 @@ package struct TradesPage: View {
       $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
     }
     PageTitle(
-      "Trades", L10n.text("Open positions and completed trades by portfolio."))
+      title: "Trades", subtitle: L10n.text("Open positions and completed trades by portfolio.")
+    ) { ReportScopePicker(model: model) }
     HStack(alignment: .top) {
-      ReportScopePicker(model: model).labelsHidden()
       Spacer(minLength: 12)
       PeriodPicker(model: model)
     }
@@ -77,7 +77,10 @@ package struct TradesPage: View {
   private var filters: some View {
     HStack(spacing: 12) {
       Picker(L10n.text("Trade Status"), selection: $status) {
-        ForEach(TradeStatusFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+        ForEach(TradeStatusFilter.allCases) { filter in
+          Text(filter == .open ? L10n.text("Open", key: "trade.open") : L10n.legacyText(filter.rawValue))
+            .tag(filter)
+        }
       }.pickerStyle(.segmented).labelsHidden().frame(width: 248)
       SearchField(
         placeholder: L10n.text("Search Securities or Portfolios"), value: $search,
