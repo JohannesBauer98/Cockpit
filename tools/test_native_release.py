@@ -1,10 +1,103 @@
 from pathlib import Path
+from contextlib import redirect_stderr, redirect_stdout
+import importlib.util
+import io
+import plistlib
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import native_icon
 import native_release as release
+
+spec = importlib.util.spec_from_file_location('build_dmg', Path(__file__).with_name('build-dmg.py'))
+build_dmg = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build_dmg)
+
+
+class DiskImageTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.script = self.root / 'tools/build-dmg.py'
+        self.script.parent.mkdir()
+        self.commands = []
+
+    def build(self, arguments=(), version='0.4.2', architectures='arm64', fail_verify=False):
+        def run(command, **kwargs):
+            self.commands.append(command)
+            if command[0] == sys.executable:
+                app = Path(command[command.index('--output') + 1])
+                (app / 'Contents').mkdir(parents=True)
+                with (app / 'Contents/Info.plist').open('wb') as handle:
+                    plistlib.dump({'CFBundleShortVersionString': version,
+                                   'LSMinimumSystemVersion': '14.0',
+                                   'CFBundleExecutable': 'Cockpit'}, handle)
+            elif command[:2] == ['hdiutil', 'create']:
+                Path(command[-1]).write_bytes(b'verified image')
+            elif command[:2] == ['hdiutil', 'verify'] and fail_verify:
+                raise subprocess.CalledProcessError(1, command)
+
+        with patch.object(build_dmg, '__file__', str(self.script)), \
+                patch.object(sys, 'argv', [str(self.script), *map(str, arguments)]), \
+                patch.object(build_dmg.subprocess, 'run', side_effect=run), \
+                patch.object(build_dmg.subprocess, 'check_output', return_value=architectures), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            build_dmg.main()
+
+    def test_default_name_uses_built_version_and_executable_architecture(self):
+        for architectures, suffix in [('arm64', 'arm64'), ('x86_64', 'x86_64'),
+                                      ('x86_64 arm64', 'universal')]:
+            with self.subTest(architectures=architectures):
+                self.build(version='9.8.7', architectures=architectures)
+                image = self.root / f'dist/Cockpit-9.8.7-macOS-{suffix}.dmg'
+                self.assertEqual(image.read_bytes(), b'verified image')
+
+    def test_explicit_canonical_path_and_tag_version_are_supported(self):
+        image = self.root / 'custom/Cockpit-1.2.3-macOS-arm64.dmg'
+        self.build([image, '--version', '1.2.3'], version='1.2.3')
+        self.assertTrue(image.is_file())
+        self.assertEqual(self.commands[0][-2:], ['--version', '1.2.3'])
+
+    def test_misleading_names_and_tag_version_mismatches_are_rejected(self):
+        for name in ('Cockpit-macOS-arm64.dmg', 'Cockpit-0.4.1-macOS-arm64.dmg',
+                     'Cockpit-0.4.2-macOS-x86_64.dmg'):
+            with self.subTest(name=name), self.assertRaises(SystemExit) as error:
+                self.build([self.root / name])
+            self.assertEqual(error.exception.code, 2)
+        with self.assertRaises(SystemExit):
+            self.build(['--version', '0.4.3'])
+        self.assertFalse(any(command[0] == 'hdiutil' for command in self.commands))
+
+    def test_existing_default_and_explicit_paths_are_preserved(self):
+        image = self.root / 'dist/Cockpit-0.4.2-macOS-arm64.dmg'
+        image.parent.mkdir()
+        image.write_bytes(b'previous release')
+        for arguments in ([], [image]):
+            with self.subTest(arguments=arguments), self.assertRaises(SystemExit):
+                self.build(arguments)
+            self.assertEqual(image.read_bytes(), b'previous release')
+        image.unlink()
+        image.symlink_to(self.root / 'missing')
+        with self.assertRaises(SystemExit):
+            self.build()
+        self.assertTrue(image.is_symlink())
+
+    def test_unverified_image_is_never_published(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.build(fail_verify=True)
+        self.assertFalse(list((self.root / 'dist').glob('*.dmg')))
+        self.assertFalse(list((self.root / 'dist').glob('.cockpit-dmg-*')))
+
+    def test_unsupported_metadata_is_rejected(self):
+        for version, architectures in [('v0.4.2', ['arm64']), ('0.4.2', []),
+                                       ('0.4.2', ['arm64', 'unknown'])]:
+            with self.subTest(version=version, architectures=architectures), self.assertRaises(ValueError):
+                build_dmg.disk_image_name(version, architectures)
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
