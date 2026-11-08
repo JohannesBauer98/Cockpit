@@ -1971,3 +1971,15 @@
 "Total debit" = "Gesamtbelastung";
 "Use price from %@" = "Kurs vom %@ übernehmen";
 "Price" = "Kurs";
+
+// Portfolio detail notes and position pages
+"1 note" = "1 Hinweis";
+"%@ notes" = "%@ Hinweise";
+"Show valuation notes" = "Bewertungshinweise anzeigen";
+"Applies to portfolio and reference account" = "Betrifft Depot und Verrechnungskonto";
+"Applies to portfolio" = "Betrifft Depot";
+"Applies to reference account" = "Betrifft Verrechnungskonto";
+"%@–%@ of %@ positions" = "%@–%@ von %@ Positionen";
+"Per page" = "Pro Seite";
+"Previous page" = "Vorherige Seite";
+"Next page" = "Nächste Seite";

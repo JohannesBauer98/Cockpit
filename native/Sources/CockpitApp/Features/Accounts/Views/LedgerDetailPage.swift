@@ -211,8 +211,11 @@ package struct PortfolioDetailPanel: View {
       detail: L10n.text(
         "As of %@ · Excludes reference account", WorkbenchFormat.dayLabel(overview.date)),
       symbol: "tray.full", featured: true)
-    DataWarnings(
-      title: L10n.text("Portfolio Valuation Notes"), messages: valuationWarnings(overview))
+      .overlay(alignment: .topTrailing) {
+        PortfolioNotesButton(notes: PortfolioDetailNote.grouped(
+          portfolio: valuationWarnings(overview), referenceAccount: report.referenceWarnings))
+          .padding(.top, 14).padding(.trailing, 54)
+      }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
@@ -250,8 +253,6 @@ package struct PortfolioDetailPanel: View {
             )
             .monospacedDigit().fontWeight(.medium)
           }
-          DataWarnings(
-            title: L10n.text("Reference Account Notes"), messages: report.referenceWarnings)
         } else {
           PanelTitle(
             L10n.text("Reference Account"),
@@ -284,6 +285,8 @@ extension LedgerReportPosition {
 
 package struct PortfolioPositionsTable: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var pageIndex = 0
+  @State private var pageSize = 15
   @State private var sortOrder = [
     KeyPathComparator(\LedgerReportPosition.sortValue, order: .reverse)
   ]
@@ -308,6 +311,7 @@ package struct PortfolioPositionsTable: View {
           let visibleComparators = comparators.filter {
             $0.keyPath != \LedgerReportPosition.sortValue
               && $0.keyPath != \LedgerReportPosition.sortCostBasis
+              && $0.keyPath != \LedgerReportPosition.sortGain
           }
           if !visibleComparators.isEmpty { privateSortOrder = visibleComparators }
         } else {
@@ -315,7 +319,9 @@ package struct PortfolioPositionsTable: View {
         }
       })
     let rows = positions.sorted(using: sorting.wrappedValue + [nameSort])
-    Table(rows, sortOrder: sorting) {
+    let page = PortfolioPositionsPage(
+      totalCount: rows.count, pageSize: pageSize, requestedPage: pageIndex)
+    Table(Array(rows[page.range]), sortOrder: sorting) {
       TableColumn(L10n.text("Security"), sortUsing: nameSort) { position in
         Button {
           onSecurity(position.id)
@@ -325,7 +331,7 @@ package struct PortfolioPositionsTable: View {
             Text(position.holding.name).fontWeight(.medium).lineLimit(1)
           }
         }.buttonStyle(.plain)
-      }.width(min: 145, ideal: 205)
+      }.width(min: 210, ideal: 330)
       TableColumn(
         L10n.text("Shares"),
         sortUsing: KeyPathComparator(\LedgerReportPosition.sortShares)
@@ -349,7 +355,7 @@ package struct PortfolioPositionsTable: View {
         L10n.text("Gain (%@)", currency),
         sortUsing: KeyPathComparator(\LedgerReportPosition.sortGain)
       ) { position in
-        Text(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
       }.width(min: 90, ideal: 112)
       TableColumn(
         L10n.text("Gain (%)"),
@@ -364,12 +370,62 @@ package struct PortfolioPositionsTable: View {
         }
       }.width(min: 104, ideal: 122)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
-      .frame(height: tableHeight(positions.count, maxHeight: 330))
+      // SymbolTile is 34 pt tall; allow the native row insets and header as well.
+      .frame(height: tableHeight(page.range.count, rowHeight: 44, maxHeight: .infinity))
+      .onChange(of: rows.map(\.id)) { _, _ in pageIndex = 0 }
+      .onChange(of: sorting.wrappedValue) { _, _ in pageIndex = 0 }
+      .onChange(of: hidesFinancialValues) { _, _ in pageIndex = 0 }
+      .onChange(of: pageSize) { _, _ in pageIndex = 0 }
+    if positions.count > 10 {
+      pagination(page)
+    }
     if !hidesFinancialValues,
       positions.contains(where: { WorkbenchFormat.decimal($0.metrics.costBasis) == 0 })
     {
       Text(L10n.text("Gain as a percentage is unavailable when the cost basis is zero."))
         .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 14)
+    }
+  }
+
+  private func pagination(_ page: PortfolioPositionsPage) -> some View {
+    VStack(spacing: 0) {
+      Divider()
+      HStack(spacing: 8) {
+        Text(L10n.text("%@–%@ of %@ positions", String(page.range.lowerBound + 1),
+          String(page.range.upperBound), String(page.totalCount)))
+          .font(.callout).monospacedDigit()
+        Spacer(minLength: 8)
+        Picker(L10n.text("Per page"), selection: $pageSize) {
+          Text("10").tag(10)
+          Text("15").tag(15)
+        }.fixedSize()
+        Button { pageIndex = page.page - 1 } label: {
+          Image(systemName: "chevron.left")
+        }
+        .disabled(page.page == 0)
+        .accessibilityLabel(L10n.text("Previous page"))
+        ForEach(page.pageNumbers, id: \.self) { index in
+          pageButton(index, selected: index == page.page)
+          .accessibilityLabel(L10n.text("Page %@ of %@", String(index + 1), String(page.pageCount)))
+          .accessibilityAddTraits(index == page.page ? .isSelected : [])
+        }
+        Button { pageIndex = page.page + 1 } label: {
+          Image(systemName: "chevron.right")
+        }
+        .disabled(page.page == page.pageCount - 1)
+        .accessibilityLabel(L10n.text("Next page"))
+      }.padding(14)
+    }
+  }
+
+  @ViewBuilder private func pageButton(_ index: Int, selected: Bool) -> some View {
+    let label = Text(String(index + 1)).monospacedDigit().frame(minWidth: 20)
+    if selected {
+      Button { pageIndex = index } label: { label }
+        .buttonStyle(.borderedProminent)
+    } else {
+      Button { pageIndex = index } label: { label }
+        .buttonStyle(.bordered)
     }
   }
 
