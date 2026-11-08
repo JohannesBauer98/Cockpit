@@ -14,7 +14,9 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
-      NSSize(width: 1360, height: id.hasPrefix("allocation-comparison") ? 1300 : 900)
+      NSSize(
+        width: id == "payments-matrix-narrow" ? 1060 : 1360,
+        height: id.hasPrefix("allocation-comparison") ? 1300 : 900)
     }
   }
 
@@ -25,6 +27,9 @@ import SwiftUI
        Scene(id: "data-check", section: .overview)]
     + ["allocation-comparison", "allocation-comparison-privacy"].map {
       Scene(id: $0, section: .allocation)
+    }
+    + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
+      Scene(id: $0, section: .payments)
     }
     + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy"].map {
       Scene(id: $0, section: .allocation)
@@ -67,6 +72,30 @@ import SwiftUI
       let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("reference/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      if scene.id.hasPrefix("payments-matrix"), let original = document.securities.first,
+        let dividend = document.transactions.first(where: { $0.type == "DIVIDENDS" })
+      {
+        // Invented public-fixture rows exercise stripes, long names and the last row's visibility.
+        for index in 2...6 {
+          var security = original
+          security.id = "screenshot-payment-asset-\(index)"
+          security.name = index == 2
+            ? "Cockpit Example International Equity UCITS ETF (Acc)"
+            : "Cockpit Example Asset \(index)"
+          document.securities.append(security)
+          var payment = dividend
+          payment.id = "screenshot-dividend-\(index)"
+          payment.securityId = security.id
+          payment.amount = "\(index).25"
+          document.transactions.append(payment)
+        }
+        var interest = dividend
+        interest.id = "screenshot-interest"
+        interest.type = "INTEREST"
+        interest.securityId = nil
+        interest.amount = "1.23"
+        document.transactions.append(interest)
+      }
       // Presentation-only fixture state: preserve all original financial inputs.
       if document.watchlists.isEmpty {
         document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
@@ -108,6 +137,12 @@ import SwiftUI
       let formatter = ISO8601DateFormatter()
       model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
+      if scene.id.hasPrefix("payments-matrix") {
+        model.valuationDate = formatter.date(from: "2025-06-30T12:00:00Z")!
+      }
+      if scene.id == "payments-matrix-short" {
+        model.period = .quarter
+      }
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
       if ["quote-warnings", "data-check"].contains(scene.id) {
@@ -135,7 +170,8 @@ import SwiftUI
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
-        screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id))
+        screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
+        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"))
         .overlay {
           if scene.id.hasPrefix("classification-editor") {
             Color.black.opacity(0.18)

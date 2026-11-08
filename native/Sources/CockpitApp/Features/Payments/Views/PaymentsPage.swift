@@ -25,8 +25,16 @@ package struct PaymentsPage: View {
   @State private var reportOptions: OverviewOptions?
   @State private var completed: AnalysisKey?
   @State private var error: String?
-  @State private var matrixOrder: [TableColumnSort<PaymentMatrix.Row>] = []
-  @State private var privateMatrixOrder: [TableColumnSort<PaymentMatrix.Row>] = []
+
+  package init(
+    model: FeatureModel, edit: @escaping (PortfolioCore.Transaction) -> Void,
+    onSecurity: @escaping (String) -> Void, showsMatrix: Bool = false
+  ) {
+    self.model = model
+    self.edit = edit
+    self.onSecurity = onSecurity
+    _view = State(initialValue: showsMatrix ? .matrix : .chart)
+  }
 
   private var key: AnalysisKey { AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)") }
   private var pending: Bool { completed != key }
@@ -224,25 +232,12 @@ package struct PaymentsPage: View {
   }
 
   private func matrixPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
-    let pageSize = 6
+    let pageSize = PaymentMatrixTable.pageSize
     let maxPage = max(0, (matrix.periods.count - 1) / pageSize)
     let page = min(previousPage, maxPage)
     let end = max(0, matrix.periods.count - page * pageSize)
     let start = max(0, end - pageSize)
     let periods = Array(matrix.periods[start..<end])
-    let sorting = hidesFinancialValues ? $privateMatrixOrder : $matrixOrder
-    let catalog = TableSortCatalog<PaymentMatrix.Row>()
-    let assetSort = catalog.text("asset", { $0.displayName })
-    let totalSort = catalog.decimal(
-      "total", { $0.total.decimal.map { NSDecimalNumber(decimal: $0).stringValue } })
-    let periodSorts = periods.map { period in
-      catalog.decimal(
-        period.id,
-        { ($0.cells[period.id] ?? .zero).decimal.map { NSDecimalNumber(decimal: $0).stringValue } })
-    }
-    let rows = sortedTableRows(
-      matrix.rows, using: catalog.resolve(sorting.wrappedValue),
-      hidingFinancialValues: hidesFinancialValues)
     return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
@@ -288,66 +283,11 @@ package struct PaymentsPage: View {
             }.labelStyle(.iconOnly).disabled(page == 0).help(L10n.text("Later Periods"))
           }
         }
-        ScrollView(.horizontal) {
-          LazyVStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-              TableSortHeader(title: L10n.text("Asset"), comparator: assetSort, order: sorting)
-                .frame(width: 155, alignment: .leading)
-              ForEach(Array(periods.enumerated()), id: \.element.id) { index, period in
-                TableSortHeader(title: period.label, comparator: periodSorts[index], order: sorting)
-                  .frame(width: 89, alignment: .trailing)
-              }
-              TableSortHeader(
-                title: L10n.text("Total", key: "report.sum"), comparator: totalSort, order: sorting
-              )
-              .frame(width: 100, alignment: .trailing)
-            }.font(.caption.weight(.semibold)).padding(.vertical, 6)
-              .accessibilityAddTraits(.isHeader)
-            Divider()
-            matrixRow(
-              L10n.text("Total"), cells: matrix.totals, total: matrix.total, periods: periods,
-              currency: currency
-            ).fontWeight(.semibold)
-            ForEach(rows) { row in
-              Divider()
-              matrixRow(
-                row.displayName, cells: row.cells, total: row.total, periods: periods,
-                currency: currency, vehicle: row.id)
-            }
-          }.fixedSize(horizontal: true, vertical: false)
-        }
+        PaymentMatrixTable(
+          matrix: matrix, periods: periods, currency: currency,
+          securities: model.document.securities, onSecurity: onSecurity)
       }.padding(14)
     }
-  }
-
-  private func matrixRow(
-    _ name: String, cells: [String: PaymentCell], total: PaymentCell, periods: [PaymentPeriod],
-    currency: String, vehicle: PaymentMatrix.Vehicle? = nil
-  ) -> some View {
-    HStack(spacing: 8) {
-      Group {
-        if case .asset(let id) = vehicle, model.document.securities.contains(where: { $0.id == id })
-        {
-          Button(name) { onSecurity(id) }.buttonStyle(.link)
-        } else {
-          Text(name)
-        }
-      }.lineLimit(1).help(name).frame(width: 155, alignment: .leading)
-      ForEach(periods) { period in
-        let cell = (cells[period.id] ?? .zero).formatted(currency)
-        FinancialValue(cell).frame(width: 89, alignment: .trailing)
-          .accessibilityLabel(
-            hidesFinancialValues
-              ? L10n.text("%@, value hidden", period.label)
-              : "\(period.label), \(cell)"
-          )
-      }
-      FinancialValue(total.formatted(currency)).frame(width: 100, alignment: .trailing)
-        .accessibilityLabel(
-          hidesFinancialValues
-            ? L10n.text("Total hidden")
-            : L10n.text("Total %@", String(describing: total.formatted(currency))))
-    }.font(.caption).monospacedDigit().padding(.vertical, 7)
   }
 
   private func calendarPanel(_ matrix: PaymentMatrix, currency: String) -> some View {

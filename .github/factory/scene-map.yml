@@ -9,7 +9,11 @@
     "dashboard"
   ],
   "native/Sources/CockpitApp/Features/Payments/Views/*": [
-    "payments"
+    "payments",
+    "payments-matrix",
+    "payments-matrix-privacy",
+    "payments-matrix-narrow",
+    "payments-matrix-short"
   ],
   "native/Sources/CockpitApp/Features/Securities/Views/*": [
     "securities",
@@ -113,6 +117,10 @@
     "quote-warnings"
   ],
   "native/Sources/CockpitApp/AppShell/Views/RootView.swift": [
-    "quote-warnings"
+    "quote-warnings",
+    "payments-matrix",
+    "payments-matrix-privacy",
+    "payments-matrix-narrow",
+    "payments-matrix-short"
   ]
 }
