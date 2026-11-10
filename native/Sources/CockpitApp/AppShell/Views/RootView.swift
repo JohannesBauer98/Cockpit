@@ -42,7 +42,8 @@ struct RootView: View {
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
     screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
     screenshotPaymentsMatrix: Bool = false, showsEmptyWorkbench: Bool = false,
-    sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false
+    sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
+    screenshotLedgerDetail: LedgerDetailTarget? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
@@ -51,6 +52,7 @@ struct RootView: View {
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
+    _ledgerDetail = State(initialValue: screenshotLedgerDetail)
     self.sidebarPreferences = sidebarPreferences
     _sidebarDraft = State(initialValue: startsEditingSidebar ? sidebarPreferences.layout : nil)
   }

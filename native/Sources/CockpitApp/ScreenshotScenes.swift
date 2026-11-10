@@ -22,6 +22,7 @@ import SwiftUI
       return NSSize(
         width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
         height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+          : id.hasPrefix("portfolio-positions") ? 1200
           : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
   }
@@ -48,6 +49,8 @@ import SwiftUI
        "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive"].map {
       Scene(id: $0, section: .allocation)
     }
+    + ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
+       "portfolio-empty"].map { Scene(id: $0, section: .accounts) }
     + ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
       Scene(id: $0, section: .overview)
     }
@@ -147,6 +150,24 @@ import SwiftUI
         interest.securityId = nil
         interest.amount = "1.23"
         document.transactions.append(interest)
+      }
+      if scene.id.hasPrefix("portfolio-"), let original = document.securities.first,
+        let portfolio = document.portfolios.first
+      {
+        let count = scene.id == "portfolio-empty" ? 0 : scene.id == "portfolio-detail" ? 2 : 23
+        document.transactions.removeAll { $0.ownerType == "portfolio" || $0.securityId != nil }
+        document.securities = []
+        for index in 0..<count {
+          var security = original
+          security.id = "screenshot-position-\(index)"
+          security.name = "Cockpit Example Fund " + String(format: "%02d", index + 1)
+          security.ticker = "EX\(index + 1)"
+          document.securities.append(security)
+          document.transactions.append(Transaction(
+            id: "screenshot-position-buy-\(index)", ownerType: "portfolio", ownerId: portfolio.id,
+            type: "DELIVERY_INBOUND", date: "2025-01-02", amount: "1000", currency: "EUR",
+            shares: "10", securityId: security.id))
+        }
       }
       // Presentation-only fixture state: preserve all original financial inputs.
       if document.watchlists.isEmpty {
@@ -259,7 +280,9 @@ import SwiftUI
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish,
         sidebarPreferences: sidebar,
-        startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage")
+        startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage",
+        screenshotLedgerDetail: scene.id.hasPrefix("portfolio-")
+          ? document.portfolios.first.map { .portfolio($0.id) } : nil)
         .overlay {
           if scene.id == "sidebar-manage" {
             Color.black.opacity(0.18)
