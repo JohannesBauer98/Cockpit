@@ -1,6 +1,6 @@
 import AppContracts
-import AppInterface
-import DesignSystem
+import AppPresentation
+import Foundation
 import PortfolioCore
 import SwiftUI
 
@@ -312,7 +312,7 @@ package struct DashboardWidgetOptions: View {
       label,
       selection: Binding(
         get: { widget.configuration[key] ?? "" },
-        set: { widget.configuration[key] = optional($0) }
+        set: { widget.configuration[key] = nonempty($0) }
       )
     ) {
       Text(

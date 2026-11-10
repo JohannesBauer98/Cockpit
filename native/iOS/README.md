@@ -30,6 +30,12 @@ preview. For statements with multiple currencies, map the alternate cash
 accounts as needed. Review the destinations, warnings and duplicate rows
 before applying an import.
 
+Open **More → Dashboards** to create a dashboard, configure its widgets and
+preview changes. Columns keep their saved order and appear one below the
+other on iPhone. Use a widget’s actions to move it within or between columns.
+Saved chart profiles are part of the portfolio: choose an asset profile in a
+dashboard widget or a return profile under **Performance**.
+
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
 

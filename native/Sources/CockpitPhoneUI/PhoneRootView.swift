@@ -10,7 +10,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, importSetup, review, confirmXML
   case section(AppSection)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
-  case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?)
+  case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
 
   var title: String {
@@ -41,6 +41,7 @@ enum PhoneRoute: Hashable {
     case .taxonomyEditor(let id): L10n.text(id == nil ? "New Classification" : "Edit Classification")
     case .paymentsMatrix: L10n.text("Payment matrix")
     case .planRun: L10n.text("Generate plan transactions")
+    case .chartProfiles: L10n.text("Chart Profiles")
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
     }
   }
@@ -79,6 +80,8 @@ enum PhoneExportKind {
   @State private var exportDocument: PhoneExport?
   @State private var showsClassifications = false
   @State private var selectedTaxonomy = ""
+  @State private var selectedDashboard = ""
+  @State private var selectedPerformanceProfile = ""
   @State private var contextualLedger: LedgerDetailTarget?
   @State private var importOptions = PhoneImportOptions()
   @State private var flexTargets: [String: PhoneFlexTarget] = [:]
@@ -169,6 +172,8 @@ enum PhoneExportKind {
       }
     .onChange(of: model.session.documentIdentity) {
       selectedTaxonomy = ""
+      selectedDashboard = ""
+      selectedPerformanceProfile = ""
       if renderedRoute != .home { path = [.home] }
     }
     .onChange(of: model.xmlRequest?.id) {
@@ -277,6 +282,8 @@ enum PhoneExportKind {
     case .section(.transfer):
       PhoneTransfer(choose: { beginImport($0) }, export: export)
     case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
+    case .section(.dashboards): PhoneDashboards(selectedID: $selectedDashboard, push: push)
+    case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
     case .section(let section):
       PhoneSectionPage(showsClassifications: $showsClassifications, selectedTaxonomy: $selectedTaxonomy,
         section: section, push: push)
@@ -314,7 +321,16 @@ enum PhoneExportKind {
     case .history: PhoneHistory()
     case .onboarding: PhoneOnboarding(push: push)
     case .apiKeys: PhoneAPIKeys()
-    case .dashboardEditor(let id): PhoneDashboardEditor(id: id, stamp: model.stamp, close: back)
+    case .dashboardEditor(let id):
+      PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },
+        stamp: model.stamp, onSave: { selectedDashboard = $0; back() }, close: back)
+    case .chartProfiles(let set):
+      PhoneChartProfiles(document: model.document, stamp: model.stamp, initialSet: set,
+        initialProfileId: set == .performance ? selectedPerformanceProfile : nil,
+        onSave: { profile in
+          if profile?.set == .performance { selectedPerformanceProfile = profile?.id ?? "" }
+          back()
+        }, close: back)
     case .planRun(let id): PhonePlanRun(id: id, close: back)
     case .rebalancing: PhoneRebalancing()
     case .taxonomyEditor(let id):

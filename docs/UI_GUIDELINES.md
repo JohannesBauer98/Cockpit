@@ -43,6 +43,11 @@ Show file destinations before asking for files, then preview and commit
 separately. Use `PhoneCard`, `PhoneRow` and `PhoneAction` for these patterns,
 and the same `FinancialValue` and `FinancialContent` as on Mac.
 
+For dashboard layouts, use labeled move actions in the column and widget menus
+on iPhone. Display columns in order down the page. Use the shared widget
+settings and chart profile fields in the platform editor, preview with the
+live dashboard renderer, and commit the whole draft with one Save action.
+
 On iPhone, check touch targets, scrolling and keyboard dismissal, and exercise
 VoiceOver and larger text in addition to the applicable items below. Capture
 iPhone scenes separately from Mac scenes; a macOS render at iPhone width does
