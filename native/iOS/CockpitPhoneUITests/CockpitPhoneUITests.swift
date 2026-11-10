@@ -214,6 +214,46 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testSecurityNoteAndStockSplit() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    assertExampleSecurity(app)
+    tap(app.buttons["phone.security.events"], in: app)
+    tap(app.buttons["Add note"], in: app)
+    let textView = app.textViews.firstMatch
+    let input = textView.exists ? textView : app.textFields["Note"]
+    tap(input, in: app)
+    input.typeText("Synthetic research note")
+    tap(app.buttons["Save"], in: app)
+    let note = app.buttons["phone.security.note.0"]
+    tap(note, in: app)
+    tap(app.buttons["Delete note …"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(app.staticTexts["No events recorded for this security."].waitForExistence(timeout: 10))
+
+    tap(app.buttons["Record stock split"], in: app)
+    let new = app.textFields["New number of shares"]
+    let old = app.textFields["Old number of shares"]
+    tap(new, in: app)
+    new.typeText("2")
+    tap(old, in: app)
+    old.typeText("1")
+    tap(app.buttons["Check impact"], in: app)
+    let counts = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@",
+      "Historical quotes to adjust: 2")).firstMatch
+    XCTAssertTrue(counts.waitForExistence(timeout: 10))
+    tap(app.buttons["Apply split"], in: app)
+    app.sheets.buttons["Apply split"].tap()
+    let split = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "2:1")).firstMatch
+    XCTAssertTrue(split.waitForExistence(timeout: 10))
+    app.buttons["Back"].tap()
+    tap(app.buttons["phone.security.quotes"], in: app)
+    let adjusted = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "62,5625")).firstMatch
+    XCTAssertTrue(adjusted.waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   func testGermanPrivacy() {
     continueAfterFailure = false
     let app = launch(language: "de")

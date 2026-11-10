@@ -10,7 +10,7 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys",
-    "security-detail", "quote-history", "quote-editor", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "security-detail", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
@@ -52,6 +52,17 @@ import PortfolioIO
       case "security-detail": route = .security(security.id)
       case "quote-history": route = .quoteHistory(security.id)
       case "quote-editor": route = .quoteEditor(security.id, .history, security.prices.first?.date)
+      case "security-events":
+        _ = model.session.updateDocument("Preview events", statusMessage: nil) { document in
+          document.securities[0].events = [
+            SecurityEvent(date: "2025-03-03", type: "NOTE", details: L10n.text("Portfolio review")),
+            SecurityEvent(date: "2025-05-28", type: "DIVIDEND_PAYMENT", paymentDate: "2025-06-02",
+              amount: "0.85", currency: security.currency)
+          ]
+        }
+        route = .securityEvents(security.id)
+      case "security-note": route = .securityNote(security.id, nil)
+      case "stock-split": route = .stockSplit(security.id)
       case "account-detail": route = .account(account.id)
       case "portfolio-detail": route = .portfolio(portfolio.id)
       case "group-detail": route = .group(group.id)
