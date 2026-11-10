@@ -38,6 +38,7 @@ import PortfolioPersistence
   @Published var reportScopeSelection: ReportScopeSelection = .client { didSet { refresh() } }
   @Published var xmlRequest: DocumentSession.XMLImportRequest?
   @Published var importReview: PhoneImportReview?
+  @Published var flexDraft: PhoneFlexDraft?
   @Published var hidden = false
 
   var marketDataActivity = MarketDataActivity()
@@ -52,6 +53,7 @@ import PortfolioPersistence
     self?.analyzing = false
     self?.xmlRequest = nil
     self?.importReview = nil
+    self?.flexDraft = nil
   } }
 
   init(directory: URL, sampleURL: URL?, preview: Bool = false) {
@@ -222,43 +224,59 @@ import PortfolioPersistence
     } catch { self.error = error.localizedDescription }
   }
 
-  func receiveTransactions(_ urls: [URL], kind: PhoneImportKind, accountID: String,
-                           portfolioID: String, securityID: String, delimiter: Character) {
+  private enum ImportPreparation: Sendable {
+    case review(PhoneImportReview)
+    case flex(PhoneFlexDraft)
+  }
+
+  func receiveTransactions(_ urls: [URL], kind: PhoneImportKind, options: PhoneImportOptions) {
+    prepareImport { input, expected in
+      if kind == .flex {
+        guard let url = urls.first else { throw CancellationError() }
+        return .flex(try PhoneFlexDraft(url: url, stamp: expected))
+      }
+      return .review(try PhoneImportReview.load(urls, kind: kind, options: options, stamp: expected, document: input))
+    }
+  }
+
+  func previewFlex(options: PhoneImportOptions, mapping: [String: PhoneFlexTarget]) {
+    guard let draft = flexDraft, session.requireCurrentDocument(draft.stamp) else { return }
+    prepareImport { input, _ in
+      .review(try draft.review(options: options, mapping: mapping, in: input))
+    }
+  }
+
+  private func prepareImport(
+    _ work: @escaping @Sendable (PortfolioDocument, DocumentStamp) throws -> ImportPreparation
+  ) {
     guard isReady, !analyzing else { return }
     let input = document
-    let account = input.accounts.first { $0.id == accountID && $0.retired != true }
-    if kind.needsAccount, account == nil {
-      error = L10n.text("Choose a destination account.")
-      return
-    }
-    let target = ImportContext(accountId: account?.id ?? "", portfolioId: portfolioID.isEmpty ? nil : portfolioID,
-      baseCurrency: input.baseCurrency, existingSecurities: input.securities,
-      accountCurrency: account?.currency)
     let expected = stamp
     analyzing = true
     importTask = Task { [weak self] in
-      let worker = Task.detached(priority: .userInitiated) {
-        try PhoneImportReview.load(urls, kind: kind, context: target, stamp: expected, delimiter: delimiter,
-          document: input, securityID: securityID)
-      }
+      let worker = Task.detached(priority: .userInitiated) { try work(input, expected) }
       let result = await withTaskCancellationHandler {
         await worker.result
       } onCancel: { worker.cancel() }
-      guard let self, !Task.isCancelled, isReady else { return }
+      guard let self, !Task.isCancelled else { return }
       analyzing = false
-      guard session.requireCurrentDocument(expected) else { return }
+      importTask = nil
+      guard isReady, session.requireCurrentDocument(expected) else { return }
       switch result {
-      case .success(let review): importReview = review
+      case .success(.review(let review)): importReview = review
+      case .success(.flex(let draft)): flexDraft = draft
+      case .failure(let error) where error is CancellationError: break
       case .failure(let error): self.error = error.localizedDescription
       }
     }
   }
 
-  func cancelImport() {
+  func cancelImport(keepingFlex: Bool = false) {
     importTask?.cancel()
     importTask = nil
     analyzing = false
     importReview = nil
+    if !keepingFlex { flexDraft = nil }
     xmlRequest = nil
   }
 

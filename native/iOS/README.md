@@ -21,16 +21,21 @@ open the backup through Files on iPhone. The app copies it into its own
 container. Export a new backup to move edits back. Live SQLite files and their
 WAL sidecars are not used as a synchronization mechanism.
 
-The development target has all 15 main sections, compact detail and edit screens,
-shared reports and imports, and local backup/restore. This is an independent
-mobile interface. Advanced Mac controls such as detailed import mapping,
-multiple source-account Flex destinations, some booking settlement and
-classification edits, PP sign-in, and advanced dashboard configuration
-still need iPhone equivalents.
+The development target has all 15 main sections, shared reports, and local
+backup and restore. Under **Import & Export**, choose an import format. CSV
+supports custom column headers, separators and saved transaction mapping
+presets. For a Flex file containing multiple statements, choose a separate
+cash destination for each source account and currency before opening the
+preview. For statements with multiple currencies, map the alternate cash
+accounts as needed. Review the destinations, warnings and duplicate rows
+before applying an import.
+
+The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
+differences and what has been verified.
 
 `PhonePreviewScenes.swift` lists the debug screenshot states. They use only
 the bundled public synthetic XML and statement text, write to a disposable
 directory, and skip background tasks and credential reads. For a complete
 image gallery, run `python3 tools/capture-phone.py --help`.
 
-Run `python3 tools/test-phone.py --create` from the repository root to exercise the app on a disposable iPhone simulator. The [workflow inventory](../../docs/IPHONE_PARITY.md) distinguishes implemented screens from verified workflows.
+Run `python3 tools/test-phone.py --create` from the repository root to exercise the app on a disposable iPhone simulator.

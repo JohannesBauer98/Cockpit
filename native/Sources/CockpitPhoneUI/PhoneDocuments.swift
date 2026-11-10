@@ -71,6 +71,7 @@ struct PhoneTransfer: View {
           Button { choose(kind) } label: {
             PhoneRow(title: kind.title, detail: subtitle(kind), symbol: kind.symbol, next: true)
           }.buttonStyle(.plain).disabled(model.analyzing)
+            .accessibilityIdentifier("phone.import.\(kind.rawValue)")
           if kind != PhoneImportKind.allCases.last { Divider().padding(.leading, 54) }
         }
       }
@@ -97,64 +98,13 @@ struct PhoneTransfer: View {
     case .backup: L10n.text("Copy a local portfolio from a Cockpit backup.")
     case .xml: L10n.text("Open an unencrypted Portfolio Performance XML.")
     case .pdf: L10n.text("Review bank statements before adding transactions.")
-    case .csv: L10n.text("Preview transactions with standard CSV columns.")
+    case .csv: L10n.text("Map CSV columns and preview transactions before importing.")
+    case .tradeRepublic: L10n.text("Trade Republic transaction export with date, category, type, amount and currency.")
+    case .xtb: L10n.text("XTB Cash Operations export. The filename starts with the account currency, for example EUR_Konto.csv.")
     case .positions: L10n.text("Review holdings as purchase transactions.")
     case .securities: L10n.text("Preview new securities and changes to existing securities.")
     case .quotes: L10n.text("Import historical quotes for one security.")
-    case .flex: L10n.text("Preview a Flex statement for one source account.")
-    }
-  }
-}
-
-struct PhoneImportDestinations: View {
-  @EnvironmentObject private var model: PhoneModel
-  let kind: PhoneImportKind
-  @Binding var account: String
-  @Binding var portfolio: String
-  @Binding var security: String
-  @Binding var delimiter: Character
-  let choose: () -> Void
-
-  var body: some View {
-    PhoneCard { PhoneRow(title: kind.title, symbol: kind.symbol) }
-    PhoneSection(L10n.text("Import destinations")) {
-      PhoneCard {
-        if kind.needsAccount {
-        Picker(L10n.text("Cash account"), selection: $account) {
-          Text(L10n.text("Select an account")).tag("")
-          ForEach(model.document.accounts.filter { $0.retired != true }) { row in
-            Text("\(row.name) · \(row.currency)").tag(row.id)
-          }
-        }.padding(13)
-        Divider()
-        Picker(L10n.text("Securities account"), selection: $portfolio) {
-          Text(L10n.text("None")).tag("")
-          ForEach(model.document.portfolios.filter { $0.retired != true }) { row in
-            Text(row.name).tag(row.id)
-          }
-        }.padding(13)
-        }
-        if kind == .quotes {
-          Picker(L10n.text("Security"), selection: $security) {
-            Text(L10n.text("None")).tag("")
-            ForEach(model.document.securities) { Text($0.name).tag($0.id) }
-          }.padding(13)
-        }
-        if kind.isCSV {
-          Divider()
-          Picker(L10n.text("Delimiter"), selection: $delimiter) {
-            Text(L10n.text("Semicolon")).tag(Character(";"))
-            Text(L10n.text("Comma")).tag(Character(","))
-            Text(L10n.text("Tab")).tag(Character("\t"))
-          }.padding(13)
-        }
-      }
-    }
-    PhoneAction(title: L10n.text("Choose files"), symbol: "folder", action: choose)
-      .disabled(model.analyzing || (kind.needsAccount && account.isEmpty)
-        || (kind == .positions && portfolio.isEmpty) || (kind == .quotes && security.isEmpty))
-    if model.analyzing {
-      ProgressView(L10n.text("Preparing preview…")).frame(maxWidth: .infinity)
+    case .flex: L10n.text("Export from a Flex Query with trades and cash transactions.")
     }
   }
 }

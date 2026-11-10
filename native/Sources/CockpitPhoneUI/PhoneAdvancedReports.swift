@@ -70,28 +70,52 @@ struct PhonePlanRun: View {
 struct PhoneRebalancing: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
+  @Environment(\.assetVisibility) private var visibility
   @State private var selected = ""
-  @State private var amount = "0"
+  @State private var draft = RebalancingDraft()
+  @State private var excluded: Set<String> = []
   @State private var result: SimpleRebalancing?
+  @State private var task: Task<Void, Never>?
+  @State private var calculating = false
+
+  private var taxonomy: Taxonomy? {
+    model.document.taxonomies.first { $0.id == selected } ?? model.document.taxonomies.first
+  }
 
   var body: some View {
     PhoneCard {
-      Picker(L10n.text("Taxonomy"), selection: $selected) {
-        Text(L10n.text("Select a classification")).tag("")
-        ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
-      }.padding(13).onChange(of: selected) { if !model.isPreview { result = nil } }
+      if let taxonomy {
+        Picker(L10n.text("Taxonomy"), selection: Binding(get: { taxonomy.id }, set: { selected = $0 })) {
+          ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
+        }.padding(13)
+      }
       FinancialContent(minHeight: 50) {
-        PhoneField(label: L10n.text("Amount to invest"), value: $amount, decimal: true).padding(13)
-          .onChange(of: amount) { result = nil }
+        Picker(L10n.text("Calculation"), selection: $draft.method) {
+          ForEach(RebalancingMethod.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+        }.padding(13)
+        Picker(L10n.text("Cash Flow"), selection: $draft.direction) {
+          ForEach(RebalancingDraft.Direction.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+        }.padding(13)
+        if draft.direction != .none {
+          PhoneField(label: L10n.text("Amount"), value: $draft.amount, decimal: true).padding(13)
+        }
+        if let taxonomy { includedAssets(taxonomy) }
       }
     }
-    PhoneAction(title: L10n.text("Calculate"), symbol: "scale.3d", action: calculate)
-      .disabled(selected.isEmpty || hidden)
+    if let taxonomy {
+      PhoneAction(title: L10n.text("Calculate"), symbol: "scale.3d") { calculate(taxonomy) }
+        .disabled(hidden || calculating || assets(taxonomy).subtracting(excluded).isEmpty)
+    }
+    if calculating { ProgressView(L10n.text("Calculating…")) }
     if let result {
       PhoneSection(L10n.text("Proposed changes")) {
         PhoneCard {
-          ForEach(result.items) { item in
-            PhoneRow(title: item.name, symbol: "arrow.left.arrow.right", value: WorkbenchFormat.money(item.change, result.currency))
+          ForEach(result.items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) { item in
+            PhoneRow(title: item.name, detail: rebalancingSolutionLabel(item), symbol: "arrow.left.arrow.right",
+              value: WorkbenchFormat.money(item.change, result.currency))
+            PhoneRow(title: L10n.text("Actual Value"), value: WorkbenchFormat.money(item.currentValue, result.currency))
+            PhoneRow(title: L10n.text("Target After Cash Flow"), value: WorkbenchFormat.money(item.targetValue, result.currency))
+            Divider()
           }
         }
       }
@@ -99,22 +123,71 @@ struct PhoneRebalancing: View {
         PhoneMessages(title: L10n.text("Warnings"), messages: result.warnings, symbol: "exclamationmark.triangle")
       }
     }
-    if model.isPreview {
-      Color.clear.frame(height: 0).onAppear {
-        selected = model.document.taxonomies.first?.id ?? ""
-        calculate()
-      }
-    }
+    Color.clear.frame(height: 0)
+      .onAppear { if model.isPreview, let taxonomy { calculate(taxonomy) } }
+      .onChange(of: selected) { excluded = []; invalidate() }
+      .onChange(of: draft) { invalidate() }
+      .onChange(of: excluded) { invalidate() }
+      .onChange(of: visibility) { invalidate() }
+      .onChange(of: model.options) { invalidate() }
+      .onChange(of: model.stamp) { invalidate() }
+      .onDisappear { invalidate() }
   }
 
-  private func calculate() {
+  private func assets(_ taxonomy: Taxonomy) -> Set<String> {
+    let hiddenAssets = visibility.hiddenSecurityIDs(in: model.document)
+      .union(visibility.hiddenPortfolioIDs(in: model.document))
+    return assignedRebalancingVehicles(taxonomy.root).subtracting(hiddenAssets)
+  }
+
+  private func includedAssets(_ taxonomy: Taxonomy) -> some View {
+    let names = ledgerNames(model.document)
+    let visible = assets(taxonomy).sorted { (names[$0] ?? $0).localizedStandardCompare(names[$1] ?? $1) == .orderedAscending }
+    return DisclosureGroup {
+      ForEach(visible, id: \.self) { id in
+        Toggle(names[id] ?? id, isOn: Binding(get: { !excluded.contains(id) }, set: { include in
+          if include { excluded.remove(id) } else { excluded.insert(id) }
+        })).padding(.vertical, 5)
+      }
+    } label: {
+      Text(L10n.text("%@ of %@ assets included", String(visible.filter { !excluded.contains($0) }.count), String(visible.count)))
+    }.padding(13)
+  }
+
+  private func calculate(_ taxonomy: Taxonomy) {
     guard !hidden else { return }
+    invalidate()
     do {
-      let amount = try WorkbenchFormat.localizedDecimal(amount, label: L10n.text("Amount to invest"), fractionDigits: 2)
-      let context = try model.reportScopeSelection.prepare(in: model.document, options: model.options)
-      let candidates = Set(context.document.securities.map(\.id) + context.document.accounts.map(\.id))
-      result = try calculateGeneralRebalancing(context.document, taxonomyId: selected, options: context.options,
-        amountToInvest: amount, includedVehicleIds: candidates)
-    } catch { model.error = error.localizedDescription; result = nil }
+      let amount = try draft.signedAmount()
+      let method = draft.method
+      let included = assets(taxonomy).subtracting(excluded)
+      let document = model.document
+      let expected = model.stamp
+      var options = model.options
+      options.from = options.date
+      let calculationOptions = options
+      calculating = true
+      task = Task {
+        do {
+          let proposal = try await calculateReport {
+            try method.calculate(document: document, taxonomyId: taxonomy.id, options: calculationOptions,
+              amount: amount, included: included)
+          }
+          guard !Task.isCancelled, expected == model.stamp else { return }
+          result = proposal
+        } catch {
+          guard !Task.isCancelled else { return }
+          model.error = error.localizedDescription
+        }
+        calculating = false
+      }
+    } catch { model.error = error.localizedDescription }
+  }
+
+  private func invalidate() {
+    task?.cancel()
+    task = nil
+    calculating = false
+    result = nil
   }
 }

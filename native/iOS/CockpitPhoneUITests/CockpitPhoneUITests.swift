@@ -63,10 +63,140 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  private func launch(language: String = "en") -> XCUIApplication {
+  func testMappedCSVImport() {
+    continueAfterFailure = false
+    let app = launch(importFixtures: [
+      "COCKPIT_TEST_IMPORT_CSV": "BookingDay;Kind;Settlement;Währung\n2025-05-07;DEPOSIT;41,73;EUR"
+    ])
+    importExample(app)
+    openTransfer(app)
+    tap(app.buttons["phone.import.csv"], in: app)
+    app.buttons["phone.import.account"].tap()
+    app.buttons["Synthetisches Konto · EUR"].tap()
+    app.staticTexts["phone.import.columns"].tap()
+
+    for (key, text) in [("date", "BookingDay"), ("type", "Kind"), ("amount", "Settlement")] {
+      let field = app.textFields["phone.import.column." + key]
+      tap(field, in: app)
+      field.typeText(text)
+    }
+    tap(app.buttons["phone.import.choose"], in: app)
+    XCTAssertTrue(app.buttons["phone.import.commit"].waitForExistence(timeout: 10))
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Import preview")
+    tap(app.buttons["phone.import.commit"], in: app)
+    app.buttons["Transactions"].tap()
+    assertJournalAmount("41,73", in: app)
+  }
+
+  @MainActor
+  func testFlexMapsEachSourceAccount() {
+    continueAfterFailure = false
+    let app = launch(importFixtures: [
+      "COCKPIT_TEST_IMPORT_FLEX": """
+        <FlexQueryResponse><FlexStatements count="2">
+          <FlexStatement accountId="TEST-A">
+            <CashTransactions>
+              <CashTransaction currency="EUR" dateTime="20250101" amount="27.15" type="Deposits &amp; Withdrawals"/>
+            </CashTransactions>
+          </FlexStatement>
+          <FlexStatement accountId="TEST-B">
+            <CashTransactions>
+              <CashTransaction currency="EUR" dateTime="20250101" amount="37.25" type="Deposits &amp; Withdrawals"/>
+            </CashTransactions>
+          </FlexStatement>
+        </FlexStatements></FlexQueryResponse>
+        """
+    ])
+    importExample(app)
+    app.buttons["More"].tap()
+    app.buttons["phone.section.accounts"].tap()
+    app.buttons["Add account"].tap()
+    let name = app.textFields["Name"]
+    XCTAssertTrue(name.waitForExistence(timeout: 10))
+    name.tap()
+    name.typeText("Second test account")
+    tap(app.buttons["Save"], in: app)
+
+    openTransfer(app)
+    tap(app.buttons["phone.import.flex"], in: app)
+    app.buttons["phone.flex.choose"].tap()
+
+    tap(app.buttons["phone.flex.TEST-A.EUR"], in: app)
+    app.buttons["Synthetisches Konto · EUR"].tap()
+    tap(app.buttons["phone.flex.TEST-B.EUR"], in: app)
+    app.buttons["Synthetisches Konto · EUR"].tap()
+    XCTAssertFalse(app.buttons["phone.flex.preview"].isEnabled)
+    tap(app.buttons["phone.flex.TEST-B.EUR"], in: app)
+    app.buttons["Second test account · EUR"].tap()
+    tap(app.buttons["phone.flex.preview"], in: app)
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Second test account"))
+      .firstMatch.waitForExistence(timeout: 10))
+    tap(app.buttons["phone.import.commit"], in: app)
+    app.buttons["Transactions"].tap()
+    assertJournalAmount("37,25", in: app)
+    let title = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Second test account")).firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+  }
+
+  @MainActor
+  func testClassificationAndRebalancing() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.allocation"], in: app)
+    app.buttons["Classifications"].tap()
+    tap(app.buttons["New Classification"], in: app)
+    let taxonomy = app.textFields["Classification Name"]
+    tap(taxonomy, in: app)
+    taxonomy.typeText("Equity target\n")
+
+    tap(app.buttons["Create Subcategory"], in: app)
+    app.scrollViews.firstMatch.swipeDown()
+    let target = app.textFields["Target Weight in %"]
+    tap(target, in: app)
+    target.typeText(XCUIKeyboardKey.delete.rawValue + "100")
+
+    tap(app.staticTexts["Add assignments"], in: app)
+    let security = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
+    tap(security, in: app)
+    XCTAssertTrue(app.textFields["Weight for Synthetische Beispielaktie in percent"].exists)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertTrue(app.staticTexts["Current Distribution"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Desired Distribution"].exists)
+
+    tap(app.buttons["Rebalancing"], in: app)
+    tap(app.buttons["Calculate"], in: app)
+    XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15))
+  }
+
+  @MainActor
+  private func openTransfer(_ app: XCUIApplication) {
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.transfer"], in: app)
+  }
+
+  @MainActor
+  private func tap(_ element: XCUIElement, in app: XCUIApplication) {
+    XCTAssertTrue(element.waitForExistence(timeout: 10))
+    for _ in 0..<8 where !element.isHittable { app.scrollViews.firstMatch.swipeUp() }
+    XCTAssertTrue(element.isHittable)
+    element.tap()
+  }
+
+  @MainActor
+  private func assertJournalAmount(_ amount: String, in app: XCUIApplication) {
+    let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", amount)).firstMatch
+    tap(row, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+  }
+
+  @MainActor
+  private func launch(language: String = "en", importFixtures: [String: String] = [:]) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--phone-test-session", UUID().uuidString, "-interfaceLanguage", language,
                            "-AppleLanguages", "(\(language))"]
+    app.launchEnvironment = importFixtures
     app.launch()
     return app
   }

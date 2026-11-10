@@ -10,7 +10,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, importSetup, review, confirmXML
   case section(AppSection)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
-  case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix
+  case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?)
   case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
 
   var title: String {
@@ -38,6 +38,7 @@ enum PhoneRoute: Hashable {
     case .onboarding: L10n.text("Get started")
     case .apiKeys: L10n.text("Provider API keys")
     case .rebalancing: L10n.text("Rebalancing")
+    case .taxonomyEditor(let id): L10n.text(id == nil ? "New Classification" : "Edit Classification")
     case .paymentsMatrix: L10n.text("Payment matrix")
     case .planRun: L10n.text("Generate plan transactions")
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
@@ -76,10 +77,11 @@ enum PhoneExportKind {
   @State private var importStamp: DocumentStamp?
   @State private var isExporting = false
   @State private var exportDocument: PhoneExport?
-  @State private var destinationAccount = ""
-  @State private var destinationPortfolio = ""
-  @State private var destinationSecurity = ""
-  @State private var delimiter: Character = ";"
+  @State private var showsClassifications = false
+  @State private var selectedTaxonomy = ""
+  @State private var contextualLedger: LedgerDetailTarget?
+  @State private var importOptions = PhoneImportOptions()
+  @State private var flexTargets: [String: PhoneFlexTarget] = [:]
 
   public init(sampleURL: URL? = nil) {
     #if DEBUG
@@ -112,9 +114,11 @@ enum PhoneExportKind {
     _path = State(initialValue: route == .home || route == .documents ? [route] : [.home, route])
     _importKind = State(initialValue: kind)
     if route == .importSetup {
-      _destinationAccount = State(initialValue: model.document.accounts.first?.id ?? "")
-      _destinationPortfolio = State(initialValue: model.document.portfolios.first?.id ?? "")
-      _destinationSecurity = State(initialValue: model.document.securities.first?.id ?? "")
+      var options = PhoneImportOptions()
+      options.account = model.document.accounts.first?.id ?? ""
+      options.portfolio = model.document.portfolios.first?.id ?? ""
+      options.security = model.document.securities.first?.id ?? ""
+      _importOptions = State(initialValue: options)
     }
   }
 
@@ -156,7 +160,7 @@ enum PhoneExportKind {
     .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environmentObject(model)
-    .fileImporter(isPresented: $isImporting, allowedContentTypes: [importKind.type],
+    .fileImporter(isPresented: $isImporting, allowedContentTypes: importKind.types,
       allowsMultipleSelection: importKind == .pdf, onCompletion: readFiles)
     .fileExporter(isPresented: $isExporting, document: exportDocument,
       contentType: exportKind.type, defaultFilename: exportKind.name) { result in
@@ -164,11 +168,13 @@ enum PhoneExportKind {
         if case .failure(let error) = result { model.error = error.localizedDescription }
       }
     .onChange(of: model.session.documentIdentity) {
+      selectedTaxonomy = ""
       if renderedRoute != .home { path = [.home] }
     }
     .onChange(of: model.xmlRequest?.id) {
       if model.xmlRequest != nil { push(.confirmXML) }
     }
+    .onChange(of: model.flexDraft?.id) { flexTargets = [:] }
     .onChange(of: model.importReview?.id) {
       if model.importReview != nil { push(.review) }
     }
@@ -252,7 +258,8 @@ enum PhoneExportKind {
   }
 
   private func back() {
-    if route == .review || route == .importSetup { model.cancelImport() }
+    if route == .review { model.cancelImport(keepingFlex: importKind == .flex) }
+    if route == .importSetup { model.cancelImport() }
     if route == .confirmXML { model.xmlRequest = nil }
     if path.count > 1 { path.removeLast() } else { path = [.home] }
   }
@@ -268,15 +275,14 @@ enum PhoneExportKind {
     case .search: PhoneSearch(push: push)
     case .reportSettings: PhoneReportSettings()
     case .section(.transfer):
-      PhoneTransfer(choose: { kind in
-        importKind = kind
-        if kind == .xml || kind == .backup { choose(kind) } else { push(.importSetup) }
-      }, export: export)
+      PhoneTransfer(choose: { beginImport($0) }, export: export)
     case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
-    case .section(let section): PhoneSectionPage(section: section, push: push)
+    case .section(let section):
+      PhoneSectionPage(showsClassifications: $showsClassifications, selectedTaxonomy: $selectedTaxonomy,
+        section: section, push: push)
     case .importSetup:
-      PhoneImportDestinations(kind: importKind, account: $destinationAccount,
-        portfolio: $destinationPortfolio, security: $destinationSecurity, delimiter: $delimiter, choose: { choose(importKind) })
+      PhoneImportDestinations(options: $importOptions, flexTargets: $flexTargets,
+        kind: importKind, contextualLedger: contextualLedger, choose: { choose(importKind) })
     case .review:
       if let review = model.importReview { PhoneImportReviewPage(review: review, close: back) }
     case .confirmXML:
@@ -302,20 +308,57 @@ enum PhoneExportKind {
       } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
     case .editEntity(let kind, let id): PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back)
     case .security, .account, .portfolio, .group, .watchlist, .plan:
-      PhoneEntityDetail(route: route, push: push)
+      PhoneEntityDetail(route: route, push: push,
+        importLedger: { beginImport($0, ledger: $1) },
+        importQuotes: { beginImport(.quotes, security: $0) })
     case .history: PhoneHistory()
     case .onboarding: PhoneOnboarding(push: push)
     case .apiKeys: PhoneAPIKeys()
     case .dashboardEditor(let id): PhoneDashboardEditor(id: id, stamp: model.stamp, close: back)
     case .planRun(let id): PhonePlanRun(id: id, close: back)
     case .rebalancing: PhoneRebalancing()
+    case .taxonomyEditor(let id):
+      PhoneTaxonomyEditor(original: model.document.taxonomies.first { $0.id == id },
+        stamp: model.stamp, onSave: { selectedTaxonomy = $0; back() }, close: back)
     case .paymentsMatrix: PhonePayments(push: push, showsMatrix: true)
     }
+  }
+
+  private func beginImport(_ kind: PhoneImportKind, ledger: LedgerDetailTarget? = nil, security: String? = nil) {
+    var options = PhoneImportOptions()
+    if kind == .positions || kind == .securities { options.decimal = "," }
+    if let ledger {
+      let launch = BookingImportLaunch(project: model.stamp.identity, target: ledger, format: kind == .pdf ? .pdf : .csv)
+      guard let targets = launch.initialTargets(in: model.document, project: model.stamp.identity) else { return }
+      options.account = targets.accountId ?? ""
+      options.portfolio = targets.portfolioId ?? ""
+    }
+    options.security = security ?? ""
+    contextualLedger = ledger
+    importOptions = options
+    importKind = kind
+    if kind == .xml || kind == .backup { choose(kind) } else { push(.importSetup) }
   }
 
   private func choose(_ kind: PhoneImportKind) {
     importKind = kind
     importStamp = model.isReady ? model.stamp : nil
+    #if DEBUG && os(iOS)
+    // UI tests inject a small, public fixture at the file-picker boundary.
+    let process = ProcessInfo.processInfo
+    if process.arguments.contains("--phone-test-session"),
+       let fixture = process.environment["COCKPIT_TEST_IMPORT_\(kind.rawValue.uppercased())"],
+       let ext = kind == .csv ? "csv" : kind == .flex ? "xml" : nil {
+      do {
+        let directory = URL.temporaryDirectory.appendingPathComponent("PhoneTest-\(UUID())", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent("Synthetic.\(ext)")
+        try Data(fixture.utf8).write(to: url, options: .atomic)
+        readFiles(.success([url]))
+      } catch { model.error = error.localizedDescription }
+      return
+    }
+    #endif
     isImporting = true
   }
 
@@ -331,10 +374,11 @@ enum PhoneExportKind {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         if importKind == .backup { try model.openBackup(url) }
         else { model.receiveXML(url) }
-      case .pdf, .csv, .flex, .positions, .securities, .quotes:
-        model.receiveTransactions(urls, kind: importKind, accountID: destinationAccount,
-          portfolioID: destinationPortfolio, securityID: destinationSecurity, delimiter: delimiter)
+      case .pdf, .csv, .tradeRepublic, .xtb, .flex, .positions, .securities, .quotes:
+        model.receiveTransactions(urls, kind: importKind, options: importOptions)
       }
+    } catch let error as CocoaError where error.code == .userCancelled {
+      return
     } catch { model.error = error.localizedDescription }
   }
 

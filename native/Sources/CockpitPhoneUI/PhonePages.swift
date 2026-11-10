@@ -138,6 +138,8 @@ struct PhoneMenu: View {
 }
 
 struct PhoneSectionPage: View {
+  @Binding var showsClassifications: Bool
+  @Binding var selectedTaxonomy: String
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
   let section: AppSection
@@ -153,7 +155,7 @@ struct PhoneSectionPage: View {
     case .plans: entities(.plan)
     case .transactions: PhoneBookingList(push: push)
     case .performance: PhonePerformance(push: push)
-    case .allocation: PhoneAllocation(push: push)
+    case .allocation: PhoneAllocation(showsClassifications: $showsClassifications, taxonomy: $selectedTaxonomy, push: push)
     case .trades: PhoneTrades(push: push)
     case .payments: PhonePayments(push: push)
     case .currencies: PhoneCurrencies()
@@ -305,45 +307,62 @@ struct PhonePerformance: View {
 
 struct PhoneAllocation: View {
   @EnvironmentObject private var model: PhoneModel
-  @State private var taxonomy = ""
+  @Binding var showsClassifications: Bool
+  @Binding var taxonomy: String
   @State private var currency = ""
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let push: (PhoneRoute) -> Void
   var body: some View {
-    if let overview = model.overview {
+    Picker(L10n.text("View"), selection: $showsClassifications) {
+      Text(L10n.text("Market Values")).tag(false)
+      Text(L10n.text("Classifications")).tag(true)
+    }.pickerStyle(.segmented).labelsHidden()
+    PhoneAction(title: model.reportScopeSelection.title(in: model.document),
+      symbol: "scope", prominent: false) { push(.reportSettings) }
+    if showsClassifications {
+      classifications
+    } else if let overview = model.overview {
       PhoneMetricPair(first: PhoneMetric(title: L10n.text("Securities"), value: WorkbenchFormat.money(overview.securitiesValue, overview.baseCurrency)),
         second: PhoneMetric(title: L10n.text("Cash"), value: WorkbenchFormat.money(overview.cashValue, overview.baseCurrency)))
-      if !model.document.taxonomies.isEmpty {
-        PhoneSection(L10n.text("Classifications")) {
-          PhoneCard {
-            Picker(L10n.text("Taxonomy"), selection: $taxonomy) {
-              Text(L10n.text("Select a classification")).tag("")
-              ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
-            }.padding(13)
-          }
-          if !taxonomy.isEmpty, let report = try? model.reportScopeSelection.prepare(in: model.document, options: model.options) {
-            if let allocation = try? calculateTaxonomyAllocation(report.document, taxonomyId: taxonomy, options: report.options) {
-              PhoneCard {
-                ForEach(allocation.items) { item in
-                  PhoneRow(title: item.name, detail: nil,
-                    value: WorkbenchFormat.percent(item.actualPercent))
-                    .padding(.leading, CGFloat(min(4, item.depth)) * 8)
-                }
-              }
-            } else {
-              PhoneEmpty(title: L10n.text("Classification could not be calculated"), symbol: "exclamationmark.triangle")
-            }
-          }
-        }
-      }
-      if !model.document.taxonomies.isEmpty {
-        PhoneAction(title: L10n.text("Rebalancing"), symbol: "scale.3d", prominent: false) {
-          push(.rebalancing)
-        }
-      }
       marketDistribution(overview.holdings)
     } else { PhoneReportState() }
+  }
+
+  private var classifications: some View {
+    let current = model.document.taxonomies.first { $0.id == taxonomy } ?? model.document.taxonomies.first
+    return PhoneSection(L10n.text("Classifications")) {
+      if let current {
+        PhoneCard {
+          Picker(L10n.text("Taxonomy"), selection: Binding(get: { current.id }, set: { taxonomy = $0 })) {
+            ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
+          }.padding(13)
+          Button(L10n.text("Edit Classification")) { push(.taxonomyEditor(current.id)) }.padding(13)
+        }
+        if let report = try? model.reportScopeSelection.prepare(in: model.document, options: model.options),
+           let allocation = try? calculateTaxonomyAllocation(report.document, taxonomyId: current.id, options: report.options) {
+          ForEach([false, true], id: \.self) { target in
+            PhoneSection(L10n.text(target ? "Desired Distribution" : "Current Distribution")) {
+              PhoneCard {
+                TaxonomyDistributionChart(allocation: allocation, taxonomy: current, isTarget: target).padding(13)
+              }
+            }
+          }
+          PhoneCard {
+            ForEach(allocation.items) { item in
+              PhoneRow(title: item.name,
+                detail: hidden ? nil : L10n.text("Target: %@", WorkbenchFormat.percent(item.targetPercent)),
+                value: WorkbenchFormat.percent(item.actualPercent))
+                .padding(.leading, CGFloat(min(4, item.depth)) * 8)
+            }
+          }
+        } else {
+          PhoneEmpty(title: L10n.text("Classification could not be calculated"), symbol: "exclamationmark.triangle")
+        }
+        PhoneAction(title: L10n.text("Rebalancing"), symbol: "scale.3d", prominent: false) { push(.rebalancing) }
+      }
+      PhoneAction(title: L10n.text("New Classification"), symbol: "plus", prominent: false) { push(.taxonomyEditor(nil)) }
+    }
   }
 
   private func marketDistribution(_ allHoldings: [Holding]) -> some View {
