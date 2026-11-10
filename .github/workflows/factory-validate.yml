@@ -6,7 +6,13 @@ permissions:
   contents: read
 jobs:
   factory-config:
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ fromJSON(
+      github.actor == github.repository_owner &&
+      ((github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository) || github.event_name == 'workflow_dispatch')
+      && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -23,6 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          extension_dir=$(mktemp -d "$RUNNER_TEMP/gh-aw.XXXXXX")
+          export GH_CONFIG_DIR="$extension_dir/config"
+          export XDG_DATA_HOME="$extension_dir/data"
           gh extension install github/gh-aw --pin v1.0.1
           gh aw compile --no-check-update --action-mode action --action-tag 221ba4f4319de6b8e809d1a15528b3ae6a818aa5
           git diff --exit-code -- .github/workflows/ .gitattributes

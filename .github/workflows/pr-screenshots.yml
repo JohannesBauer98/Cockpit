@@ -9,7 +9,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ fromJSON(
+      github.actor == github.repository_owner &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository
+      && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
     outputs:
       required: ${{ steps.plan.outputs.required }}
     steps:
@@ -41,7 +47,13 @@ jobs:
   screenshots:
     needs: plan
     if: needs.plan.outputs.required == 'true'
-    runs-on: macos-26
+    runs-on: >-
+      ${{ fromJSON(
+      github.actor == github.repository_owner &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository
+      && '["self-hosted","macOS","ARM64","cockpit-macos"]' || '["macos-26"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -89,6 +101,8 @@ jobs:
         id: base
         run: |
           base=$(cat .local/ci/base-sha)
+          # A reused runner may retain metadata after checkout cleans the old worktree.
+          git worktree prune --expire now
           git worktree add --detach .local/ci/base "$base"
           echo "sha=$base" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v5
