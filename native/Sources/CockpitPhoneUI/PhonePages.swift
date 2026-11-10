@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 struct PhoneOverview: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidden
   let push: (PhoneRoute) -> Void
   @State private var showsReturn = false
 
@@ -27,20 +28,32 @@ struct PhoneOverview: View {
       PhoneMetricPair(
         first: PhoneMetric(title: L10n.text("Securities"), value: WorkbenchFormat.money(overview.securitiesValue, overview.baseCurrency)),
         second: PhoneMetric(title: L10n.text("Cash"), value: WorkbenchFormat.money(overview.cashValue, overview.baseCurrency)))
-      let holdings = visibility.visibleHoldings(overview.holdings, in: model.document)
+      let visible = visibility.visibleHoldings(overview.holdings, in: model.document)
+      let holdings = hidden ? visible.sorted {
+        $0.name.localizedStandardCompare($1.name) == .orderedAscending
+      } : visible
       PhoneSection(L10n.text("Holdings", key: "report.balances")) {
         if holdings.isEmpty {
-          PhoneEmpty(title: L10n.text("No holdings"), symbol: "chart.bar.xaxis")
-        } else {
-          PhoneCard {
-            ForEach(Array(holdings.prefix(6).enumerated()), id: \.offset) { _, holding in
-              Button { push(.security(holding.securityId)) } label: {
-                PhoneRow(title: model.security(holding.securityId)?.name ?? holding.securityId,
-                  detail: holding.currency, symbol: "chart.bar.xaxis",
-                  value: WorkbenchFormat.money(holding.value, holding.currency), next: true)
-              }.buttonStyle(.plain)
+          PhoneEmpty(title: L10n.text(overview.holdings.isEmpty ? "No Open Holdings" : "No visible positions"),
+            symbol: "chart.bar.xaxis",
+            detail: overview.holdings.isEmpty ? L10n.text("Holdings appear after an import or a securities transaction.")
+              : L10n.text("Show inactive securities in Settings."))
+          if model.document.transactions.isEmpty {
+            if model.document.accounts.contains(where: { $0.retired != true }) {
+              PhoneAction(title: L10n.text("New transaction"), symbol: "plus", prominent: false) {
+                push(.editBooking(nil))
+              }
+            } else {
+              PhoneAction(title: L10n.text("Add account"), symbol: "plus", prominent: false) {
+                push(.editEntity(.account, nil))
+              }.accessibilityIdentifier("phone.overview.first-account")
             }
           }
+        } else {
+          PhoneHoldingRows(rows: Array(holdings.prefix(6)), push: push)
+          PhoneAction(title: L10n.text("All holdings"), symbol: "list.bullet", prominent: false) {
+            push(.holdings)
+          }.accessibilityIdentifier("phone.overview.holdings")
         }
       }
       PhoneSection(L10n.text("Asset Mix")) {
@@ -56,8 +69,12 @@ struct PhoneOverview: View {
       PhoneAction(title: L10n.text("Import & Export"), symbol: "arrow.down.doc", prominent: false) {
         push(.section(.transfer))
       }
-      if !overview.warnings.isEmpty {
-        PhoneMessages(title: L10n.text("Data warnings"), messages: overview.warnings, symbol: "exclamationmark.triangle")
+      let warnings = valuationWarnings(overview)
+      if !warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Valuation Notes"), messages: warnings, symbol: "exclamationmark.triangle")
+      }
+      if !model.document.warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Import notes"), messages: model.document.warnings, symbol: "exclamationmark.triangle")
       }
     } else {
       PhoneReportState()

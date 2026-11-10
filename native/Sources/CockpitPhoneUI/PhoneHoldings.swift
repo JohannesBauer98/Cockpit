@@ -1,0 +1,123 @@
+import AppContracts
+import AppPresentation
+import PortfolioCore
+import SwiftUI
+
+struct PhoneHoldingKey: Hashable {
+  let securityID: String
+  let portfolioID: String?
+
+  init(_ holding: Holding) {
+    securityID = holding.securityId
+    portfolioID = holding.portfolioId
+  }
+
+  func matches(_ holding: Holding) -> Bool { self == PhoneHoldingKey(holding) }
+}
+
+struct PhoneHoldingRows: View {
+  @EnvironmentObject private var model: PhoneModel
+  let rows: [Holding]
+  let push: (PhoneRoute) -> Void
+
+  var body: some View {
+    PhoneCard {
+      ForEach(rows.map(Item.init)) { item in
+        let holding = item.holding
+        let portfolio = model.document.portfolios.first { $0.id == holding.portfolioId }?.name
+        Button { push(.holding(item.id)) } label: {
+          PhoneRow(title: holding.name, detail: portfolio ?? holding.currency,
+            symbol: "chart.bar.xaxis", value: WorkbenchFormat.money(holding.value, holding.currency), next: true)
+        }.buttonStyle(.plain).accessibilityIdentifier("phone.holding.\(holding.securityId)")
+        Divider().padding(.leading, 54)
+      }
+    }
+  }
+
+  private struct Item: Identifiable {
+    let holding: Holding
+    var id: PhoneHoldingKey { PhoneHoldingKey(holding) }
+  }
+}
+
+struct PhoneHoldings: View {
+  @EnvironmentObject private var model: PhoneModel
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidden
+  @State private var search = ""
+  @State private var sort = Sort.marketValue
+  @State private var limit = 40
+  let push: (PhoneRoute) -> Void
+
+  private enum Sort: String, CaseIterable, Identifiable {
+    case marketValue = "Market Value"
+    case name = "Name"
+    var id: Self { self }
+  }
+
+  var body: some View {
+    if let overview = model.overview {
+      let holdings = visibility.visibleHoldings(overview.holdings, in: model.document)
+      let names = ledgerNames(model.document)
+      let canSortByValue = !hidden && Set(holdings.map(\.currency)).count == 1
+      let applied = canSortByValue ? sort : .name
+      let filtered = holdings.filter { holding in
+        search.isEmpty || holding.name.localizedStandardContains(search)
+          || holding.portfolioId.flatMap { names[$0] }?.localizedStandardContains(search) == true
+      }.sorted { lhs, rhs in
+        if applied == .marketValue {
+          let left = WorkbenchFormat.decimal(lhs.value) ?? 0
+          let right = WorkbenchFormat.decimal(rhs.value) ?? 0
+          if left != right { return left > right }
+        }
+        return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+      }
+      PhoneField(label: L10n.text("Search Securities or Portfolios"), value: $search)
+        .onChange(of: search) { limit = 40 }
+      PhoneCard {
+        PhoneRow(title: L10n.text("Holdings as of %@", WorkbenchFormat.dayLabel(overview.date)),
+          detail: model.reportScopeSelection.title(in: model.document), symbol: "calendar")
+        if canSortByValue {
+          Picker(L10n.text("Sort by"), selection: $sort) {
+            ForEach(Sort.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
+          }.padding(13)
+        }
+      }
+      if filtered.isEmpty {
+        PhoneEmpty(title: L10n.text("No visible positions"), symbol: "briefcase")
+      } else {
+        PhoneHoldingRows(rows: Array(filtered.prefix(limit)), push: push)
+        if filtered.count > limit {
+          PhoneAction(title: L10n.text("Show more"), symbol: "ellipsis", prominent: false) { limit += 40 }
+        }
+      }
+    } else { PhoneReportState() }
+  }
+}
+
+struct PhoneHoldingDetail: View {
+  @EnvironmentObject private var model: PhoneModel
+  let key: PhoneHoldingKey
+  let push: (PhoneRoute) -> Void
+
+  var body: some View {
+    if let overview = model.overview, let holding = overview.holdings.first(where: key.matches) {
+      let date = WorkbenchFormat.dayLabel(overview.date)
+      PhoneCard {
+        PhoneRow(title: holding.name, detail: L10n.text("Holdings as of %@", date), symbol: "chart.bar.xaxis")
+        PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(holding.shares))
+        PhoneRow(title: L10n.text("Quote"), value: WorkbenchFormat.quote(holding.price, holding.currency))
+        PhoneRow(title: L10n.text("Market Value"), value: WorkbenchFormat.money(holding.value, holding.currency))
+        PhoneRow(title: L10n.text("Cost Basis"), value: WorkbenchFormat.money(holding.costBasis, holding.currency))
+        PhoneRow(title: L10n.text("Absolute gain"), value: WorkbenchFormat.money(holding.gain, holding.currency))
+        PhoneRow(title: L10n.text("Gain (%)"), value: WorkbenchFormat.percent(holding.gainPercent, signed: true))
+      }
+      if !holding.warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Valuation Notes"), messages: holding.warnings, symbol: "exclamationmark.triangle")
+      }
+      PhoneAction(title: L10n.text("Security Details"), symbol: "chart.line.uptrend.xyaxis", prominent: false) {
+        push(.security(key.securityID))
+      }.accessibilityIdentifier("phone.holding.security")
+    } else { PhoneReportState() }
+  }
+}
