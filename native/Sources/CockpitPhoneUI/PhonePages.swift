@@ -260,6 +260,9 @@ struct PhonePerformance: View {
   let push: (PhoneRoute) -> Void
   var body: some View {
     PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+    PhoneAction(title: L10n.text("Benchmark"), symbol: "chart.xyaxis.line", prominent: false) {
+      push(.benchmark)
+    }.accessibilityIdentifier("phone.performance.benchmark")
     if let overview = model.overview {
       PhoneMetricPair(first: PhoneMetric(title: L10n.text("Time-weighted return"), value: WorkbenchFormat.percent(overview.twr, signed: true)),
         second: PhoneMetric(title: "IRR", value: WorkbenchFormat.percent(overview.irr, signed: true)))

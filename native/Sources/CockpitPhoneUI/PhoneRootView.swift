@@ -12,6 +12,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll, securityDiscovery, discoveredSecurity(PhoneDiscoveredSecurity)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
+  case benchmark
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
@@ -67,6 +68,7 @@ enum PhoneRoute: Hashable {
     case .newSecurityPlan: L10n.text("Add investment plan")
     case .planRun: L10n.text("Generate plan transactions")
     case .chartProfiles: L10n.text("Chart Profiles")
+    case .benchmark: L10n.text("Benchmark")
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
     }
   }
@@ -115,6 +117,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
   @State private var selectedPerformanceProfile = ""
+  @State private var selectedBenchmark = ""
   @State private var contextualLedger: LedgerDetailTarget?
   @State private var importOptions = PhoneImportOptions()
   @State private var flexTargets: [String: PhoneFlexTarget] = [:]
@@ -179,6 +182,9 @@ private struct PhoneExportRequest: Identifiable {
     _model = StateObject(wrappedValue: model)
     _path = State(initialValue: route == .home || route == .documents ? [route] : [.home, route])
     _importKind = State(initialValue: kind)
+    if route == .benchmark, model.isPreview {
+      _selectedBenchmark = State(initialValue: model.document.securities.first?.id ?? "")
+    }
     #if DEBUG
     if route == .confirmBackup, model.isPreview {
       _backupToRestore = State(initialValue: PhoneModel.BackupRestoreRequest(
@@ -256,6 +262,7 @@ private struct PhoneExportRequest: Identifiable {
       exportedFilename = nil
       backupToRestore = nil
       selectedPerformanceProfile = ""
+      selectedBenchmark = ""
       if renderedRoute != .home { path = [.home] }
     }
     .onChange(of: model.xmlRequest?.id) {
@@ -487,6 +494,8 @@ private struct PhoneExportRequest: Identifiable {
     case .onboarding: PhoneOnboarding(push: push)
     case .apiKeys: PhoneAPIKeys()
     case .ppAccount: PhonePPAccount(account: model.ppAccount)
+    case .benchmark:
+      PhoneBenchmark(selection: $selectedBenchmark, push: push)
     case .dashboardEditor(let id):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },
         stamp: model.stamp, onSave: { selectedDashboard = $0; back() }, close: back)
