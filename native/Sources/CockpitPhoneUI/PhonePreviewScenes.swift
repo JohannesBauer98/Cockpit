@@ -11,6 +11,7 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
+    "market-data", "index-currency-repair",
     "security-detail", "security-discovery", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
@@ -51,6 +52,17 @@ import PortfolioIO
       case "history": route = .history
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
+      case "market-data": route = .marketData
+      case "index-currency-repair":
+        let id = "preview-yahoo-index"
+        _ = model.session.updateDocument("Preview index currency correction", statusMessage: nil) { document in
+          var index = Security(id: id, name: "Synthetic Yahoo index", currency: "EUR")
+          index.ticker = "^GSPC"
+          index.feed = "YAHOO"
+          index.prices = [Price(date: "2025-06-27", value: "120")]
+          document.securities.append(index)
+        }
+        route = .indexCurrencyRepair(id)
       case "security-detail": route = .security(security.id)
       case "security-discovery": route = .securityDiscovery
       case "security-market":

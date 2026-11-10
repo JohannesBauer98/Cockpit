@@ -1,5 +1,4 @@
 import AppContracts
-import AppInterface
 import PortfolioCore
 
 package func selectedSecurities(_ ids: Set<String>, visible: [Security]) -> [Security] {

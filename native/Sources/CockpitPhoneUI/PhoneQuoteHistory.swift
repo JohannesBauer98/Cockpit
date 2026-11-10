@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -7,6 +8,9 @@ import SwiftUI
 struct PhoneQuoteHistory: View {
   @EnvironmentObject private var model: PhoneModel
   @State private var limit = 40
+  @State private var sortByPrice = false
+  @State private var ascending = false
+  @Environment(\.hidesFinancialValues) private var hidden
   let securityID: String
   let push: (PhoneRoute) -> Void
   let importQuotes: () -> Void
@@ -16,22 +20,51 @@ struct PhoneQuoteHistory: View {
       PhoneSection(L10n.text("Latest quote")) {
         PhoneCard {
           quoteRow(security.latest, security: security, target: .latest)
+          if let latest = security.latest {
+            if let details = security.latestDetails {
+              if let high = details.high {
+                PhoneRow(title: L10n.text("Daily high"), value: WorkbenchFormat.quote(high, security.currency))
+              }
+              if let low = details.low {
+                PhoneRow(title: L10n.text("Daily low"), value: WorkbenchFormat.quote(low, security.currency))
+              }
+              if let volume = details.volume {
+                PhoneRow(title: L10n.text("Volume"), value: WorkbenchFormat.number(volume))
+              }
+            }
+            if security.prices.contains(where: { $0.date == latest.date }) {
+              Text(L10n.text("A historical quote is also saved for this date."))
+                .font(.caption).foregroundStyle(.secondary).padding(13)
+            }
+          }
         }
       }
       PhoneSection(L10n.text("Historical Quotes")) {
         PhoneAction(title: L10n.text("Enter Historical Quote"), symbol: "plus", prominent: false) {
           push(.quoteEditor(security.id, .history, nil))
         }.accessibilityIdentifier("phone.quotes.add-history")
-        let prices = security.prices.sorted { $0.date > $1.date }
+        let dateOrder = TableColumnSort<Price>.text("date", { $0.date })
+        let column = sortByPrice && !hidden ? TableColumnSort<Price>.decimal("quote", { $0.value }) : dateOrder
+        let prices = sortedTableRows(security.prices,
+          using: [ascending ? column : column.reversedOrder, dateOrder.reversedOrder], hidingFinancialValues: hidden)
         PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false, action: importQuotes)
           .accessibilityIdentifier("phone.quotes.import")
-        PhoneCSVExport(title: L10n.text("Export historical quotes as CSV …"), filename: "Cockpit-Quotes.csv") {
-          exportPriceCSV(prices)
-        }.disabled(prices.isEmpty)
+        if !hidden {
+          PhoneCSVExport(title: L10n.text("Export historical quotes as CSV …"), filename: "Cockpit-Quotes.csv") {
+            exportPriceCSV(security.prices)
+          }.disabled(prices.isEmpty)
+        }
         if prices.isEmpty {
           PhoneEmpty(title: L10n.text("No historical quotes"), symbol: "chart.line.uptrend.xyaxis")
         } else {
           PhoneCard {
+            if !hidden {
+              Picker(L10n.text("Sort by"), selection: $sortByPrice) {
+                Text(L10n.text("Date")).tag(false)
+                Text(L10n.text("Quote")).tag(true)
+              }.padding(13)
+              Toggle(L10n.text("Ascending"), isOn: $ascending).padding(13)
+            }
             ForEach(Array(prices.prefix(limit).enumerated()), id: \.offset) { _, price in
               quoteRow(price, security: security, target: .history)
               Divider().padding(.leading, 54)

@@ -8,6 +8,7 @@ struct PhoneDocuments: View {
   @EnvironmentObject private var model: PhoneModel
   let push: (PhoneRoute) -> Void
   let openBackup: () -> Void
+  let locateBackup: (RecentPortfolio) -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -20,12 +21,22 @@ struct PhoneDocuments: View {
       PhoneSection(L10n.text("Recent portfolios")) {
         PhoneCard {
           ForEach(model.session.recentPortfolios) { entry in
-            Button { model.open(entry) } label: {
-              PhoneRow(title: entry.name,
-                detail: entry.isAvailable ? L10n.text("Stored on this iPhone") : L10n.text("File unavailable"),
-                symbol: "folder", next: entry.isAvailable)
-            }.buttonStyle(.plain).disabled(!entry.isAvailable)
-              .accessibilityIdentifier("phone.portfolio.recent")
+            HStack(spacing: 0) {
+              Button {
+                if entry.isAvailable { model.open(entry) } else { locateBackup(entry) }
+              } label: {
+                PhoneRow(title: entry.name,
+                  detail: entry.isAvailable ? L10n.text("Stored on this iPhone") : L10n.text("File unavailable"),
+                  symbol: "folder", next: true)
+              }.buttonStyle(.plain).accessibilityIdentifier("phone.portfolio.recent")
+              Menu {
+                Button(L10n.text("Locate File …")) { locateBackup(entry) }
+                Button(L10n.text("Remove from List")) { model.session.removeRecentPortfolio(entry) }
+              } label: {
+                Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
+                  .accessibilityLabel(L10n.text("More actions for %@", entry.name))
+              }.accessibilityIdentifier("phone.portfolio.recent-actions")
+            }
             Divider().padding(.leading, 54)
           }
         }
@@ -33,6 +44,11 @@ struct PhoneDocuments: View {
     }
     PhoneAction(title: L10n.text("New portfolio"), symbol: "plus") { push(.create) }
     PhoneAction(title: L10n.text("Open a backup"), symbol: "externaldrive", prominent: false, action: openBackup)
+    if model.isReady {
+      PhoneAction(title: L10n.text("Close Portfolio File"), symbol: "xmark.circle", prominent: false) {
+        model.session.closeDatabase()
+      }.accessibilityIdentifier("phone.portfolio.close")
+    }
     if model.sampleURL != nil {
       PhoneAction(title: L10n.text("Open example portfolio"), symbol: "sparkles", prominent: false) {
         model.openSample()
@@ -41,6 +57,19 @@ struct PhoneDocuments: View {
     PhoneAction(title: L10n.text("Get started"), symbol: "questionmark.circle", prominent: false) {
       push(.onboarding)
     }
+    PhoneCard { PhoneLanguagePreference() }
+  }
+}
+
+private struct PhoneLanguagePreference: View {
+  @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.defaultLanguage.rawValue
+
+  var body: some View {
+    Picker(L10n.text("Language"), selection: $language) {
+      ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
+    }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.settings.language")
+    Text(L10n.text("Language changes apply the next time you launch Cockpit."))
+      .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
   }
 }
 
@@ -135,7 +164,6 @@ struct PhoneSettings: View {
   @Binding var showsInactiveAssets: Bool
   @State private var draft: SettingsDraft?
   @State private var expected: DocumentStamp?
-  @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.defaultLanguage.rawValue
 
   var body: some View {
     PhoneSection(L10n.text("Preferences")) {
@@ -143,11 +171,7 @@ struct PhoneSettings: View {
         Toggle(L10n.text("Hide Values"), isOn: $hidden).padding(13)
         Toggle(L10n.text("Show Inactive Items"), isOn: $showsInactiveAssets).padding(13)
         Divider()
-        Picker(L10n.text("Language"), selection: $language) {
-          ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
-        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.settings.language")
-        Text(L10n.text("Language changes apply the next time you launch Cockpit."))
-          .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
+        PhoneLanguagePreference()
       }
     }
     PhoneSection(L10n.text("Portfolio")) {
@@ -172,6 +196,7 @@ struct PhoneSettings: View {
     }
     PhoneSection(L10n.text("Data dates")) {
       PhoneCard {
+        button(L10n.text("Data freshness"), "clock.badge.checkmark", .marketData)
         retrieval(L10n.text("Quotes"), activity: model.marketDataActivity.quotes)
         Divider()
         retrieval(L10n.text("Exchange Rates"), activity: model.marketDataActivity.exchangeRates)
@@ -233,41 +258,64 @@ struct PhoneHistory: View {
 
 struct PhoneSearch: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidden
   let push: (PhoneRoute) -> Void
   @State private var query = ""
+  @State private var completed: Request?
+  @State private var index: WorkbenchSearchIndex?
+
+  private struct Request: Equatable {
+    let stamp: DocumentStamp
+    let hidden: Bool
+  }
+
   var body: some View {
+    let request = Request(stamp: model.stamp, hidden: hidden)
     PhoneField(label: L10n.text("Search in this portfolio"), value: $query)
-    PhoneSection(L10n.text("Screens")) {
-      PhoneCard {
-        ForEach(AppSection.allCases.filter { matches($0.phoneTitle) }) { section in
-          Button { push(.section(section)) } label: {
-            PhoneRow(title: section.phoneTitle, symbol: section.icon, next: true)
-          }.buttonStyle(.plain)
+    Group {
+      if completed == request, let index {
+        let matches = index.results(matching: query, visibility: visibility)
+        if matches.isEmpty {
+          PhoneEmpty(title: L10n.text("No Results"), symbol: "magnifyingglass")
+        } else {
+          PhoneSection(query.isEmpty ? L10n.text("Screens") : L10n.text("Results shown: %@", String(matches.count))) {
+            PhoneCard {
+              ForEach(matches) { result in
+                Button { open(result.id) } label: {
+                  PhoneRow(title: result.title, detail: result.subtitle, symbol: result.icon, next: true)
+                }.buttonStyle(.plain)
+              }
+            }
+          }
         }
+      } else {
+        ProgressView(L10n.text("Preparing Search")).frame(maxWidth: .infinity, minHeight: 80)
       }
+    }.task(id: request) {
+      let document = model.document
+      let sections = AppSection.allCases.map { WorkbenchSearchSection($0, title: $0.phoneTitle) }
+      let worker = Task.detached(priority: .userInitiated) {
+        WorkbenchSearchIndex(document: document, sections: sections, hidesFinancialValues: request.hidden)
+      }
+      let result = await worker.value
+      guard !Task.isCancelled else { return }
+      index = result
+      completed = request
     }
-    if !query.isEmpty {
-      PhoneSection(L10n.text("Securities")) {
-        PhoneCard {
-          ForEach(model.document.securities.filter { matches($0.name) || matches($0.isin ?? "") }) { security in
-            Button { push(.security(security.id)) } label: {
-              PhoneRow(title: security.name, detail: security.isin, symbol: "chart.line.uptrend.xyaxis", next: true)
-            }.buttonStyle(.plain)
-          }
-        }
-      }
-      PhoneSection(L10n.text("Cash accounts")) {
-        PhoneCard {
-          ForEach(model.document.accounts.filter { matches($0.name) }) { account in
-            Button { push(.account(account.id)) } label: {
-              PhoneRow(title: account.name, detail: account.currency, symbol: "building.columns", next: true)
-            }.buttonStyle(.plain)
-          }
-        }
-      }
+    .onChange(of: hidden) { if hidden { query = "" } }
+  }
+
+  private func open(_ destination: WorkbenchSearchDestination) {
+    switch destination {
+    case .section(let id):
+      if let section = AppSection(rawValue: id) { push(section == .overview ? .home : .section(section)) }
+    case .security(let id): push(.security(id))
+    case .account(let id): push(.account(id))
+    case .portfolio(let id): push(.portfolio(id))
+    case .transaction(let id): push(.booking(id))
     }
   }
-  private func matches(_ text: String) -> Bool { query.isEmpty || text.localizedCaseInsensitiveContains(query) }
 }
 
 struct PhoneOnboarding: View {

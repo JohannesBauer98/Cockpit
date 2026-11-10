@@ -209,6 +209,13 @@ struct PhoneImportReviewPage: View {
       second: PhoneMetric(title: L10n.text("Duplicates"), value: String(duplicates.count), sensitive: false))
     if case .batch(let batch) = review.source {
       PhoneSection(L10n.text("Selected files")) {
+        let failed = Set(batch.files.filter { !$0.preview.errors.isEmpty }.map(\.id))
+        if !selected.isDisjoint(with: failed) {
+          PhoneAction(title: L10n.text("Deselect files with errors"), symbol: "minus.circle", prominent: false) {
+            selected.subtract(failed)
+            includedDuplicates.removeAll()
+          }
+        }
         PhoneCard {
           ForEach(batch.files, id: \.id) { file in
             Toggle(isOn: Binding(get: { selected.contains(file.id) }, set: { include in
@@ -219,6 +226,9 @@ struct PhoneImportReviewPage: View {
                 Text(file.filename).font(.subheadline)
                 if !file.preview.errors.isEmpty {
                   Text(L10n.text("Review required")).font(.caption).foregroundStyle(.red)
+                } else {
+                  Text(L10n.text("%@ transactions to import", String(file.preview.transactions.count)))
+                    .font(.caption).foregroundStyle(.secondary)
                 }
               }
             }.padding(12)

@@ -21,6 +21,8 @@ enum PhoneRoute: Hashable {
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
+  case newContextBooking(BookingContext)
+  case marketData, indexCurrencyRepair(String?)
   case booking(String), copyBooking(PhoneBookingCopy), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys, ppAccount
 
   var title: String {
@@ -59,10 +61,12 @@ enum PhoneRoute: Hashable {
     case .booking: L10n.text("Transaction details")
     case .copyBooking: L10n.text("Duplicate transaction …")
     case .journal: L10n.text("Transactions")
-    case .newLedgerBooking: L10n.text("New transaction")
+    case .newLedgerBooking, .newContextBooking: L10n.text("New transaction")
     case .editBooking(let id): id == nil ? L10n.text("New transaction") : L10n.text("Edit Transaction")
     case .editEntity(let kind, let id): id == nil ? L10n.text("Add %@", kind.title) : L10n.text("Edit %@", kind.title)
     case .history: L10n.text("History")
+    case .marketData: L10n.text("Data freshness")
+    case .indexCurrencyRepair: L10n.text("Correct index currency")
     case .onboarding: L10n.text("Get started")
     case .apiKeys: L10n.text("Provider API keys")
     case .ppAccount: "Portfolio Performance ID"
@@ -119,6 +123,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var importStamp: DocumentStamp?
   @State private var restoresCurrentPortfolio = false
   @State private var backupToRestore: PhoneModel.BackupRestoreRequest?
+  @State private var recentToRelocate: RecentPortfolio?
   @State private var isExporting = false
   @State private var exportRequest: PhoneExportRequest?
   @State private var exportedFilename: String?
@@ -426,7 +431,8 @@ private struct PhoneExportRequest: Identifiable {
     switch route {
     case .home, .section(.overview): PhoneOverview(push: push)
     case .menu: PhoneMenu(push: push)
-    case .documents: PhoneDocuments(push: push, openBackup: { choose(.backup) })
+    case .documents: PhoneDocuments(push: push, openBackup: { choose(.backup) },
+      locateBackup: { choose(.backup, replacing: $0) })
     case .create: PhoneCreate(close: back)
     case .search: PhoneSearch(push: push)
     case .reportSettings: PhoneReportSettings()
@@ -516,6 +522,9 @@ private struct PhoneExportRequest: Identifiable {
     case .journal(let scope): PhoneBookingList(initialScope: scope, push: push)
     case .newLedgerBooking(let target):
       PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: back)
+    case .newContextBooking(let context):
+      PhoneBookingEditor(original: nil, stamp: model.stamp,
+        defaults: BookingDefaults(model.document, context: context), close: back)
     case .booking(let id): PhoneBookingDetail(id: id, push: push, close: back)
     case .copyBooking(let copy):
       PhoneBookingEditor(original: nil, stamp: copy.draft.stamp, copyDraft: copy.draft, close: back)
@@ -542,6 +551,8 @@ private struct PhoneExportRequest: Identifiable {
         importQuotes: { beginImport(.quotes, security: $0) })
     case .watchlistAll: PhoneWatchlistMembers(list: nil, push: push)
     case .history: PhoneHistory()
+    case .marketData: PhoneMarketData(push: push)
+    case .indexCurrencyRepair(let id): PhoneIndexCurrencyRepair(securityID: id, close: back)
     case .onboarding: PhoneOnboarding(step: $walkthroughStep, push: push, close: back)
     case .apiKeys: PhoneAPIKeys()
     case .ppAccount: PhonePPAccount(account: model.ppAccount)
@@ -563,7 +574,7 @@ private struct PhoneExportRequest: Identifiable {
           back()
         }, close: back)
     case .planRun(let id): PhonePlanRun(id: id, close: back)
-    case .rebalancing: PhoneRebalancing()
+    case .rebalancing: PhoneRebalancing(initialTaxonomy: selectedTaxonomy, push: push)
     case .taxonomyEditor(let id):
       PhoneTaxonomyEditor(original: model.document.taxonomies.first { $0.id == id },
         stamp: model.stamp, onSave: { selectedTaxonomy = $0; back() }, close: back)
@@ -587,9 +598,10 @@ private struct PhoneExportRequest: Identifiable {
     if kind == .xml || kind == .backup { choose(kind) } else { push(.importSetup) }
   }
 
-  private func choose(_ kind: PhoneImportKind, restoreCurrent: Bool = false) {
+  private func choose(_ kind: PhoneImportKind, restoreCurrent: Bool = false, replacing entry: RecentPortfolio? = nil) {
     importKind = kind
     restoresCurrentPortfolio = restoreCurrent
+    recentToRelocate = entry
     importStamp = model.isReady ? model.stamp : nil
     #if DEBUG && os(iOS)
     // UI tests inject a small, public fixture at the file-picker boundary.
@@ -603,7 +615,13 @@ private struct PhoneExportRequest: Identifiable {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("Synthetic.\(ext)")
         try bytes.write(to: url, options: .atomic)
-        readFiles(.success([url]))
+        var urls = [url]
+        if kind == .pdf, process.environment["COCKPIT_TEST_INCLUDE_INVALID_PDF"] == "1" {
+          let invalid = directory.appendingPathComponent("Invalid.pdf")
+          try Data("Not a PDF".utf8).write(to: invalid, options: .atomic)
+          urls.append(invalid)
+        }
+        readFiles(.success(urls))
       } catch { model.error = error.localizedDescription }
       return
     }
@@ -612,7 +630,7 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   private func readFiles(_ result: Result<[URL], Error>) {
-    defer { importStamp = nil }
+    defer { importStamp = nil; recentToRelocate = nil }
     do {
       let urls = try result.get()
       guard let url = urls.first else { return }
@@ -629,7 +647,7 @@ private struct PhoneExportRequest: Identifiable {
               push(.confirmBackup)
             }
           } else {
-            try model.openBackup(url)
+            try model.openBackup(url, replacing: recentToRelocate)
           }
         } else { model.receiveXML(url) }
       case .pdf, .csv, .tradeRepublic, .xtb, .flex, .positions, .securities, .quotes:

@@ -23,6 +23,11 @@ backup**, choose a location in Files and wait for Cockpit to show the saved
 filename. Open that copy on the Mac. Live SQLite files and their WAL sidecars
 are not used as a synchronization mechanism.
 
+Use **More → Switch portfolio** to close a portfolio, find a moved backup in
+Files or remove a recent entry. Use the search button to open a screen, security,
+account, securities account or transaction by name, identifier or booking
+details. When values are hidden, search excludes amounts and notes.
+
 Choose **Get started** from the portfolio screen or Settings to open the
 same six topics as the Mac walkthrough. With a portfolio open, the iPhone
 guide can take you directly to the related screen.
@@ -50,6 +55,10 @@ Under **More → Accounts & Portfolios**, tap an account for its balance
 history or a securities account for its positions and separate reference
 account. These details keep their own scope when the overview is filtered.
 Open **Transactions** from a detail to start with that account selected.
+In the journal, export the filtered view or enter **Select transactions** to
+export or delete specific rows. The deletion preview includes linked entries.
+Open an account group to see its weighted balances and positions without
+changing the overview scope.
 
 Under **More → Investment Plans**, set a monthly or weekly schedule for
 a security purchase, inbound delivery, deposit, withdrawal or interest.
@@ -65,6 +74,12 @@ quote or add, replace and remove historical prices. If a historical date
 already has a price, Cockpit asks before replacing it. **Security Events**
 shows distributions and notes. Review the changes to earlier bookings
 and quotes before confirming a stock split.
+
+In **Securities**, switch between the directory and current holdings. Use
+**Select securities** for batch updates, watchlist membership and status
+changes. Open **Data freshness** from the overview or Settings to see which
+quotes and exchange rates are used for valuation and when they were checked.
+Use **Recalculate** in the overview’s report settings to recalculate the report.
 
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.

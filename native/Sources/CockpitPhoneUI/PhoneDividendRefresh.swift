@@ -6,6 +6,7 @@ import SwiftUI
 struct PhoneDividendRefresh: View {
   @EnvironmentObject private var model: PhoneModel
   let securityID: String?
+  var selection: Set<String>? = nil
   let push: (PhoneRoute) -> Void
 
   private var canFetch: Bool {
@@ -13,7 +14,7 @@ struct PhoneDividendRefresh: View {
       return model.security(securityID).map(canRequestDividendEvents(for:)) ?? false
     }
     return model.document.securities.contains {
-      $0.retired != true && canRequestDividendEvents(for: $0)
+      $0.retired != true && (selection?.contains($0.id) ?? true) && canRequestDividendEvents(for: $0)
     }
   }
 
@@ -28,7 +29,7 @@ struct PhoneDividendRefresh: View {
     } else if canFetch {
       if model.dividendDownloads.hasKey() {
         PhoneAction(title: L10n.text("Fetch dividends"), symbol: "arrow.clockwise", prominent: false) {
-          model.updateDividends(securityIDs: securityID.map { Set([$0]) })
+          model.updateDividends(securityIDs: securityID.map { Set([$0]) } ?? selection)
         }.accessibilityIdentifier("phone.dividends.update")
       } else {
         PhoneAction(title: L10n.text("Add DivvyDiary key …"), symbol: "key", prominent: false) {

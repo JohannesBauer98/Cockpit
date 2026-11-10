@@ -61,7 +61,7 @@ import PortfolioPersistence
   @Published var hidden = false
 
   @Published var marketDataActivity = MarketDataActivity()
-  var marketDataFreshness: MarketDataFreshness?
+  @Published var marketDataFreshness: MarketDataFreshness?
   var selectedPortfolioId: String?
   var selection: AppSection = .overview
   var cancelDocumentOperations: (() -> Void)? { { [weak self] in
@@ -130,6 +130,63 @@ import PortfolioPersistence
     guard let url = session.activeDatabaseURL else { return }
     try? marketDataActivity.save(database: url, directory: session.dataDirectory)
   }
+  func refreshMarketData() {
+    guard !preview, isReady, !quoteUpdating, !updating else { return }
+    let identity = stamp.identity
+    let securities = document.securities.filter { $0.retired != true && hasQuoteSource($0) }
+    let needsRates = marketDataFreshness?.exchangeRates.isEmpty == false
+    if !securities.isEmpty { updateQuotes(securities, mode: .both, automatic: true) }
+    if needsRates { updateRates(after: quoteTask, identity: identity) }
+  }
+
+  private func updateRates(after quotes: Task<Void, Never>?, identity: UUID) {
+    Task { [weak self] in
+      await quotes?.value
+      guard let self, isReady, stamp.identity == identity else { return }
+      updateExchangeRates()
+    }
+  }
+
+  func previewIndexCurrencyRepair(security: Security, treatment: IndexQuoteTreatment,
+                                  expected: DocumentStamp) async throws -> PortfolioDocument {
+    let original = document
+    let today = quoteDownloads.today()
+    var historical: QuoteResult?
+    var latest: LatestQuote?
+    if treatment == .reload {
+      var source = security
+      source.currency = "USD"
+      historical = try await quoteDownloads.historical(source, security.prices.map(\.date).min() ?? "2000-01-01", nil, nil)
+      try Task.checkCancellation()
+      latest = try await quoteDownloads.latest(source, nil, nil)
+    }
+    try Task.checkCancellation()
+    guard expected == stamp else {
+      throw ViewInputError(L10n.text("The portfolio changed. Close the correction and create a new preview."))
+    }
+    return try repairingYahooIndexCurrency(in: original, securityId: security.id, treatment: treatment,
+      history: historical, latest: latest, asOf: today)
+  }
+
+  func applyIndexCurrencyRepair(_ candidate: PortfolioDocument, expected: DocumentStamp) throws -> Bool {
+    guard session.requireCurrentDocument(expected) else { return false }
+    guard let database = session.activeDatabaseURL, let backup = session.prepareBackup() else {
+      throw ViewInputError(L10n.text("The database backup could not be created. No changes were saved."))
+    }
+    try validatePortfolioXMLMutation(candidate)
+    let directory = database.deletingLastPathComponent().appendingPathComponent("Backups")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try backup.write(to: directory.appendingPathComponent("IndexCurrency-" + UUID().uuidString + ".sqlite"))
+    guard session.requireCurrentDocument(expected) else { return false }
+    let affected = Set(document.securities.filter { canRepairYahooIndexCurrency($0, in: document) }.map(\.id))
+    let needsRates = document.baseCurrency != "USD"
+    let title = L10n.text("Index quote currency corrected to USD")
+    guard session.saveDocument(candidate, description: title, statusMessage: title) else { return false }
+    updateQuotes(document.securities.filter { affected.contains($0.id) }, mode: .both)
+    if needsRates { updateRates(after: quoteTask, identity: expected.identity) }
+    return true
+  }
+
   func updateExchangeRates() {
     guard !preview, isReady, !updating else { return }
     let expected = stamp
@@ -290,10 +347,17 @@ import PortfolioPersistence
   func refresh() {
     reportTask?.cancel()
     reportError = nil
+    marketDataFreshness = nil
     guard isReady else { reporting = false; overview = nil; return }
     let input = document, scope = reportScopeSelection, options = options
+    let today = preview ? options.date : quoteDownloads.today()
     if preview {
-      do { overview = try calculateScopedOverview(scope.prepare(in: input, options: options)) }
+      do {
+        let context = try scope.prepare(in: input, options: options)
+        let value = try calculateScopedOverview(context)
+        overview = value
+        marketDataFreshness = try? calculateMarketDataFreshness(context.document, overview: value, today: today)
+      }
       catch { reportError = error.localizedDescription; overview = nil }
       return
     }
@@ -304,7 +368,9 @@ import PortfolioPersistence
     overview = nil
     reportTask = Task { [weak self] in
       let worker = Task.detached(priority: .userInitiated) {
-        try calculateScopedOverview(scope.prepare(in: input, options: options))
+        let context = try scope.prepare(in: input, options: options)
+        let value = try calculateScopedOverview(context)
+        return (value, try? calculateMarketDataFreshness(context.document, overview: value, today: today))
       }
       let result = await withTaskCancellationHandler {
         await worker.result
@@ -312,7 +378,7 @@ import PortfolioPersistence
       guard let self, !Task.isCancelled, currentReport == request, isReady, stamp == expected else { return }
       reporting = false
       switch result {
-      case .success(let value): overview = value
+      case .success(let value): overview = value.0; marketDataFreshness = value.1
       case .failure(let error): reportError = error.localizedDescription
       }
     }
@@ -339,7 +405,7 @@ import PortfolioPersistence
     receiveXML(sampleURL)
   }
 
-  func openBackup(_ source: URL) throws {
+  func openBackup(_ source: URL, replacing entry: RecentPortfolio? = nil) throws {
     guard canReplaceSession() else { return }
     let folder = session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     let url = folder.appendingPathComponent(source.lastPathComponent)
@@ -348,7 +414,7 @@ import PortfolioPersistence
     defer { if !accepted { try? FileManager.default.removeItem(at: folder) } }
     try FileManager.default.copyItem(at: source, to: url)
     _ = try readStandaloneBackup(url)
-    session.openDatabase(url)
+    session.openDatabase(url, replacing: entry)
     accepted = session.activeDatabaseURL == url.standardizedFileURL
   }
 
