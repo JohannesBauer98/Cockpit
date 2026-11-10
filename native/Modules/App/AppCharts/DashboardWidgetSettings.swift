@@ -1,6 +1,6 @@
 import AppContracts
-import AppInterface
-import DesignSystem
+import AppPresentation
+import Foundation
 import PortfolioCore
 import SwiftUI
 
@@ -132,7 +132,7 @@ package struct DashboardWidgetSettings: View {
       L10n.text("Label"),
       text: Binding(
         get: { widget.label ?? "" },
-        set: { widget.label = optional($0) }))
+        set: { widget.label = nonempty($0) }))
   }
 
   private func scaledSetting(_ key: String, multiplier: Decimal)
@@ -161,7 +161,7 @@ package struct DashboardWidgetSettings: View {
     Binding(
       get: { widget.configuration[key] ?? "" },
       set: {
-        widget.configuration[key] = optional($0)
+        widget.configuration[key] = nonempty($0)
       })
   }
 

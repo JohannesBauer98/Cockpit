@@ -154,12 +154,10 @@ struct PhoneSectionPage: View {
     case .watchlists: entities(.watchlist)
     case .plans: entities(.plan)
     case .transactions: PhoneBookingList(push: push)
-    case .performance: PhonePerformance(push: push)
     case .allocation: PhoneAllocation(showsClassifications: $showsClassifications, taxonomy: $selectedTaxonomy, push: push)
     case .trades: PhoneTrades(push: push)
     case .payments: PhonePayments(push: push)
     case .currencies: PhoneCurrencies()
-    case .dashboards: PhoneDashboards(push: push)
     default: EmptyView()
     }
   }
@@ -281,6 +279,7 @@ struct PhoneReportSettings: View {
 
 struct PhonePerformance: View {
   @EnvironmentObject private var model: PhoneModel
+  @Binding var selection: String
   let push: (PhoneRoute) -> Void
   var body: some View {
     PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
@@ -289,8 +288,8 @@ struct PhonePerformance: View {
         second: PhoneMetric(title: "IRR", value: WorkbenchFormat.percent(overview.irr, signed: true)))
       PhoneSection(L10n.text("Return over time")) {
         PhoneCard {
-          WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true,
-            chartHeight: 218).padding(14)
+          PhonePerformanceProfile(selection: $selection, overview: overview,
+            openProfiles: { push(.chartProfiles(.performance)) }).padding(14)
         }
       }
       PhoneSection(L10n.text("Risk & Return")) {

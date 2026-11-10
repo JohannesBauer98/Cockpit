@@ -1632,6 +1632,8 @@
 "Source account %@" = "Quellkonto %@";
 
 /* Dashboard editor */
+"Checking Layout…" = "Layout wird geprüft …";
+"Preview" = "Vorschau";
 "Actions for %@" = "Aktionen für %@";
 "Add %@" = "%@ hinzufügen";
 "Add a column or choose a widget from the library." = "Füge eine Spalte hinzu oder wähle ein Widget aus der Bibliothek.";

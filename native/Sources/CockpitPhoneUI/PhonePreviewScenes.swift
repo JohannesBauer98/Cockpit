@@ -15,7 +15,7 @@ import PortfolioIO
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "overview-dark", "overview-privacy", "dashboard-editor", "payments-matrix", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "overview-dark", "overview-privacy", "dashboard-editor", "chart-profiles", "payments-matrix", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
@@ -113,6 +113,11 @@ import PortfolioIO
       case "overview-privacy": model.hidden = true; route = .home
       case "overview-dark": route = .home
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
+      case "chart-profiles":
+        _ = model.session.updateDocument("Preview chart profile", statusMessage: nil) {
+          $0.chartProfiles = [ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"))]
+        }
+        route = .chartProfiles(.assets)
       case "payments-matrix": route = .paymentsMatrix
       case "classification-editor": route = .taxonomyEditor(model.document.taxonomies.first?.id)
       case "rebalancing": route = .rebalancing

@@ -175,6 +175,12 @@ package enum ChartProfileDraft {
     document.chartProfiles = validated
   }
 
+  package static func validateRemoval(_ profile: ChartProfile, in document: PortfolioDocument) throws {
+    if (document.chartProfiles ?? []).contains(where: { $0.id == profile.id }) {
+      try validateChartProfileRemoval(profile.id, from: document)
+    }
+  }
+
   private static func requireEditable(_ profile: ChartProfile, in document: PortfolioDocument)
     throws
   {
@@ -189,4 +195,11 @@ package enum ChartProfileDraft {
     let color = colors[position % colors.count]
     return [id, color, "SOLID", "false", "2", "true", color].joined(separator: ";")
   }
+}
+
+package func profileChoiceTitle(
+  _ profile: ChartProfile, among profiles: [ChartProfile]
+) -> String {
+  profiles.filter { $0.name == profile.name }.count > 1
+    ? "\(profile.name) · \(profile.id)" : profile.name
 }

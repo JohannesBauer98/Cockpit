@@ -171,6 +171,55 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testDashboardUsesSavedChartProfileAndLayout() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.dashboards"], in: app)
+    tap(app.buttons["Chart Profiles"], in: app)
+    tap(app.buttons["New Profile"], in: app)
+    let profile = app.textFields["Profile Name"]
+    tap(profile, in: app)
+    profile.typeText(" Mobile")
+    let profileName = profile.value as? String ?? ""
+    XCTAssertTrue(profileName.contains("Mobile"))
+    tap(app.buttons["Actions for Net Inflows"], in: app)
+    app.buttons["Move series up"].tap()
+    tap(app.buttons["phone.profiles.save"], in: app)
+
+    tap(app.buttons["Add Dashboard"], in: app)
+    let dashboard = app.textFields["Name"]
+    tap(dashboard, in: app)
+    dashboard.typeText("Mobile dashboard\n")
+    tap(app.buttons["phone.dashboard.widget.0.0"], in: app)
+    let label = app.textFields["Label"]
+    XCTAssertTrue(label.waitForExistence(timeout: 10))
+    label.tap()
+    label.typeText("Configured value chart")
+    let picker = app.buttons["chart.profile.picker"].firstMatch
+    tap(picker, in: app)
+    app.buttons[profileName].tap()
+    app.buttons["Done"].tap()
+
+    tap(app.buttons["Add Column"], in: app)
+    app.scrollViews.firstMatch.swipeDown()
+    tap(app.buttons["phone.dashboard.widget.menu.0.0"], in: app)
+    app.buttons["To End of Column 2"].tap()
+    XCTAssertTrue(app.buttons["phone.dashboard.widget.1.0"].exists)
+    tap(app.buttons["phone.dashboard.save"], in: app)
+    XCTAssertTrue(app.staticTexts["Configured value chart"].waitForExistence(timeout: 15))
+    tap(app.buttons["Edit Dashboard"], in: app)
+    XCTAssertFalse(app.buttons["phone.dashboard.widget.0.0"].exists)
+    tap(app.buttons["phone.dashboard.widget.1.0"], in: app)
+    XCTAssertEqual(app.textFields["Label"].value as? String, "Configured value chart")
+    XCTAssertTrue(app.buttons["chart.profile.picker"].firstMatch.waitForExistence(timeout: 10))
+    let selection = [picker.label, picker.value as? String ?? ""].joined(separator: " ")
+    XCTAssertTrue(selection.contains(profileName), selection)
+    XCTAssertFalse(selection.contains("Automatic"), selection)
+  }
+
+  @MainActor
   private func openTransfer(_ app: XCUIApplication) {
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.transfer"], in: app)

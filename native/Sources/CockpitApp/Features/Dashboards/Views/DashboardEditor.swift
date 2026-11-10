@@ -63,9 +63,7 @@ package struct DashboardEditor: View {
     _columns = State(
       initialValue: row?.columns ?? [
         DashboardColumn(widgets: [
-          DashboardWidget(
-            type: DashboardWidgetKind.assetChart.rawValue,
-            configuration: ["REPORTING_PERIOD": "L1Y0"])
+          newDashboardWidget(.assetChart)
         ])
       ])
   }
@@ -565,10 +563,7 @@ package struct DashboardEditor: View {
     if columns.isEmpty && column == 0 && slot == 0 { columns.append(DashboardColumn()) }
     guard columns.indices.contains(column), (0...columns[column].widgets.count).contains(slot)
     else { return false }
-    var configuration: [String: String] = kind.needsPeriod ? ["REPORTING_PERIOD": "L1Y0"] : [:]
-    if kind == .topContributors { configuration["LAYOUT"] = "ONLY_SECURITIES" }
-    columns[column].widgets.insert(
-      DashboardWidget(type: kind.rawValue, configuration: configuration), at: slot)
+    columns[column].widgets.insert(newDashboardWidget(kind), at: slot)
     layout = UUID()
     select(DashboardPosition(column: column, widget: slot))
     return true
