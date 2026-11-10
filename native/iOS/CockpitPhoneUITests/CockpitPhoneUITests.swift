@@ -299,6 +299,54 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testCashTransferOpensBothLegsAndUndoRestoresThem() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openAccounts(app)
+    tap(app.buttons["Add account"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Transfer test reserve")
+    tap(app.buttons["Save"], in: app)
+
+    app.buttons["Transactions"].tap()
+    tap(app.buttons["phone.booking.new"], in: app)
+    tap(app.buttons["phone.booking.owner"], in: app)
+    tap(app.buttons["Synthetisches Konto"], in: app)
+    tap(app.buttons["phone.booking.type"], in: app)
+    tap(app.buttons["Transfer Out"], in: app)
+    tap(app.buttons["phone.booking.destination"], in: app)
+    tap(app.buttons["Transfer test reserve"], in: app)
+    let amount = app.textFields["Amount"]
+    tap(amount, in: app)
+    amount.typeText("63.19")
+    tap(app.buttons["phone.booking.save"], in: app)
+    let outgoing = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Transfer Out", "63,19")).firstMatch
+    tap(outgoing, in: app)
+
+    let peer = app.buttons["phone.booking.counterpart"]
+    XCTAssertTrue(peer.waitForExistence(timeout: 10))
+    XCTAssertTrue(peer.label.contains("Transfer test reserve"))
+    tap(peer, in: app)
+    XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10))
+    tap(app.buttons["Delete transaction"], in: app)
+    tap(app.sheets.buttons["Delete transaction"], in: app)
+    app.buttons["Transactions"].tap()
+    XCTAssertFalse(outgoing.exists)
+
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["History"], in: app)
+    tap(app.buttons["Undo Last Change"], in: app)
+    app.buttons["Transactions"].tap()
+    tap(outgoing, in: app)
+    tap(peer, in: app)
+    XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)

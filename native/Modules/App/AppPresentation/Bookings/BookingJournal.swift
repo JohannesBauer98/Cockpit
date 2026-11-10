@@ -145,7 +145,7 @@ package struct BookingJournal {
     }
   }
 
-  private func peer(of row: Transaction) -> Transaction? {
+  package func peer(of row: Transaction) -> Transaction? {
     row.crossEntryId.flatMap { pairs[$0]?.first(where: { $0.id != row.id }) }
   }
 
