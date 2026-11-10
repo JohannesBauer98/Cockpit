@@ -210,6 +210,11 @@ struct PhoneEntityDetail: View {
         model.updateQuotes(row)
       }.disabled(model.updating)
     }
+    if row.retired != true {
+      PhoneAction(title: L10n.text("Add investment plan"), symbol: "calendar.badge.plus", prominent: false) {
+        push(.newSecurityPlan(row.id))
+      }
+    }
     PhoneSection(L10n.text("Transactions")) {
       PhoneBookingRows(rows: model.document.transactions.filter { $0.securityId == row.id }
         .sorted { $0.date > $1.date }, push: push)
@@ -221,8 +226,17 @@ struct PhoneEntityDetail: View {
     let security = model.security(row.securityId)
     summary(row.name, subtitle: security?.name ?? account?.name, kind: .plan, id: row.id)
     PhoneCard {
-      PhoneRow(title: L10n.text("Amount"), value: WorkbenchFormat.money(row.amount, account?.currency ?? model.document.baseCurrency))
+      let reference = model.document.portfolios.first { $0.id == row.portfolioId }?.referenceAccountId
+      let currency = account?.currency
+        ?? model.document.accounts.first { $0.id == reference }?.currency
+        ?? model.document.baseCurrency
+      PhoneRow(title: L10n.text("Amount"), value: WorkbenchFormat.money(row.amount, currency))
+      if let title = planTypes.first(where: { $0.0 == (row.type ?? "PURCHASE_OR_DELIVERY") })?.1 {
+        PhoneRow(title: L10n.text("Transaction type"), detail: title)
+      }
       PhoneRow(title: L10n.text("Start date"), value: WorkbenchFormat.dayLabel(row.start), sensitive: false)
+      PhoneRow(title: L10n.text("Interval: %@", String(row.interval % 100)),
+        detail: L10n.text(row.interval > 100 ? "Weeks" : "Months"))
       PhoneRow(title: L10n.text("Automatic execution"), value: row.autoGenerate ? L10n.text("On") : L10n.text("Off"), sensitive: false)
     }
     PhoneAction(title: L10n.text("Generate plan transactions"), symbol: "calendar.badge.plus", prominent: false) {
@@ -240,6 +254,11 @@ struct PhoneEntityDetail: View {
       } else {
         PhoneEmpty(title: L10n.text("No scheduled dates"), symbol: "calendar")
       }
+    }
+    let linked = Set(row.transactionIds)
+    PhoneSection(L10n.text("Transactions")) {
+      PhoneBookingRows(rows: model.document.transactions.filter { linked.contains($0.id) }
+        .sorted { $0.date > $1.date }, push: push)
     }
   }
 }
@@ -259,8 +278,6 @@ struct PhoneEntityEditor: View {
   @State private var isin = ""
   @State private var ticker = ""
   @State private var account = ""
-  @State private var portfolio = ""
-  @State private var security = ""
   @State private var selectedAccounts: Set<String> = []
   @State private var selectedPortfolios: Set<String> = []
   @State private var groupWeights = GroupWeightDraft()
@@ -269,10 +286,6 @@ struct PhoneEntityEditor: View {
   @State private var retired = false
   @State private var deleting = false
   @State private var selectedSecurities: Set<String> = []
-  @State private var amount = ""
-  @State private var start = Date()
-  @State private var interval = 1
-  @State private var automatic = false
 
   let onDelete: () -> Void
 
@@ -296,31 +309,12 @@ struct PhoneEntityEditor: View {
           PhoneField(label: "ISIN", value: $isin).padding(13)
           PhoneField(label: "Ticker", value: $ticker).padding(13)
         }
-        if kind == .portfolio || kind == .plan { accountPicker }
+        if kind == .portfolio { accountPicker }
         if kind == .account || kind == .portfolio {
           Toggle(L10n.text(kind == .account ? "Account active" : "Active"),
             isOn: Binding(get: { !retired }, set: { retired = !$0 })).padding(13)
         }
-        if kind == .plan {
-          Picker(L10n.text("Securities account"), selection: $portfolio) {
-            Text(L10n.text("None")).tag("")
-            ForEach(model.document.portfolios) { Text($0.name).tag($0.id) }
-          }.padding(13)
-          Picker(L10n.text("Security"), selection: $security) {
-            Text(L10n.text("None")).tag("")
-            ForEach(model.document.securities) { Text($0.name).tag($0.id) }
-          }.padding(13)
-          PhoneField(label: L10n.text("Amount"), value: $amount, decimal: true).padding(13)
-          DatePicker(L10n.text("Start date"), selection: $start, displayedComponents: .date).padding(13)
-          Picker(L10n.text("Interval"), selection: $interval) {
-            Text(L10n.text("Monthly")).tag(1)
-            Text(L10n.text("Quarterly")).tag(3)
-            Text(L10n.text("Yearly")).tag(12)
-            if ![1, 3, 12].contains(interval) { Text(String(interval)).tag(interval) }
-          }.padding(13)
-          Toggle(L10n.text("Automatic execution"), isOn: $automatic).padding(13)
-        }
-        if [.security, .account, .portfolio, .plan].contains(kind) {
+        if [.security, .account, .portfolio].contains(kind) {
           PhoneField(label: L10n.text("Note"), value: $note).padding(13)
         }
       }
@@ -330,7 +324,7 @@ struct PhoneEntityEditor: View {
       if kind == .watchlist { choices(.security, selection: $selectedSecurities) }
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
         .disabled(WorkbenchFormat.trimmed(name).isEmpty)
-      if id != nil, kind != .security {
+      if id != nil, kind != .security, kind != .plan {
         PhoneAction(title: kind == .group ? L10n.text("Delete group") : L10n.text("Delete …"),
           symbol: "trash", prominent: false) { deleting = true }
           .accessibilityIdentifier("phone.entity.delete")
@@ -349,7 +343,7 @@ struct PhoneEntityEditor: View {
   }
 
   private var accountPicker: some View {
-    Picker(L10n.text(kind == .portfolio ? "Reference Account" : "Cash account"), selection: $account) {
+    Picker(L10n.text("Reference Account"), selection: $account) {
       Text(L10n.text("None")).tag("")
       ForEach(model.document.accounts) { Text($0.name).tag($0.id) }
     }.padding(13)
@@ -415,8 +409,7 @@ struct PhoneEntityEditor: View {
     case .portfolio: "Depot gelöscht"
     case .group: "Kontengruppe gelöscht"
     case .watchlist: "Watchlist gelöscht"
-    case .plan: "Sparplan gelöscht"
-    case .security: ""
+    case .plan, .security: ""
     }
     guard !description.isEmpty else { return }
     if model.session.updateDocument(description, statusMessage: nil, { document in
@@ -427,8 +420,7 @@ struct PhoneEntityEditor: View {
         guard let row = document.portfolioGroups?.first(where: { $0.id == id }) else { return }
         try removePortfolioGroup(row, from: &document)
       case .watchlist: document.watchlists.removeAll { $0.id == id }
-      case .plan: document.plans.removeAll { $0.id == id }
-      case .security: break
+      case .plan, .security: break
       }
     }) { onDelete() }
   }
@@ -472,17 +464,12 @@ struct PhoneEntityEditor: View {
       }
     case .watchlist:
       selectedSecurities = Set(document.watchlists.first { $0.id == id }?.securityIds ?? [])
-    case .plan:
-      if let row = document.plans.first(where: { $0.id == id }) {
-        account = row.accountId ?? ""; portfolio = row.portfolioId ?? ""; security = row.securityId ?? ""
-        amount = row.amount; note = row.note ?? ""; interval = row.interval
-        start = WorkbenchFormat.day(row.start) ?? Date(); automatic = row.autoGenerate
-      }
+    case .plan: break
     }
   }
 
   private func save() {
-    guard !hidden, model.session.requireCurrentDocument(expected) else { return }
+    guard kind != .plan, !hidden, model.session.requireCurrentDocument(expected) else { return }
     do {
       let name = try WorkbenchFormat.validatedName(name)
       let id = id ?? UUID().uuidString
@@ -506,17 +493,7 @@ struct PhoneEntityEditor: View {
         case .watchlist:
           put(Watchlist(id: id, name: name,
             securityIds: document.securities.map(\.id).filter(selectedSecurities.contains)), into: &document.watchlists)
-        case .plan:
-          guard !account.isEmpty, security.isEmpty == portfolio.isEmpty else {
-            throw ViewInputError(L10n.text("Choose a cash account and, for a security plan, a security and portfolio."))
-          }
-          var row = document.plans.first { $0.id == id } ?? InvestmentPlan(id: id, name: name,
-            start: WorkbenchFormat.iso(start), amount: "0")
-          row.name = name; row.note = optional(note); row.accountId = optional(account)
-          row.portfolioId = optional(portfolio); row.securityId = optional(security)
-          row.start = WorkbenchFormat.iso(start); row.interval = interval; row.autoGenerate = automatic
-          row.amount = try WorkbenchFormat.localizedDecimal(amount, label: L10n.text("Amount"), fractionDigits: 2)
-          put(row, into: &document.plans)
+        case .plan: break
         }
       }
       if ok { close() }

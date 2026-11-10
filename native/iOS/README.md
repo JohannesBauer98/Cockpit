@@ -41,6 +41,11 @@ history or a securities account for its positions and separate reference
 account. These details keep their own scope when the overview is filtered.
 Open **Transactions** from a detail to start with that account selected.
 
+Under **More → Investment Plans**, set a monthly or weekly schedule for
+a security purchase, inbound delivery, deposit, withdrawal or interest.
+Review due dates before generating transactions. The plan detail links to
+the generated transactions; deleting the plan keeps them in the journal.
+
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
 

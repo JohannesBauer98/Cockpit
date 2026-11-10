@@ -10,7 +10,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML
   case section(AppSection)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
-  case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
+  case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
   case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
 
@@ -43,6 +43,7 @@ enum PhoneRoute: Hashable {
     case .rebalancing: L10n.text("Rebalancing")
     case .taxonomyEditor(let id): L10n.text(id == nil ? "New Classification" : "Edit Classification")
     case .paymentsMatrix: L10n.text("Payment matrix")
+    case .newSecurityPlan: L10n.text("Add investment plan")
     case .planRun: L10n.text("Generate plan transactions")
     case .chartProfiles: L10n.text("Chart Profiles")
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
@@ -327,6 +328,14 @@ enum PhoneExportKind {
           PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: back)
         } else { PhoneEmpty(title: L10n.text("Transaction is no longer available"), symbol: "tray") }
       } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
+    case .editEntity(.plan, let id):
+      PhonePlanEditor(original: model.document.plans.first { $0.id == id }, stamp: model.stamp,
+        close: back, onDelete: { closeDeletedEntity(.plan, id: id) })
+    case .newSecurityPlan(let id):
+      if model.security(id) != nil {
+        PhonePlanEditor(original: nil, stamp: model.stamp,
+          launch: SecurityPlanLaunch(securityId: id, project: model.stamp.identity), close: back, onDelete: back)
+      }
     case .editEntity(let kind, let id):
       PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back,
         onDelete: { closeDeletedEntity(kind, id: id) })

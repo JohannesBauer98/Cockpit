@@ -343,6 +343,45 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testInvestmentPlanGeneratesLinkedBookingAndKeepsItOnDeletion() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.plans"], in: app)
+    tap(app.buttons["Add Investment Plan"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Monthly transfer\n")
+    tap(app.buttons["phone.plan.type"].firstMatch, in: app)
+    app.buttons["Deposit"].tap()
+    tap(app.buttons["phone.plan.account"].firstMatch, in: app)
+    app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Konto")).firstMatch.tap()
+    let amount = app.textFields["Amount in account currency"]
+    tap(amount, in: app)
+    amount.typeText("42")
+    tap(app.buttons["Save"], in: app)
+
+    let plan = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Monthly transfer")).firstMatch
+    tap(plan, in: app)
+    tap(app.buttons["Generate plan transactions"], in: app)
+    tap(app.buttons["Check due dates"], in: app)
+    tap(app.buttons["Generate plan transactions"], in: app)
+    let booking = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "42,00")).firstMatch
+    tap(booking, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+    app.buttons["Back"].tap()
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["Delete investment plan …"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(app.buttons["Add Investment Plan"].waitForExistence(timeout: 10))
+    XCTAssertFalse(plan.exists)
+
+    app.buttons["Transactions"].tap()
+    assertJournalAmount("42,00", in: app)
+  }
+
+  @MainActor
   private func openAccounts(_ app: XCUIApplication) {
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.accounts"], in: app)
