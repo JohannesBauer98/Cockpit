@@ -137,7 +137,7 @@ struct PhoneBookingDetail: View {
               PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text")
             }
           }
-          if let peer = BookingSettlementDraft.counterpart(of: row, in: model.document) {
+          if let peer = BookingJournal(model.document).peer(of: row) {
             Button { push(.booking(peer.id)) } label: {
               PhoneRow(title: model.owner(peer), detail: bookingLabel(peer.type),
                 symbol: "arrow.left.arrow.right", value: WorkbenchFormat.money(peer.amount, peer.currency), next: true)
@@ -277,7 +277,7 @@ struct PhoneBookingEditor: View {
             }.padding(13).accessibilityIdentifier("phone.booking.owner")
             Picker(L10n.text("Type"), selection: $type) {
               ForEach(types, id: \.self) { Text(bookingLabel($0)).tag($0) }
-            }.padding(13)
+            }.padding(13).accessibilityIdentifier("phone.booking.type")
             .onChange(of: owner) { ownerChanged() }
           } else if let original {
             PhoneRow(title: bookingLabel(type), detail: model.owner(original), symbol: "list.bullet.rectangle")
@@ -347,7 +347,7 @@ struct PhoneBookingEditor: View {
               } else {
                 ForEach(AssetVisibility.active.accounts(in: model.document).filter { $0.id != ownerID }) { Text($0.name).tag($0.id) }
               }
-            }.padding(13)
+            }.padding(13).accessibilityIdentifier("phone.booking.destination")
           }
           if !isPortfolio, let destinationCurrency, currency != destinationCurrency,
              counterpart != nil || (type == "TRANSFER_OUT" && original == nil) {
