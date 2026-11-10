@@ -60,7 +60,13 @@ package struct TransactionEditor: View {
     let defaults = BookingDefaults(model.document, context: context)
     let seed = row ?? copyDraft?.source
     _ownerType = State(initialValue: seed?.ownerType ?? defaults.ownerType)
-    _ownerId = State(initialValue: seed?.ownerId ?? defaults.ownerId)
+    let copyAccount = copyDraft.flatMap { draft in
+      AssetVisibility.active.accounts(in: model.document).first {
+        $0.id == draft.source.ownerId && $0.currency == draft.source.currency
+      }
+    }
+    _ownerId = State(
+      initialValue: row?.ownerId ?? (copyDraft != nil ? copyAccount?.id ?? "" : defaults.ownerId))
     _type = State(initialValue: seed?.type ?? defaults.type)
     _date = State(initialValue: WorkbenchFormat.day(seed?.date ?? initialDraft?.date) ?? Date())
     _exDate = State(initialValue: DividendExDateDraft(row?.exDate))
@@ -89,6 +95,8 @@ package struct TransactionEditor: View {
   }
 
   private var document: PortfolioDocument { model.document }
+  private var activeAccounts: [Account] { AssetVisibility.active.accounts(in: document) }
+  private var activePortfolios: [Portfolio] { AssetVisibility.active.portfolios(in: document) }
   private var isPortfolio: Bool { ownerType == "portfolio" }
   private var isTrade: Bool { isPortfolio && ["BUY", "SELL"].contains(type) }
   private var includesSecurity: Bool {
@@ -193,8 +201,7 @@ package struct TransactionEditor: View {
     .onChange(of: ownerType) { _, value in
       type = value == "portfolio" ? "BUY" : "DEPOSIT"
       let selected =
-        (value == "portfolio"
-          ? document.portfolios.first { $0.retired != true }?.id : document.accounts.first?.id)
+        (value == "portfolio" ? activePortfolios.first?.id : activeAccounts.first?.id)
         ?? ""
       if ownerId == selected { updateOwnerDefaults(selected) }
       ownerId = selected
@@ -257,16 +264,17 @@ package struct TransactionEditor: View {
       Picker(isPortfolio ? L10n.text("Portfolio") : L10n.text("Account"), selection: $ownerId) {
         Text(L10n.text("Please select")).tag("")
         if isPortfolio {
-          ForEach(visibility.portfolios(in: document, retaining: [ownerId])) {
+          ForEach(AssetVisibility.active.portfolios(in: document, retaining: [row?.ownerId ?? ""])) {
             Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
           }
         } else {
           ForEach(
             document.accounts.filter {
-              copyDraft == nil || $0.currency == copyDraft?.source.currency
+              ($0.retired != true || $0.id == row?.ownerId)
+                && (copyDraft == nil || $0.currency == copyDraft?.source.currency)
             }
           ) {
-            Text(labels.account($0.id)).tag($0.id)
+            Text(assetStatusLabel(labels.account($0.id), retired: $0.retired)).tag($0.id)
           }
         }
       }.disabled(row != nil)
@@ -275,7 +283,7 @@ package struct TransactionEditor: View {
       BookingField(L10n.text("Reference Account")) {
         Picker(L10n.text("Reference Account"), selection: $peer) {
           Text(L10n.text("Please select")).tag("")
-          ForEach(document.accounts) { Text(labels.account($0.id)).tag($0.id) }
+          ForEach(activeAccounts) { Text(labels.account($0.id)).tag($0.id) }
         }
       }
     } else if isTrade, let row,
@@ -417,7 +425,8 @@ package struct TransactionEditor: View {
 
   private func updateOwnerDefaults(_ id: String) {
     if isPortfolio {
-      peer = document.portfolios.first(where: { $0.id == id })?.referenceAccountId ?? ""
+      let referenceId = activePortfolios.first(where: { $0.id == id })?.referenceAccountId
+      peer = activeAccounts.first(where: { $0.id == referenceId })?.id ?? ""
     } else {
       peer = ""
     }
@@ -436,12 +445,11 @@ package struct TransactionEditor: View {
       ) {
         Text(L10n.text("Please select")).tag("")
         if isPortfolio {
-          let portfolios = visibility.portfolios(in: document, retaining: [target])
-          ForEach(portfolios.filter { $0.id != ownerId }) { value in
+          ForEach(activePortfolios.filter { $0.id != ownerId }) { value in
             Text(assetStatusLabel(labels.portfolio(value.id), retired: value.retired)).tag(value.id)
           }
         } else {
-          ForEach(document.accounts.filter { $0.id != ownerId }) { value in
+          ForEach(activeAccounts.filter { $0.id != ownerId }) { value in
             Text(labels.account(value.id)).tag(value.id)
           }
         }
