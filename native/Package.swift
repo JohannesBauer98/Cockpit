@@ -29,6 +29,7 @@ let sharedAppDependencies: [Target.Dependency] = [
 let portableStores: [String: (target: String, dependencies: [Target.Dependency])] = [
   "Bookings": ("BookingsState", ["AppContracts", "PortfolioCore"]),
   "Imports": ("ImportsState", ["AppContracts", "PortfolioCore", "PortfolioIO"]),
+  "MarketData": ("MarketDataState", ["AppContracts", "AppPresentation", "PortfolioCore", "PortfolioMarketData"]),
   "Payments": ("PaymentsState", ["AppContracts", "AppPresentation"]),
   "Planning": ("PlanningState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
 ]
@@ -93,10 +94,10 @@ let package = Package(
     .target(
       name: "CockpitPhoneUI",
       dependencies: ["AppCharts", "AppContracts", "AppPresentation", "AppSession", "BookingsState", "ImportsState",
-                     "PlanningState", "PaymentsState", "PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"],
+                     "PlanningState", "PaymentsState", "MarketDataState", "PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"],
       exclude: documentation()),
     .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "Modules/App/AppInterface", exclude: recursiveDocumentation("Modules/App/AppInterface")),
-    .target(name: "DesignSystem", dependencies: sharedAppDependencies + ["AppCharts", "AppSession", "AppPresentation"], path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
+    .target(name: "DesignSystem", dependencies: sharedAppDependencies + ["AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
     .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Modules/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
     .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "Modules/Importers/ImportKit", exclude: documentation()),
     .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "Modules/Importers/PDF", exclude: recursiveDocumentation("Modules/Importers/PDF")),

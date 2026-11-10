@@ -1,6 +1,7 @@
 import AppCharts
 import AppContracts
 import AppPresentation
+import MarketDataState
 import PortfolioCore
 import SwiftUI
 
@@ -196,11 +197,7 @@ struct PhoneEntityDetail: View {
     PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false) {
       importQuotes(row.id)
     }
-    if row.feed != nil, row.feed != "MANUAL" {
-      PhoneAction(title: L10n.text("Update quotes"), symbol: "arrow.clockwise", prominent: false) {
-        model.updateQuotes(row)
-      }.disabled(model.updating)
-    }
+    PhoneQuoteRefresh(securities: [row])
     PhoneAction(title: L10n.text("Security Events"), symbol: "calendar", prominent: false) {
       push(.securityEvents(row.id))
     }.accessibilityIdentifier("phone.security.events")
@@ -263,6 +260,7 @@ struct PhoneEntityEditor: View {
   @Environment(\.hidesFinancialValues) private var hidden
   let kind: PhoneEntity
   let id: String?
+  let suggested: Security?
   let close: () -> Void
 
   @State private var expected: DocumentStamp
@@ -271,6 +269,7 @@ struct PhoneEntityEditor: View {
   @State private var note = ""
   @State private var currency = "EUR"
   @State private var isin = ""
+  @State private var wkn = ""
   @State private var ticker = ""
   @State private var account = ""
   @State private var selectedAccounts: Set<String> = []
@@ -285,10 +284,11 @@ struct PhoneEntityEditor: View {
 
   let onDelete: () -> Void
 
-  init(kind: PhoneEntity, id: String?, stamp: DocumentStamp, close: @escaping () -> Void,
+  init(kind: PhoneEntity, id: String?, suggested: Security? = nil, stamp: DocumentStamp, close: @escaping () -> Void,
        onDelete: @escaping () -> Void) {
     self.kind = kind
     self.id = id
+    self.suggested = suggested
     self.close = close
     self.onDelete = onDelete
     _expected = State(initialValue: stamp)
@@ -304,6 +304,12 @@ struct PhoneEntityEditor: View {
         if kind == .security {
           PhoneField(label: "ISIN", value: $isin).padding(13)
           PhoneField(label: "Ticker", value: $ticker).padding(13)
+          PhoneField(label: "WKN", value: $wkn).padding(13)
+          Toggle(L10n.text("Active"), isOn: Binding(get: { !retired }, set: { retired = !$0 })).padding(13)
+          if let feed = suggested?.feed {
+            PhoneRow(title: L10n.text("Search Provider"),
+              value: SecurityDiscoveryProvider(rawValue: feed)?.title ?? feed)
+          }
         }
         if kind == .portfolio { accountPicker }
         if kind == .account || kind == .portfolio {
@@ -445,12 +451,21 @@ struct PhoneEntityEditor: View {
     loaded = true
     let document = model.document
     currency = document.baseCurrency
+    if let suggested {
+      name = suggested.name
+      currency = suggested.currency
+      ticker = suggested.ticker ?? ""
+      isin = suggested.isin ?? ""
+      wkn = suggested.wkn ?? ""
+      return
+    }
     guard let id else { return }
     name = kind.rows(document).first { $0.id == id }?.name ?? ""
     switch kind {
     case .security:
       if let row = model.security(id) {
         currency = row.currency; note = row.note ?? ""; ticker = row.ticker ?? ""; isin = row.isin ?? ""
+        wkn = row.wkn ?? ""; retired = row.retired == true
       }
     case .account:
       if let row = document.accounts.first(where: { $0.id == id }) {
@@ -475,13 +490,21 @@ struct PhoneEntityEditor: View {
     guard kind != .plan, !hidden, model.session.requireCurrentDocument(expected) else { return }
     do {
       let name = try WorkbenchFormat.validatedName(name)
-      let id = id ?? UUID().uuidString
+      let id = id ?? suggested?.id ?? UUID().uuidString
       let ok = model.session.updateDocument("Updated portfolio details", statusMessage: L10n.text("Saved locally")) { document in
         switch kind {
         case .security:
-          var row = document.securities.first { $0.id == id } ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
+          var row = document.securities.first { $0.id == id } ?? suggested ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
           row.name = name; row.currency = try WorkbenchFormat.validatedCurrency(currency)
           row.note = optional(note); row.ticker = optional(ticker); row.isin = optional(isin)
+          row.wkn = optional(wkn.uppercased())
+          if retired || row.retired != nil { row.retired = retired }
+          if let suggested {
+            let quote = discoveryInitialQuote(suggested.latest, details: suggested.latestDetails,
+              sourceCurrency: suggested.currency, confirmedCurrency: row.currency)
+            row.latest = quote.price
+            row.latestDetails = quote.details
+          }
           put(row, into: &document.securities)
         case .account:
           try saveLedgerAccount(id: self.id, name: name, currency: currency, note: optional(note),

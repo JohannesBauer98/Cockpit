@@ -5,14 +5,15 @@ import PortfolioMarketData
 
 /// The app owns the opening trigger and freshness policy. Providers and PP's merge
 /// rules stay in PortfolioMarketData. Injected downloads keep checks offline.
-@MainActor struct QuoteDownloads {
-  var historical: @MainActor (Security, String, String?, String?) async throws -> QuoteResult = {
+@MainActor package struct QuoteDownloads {
+  package init() {}
+  package var historical: @MainActor (Security, String, String?, String?) async throws -> QuoteResult = {
     try await downloadQuotes(for: $0, from: $1, ppAccessToken: $2, apiKey: $3)
   }
-  var latest: @MainActor (Security, String?, String?) async throws -> LatestQuote? = {
+  package var latest: @MainActor (Security, String?, String?) async throws -> LatestQuote? = {
     try await downloadLatestQuote(for: $0, ppAccessToken: $1, apiKey: $2)
   }
-  var today: @MainActor () -> String = { ReportDate.day(Date()) }
+  package var today: @MainActor () -> String = { ReportDate.day(Date()) }
 }
 
 private func quoteDateFormat() -> DateFormatter {
@@ -32,7 +33,7 @@ private func quoteDate(_ day: String, format: DateFormatter) -> Date? {
 
 /// Revisit four weeks to fill recent gaps, and catch up from an older last quote
 /// after longer absences. An unchanged weekend response is a successful no-op.
-func quoteHistoryStart(for security: Security, asOf today: String) -> String {
+package func quoteHistoryStart(for security: Security, asOf today: String) -> String {
   let format = quoteDateFormat()
   let last = security.prices.map(\.date).filter { $0 <= today }.sorted(by: >)
     .first { quoteDate($0, format: format) != nil }
@@ -43,7 +44,7 @@ func quoteHistoryStart(for security: Security, asOf today: String) -> String {
 
 /// Include the identifiers of the actual listing used for this request. Latest
 /// quotes can use a different ticker from the historical source.
-func quoteWarningIdentity(_ security: Security, latest: Bool = false) -> String {
+package func quoteWarningIdentity(_ security: Security, latest: Bool = false) -> String {
   let listing = latest ? configuredLatestSecurity(for: security) : security
   func nonempty(_ value: String?) -> String? {
     let value = value?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -66,7 +67,7 @@ func quoteWarningIdentity(_ security: Security, latest: Bool = false) -> String 
 /// Three calendar days are tolerated: Friday remains current through Monday.
 /// This intentionally does not require a quote for every day or assume that a
 /// successful HTTP response means the stored data is current.
-func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [String] {
+package func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [String] {
   let format = quoteDateFormat()
   guard let now = quoteDate(today, format: format) else { return [] }
   // Portfolios often share thousands of historical dates across securities.
@@ -106,7 +107,8 @@ func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [St
 
 /// A currency conflict is one finding per security, actual listing and cause.
 /// Keep the request scopes as data instead of grouping translated strings.
-struct QuoteCurrencyIssues {
+package struct QuoteCurrencyIssues {
+  package init() {}
   private struct Issue {
     let security: Security
     let listing: Security
@@ -116,7 +118,7 @@ struct QuoteCurrencyIssues {
   }
   private var issues: [Issue] = []
 
-  mutating func append(_ conflict: QuoteCurrencyConflict, security: Security, latest: Bool) {
+  package mutating func append(_ conflict: QuoteCurrencyConflict, security: Security, latest: Bool) {
     let listing = latest ? configuredLatestSecurity(for: security) : security
     if let index = issues.firstIndex(where: {
       $0.security.id == security.id && $0.listing.ticker == listing.ticker
@@ -130,7 +132,7 @@ struct QuoteCurrencyIssues {
     }
   }
 
-  var messages: [String] {
+  package var messages: [String] {
     issues.map { issue in
       let scope = issue.historical && issue.latest
         ? L10n.text("Historical and latest quotes")

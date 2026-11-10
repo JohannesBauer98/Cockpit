@@ -11,6 +11,7 @@ flowchart LR
     Shell --> Session
     Phone --> Presentation[AppPresentation]
     Phone --> AppCharts
+    Phone --> MarketState[MarketDataState]
     Design --> AppCharts
     AppCharts --> Presentation
     Design --> Presentation
@@ -28,7 +29,8 @@ flowchart LR
     PDF --> Kit[ImportKit]
     Kit --> Core
     Services --> Store[PortfolioPersistence]
-    Services --> Market[PortfolioMarketData]
+    Services --> MarketState
+    MarketState --> Market[PortfolioMarketData]
     Store --> Core
     Market --> Core
     Store --> SQLite[(Local SQLite)]
@@ -44,6 +46,7 @@ flowchart LR
 | `PortfolioMarketData` | Providers, transport, authentication and credential storage |
 | `AppContracts` | DocumentReading/Editing, stamps, report selections, language/resources and shared session values |
 | `AppSession` | Shared document lifecycle, revision checks, history, backup and bounded PDF loading |
+| `MarketDataState` | Shared provider discovery, historical and latest quote requests, merging and warnings |
 | `AppPresentation` | Shared value formatting, privacy and dashboard reporting adapters |
 | `AppCharts` | SwiftUI/Swift Charts plots, palettes, axes, legends, heatmaps, and pointer or touch inspection |
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
@@ -106,7 +109,7 @@ The registry generator orders local adapter declarations by explicit priority. A
 
 ## Application services and features
 
-The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable feature stores. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataCoordinator and PPAccountSession own their respective task lifetimes. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
+The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable feature stores. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataState defines discovery and quote update rules; the platform models own their tasks, document stamps and commits. PPAccountSession owns the Mac sign-in flow. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
 
 BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel; it contains forwarding callbacks, not session implementations. New features should not expand this compatibility interface. Services hold a weak interface reference, composition retains services, and observation forwarding uses weak subscriptions.
 
