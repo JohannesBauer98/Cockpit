@@ -18,6 +18,8 @@ parser.add_argument("--debug", action="store_true")
 parser.add_argument("--data-directory", type=Path, help="Use an isolated development database directory")
 parser.add_argument("--output", type=Path, default=ROOT / "dist" / "Cockpit.app", help="Write the app bundle to this path")
 parser.add_argument("--version", default=DEFAULT_VERSION, help="Set the bundle version from a release tag (MAJOR.MINOR.PATCH)")
+parser.add_argument("--prebuilt", action="store_true",
+                    help="Package the executable from a previous build in this checkout without running SwiftPM")
 args = parser.parse_args()
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
     parser.error("--version requires MAJOR.MINOR.PATCH")
@@ -38,8 +40,11 @@ environment = swift_environment()
 subprocess.run(["python3", str(ROOT / "tools/generate-pdf-registry.py"), "--check"], check=True)
 subprocess.run(["python3", str(ROOT / "tools/check-app-boundaries.py")], check=True)
 common = swiftpm_command("build", sdk) + ["-c", configuration]
-subprocess.run(common + ["--product", "Cockpit"], env=environment, check=True, cwd=ROOT)
+if not args.prebuilt:
+    subprocess.run(common + ["--product", "Cockpit"], env=environment, check=True, cwd=ROOT)
 binary_directory = Path(subprocess.check_output(common + ["--show-bin-path"], env=environment, text=True, cwd=ROOT).strip().splitlines()[-1])
+if args.prebuilt and not (binary_directory / "Cockpit").is_file():
+    parser.error(f"--prebuilt requires an existing {configuration} build in {binary_directory}")
 localizations = "Cockpit_AppContracts.bundle"
 files = {
     "MacOS/Cockpit": binary_directory / "Cockpit",
