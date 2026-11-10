@@ -4,7 +4,7 @@ The restructuring keeps financial rules and PP interchange behavior unchanged. E
 
 ## Phase 1: verification boundaries
 
-Native suites register locally through `CheckSuite`; view scenarios use `ViewCheckSuite`. Their generated registries must be fresh before a build. Native module and exact suite filters reject invalid selections. Pull requests use the ownership matrix; shared infrastructure and high-risk changes run the integrated gate. Main and release tags always use the full gate.
+Native suites register locally through `CheckSuite`; view scenarios use `ViewCheckSuite`. Their generated registries must be fresh before a build. Native module and exact suite filters reject invalid selections. Pull requests targeting `main` use the ownership matrix; shared infrastructure and high-risk changes run the integrated gate. Release tags always use the full gate.
 
 Verified on 7 November 2026 against main `eb38fb89abaa8d2ea92fd1803f2bfde5ac02701b` in a separate local baseline snapshot:
 
