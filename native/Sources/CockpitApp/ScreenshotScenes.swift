@@ -18,9 +18,10 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
-      NSSize(
-        width: ["walkthrough-overview-narrow", "sidebar-editing-dark"].contains(id) ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
-        height: ["walkthrough-overview-narrow", "sidebar-editing-dark"].contains(id) ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+      let narrow = ["walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
+      return NSSize(
+        width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
+        height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
           : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
   }
@@ -50,6 +51,7 @@ import SwiftUI
     + ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
       Scene(id: $0, section: .overview)
     }
+    + [Scene(id: "sidebar-settings-dark", section: .settings)]
     + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
       Scene(id: $0, section: .payments)
     }
@@ -72,7 +74,7 @@ import SwiftUI
     layout.toggleVisibility(.trades)
     layout.toggleVisibility(.payments)
     layout.collapsed = ["analysis", "transactions", "administration"]
-    layout.width = id == "sidebar-editing-dark" ? SidebarLayout.minimumWidth : 278
+    layout.width = id.hasSuffix("-dark") ? SidebarLayout.minimumWidth : 278
     return layout
   }
 
