@@ -1,3 +1,4 @@
+import MarketDataState
 import AppContracts
 import AppInterface
 import AppKit
@@ -127,8 +128,7 @@ import UniformTypeIdentifiers
     startQuoteUpdate(
       document.securities.filter {
         securityIds.contains($0.id)
-          && ((mode != .latest && ($0.feed ?? "MANUAL") != "MANUAL")
-            || (mode != .historical && canRequestLatestQuote(for: $0)))
+          && hasQuoteSource($0, mode: mode)
       }, mode: mode)
   }
   func updateAllQuotes() { updateAllQuotes(mode: .both) }
@@ -136,16 +136,14 @@ import UniformTypeIdentifiers
     startQuoteUpdate(
       document.securities.filter {
         $0.retired != true
-          && ((mode != .latest && ($0.feed ?? "MANUAL") != "MANUAL")
-            || (mode != .historical && canRequestLatestQuote(for: $0)))
+          && hasQuoteSource($0, mode: mode)
       }, mode: mode)
   }
   func cancelQuoteUpdate() { quoteTask?.cancel() }
   /// Opening a database is the trigger; ordinary reloads and recalculations do not fetch again.
   func updateQuotesAfterOpening() {
     let securities = document.securities.filter {
-      $0.retired != true
-        && (($0.feed ?? "MANUAL") != "MANUAL" || canRequestLatestQuote(for: $0))
+      $0.retired != true && hasQuoteSource($0)
     }
     guard !securities.isEmpty else {
       quoteWarnings = quoteFreshnessWarnings(document.securities, asOf: quoteDownloads.today())
@@ -178,68 +176,13 @@ import UniformTypeIdentifiers
           }
         }
       }
-      var histories: [(Security, QuoteResult)] = []
-      var latestQuotes: [(Security, LatestQuote)] = []
-      var messages: [String] = []
-      var currencyIssues = QuoteCurrencyIssues()
-      @MainActor func access(for security: Security) async throws -> (String?, String?) {
-        let token =
-          security.feed == "PP" && ppQuoteRequiresAuthentication(security.ticker ?? "")
-          ? try await ppAuthentication.apiAccessToken() : nil
-        let key = try QuoteAPIProvider(rawValue: security.feed ?? "").flatMap {
-          try QuoteAPIKeyStore.read($0)
-        }
-        return (token, key)
-      }
-      for security in securities {
-        if mode != .latest && (security.feed ?? "MANUAL") != "MANUAL" {
-          do {
-            try Task.checkCancellation()
-            let (token, key) = try await access(for: security)
-            let result = try await quoteDownloads.historical(
-              security, quoteHistoryStart(for: security, asOf: today), token, key)
-            histories.append((security, result))
-            messages += result.warnings.map {
-              L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), $0)
-            }
-          } catch is CancellationError {
-            if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
-            return
-          } catch let conflict as QuoteCurrencyConflict {
-            currencyIssues.append(conflict, security: security, latest: false)
-          } catch {
-            messages.append(
-              L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
-          }
-        }
-        guard !Task.isCancelled, identity == documentIdentity else { return }
-        if mode != .historical && canRequestLatestQuote(for: security) {
-          do {
-            let configured = configuredLatestSecurity(for: security)
-            let (token, key) = try await access(for: configured)
-            if let result = try await quoteDownloads.latest(security, token, key)
-            {
-              latestQuotes.append((security, result))
-              messages += result.warnings.map {
-                L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), $0)
-              }
-            }
-          } catch is CancellationError {
-            if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
-            return
-          } catch let conflict as QuoteCurrencyConflict {
-            currencyIssues.append(conflict, security: security, latest: true)
-          } catch {
-            messages.append(
-              L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
-          }
-        }
-        guard identity == documentIdentity else { return }
-        quoteProgress += 1
-      }
-      guard identity == documentIdentity else { return }
-      guard !Task.isCancelled else {
-        status = L10n.text("Quote retrieval canceled")
+      let batch: QuoteUpdateBatch
+      do {
+        batch = try await QuoteUpdateBatch.download(
+          securities, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAuthentication,
+          isCurrent: { identity == documentIdentity }, didFinish: { quoteProgress += 1 })
+      } catch {
+        if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
         return
       }
       guard revision == requestRevision else {
@@ -247,49 +190,13 @@ import UniformTypeIdentifiers
           "The portfolio changed during quote retrieval. Please retry the update.")]
         return
       }
-      messages += currencyIssues.messages
-      var updated = document
-      var accepted: Set<String> = []
-      var historyCount = 0
-      var latestCount = 0
-      // Merge latest first: an index-history basis migration can change its own
-      // source identity. Neither path overwrites the other price collection.
-      for (security, result) in latestQuotes {
-        do {
-          guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
-            throw MarketDataError.invalid(L10n.text("The security has been removed."))
-          }
-          if try mergeDownloadedLatestQuote(
-            result, snapshot: security, into: &updated.securities[index])
-          {
-            accepted.insert(security.id)
-            latestCount += 1
-          }
-        } catch {
-          messages.append(L10n.text(
-            "%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
-        }
-      }
-      for (security, result) in histories where !result.prices.isEmpty {
-        do {
-          guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
-            throw MarketDataError.invalid(L10n.text("The security has been removed."))
-          }
-          let previous = updated.securities[index]
-          try mergeDownloadedQuotes(result, snapshot: security, into: &updated.securities[index], today: today)
-          if previous != updated.securities[index] {
-            accepted.insert(security.id)
-            historyCount += result.prices.count
-          }
-        } catch {
-          messages.append(L10n.text(
-            "%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
-        }
-      }
+      let merged = batch.merged(into: document, asOf: today)
+      let (accepted, historyCount, latestCount) = (merged.accepted, merged.historyCount, merged.latestCount)
+      var messages = merged.warnings
       var saved = true
       if !accepted.isEmpty {
         saved = saveDocument(
-          updated,
+          merged.document,
           description:
             "\(historyCount) historische und \(latestCount) aktuelle Kurse für \(accepted.count) Wertpapiere übernommen",
           statusMessage: L10n.text(

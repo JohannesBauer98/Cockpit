@@ -77,6 +77,7 @@ struct PhoneWatchlistMembers: View {
     let membership = WatchlistMembership(lists: model.document.watchlists,
       securities: visibility.securities(in: model.document))
     let visible = list.map { membership.byList[$0.id, default: []] } ?? membership.all
+    PhoneQuoteRefresh(securities: visible)
     PhoneSection(L10n.text("Visible securities: %@", String(visible.count))) {
       if visible.isEmpty {
         let assigned = list.map { !$0.securityIds.isEmpty } ?? membership.hasAssignments

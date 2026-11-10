@@ -1,3 +1,4 @@
+import MarketDataState
 import AppSession
 import AppContracts
 import AppInterface

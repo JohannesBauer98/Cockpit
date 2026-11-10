@@ -1,14 +1,16 @@
 import AppContracts
 import AppPresentation
 import AppSession
+import MarketDataState
 import PortfolioCore
 import PortfolioIO
+import PortfolioMarketData
 import SwiftUI
 import UniformTypeIdentifiers
 
 enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
-  case section(AppSection), watchlistAll
+  case section(AppSection), watchlistAll, securityDiscovery, discoveredSecurity(PhoneDiscoveredSecurity)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
@@ -30,6 +32,8 @@ enum PhoneRoute: Hashable {
     case .confirmBackup: L10n.text("Restore database backup")
     case .section(let section): section.phoneTitle
     case .security: L10n.text("Security Details")
+    case .securityDiscovery: L10n.text("Search Securities")
+    case .discoveredSecurity: L10n.text("Add security")
     case .account: L10n.text("Account details")
     case .portfolio: L10n.text("Portfolio details")
     case .group: L10n.text("Account Group")
@@ -128,7 +132,25 @@ private struct PhoneExportRequest: Identifiable {
     if let index = args.firstIndex(of: "--phone-test-session"), args.indices.contains(index + 1),
       let token = UUID(uuidString: args[index + 1]) {
       let data = URL.applicationSupportDirectory.appendingPathComponent("UITests/\(token)", isDirectory: true)
-      self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
+      if args.contains("--phone-test-market-data") {
+        var downloads = QuoteDownloads()
+        downloads.today = { "2025-06-30" }
+        downloads.historical = { security, _, _, _ in
+          QuoteResult(prices: [Price(date: "2025-06-27", value: "123.45")], source: security.feed ?? "")
+        }
+        downloads.latest = { security, _, _ in
+          LatestQuote(price: Price(date: "2025-06-30", value: "101.9"), source: security.feed ?? "")
+        }
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, quoteDownloads: downloads,
+          searchSecurities: { query, _, _ in
+            SecuritySearchResponse(results: query == "TESTX" ? [
+              SecuritySearchResult(provider: "YAHOO", symbol: "TESTX", name: "Synthetic listing",
+                currency: "EUR", exchange: "Test exchange"),
+            ] : [])
+          }), route: .home)
+      } else {
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
+      }
       _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues",
         store: UserDefaults(suiteName: "Cockpit.UITests.\(token)"))
       return
@@ -381,6 +403,13 @@ private struct PhoneExportRequest: Identifiable {
         }.accessibilityIdentifier("phone.backup.apply")
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
       }
+    case .securityDiscovery:
+      PhoneSecurityDiscovery(push: push)
+    case .discoveredSecurity(let draft):
+      PhoneEntityEditor(kind: .security, id: nil, suggested: draft.security, stamp: model.stamp, close: {
+        back()
+        push(.security(draft.security.id))
+      }, onDelete: back)
     case .securityEvents(let id):
       PhoneSecurityEvents(securityID: id, push: push)
     case .securityNote(let id, let index):

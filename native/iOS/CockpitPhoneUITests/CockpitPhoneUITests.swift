@@ -206,6 +206,30 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testSecurityDiscoveryAndProviderQuotes() {
+    continueAfterFailure = false
+    let app = launch(marketData: true)
+    importExample(app)
+    app.buttons["Securities"].tap()
+    tap(app.buttons["phone.security.discover"], in: app)
+    let field = app.textFields["phone.discovery.query"]
+    tap(field, in: app)
+    field.typeText("TESTX")
+    tap(app.buttons["phone.discovery.search"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetic listing"].waitForExistence(timeout: 10))
+    tap(app.buttons["phone.discovery.use"], in: app)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+    tap(app.buttons["phone.quotes.update"], in: app)
+    tap(app.buttons["Historical and latest quotes"], in: app)
+    tap(app.buttons["phone.security.quotes"], in: app)
+    let quotes = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "123,45")).firstMatch
+    let latest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "101,9")).firstMatch
+    XCTAssertTrue(quotes.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(latest.exists)
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
@@ -651,10 +675,12 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  private func launch(language: String = "en", importFixtures: [String: String] = [:]) -> XCUIApplication {
+  private func launch(language: String = "en", importFixtures: [String: String] = [:],
+                      marketData: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--phone-test-session", UUID().uuidString, "-interfaceLanguage", language,
                            "-AppleLanguages", "(\(language))"]
+    if marketData { app.launchArguments.append("--phone-test-market-data") }
     app.launchEnvironment = importFixtures
     app.launch()
     return app

@@ -5,6 +5,7 @@ import BookingsState
 import Combine
 import Foundation
 import ImportsState
+import MarketDataState
 import PlanningState
 import PortfolioCore
 import PortfolioIO
@@ -21,6 +22,10 @@ import PortfolioPersistence
   private var subscription: AnyCancellable?
   private var reportTask: Task<Void, Never>?
   private var providerTask: Task<Void, Never>?
+  private var quoteTask: Task<Void, Never>?
+  private let quoteDownloads: QuoteDownloads
+  let searchSecurities: @MainActor (String, String, String?) async throws -> SecuritySearchResponse
+  let ppAuthentication: PPAuthentication
   private var importTask: Task<Void, Never>?
   private var currentReport = UUID()
 
@@ -30,6 +35,10 @@ import PortfolioPersistence
   @Published var reportError: String?
   @Published var reporting = false
   @Published var updating = false
+  @Published private(set) var quoteUpdating = false
+  @Published private(set) var quoteProgress = 0
+  @Published private(set) var quoteTotal = 0
+  @Published private(set) var quoteWarnings: [String] = []
   @Published var analyzing = false
   @Published var period: ReportPeriod = .all { didSet { refresh() } }
   @Published var valuationDate: Date { didSet { refresh() } }
@@ -48,6 +57,11 @@ import PortfolioPersistence
   var cancelDocumentOperations: (() -> Void)? { { [weak self] in
     self?.reportTask?.cancel()
     self?.providerTask?.cancel()
+    self?.quoteTask?.cancel()
+    self?.quoteUpdating = false
+    self?.quoteProgress = 0
+    self?.quoteTotal = 0
+    self?.quoteWarnings = []
     self?.importTask?.cancel()
     self?.updating = false
     self?.analyzing = false
@@ -56,7 +70,13 @@ import PortfolioPersistence
     self?.flexDraft = nil
   } }
 
-  init(directory: URL, sampleURL: URL?, preview: Bool = false) {
+  init(directory: URL, sampleURL: URL?, preview: Bool = false, quoteDownloads: QuoteDownloads = QuoteDownloads(),
+       searchSecurities: @escaping @MainActor (String, String, String?) async throws -> SecuritySearchResponse = {
+         try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
+       }) {
+    self.searchSecurities = searchSecurities
+    self.quoteDownloads = quoteDownloads
+    ppAuthentication = PPAuthentication()
     self.sampleURL = sampleURL
     self.preview = preview
     let today = preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()
@@ -111,29 +131,50 @@ import PortfolioPersistence
     }
   }
 
-  func updateQuotes(_ security: Security) {
-    guard !preview, isReady, !updating else { return }
+  func updateQuotes(_ securities: [Security], mode: QuoteUpdateMode) {
+    guard !preview, isReady, !quoteUpdating else { return }
+    let ids = Set(securities.map(\.id))
+    let selected = document.securities.filter { ids.contains($0.id) && hasQuoteSource($0, mode: mode) }
+    guard !selected.isEmpty else {
+      error = L10n.text("None of the selected securities has a matching quote source.")
+      return
+    }
     let expected = stamp
-    updating = true
-    providerTask = Task {
-      defer { if !Task.isCancelled { updating = false } }
+    let today = quoteDownloads.today()
+    quoteUpdating = true
+    quoteProgress = 0
+    quoteTotal = selected.count
+    quoteWarnings = []
+    quoteTask = Task {
+      defer { if stamp.identity == expected.identity { quoteUpdating = false } }
       do {
-        let apiKey = QuoteAPIProvider(rawValue: security.feed ?? "").flatMap { try? QuoteAPIKeyStore.read($0) }
-        let result = try await downloadQuotes(for: security,
-          coinGeckoKey: security.feed == QuoteAPIProvider.coinGecko.rawValue ? apiKey : nil,
-          apiKey: apiKey)
-        try Task.checkCancellation()
-        guard session.requireCurrentDocument(expected) else { return }
-        session.updateDocument("Quotes updated") { document in
-          guard let index = document.securities.firstIndex(where: { $0.id == security.id }) else { return }
-          try mergeDownloadedQuotes(result, snapshot: security, into: &document.securities[index])
+        let batch = try await QuoteUpdateBatch.download(
+          selected, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAuthentication,
+          isCurrent: { stamp.identity == expected.identity }, didFinish: { quoteProgress += 1 })
+        guard expected == stamp else {
+          quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
+          return
         }
-        if !result.warnings.isEmpty { self.error = result.warnings.joined(separator: "\n") }
+        let merged = batch.merged(into: document, asOf: today)
+        var warnings = merged.warnings
+        if merged.accepted.isEmpty {
+          status = L10n.text("No new quotes saved")
+        } else {
+          let message = L10n.text(
+            "Quotes saved for %3$@ securities: %1$@ historical, %2$@ latest",
+            String(merged.historyCount), String(merged.latestCount), String(merged.accepted.count))
+          if !session.saveDocument(merged.document, description: message, statusMessage: message) {
+            warnings.append(L10n.text("The downloaded quotes could not be saved. Please retry the update."))
+          }
+        }
+        quoteWarnings = warnings + quoteFreshnessWarnings(selected.compactMap { security($0.id) }, asOf: today)
       } catch {
-        if !Task.isCancelled { self.error = error.localizedDescription }
+        if stamp.identity == expected.identity { status = L10n.text("Quote retrieval canceled") }
       }
     }
   }
+
+  func cancelQuoteUpdate() { quoteTask?.cancel() }
 
   func refresh() {
     reportTask?.cancel()

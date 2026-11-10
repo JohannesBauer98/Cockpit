@@ -171,6 +171,10 @@ struct PhoneSectionPage: View {
     return VStack(alignment: .leading, spacing: 15) {
       PhoneField(label: L10n.text("Search securities"), value: $filter)
       PhoneAction(title: L10n.text("Add security"), symbol: "plus") { push(.editEntity(.security, nil)) }
+      PhoneAction(title: L10n.text("Search Securities"), symbol: "globe", prominent: false) {
+        push(.securityDiscovery)
+      }.accessibilityIdentifier("phone.security.discover")
+      PhoneQuoteRefresh(securities: rows.filter { $0.retired != true })
       PhoneSection(L10n.text("Securities")) {
         if rows.isEmpty { PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass") }
         else {
