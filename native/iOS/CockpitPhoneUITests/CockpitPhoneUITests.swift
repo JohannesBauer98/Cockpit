@@ -26,29 +26,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let backup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Database backup")).firstMatch
     tap(backup, in: app)
 
-    openLocalFiles(app)
-
-    let folder = "Cockpit-Test-" + UUID().uuidString.prefix(8)
-    let overflow = app.buttons["TopOverflowBarButtonItem"].firstMatch
-    XCTAssertTrue(overflow.waitForExistence(timeout: 8), app.debugDescription)
-    overflow.tap()
-    app.buttons["New Folder"].firstMatch.tap()
-    let field = app.textViews["DOC.inlineRenameField"].firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
-    field.typeText(folder)
-    app.keyboards.buttons["Done"].tap()
-    let currentFolder = app.navigationBars.descendants(matching: .any)
-      .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
-    if !currentFolder.waitForExistence(timeout: 5) {
-      let location = app.collectionViews.cells.matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
-      XCTAssertTrue(location.waitForExistence(timeout: 10), app.debugDescription)
-      location.tap()
-    }
-    XCTAssertTrue(currentFolder.waitForExistence(timeout: 10), app.debugDescription)
-    let pickerSave = app.buttons["DOCPicker.actionButton"].firstMatch
-    XCTAssertTrue(pickerSave.waitForExistence(timeout: 10), app.debugDescription)
-    pickerSave.tap()
-    XCTAssertTrue(pickerSave.waitForNonExistence(timeout: 12), app.debugDescription)
+    let folder = saveExportInLocalFiles(app, prefix: "Cockpit-Test")
     let exported = app.descendants(matching: .any).matching(identifier: "phone.export.saved").firstMatch
     XCTAssertTrue(exported.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertTrue(exported.label.contains("Cockpit-Backup.sqlite"), exported.label)
@@ -94,7 +72,38 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  private func saveExportInLocalFiles(_ app: XCUIApplication, prefix: String) -> String {
+    openLocalFiles(app)
+    let folder = prefix + "-" + UUID().uuidString.prefix(8)
+    let overflow = app.buttons["TopOverflowBarButtonItem"].firstMatch
+    XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
+    overflow.tap()
+    app.buttons["New Folder"].firstMatch.tap()
+    let field = app.textViews["DOC.inlineRenameField"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+    field.typeText(folder + "\n")
+    let currentFolder = app.navigationBars.descendants(matching: .any)
+      .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
+    if !currentFolder.waitForExistence(timeout: 5) {
+      let location = app.collectionViews.cells.matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
+      XCTAssertTrue(location.waitForExistence(timeout: 10), app.debugDescription)
+      location.tap()
+    }
+    XCTAssertTrue(currentFolder.waitForExistence(timeout: 10), app.debugDescription)
+    let save = app.buttons["DOCPicker.actionButton"].firstMatch
+    XCTAssertTrue(save.waitForExistence(timeout: 10), app.debugDescription)
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 12), app.debugDescription)
+    return folder
+  }
+
+  @MainActor
   private func pickBackup(_ app: XCUIApplication, folder: String) {
+    pickSavedFile(app, folder: folder, filePrefix: "Cockpit-Backup")
+  }
+
+  @MainActor
+  private func pickSavedFile(_ app: XCUIApplication, folder: String, filePrefix: String) {
     let currentFolder = app.navigationBars.descendants(matching: .any)
       .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
     if !currentFolder.waitForExistence(timeout: 4) {
@@ -104,7 +113,7 @@ final class CockpitPhoneUITests: XCTestCase {
       location.tap()
     }
     let file = app.descendants(matching: .any)
-      .matching(NSPredicate(format: "label BEGINSWITH %@", "Cockpit-Backup")).firstMatch
+      .matching(NSPredicate(format: "label BEGINSWITH %@", filePrefix)).firstMatch
     XCTAssertTrue(file.waitForExistence(timeout: 10), app.debugDescription)
     file.tap()
     XCTAssertTrue(currentFolder.waitForNonExistence(timeout: 15), app.debugDescription)
@@ -469,6 +478,43 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Trade details")
     let sell = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sell")).firstMatch
     tap(sell, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+  }
+
+  @MainActor
+  func testPaymentCalendarMatrixCSVAndLinkedBooking() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.payments"], in: app)
+    let chart = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@", "Payment History")).firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
+    tap(app.buttons["More actions for Payments"], in: app)
+    tap(app.buttons["Cumulative by Year"], in: app)
+    let cumulative = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@", "Cumulative Payments by Year")).firstMatch
+    XCTAssertTrue(cumulative.waitForExistence(timeout: 10))
+
+    tap(app.segmentedControls.buttons["Matrix"], in: app)
+    tap(app.buttons["Export CSV"], in: app)
+    _ = saveExportInLocalFiles(app, prefix: "Cockpit-Payments-Test")
+    let saved = app.descendants(matching: .any).matching(identifier: "phone.csv.saved").firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(saved.label.contains("Cockpit-Payments.csv"), saved.label)
+
+    tap(app.segmentedControls.buttons["Calendar"], in: app)
+    tap(app.buttons["phone.payments.year"], in: app)
+    tap(app.buttons["2025"], in: app)
+    let cell = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label CONTAINS %@", "12,34")).firstMatch
+    XCTAssertTrue(cell.waitForExistence(timeout: 10), app.debugDescription)
+
+    tap(app.segmentedControls.buttons["Transactions"], in: app)
+    let booking = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Dividend", "12,34")).firstMatch
+    tap(booking, in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
   }
 
