@@ -18,9 +18,11 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
-      NSSize(
-        width: id == "walkthrough-overview-narrow" ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
-        height: id.hasPrefix("portfolio-positions") ? 1200 : id == "walkthrough-overview-narrow" ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+      let narrow = ["walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
+      return NSSize(
+        width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
+        height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+          : id.hasPrefix("portfolio-positions") ? 1200
           : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
   }
@@ -49,6 +51,10 @@ import SwiftUI
     }
     + ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
        "portfolio-empty"].map { Scene(id: $0, section: .accounts) }
+    + ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
+      Scene(id: $0, section: .overview)
+    }
+    + [Scene(id: "sidebar-settings-dark", section: .settings)]
     + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
       Scene(id: $0, section: .payments)
     }
@@ -59,6 +65,21 @@ import SwiftUI
     + ["classification-picker", "classification-picker-dark"].map {
       Scene(id: $0, section: .allocation)
     }
+
+  private static func sidebarLayout(for id: String) -> SidebarLayout {
+    var layout = SidebarLayout.standard
+    guard id.hasPrefix("sidebar-") else { return layout }
+    layout.groups.insert(
+      SidebarLayout.Group(id: "daily", customName: L10n.text("My Daily Work"), entries: []), at: 0)
+    for section in [AppSection.overview, .accounts, .transactions] {
+      layout.move(section, to: "daily")
+    }
+    layout.toggleVisibility(.trades)
+    layout.toggleVisibility(.payments)
+    layout.collapsed = ["analysis", "transactions", "administration"]
+    layout.width = id.hasSuffix("-dark") ? SidebarLayout.minimumWidth : 278
+    return layout
+  }
 
   static func runIfRequested() -> Bool {
     let arguments = Array(CommandLine.arguments.dropFirst())
@@ -241,6 +262,7 @@ import SwiftUI
       let walkthroughState = WalkthroughState(step: walkthroughStep ?? .welcome)
       if let section = walkthroughStep?.section { model.selection = section }
       if walkthroughStep == .finish { model.selection = .overview }
+      let sidebar = SidebarPreferences(initial: sidebarLayout(for: scene.id))
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
@@ -248,9 +270,19 @@ import SwiftUI
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish,
+        sidebarPreferences: sidebar,
+        startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage",
         screenshotLedgerDetail: scene.id.hasPrefix("portfolio-")
           ? document.portfolios.first.map { .portfolio($0.id) } : nil)
         .overlay {
+          if scene.id == "sidebar-manage" {
+            Color.black.opacity(0.18)
+            SidebarEntryManager(layout: .constant(sidebar.layout), close: {})
+              .tint(WorkbenchStyle.accent)
+              .background(.background)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
           if scene.id.hasPrefix("booking-") {
             Color.black.opacity(0.18)
             TransactionEditor(

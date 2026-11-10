@@ -136,7 +136,12 @@
     "booking-purchase-dark",
     "booking-purchase-privacy",
     "booking-sale",
-    "booking-deposit"
+    "booking-deposit",
+    "sidebar-personal",
+    "sidebar-editing",
+    "sidebar-manage",
+    "sidebar-editing-dark",
+    "sidebar-settings-dark"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -198,7 +203,11 @@
     "walkthrough-finish",
     "walkthrough-finish-privacy",
     "walkthrough-overview-narrow",
-    "walkthrough-analysis-dark"
+    "walkthrough-analysis-dark",
+    "sidebar-personal",
+    "sidebar-editing",
+    "sidebar-manage",
+    "sidebar-editing-dark"
   ],
   "native/Sources/CockpitApp/Features/Walkthrough/*": [
     "walkthrough-welcome",
@@ -367,5 +376,19 @@
     "portfolio-positions-dark",
     "portfolio-positions-privacy",
     "portfolio-empty"
+  ],
+  "native/Sources/CockpitApp/AppShell/Views/Sidebar*.swift": [
+    "settings",
+    "sidebar-personal",
+    "sidebar-editing",
+    "sidebar-manage",
+    "sidebar-editing-dark",
+    "sidebar-settings-dark"
+  ],
+  "native/Sources/CockpitApp/AppShell/Services/SidebarLayout.swift": [
+    "sidebar-personal",
+    "sidebar-editing",
+    "sidebar-manage",
+    "sidebar-editing-dark"
   ]
 }
