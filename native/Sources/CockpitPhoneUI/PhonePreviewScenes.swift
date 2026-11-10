@@ -9,7 +9,7 @@ import PortfolioIO
 /// The gallery and simulator use the same screens and public synthetic data.
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
-    "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys",
+    "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
     "security-detail", "security-discovery", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
@@ -49,6 +49,7 @@ import PortfolioIO
       case "report-settings": route = .reportSettings
       case "history": route = .history
       case "api-keys": route = .apiKeys
+      case "pp-account": route = .ppAccount
       case "security-detail": route = .security(security.id)
       case "security-discovery": route = .securityDiscovery
       case "security-market":

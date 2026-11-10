@@ -1241,6 +1241,7 @@
 "Sifting Asset Class" = "Sifting-Anlageklasse";
 "Sign In with PP ID …" = "Mit PP-ID anmelden …";
 "Sign Out" = "Abmelden";
+"Sign-in opens Safari. Credentials are stored in the Keychain on this device." = "Die Anmeldung öffnet Safari. Die Zugangsdaten bleiben im Schlüsselbund auf diesem Gerät.";
 "Sign-in canceled" = "Anmeldung abgebrochen";
 "Signed in with PP ID" = "Mit PP-ID angemeldet";
 "Signed in with Portfolio Performance ID" = "Mit Portfolio Performance ID angemeldet";

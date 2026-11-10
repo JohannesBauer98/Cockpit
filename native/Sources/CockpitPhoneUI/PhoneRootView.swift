@@ -16,7 +16,7 @@ enum PhoneRoute: Hashable {
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
-  case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
+  case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys, ppAccount
 
   var title: String {
     switch self {
@@ -59,6 +59,7 @@ enum PhoneRoute: Hashable {
     case .history: L10n.text("History")
     case .onboarding: L10n.text("Get started")
     case .apiKeys: L10n.text("Provider API keys")
+    case .ppAccount: "Portfolio Performance ID"
     case .rebalancing: L10n.text("Rebalancing")
     case .taxonomyEditor(let id): L10n.text(id == nil ? "New Classification" : "Edit Classification")
     case .paymentsMatrix: L10n.text("Payment matrix")
@@ -132,7 +133,10 @@ private struct PhoneExportRequest: Identifiable {
     if let index = args.firstIndex(of: "--phone-test-session"), args.indices.contains(index + 1),
       let token = UUID(uuidString: args[index + 1]) {
       let data = URL.applicationSupportDirectory.appendingPathComponent("UITests/\(token)", isDirectory: true)
-      if args.contains("--phone-test-market-data") {
+      if args.contains("--phone-test-pp-account") {
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL,
+          ppAccount: PhoneTestPPStorage.account()), route: .home)
+      } else if args.contains("--phone-test-market-data") {
         var downloads = QuoteDownloads()
         downloads.today = { "2025-06-30" }
         downloads.historical = { security, _, _, _ in
@@ -222,6 +226,9 @@ private struct PhoneExportRequest: Identifiable {
       if model.isReady { bottomBar }
     }
     .background(PhoneTheme.canvas(scheme).ignoresSafeArea())
+    #if os(iOS)
+    .background(PhonePPBrowser(account: model.ppAccount).frame(width: 0, height: 0))
+    #endif
     .foregroundStyle(.primary)
     .tint(PhoneTheme.accent)
     .environment(\.locale, AppLanguage.current.locale)
@@ -476,6 +483,7 @@ private struct PhoneExportRequest: Identifiable {
     case .history: PhoneHistory()
     case .onboarding: PhoneOnboarding(push: push)
     case .apiKeys: PhoneAPIKeys()
+    case .ppAccount: PhonePPAccount(account: model.ppAccount)
     case .dashboardEditor(let id):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },
         stamp: model.stamp, onSave: { selectedDashboard = $0; back() }, close: back)

@@ -164,6 +164,8 @@ struct PhoneSettings: View {
         button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
         button(L10n.text("History"), "clock.arrow.circlepath", .history)
         button(L10n.text("Provider API keys"), "key", .apiKeys)
+        button("Portfolio Performance ID", "person.crop.circle", .ppAccount)
+          .accessibilityIdentifier("phone.settings.pp-account")
         button(L10n.text("Import & Export"), "arrow.up.arrow.down", .section(.transfer))
         button(L10n.text("Switch portfolio"), "folder", .documents)
       }
