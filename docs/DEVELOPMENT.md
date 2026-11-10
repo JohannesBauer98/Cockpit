@@ -80,6 +80,26 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 GitHub Actions uses the same naming rule and publishes the disk image and matching source archive when a `vMAJOR.MINOR.PATCH` tag is pushed. The tag without its leading `v`, the app version, and the version in the DMG filename must agree. Tag a checked commit containing the release workflow. Repository access is required for downloads from a private release.
 
+## CI runners
+
+Owner-authored pull requests from this repository use local runners when the
+repository owner triggers the run. The native gate also uses them for
+owner-triggered pushes to `main`. Jobs select the following labels:
+
+| Jobs | Required labels |
+| --- | --- |
+| Native planning, tooling, and the final `native` status, screenshot planning, and factory configuration | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
+| Native tests, app builds, and screenshot capture | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos` |
+
+Keep Docker Desktop and the `cockpit-actions-linux` container running, and keep
+the Mac signed in with the `cockpit-macos` runner service active. The Linux
+container needs Git, Python, Node.js, and GitHub CLI. Keep it dedicated to Cockpit
+with no host data mounts or Docker socket. The Mac needs the supported Swift
+toolchain and a graphical session for screenshots. Pull requests from forks or
+other contributors, release tags, and publishing workflows use GitHub-hosted
+runners. A manual native run can select `runner: self-hosted` when dispatched
+by the repository owner.
+
 ## Factory checks and ownership
 
 `factory/ownership.json` maps every tracked path to a module, its guide, checks and risk level. The first matching rule wins. High-risk changes select the complete integrated gate. Pull requests combine their selected native modules into one macOS job, sharing compiled dependencies with view checks and the debug app. Main and release tags always run the full gate and package a disk image. Release tags additionally run optimized native assertions and bypass restored Swift build caches.
