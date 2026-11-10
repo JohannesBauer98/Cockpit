@@ -17,10 +17,14 @@ on:
         type: choice
         options: [github-hosted, self-hosted]
         default: github-hosted
+      release_tag:
+        description: Existing version tag to build and publish (owner only, run from main)
+        type: string
+        required: false
 
 concurrency:
-  group: native-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  group: native-${{ github.event.pull_request.number || (inputs.release_tag != '' && format('refs/tags/{0}', inputs.release_tag)) || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' && inputs.release_tag == '' }}
 
 permissions:
   contents: read
@@ -28,26 +32,38 @@ permissions:
 jobs:
   release-source:
     name: Authorize version tag
-    if: github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/') &&
+      (github.actor == github.repository_owner || github.actor == vars.FACTORY_APP_LOGIN)) ||
+      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
+      github.ref == 'refs/heads/main' && github.actor == github.repository_owner)
+    runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
     timeout-minutes: 5
     outputs:
+      tag: ${{ steps.trigger.outputs.tag }}
+      commit: ${{ steps.tag.outputs.commit }}
       tag-object: ${{ steps.tag.outputs.tag-object }}
     steps:
-      - name: Require a new version tag from a trusted actor
+      - name: Resolve the requested version tag
+        id: trigger
+        shell: bash
         env:
           CREATED: ${{ github.event.created }}
-          OWNER: ${{ github.repository_owner }}
-          FACTORY_APP_LOGIN: ${{ vars.FACTORY_APP_LOGIN }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
         run: |
-          if [[ "$CREATED" != true || ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo '::error::Push a new vMAJOR.MINOR.PATCH tag to start a release.'
+          tag="$REQUESTED_TAG"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ "$CREATED" != true || "$GITHUB_REF_TYPE" != tag ]]; then
+              echo '::error::Push a new version tag to start a release.'
+              exit 1
+            fi
+            tag="$GITHUB_REF_NAME"
+          fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo '::error::Use a vMAJOR.MINOR.PATCH version tag.'
             exit 1
           fi
-          if [[ "$GITHUB_ACTOR" != "$OWNER" && "$GITHUB_ACTOR" != "$FACTORY_APP_LOGIN" ]]; then
-            echo '::error::Only the repository owner or the configured Factory App can tag a release.'
-            exit 1
-          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
           ref: refs/heads/main
@@ -55,19 +71,26 @@ jobs:
           persist-credentials: false
       - name: Verify the tagged commit is on main
         id: tag
+        shell: bash
+        env:
+          TAG: ${{ steps.trigger.outputs.tag }}
         run: |
-          commit=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
-          tag_object=$(git rev-parse --verify "$GITHUB_REF")
-          if [[ "$(git rev-parse --verify "${tag_object}^{commit}")" != "$commit" ]] ||
-             ! git merge-base --is-ancestor "$commit" HEAD; then
+          tag_object=$(git rev-parse --verify "refs/tags/$TAG")
+          commit=$(git rev-parse --verify "${tag_object}^{commit}")
+          if [[ "$GITHUB_EVENT_NAME" == push && "$(git rev-parse --verify "${GITHUB_SHA}^{commit}")" != "$commit" ]] ||
+            ! git merge-base --is-ancestor "$commit" HEAD; then
             echo '::error::The release tag must still point to a commit on main.'
             exit 1
           fi
-          echo "tag-object=$tag_object" >> "$GITHUB_OUTPUT"
+          printf 'commit=%s\ntag-object=%s\n' "$commit" "$tag_object" >> "$GITHUB_OUTPUT"
 
   plan:
     needs: release-source
-    if: &build-allowed ${{ !cancelled() && (needs.release-source.result == 'success' || needs.release-source.result == 'skipped') }}
+    if: &build-allowed >-
+      ${{ !cancelled() && (needs.release-source.result == 'success' ||
+      (needs.release-source.result == 'skipped' &&
+      !(github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/')) &&
+      !(github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))) }}
     runs-on: &linux-runner >-
       ${{ fromJSON(
       (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
@@ -83,6 +106,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.release-source.outputs.commit }}
           fetch-depth: 0
           persist-credentials: false
       - id: plan
@@ -91,11 +115,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           MODE: ${{ inputs.mode }}
           REF_TYPE: ${{ github.ref_type }}
+          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           python3 tools/affected-checks.py --validate
           if [ "$EVENT" = pull_request ]; then
             matrix=$(python3 tools/affected-checks.py --matrix --base "$BASE_SHA")
-          elif [ "$EVENT" = push ] || [ "$MODE" = package ] || [ "$REF_TYPE" = tag ]; then
+          elif [ "$EVENT" = push ] || [ "$MODE" = package ] || [ "$REF_TYPE" = tag ] || [ -n "$RELEASE_TAG" ]; then
             matrix=$(python3 tools/affected-checks.py --matrix --full --package)
           else
             matrix=$(python3 tools/affected-checks.py --matrix --full)
@@ -118,6 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
       - name: Check release, ownership, reference and screenshot tooling
         run: |
@@ -144,6 +170,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
       - name: Identify Swift cache compatibility
         id: swift
@@ -151,7 +178,7 @@ jobs:
           fingerprint=$(python3 tools/native_toolchain.py)
           echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v5
-        if: github.ref_type != 'tag'
+        if: github.ref_type != 'tag' && needs.release-source.result != 'success'
         with:
           path: |
             .local/swift/build
@@ -177,7 +204,7 @@ jobs:
         if: ${{ !matrix.package }}
         run: python3 tools/build-native.py --debug
       - name: Check optimized native rules for a release tag
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || needs.release-source.result == 'success'
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: reference/synthetic.xml
@@ -185,11 +212,13 @@ jobs:
       - name: Build and verify the Apple Silicon disk image
         if: matrix.package
         shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           test "$(uname -m)" = arm64
           version_args=()
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
-            version_args=(--version "${GITHUB_REF_NAME#v}")
+          if [[ -n "$RELEASE_TAG" ]]; then
+            version_args=(--version "${RELEASE_TAG#v}")
           fi
           python3 tools/build-dmg.py "${version_args[@]}"
       - name: Archive the matching application sources
@@ -212,11 +241,12 @@ jobs:
   native-result:
     name: native
     needs: [release-source, plan, tooling, native]
-    if: always() && (needs.release-source.result == 'success' || needs.release-source.result == 'skipped')
+    if: *build-allowed
     runs-on: *linux-runner
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
       - name: Require the complete selected matrix
         env:
@@ -229,30 +259,33 @@ jobs:
   release:
     if: needs.release-source.result == 'success'
     needs: [release-source, native-result]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
+    timeout-minutes: 10
     permissions:
       contents: write
     concurrency:
-      group: release-${{ github.ref }}
+      group: release-${{ needs.release-source.outputs.tag }}
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: cockpit-release
-          path: dist
+          path: ${{ runner.temp }}/cockpit-release
       - name: Publish the GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_DIR: ${{ runner.temp }}/cockpit-release
+          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
           RELEASE_TAG_OBJECT: ${{ needs.release-source.outputs.tag-object }}
         run: |
-          tag="$GITHUB_REF_NAME"
+          tag="$RELEASE_TAG"
           current_tag_object=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)
           if [[ "$current_tag_object" != "$RELEASE_TAG_OBJECT" ]]; then
             echo '::error::The release tag moved after the build started.'
             exit 1
           fi
-          files=("dist/Cockpit-${tag#v}-macOS-arm64.dmg" dist/Cockpit-Quellcode.zip)
+          files=("$RELEASE_DIR/Cockpit-${tag#v}-macOS-arm64.dmg" "$RELEASE_DIR/Cockpit-Quellcode.zip")
           for file in "${files[@]}"; do
             test -s "$file"
           done
