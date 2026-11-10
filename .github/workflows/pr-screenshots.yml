@@ -29,6 +29,8 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           python3 - <<'PY'
           import json, os, pathlib, subprocess, sys, tempfile
@@ -43,7 +45,23 @@ jobs:
               output.write('required=' + str(result['required']).lower() + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('### Screenshot plan\n```json\n' + json.dumps(result, indent=2) + '\n```\n')
+          if not result['required']:
+              context = pathlib.Path('dist/screenshot-plan/context.json')
+              context.parent.mkdir(parents=True, exist_ok=True)
+              context.write_text(json.dumps({
+                  'pr': int(os.environ['PR_NUMBER']), 'head': os.environ['HEAD_SHA'],
+                  'base_ref': os.environ['BASE_REF'], 'capture': False,
+              }))
           PY
+      - name: Record that screenshot capture was skipped
+        if: steps.plan.outputs.required == 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-screenshots
+          path: dist/screenshot-plan/context.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
   screenshots:
     needs: plan
     if: needs.plan.outputs.required == 'true'
@@ -81,6 +99,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mkdir -p .local/ci dist/screenshots
@@ -95,7 +114,11 @@ jobs:
           git merge-base "$BASE_SHA" "$HEAD_SHA" > .local/ci/base-sha
           python3 - <<'PYCODE'
           import json,os,pathlib
-          pathlib.Path('dist/screenshots/context.json').write_text(json.dumps({'pr':int(os.environ['PR_NUMBER']),'head':os.environ['HEAD_SHA'],'base':pathlib.Path('.local/ci/base-sha').read_text().strip()}))
+          pathlib.Path('dist/screenshots/context.json').write_text(json.dumps({
+              'pr': int(os.environ['PR_NUMBER']), 'head': os.environ['HEAD_SHA'],
+              'base': pathlib.Path('.local/ci/base-sha').read_text().strip(),
+              'base_ref': os.environ['BASE_REF'], 'capture': True,
+          }))
           PYCODE
       - name: Prepare merge base
         id: base
@@ -124,4 +147,5 @@ jobs:
           name: pr-screenshots
           path: dist/screenshots/
           if-no-files-found: error
+          overwrite: true
           retention-days: 14

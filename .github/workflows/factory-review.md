@@ -74,8 +74,10 @@ unless that specific output is explicitly allowed below. Stop with needs-human
 and a concrete comment if a required tool, credential or acceptance decision is missing.
 
 Review the PR against its linked issue and .github/factory/review-checklist.md.
-Read the diff through GitHub; do not execute PR code. Inspect downloaded PNGs in
-.local/factory-review and compare every scene/language. Re-read the live PR head
+Read the diff through GitHub; do not execute PR code. If the downloaded
+.local/factory-review/context.json records capture as false, verify that the diff
+does not need visual evidence. Otherwise inspect the downloaded PNGs and compare
+every scene/language. Re-read the live PR head
 before giving a verdict; if it differs from the triggering head, stop as stale.
 In shadow mode (FACTORY_REVIEW_MODE is not active), post the verdict and findings
 as one comment; do not approve or request changes. In active mode submit APPROVE
