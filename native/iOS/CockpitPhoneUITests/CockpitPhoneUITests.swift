@@ -227,6 +227,15 @@ final class CockpitPhoneUITests: XCTestCase {
     let latest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "101,9")).firstMatch
     XCTAssertTrue(quotes.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertTrue(latest.exists)
+    app.buttons["Back"].tap()
+    tap(app.buttons["phone.security.events"], in: app)
+    let refresh = app.buttons["phone.dividends.update"]
+    tap(refresh, in: app)
+    let dividend = app.descendants(matching: .any).matching(identifier: "phone.dividends.event").firstMatch
+    XCTAssertTrue(dividend.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(dividend.label.contains("3,42"), dividend.label)
+    tap(refresh, in: app)
+    XCTAssertTrue(app.staticTexts["No dividend events changed"].waitForExistence(timeout: 10))
   }
 
   @MainActor

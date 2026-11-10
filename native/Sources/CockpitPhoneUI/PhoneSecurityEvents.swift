@@ -2,6 +2,7 @@ import AppContracts
 import AppPresentation
 import PortfolioCore
 import PortfolioIO
+import PortfolioMarketData
 import SwiftUI
 
 struct PhoneSecurityEvents: View {
@@ -18,6 +19,7 @@ struct PhoneSecurityEvents: View {
       PhoneAction(title: L10n.text("Record stock split"), symbol: "arrow.branch", prominent: false) {
         push(.stockSplit(securityID))
       }
+      PhoneDividendRefresh(securityID: securityID, push: push)
       let distributions = DividendEventRow.rows(security.events ?? [])
       let events = (security.events ?? []).enumerated().filter { $0.element.type != "DIVIDEND_PAYMENT" }
         .sorted { $0.element.date == $1.element.date ? $0.offset < $1.offset : $0.element.date > $1.element.date }
@@ -29,6 +31,7 @@ struct PhoneSecurityEvents: View {
               let payment = L10n.text("Payment date") + ": " + (item.paymentDate.map(WorkbenchFormat.dayLabel) ?? "—")
               PhoneRow(title: ex, detail: payment + " · " + item.sourceLabel,
                 symbol: "calendar", value: item.amountLabel)
+                .accessibilityIdentifier("phone.dividends.event")
               Divider().padding(.leading, 54)
             }
           }

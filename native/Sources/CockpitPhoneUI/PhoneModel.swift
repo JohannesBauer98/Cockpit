@@ -23,6 +23,8 @@ import PortfolioPersistence
   private var reportTask: Task<Void, Never>?
   private var providerTask: Task<Void, Never>?
   private var quoteTask: Task<Void, Never>?
+  private var dividendTask: Task<Void, Never>?
+  let dividendDownloads: DividendDownloads
   private let quoteDownloads: QuoteDownloads
   let searchSecurities: @MainActor (String, String, String?) async throws -> SecuritySearchResponse
   let ppAuthentication: PPAuthentication
@@ -39,6 +41,11 @@ import PortfolioPersistence
   @Published private(set) var quoteProgress = 0
   @Published private(set) var quoteTotal = 0
   @Published private(set) var quoteWarnings: [String] = []
+  @Published private(set) var dividendUpdating = false
+  @Published private(set) var dividendProgress = 0
+  @Published private(set) var dividendTotal = 0
+  @Published private(set) var dividendWarnings: [String] = []
+  @Published private(set) var dividendStatus: String?
   @Published var analyzing = false
   @Published var period: ReportPeriod = .all { didSet { refresh() } }
   @Published var valuationDate: Date { didSet { refresh() } }
@@ -62,6 +69,10 @@ import PortfolioPersistence
     self?.quoteProgress = 0
     self?.quoteTotal = 0
     self?.quoteWarnings = []
+    self?.dividendTask?.cancel()
+    self?.dividendUpdating = false
+    self?.dividendWarnings = []
+    self?.dividendStatus = nil
     self?.importTask?.cancel()
     self?.updating = false
     self?.analyzing = false
@@ -71,10 +82,12 @@ import PortfolioPersistence
   } }
 
   init(directory: URL, sampleURL: URL?, preview: Bool = false, quoteDownloads: QuoteDownloads = QuoteDownloads(),
+       dividendDownloads: DividendDownloads = DividendDownloads(),
        searchSecurities: @escaping @MainActor (String, String, String?) async throws -> SecuritySearchResponse = {
          try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
        }) {
     self.searchSecurities = searchSecurities
+    self.dividendDownloads = dividendDownloads
     self.quoteDownloads = quoteDownloads
     ppAuthentication = PPAuthentication()
     self.sampleURL = sampleURL
@@ -175,6 +188,63 @@ import PortfolioPersistence
   }
 
   func cancelQuoteUpdate() { quoteTask?.cancel() }
+
+  func updateDividends(securityIDs: Set<String>? = nil) {
+    guard !preview, isReady, !dividendUpdating else { return }
+    let securities = document.securities.filter { security in
+      (securityIDs?.contains(security.id) ?? (security.retired != true))
+        && canRequestDividendEvents(for: security)
+    }
+    guard !securities.isEmpty else {
+      error = L10n.text("None of the selected securities has a valid ISIN.")
+      return
+    }
+    let key: String
+    do {
+      guard let saved = try dividendDownloads.readKey(), !saved.isEmpty else {
+        error = L10n.text("Enter a DivvyDiary API key in Settings.")
+        return
+      }
+      key = saved
+    } catch { self.error = error.localizedDescription; return }
+    let identity = stamp.identity
+    dividendUpdating = true
+    dividendProgress = 0
+    dividendTotal = securities.count
+    dividendWarnings = []
+    dividendStatus = nil
+    dividendTask = Task {
+      defer { if stamp.identity == identity { dividendUpdating = false } }
+      do {
+        let batch = try await DividendUpdateBatch.download(
+          securities, key: key, using: dividendDownloads,
+          isCurrent: { stamp.identity == identity }, didFinish: { dividendProgress += 1 })
+        let expected = stamp
+        let merged = batch.merged(into: document)
+        dividendWarnings = merged.warnings
+        guard merged.accepted > 0 else {
+          dividendStatus = L10n.text("No dividend events changed")
+          return
+        }
+        try await calculateReport { try validatePortfolioXMLMutation(merged.document) }
+        try Task.checkCancellation()
+        guard stamp.identity == identity else { return }
+        guard stamp == expected else {
+          error = L10n.text("The portfolio changed during validation. Please retrieve the dividend events again.")
+          return
+        }
+        if session.saveDocument(merged.document, description: merged.status, statusMessage: merged.status) {
+          dividendStatus = merged.status
+        }
+      } catch is CancellationError {
+        if stamp.identity == identity { dividendStatus = L10n.text("Dividend retrieval canceled") }
+      } catch {
+        if stamp.identity == identity { self.error = error.localizedDescription }
+      }
+    }
+  }
+
+  func cancelDividendUpdate() { dividendTask?.cancel() }
 
   func refresh() {
     reportTask?.cancel()
