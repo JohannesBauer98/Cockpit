@@ -12,6 +12,11 @@ on:
         type: choice
         options: [checks, package]
         default: checks
+      runner:
+        description: Runner infrastructure for this manual run
+        type: choice
+        options: [github-hosted, self-hosted]
+        default: github-hosted
 
 concurrency:
   group: native-${{ github.event.pull_request.number || github.ref }}
@@ -22,7 +27,15 @@ permissions:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: &linux-runner >-
+      ${{ fromJSON(
+      github.actor == github.repository_owner &&
+      ((github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))
+      && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       native-required: ${{ steps.plan.outputs.native-required }}
@@ -57,7 +70,7 @@ jobs:
           PY
 
   tooling:
-    runs-on: ubuntu-latest
+    runs-on: *linux-runner
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -75,7 +88,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: macos-26
+    runs-on: >-
+      ${{ fromJSON(
+      github.actor == github.repository_owner &&
+      ((github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))
+      && '["self-hosted","macOS","ARM64","cockpit-macos"]' || '["macos-26"]') }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -149,7 +170,7 @@ jobs:
     name: native
     needs: [plan, tooling, native]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: *linux-runner
     steps:
       - uses: actions/checkout@v7
         with:
