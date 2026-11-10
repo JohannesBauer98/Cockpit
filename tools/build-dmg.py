@@ -30,6 +30,8 @@ def main() -> None:
     parser.add_argument("destination", type=Path, nargs="?",
                         help="Canonical disk image path (default: dist/Cockpit-VERSION-macOS-ARCH.dmg)")
     parser.add_argument("--version", help="App version from the release tag (MAJOR.MINOR.PATCH)")
+    parser.add_argument("--prebuilt", action="store_true",
+                        help="Package the release executable from a previous build without running SwiftPM")
     args = parser.parse_args()
     destination = args.destination.absolute() if args.destination is not None else None
     if destination is not None and (destination.suffix != ".dmg" or os.path.lexists(destination)):
@@ -43,6 +45,8 @@ def main() -> None:
         build_command = [sys.executable, str(Path(__file__).with_name("build-native.py")), "--output", str(app)]
         if args.version is not None:
             build_command.extend(["--version", args.version])
+        if args.prebuilt:
+            build_command.append("--prebuilt")
         subprocess.run(build_command, check=True)
 
         with (app / "Contents/Info.plist").open("rb") as handle:
