@@ -12,6 +12,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll, securityDiscovery, discoveredSecurity(PhoneDiscoveredSecurity)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
+  case trade(PhoneTradeSelection)
   case benchmark, riskReturn, performanceBreakdown(PhonePerformanceBreakdownPage)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
@@ -70,6 +71,7 @@ enum PhoneRoute: Hashable {
     case .chartProfiles: L10n.text("Chart Profiles")
     case .benchmark: L10n.text("Benchmark")
     case .riskReturn: L10n.text("Risk and Return")
+    case .trade: L10n.text("Trade details")
     case .performanceBreakdown(let page): page.title
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
     }
@@ -120,6 +122,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var selectedDashboard = ""
   @State private var selectedPerformanceProfile = ""
   @State private var selectedBenchmark = ""
+  @State private var tradeFilters = PhoneTradeFilters()
   @State private var contextualLedger: LedgerDetailTarget?
   @State private var importOptions = PhoneImportOptions()
   @State private var flexTargets: [String: PhoneFlexTarget] = [:]
@@ -265,6 +268,7 @@ private struct PhoneExportRequest: Identifiable {
       backupToRestore = nil
       selectedPerformanceProfile = ""
       selectedBenchmark = ""
+      tradeFilters = PhoneTradeFilters()
       if renderedRoute != .home { path = [.home] }
     }
     .onChange(of: model.xmlRequest?.id) {
@@ -390,7 +394,7 @@ private struct PhoneExportRequest: Identifiable {
     case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
     case .section(let section):
       PhoneSectionPage(showsClassifications: $showsClassifications, selectedTaxonomy: $selectedTaxonomy,
-        section: section, push: push)
+        section: section, tradeFilters: $tradeFilters, push: push)
     case .importSetup:
       PhoneImportDestinations(options: $importOptions, flexTargets: $flexTargets,
         kind: importKind, contextualLedger: contextualLedger, choose: { choose(importKind) })
@@ -499,6 +503,7 @@ private struct PhoneExportRequest: Identifiable {
     case .benchmark:
       PhoneBenchmark(selection: $selectedBenchmark, push: push)
     case .riskReturn: PhoneRiskReport(push: push)
+    case .trade(let selected): PhoneTradeDetails(selected: selected, push: push)
     case .performanceBreakdown(let page): PhonePerformanceBreakdown(page: page, push: push)
     case .dashboardEditor(let id):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },

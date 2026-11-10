@@ -48,6 +48,7 @@ flowchart LR
 | `AppSession` | Shared document lifecycle, revision checks, history, backup and bounded PDF loading |
 | `MarketDataState` | Shared provider discovery and configuration, quote and dividend requests, merging and warnings |
 | `AppPresentation` | Shared value formatting, privacy and dashboard reporting adapters |
+| `AnalysisState` | Shared risk comparison series and trade rows, including filters and linked transactions |
 | `AppCharts` | SwiftUI/Swift Charts plots, palettes, axes, legends, heatmaps, and pointer or touch inspection |
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
 | `CockpitPhoneUI` | iPhone navigation, pages, file pickers and lifecycle hooks; used by the Xcode app target |

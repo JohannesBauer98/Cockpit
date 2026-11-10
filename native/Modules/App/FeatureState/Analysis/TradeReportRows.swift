@@ -1,6 +1,5 @@
 import AppContracts
-import AppInterface
-import DesignSystem
+import AppPresentation
 import Foundation
 import PortfolioCore
 
@@ -18,7 +17,7 @@ package enum TradeOutcomeFilter: String, CaseIterable, Identifiable {
   package var id: Self { self }
 }
 
-package struct TradeReportRow: Identifiable {
+package struct TradeReportRow: Identifiable, Hashable, Sendable {
   package let id: String
   package let securityId: String
   package let portfolioId: String
@@ -33,6 +32,7 @@ package struct TradeReportRow: Identifiable {
   package let returnPercent: Double?
   package let irr: Double?
   package let holdingDays: Int
+  package let transactionIDs: [String]
 
   package static func rows(_ collection: TradeCollection) -> [Self] {
     let open = collection.openTrades.enumerated().map { index, trade in
@@ -41,7 +41,7 @@ package struct TradeReportRow: Identifiable {
         isLong: trade.isLong, start: trade.start, end: nil, shares: trade.shares,
         currency: trade.currency, entry: trade.entryValue, currentOrExit: trade.marketValue,
         profitLoss: trade.profitLoss, returnPercent: trade.returnPercent, irr: trade.irr,
-        holdingDays: trade.holdingDays)
+        holdingDays: trade.holdingDays, transactionIDs: trade.transactionIds)
     }.sorted { $0.start > $1.start }
     let closed = collection.trades.enumerated().map { index, trade in
       Self(
@@ -49,7 +49,7 @@ package struct TradeReportRow: Identifiable {
         isLong: trade.isLong, start: trade.start, end: trade.end, shares: trade.shares,
         currency: trade.currency, entry: trade.entryValue, currentOrExit: trade.exitValue,
         profitLoss: trade.profitLoss, returnPercent: trade.returnPercent, irr: trade.irr,
-        holdingDays: trade.holdingDays)
+        holdingDays: trade.holdingDays, transactionIDs: trade.transactionIds)
     }.sorted { ($0.end ?? "") > ($1.end ?? "") }
     return open + closed
   }
@@ -76,7 +76,7 @@ package struct TradeReportRow: Identifiable {
     id: String, securityId: String, portfolioId: String, isLong: Bool, start: String,
     end: String? = nil, shares: String, currency: String, entry: String? = nil,
     currentOrExit: String? = nil, profitLoss: String? = nil, returnPercent: Double? = nil,
-    irr: Double? = nil, holdingDays: Int
+    irr: Double? = nil, holdingDays: Int, transactionIDs: [String] = []
   ) {
     self.id = id
     self.securityId = securityId
@@ -92,5 +92,6 @@ package struct TradeReportRow: Identifiable {
     self.returnPercent = returnPercent
     self.irr = irr
     self.holdingDays = holdingDays
+    self.transactionIDs = transactionIDs
   }
 }

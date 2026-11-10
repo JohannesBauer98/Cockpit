@@ -1,3 +1,4 @@
+import AnalysisState
 import AppContracts
 import AppInterface
 import Charts
