@@ -347,6 +347,29 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testPerformanceBenchmarkShowsSharedComparisonChart() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.performance"], in: app)
+    tap(app.buttons["phone.performance.benchmark"], in: app)
+    XCTAssertTrue(app.staticTexts["No Benchmark Selected"].waitForExistence(timeout: 10))
+    let picker = app.buttons["phone.benchmark.security"]
+    tap(picker, in: app)
+    tap(app.buttons["Synthetische Beispielaktie"], in: app)
+    let chart = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@", "Benchmark and Portfolio Comparison")).firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
+    tap(chart, in: app)
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "iPhone benchmark chart with synthetic data"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+    XCTAssertTrue(picker.label.contains("Synthetische Beispielaktie"))
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
