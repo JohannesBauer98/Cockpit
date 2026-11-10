@@ -195,6 +195,34 @@ import PortfolioPersistence
     var accepted = false
     defer { if !accepted { try? FileManager.default.removeItem(at: folder) } }
     try FileManager.default.copyItem(at: source, to: url)
+    _ = try readStandaloneBackup(url)
+    session.openDatabase(url)
+    accepted = session.activeDatabaseURL == url.standardizedFileURL
+  }
+
+  struct BackupRestoreRequest {
+    let expected: DocumentStamp
+    let filename: String
+    let name: String
+    let document: PortfolioDocument
+  }
+
+  func reviewBackup(_ url: URL, expected: DocumentStamp) throws -> BackupRestoreRequest? {
+    guard canReplaceSession(), session.requireCurrentDocument(expected) else { return nil }
+    let backup = try readStandaloneBackup(url)
+    return BackupRestoreRequest(expected: expected, filename: url.lastPathComponent,
+      name: backup.name, document: backup.document)
+  }
+
+  func applyBackup(_ request: BackupRestoreRequest) -> Bool {
+    guard canReplaceSession(), session.commitReplacement(request.document, name: request.name,
+      description: "Datenbanksicherung wiederhergestellt", expected: request.expected)
+    else { return false }
+    status = L10n.text("Backup restored")
+    return true
+  }
+
+  private func readStandaloneBackup(_ url: URL) throws -> (document: PortfolioDocument, name: String) {
     // Exported Cockpit backups use rollback journaling. A WAL database copied
     // from a live document could be missing changes in its sidecar.
     let header = try FileHandle(forReadingFrom: url)
@@ -203,9 +231,7 @@ import PortfolioPersistence
     guard bytes.count == 20, bytes[18] == 1, bytes[19] == 1 else {
       throw ViewInputError(L10n.text("Choose a standalone backup exported by Cockpit."))
     }
-    _ = try PortfolioStore.readBackup(url)
-    session.openDatabase(url)
-    accepted = session.activeDatabaseURL == url.standardizedFileURL
+    return try PortfolioStore.readBackup(url)
   }
 
   private func canReplaceSession() -> Bool {

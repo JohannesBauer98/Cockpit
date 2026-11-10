@@ -63,6 +63,7 @@ struct PhoneTransfer: View {
   @EnvironmentObject private var model: PhoneModel
   let exportedFilename: String?
   let choose: (PhoneImportKind) -> Void
+  let restore: () -> Void
   let export: (PhoneExportKind) -> Void
 
   var body: some View {
@@ -75,6 +76,15 @@ struct PhoneTransfer: View {
             .accessibilityIdentifier("phone.import.\(kind.rawValue)")
           if kind != PhoneImportKind.allCases.last { Divider().padding(.leading, 54) }
         }
+      }
+    }
+    PhoneSection(L10n.text("Restore database backup")) {
+      PhoneCard {
+        Button(action: restore) {
+          PhoneRow(title: L10n.text("Restore current portfolio"),
+            detail: L10n.text("Review a backup before replacing the open portfolio."),
+            symbol: "arrow.counterclockwise", next: true)
+        }.buttonStyle(.plain).disabled(model.analyzing).accessibilityIdentifier("phone.import.restore-backup")
       }
     }
     PhoneSection(L10n.text("Save a copy")) {

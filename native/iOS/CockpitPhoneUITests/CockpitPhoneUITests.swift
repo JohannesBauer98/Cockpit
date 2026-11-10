@@ -63,20 +63,51 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
 
     openTransfer(app)
+    tap(app.buttons["phone.import.restore-backup"], in: app)
+    pickBackup(app, folder: folder)
+    XCTAssertTrue(app.buttons["phone.backup.apply"].waitForExistence(timeout: 15))
+    app.buttons["Cancel"].tap()
+    XCTAssertTrue(app.staticTexts["Blank before restore"].exists)
+
+    tap(app.buttons["phone.import.restore-backup"], in: app)
+    pickBackup(app, folder: folder)
+    tap(app.buttons["phone.backup.apply"], in: app)
+    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["History"], in: app)
+    let undo = app.buttons["Undo Last Change"]
+    let redo = app.buttons["Redo Change"]
+    tap(undo, in: app)
+    XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
+    tap(redo, in: app)
+    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 10))
+    tap(undo, in: app)
+    XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
+
+    openTransfer(app)
     tap(app.buttons["phone.import.backup"], in: app)
-    let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Cockpit-Backup")).firstMatch
+    pickBackup(app, folder: folder)
+    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    app.buttons["Transactions"].tap()
+    assertJournalAmount("83,42", in: app)
+  }
+
+  @MainActor
+  private func pickBackup(_ app: XCUIApplication, folder: String) {
+    let currentFolder = app.navigationBars.descendants(matching: .any)
+      .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
     if !currentFolder.waitForExistence(timeout: 4) {
       openLocalFiles(app)
       let location = app.collectionViews.cells.matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
       XCTAssertTrue(location.waitForExistence(timeout: 10), app.debugDescription)
       location.tap()
     }
+    let file = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "Cockpit-Backup")).firstMatch
     XCTAssertTrue(file.waitForExistence(timeout: 10), app.debugDescription)
     file.tap()
     XCTAssertTrue(currentFolder.waitForNonExistence(timeout: 15), app.debugDescription)
-    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
-    app.buttons["Transactions"].tap()
-    assertJournalAmount("83,42", in: app)
   }
 
   @MainActor
