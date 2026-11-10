@@ -12,7 +12,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll, securityDiscovery, discoveredSecurity(PhoneDiscoveredSecurity)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
-  case benchmark
+  case benchmark, riskReturn, performanceBreakdown(PhonePerformanceBreakdownPage)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
@@ -69,6 +69,8 @@ enum PhoneRoute: Hashable {
     case .planRun: L10n.text("Generate plan transactions")
     case .chartProfiles: L10n.text("Chart Profiles")
     case .benchmark: L10n.text("Benchmark")
+    case .riskReturn: L10n.text("Risk and Return")
+    case .performanceBreakdown(let page): page.title
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
     }
   }
@@ -496,6 +498,8 @@ private struct PhoneExportRequest: Identifiable {
     case .ppAccount: PhonePPAccount(account: model.ppAccount)
     case .benchmark:
       PhoneBenchmark(selection: $selectedBenchmark, push: push)
+    case .riskReturn: PhoneRiskReport(push: push)
+    case .performanceBreakdown(let page): PhonePerformanceBreakdown(page: page, push: push)
     case .dashboardEditor(let id):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },
         stamp: model.stamp, onSave: { selectedDashboard = $0; back() }, close: back)
