@@ -23,6 +23,10 @@ backup**, choose a location in Files and wait for Cockpit to show the saved
 filename. Open that copy on the Mac. Live SQLite files and their WAL sidecars
 are not used as a synchronization mechanism.
 
+Choose **Open a backup** to open an independent copy. To replace the open
+portfolio, choose **Restore current portfolio**, review the backup and
+confirm. Use **Settings → History** to undo or redo the replacement.
+
 The development target has all 15 main sections, shared reports, and local
 backup and restore. Under **Import & Export**, choose an import format. CSV
 supports custom column headers, separators and saved transaction mapping

@@ -15,7 +15,7 @@ import PortfolioIO
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "overview-dark", "overview-privacy", "dashboard-editor", "chart-profiles", "payments-matrix", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "dashboard-editor", "chart-profiles", "payments-matrix", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
@@ -112,6 +112,7 @@ import PortfolioIO
           model.importReview = PhoneImportReview(expected: model.stamp, filename: "Transactions-example.csv", source: .single(preview))
         }
       case "xml-confirm": model.receiveXML(fixture); route = .confirmXML
+      case "backup-restore": route = .confirmBackup
       case "overview-privacy": model.hidden = true; route = .home
       case "overview-dark": route = .home
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")

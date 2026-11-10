@@ -56,7 +56,9 @@ for position metrics and a separate action to open the security.
 
 In iPhone file flows, prepare the snapshot before presenting the system
 picker. Show the saved filename only after the picker confirms the export.
-Allow cancellation without changing the open portfolio.
+Allow cancellation without changing the open portfolio. Give opening an
+independent backup and restoring into the current portfolio separate actions.
+Review the name and record counts before applying an in-place restore.
 
 On iPhone, check touch targets, scrolling and keyboard dismissal, and exercise
 VoiceOver and larger text in addition to the applicable items below. Capture

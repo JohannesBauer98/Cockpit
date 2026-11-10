@@ -2243,3 +2243,9 @@
 "List order" = "Listenreihenfolge";
 "Sort by" = "Sortieren nach";
 "Saved in Files" = "In Dateien gespeichert";
+
+/* iPhone backup restoration */
+"Restore database backup" = "Datenbanksicherung wiederherstellen";
+"Restore current portfolio" = "Geöffnetes Portfolio wiederherstellen";
+"Review a backup before replacing the open portfolio." = "Prüfe die Sicherung, bevor du das geöffnete Portfolio ersetzt.";
+"This replaces the open portfolio. You can undo the restore in History." = "Dadurch wird das geöffnete Portfolio ersetzt. Im Verlauf kannst du die Wiederherstellung rückgängig machen.";

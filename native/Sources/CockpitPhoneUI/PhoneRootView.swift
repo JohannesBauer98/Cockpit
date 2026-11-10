@@ -7,7 +7,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum PhoneRoute: Hashable {
-  case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML
+  case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
@@ -26,6 +26,7 @@ enum PhoneRoute: Hashable {
     case .importSetup: L10n.text("Import destinations")
     case .review: L10n.text("Import preview")
     case .confirmXML: L10n.text("Review PP XML")
+    case .confirmBackup: L10n.text("Restore database backup")
     case .section(let section): section.phoneTitle
     case .security: L10n.text("Security Details")
     case .account: L10n.text("Account details")
@@ -95,6 +96,8 @@ private struct PhoneExportRequest: Identifiable {
   @State private var importKind = PhoneImportKind.backup
   @State private var isImporting = false
   @State private var importStamp: DocumentStamp?
+  @State private var restoresCurrentPortfolio = false
+  @State private var backupToRestore: PhoneModel.BackupRestoreRequest?
   @State private var isExporting = false
   @State private var exportRequest: PhoneExportRequest?
   @State private var exportedFilename: String?
@@ -136,6 +139,13 @@ private struct PhoneExportRequest: Identifiable {
     _model = StateObject(wrappedValue: model)
     _path = State(initialValue: route == .home || route == .documents ? [route] : [.home, route])
     _importKind = State(initialValue: kind)
+    #if DEBUG
+    if route == .confirmBackup, model.isPreview {
+      _backupToRestore = State(initialValue: PhoneModel.BackupRestoreRequest(
+        expected: model.stamp, filename: "Cockpit-Backup.sqlite", name: model.session.projectName,
+        document: model.document))
+    }
+    #endif
     if route == .importSetup {
       var options = PhoneImportOptions()
       options.account = model.document.accounts.first?.id ?? ""
@@ -201,6 +211,7 @@ private struct PhoneExportRequest: Identifiable {
       selectedTaxonomy = ""
       selectedDashboard = ""
       exportedFilename = nil
+      backupToRestore = nil
       selectedPerformanceProfile = ""
       if renderedRoute != .home { path = [.home] }
     }
@@ -294,10 +305,14 @@ private struct PhoneExportRequest: Identifiable {
     if route == .review { model.cancelImport(keepingFlex: importKind == .flex) }
     if route == .importSetup { model.cancelImport() }
     if route == .confirmXML { model.xmlRequest = nil }
+    if route == .confirmBackup { backupToRestore = nil }
     if path.count > 1 { path.removeLast() } else { path = [.home] }
   }
 
-  private func clearPendingImport() { model.cancelImport() }
+  private func clearPendingImport() {
+    model.cancelImport()
+    backupToRestore = nil
+  }
 
   private func closeDeletedEntity(_ kind: PhoneEntity, id: String?) {
     var remaining = path
@@ -316,7 +331,8 @@ private struct PhoneExportRequest: Identifiable {
     case .reportSettings: PhoneReportSettings()
     case .ledgerReportSettings: PhoneReportSettings(showsScope: false)
     case .section(.transfer):
-      PhoneTransfer(exportedFilename: exportedFilename, choose: { beginImport($0) }, export: export)
+      PhoneTransfer(exportedFilename: exportedFilename, choose: { beginImport($0) },
+        restore: { choose(.backup, restoreCurrent: true) }, export: export)
     case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
     case .section(.dashboards): PhoneDashboards(selectedID: $selectedDashboard, push: push)
     case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
@@ -341,6 +357,25 @@ private struct PhoneExportRequest: Identifiable {
         }.accessibilityIdentifier("phone.xml.apply")
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
           .accessibilityIdentifier("phone.xml.cancel")
+      }
+    case .confirmBackup:
+      if let backup = backupToRestore {
+        PhoneCard {
+          FinancialContent(minHeight: 48) {
+            PhoneRow(title: backup.name, detail: backup.filename, symbol: "externaldrive")
+          }
+          PhoneRow(title: L10n.text("Transactions"), value: String(backup.document.transactions.count), sensitive: false)
+          PhoneRow(title: L10n.text("Securities"), value: String(backup.document.securities.count), sensitive: false)
+        }
+        Text(L10n.text("This replaces the open portfolio. You can undo the restore in History."))
+          .font(.subheadline).foregroundStyle(.secondary)
+        PhoneAction(title: L10n.text("Restore current portfolio"), symbol: "arrow.counterclockwise") {
+          if model.applyBackup(backup) {
+            backupToRestore = nil
+            path = [.home]
+          }
+        }.accessibilityIdentifier("phone.backup.apply")
+        PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
       }
     case .quoteHistory(let id):
       PhoneQuoteHistory(securityID: id, push: push)
@@ -417,8 +452,9 @@ private struct PhoneExportRequest: Identifiable {
     if kind == .xml || kind == .backup { choose(kind) } else { push(.importSetup) }
   }
 
-  private func choose(_ kind: PhoneImportKind) {
+  private func choose(_ kind: PhoneImportKind, restoreCurrent: Bool = false) {
     importKind = kind
+    restoresCurrentPortfolio = restoreCurrent
     importStamp = model.isReady ? model.stamp : nil
     #if DEBUG && os(iOS)
     // UI tests inject a small, public fixture at the file-picker boundary.
@@ -449,8 +485,17 @@ private struct PhoneExportRequest: Identifiable {
       case .backup, .xml:
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
-        if importKind == .backup { try model.openBackup(url) }
-        else { model.receiveXML(url) }
+        if importKind == .backup {
+          if restoresCurrentPortfolio {
+            guard let importStamp else { throw ViewInputError(L10n.text("The database is unavailable.")) }
+            if let backup = try model.reviewBackup(url, expected: importStamp) {
+              backupToRestore = backup
+              push(.confirmBackup)
+            }
+          } else {
+            try model.openBackup(url)
+          }
+        } else { model.receiveXML(url) }
       case .pdf, .csv, .tradeRepublic, .xtb, .flex, .positions, .securities, .quotes:
         model.receiveTransactions(urls, kind: importKind, options: importOptions)
       }
