@@ -415,6 +415,24 @@ struct PhonePayments: View {
   @State private var consolidateRetired = false
   @State private var year: Int?
 
+  @State private var completed: Query?
+  @State private var report: Result?
+  @State private var reportError: String?
+
+  private struct Query: Equatable, Sendable {
+    let stamp: DocumentStamp
+    let scope: ReportScopeSelection
+    let options: OverviewOptions
+    let mode: PaymentMode
+    let gross: Bool
+  }
+
+  private struct Result: Sendable {
+    let payments: PaymentReport
+    let from: String
+    let to: String
+  }
+
   private enum Presentation: String, CaseIterable, Identifiable {
     case chart = "Verlauf"
     case matrix = "Matrix"
@@ -429,28 +447,54 @@ struct PhonePayments: View {
   }
 
   var body: some View {
-    PhoneCard {
-      ViewThatFits(in: .horizontal) {
-        HStack { paymentControls }
-        VStack(alignment: .leading) { paymentControls }
-      }.padding([.horizontal, .top], 12)
-      Picker(L10n.text("Payment View"), selection: $view) {
-        ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-      }.pickerStyle(.segmented).labelsHidden().padding(12)
-    }
-    PhoneDividendRefresh(securityID: nil, push: push)
-    if let context = try? model.reportScopeSelection.prepare(in: model.document, options: model.options) {
-      let options = reportOptionsWithStart(context)
-      if let start = options.from,
-         let report = try? calculatePayments(context.document, options: options, mode: mode, gross: gross) {
-        results(report, matrix: makeMatrix(report, from: start, to: options.date))
-        if !report.warnings.isEmpty {
-          PhoneMessages(title: L10n.text("Payment Notes"), messages: report.warnings, symbol: "exclamationmark.triangle")
+    let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
+      mode: mode, gross: gross)
+    VStack(alignment: .leading, spacing: 15) {
+      PhoneCard {
+        ViewThatFits(in: .horizontal) {
+          HStack { paymentControls }
+          VStack(alignment: .leading) { paymentControls }
+        }.padding([.horizontal, .top], 12)
+        Picker(L10n.text("Payment View"), selection: $view) {
+          ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+        }.pickerStyle(.segmented).labelsHidden().padding(12)
+      }
+      PhoneDividendRefresh(securityID: nil, push: push)
+      if completed != query {
+        ProgressView(L10n.text("Calculating Series")).padding(13)
+      } else if let report {
+        results(report.payments, matrix: makeMatrix(report.payments, from: report.from, to: report.to))
+        if !report.payments.warnings.isEmpty {
+          PhoneMessages(title: L10n.text("Payment Notes"), messages: report.payments.warnings,
+            symbol: "exclamationmark.triangle")
         }
       } else {
-        PhoneEmpty(title: L10n.text("Could Not Calculate Payments"), symbol: "exclamationmark.triangle")
+        PhoneMessages(title: L10n.text("Could Not Calculate Payments"),
+          messages: reportError.map { [$0] } ?? [], symbol: "exclamationmark.triangle")
       }
-    } else { PhoneReportState() }
+    }
+    .task(id: query) {
+      let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
+      do {
+        let result = try await calculateReport {
+          let context = try request.prepare()
+          let options = reportOptionsWithStart(context)
+          guard let from = options.from else {
+            throw ViewInputError(L10n.text("The start of the reporting period is unknown."))
+          }
+          let payments = try calculatePayments(context.document, options: options, mode: query.mode, gross: query.gross)
+          return Result(payments: payments, from: from, to: options.date)
+        }
+        guard !Task.isCancelled else { return }
+        report = result
+        reportError = nil
+      } catch {
+        guard !Task.isCancelled else { return }
+        report = nil
+        reportError = error.localizedDescription
+      }
+      completed = query
+    }
   }
 
   @ViewBuilder private var paymentControls: some View {
@@ -528,10 +572,11 @@ struct PhonePayments: View {
           PhoneCard {
             Picker(L10n.text("Year"), selection: Binding(get: { selected }, set: { year = $0 })) {
               ForEach(years, id: \.self) { Text(String($0)).tag($0) }
-            }.padding(13)
-            ForEach(matrix.periods.filter { calendar.component(.year, from: $0.start) == selected }) { period in
-              PhoneRow(title: period.label, value: (matrix.totals[period.id] ?? .zero).formatted(report.currency))
-            }
+            }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.payments.year")
+            PaymentCalendarGrid(matrix: matrix,
+              months: matrix.periods.filter { calendar.component(.year, from: $0.start) == selected },
+              currency: report.currency, minimumCellWidth: 106)
+              .padding([.horizontal, .bottom], 13)
           }
         }
       case .bookings:
@@ -651,15 +696,26 @@ private struct PhoneCSVExport: View {
   let contents: () -> String
   @State private var document: PhoneExport?
   @State private var presenting = false
+  @State private var savedFilename: String?
 
   var body: some View {
     PhoneAction(title: title, symbol: "square.and.arrow.up", prominent: false) {
+      savedFilename = nil
       document = PhoneExport(Data(contents().utf8))
       presenting = true
     }.fileExporter(isPresented: $presenting, document: document,
-      contentType: .commaSeparatedText, defaultFilename: filename) {
-        if case .failure(let error) = $0 { model.error = error.localizedDescription }
+      contentTypes: [.commaSeparatedText], defaultFilename: filename, onCompletion: { result in
         document = nil
+        switch result {
+        case .success(let url): savedFilename = url.lastPathComponent
+        case .failure(let error): model.error = error.localizedDescription
+        }
+      }, onCancellation: { document = nil })
+    if let savedFilename {
+      FinancialContent(minHeight: 48) {
+        PhoneRow(title: L10n.text("Saved in Files"), detail: savedFilename, symbol: "checkmark.circle")
+          .accessibilityIdentifier("phone.csv.saved")
       }
+    }
   }
 }
