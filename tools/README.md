@@ -11,11 +11,11 @@ Run these commands from the repository root.
 | `python3 tools/dev.py build` | Build or reuse `.local/dev/Cockpit.app` in debug |
 | `python3 tools/dev.py open` | Build and launch the debug app with fresh isolated data |
 | `python3 tools/dev.py verify --open` | Run full debug integration and launch the app for feature completion |
-| `python3 tools/check-native.py` | Run the Swift check suite |
+| `python3 tools/check-native.py` | Run the Swift check suite; `--configuration release --all-products` builds every optimized product in one SwiftPM run |
 | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Test release verification tooling |
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
 | `python3 tools/build-native.py` | Build and sign `dist/Cockpit.app` |
-| `python3 tools/build-dmg.py` | Build and verify `dist/Cockpit-<version>-macOS-<architecture>.dmg` from the built app's metadata |
+| `python3 tools/build-dmg.py` | Build and verify `dist/Cockpit-<version>-macOS-<architecture>.dmg` from the built app's metadata; `--prebuilt` packages the release build from `check-native.py --all-products` |
 | `python3 tools/release-native.py` | Verify both Swift configurations, build the app, and record a release checkpoint |
 | `python3 tools/package-native.py <new-directory>` | Package a committed checkpoint and its matching app and source |
 | `python3 tools/run-native.py PortfolioCLI <command>` | Run a developer command with the project Swift toolchain |
