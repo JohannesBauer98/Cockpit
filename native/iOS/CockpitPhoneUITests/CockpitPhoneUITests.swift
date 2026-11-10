@@ -429,6 +429,50 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testTradeFiltersAndLinkedBookingsAfterClosingPosition() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.trades"], in: app)
+    tap(app.buttons["Open"], in: app)
+    tap(app.buttons["phone.trade.open"].firstMatch, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Trade details")
+    let buy = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Buy")).firstMatch
+    tap(buy, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+    app.buttons["Back"].tap()
+    app.buttons["Back"].tap()
+    XCTAssertTrue(app.buttons["Open"].isSelected)
+
+    app.buttons["Transactions"].tap()
+    tap(app.buttons["phone.booking.new"], in: app)
+    tap(app.buttons["phone.booking.owner"], in: app)
+    tap(app.buttons["Synthetisches Depot"], in: app)
+    tap(app.buttons["phone.booking.type"], in: app)
+    tap(app.buttons["Sell"], in: app)
+    tap(app.buttons["phone.booking.security"], in: app)
+    tap(app.buttons["Synthetische Beispielaktie"], in: app)
+    let price = app.textFields["Price"]
+    tap(price, in: app)
+    price.typeText("200")
+    let shares = app.textFields["Shares"]
+    tap(shares, in: app)
+    shares.typeText("8.5")
+    tap(app.buttons["phone.booking.save"], in: app)
+
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.trades"], in: app)
+    tap(app.buttons["Closed"], in: app)
+    let closed = app.buttons["phone.trade.closed"].firstMatch
+    tap(closed, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Trade details")
+    let sell = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Sell")).firstMatch
+    tap(sell, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)

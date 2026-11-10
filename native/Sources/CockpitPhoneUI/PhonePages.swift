@@ -143,6 +143,7 @@ struct PhoneSectionPage: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
   let section: AppSection
+  @Binding var tradeFilters: PhoneTradeFilters
   let push: (PhoneRoute) -> Void
   @State private var filter = ""
 
@@ -155,7 +156,7 @@ struct PhoneSectionPage: View {
     case .plans: entities(.plan)
     case .transactions: PhoneBookingList(push: push)
     case .allocation: PhoneAllocation(showsClassifications: $showsClassifications, taxonomy: $selectedTaxonomy, push: push)
-    case .trades: PhoneTrades(push: push)
+    case .trades: PhoneTrades(filters: $tradeFilters, push: push)
     case .payments: PhonePayments(push: push)
     case .currencies: PhoneCurrencies()
     default: EmptyView()
@@ -399,47 +400,6 @@ struct PhoneAllocation: View {
         }
       }
     }
-  }
-}
-
-struct PhoneTrades: View {
-  @EnvironmentObject private var model: PhoneModel
-  let push: (PhoneRoute) -> Void
-  var body: some View {
-    if let context = try? model.reportScopeSelection.prepare(in: model.document, options: model.options),
-       let trades = try? collectClosedTrades(context.document, options: context.options) {
-      PhoneMetricPair(first: PhoneMetric(title: L10n.text("Closed trades"), value: String(trades.trades.count), sensitive: false),
-        second: PhoneMetric(title: L10n.text("Open trades"), value: String(trades.openTrades.count), sensitive: false))
-      PhoneSection(L10n.text("Closed trades")) {
-        if trades.trades.isEmpty { PhoneEmpty(title: L10n.text("No closed trades"), symbol: "arrow.left.arrow.right") }
-        else {
-          PhoneCard {
-            ForEach(Array(trades.trades.enumerated()), id: \.offset) { _, trade in
-              tradeRow(trade.securityId, date: trade.end, value: trade.profitLoss, currency: trade.currency)
-            }
-          }
-        }
-      }
-      PhoneSection(L10n.text("Open trades")) {
-        if trades.openTrades.isEmpty { PhoneEmpty(title: L10n.text("No open trades"), symbol: "arrow.left.arrow.right") }
-        else {
-          PhoneCard {
-            ForEach(Array(trades.openTrades.enumerated()), id: \.offset) { _, trade in
-              tradeRow(trade.securityId, date: trade.start, value: trade.profitLoss, currency: trade.currency)
-            }
-          }
-        }
-      }
-      if !trades.warnings.isEmpty {
-        PhoneMessages(title: L10n.text("Warnings"), messages: trades.warnings, symbol: "exclamationmark.triangle")
-      }
-    } else { PhoneReportState() }
-  }
-  private func tradeRow(_ security: String, date: String, value: String?, currency: String) -> some View {
-    Button { push(.security(security)) } label: {
-      PhoneRow(title: model.security(security)?.name ?? L10n.text("Security"), detail: WorkbenchFormat.dayLabel(date),
-               symbol: "arrow.left.arrow.right", value: WorkbenchFormat.money(value, currency), next: true)
-    }.buttonStyle(.plain)
   }
 }
 

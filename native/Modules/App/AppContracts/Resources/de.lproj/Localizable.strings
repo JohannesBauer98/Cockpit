@@ -1487,6 +1487,7 @@
 "Total in Period · %@" = "Gesamt im Zeitraum · %@";
 "Total" = "Gesamt";
 "Trade Notes" = "Hinweise zu Trades";
+"Trade details" = "Handelsdetails";
 "Trade Positions" = "Handelspositionen";
 "Trade Republic support covers verified purchases, sales, savings plans, dividends, interest and advance lump-sum taxes. Other supported institutions include Baader Bank, Scalable Capital, ING, DKB, comdirect, Consorsbank, S Broker/Sparkasse, Commerzbank, Postbank, Flatex / FinTech Group Bank, N26, Deutsche Bank, DAB, Onvista, DEGIRO, C24, Alpac Capital, Bank11, Bundesschatz, Raisin Bank, Ford Money, Openbank, Tradegate, VW Bank, Upvest and Robinhood. Support covers verified statement variants. Review shares, fees, taxes and foreign currencies in the transaction details before importing." = "Trade Republic: geprüfte Käufe, Verkäufe, Sparpläne, Dividenden, Zinsen und belastete Vorabpauschalen. Weitere Beispiele für unterstützte Banken und Broker: Baader Bank, Scalable Capital, ING, DKB, comdirect, Consorsbank, S Broker/Sparkasse, Commerzbank, Postbank, Flatex / FinTech Group Bank, N26, Deutsche Bank, DAB, Onvista, DEGIRO, C24, Alpac Capital, Bank11, Bundesschatz, Raisin Bank, Ford Money, Openbank, Tradegate, VW Bank, Upvest und Robinhood. Die Unterstützung ist auf geprüfte Belegvarianten begrenzt. Prüfe Stücke, Gebühren, Steuern und Fremdwährungen in den Buchungsdetails vor der Übernahme.";
 "Trade Republic transaction export with date, category, type, amount and currency." = "Transaktionsexport von Trade Republic mit Datum, Kategorie, Typ, Betrag und Währung.";

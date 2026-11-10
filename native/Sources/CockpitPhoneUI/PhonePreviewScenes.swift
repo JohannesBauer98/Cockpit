@@ -1,4 +1,5 @@
 #if DEBUG
+import AnalysisState
 import AppContracts
 import AppPresentation
 import AppSession
@@ -15,7 +16,7 @@ import PortfolioIO
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
@@ -152,6 +153,11 @@ import PortfolioIO
       case "performance-income": route = .performanceBreakdown(.income)
       case "performance-securities": route = .performanceBreakdown(.securities)
       case "payments-matrix": route = .paymentsMatrix
+      case "trade-detail":
+        let trades = try collectClosedTrades(model.document, options: model.options)
+        guard let trade = TradeReportRow.rows(trades).first
+        else { throw ViewInputError("The synthetic portfolio has no trades.") }
+        route = .trade(PhoneTradeSelection(row: trade, stamp: model.stamp))
       case "classification-editor": route = .taxonomyEditor(model.document.taxonomies.first?.id)
       case "rebalancing": route = .rebalancing
       case "plan-run": route = .planRun(plan.id)

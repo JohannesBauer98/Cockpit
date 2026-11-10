@@ -290,7 +290,7 @@ struct PhoneBookingEditor: View {
             Picker(L10n.text("Security"), selection: $security) {
               Text(L10n.text("None")).tag("")
               ForEach(model.document.securities) { Text($0.name).tag($0.id) }
-            }.padding(13)
+            }.padding(13).accessibilityIdentifier("phone.booking.security")
           }
           if isTrade && original == nil {
             Picker(L10n.text("Reference Account"), selection: $peer) {

@@ -27,6 +27,7 @@ let sharedAppDependencies: [Target.Dependency] = [
   "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts", "AppInterface",
 ]
 let portableStores: [String: (target: String, dependencies: [Target.Dependency])] = [
+  "Analysis": ("AnalysisState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
   "Bookings": ("BookingsState", ["AppContracts", "PortfolioCore"]),
   "Imports": ("ImportsState", ["AppContracts", "PortfolioCore", "PortfolioIO"]),
   "MarketData": ("MarketDataState", ["AppContracts", "AppPresentation", "PortfolioCore", "PortfolioMarketData"]),
@@ -89,11 +90,11 @@ let package = Package(
       name: "AppPresentation", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO"],
       path: "Modules/App/AppPresentation", exclude: documentation()),
     .target(
-      name: "AppCharts", dependencies: ["AppContracts", "AppPresentation", "PaymentsState", "PortfolioCore"],
+      name: "AppCharts", dependencies: ["AnalysisState", "AppContracts", "AppPresentation", "PaymentsState", "PortfolioCore"],
       path: "Modules/App/AppCharts", exclude: documentation()),
     .target(
       name: "CockpitPhoneUI",
-      dependencies: ["AppCharts", "AppContracts", "AppPresentation", "AppSession", "BookingsState", "ImportsState",
+      dependencies: ["AnalysisState", "AppCharts", "AppContracts", "AppPresentation", "AppSession", "BookingsState", "ImportsState",
                      "PlanningState", "PaymentsState", "MarketDataState", "PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"],
       exclude: documentation()),
     .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "Modules/App/AppInterface", exclude: recursiveDocumentation("Modules/App/AppInterface")),
