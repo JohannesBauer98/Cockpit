@@ -2232,3 +2232,5 @@
 "Delete Classification" = "Klassifizierung löschen";
 "No matching assets" = "Keine passenden Anlagen";
 "Target: %@" = "Soll: %@";
+"Add assignments" = "Zuordnungen hinzufügen";
+"Asset type" = "Anlagentyp";
