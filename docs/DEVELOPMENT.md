@@ -12,15 +12,6 @@ python3 tools/dev.py open
 
 Import `reference/synthetic.xml` or another fixture under `reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
 
-## Build the iPhone app
-
-Use full Xcode with iOS support. Open `native/iOS/CockpitPhone.xcodeproj` and
-select the `CockpitPhone` scheme. See the [iPhone guide](../native/iOS/README.md)
-for simulator and device builds. From the repository root,
-`python3 tools/capture-phone.py` renders the debug scene catalog at iPhone
-width on macOS. Add `--simulator <UDID> --app <path-to-simulator-app>` to capture
-from a dedicated iPhone simulator instead. Both modes use synthetic data.
-
 ## Application icon and repeated checks
 
 App builds copy the pre-rendered `native/Resources/Cockpit.icns` without invoking
@@ -62,7 +53,7 @@ The executable Swift suite and headless view checks work with the local Command 
 
 ## Build and test the iPhone app
 
-Select full Xcode with iOS support. From the repository root:
+Select full Xcode with iOS support. To run the app interactively, open `native/iOS/CockpitPhone.xcodeproj` and choose the `CockpitPhone` scheme. From the repository root:
 
 ```sh
 python3 tools/build-phone.py
@@ -74,7 +65,10 @@ The tests create a disposable iPhone simulator, launch the real app with
 a new database directory per test, and use the bundled public portfolio.
 Use `--simulator <UDID>` to keep using an existing dedicated test device.
 CI runs the same command. The [iPhone workflow inventory](IPHONE_PARITY.md)
-tracks what still needs visible coverage.
+tracks what still needs visible coverage. See the [iPhone guide](../native/iOS/README.md)
+for development signing. `python3 tools/capture-phone.py` can render the debug
+scene catalog at iPhone width on Mac; pass `--simulator <UDID> --app <path>`
+to capture from the dedicated simulator. Both modes use synthetic data.
 
 ## Interface conventions
 
@@ -170,7 +164,7 @@ python3 tools/check-app-boundaries.py
 PP_VIEW_SUITES=view.examplefeature python3 native/UITests/check.py
 ```
 
-The template creates State, Views, a local guide and a smoke suite under UITests/ExampleFeature. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the screen in AppShell when ready. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Share reusable presentation through DesignSystem and put financial rules in Core. Localization resources live under native/Modules/App/AppContracts/Resources.
+The template creates State, Views, a local guide and a smoke suite under UITests/ExampleFeature. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the Mac screen in AppShell and add its iPhone workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Put shared workflow state under FeatureState, value formatting and editor rules in AppPresentation, and shared Swift Charts views in AppCharts. Keep Mac layout components in DesignSystem and financial rules in Core. Localization resources live under native/Modules/App/AppContracts/Resources.
 
 Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
 
@@ -190,7 +184,7 @@ Historical reference evidence and upstream financial labels retain their recorde
 
 ## Software factory and screenshot scenes
 
-See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. Changed views must add/update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/Sources/CockpitPhoneUI/PhonePreviewScenes.swift` and use `tools/capture-phone.py` with a dedicated simulator. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
 
 ## README screenshots
 
