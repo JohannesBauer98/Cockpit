@@ -7,6 +7,9 @@ import PortfolioIO
 import PortfolioMarketData
 import SwiftUI
 import UniformTypeIdentifiers
+#if os(iOS)
+import UIKit
+#endif
 
 enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
@@ -124,6 +127,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var selectedDashboard = ""
   @State private var selectedPerformanceProfile = ""
   @State private var selectedBenchmark = ""
+  @State private var walkthroughStep = WalkthroughStep.welcome
   @State private var tradeFilters = PhoneTradeFilters()
   @State private var contextualLedger: LedgerDetailTarget?
   @State private var importOptions = PhoneImportOptions()
@@ -258,7 +262,7 @@ private struct PhoneExportRequest: Identifiable {
     .background(PhonePPBrowser(account: model.ppAccount).frame(width: 0, height: 0))
     #endif
     .foregroundStyle(.primary)
-    .tint(PhoneTheme.accent)
+    .tint(PhoneTheme.accent(scheme))
     .environment(\.locale, AppLanguage.current.locale)
     .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
@@ -358,8 +362,10 @@ private struct PhoneExportRequest: Identifiable {
       tab(.home, title: L10n.text("Overview"), icon: "chart.xyaxis.line", selected: selectedTab == .home)
       tab(.section(.securities), title: L10n.text("Securities"), icon: "chart.bar.xaxis",
           selected: selectedTab == .section(.securities))
+        .accessibilityIdentifier("phone.tab.securities")
       tab(.section(.transactions), title: L10n.text("Transactions"), icon: "list.bullet.rectangle",
           selected: selectedTab == .section(.transactions))
+        .accessibilityIdentifier("phone.tab.transactions")
       tab(.menu, title: L10n.text("More"), icon: "square.grid.2x2", selected: selectedTab == .menu)
     }.padding(.horizontal, 8).padding(.vertical, 6)
       .background(PhoneTheme.surface(scheme))
@@ -367,27 +373,41 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   private func tab(_ target: PhoneRoute, title: String, icon: String, selected: Bool) -> some View {
-    Button { clearPendingImport(); path = [target] } label: {
+    Button {
+      dismissKeyboard()
+      clearPendingImport()
+      path = [target]
+    } label: {
       VStack(spacing: 5) {
         Image(systemName: icon).font(.system(size: 18, weight: selected ? .semibold : .regular))
           .accessibilityHidden(true)
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
           .multilineTextAlignment(.center).lineLimit(2)
-      }.foregroundStyle(selected ? PhoneTheme.accent : Color.secondary)
+      }.foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
         .frame(maxWidth: .infinity, minHeight: 49).contentShape(Rectangle())
     }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
   }
 
   private func push(_ target: PhoneRoute) {
-    if route != target { path.append(target) }
+    guard route != target else { return }
+    dismissKeyboard()
+    if target == .onboarding { walkthroughStep = .welcome }
+    path.append(target)
   }
 
   private func back() {
+    dismissKeyboard()
     if route == .review { model.cancelImport(keepingFlex: importKind == .flex) }
     if route == .importSetup { model.cancelImport() }
     if route == .confirmXML { model.xmlRequest = nil }
     if route == .confirmBackup { backupToRestore = nil }
     if path.count > 1 { path.removeLast() } else { path = [.home] }
+  }
+
+  private func dismissKeyboard() {
+    #if os(iOS)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
   }
 
   private func clearPendingImport() {
@@ -522,7 +542,7 @@ private struct PhoneExportRequest: Identifiable {
         importQuotes: { beginImport(.quotes, security: $0) })
     case .watchlistAll: PhoneWatchlistMembers(list: nil, push: push)
     case .history: PhoneHistory()
-    case .onboarding: PhoneOnboarding(push: push)
+    case .onboarding: PhoneOnboarding(step: $walkthroughStep, push: push, close: back)
     case .apiKeys: PhoneAPIKeys()
     case .ppAccount: PhonePPAccount(account: model.ppAccount)
     case .benchmark:
@@ -576,12 +596,13 @@ private struct PhoneExportRequest: Identifiable {
     let process = ProcessInfo.processInfo
     if process.arguments.contains("--phone-test-session"),
        let fixture = process.environment["COCKPIT_TEST_IMPORT_\(kind.rawValue.uppercased())"],
-       let ext = kind == .csv ? "csv" : kind == .flex ? "xml" : nil {
+       let ext = kind == .csv ? "csv" : kind == .flex ? "xml" : kind == .pdf ? "pdf" : nil,
+       let bytes = kind == .pdf ? Data(base64Encoded: fixture) : Data(fixture.utf8) {
       do {
         let directory = URL.temporaryDirectory.appendingPathComponent("PhoneTest-\(UUID())", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("Synthetic.\(ext)")
-        try Data(fixture.utf8).write(to: url, options: .atomic)
+        try bytes.write(to: url, options: .atomic)
         readFiles(.success([url]))
       } catch { model.error = error.localizedDescription }
       return

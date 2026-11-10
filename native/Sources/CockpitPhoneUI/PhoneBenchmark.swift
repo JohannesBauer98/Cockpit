@@ -22,15 +22,20 @@ struct PhoneBenchmark: View {
 
   var body: some View {
     let securities = visibility.securities(in: model.document)
-    let current = securities.contains { $0.id == selection } ? selection : ""
+    let selected = securities.first { $0.id == selection }
+    let current = selected?.id ?? ""
+    let selectedName = selected.map { assetStatusLabel($0.name, retired: $0.retired) } ?? L10n.text("Select Benchmark")
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options, id: current)
     VStack(alignment: .leading, spacing: 15) {
       PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
       PhoneCard {
-        Picker(L10n.text("Security"), selection: Binding(get: { current }, set: { selection = $0 })) {
-          Text(L10n.text("Select Benchmark")).tag("")
-          ForEach(securities) { Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id) }
-        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.benchmark.security")
+        PhoneSelectionMenu(title: L10n.text("Security"), selection: selectedName) {
+          Picker(L10n.text("Security"), selection: Binding(get: { current }, set: { selection = $0 })) {
+            Text(L10n.text("Select Benchmark")).tag("")
+            ForEach(securities) { Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id) }
+          }.pickerStyle(.inline)
+        }.padding(.horizontal, 13).padding(.vertical, 7)
+          .accessibilityIdentifier("phone.benchmark.security")
       }
       if query.id.isEmpty {
         PhoneEmpty(title: L10n.text("No Benchmark Selected"), symbol: "chart.line.uptrend.xyaxis",

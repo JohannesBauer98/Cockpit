@@ -266,14 +266,14 @@ jobs:
             options=(--configuration Release --version "${RELEASE_TAG#v}")
           fi
           python3 tools/build-phone.py --sdk "$PHONE_SDK" "${options[@]}"
-      - name: Exercise the app on a disposable iPhone simulator
+      - name: Exercise the app with local signing on a disposable iPhone simulator
         if: matrix.sdk == 'iphonesimulator'
         run: python3 tools/test-phone.py --create
       - uses: actions/upload-artifact@v7
         if: failure() && matrix.sdk == 'iphonesimulator'
         with:
           name: cockpit-iphone-simulator-failure
-          path: .local/phone-iphonesimulator/Logs/Test/*.xcresult
+          path: .local/phone-tests/*.xcresult
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

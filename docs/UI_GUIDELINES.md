@@ -39,9 +39,15 @@ Keep overview, securities and transactions in the bottom navigation. Group
 other screens under More. Use compact rows with a title, secondary context
 and at most one trailing figure, then open a dedicated detail page. Group
 edit fields vertically and keep their validation state when a commit fails.
+Dismiss the keyboard before changing the active screen.
 Show file destinations before asking for files, then preview and commit
 separately. Use `PhoneCard`, `PhoneRow` and `PhoneAction` for these patterns,
 and the same `FinancialValue` and `FinancialContent` as on Mac.
+
+Use `PhoneSelectionMenu` for long selections such as a benchmark security:
+let the selected name wrap at large text sizes and announce it as the
+control's accessibility value. Use the brighter phone accent on dark
+surfaces for selected navigation and icon labels.
 
 For securities, use a separate provider search page. Show the actual listing
 identifiers, possible duplicates and any partial-response warnings before
