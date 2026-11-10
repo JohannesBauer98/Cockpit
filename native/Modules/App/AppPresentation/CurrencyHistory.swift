@@ -140,3 +140,21 @@ package func formattedReferenceRate(_ rate: String?) -> String {
   WorkbenchFormat.decimal(rate)?.formatted(
     .number.precision(.fractionLength(0...10)).locale(WorkbenchFormat.locale)) ?? "—"
 }
+
+package func evaluateCurrencyConversion(
+  _ input: String, from source: String, to target: String, on date: String, using fx: PortfolioFX
+) -> (amount: Decimal?, rate: String?, message: String?) {
+  do {
+    let value = try CurrencyConversionInput.amount(input)
+    let rate = try fx.rate(from: source, to: target, date: date)
+    let converted = try fx.convert(value, from: source, to: target, date: date)
+    return (
+      WorkbenchFormat.decimal(converted), rate,
+      rate == nil
+        ? L10n.text("No rate is saved for this currency pair on or before the selected date.")
+        : nil
+    )
+  } catch {
+    return (nil, nil, error.localizedDescription)
+  }
+}

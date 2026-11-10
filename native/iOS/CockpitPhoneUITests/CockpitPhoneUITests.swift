@@ -519,6 +519,38 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testCurrencyHistoryAndConverterUseDownloadedRates() {
+    continueAfterFailure = false
+    let app = launch(marketData: true)
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.currencies"], in: app)
+    tap(app.buttons["phone.currency.update"], in: app)
+    let pair = app.buttons["phone.currency.pair"]
+    tap(pair, in: app)
+    tap(app.buttons["EUR / CHF"], in: app)
+    let window = app.buttons["phone.currency.window"]
+    tap(window, in: app)
+    tap(app.buttons["3 months"], in: app)
+    XCTAssertTrue(window.label.contains("3 months"))
+    let chart = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@", "Exchange rate history for EUR / CHF")).firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
+
+    tap(app.segmentedControls.buttons["Converter"], in: app)
+    let result = app.descendants(matching: .any).matching(identifier: "phone.currency.result").firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 10))
+    XCTAssertTrue(result.label.contains("95,00"), result.label)
+    tap(app.buttons["Swap currencies"], in: app)
+    XCTAssertTrue(result.label.contains("105,26"), result.label)
+    let amount = app.textFields["Amount"]
+    tap(amount, in: app)
+    amount.typeText(".1234")
+    XCTAssertTrue(app.staticTexts["Enter an amount with up to two decimal places."].waitForExistence(timeout: 10),
+      app.debugDescription)
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
