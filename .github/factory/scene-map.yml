@@ -329,6 +329,13 @@
     "booking-sale",
     "booking-deposit"
   ],
+  "native/Sources/CockpitApp/DesignSystem/Components/Bookings/BookingContext.swift": [
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
+  ],
   "native/Sources/CockpitApp/DesignSystem/BookingEditorLayout.swift": [
     "transactions",
     "transactions-scope",

@@ -115,6 +115,15 @@ import SwiftUI
       let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("reference/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      if scene.id.hasPrefix("booking-") {
+        // Archived entries precede active ones to exercise transaction-entry defaults.
+        document.accounts.insert(
+          Account(id: "screenshot-archived-booking-cash", name: "Archived cash", currency: "EUR", retired: true),
+          at: 0)
+        document.portfolios.insert(
+          Portfolio(id: "screenshot-archived-booking-portfolio", name: "Archived investments",
+            referenceAccountId: "screenshot-archived-booking-cash", retired: true), at: 0)
+      }
       if scene.id.hasPrefix("payments-matrix"), let original = document.securities.first,
         let dividend = document.transactions.first(where: { $0.type == "DIVIDENDS" })
       {
@@ -272,6 +281,7 @@ import SwiftUI
                 securityId: document.securities.first(where: { $0.currency == "EUR" })?.id),
               session: EditorSession(document: DocumentStamp(model)), model: model,
               initialDraft: BookingEditorDraft(date: "2025-06-30", time: "09:30", shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
+              .environment(\.assetVisibility, .all)
               .environment(\.hidesFinancialValues, hidesValues)
               .tint(WorkbenchStyle.accent)
               .clipShape(RoundedRectangle(cornerRadius: 18))
