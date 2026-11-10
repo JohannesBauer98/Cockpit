@@ -554,6 +554,12 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(price, in: app)
     price.typeText("200")
     let shares = app.textFields["Shares"]
+    // With the numeric keyboard open, a full swipe can skip the next field.
+    if !shares.isHittable {
+      let form = app.scrollViews.firstMatch
+      form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.68)).press(forDuration: 0.06,
+        thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.38)))
+    }
     tap(shares, in: app)
     shares.typeText("8.5")
     tap(app.buttons["phone.booking.save"], in: app)
@@ -1494,7 +1500,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["Add Account Group"], in: app)
     let name = app.textFields["Name"]
     tap(name, in: app)
-    name.typeText("Weighted savings")
+    name.typeText("Weighted savings\n")
     tap(app.switches["Synthetisches Konto"], in: app)
     tap(app.switches["Synthetisches Depot"], in: app)
     let weight = app.textFields["Weight for Synthetisches Konto in percent"]
