@@ -1,0 +1,157 @@
+#if DEBUG
+import AppContracts
+import AppPresentation
+import AppSession
+import Foundation
+import PortfolioCore
+import PortfolioIO
+
+/// The gallery and simulator use the same screens and public synthetic data.
+@MainActor enum PhonePreviewScenes {
+  static let extraScenes = [
+    "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys",
+    "security-detail", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "booking-detail", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
+    "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
+    "holdings-destinations", "securities-destinations", "quotes-destinations",
+    "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
+    "xml-confirm", "overview-dark", "overview-privacy", "dashboard-editor", "payments-matrix", "rebalancing", "plan-run"
+  ]
+  static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
+
+  static func make(_ id: String, fixture: URL, directory: URL) throws -> (PhoneModel, PhoneRoute, PhoneImportKind) {
+    let model = PhoneModel(directory: directory, sampleURL: fixture, preview: true)
+    if id == "launch" { return (model, .documents, .backup) }
+    model.openSample()
+    guard model.isReady, model.error == nil, let account = model.document.accounts.first,
+      let portfolio = model.document.portfolios.first, let security = model.document.securities.first,
+      let firstBooking = model.document.transactions.first,
+      let buy = model.document.transactions.first(where: { $0.type == "BUY" && $0.ownerType == "portfolio" })
+    else { throw ViewInputError(model.error ?? "The public synthetic example could not be opened.") }
+
+    let group = PortfolioGroup(id: "preview-group", name: L10n.text("Long-term portfolio"),
+      portfolioIds: [portfolio.id], accountIds: [account.id], accountWeights: [account.id: 8_000])
+    let watchlist = Watchlist(id: "preview-watchlist", name: L10n.text("Core positions"), securityIds: [security.id])
+    let plan = InvestmentPlan(id: "preview-plan", name: L10n.text("Monthly investment"), securityId: security.id,
+      portfolioId: portfolio.id, accountId: account.id, start: "2025-02-03", amount: "100")
+    try enrich(model, group: group, watchlist: watchlist, plan: plan, security: security)
+
+    var kind: PhoneImportKind = .pdf
+    let route: PhoneRoute
+    if let section = AppSection(rawValue: id) { route = section == .overview ? .home : .section(section) }
+    else {
+      switch id {
+      case "documents": route = .documents
+      case "create": route = .create
+      case "menu": route = .menu
+      case "search": route = .search
+      case "onboarding": route = .onboarding
+      case "report-settings": route = .reportSettings
+      case "history": route = .history
+      case "api-keys": route = .apiKeys
+      case "security-detail": route = .security(security.id)
+      case "account-detail": route = .account(account.id)
+      case "portfolio-detail": route = .portfolio(portfolio.id)
+      case "group-detail": route = .group(group.id)
+      case "watchlist-detail": route = .watchlist(watchlist.id)
+      case "plan-detail": route = .plan(plan.id)
+      case "booking-detail": route = .booking(firstBooking.id)
+      case "booking-edit": route = .editBooking(buy.id)
+      case "booking-new": route = .editBooking(nil)
+      case "security-edit": route = .editEntity(.security, security.id)
+      case "account-edit": route = .editEntity(.account, account.id)
+      case "portfolio-edit": route = .editEntity(.portfolio, portfolio.id)
+      case "group-edit": route = .editEntity(.group, group.id)
+      case "watchlist-edit": route = .editEntity(.watchlist, watchlist.id)
+      case "plan-edit": route = .editEntity(.plan, plan.id)
+      case "pdf-destinations": route = .importSetup
+      case "csv-destinations": route = .importSetup; kind = .csv
+      case "flex-destinations": route = .importSetup; kind = .flex
+      case "holdings-destinations": route = .importSetup; kind = .positions
+      case "securities-destinations": route = .importSetup; kind = .securities
+      case "quotes-destinations": route = .importSetup; kind = .quotes
+      case "holdings-preview":
+        let preview = parsePositionCSV("""
+          Wertpapiername;Stück;Wert;Währung;Kursdatum
+          Preview fund;5;520;EUR;2025-06-30
+          """, document: model.document, account: account, portfolio: portfolio)
+        model.importReview = PhoneImportReview(expected: model.stamp, filename: "Holdings-example.csv", source: .positions(preview))
+        route = .review
+      case "securities-preview":
+        let preview = parseSecurityCSV("""
+          Wertpapiername;ISIN;Währung
+          Preview fund;IE00B4L5Y983;EUR
+          """, document: model.document)
+        model.importReview = PhoneImportReview(expected: model.stamp, filename: "Securities-example.csv", source: .securities(preview))
+        route = .review
+      case "quotes-preview":
+        let preview = parsePriceCSV("Datum;Kurs\n2025-06-29;123,95\n2025-06-30;125,125")
+        model.importReview = PhoneImportReview(expected: model.stamp, filename: "Quotes-example.csv", source: .quotes(security.id, preview))
+        route = .review
+      case "pdf-preview", "csv-preview":
+        route = .review
+        let context = ImportContext(accountId: account.id, portfolioId: portfolio.id,
+          existingSecurities: model.document.securities, accountCurrency: account.currency)
+        let preview = parseCSV("""
+          Datum;Typ;Betrag;Währung;Notiz
+          2025-06-27;DEPOSIT;300;EUR;Example deposit
+          2025-06-28;FEES;1,20;EUR;Example fee
+          """, context: context)
+        if id == "pdf-preview" {
+          let publicFixture = fixture.deletingLastPathComponent()
+            .appendingPathComponent("cases/pdf/fintechgroupbank-cash/synthetic-cash.txt")
+          let bundled = fixture.deletingLastPathComponent().appendingPathComponent("synthetic-cash.txt")
+          let statement = try String(contentsOf: FileManager.default.fileExists(atPath: bundled.path) ? bundled : publicFixture,
+                                     encoding: .utf8)
+          let batch = parsePDFBatch([PDFImportInput(id: "preview-pdf", filename: "Statement-example.pdf", text: statement)],
+                                   context: context)
+          model.importReview = PhoneImportReview(expected: model.stamp, filename: "Statement-example.pdf", source: .batch(batch))
+        } else {
+          model.importReview = PhoneImportReview(expected: model.stamp, filename: "Transactions-example.csv", source: .single(preview))
+        }
+      case "xml-confirm": model.receiveXML(fixture); route = .confirmXML
+      case "overview-privacy": model.hidden = true; route = .home
+      case "overview-dark": route = .home
+      case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
+      case "payments-matrix": route = .paymentsMatrix
+      case "rebalancing": route = .rebalancing
+      case "plan-run": route = .planRun(plan.id)
+      default: throw ViewInputError("Unknown phone scene: \(id)")
+      }
+    }
+    return (model, route, kind)
+  }
+
+  private static func enrich(_ model: PhoneModel, group: PortfolioGroup, watchlist: Watchlist,
+                             plan: InvestmentPlan, security: Security) throws {
+    guard model.session.updateDocument("Prepare screenshot example", statusMessage: nil, { document in
+      document.portfolioGroups = [group]
+      document.watchlists = [watchlist]
+      document.plans = [plan]
+      document.dashboards = [Dashboard(id: "preview-dashboard", name: L10n.text("Portfolio review"),
+        columns: [DashboardColumn(widgets: [
+          DashboardWidget(type: DashboardWidgetKind.totalSum.rawValue),
+          DashboardWidget(type: DashboardWidgetKind.assetChart.rawValue),
+          DashboardWidget(type: DashboardWidgetKind.monthlyReturnHeatmap.rawValue)
+        ])])]
+      document.taxonomies = [Taxonomy(id: "preview-assets", name: L10n.text("Asset classes"),
+        root: Classification(id: "preview-root", name: "Assets", children: [
+          Classification(id: "preview-equity", name: "Equity", weight: "7500",
+            assignments: [ClassificationAssignment(vehicleId: security.id, weight: "10000")]),
+          Classification(id: "preview-cash", name: "Cash", weight: "2500",
+            assignments: group.accountIds.map { ClassificationAssignment(vehicleId: $0, weight: "10000") })
+        ]))]
+      document.exchangeRates = [
+        ExchangeRate(date: "2025-06-27", baseCurrency: "EUR", currency: "USD", rate: "1.1704"),
+        ExchangeRate(date: "2025-06-30", baseCurrency: "EUR", currency: "USD", rate: "1.1720"),
+      ]
+      document.securities[0].prices += [
+        Price(date: "2025-02-01", value: "107.15"), Price(date: "2025-03-01", value: "112.44"),
+        Price(date: "2025-04-01", value: "108.82"), Price(date: "2025-05-01", value: "119.34"),
+        Price(date: "2025-06-01", value: "121.83"),
+      ]
+      document.securities[0].prices.sort { $0.date < $1.date }
+    }) else { throw ViewInputError(model.error ?? "Could not prepare the example.") }
+  }
+}
+#endif

@@ -1,10 +1,6 @@
 import Foundation
 import PortfolioCore
 
-#if canImport(FoundationXML)
-  import FoundationXML
-#endif
-
 private func htmlNumber(_ source: String) -> Decimal? {
   var text = source.trimmingCharacters(in: .whitespacesAndNewlines)
   text = text.replacingOccurrences(
@@ -53,8 +49,7 @@ public func parseHTMLQuotes(
   else { throw MarketDataError.invalid("Die HTML-Kursdatei ist ungültig.") }
   text = text.replacingOccurrences(
     of: #"<!DOCTYPE[^>]*>"#, with: "", options: [.regularExpression, .caseInsensitive])
-  let document = try XMLDocument(
-    xmlString: text, options: [.documentTidyHTML, .nodeLoadExternalEntitiesNever])
+  let document = try quoteHTMLDocument(text)
   try Task.checkCancellation()
   // Bound the whole document, including nested tables and custom-column mode.
   let tables = try document.nodes(forXPath: "//table")

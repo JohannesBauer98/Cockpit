@@ -165,34 +165,3 @@ package struct CurrenciesPage: View {
     self.model = model
   }
 }
-
-package enum CurrencyTab: String, CaseIterable, Identifiable {
-  case history = "Wechselkurse"
-  case converter = "Umrechner"
-
-  package var id: Self { self }
-}
-
-package struct CurrencyHistoryChart: View {
-  package let rows: [CurrencyRateObservation]
-  package let pair: CurrencyPair
-
-  package var body: some View {
-    let points = CurrencyRateSeries.chartSamples(rows).compactMap { row in
-      WorkbenchFormat.day(row.id).map { day in
-        PriceHistoryChart.Point(
-          date: day, value: row.value, detail: formattedReferenceRate(row.rate))
-      }
-    }
-    PriceHistoryChart(
-      points: points,
-      valueLabel: L10n.text("%@ per %@", pair.quote, pair.base),
-      chartLabel: L10n.text("Exchange rate history for %@", pair.label),
-      height: 244)
-  }
-
-  package init(rows: [CurrencyRateObservation], pair: CurrencyPair) {
-    self.rows = rows
-    self.pair = pair
-  }
-}

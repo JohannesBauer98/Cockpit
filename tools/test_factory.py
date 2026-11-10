@@ -147,15 +147,18 @@ class FactoryTests(unittest.TestCase):
 
     def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
         successful = load('ci-result').successful
-        self.assertTrue(successful('success', 'success', 'success', 'true'))
-        self.assertTrue(successful('success', 'success', 'skipped', 'false'))
-        for result in ['failure', 'cancelled', 'skipped', '']:
-            self.assertFalse(successful(result, 'success', 'success', 'true'))
-            self.assertFalse(successful('success', result, 'success', 'true'))
-        for result in ['failure', 'cancelled', 'skipped', '']:
-            self.assertFalse(successful('success', 'success', result, 'true'))
-        self.assertFalse(successful('success', 'success', 'failure', 'false'))
-        self.assertFalse(successful('success', 'success', 'success', ''))
+        passing = ['success', 'success', 'success', 'success', 'true']
+        self.assertTrue(successful(*passing))
+        self.assertTrue(successful('success', 'success', 'skipped', 'skipped', 'false'))
+        for index in range(4):
+            for result in ['failure', 'cancelled', 'skipped', '']:
+                with self.subTest(index=index, result=result):
+                    failed = passing.copy()
+                    failed[index] = result
+                    self.assertFalse(successful(*failed))
+        self.assertFalse(successful('success', 'success', 'failure', 'skipped', 'false'))
+        self.assertFalse(successful('success', 'success', 'skipped', 'success', 'false'))
+        self.assertFalse(successful('success', 'success', 'success', 'success', ''))
 
     def test_cache_identity_tracks_compiler_sdk_image_and_workspace(self):
         import native_toolchain

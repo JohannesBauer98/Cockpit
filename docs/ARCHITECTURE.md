@@ -1,12 +1,21 @@
 # Architecture
 
-Cockpit is a SwiftUI macOS application with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
+Cockpit has separate SwiftUI interfaces for Mac and iPhone with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
 
 ## Dependency boundaries
 
 ```mermaid
 flowchart LR
     Launcher[CockpitLauncher] --> Shell[CockpitApp / AppShell]
+    Phone[PhoneRootView] --> Session[AppSession]
+    Shell --> Session
+    Phone --> Presentation[AppPresentation]
+    Phone --> AppCharts
+    Design --> AppCharts
+    AppCharts --> Presentation
+    Design --> Presentation
+    Session --> Store
+    Session --> IO
     Shell --> Features[Feature targets: State + Views]
     Shell --> Services[Document / Reports / Market / Account / Dialogs]
     Features --> Design[DesignSystem]
@@ -34,8 +43,12 @@ flowchart LR
 | `PortfolioPersistence` | SQLite, migrations, atomic writes, undo/redo and backups; reexports the Core ledger command API |
 | `PortfolioMarketData` | Providers, transport, authentication and credential storage |
 | `AppContracts` | DocumentReading/Editing, stamps, report selections, language/resources and shared session values |
-| `AppInterface` | Observable compatibility API; callbacks are bound by AppShell, with no feature dependencies |
-| `DesignSystem` | Shared presentation, reporting adapters, privacy components and split editors |
+| `AppSession` | Shared document lifecycle, revision checks, history, backup and bounded PDF loading |
+| `AppPresentation` | Shared value formatting, privacy and dashboard reporting adapters |
+| `AppCharts` | SwiftUI/Swift Charts plots, palettes, axes, legends, heatmaps, and pointer or touch inspection |
+| `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
+| `CockpitPhoneUI` | iPhone navigation, pages, file pickers and lifecycle hooks; used by the Xcode app target |
+| `DesignSystem` | macOS components, desktop layout and split editors |
 | `Feature*` (11 existing targets) | Feature-local State and Views; shared layers only, no peer imports |
 | `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
 | `CockpitLauncher` | Thin executable app entry point |
@@ -43,6 +56,8 @@ flowchart LR
 | `PortfolioCLI` | Developer workflows and provider probes |
 | `PortfolioChecks` | Native domain and adapter check registries |
 | `PortfolioViewChecks` | Headless checks of compiled feature state and app services |
+
+Ship the same feature and financial semantics on both platforms. Share types, commands, workflow state, and presentation data below the UI. Platform-specific navigation, file pickers, scene lifecycle and control layout belong in the respective app. Update both consumers of a shared feature in the same change.
 
 Keep domain rules in Core. Adapters translate at their own boundaries. The app composes those adapters, resolves current entity IDs, and owns the UI lifecycle. Keep calculations outside SwiftUI views and inject dependencies for checks that exercise application state.
 
@@ -91,10 +106,10 @@ The registry generator orders local adapter declarations by explicit priority. A
 
 ## Application services and features
 
-AppModel is a small composition root. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataCoordinator and PPAccountSession own their respective task lifetimes. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
+The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable feature stores. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataCoordinator and PPAccountSession own their respective task lifetimes. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
 
 BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel; it contains forwarding callbacks, not session implementations. New features should not expand this compatibility interface. Services hold a weak interface reference, composition retains services, and observation forwarding uses weak subscriptions.
 
-The package discovers PascalCase feature directories automatically. Every target receives shared app libraries and DesignSystem; no feature depends on another. The boundary check rejects peer imports, UI framework imports in State, missing guides and an oversized AppModel. UI-private helpers that became shared are named uniquely and retain the same bodies.
+The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `native/Modules/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides and an oversized AppModel. UI-private helpers that became shared are named uniquely and retain the same bodies.
 
 DashboardReports was reviewed: it assembles localized widget output, warnings and chart presentation around Core reporting engines. It remains in shared presentation rather than making Core depend on application localization. The existing financial algorithms and PP comparisons are unchanged. Shared dashboard and editor dependencies are extracted by declaration; screens remain owned by their feature.

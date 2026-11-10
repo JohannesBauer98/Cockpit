@@ -1,7 +1,8 @@
 # Native Swift package
 
-[Package.swift](Package.swift) defines the Swift targets and their dependencies. The package supports macOS 14 and later.
+[Package.swift](Package.swift) defines the Swift targets and their dependencies. The package supports macOS 14 and iOS 17 or later. Shared targets build for both platforms.
 
+- [iOS](iOS/README.md) contains the iPhone-only Xcode target and app resources.
 - [Sources](Sources/README.md) contains the app and reusable portfolio modules.
 - [CLI](CLI/README.md) contains the developer executable.
 - [Checks](Checks/README.md) contains executable module checks.

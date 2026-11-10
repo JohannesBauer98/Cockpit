@@ -14,7 +14,9 @@ Run these commands from the repository root.
 | `python3 tools/check-native.py` | Run the Swift check suite; `--configuration release --all-products` builds every optimized product in one SwiftPM run |
 | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Test release verification tooling |
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
-| `python3 tools/build-native.py` | Build and sign `dist/Cockpit.app` |
+| `python3 tools/build-native.py` | Build and sign the macOS app at `dist/Cockpit.app` |
+| `python3 tools/build-phone.py [--sdk iphoneos]` | Build the unsigned iPhone app for simulator (default) or device with full Xcode |
+| `python3 tools/test-phone.py --create` | Run iPhone UI tests with synthetic data in a disposable simulator |
 | `python3 tools/build-dmg.py` | Build and verify `dist/Cockpit-<version>-macOS-<architecture>.dmg` from the built app's metadata; `--prebuilt` packages the release build from `check-native.py --all-products` |
 | `python3 tools/release-native.py` | Verify both Swift configurations, build the app, and record a release checkpoint |
 | `python3 tools/package-native.py <new-directory>` | Package a committed checkpoint and its matching app and source |

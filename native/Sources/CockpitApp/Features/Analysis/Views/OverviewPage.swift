@@ -215,7 +215,6 @@ package struct OverviewHistoryPanel: View {
 }
 
 package struct OverviewAssetMix: View {
-  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let overview: Overview
   package let onAllocation: () -> Void
 
@@ -224,7 +223,6 @@ package struct OverviewAssetMix: View {
     let value: String?
     let color: Color
     var id: String { label }
-    var amount: Decimal? { WorkbenchFormat.decimal(value) }
   }
 
   package var body: some View {
@@ -235,23 +233,10 @@ package struct OverviewAssetMix: View {
       Slice(
         label: L10n.text("Accounts"), value: overview.cashValue, color: WorkbenchChartStyle.muted),
     ]
-    let total = WorkbenchFormat.decimal(overview.totalValue)
-    let amounts = slices.compactMap(\.amount)
-    let showChart =
-      amounts.count == slices.count && amounts.allSatisfy { $0 >= 0 }
-      && total.map { $0 > 0 } == true
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(L10n.text("Asset Mix"), L10n.text("Securities and account balances"))
-        if showChart || hidesFinancialValues {
-          AllocationRingChart(
-            slices: slices.compactMap { slice in
-              guard let amount = slice.amount, amount > 0 else { return nil }
-              return AllocationRingChart.Slice(
-                id: slice.id, title: slice.label, amount: amount, color: slice.color)
-            },
-            currency: overview.baseCurrency, title: L10n.text("Asset Mix"), height: 114)
-        }
+        OverviewAssetMixChart(overview: overview)
         VStack(spacing: 8) {
           ForEach(slices) { slice in
             HStack {

@@ -4,20 +4,21 @@
 
 <h1 align="center">Cockpit</h1>
 
-<p align="center">A native macOS portfolio tracker, local-first and compatible with Portfolio Performance XML.</p>
+<p align="center">A native Mac and iPhone portfolio tracker, local-first and compatible with Portfolio Performance XML.</p>
 
 <p align="center">
   <a href="https://github.com/JohannesBauer98/Cockpit/releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/Latest_release-Downloads-214f43"></a>
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple">
+  <img alt="iPhone with iOS 17 or later" src="https://img.shields.io/badge/iPhone-iOS_17%2B-222222">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-222222">
-  <a href="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml"><img alt="Native macOS quality gate" src="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml/badge.svg"></a>
+  <a href="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml"><img alt="Native macOS and iPhone quality gate" src="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml/badge.svg"></a>
 </p>
 
 ![Cockpit Overview with an example portfolio](docs/images/overview.png)
 
 ## What is Cockpit?
 
-Cockpit is an independent native reimplementation of [Portfolio Performance](https://www.portfolio-performance.info/) 0.90.0 for macOS. It combines a newly built SwiftUI interface with application logic reimplemented in Swift, using PP 0.90.0's functionality, financial rules and import behavior as the reference. Cockpit has been developed further on that foundation with its own interface, architecture and additional features.
+Cockpit is an independent native reimplementation of [Portfolio Performance](https://www.portfolio-performance.info/) 0.90.0 for macOS and iPhone. It combines a newly built SwiftUI interface with application logic reimplemented in Swift, using PP 0.90.0's functionality, financial rules and import behavior as the reference. Cockpit has been developed further on that foundation with its own interface, architecture and additional features.
 
 Each portfolio lives in its own local SQLite file; no cloud storage or account is required. Import and export unencrypted Portfolio Performance 0.90.0 XML to move between applications.
 
@@ -28,12 +29,14 @@ Financial calculations and import rules are checked against the original PP 0.90
 - **Portfolio & ledger:** securities, cash accounts, securities portfolios, weighted account groups, watchlists, and a transaction journal with undo/redo and a 30-step history.
 - **Analysis:** Overview, performance and trade reports, risk and return analysis, allocation and rebalancing, payments and dividend matrices, and configurable dashboards with heatmaps.
 - **Planning:** investment plans with a preview of scheduled transactions.
-- **Market data:** quote providers including ECB, Eurostat, Finnhub and AMFI; DivvyDiary dividend data; ECB exchange rates; API keys stored in the macOS Keychain; and a currency calculator. Provider access may require credentials.
+- **Market data:** quote providers including ECB, Eurostat, Finnhub and AMFI; DivvyDiary dividend data; ECB exchange rates; API keys stored in the system Keychain; and a currency calculator. Provider access may require credentials.
 - **Import & export:** PP XML round trips; PDF statement previews with duplicate detection across 142 PP adapter families, including Trade Republic, Comdirect, Deutsche Bank and Flatex; CSV workflows for transactions, holdings, securities and quotes; and selected Interactive Brokers Flex records. Coverage varies by layout and record type; see [import boundaries](docs/IMPORT_GAPS.md).
 - **Data safety:** local portfolio files, separate database backups, XML export to a distinct destination, and a privacy toggle for displayed financial values.
 - **Language:** English and German, selectable in Settings.
 
-## Screenshots
+The list describes Cockpit’s feature set. See the [iPhone guide](native/iOS/README.md) for the current scope and setup.
+
+## macOS screenshots
 
 Screenshots use example data in an isolated database. Click an image to inspect it at full size.
 
@@ -49,7 +52,7 @@ Screenshots use example data in an isolated database. Click an image to inspect 
 
 Open the [latest Cockpit release](https://github.com/JohannesBauer98/Cockpit/releases/latest) for the release notes. Under **Assets**, you’ll find the Apple Silicon DMG and the matching source archive (`Cockpit-Quellcode.zip`).
 
-## Installation
+## macOS installation
 
 Requires **macOS 14 or later** and an **Apple Silicon Mac** for the published build.
 
@@ -72,7 +75,7 @@ macOS saves this exception for subsequent launches. See [Apple's instructions](h
 
 Downloads from a private release require repository access.
 
-## Getting started
+## Getting started on Mac
 
 On a fresh installation, an optional six-step tour introduces local portfolio files, the overview, import review and analysis in about 2½ minutes. The tour uses a read-only sample and can be skipped or replayed from **Help → Replay Tour**.
 
@@ -83,6 +86,10 @@ On a fresh installation, an optional six-step tour introduces local portfolio fi
 5. Use the **File** menu to create a separate database backup or export PP XML to a new path.
 
 The [quickstart](docs/QUICKSTART.md) covers setup, statement review and market-data status in more detail.
+
+## Getting started on iPhone
+
+Cockpit for iPhone targets iOS 17 and later and can be run from Xcode. See the [iPhone build and portfolio guide](native/iOS/README.md) for simulator setup, development signing, and how to move a portfolio using Files. The iPhone target is separate from the published Mac DMG.
 
 ## Coming from Portfolio Performance
 
@@ -104,13 +111,21 @@ Run the integrated checks with the public example portfolio:
 python3 tools/dev.py verify
 ```
 
+For iPhone, use full Xcode with iOS platform support:
+
+```sh
+python3 tools/build-phone.py
+python3 tools/build-phone.py --sdk iphoneos
+```
+
 The checks use the public example portfolio `reference/synthetic.xml`. Set `COCKPIT_EXAMPLE_XML` to check a different PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. See [Development](docs/DEVELOPMENT.md) for isolated sessions, screenshot capture and packaging, and [Verification](docs/VERIFICATION.md) for check scope and independent PP comparisons.
 
 ## Project structure
 
 | Path | Responsibility |
 | --- | --- |
-| [native](native/README.md) | Swift package, application, CLI, and executable checks |
+| [native](native/README.md) | Shared Swift package, Mac app, CLI, and executable checks |
+| [native/iOS](native/iOS/README.md) | iPhone Xcode app, resources, and build configuration |
 | [tools](tools/README.md) | Build, packaging, evidence checks, and PP reference runners |
 | [docs](docs/README.md) | Architecture, development, verification, and installation |
 | [reference](reference/README.md) | Public fixtures and independent PP comparisons |
@@ -119,6 +134,6 @@ The checks use the public example portfolio `reference/synthetic.xml`. Set `COCK
 
 ## Privacy · Acknowledgements
 
-Portfolio files and backups stay where you save them. Online quote, exchange-rate, dividend and security-search features contact their selected providers; optional provider authentication also uses the network. Credentials are stored separately in the macOS Keychain. There is no portfolio cloud sync or required Cockpit account.
+Portfolio files and backups stay where you save them. Online quote, exchange-rate, dividend and security-search features contact their selected providers; optional provider authentication also uses the network. Credentials are stored separately in the system Keychain. There is no portfolio cloud sync or required Cockpit account.
 
 Thanks to [Portfolio Performance](https://www.portfolio-performance.info/) and its contributors for the reference implementation, financial rules and public test fixtures that make independent comparisons possible.

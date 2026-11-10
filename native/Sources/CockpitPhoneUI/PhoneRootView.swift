@@ -1,0 +1,362 @@
+import AppContracts
+import AppPresentation
+import AppSession
+import PortfolioCore
+import PortfolioIO
+import SwiftUI
+import UniformTypeIdentifiers
+
+enum PhoneRoute: Hashable {
+  case home, menu, documents, create, search, reportSettings, importSetup, review, confirmXML
+  case section(AppSection)
+  case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
+  case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix
+  case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
+
+  var title: String {
+    switch self {
+    case .home: L10n.text("Cockpit")
+    case .menu: L10n.text("Explore")
+    case .documents: L10n.text("Portfolios")
+    case .create: L10n.text("New portfolio")
+    case .search: L10n.text("Search")
+    case .reportSettings: L10n.text("Report settings")
+    case .importSetup: L10n.text("Import destinations")
+    case .review: L10n.text("Import preview")
+    case .confirmXML: L10n.text("Review PP XML")
+    case .section(let section): section.phoneTitle
+    case .security: L10n.text("Security Details")
+    case .account: L10n.text("Account details")
+    case .portfolio: L10n.text("Portfolio details")
+    case .group: L10n.text("Account Group")
+    case .watchlist: L10n.text("Watchlist")
+    case .plan: L10n.text("Investment Plan")
+    case .booking: L10n.text("Transaction details")
+    case .editBooking(let id): id == nil ? L10n.text("New transaction") : L10n.text("Edit Transaction")
+    case .editEntity(let kind, let id): id == nil ? L10n.text("Add %@", kind.title) : L10n.text("Edit %@", kind.title)
+    case .history: L10n.text("History")
+    case .onboarding: L10n.text("Get started")
+    case .apiKeys: L10n.text("Provider API keys")
+    case .rebalancing: L10n.text("Rebalancing")
+    case .paymentsMatrix: L10n.text("Payment matrix")
+    case .planRun: L10n.text("Generate plan transactions")
+    case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
+    }
+  }
+}
+
+enum PhoneExportKind {
+  case backup, xml, csv
+  var type: UTType {
+    switch self {
+    case .backup: PhoneImportKind.backup.type
+    case .xml: .xml
+    case .csv: .commaSeparatedText
+    }
+  }
+  var name: String {
+    switch self {
+    case .backup: "Cockpit-Backup.sqlite"
+    case .xml: "Cockpit.xml"
+    case .csv: "Cockpit-Transactions.csv"
+    }
+  }
+}
+
+@MainActor public struct PhoneRootView: View {
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.scenePhase) private var scenePhase
+  @StateObject private var model: PhoneModel
+  @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
+  @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
+  @State private var path: [PhoneRoute]
+  @State private var importKind = PhoneImportKind.backup
+  @State private var exportKind = PhoneExportKind.backup
+  @State private var isImporting = false
+  @State private var importStamp: DocumentStamp?
+  @State private var isExporting = false
+  @State private var exportDocument: PhoneExport?
+  @State private var destinationAccount = ""
+  @State private var destinationPortfolio = ""
+  @State private var destinationSecurity = ""
+  @State private var delimiter: Character = ";"
+
+  public init(sampleURL: URL? = nil) {
+    #if DEBUG
+    let args = ProcessInfo.processInfo.arguments
+    if let index = args.firstIndex(of: "--phone-scene"), args.indices.contains(index + 1),
+      let sampleURL,
+      let (model, route, kind) = try? PhonePreviewScenes.make(args[index + 1], fixture: sampleURL,
+        directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    {
+      self.init(preview: model, route: route, kind: kind)
+      return
+    }
+    #if os(iOS)
+    if let index = args.firstIndex(of: "--phone-test-session"), args.indices.contains(index + 1),
+      let token = UUID(uuidString: args[index + 1]) {
+      let data = URL.applicationSupportDirectory.appendingPathComponent("UITests/\(token)", isDirectory: true)
+      self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
+      _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues",
+        store: UserDefaults(suiteName: "Cockpit.UITests.\(token)"))
+      return
+    }
+    #endif
+    #endif
+    let data = URL.applicationSupportDirectory.appendingPathComponent("Cockpit/Portfolios", isDirectory: true)
+    self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
+  }
+
+  init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup) {
+    _model = StateObject(wrappedValue: model)
+    _path = State(initialValue: route == .home || route == .documents ? [route] : [.home, route])
+    _importKind = State(initialValue: kind)
+    if route == .importSetup {
+      _destinationAccount = State(initialValue: model.document.accounts.first?.id ?? "")
+      _destinationPortfolio = State(initialValue: model.document.portfolios.first?.id ?? "")
+      _destinationSecurity = State(initialValue: model.document.securities.first?.id ?? "")
+    }
+  }
+
+  private var route: PhoneRoute { path.last ?? .home }
+  private var renderedRoute: PhoneRoute {
+    !model.isReady && route == .home ? .documents : route
+  }
+
+  public var body: some View {
+    VStack(spacing: 0) {
+      header
+      if let error = model.error {
+        HStack(alignment: .top, spacing: 8) {
+          Image(systemName: "exclamationmark.circle")
+          FinancialContent(minHeight: 32) { Text(L10n.legacyText(error)).font(.footnote) }
+          Button { model.error = nil } label: { Image(systemName: "xmark").frame(width: 32, height: 32) }
+            .buttonStyle(.plain).accessibilityLabel(L10n.text("Close"))
+        }
+        .foregroundStyle(.red)
+        .padding(.horizontal, 16)
+      }
+      ScrollView {
+        VStack(alignment: .leading, spacing: 18) {
+          content(renderedRoute)
+        }.padding(16).frame(maxWidth: 580)
+          .frame(maxWidth: .infinity)
+      }
+      .id(renderedRoute)
+      .defaultScrollAnchor(.top)
+      #if os(iOS)
+      .scrollDismissesKeyboard(.interactively)
+      #endif
+      if model.isReady { bottomBar }
+    }
+    .background(PhoneTheme.canvas(scheme).ignoresSafeArea())
+    .foregroundStyle(.primary)
+    .tint(PhoneTheme.accent)
+    .environment(\.locale, AppLanguage.current.locale)
+    .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
+    .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
+    .environmentObject(model)
+    .fileImporter(isPresented: $isImporting, allowedContentTypes: [importKind.type],
+      allowsMultipleSelection: importKind == .pdf, onCompletion: readFiles)
+    .fileExporter(isPresented: $isExporting, document: exportDocument,
+      contentType: exportKind.type, defaultFilename: exportKind.name) { result in
+        exportDocument = nil
+        if case .failure(let error) = result { model.error = error.localizedDescription }
+      }
+    .onChange(of: model.session.documentIdentity) {
+      if renderedRoute != .home { path = [.home] }
+    }
+    .onChange(of: model.xmlRequest?.id) {
+      if model.xmlRequest != nil { push(.confirmXML) }
+    }
+    .onChange(of: model.importReview?.id) {
+      if model.importReview != nil { push(.review) }
+    }
+    .onChange(of: scenePhase) {
+      if scenePhase == .active, model.isReady { model.runDuePlans() }
+    }
+  }
+
+  private var header: some View {
+    HStack(spacing: 8) {
+      if path.count > 1 {
+        Button(action: back) {
+          Image(systemName: "chevron.left").font(.body.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .background(Color.primary.opacity(0.055), in: Circle())
+        }.buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
+      } else {
+        Image(systemName: "chart.xyaxis.line")
+          .font(.title3.weight(.semibold))
+          .foregroundStyle(PhoneTheme.mint)
+          .frame(width: 44, height: 44)
+          .background(PhoneTheme.ink, in: RoundedRectangle(cornerRadius: 13))
+          .accessibilityHidden(true)
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(renderedRoute.title).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+          .accessibilityIdentifier("phone.page.title")
+        if model.isReady {
+          Text(model.session.projectName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+      }
+      Spacer(minLength: 2)
+      if model.isReady {
+        Button { hidesFinancialValues.toggle() } label: {
+          Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
+            .font(.body.weight(.medium)).frame(width: 44, height: 44)
+        }.buttonStyle(.plain)
+          .accessibilityIdentifier("phone.privacy")
+          .accessibilityLabel(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
+        Button { push(.search) } label: {
+          Image(systemName: "magnifyingglass").font(.body.weight(.medium))
+            .frame(width: 40, height: 44)
+        }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
+      }
+    }
+    .padding(.horizontal, 16).padding(.vertical, 8)
+    .background(PhoneTheme.surface(scheme))
+    .overlay(alignment: .bottom) { Divider() }
+  }
+
+  private var bottomBar: some View {
+    HStack(spacing: 4) {
+      tab(.home, title: L10n.text("Overview"), icon: "chart.xyaxis.line",
+          selected: renderedRoute == .home || renderedRoute == .section(.overview))
+      tab(.section(.securities), title: L10n.text("Securities"), icon: "chart.bar.xaxis",
+          selected: renderedRoute == .section(.securities))
+      tab(.section(.transactions), title: L10n.text("Transactions"), icon: "list.bullet.rectangle",
+          selected: renderedRoute == .section(.transactions))
+      tab(.menu, title: L10n.text("More"), icon: "square.grid.2x2",
+          selected: renderedRoute != .home && renderedRoute != .section(.overview)
+            && renderedRoute != .section(.securities) && renderedRoute != .section(.transactions))
+    }.padding(.horizontal, 8).padding(.vertical, 6)
+      .background(PhoneTheme.surface(scheme))
+      .overlay(alignment: .top) { Divider() }
+  }
+
+  private func tab(_ target: PhoneRoute, title: String, icon: String, selected: Bool) -> some View {
+    Button { clearPendingImport(); path = [target] } label: {
+      VStack(spacing: 5) {
+        Image(systemName: icon).font(.system(size: 18, weight: selected ? .semibold : .regular))
+          .accessibilityHidden(true)
+        Text(title).font(.caption2.weight(selected ? .bold : .medium))
+          .multilineTextAlignment(.center).lineLimit(2)
+      }.foregroundStyle(selected ? PhoneTheme.accent : Color.secondary)
+        .frame(maxWidth: .infinity, minHeight: 49).contentShape(Rectangle())
+    }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+  }
+
+  private func push(_ target: PhoneRoute) {
+    if route != target { path.append(target) }
+  }
+
+  private func back() {
+    if route == .review || route == .importSetup { model.cancelImport() }
+    if route == .confirmXML { model.xmlRequest = nil }
+    if path.count > 1 { path.removeLast() } else { path = [.home] }
+  }
+
+  private func clearPendingImport() { model.cancelImport() }
+
+  @ViewBuilder private func content(_ route: PhoneRoute) -> some View {
+    switch route {
+    case .home, .section(.overview): PhoneOverview(push: push)
+    case .menu: PhoneMenu(push: push)
+    case .documents: PhoneDocuments(push: push, openBackup: { choose(.backup) })
+    case .create: PhoneCreate(close: back)
+    case .search: PhoneSearch(push: push)
+    case .reportSettings: PhoneReportSettings()
+    case .section(.transfer):
+      PhoneTransfer(choose: { kind in
+        importKind = kind
+        if kind == .xml || kind == .backup { choose(kind) } else { push(.importSetup) }
+      }, export: export)
+    case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
+    case .section(let section): PhoneSectionPage(section: section, push: push)
+    case .importSetup:
+      PhoneImportDestinations(kind: importKind, account: $destinationAccount,
+        portfolio: $destinationPortfolio, security: $destinationSecurity, delimiter: $delimiter, choose: { choose(importKind) })
+    case .review:
+      if let review = model.importReview { PhoneImportReviewPage(review: review, close: back) }
+    case .confirmXML:
+      if let request = model.xmlRequest {
+        PhoneCard {
+          PhoneRow(title: request.url.lastPathComponent, detail: L10n.text("This replaces the open portfolio."),
+            symbol: "doc.badge.arrow.up")
+          PhoneRow(title: L10n.text("Transactions"), value: String(request.document.transactions.count), sensitive: false)
+          PhoneRow(title: L10n.text("Securities"), value: String(request.document.securities.count), sensitive: false)
+        }
+        PhoneAction(title: L10n.text("Replace portfolio"), symbol: "arrow.trianglehead.clockwise") {
+          if model.session.applyXMLImport(request) { path = [.home] }
+        }.accessibilityIdentifier("phone.xml.apply")
+        PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
+          .accessibilityIdentifier("phone.xml.cancel")
+      }
+    case .booking(let id): PhoneBookingDetail(id: id, push: push, close: back)
+    case .editBooking(let id):
+      if let id {
+        if let transaction = model.document.transactions.first(where: { $0.id == id }) {
+          PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: back)
+        } else { PhoneEmpty(title: L10n.text("Transaction is no longer available"), symbol: "tray") }
+      } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
+    case .editEntity(let kind, let id): PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back)
+    case .security, .account, .portfolio, .group, .watchlist, .plan:
+      PhoneEntityDetail(route: route, push: push)
+    case .history: PhoneHistory()
+    case .onboarding: PhoneOnboarding(push: push)
+    case .apiKeys: PhoneAPIKeys()
+    case .dashboardEditor(let id): PhoneDashboardEditor(id: id, stamp: model.stamp, close: back)
+    case .planRun(let id): PhonePlanRun(id: id, close: back)
+    case .rebalancing: PhoneRebalancing()
+    case .paymentsMatrix: PhonePayments(push: push, showsMatrix: true)
+    }
+  }
+
+  private func choose(_ kind: PhoneImportKind) {
+    importKind = kind
+    importStamp = model.isReady ? model.stamp : nil
+    isImporting = true
+  }
+
+  private func readFiles(_ result: Result<[URL], Error>) {
+    defer { importStamp = nil }
+    if let importStamp, !model.session.requireCurrentDocument(importStamp) { return }
+    do {
+      let urls = try result.get()
+      guard let url = urls.first else { return }
+      switch importKind {
+      case .backup, .xml:
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        if importKind == .backup { try model.openBackup(url) }
+        else { model.receiveXML(url) }
+      case .pdf, .csv, .flex, .positions, .securities, .quotes:
+        model.receiveTransactions(urls, kind: importKind, accountID: destinationAccount,
+          portfolioID: destinationPortfolio, securityID: destinationSecurity, delimiter: delimiter)
+      }
+    } catch { model.error = error.localizedDescription }
+  }
+
+  private func export(_ kind: PhoneExportKind) {
+    do {
+      guard model.isReady else { return }
+      let data: Data
+      switch kind {
+      case .xml: data = try Data(exportPortfolioXML(model.document).utf8)
+      case .csv: data = Data(exportCSV(model.document).utf8)
+      case .backup:
+        guard let backup = model.session.prepareBackup() else { return }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent(kind.name)
+        try backup.write(to: file)
+        data = try Data(contentsOf: file)
+      }
+      exportKind = kind
+      exportDocument = PhoneExport(data)
+      isExporting = true
+    } catch { model.error = error.localizedDescription }
+  }
+}

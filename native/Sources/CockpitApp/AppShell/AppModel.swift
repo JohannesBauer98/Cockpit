@@ -1,11 +1,12 @@
+import AppSession
 import AppContracts
 import AppInterface
 import AppKit
 import Combine
 import DesignSystem
-import FeatureBookings
-import FeatureImports
-import FeaturePlanning
+import BookingsState
+import ImportsState
+import PlanningState
 import PortfolioCore
 import PortfolioIO
 import PortfolioMarketData
@@ -14,6 +15,7 @@ import SwiftUI
 
 @MainActor final class AppModel: FeatureModel {
   let documentSession: DocumentSession
+  let documentSessionDelegate = MacDocumentSessionDelegate()
   let marketDataCoordinator: MarketDataCoordinator
   let bookingsStore = BookingsStore()
   let fileDialogs = FileDialogs()
