@@ -12,8 +12,10 @@ git tag -a v0.4.5 origin/main -m "Cockpit 0.4.5"
 git push origin refs/tags/v0.4.5
 ```
 
-Use an unused version for each release. The tag supplies the app version and triggers the full checks on the local Linux and Apple Silicon runners. After the checks pass, a GitHub-hosted job publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to GitHub Releases. If a run fails, rerun it from Actions with the same tag.
+Use an unused version for each release. The tag supplies the app version and triggers the full checks on the local Linux and Apple Silicon runners. After the checks pass, a local Linux runner publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to GitHub Releases.
 
-To test packaging without publishing, open **Actions → Native macOS quality gate → Run workflow**, choose a branch, and select `mode: package` and `runner: self-hosted`. See the [development guide](../docs/DEVELOPMENT.md) for runner requirements and local verification.
+To build and publish an existing tag using the current workflow, open **Actions → Native macOS quality gate → Run workflow** as the repository owner, select `main`, and enter the tag in `release_tag`. The workflow resolves the tag to its original commit, checks it against `main`, and runs all release checks on the local runners.
+
+To test packaging without publishing, choose a branch in **Run workflow**, select `mode: package` and `runner: self-hosted`, and leave `release_tag` empty. See the [development guide](../docs/DEVELOPMENT.md) for runner requirements and local verification.
 
 The [software factory guide](../docs/SOFTWARE_FACTORY.md) describes setup, labels, owner authorization, shadow review, deterministic merge/tagging, screenshots on all PRs and monthly upstream analysis. Repository secrets/settings and hosted rollout trials are required before activation.
