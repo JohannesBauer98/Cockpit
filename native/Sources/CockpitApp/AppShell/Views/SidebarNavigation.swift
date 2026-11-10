@@ -20,6 +20,13 @@ struct SidebarNavigation: View {
   let customize: () -> Void
 
   var body: some View {
+    VStack(spacing: 0) {
+      navigationList
+      footer
+    }
+  }
+
+  private var navigationList: some View {
     List(selection: Binding<AppSection?>(
       get: { selection },
       set: { if let section = $0 { selection = section } }
@@ -44,37 +51,62 @@ struct SidebarNavigation: View {
     }
     .listStyle(.sidebar)
     .guidanceTarget("navigation")
-    .safeAreaInset(edge: .bottom, spacing: 0) {
-      VStack(alignment: .leading, spacing: 4) {
-        Divider()
-        Button {
-          selection = .settings
-        } label: {
-          Label(AppSection.settings.title, systemImage: AppSection.settings.icon)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background {
-              if selection == .settings {
-                RoundedRectangle(cornerRadius: 6).fill(WorkbenchStyle.accent)
-              }
-            }
-            .foregroundStyle(selection == .settings ? Color.white : Color.primary)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selection == .settings ? .isSelected : [])
-        .guidanceTarget("section-settings")
-        Button(action: customize) {
-          Label(L10n.text("Customize Sidebar"), systemImage: "rectangle.leftthird.inset.filled")
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .buttonStyle(.bordered)
-        .accessibilityIdentifier("sidebar-customize")
+  }
+
+  private var footer: some View {
+    VStack(spacing: 2) {
+      Divider()
+        .padding(.horizontal, 5)
+        .padding(.bottom, 3)
+      SidebarFooterRow(
+        title: AppSection.settings.title, symbol: AppSection.settings.icon,
+        isSelected: selection == .settings
+      ) {
+        selection = .settings
       }
-      .padding(.horizontal, 12)
-      .padding(.bottom, 8)
-      .background(.bar)
+        .guidanceTarget("section-settings")
+      SidebarFooterRow(
+        title: L10n.text("Customize Sidebar"), symbol: "rectangle.leftthird.inset.filled",
+        isSecondary: true, action: customize)
+        .accessibilityIdentifier("sidebar-customize")
     }
+    .padding(.horizontal, 10)
+    .padding(.bottom, 8)
+  }
+}
+
+struct SidebarFooterRow: View {
+  let title: String
+  let symbol: String
+  var isSelected = false
+  var isSecondary = false
+  let action: () -> Void
+
+  @State private var isHovered = false
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: symbol)
+          .frame(width: 18)
+          .foregroundStyle(isSecondary ? Color.secondary : WorkbenchStyle.teal)
+          .accessibilityHidden(true)
+        Text(title)
+          .fontWeight(isSelected ? .semibold : .regular)
+          .foregroundStyle(isSecondary ? Color.secondary : Color.primary)
+      }
+      .frame(maxWidth: .infinity, minHeight: 27, alignment: .leading)
+      .padding(.horizontal, 6)
+      .background(fill, in: RoundedRectangle(cornerRadius: 6))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+
+  private var fill: Color {
+    if isSelected { return WorkbenchStyle.teal.opacity(isHovered ? 0.24 : 0.18) }
+    return isHovered ? Color.primary.opacity(0.06) : .clear
   }
 }

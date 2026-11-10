@@ -263,17 +263,13 @@ struct SidebarEditor: View {
           .keyboardShortcut(.defaultAction)
       }
       Divider()
-      Button(action: openSettings) {
-        Label(AppSection.settings.title, systemImage: "lock")
-          .font(.subheadline)
-      }
-      .buttonStyle(.plain)
-      .accessibilityHint(L10n.text("Always available"))
+      SidebarFooterRow(
+        title: AppSection.settings.title, symbol: "lock", action: openSettings)
+        .accessibilityHint(L10n.text("Always available"))
     }
     .controlSize(.small)
-    .padding(.horizontal, 12)
+    .padding(.horizontal, 10)
     .padding(.bottom, 8)
-    .background(.bar)
   }
 
   private func target(_ item: DragItem, group: String) -> DropTarget {
