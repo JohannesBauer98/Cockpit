@@ -8,7 +8,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum PhoneImportKind: String, CaseIterable, Identifiable, Sendable {
-  case backup, xml, pdf, csv, positions, securities, quotes, flex
+  case backup, xml, pdf, csv, tradeRepublic, xtb, positions, securities, quotes, flex
   var id: Self { self }
   var title: String {
     switch self {
@@ -16,6 +16,8 @@ enum PhoneImportKind: String, CaseIterable, Identifiable, Sendable {
     case .xml: L10n.text("Import PP XML")
     case .pdf: L10n.text("PDF statements")
     case .csv: L10n.text("CSV transactions")
+    case .tradeRepublic: L10n.legacyText("Trade Republic (CSV)")
+    case .xtb: L10n.legacyText("XTB Cash Operations (CSV)")
     case .positions: L10n.text("CSV holdings")
     case .securities: L10n.text("CSV securities")
     case .quotes: L10n.text("CSV quotes")
@@ -26,18 +28,19 @@ enum PhoneImportKind: String, CaseIterable, Identifiable, Sendable {
     switch self {
     case .backup: UTType(filenameExtension: "sqlite") ?? .data
     case .xml, .flex: .xml
-    case .csv, .positions, .securities, .quotes: .commaSeparatedText
+    case .csv, .tradeRepublic, .xtb, .positions, .securities, .quotes: .commaSeparatedText
     case .pdf: .pdf
     }
   }
-  var needsAccount: Bool { [.pdf, .csv, .flex, .positions].contains(self) }
-  var isCSV: Bool { [.csv, .positions, .securities, .quotes].contains(self) }
+  var usesDestinations: Bool { [.pdf, .csv, .tradeRepublic, .xtb, .flex, .positions].contains(self) }
+  var allowsMapping: Bool { [.csv, .positions, .securities, .quotes].contains(self) }
+  var types: [UTType] { type == .commaSeparatedText ? [.commaSeparatedText, .tabSeparatedText] : [type] }
   var symbol: String {
     switch self {
     case .backup: "externaldrive"
     case .xml: "doc.badge.arrow.up"
     case .pdf: "doc.richtext"
-    case .csv: "tablecells"
+    case .csv, .tradeRepublic, .xtb: "tablecells"
     case .positions: "briefcase"
     case .securities: "list.bullet.rectangle"
     case .quotes: "chart.line.uptrend.xyaxis"
@@ -74,45 +77,67 @@ struct PhoneImportReview: Identifiable, Sendable {
     }
   }
 
-  static func load(_ urls: [URL], kind: PhoneImportKind, context: ImportContext,
-                   stamp: DocumentStamp, delimiter: Character, document: PortfolioDocument,
-                   securityID: String) throws -> Self {
+  static func load(_ urls: [URL], kind: PhoneImportKind, options: PhoneImportOptions,
+                   stamp: DocumentStamp, document: PortfolioDocument) throws -> Self {
     guard let first = urls.first else { throw CancellationError() }
     let scoped = urls.filter { $0.startAccessingSecurityScopedResource() }
     defer { scoped.forEach { $0.stopAccessingSecurityScopedResource() } }
+    let context = try options.context(for: kind, in: document)
     let source: Source
     switch kind {
     case .pdf:
       source = .batch(try PDFImportLoader.load(urls, context: context))
-    case .csv, .flex, .positions, .securities, .quotes:
-      let limit = 32 * 1_024 * 1_024
-      let file = try FileHandle(forReadingFrom: first)
-      defer { try? file.close() }
-      guard let data = try file.read(upToCount: limit + 1), data.count <= limit,
-            let text = String(data: data, encoding: .utf8) else {
-        throw ViewInputError(L10n.text("Choose a UTF-8 file of at most 32 MB."))
+    case .tradeRepublic:
+      source = .single(parseTradeRepublicCSV(try readBytes(from: first), filename: first.lastPathComponent, context: context))
+    case .xtb:
+      source = .single(parseXTBCSV(try readBytes(from: first), filename: first.lastPathComponent, context: context))
+    case .csv:
+      source = .single(try parseCSV(readText(from: first), context: context, mapping: options.csvMapping(in: document)))
+    case .positions:
+      guard let account = document.accounts.first(where: { $0.id == context.accountId }),
+        let portfolio = document.portfolios.first(where: { $0.id == context.portfolioId }) else {
+        throw ViewInputError(L10n.text("Choose a destination account and portfolio."))
       }
-      switch kind {
-      case .csv: source = .single(parseCSV(text, context: context, mapping: CSVMapping(delimiter: delimiter)))
-      case .flex: source = .single(parseIBFlexXML(text, context: context))
-      case .positions:
-        guard let account = document.accounts.first(where: { $0.id == context.accountId }),
-          let portfolio = document.portfolios.first(where: { $0.id == context.portfolioId }) else {
-          throw ViewInputError(L10n.text("Choose a destination account and portfolio."))
-        }
-        source = .positions(parsePositionCSV(text, document: document, account: account,
-          portfolio: portfolio, mapping: PositionCSVMapping(delimiter: delimiter)))
-      case .securities:
-        source = .securities(parseSecurityCSV(text, document: document, mapping: .init(delimiter: delimiter)))
-      case .quotes:
-        source = .quotes(securityID, parsePriceCSV(text, mapping: .init(delimiter: delimiter)))
-      default: throw CancellationError()
+      source = .positions(try parsePositionCSV(readText(from: first), document: document, account: account,
+        portfolio: portfolio, mapping: .init(columns: options.fields, delimiter: options.delimiter.first,
+          decimalSeparator: options.decimal.first)))
+    case .securities:
+      source = .securities(try parseSecurityCSV(readText(from: first), document: document,
+        mapping: .init(columns: options.fields, delimiter: options.delimiter.first, decimalSeparator: options.decimal.first)))
+    case .quotes:
+      guard document.securities.contains(where: { $0.id == options.security }) else {
+        throw ViewInputError(L10n.text("The security is missing."))
       }
-    case .backup, .xml:
+      source = .quotes(options.security, try parsePriceCSV(readText(from: first), mapping: .init(
+        dateColumn: options.fields["date"] ?? "Datum", closeColumn: options.fields["quote"] ?? "Kurs",
+        delimiter: options.delimiter.first, decimalSeparator: options.decimal.first)))
+    case .backup, .xml, .flex:
       throw ViewInputError(L10n.text("This file does not contain a transaction preview."))
     }
     return Self(expected: stamp, filename: first.lastPathComponent, source: source)
   }
+
+  static func readText(from url: URL) throws -> String {
+    guard let text = String(data: try readBytes(from: url), encoding: .utf8) else {
+      throw ViewInputError(L10n.text("Choose a UTF-8 file."))
+    }
+    return text
+  }
+
+  private static func readBytes(from url: URL) throws -> Data {
+    let limit = 32 * 1_024 * 1_024
+    let file = try FileHandle(forReadingFrom: url)
+    defer { try? file.close() }
+    var data = Data()
+    while let chunk = try file.read(upToCount: min(limit + 1 - data.count, 256 * 1_024)),
+          !chunk.isEmpty {
+      try Task.checkCancellation()
+      data.append(chunk)
+      guard data.count <= limit else { throw ViewInputError(L10n.text("The file is too large.")) }
+    }
+    return data
+  }
+
 }
 
 private extension ImportPreview {
@@ -211,6 +236,11 @@ struct PhoneImportReviewPage: View {
       PhoneMessages(title: L10n.text("Skipped entries"),
         messages: skipped.map(\.reason), symbol: "arrow.uturn.right")
     }
+    if model.stamp != review.expected {
+      PhoneMessages(title: L10n.text("Review required"),
+        messages: [L10n.text("The portfolio has changed since the preview. Create a new preview.")],
+        symbol: "exclamationmark.triangle")
+    }
     PhoneSection(L10n.text("Transactions")) {
       if result.transactions.isEmpty {
         PhoneEmpty(title: L10n.text("No transactions to preview"), symbol: "tray")
@@ -220,10 +250,13 @@ struct PhoneImportReviewPage: View {
             let security = model.security(transaction.securityId)
               ?? result.securities.first { $0.id == transaction.securityId }
             PhoneRow(title: security?.name ?? bookingLabel(transaction.type),
-              detail: duplicates.contains(transaction.id) ? L10n.text("Duplicate")
-                : WorkbenchFormat.dayLabel(transaction.date),
+              detail: [model.owner(transaction), WorkbenchFormat.dayLabel(transaction.date)]
+                .joined(separator: " · "),
               symbol: duplicates.contains(transaction.id) ? "doc.on.doc" : "checkmark.circle",
               value: WorkbenchFormat.money(transaction.amount, transaction.currency))
+            if !hidden {
+              bookingDetails(transaction)
+            }
             if duplicates.contains(transaction.id) {
               Toggle(L10n.text("Include duplicate"), isOn: Binding(get: { includedDuplicates.contains(transaction.id) }, set: {
                 let ids = result.linkedBookingIds(including: [transaction.id])
@@ -245,8 +278,38 @@ struct PhoneImportReviewPage: View {
           expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
       }
       if applied { close() }
-    }.disabled(hidden || available == 0 || !result.errors.isEmpty || model.stamp != review.expected)
+    }.accessibilityIdentifier("phone.import.commit")
+      .disabled(hidden || available == 0 || !result.errors.isEmpty || model.stamp != review.expected)
     }
+  }
+
+  private func bookingDetails(_ booking: PortfolioCore.Transaction) -> some View {
+    DisclosureGroup {
+      PhoneRow(title: L10n.text("Type"), detail: bookingLabel(booking.type))
+      if WorkbenchFormat.decimal(booking.shares) != 0 {
+        PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(booking.shares))
+      }
+      ForEach(Array(booking.units.enumerated()), id: \.offset) { _, unit in
+        let title = switch unit.type {
+        case "FEE": L10n.text("Fees")
+        case "TAX": L10n.text("Taxes")
+        case "GROSS_VALUE": L10n.text("Gross amount")
+        default: unit.type
+        }
+        PhoneRow(title: title, value: WorkbenchFormat.money(unit.amount, unit.currency))
+        if let amount = unit.forexAmount, let currency = unit.forexCurrency {
+          PhoneRow(title: L10n.text("Gross Amount in Foreign Currency"), value: WorkbenchFormat.money(amount, currency))
+        }
+        if let rate = unit.exchangeRate {
+          PhoneRow(title: L10n.text("Exchange rate"), value: WorkbenchFormat.number(rate))
+        }
+      }
+      if let note = booking.note, !note.isEmpty {
+        PhoneRow(title: L10n.text("Note"), detail: note)
+      }
+    } label: {
+      Text(L10n.text("Transaction details")).font(.subheadline)
+    }.padding(.horizontal, 13).padding(.bottom, 10)
   }
 
   @ViewBuilder private func securityPreview(_ preview: SecurityCSVPreview) -> some View {

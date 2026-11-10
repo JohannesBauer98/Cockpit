@@ -38,7 +38,7 @@ package struct TaxonomySheet: View {
   }
 
   private func nodes(_ node: Classification, depth: Int = 0) -> [(Classification, Int)] {
-    [(node, depth)] + node.children.flatMap { nodes($0, depth: depth + 1) }
+    taxonomyNodes(node, depth: depth)
   }
   private var selected: Classification { nodes(root).first { $0.0.id == selection }?.0 ?? root }
 
@@ -370,14 +370,7 @@ package struct TaxonomySheet: View {
   }
 
   private func update(_ action: (inout Classification) -> Void) {
-    func apply(_ node: inout Classification) {
-      if node.id == selection {
-        action(&node)
-        return
-      }
-      for index in node.children.indices { apply(&node.children[index]) }
-    }
-    apply(&root)
+    updateTaxonomyCategory(&root, id: selection, action)
   }
 
   private func field(_ path: WritableKeyPath<Classification, String>) -> Binding<String> {
@@ -392,46 +385,13 @@ package struct TaxonomySheet: View {
       selected.assignments.indices.contains($0) ? selected.assignments[$0] : nil
     }
     let key = draftKey(category: selected.id, vehicle: row?.vehicleId)
-    let raw = row?.weight ?? selected.weight ?? "10000"
-    let initial =
-      WorkbenchFormat.decimal(raw).map { NSDecimalNumber(decimal: $0 / 100).stringValue } ?? raw
-    return Binding(get: { drafts[key] ?? initial }, set: { drafts[key] = $0 })
+    let raw = row?.weight ?? selected.weight
+    return Binding(get: { TaxonomyWeights(drafts: drafts).text(raw, category: selected.id, vehicle: row?.vehicleId) },
+      set: { drafts[key] = $0 })
   }
 
   private func draftKey(category: String, vehicle: String?) -> String {
-    vehicle.map { "\(category)/\($0)" } ?? category
-  }
-
-  private func resolvedWeight(_ old: String?, category: String, vehicle: String? = nil) throws
-    -> String?
-  {
-    guard let input = drafts[draftKey(category: category, vehicle: vehicle)] else { return old }
-    let value = WorkbenchFormat.trimmed(input).replacingOccurrences(of: ",", with: ".")
-    guard value.range(of: #"^\d{1,3}(\.\d{1,2})?$"#, options: .regularExpression) != nil,
-      let decimal = WorkbenchFormat.decimal(value), decimal <= 100
-    else {
-      throw ViewInputError(
-        L10n.text(
-          "Weights must be between 0 and 100% and have at most two decimal places."
-        )
-      )
-    }
-    return NSDecimalNumber(decimal: decimal * 100).stringValue
-  }
-
-  private func normalized(_ node: Classification) throws -> Classification {
-    var node = node
-    node.name = try WorkbenchFormat.validatedName(node.name, label: L10n.text("Category Name"))
-    node.weight = try resolvedWeight(node.weight, category: node.id)
-    node.assignments = try node.assignments.map { assignment in
-      var assignment = assignment
-      assignment.weight =
-        try resolvedWeight(assignment.weight, category: node.id, vehicle: assignment.vehicleId)
-        ?? assignment.weight
-      return assignment
-    }
-    node.children = try node.children.map(normalized)
-    return node
+    TaxonomyWeights.key(category: category, vehicle: vehicle)
   }
 
   private func addCategory() {
@@ -445,17 +405,13 @@ package struct TaxonomySheet: View {
     guard !hidesFinancialValues else { return }
     // Revalidate each vehicle against the current draft; the picker never mutates weights.
     for id in ids where assignmentList.options.contains(where: { $0.id == id }) {
-      let taken = nodes((try? normalized(root)) ?? root).flatMap { $0.0.assignments }.filter {
-        $0.vehicleId == id
-      }.reduce(Decimal.zero) { $0 + (WorkbenchFormat.decimal($1.weight) ?? 0) }
-      let remaining = NSDecimalNumber(decimal: max(0, 10000 - taken)).stringValue
+      let remaining = TaxonomyWeights(drafts: drafts).availableWeight(for: id, in: root)
       update { $0.assignments.append(ClassificationAssignment(vehicleId: id, weight: remaining)) }
     }
   }
 
   private func removeCategory(_ id: String, from node: inout Classification) {
-    node.children.removeAll { $0.id == id }
-    for index in node.children.indices { removeCategory(id, from: &node.children[index]) }
+    removeTaxonomyCategory(&node, id: id)
   }
 
   private func save() {
@@ -463,19 +419,8 @@ package struct TaxonomySheet: View {
     if model.updateDocument(
       "Klassifizierung gespeichert",
       { document in
-        let name = try WorkbenchFormat.validatedName(name)
-        let root = try normalized(root)
-        var totals: [String: Decimal] = [:]
-        for (node, _) in nodes(root) {
-          for item in node.assignments {
-            totals[item.vehicleId, default: 0] += WorkbenchFormat.decimal(item.weight) ?? 0
-          }
-        }
-        guard totals.values.allSatisfy({ $0 <= 10000 }) else {
-          throw ViewInputError(
-            L10n.text("Total assignments for an asset cannot exceed 100%."))
-        }
-        upsert(Taxonomy(id: id, name: name, root: root), in: &document.taxonomies)
+        let taxonomy = try TaxonomyWeights(drafts: drafts).validatedTaxonomy(id: id, name: name, root: root)
+        upsert(taxonomy, in: &document.taxonomies)
       })
     {
       onSave(id)

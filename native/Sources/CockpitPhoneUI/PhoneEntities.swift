@@ -64,6 +64,8 @@ struct PhoneEntityDetail: View {
   let route: PhoneRoute
   @State private var quoteInterval = false
   let push: (PhoneRoute) -> Void
+  let importLedger: (PhoneImportKind, LedgerDetailTarget) -> Void
+  let importQuotes: (String) -> Void
 
   var body: some View {
     switch route {
@@ -72,12 +74,14 @@ struct PhoneEntityDetail: View {
     case .account(let id):
       if let row = model.document.accounts.first(where: { $0.id == id }) {
         summary(row.name, subtitle: row.currency, kind: .account, id: id)
+        if row.retired != true { ledgerImportActions(.account(id)) }
         PhoneSection(L10n.text("Transactions")) { ownerRows(id, type: "account") }
       } else { missing }
     case .portfolio(let id):
       if let row = model.document.portfolios.first(where: { $0.id == id }) {
         summary(row.name, subtitle: model.document.accounts.first { $0.id == row.referenceAccountId }?.name,
                 kind: .portfolio, id: id)
+        if row.retired != true { ledgerImportActions(.portfolio(id)) }
         PhoneSection(L10n.text("Holdings", key: "report.balances")) {
           let positions = model.overview?.holdings.filter { $0.portfolioId == id } ?? []
           if positions.isEmpty { PhoneEmpty(title: L10n.text("No holdings"), symbol: "briefcase") }
@@ -149,6 +153,16 @@ struct PhoneEntityDetail: View {
     }
   }
 
+  private func ledgerImportActions(_ target: LedgerDetailTarget) -> some View {
+    Menu {
+      Button(L10n.text("CSV transactions")) { importLedger(.csv, target) }
+      Button(L10n.text("PDF statements")) { importLedger(.pdf, target) }
+    } label: {
+      Label(L10n.text("Import transactions"), systemImage: "square.and.arrow.down")
+        .frame(minHeight: 44)
+    }.buttonStyle(.bordered)
+  }
+
   private func ownerRows(_ id: String, type: String) -> some View {
     PhoneBookingRows(rows: model.document.transactions.filter { $0.ownerId == id && $0.ownerType == type }
       .sorted { $0.date > $1.date }, push: push)
@@ -182,6 +196,9 @@ struct PhoneEntityDetail: View {
           .id(quoteInterval).padding(14)
         }
       }
+    }
+    PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false) {
+      importQuotes(row.id)
     }
     if row.feed != nil, row.feed != "MANUAL" {
       PhoneAction(title: L10n.text("Update quotes"), symbol: "arrow.clockwise", prominent: false) {
