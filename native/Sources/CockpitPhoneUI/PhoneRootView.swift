@@ -7,10 +7,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum PhoneRoute: Hashable {
-  case home, menu, documents, create, search, reportSettings, importSetup, review, confirmXML
+  case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML
   case section(AppSection)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case dashboardEditor(String?), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
+  case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
   case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
 
   var title: String {
@@ -20,7 +21,7 @@ enum PhoneRoute: Hashable {
     case .documents: L10n.text("Portfolios")
     case .create: L10n.text("New portfolio")
     case .search: L10n.text("Search")
-    case .reportSettings: L10n.text("Report settings")
+    case .reportSettings, .ledgerReportSettings: L10n.text("Report settings")
     case .importSetup: L10n.text("Import destinations")
     case .review: L10n.text("Import preview")
     case .confirmXML: L10n.text("Review PP XML")
@@ -32,6 +33,8 @@ enum PhoneRoute: Hashable {
     case .watchlist: L10n.text("Watchlist")
     case .plan: L10n.text("Investment Plan")
     case .booking: L10n.text("Transaction details")
+    case .journal: L10n.text("Transactions")
+    case .newLedgerBooking: L10n.text("New transaction")
     case .editBooking(let id): id == nil ? L10n.text("New transaction") : L10n.text("Edit Transaction")
     case .editEntity(let kind, let id): id == nil ? L10n.text("Add %@", kind.title) : L10n.text("Edit %@", kind.title)
     case .history: L10n.text("History")
@@ -271,6 +274,13 @@ enum PhoneExportKind {
 
   private func clearPendingImport() { model.cancelImport() }
 
+  private func closeDeletedEntity(_ kind: PhoneEntity, id: String?) {
+    var remaining = path
+    _ = remaining.popLast()
+    if let id, remaining.last == kind.route(id) { _ = remaining.popLast() }
+    path = remaining.isEmpty ? [.home] : remaining
+  }
+
   @ViewBuilder private func content(_ route: PhoneRoute) -> some View {
     switch route {
     case .home, .section(.overview): PhoneOverview(push: push)
@@ -279,6 +289,7 @@ enum PhoneExportKind {
     case .create: PhoneCreate(close: back)
     case .search: PhoneSearch(push: push)
     case .reportSettings: PhoneReportSettings()
+    case .ledgerReportSettings: PhoneReportSettings(showsScope: false)
     case .section(.transfer):
       PhoneTransfer(choose: { beginImport($0) }, export: export)
     case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
@@ -306,6 +317,9 @@ enum PhoneExportKind {
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
           .accessibilityIdentifier("phone.xml.cancel")
       }
+    case .journal(let scope): PhoneBookingList(initialScope: scope, push: push)
+    case .newLedgerBooking(let target):
+      PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: back)
     case .booking(let id): PhoneBookingDetail(id: id, push: push, close: back)
     case .editBooking(let id):
       if let id {
@@ -313,7 +327,9 @@ enum PhoneExportKind {
           PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: back)
         } else { PhoneEmpty(title: L10n.text("Transaction is no longer available"), symbol: "tray") }
       } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
-    case .editEntity(let kind, let id): PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back)
+    case .editEntity(let kind, let id):
+      PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back,
+        onDelete: { closeDeletedEntity(kind, id: id) })
     case .security, .account, .portfolio, .group, .watchlist, .plan:
       PhoneEntityDetail(route: route, push: push,
         importLedger: { beginImport($0, ledger: $1) },

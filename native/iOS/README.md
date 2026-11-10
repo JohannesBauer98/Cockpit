@@ -36,6 +36,11 @@ other on iPhone. Use a widget’s actions to move it within or between columns.
 Saved chart profiles are part of the portfolio: choose an asset profile in a
 dashboard widget or a return profile under **Performance**.
 
+Under **More → Accounts & Portfolios**, tap an account for its balance
+history or a securities account for its positions and separate reference
+account. These details keep their own scope when the overview is filtered.
+Open **Transactions** from a detail to start with that account selected.
+
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
 

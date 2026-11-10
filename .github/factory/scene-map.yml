@@ -363,6 +363,13 @@
     "booking-sale",
     "booking-deposit"
   ],
+  "native/Modules/App/AppPresentation/LedgerDetailReport.swift": [
+    "portfolio-detail",
+    "portfolio-positions",
+    "portfolio-positions-dark",
+    "portfolio-positions-privacy",
+    "portfolio-empty"
+  ],
   "native/Sources/CockpitApp/Features/Accounts/Views/LedgerDetailPage.swift": [
     "portfolio-detail",
     "portfolio-positions",

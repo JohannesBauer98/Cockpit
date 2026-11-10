@@ -524,27 +524,11 @@ package struct EntityEditor: View {
         try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
         upsert(row, in: &document.securities)
       case .account(let current):
-        let currency = try WorkbenchFormat.validatedCurrency(currency)
-        var row = current ?? Account(id: UUID().uuidString, name: name, currency: currency)
-        if row.currency != currency
-          && document.transactions.contains(where: {
-            $0.ownerType == "account" && $0.ownerId == row.id
-          })
-        {
-          throw ViewInputError(L10n.text("The account currency is fixed once transactions exist."))
-        }
-        row.name = name
-        row.currency = currency
-        row.note = optional(note)
-        row.retired = retired
-        upsert(row, in: &document.accounts)
+        try saveLedgerAccount(id: current?.id, name: name, currency: currency, note: optional(note),
+          retired: retired, in: &document)
       case .portfolio(let current):
-        var row = current ?? Portfolio(id: UUID().uuidString, name: name)
-        row.name = name
-        row.note = optional(note)
-        row.referenceAccountId = optional(account)
-        row.retired = retired
-        upsert(row, in: &document.portfolios)
+        try saveLedgerPortfolio(id: current?.id, name: name, reference: optional(account),
+          note: optional(note), retired: retired, in: &document)
       default: break
       }
     }
@@ -569,35 +553,9 @@ package struct EntityEditor: View {
           removeAssignments(id, in: &document.taxonomies[i].root)
         }
       case .account:
-        guard
-          !document.transactions.contains(where: { $0.ownerType == "account" && $0.ownerId == id }),
-          !document.portfolios.contains(where: { $0.referenceAccountId == id }),
-          !document.plans.contains(where: { $0.accountId == id })
-        else {
-          throw ViewInputError(
-            L10n.text("Transactions, portfolios or investment plans use this account."))
-        }
-        if let group = document.portfolioGroups?.first(where: { $0.accountIds.contains(id) }) {
-          throw ViewInputError(
-            L10n.text("The account belongs to the “%@” account group.", group.name))
-        }
-        document.accounts.removeAll { $0.id == id }
-        for i in document.taxonomies.indices {
-          removeAssignments(id, in: &document.taxonomies[i].root)
-        }
+        try removeLedgerOwner(.account(id), from: &document)
       case .portfolio:
-        guard
-          !document.transactions.contains(where: { $0.ownerType == "portfolio" && $0.ownerId == id }
-          ),
-          !document.plans.contains(where: { $0.portfolioId == id })
-        else {
-          throw ViewInputError(L10n.text("Transactions or investment plans use this portfolio."))
-        }
-        if let group = document.portfolioGroups?.first(where: { $0.portfolioIds.contains(id) }) {
-          throw ViewInputError(
-            L10n.text("The portfolio belongs to the “%@” account group.", group.name))
-        }
-        document.portfolios.removeAll { $0.id == id }
+        try removeLedgerOwner(.portfolio(id), from: &document)
       default: break
       }
     }
@@ -617,12 +575,5 @@ package struct EntityEditor: View {
       error = model.error
       model.error = nil
     }
-  }
-}
-
-package func removeAssignments(_ id: String, in category: inout Classification) {
-  category.assignments.removeAll { $0.vehicleId == id }
-  for index in category.children.indices {
-    removeAssignments(id, in: &category.children[index])
   }
 }

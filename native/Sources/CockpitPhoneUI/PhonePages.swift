@@ -20,7 +20,7 @@ struct PhoneOverview: View {
       Spacer()
       Button { push(.reportSettings) } label: {
         Label(model.period.title, systemImage: "calendar")
-      }.buttonStyle(.bordered)
+      }.buttonStyle(.bordered).accessibilityIdentifier("phone.report.settings")
     }.font(.subheadline.weight(.medium))
     if let overview = model.overview {
       hero(overview)
@@ -149,7 +149,7 @@ struct PhoneSectionPage: View {
   var body: some View {
     switch section {
     case .securities: securities
-    case .accounts: accounts
+    case .accounts: PhoneLedgerList(push: push)
     case .groups: entities(.group)
     case .watchlists: entities(.watchlist)
     case .plans: entities(.plan)
@@ -189,42 +189,6 @@ struct PhoneSectionPage: View {
     }
   }
 
-  @ViewBuilder private var accounts: some View {
-    PhoneMetricPair(first: PhoneMetric(title: L10n.text("Cash"), value: WorkbenchFormat.money(model.overview?.cashValue, model.document.baseCurrency)),
-      second: PhoneMetric(title: L10n.text("Securities"), value: WorkbenchFormat.money(model.overview?.securitiesValue, model.document.baseCurrency)))
-    PhoneSection(L10n.text("Cash accounts")) {
-      if visibility.accounts(in: model.document).isEmpty { PhoneEmpty(title: L10n.text("No accounts"), symbol: "building.columns") }
-      else {
-        PhoneCard {
-          ForEach(visibility.accounts(in: model.document)) { account in
-            let balance = model.overview?.balances.first { $0.accountId == account.id }?.balance
-            Button { push(.account(account.id)) } label: {
-              PhoneRow(title: account.name, detail: account.currency, symbol: "building.columns",
-                value: WorkbenchFormat.money(balance, account.currency), next: true)
-            }.buttonStyle(.plain)
-          }
-        }
-      }
-      PhoneAction(title: L10n.text("Add account"), symbol: "plus", prominent: false) { push(.editEntity(.account, nil)) }
-    }
-    PhoneSection(L10n.text("Securities accounts")) {
-      if visibility.portfolios(in: model.document).isEmpty { PhoneEmpty(title: L10n.text("No securities accounts"), symbol: "briefcase") }
-      else {
-        PhoneCard {
-          ForEach(visibility.portfolios(in: model.document)) { portfolio in
-            Button { push(.portfolio(portfolio.id)) } label: {
-              PhoneRow(title: portfolio.name, detail: model.document.accounts.first { $0.id == portfolio.referenceAccountId }?.name,
-                symbol: "briefcase", next: true)
-            }.buttonStyle(.plain)
-          }
-        }
-      }
-      PhoneAction(title: L10n.text("Add securities account"), symbol: "plus", prominent: false) {
-        push(.editEntity(.portfolio, nil))
-      }
-    }
-  }
-
   private func entities(_ entity: PhoneEntity) -> some View {
     let rows = entity.rows(model.document)
     return VStack(alignment: .leading, spacing: 15) {
@@ -246,6 +210,7 @@ struct PhoneSectionPage: View {
 
 struct PhoneReportSettings: View {
   @EnvironmentObject private var model: PhoneModel
+  var showsScope = true
   var body: some View {
     PhoneSection(L10n.text("Reporting period")) {
       PhoneCard {
@@ -260,20 +225,28 @@ struct PhoneReportSettings: View {
         }
       }
     }
-    PhoneSection(L10n.text("Report scope")) {
-      PhoneCard {
-        Picker(L10n.text("Scope"), selection: $model.reportScopeSelection) {
-          Text(L10n.text("Entire Portfolio")).tag(ReportScopeSelection.client)
-          ForEach(model.document.accounts) { Text($0.name).tag(ReportScopeSelection.account($0.id)) }
-          ForEach(model.document.portfolios) { Text($0.name).tag(ReportScopeSelection.portfolio($0.id)) }
-          ForEach(model.document.portfolioGroups ?? []) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
-        }.padding(13)
-        Picker(L10n.text("Cost basis"), selection: $model.costMethod) {
-          Text("FIFO").tag("fifo")
-          Text(L10n.text("Moving average")).tag("movingAverage")
-        }.padding(13)
+    if showsScope {
+      PhoneSection(L10n.text("Report scope")) {
+        PhoneCard {
+          Picker(L10n.text("Scope"), selection: $model.reportScopeSelection) {
+            Text(L10n.text("Entire Portfolio")).tag(ReportScopeSelection.client)
+            ForEach(model.document.accounts) { Text($0.name).tag(ReportScopeSelection.account($0.id)) }
+            ForEach(model.document.portfolios) { Text($0.name).tag(ReportScopeSelection.portfolio($0.id)) }
+            ForEach(model.document.portfolioGroups ?? []) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
+          }.padding(13).accessibilityIdentifier("phone.report.scope")
+          costBasis
+        }
       }
+    } else {
+      PhoneCard { costBasis }
     }
+  }
+
+  private var costBasis: some View {
+    Picker(L10n.text("Cost basis"), selection: $model.costMethod) {
+      Text("FIFO").tag("fifo")
+      Text(L10n.text("Moving average")).tag("movingAverage")
+    }.padding(13)
   }
 }
 

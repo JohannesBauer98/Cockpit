@@ -220,6 +220,135 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testLedgerReportsAndJournalKeepTheirOwnScope() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    tap(app.buttons["phone.report.settings"], in: app)
+    let scope = app.buttons["phone.report.scope"].firstMatch
+    tap(scope, in: app)
+    app.buttons["Synthetisches Konto"].tap()
+    XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
+
+    openAccounts(app)
+    let portfolio = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Depot")).firstMatch
+    tap(portfolio, in: app)
+    let value = app.descendants(matching: .any).matching(identifier: "phone.ledger.portfolio-value").firstMatch
+    XCTAssertTrue(value.waitForExistence(timeout: 10))
+    XCTAssertTrue(value.label.contains("1.063,56"), value.label)
+    let position = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
+    tap(position, in: app)
+    XCTAssertTrue(app.staticTexts["Cost Basis"].firstMatch.waitForExistence(timeout: 10))
+    let reference = app.buttons["phone.ledger.reference-account"]
+    tap(reference, in: app)
+    let balance = app.descendants(matching: .any).matching(identifier: "phone.ledger.balance").firstMatch
+    XCTAssertTrue(balance.waitForExistence(timeout: 10))
+    XCTAssertTrue(balance.label.contains("306,12"), balance.label)
+    XCTAssertTrue(app.staticTexts["Balance History"].firstMatch.waitForExistence(timeout: 10))
+
+    tap(app.buttons["phone.ledger.open-transactions"], in: app)
+    let accountScope = app.buttons["phone.journal.scope"].firstMatch
+    XCTAssertTrue(accountScope.waitForExistence(timeout: 10))
+    XCTAssertTrue(accountScope.label.contains("Synthetisches Konto"), accountScope.label)
+    tap(app.buttons["phone.booking.new"], in: app)
+    let bookingOwner = app.buttons["phone.booking.owner"].firstMatch
+    XCTAssertTrue(bookingOwner.waitForExistence(timeout: 10))
+    XCTAssertTrue(bookingOwner.label.contains("Synthetisches Konto"), bookingOwner.label)
+  }
+
+  @MainActor
+  func testLedgerAccountCanBeEditedAndDeletedOnlyWhenUnused() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openAccounts(app)
+    tap(app.buttons["Add account"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Temporary savings")
+    let note = app.textFields["Note"]
+    tap(note, in: app)
+    note.typeText("Isolated test note")
+    tap(app.buttons["Save"], in: app)
+
+    let newAccount = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Temporary savings")).firstMatch
+    tap(newAccount, in: app)
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Isolated test note"))
+      .firstMatch.waitForExistence(timeout: 10))
+    tap(app.buttons["Edit"], in: app)
+    tap(name, in: app)
+    name.typeText(" updated")
+    tap(app.buttons["Save"], in: app)
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Temporary savings updated"))
+      .firstMatch.waitForExistence(timeout: 10))
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(app.buttons["Add account"].waitForExistence(timeout: 10),
+      app.staticTexts["phone.page.title"].label)
+    XCTAssertFalse(newAccount.exists)
+
+    let usedAccount = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Konto")).firstMatch
+    tap(usedAccount, in: app)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(app.staticTexts["Transactions, portfolios or investment plans use this account."]
+      .waitForExistence(timeout: 10))
+    XCTAssertTrue(name.exists)
+  }
+
+  @MainActor
+  func testWeightedAccountGroupIsAvailableToReportsAndJournal() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.groups"], in: app)
+    tap(app.buttons["Add Account Group"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Weighted savings")
+    tap(app.switches["Synthetisches Konto"], in: app)
+    tap(app.switches["Synthetisches Depot"], in: app)
+    let weight = app.textFields["Weight for Synthetisches Konto in percent"]
+    app.scrollViews.firstMatch.swipeDown()
+    tap(weight, in: app)
+    weight.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue,
+      count: (weight.value as? String ?? "").count) + "50")
+    tap(app.buttons["Save"], in: app)
+
+    let group = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Weighted savings")).firstMatch
+    tap(group, in: app)
+    let weighted = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Synthetisches Konto", "50")).firstMatch
+    XCTAssertTrue(weighted.waitForExistence(timeout: 10))
+    tap(app.buttons["Open transactions"], in: app)
+    let scope = app.buttons["phone.journal.scope"].firstMatch
+    XCTAssertTrue(scope.waitForExistence(timeout: 10))
+    XCTAssertTrue(scope.label.contains("Weighted savings"), scope.label)
+    app.buttons["Back"].tap()
+    tap(app.buttons["Use as report scope"], in: app)
+    XCTAssertTrue(app.staticTexts["Weighted savings"].firstMatch.waitForExistence(timeout: 10))
+
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.groups"], in: app)
+    tap(group, in: app)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(app.buttons["Add Account Group"].waitForExistence(timeout: 10),
+      app.staticTexts["phone.page.title"].label)
+    XCTAssertFalse(group.exists)
+  }
+
+  @MainActor
+  private func openAccounts(_ app: XCUIApplication) {
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.accounts"], in: app)
+  }
+
+  @MainActor
   private func openTransfer(_ app: XCUIApplication) {
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.transfer"], in: app)

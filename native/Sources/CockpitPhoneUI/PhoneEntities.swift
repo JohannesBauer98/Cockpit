@@ -71,33 +71,8 @@ struct PhoneEntityDetail: View {
     switch route {
     case .security(let id):
       if let row = model.security(id) { security(row) } else { missing }
-    case .account(let id):
-      if let row = model.document.accounts.first(where: { $0.id == id }) {
-        summary(row.name, subtitle: row.currency, kind: .account, id: id)
-        if row.retired != true { ledgerImportActions(.account(id)) }
-        PhoneSection(L10n.text("Transactions")) { ownerRows(id, type: "account") }
-      } else { missing }
-    case .portfolio(let id):
-      if let row = model.document.portfolios.first(where: { $0.id == id }) {
-        summary(row.name, subtitle: model.document.accounts.first { $0.id == row.referenceAccountId }?.name,
-                kind: .portfolio, id: id)
-        if row.retired != true { ledgerImportActions(.portfolio(id)) }
-        PhoneSection(L10n.text("Holdings", key: "report.balances")) {
-          let positions = model.overview?.holdings.filter { $0.portfolioId == id } ?? []
-          if positions.isEmpty { PhoneEmpty(title: L10n.text("No holdings"), symbol: "briefcase") }
-          else {
-            PhoneCard {
-              ForEach(Array(positions.enumerated()), id: \.offset) { _, holding in
-                Button { push(.security(holding.securityId)) } label: {
-                  PhoneRow(title: model.security(holding.securityId)?.name ?? holding.securityId,
-                    value: WorkbenchFormat.money(holding.value, holding.currency), next: true)
-                }.buttonStyle(.plain)
-              }
-            }
-          }
-        }
-        PhoneSection(L10n.text("Transactions")) { ownerRows(id, type: "portfolio") }
-      } else { missing }
+    case .account(let id): ledger(.account(id))
+    case .portfolio(let id): ledger(.portfolio(id))
     case .group(let id):
       if let row = model.document.portfolioGroups?.first(where: { $0.id == id }) {
         summary(row.name, subtitle: nil, kind: .group, id: id)
@@ -119,6 +94,9 @@ struct PhoneEntityDetail: View {
         }
         PhoneAction(title: L10n.text("Use as report scope"), symbol: "line.3.horizontal.decrease.circle") {
           model.reportScopeSelection = .group(id); push(.home)
+        }
+        PhoneAction(title: L10n.text("Open transactions"), symbol: "list.bullet.rectangle", prominent: false) {
+          push(.journal(.group(id)))
         }
       } else { missing }
     case .watchlist(let id):
@@ -153,6 +131,38 @@ struct PhoneEntityDetail: View {
     }
   }
 
+  @ViewBuilder private func ledger(_ target: LedgerDetailTarget) -> some View {
+    if let owner = target.resolve(in: model.document) {
+      switch owner {
+      case .account(let row):
+        summary(row.name, subtitle: row.currency, kind: .account, id: row.id)
+        ledgerActions(target, note: row.note, inactive: row.retired == true)
+      case .portfolio(let row):
+        summary(row.name, subtitle: nil, kind: .portfolio, id: row.id)
+        ledgerActions(target, note: row.note, inactive: row.retired == true)
+      }
+      PhoneLedgerReport(owner: owner, push: push)
+    } else { missing }
+  }
+
+  @ViewBuilder private func ledgerActions(_ target: LedgerDetailTarget, note: String?, inactive: Bool) -> some View {
+    if inactive {
+      PhoneCard { PhoneRow(title: L10n.text("Inactive"), symbol: "archivebox") }
+    } else {
+      ledgerImportActions(target)
+    }
+    if let note, !note.isEmpty {
+      PhoneCard {
+        FinancialContent(minHeight: 48) {
+          PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text")
+        }
+      }
+    }
+    PhoneAction(title: L10n.text("Open transactions"), symbol: "list.bullet.rectangle", prominent: false) {
+      push(.journal(.owner(target)))
+    }.accessibilityIdentifier("phone.ledger.open-transactions")
+  }
+
   private func ledgerImportActions(_ target: LedgerDetailTarget) -> some View {
     Menu {
       Button(L10n.text("CSV transactions")) { importLedger(.csv, target) }
@@ -161,11 +171,6 @@ struct PhoneEntityDetail: View {
       Label(L10n.text("Import transactions"), systemImage: "square.and.arrow.down")
         .frame(minHeight: 44)
     }.buttonStyle(.bordered)
-  }
-
-  private func ownerRows(_ id: String, type: String) -> some View {
-    PhoneBookingRows(rows: model.document.transactions.filter { $0.ownerId == id && $0.ownerType == type }
-      .sorted { $0.date > $1.date }, push: push)
   }
 
   @ViewBuilder private func security(_ row: Security) -> some View {
@@ -261,17 +266,22 @@ struct PhoneEntityEditor: View {
   @State private var groupWeights = GroupWeightDraft()
   @State private var memberSearch = ""
   @State private var showInactiveMembers = false
-  @State private var deletingGroup = false
+  @State private var retired = false
+  @State private var deleting = false
   @State private var selectedSecurities: Set<String> = []
   @State private var amount = ""
   @State private var start = Date()
   @State private var interval = 1
   @State private var automatic = false
 
-  init(kind: PhoneEntity, id: String?, stamp: DocumentStamp, close: @escaping () -> Void) {
+  let onDelete: () -> Void
+
+  init(kind: PhoneEntity, id: String?, stamp: DocumentStamp, close: @escaping () -> Void,
+       onDelete: @escaping () -> Void) {
     self.kind = kind
     self.id = id
     self.close = close
+    self.onDelete = onDelete
     _expected = State(initialValue: stamp)
   }
 
@@ -280,13 +290,17 @@ struct PhoneEntityEditor: View {
       PhoneCard {
         PhoneField(label: L10n.text("Name"), value: $name).padding(13)
         if kind == .security || kind == .account {
-          PhoneField(label: L10n.text("Currency"), value: $currency).padding(13).disabled(kind == .account && id != nil)
+          PhoneField(label: L10n.text("Currency"), value: $currency).padding(13)
         }
         if kind == .security {
           PhoneField(label: "ISIN", value: $isin).padding(13)
           PhoneField(label: "Ticker", value: $ticker).padding(13)
         }
         if kind == .portfolio || kind == .plan { accountPicker }
+        if kind == .account || kind == .portfolio {
+          Toggle(L10n.text(kind == .account ? "Account active" : "Active"),
+            isOn: Binding(get: { !retired }, set: { retired = !$0 })).padding(13)
+        }
         if kind == .plan {
           Picker(L10n.text("Securities account"), selection: $portfolio) {
             Text(L10n.text("None")).tag("")
@@ -316,13 +330,17 @@ struct PhoneEntityEditor: View {
       if kind == .watchlist { choices(.security, selection: $selectedSecurities) }
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
         .disabled(WorkbenchFormat.trimmed(name).isEmpty)
-      if kind == .group, id != nil {
-        PhoneAction(title: L10n.text("Delete group"), symbol: "trash", prominent: false) { deletingGroup = true }
-          .confirmationDialog(L10n.text("Delete account group?"), isPresented: $deletingGroup,
+      if id != nil, kind != .security {
+        PhoneAction(title: kind == .group ? L10n.text("Delete group") : L10n.text("Delete …"),
+          symbol: "trash", prominent: false) { deleting = true }
+          .accessibilityIdentifier("phone.entity.delete")
+          .confirmationDialog(L10n.text("Delete %@?", kind.title), isPresented: $deleting,
                               titleVisibility: .visible) {
-            Button(L10n.text("Delete group"), role: .destructive, action: removeGroup)
+            Button(L10n.text("Delete"), role: .destructive, action: remove)
           } message: {
-            Text(L10n.text("The accounts, portfolios and their transactions remain in the portfolio."))
+            Text(kind == .group
+              ? L10n.text("The accounts, portfolios and their transactions remain in the portfolio.")
+              : L10n.text("The entry will be removed from the current portfolio."))
           }
       }
     }
@@ -331,7 +349,7 @@ struct PhoneEntityEditor: View {
   }
 
   private var accountPicker: some View {
-    Picker(L10n.text("Cash account"), selection: $account) {
+    Picker(L10n.text(kind == .portfolio ? "Reference Account" : "Cash account"), selection: $account) {
       Text(L10n.text("None")).tag("")
       ForEach(model.document.accounts) { Text($0.name).tag($0.id) }
     }.padding(13)
@@ -390,12 +408,29 @@ struct PhoneEntityEditor: View {
     }
   }
 
-  private func removeGroup() {
-    guard !hidden, model.session.requireCurrentDocument(expected),
-      let row = model.document.portfolioGroups?.first(where: { $0.id == id }) else { return }
-    if model.session.updateDocument("Kontengruppe gelöscht", statusMessage: nil, {
-      try removePortfolioGroup(row, from: &$0)
-    }) { close() }
+  private func remove() {
+    guard !hidden, model.session.requireCurrentDocument(expected), let id else { return }
+    let description = switch kind {
+    case .account: "Konto gelöscht"
+    case .portfolio: "Depot gelöscht"
+    case .group: "Kontengruppe gelöscht"
+    case .watchlist: "Watchlist gelöscht"
+    case .plan: "Sparplan gelöscht"
+    case .security: ""
+    }
+    guard !description.isEmpty else { return }
+    if model.session.updateDocument(description, statusMessage: nil, { document in
+      switch kind {
+      case .account: try removeLedgerOwner(.account(id), from: &document)
+      case .portfolio: try removeLedgerOwner(.portfolio(id), from: &document)
+      case .group:
+        guard let row = document.portfolioGroups?.first(where: { $0.id == id }) else { return }
+        try removePortfolioGroup(row, from: &document)
+      case .watchlist: document.watchlists.removeAll { $0.id == id }
+      case .plan: document.plans.removeAll { $0.id == id }
+      case .security: break
+      }
+    }) { onDelete() }
   }
 
   private func choices(_ entity: PhoneEntity, selection: Binding<Set<String>>) -> some View {
@@ -423,9 +458,13 @@ struct PhoneEntityEditor: View {
         currency = row.currency; note = row.note ?? ""; ticker = row.ticker ?? ""; isin = row.isin ?? ""
       }
     case .account:
-      if let row = document.accounts.first(where: { $0.id == id }) { currency = row.currency; note = row.note ?? "" }
+      if let row = document.accounts.first(where: { $0.id == id }) {
+        currency = row.currency; note = row.note ?? ""; retired = row.retired == true
+      }
     case .portfolio:
-      if let row = document.portfolios.first(where: { $0.id == id }) { account = row.referenceAccountId ?? ""; note = row.note ?? "" }
+      if let row = document.portfolios.first(where: { $0.id == id }) {
+        account = row.referenceAccountId ?? ""; note = row.note ?? ""; retired = row.retired == true
+      }
     case .group:
       if let row = document.portfolioGroups?.first(where: { $0.id == id }) {
         selectedAccounts = Set(row.accountIds); selectedPortfolios = Set(row.portfolioIds)
@@ -455,13 +494,11 @@ struct PhoneEntityEditor: View {
           row.note = optional(note); row.ticker = optional(ticker); row.isin = optional(isin)
           put(row, into: &document.securities)
         case .account:
-          var row = document.accounts.first { $0.id == id } ?? Account(id: id, name: name, currency: currency)
-          row.name = name; row.currency = try WorkbenchFormat.validatedCurrency(currency); row.note = optional(note)
-          put(row, into: &document.accounts)
+          try saveLedgerAccount(id: self.id, name: name, currency: currency, note: optional(note),
+            retired: retired, in: &document)
         case .portfolio:
-          var row = document.portfolios.first { $0.id == id } ?? Portfolio(id: id, name: name)
-          row.name = name; row.referenceAccountId = optional(account); row.note = optional(note)
-          put(row, into: &document.portfolios)
+          try saveLedgerPortfolio(id: self.id, name: name, reference: optional(account),
+            note: optional(note), retired: retired, in: &document)
         case .group:
           let original = document.portfolioGroups?.first { $0.id == id }
           try savePortfolioGroup(in: &document, original: original, id: id, name: name,
