@@ -104,7 +104,7 @@ struct PhoneSecurityDiscovery: View {
   }
 
   private func search() {
-    guard model.isReady, task == nil, !WorkbenchFormat.trimmed(query).isEmpty else { return }
+    guard model.isReady, !model.isPreview, task == nil, !WorkbenchFormat.trimmed(query).isEmpty else { return }
     reset()
     let current = request
     do {

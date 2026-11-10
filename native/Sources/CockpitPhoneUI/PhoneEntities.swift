@@ -270,6 +270,7 @@ struct PhoneEntityEditor: View {
   @State private var currency = "EUR"
   @State private var isin = ""
   @State private var wkn = ""
+  @State private var quoteSource = SecurityQuoteDraft()
   @State private var ticker = ""
   @State private var account = ""
   @State private var selectedAccounts: Set<String> = []
@@ -303,13 +304,9 @@ struct PhoneEntityEditor: View {
         }
         if kind == .security {
           PhoneField(label: "ISIN", value: $isin).padding(13)
-          PhoneField(label: "Ticker", value: $ticker).padding(13)
+          PhoneField(label: tickerLabel, value: $ticker).padding(13)
           PhoneField(label: "WKN", value: $wkn).padding(13)
           Toggle(L10n.text("Active"), isOn: Binding(get: { !retired }, set: { retired = !$0 })).padding(13)
-          if let feed = suggested?.feed {
-            PhoneRow(title: L10n.text("Search Provider"),
-              value: SecurityDiscoveryProvider(rawValue: feed)?.title ?? feed)
-          }
         }
         if kind == .portfolio { accountPicker }
         if kind == .account || kind == .portfolio {
@@ -324,6 +321,7 @@ struct PhoneEntityEditor: View {
         groupMembers
       }
       if kind == .watchlist { watchlistChoices }
+      if kind == .security { PhoneQuoteSourceForm(source: $quoteSource) }
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
         .disabled(WorkbenchFormat.trimmed(name).isEmpty)
       if id != nil, kind != .security, kind != .plan {
@@ -446,6 +444,13 @@ struct PhoneEntityEditor: View {
     }
   }
 
+  private var tickerLabel: String {
+    if quoteSource.feed == "ECBSDW" { return L10n.text("Data Series ID") }
+    if quoteSource.feed == "EUROSTATHICP" { return L10n.text("Region Code") }
+    if quotePairExamples[quoteSource.feed] != nil { return L10n.text("Trading Pair") }
+    return L10n.text("Ticker")
+  }
+
   private func load() {
     guard !loaded else { return }
     loaded = true
@@ -457,6 +462,7 @@ struct PhoneEntityEditor: View {
       ticker = suggested.ticker ?? ""
       isin = suggested.isin ?? ""
       wkn = suggested.wkn ?? ""
+      quoteSource = SecurityQuoteDraft(suggested)
       return
     }
     guard let id else { return }
@@ -466,6 +472,7 @@ struct PhoneEntityEditor: View {
       if let row = model.security(id) {
         currency = row.currency; note = row.note ?? ""; ticker = row.ticker ?? ""; isin = row.isin ?? ""
         wkn = row.wkn ?? ""; retired = row.retired == true
+        quoteSource = SecurityQuoteDraft(row)
       }
     case .account:
       if let row = document.accounts.first(where: { $0.id == id }) {
@@ -494,9 +501,19 @@ struct PhoneEntityEditor: View {
       let ok = model.session.updateDocument("Updated portfolio details", statusMessage: L10n.text("Saved locally")) { document in
         switch kind {
         case .security:
-          var row = document.securities.first { $0.id == id } ?? suggested ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
-          row.name = name; row.currency = try WorkbenchFormat.validatedCurrency(currency)
-          row.note = optional(note); row.ticker = optional(ticker); row.isin = optional(isin)
+          let current = document.securities.first { $0.id == id }
+          if self.id != nil, current == nil {
+            throw ViewInputError(L10n.text("This security has been removed."))
+          }
+          var row = current ?? suggested ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
+          let currency = try WorkbenchFormat.validatedCurrency(currency)
+          try validateSecurityQuoteCurrency(currency, previous: row, current: current,
+            ticker: ticker, feed: quoteSource.feed, document: document)
+          row.name = name
+          row.currency = currency
+          row.note = optional(note)
+          row.ticker = optional(ticker)
+          row.isin = try validatedSecurityISIN(isin, previous: (current ?? suggested)?.isin)
           row.wkn = optional(wkn.uppercased())
           if retired || row.retired != nil { row.retired = retired }
           if let suggested {
@@ -505,6 +522,7 @@ struct PhoneEntityEditor: View {
             row.latest = quote.price
             row.latestDetails = quote.details
           }
+          try quoteSource.apply(to: &row, original: current)
           put(row, into: &document.securities)
         case .account:
           try saveLedgerAccount(id: self.id, name: name, currency: currency, note: optional(note),

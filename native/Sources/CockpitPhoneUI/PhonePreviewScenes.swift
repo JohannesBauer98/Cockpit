@@ -10,7 +10,7 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys",
-    "security-detail", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "security-detail", "security-discovery", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
@@ -50,6 +50,14 @@ import PortfolioIO
       case "history": route = .history
       case "api-keys": route = .apiKeys
       case "security-detail": route = .security(security.id)
+      case "security-discovery": route = .securityDiscovery
+      case "security-market":
+        _ = model.session.updateDocument("Preview provider configuration", statusMessage: nil) { document in
+          document.securities[0].ticker = "TESTX"
+          document.securities[0].isin = "DE000SYNTH01"
+          document.securities[0].feed = "YAHOO"
+        }
+        route = .security(security.id)
       case "quote-history": route = .quoteHistory(security.id)
       case "quote-editor": route = .quoteEditor(security.id, .history, security.prices.first?.date)
       case "security-events":

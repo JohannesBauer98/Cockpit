@@ -48,6 +48,9 @@ identifiers, possible duplicates and any partial-response warnings before
 creating a security. Use `PhoneQuoteRefresh` on securities and watchlist
 pages: offer only the update modes available to the current selection, show
 progress with Cancel, and keep any provider warnings available after the run.
+In `PhoneQuoteSourceForm`, group the historical and latest sources separately.
+Reveal settings only when they apply to the selected provider and validate
+both forms with the shared `SecurityQuoteDraft`.
 
 For dashboard layouts, use labeled move actions in the column and widget menus
 on iPhone. Display columns in order down the page. Use the shared widget

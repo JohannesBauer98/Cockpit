@@ -236,6 +236,15 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(dividend.label.contains("3,42"), dividend.label)
     tap(refresh, in: app)
     XCTAssertTrue(app.staticTexts["No dividend events changed"].waitForExistence(timeout: 10))
+    app.buttons["Back"].tap()
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["Quote Source"], in: app)
+    tap(app.buttons["phone.security.latest-provider"], in: app)
+    tap(app.buttons["Manual"], in: app)
+    tap(app.buttons["Save"], in: app)
+    tap(app.buttons["phone.quotes.update"], in: app)
+    XCTAssertTrue(app.buttons["Historical quotes"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["Historical and latest quotes"].exists)
   }
 
   @MainActor
