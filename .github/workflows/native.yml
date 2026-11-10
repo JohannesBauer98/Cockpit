@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      commit: ${{ steps.tag.outputs.commit }}
+      tag-object: ${{ steps.tag.outputs.tag-object }}
     steps:
       - name: Require a new version tag from a trusted actor
         env:
@@ -57,12 +57,13 @@ jobs:
         id: tag
         run: |
           commit=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
-          if [[ "$(git rev-parse --verify "${GITHUB_REF}^{commit}")" != "$commit" ]] ||
+          tag_object=$(git rev-parse --verify "$GITHUB_REF")
+          if [[ "$(git rev-parse --verify "${tag_object}^{commit}")" != "$commit" ]] ||
              ! git merge-base --is-ancestor "$commit" HEAD; then
             echo '::error::The release tag must still point to a commit on main.'
             exit 1
           fi
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "tag-object=$tag_object" >> "$GITHUB_OUTPUT"
 
   plan:
     needs: release-source
@@ -243,11 +244,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_COMMIT: ${{ needs.release-source.outputs.commit }}
+          RELEASE_TAG_OBJECT: ${{ needs.release-source.outputs.tag-object }}
         run: |
           tag="$GITHUB_REF_NAME"
-          current_commit=$(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha)
-          if [[ "$current_commit" != "$RELEASE_COMMIT" ]]; then
+          current_tag_object=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)
+          if [[ "$current_tag_object" != "$RELEASE_TAG_OBJECT" ]]; then
             echo '::error::The release tag moved after the build started.'
             exit 1
           fi
