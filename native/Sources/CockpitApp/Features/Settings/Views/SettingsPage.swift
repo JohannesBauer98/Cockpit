@@ -9,12 +9,16 @@ import SwiftUI
 package struct SettingsPage: View {
   @ObservedObject package var model: FeatureModel
   @Binding package var showsInactiveAssets: Bool
+  let customizeSidebar: () -> Void
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var draft: SettingsDraft
   @State private var undo = false
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
-  package init(model: FeatureModel, showsInactiveAssets: Binding<Bool>) {
+  package init(
+    model: FeatureModel, showsInactiveAssets: Binding<Bool>, customizeSidebar: @escaping () -> Void
+  ) {
+    self.customizeSidebar = customizeSidebar
     self.model = model
     _showsInactiveAssets = showsInactiveAssets
     _draft = State(initialValue: SettingsDraft(document: model.document))
@@ -28,6 +32,13 @@ package struct SettingsPage: View {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(L10n.text("General"), L10n.text("Settings for all portfolios"))
         LanguageSettingRow()
+        Divider()
+        ActionLine(
+          symbol: "rectangle.leftthird.inset.filled", title: L10n.text("Sidebar"),
+          detail: L10n.text("Arrange groups and choose which destinations appear.")
+        ) {
+          Button(L10n.text("Customize Sidebar"), action: customizeSidebar)
+        }
         Divider()
         ActionLine(
           symbol: "eye", title: L10n.text("Show Inactive Items"),

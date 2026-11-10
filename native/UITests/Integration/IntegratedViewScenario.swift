@@ -46,6 +46,7 @@ try require(
     && chartTrendScale([0, .nan, .infinity]) == 1,
   "Relative chart values retain signs and proportions at any scale")
 
+try checkSidebarLayout()
 try checkAssetVisibility()
 try checkTaxonomyPresentation()
 
