@@ -78,27 +78,29 @@ Disk images use `Cockpit-<MAJOR.MINOR.PATCH>-macOS-<architecture>.dmg`, for exam
 
 The local signature is ad hoc. Both the disk image and the directory created by `package-native.py` include `macOS First Launch.txt`, copied from `docs/macos-first-launch.txt`, explaining the missing Apple notarization and the **Open Anyway** steps. Keep this text synchronized with the README installation instructions.
 
-GitHub Actions uses the same naming rule and publishes the disk image and matching source archive when a `vMAJOR.MINOR.PATCH` tag is pushed. The tag without its leading `v`, the app version, and the version in the DMG filename must agree. Tag a checked commit containing the release workflow. Repository access is required for downloads from a private release.
+GitHub Actions uses the same naming rule. Follow the [release procedure](../.github/WORKFLOWS.md#start-a-release) to build on the local runners and publish the disk image and matching source archive to GitHub Releases. Repository access is required for downloads from a private release.
 
 ## CI runners
 
 Owner-authored pull requests from this repository use local runners when the
 repository owner triggers the run. The native gate also uses them for
-owner-triggered pushes to `main`. Jobs select the following labels:
+owner-triggered pushes to `main` and for new version tags on `main` created by
+the owner or the configured Factory App. Jobs select the following labels:
 
 | Jobs | Required labels |
 | --- | --- |
 | Native planning, tooling, and the final `native` status, screenshot planning, and factory configuration | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
 | Native tests, app builds, and screenshot capture | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos` |
 
-Keep Docker Desktop and the `cockpit-actions-linux` container running, and keep
+Keep Docker Desktop and at least one `cockpit-linux` container running, and keep
 the Mac signed in with the `cockpit-macos` runner service active. The Linux
-container needs Git, Python, Node.js, and GitHub CLI. Keep it dedicated to Cockpit
-with no host data mounts or Docker socket. The Mac needs the supported Swift
-toolchain and a graphical session for screenshots. Pull requests from forks or
-other contributors, release tags, and publishing workflows use GitHub-hosted
-runners. A manual native run can select `runner: self-hosted` when dispatched
-by the repository owner.
+container needs Git, Python, Node.js, GitHub CLI, `zip`, and `unzip`. A second
+Linux runner can handle independent jobs in parallel. Keep the containers
+dedicated to Cockpit with no host data mounts or Docker socket. The Mac needs
+the supported Swift toolchain and a graphical session for screenshots. Pull
+requests from forks or other contributors, version-tag authorization, and
+publishing use GitHub-hosted runners. A manual native run can select
+`runner: self-hosted` when dispatched by the repository owner.
 
 ## Factory checks and ownership
 
