@@ -248,6 +248,26 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testPPIDSignInSignOutAndCancel() {
+    continueAfterFailure = false
+    let app = launch(ppAccount: true)
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["phone.settings.pp-account"], in: app)
+    tap(app.buttons["phone.pp.sign-in"], in: app)
+    let signedIn = app.staticTexts["Signed in with Portfolio Performance ID"]
+    XCTAssertTrue(signedIn.waitForExistence(timeout: 20), app.debugDescription)
+    tap(app.buttons["phone.pp.sign-out"], in: app)
+    XCTAssertTrue(app.staticTexts["Signed out of the PP quote service"].waitForExistence(timeout: 10))
+
+    tap(app.buttons["phone.pp.sign-in"], in: app)
+    tap(app.buttons["phone.pp.cancel"], in: app)
+    XCTAssertTrue(app.staticTexts["Sign-in canceled"].waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertFalse(signedIn.exists)
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
@@ -694,11 +714,12 @@ final class CockpitPhoneUITests: XCTestCase {
 
   @MainActor
   private func launch(language: String = "en", importFixtures: [String: String] = [:],
-                      marketData: Bool = false) -> XCUIApplication {
+                      marketData: Bool = false, ppAccount: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--phone-test-session", UUID().uuidString, "-interfaceLanguage", language,
                            "-AppleLanguages", "(\(language))"]
     if marketData { app.launchArguments.append("--phone-test-market-data") }
+    if ppAccount { app.launchArguments.append("--phone-test-pp-account") }
     app.launchEnvironment = importFixtures
     app.launch()
     return app

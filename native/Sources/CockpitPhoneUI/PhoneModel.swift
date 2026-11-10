@@ -27,7 +27,7 @@ import PortfolioPersistence
   let dividendDownloads: DividendDownloads
   private let quoteDownloads: QuoteDownloads
   let searchSecurities: @MainActor (String, String, String?) async throws -> SecuritySearchResponse
-  let ppAuthentication: PPAuthentication
+  let ppAccount: PhonePPAccountSession
   private var importTask: Task<Void, Never>?
   private var currentReport = UUID()
 
@@ -86,14 +86,14 @@ import PortfolioPersistence
   } }
 
   init(directory: URL, sampleURL: URL?, preview: Bool = false, quoteDownloads: QuoteDownloads = QuoteDownloads(),
-       dividendDownloads: DividendDownloads = DividendDownloads(),
+       dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
        searchSecurities: @escaping @MainActor (String, String, String?) async throws -> SecuritySearchResponse = {
          try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
        }) {
     self.searchSecurities = searchSecurities
     self.dividendDownloads = dividendDownloads
     self.quoteDownloads = quoteDownloads
-    ppAuthentication = PPAuthentication()
+    self.ppAccount = ppAccount ?? PhonePPAccountSession(preview: preview)
     self.sampleURL = sampleURL
     self.preview = preview
     let today = preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()
@@ -168,7 +168,7 @@ import PortfolioPersistence
       defer { if stamp.identity == expected.identity { quoteUpdating = false } }
       do {
         let batch = try await QuoteUpdateBatch.download(
-          selected, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAuthentication,
+          selected, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAccount.authentication,
           isCurrent: { stamp.identity == expected.identity }, didFinish: { quoteProgress += 1 })
         guard expected == stamp else {
           quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
