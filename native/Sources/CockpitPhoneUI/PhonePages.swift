@@ -151,7 +151,7 @@ struct PhoneSectionPage: View {
     case .securities: securities
     case .accounts: PhoneLedgerList(push: push)
     case .groups: entities(.group)
-    case .watchlists: entities(.watchlist)
+    case .watchlists: PhoneWatchlists(push: push)
     case .plans: entities(.plan)
     case .transactions: PhoneBookingList(push: push)
     case .allocation: PhoneAllocation(showsClassifications: $showsClassifications, taxonomy: $selectedTaxonomy, push: push)

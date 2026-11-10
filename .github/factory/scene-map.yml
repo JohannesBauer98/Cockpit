@@ -366,6 +366,12 @@
   "native/Modules/App/AppPresentation/InvestmentPlanFormDraft.swift": [
     "plans"
   ],
+  "native/Modules/App/AppPresentation/PriceEditOperations.swift": [
+    "security-detail"
+  ],
+  "native/Modules/App/AppPresentation/WatchlistDraft.swift": [
+    "watchlist"
+  ],
   "native/Modules/App/AppPresentation/LedgerDetailReport.swift": [
     "portfolio-detail",
     "portfolio-positions",

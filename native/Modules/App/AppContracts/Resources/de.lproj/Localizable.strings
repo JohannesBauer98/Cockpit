@@ -642,6 +642,7 @@
 "Hide the last series to show an empty chart." = "Blende die letzte Reihe aus, um ein leeres Diagramm zu erhalten.";
 "Hide" = "Ausblenden";
 "Historical Quote Chart" = "Historischer Kursverlauf";
+"Manage Quotes" = "Kurse verwalten";
 "Historical Quotes" = "Historische Kurse";
 "Historical and latest quotes" = "Historische und letzte Kurse";
 "Historical quotes in %@" = "Historische Kurse in %@";
@@ -2236,3 +2237,9 @@
 "Target: %@" = "Soll: %@";
 "Add assignments" = "Zuordnungen hinzufügen";
 "Asset type" = "Anlagentyp";
+
+/* Watchlist browsing */
+"All Watchlists" = "Alle Watchlists";
+"List order" = "Listenreihenfolge";
+"Sort by" = "Sortieren nach";
+"Saved in Files" = "In Dateien gespeichert";

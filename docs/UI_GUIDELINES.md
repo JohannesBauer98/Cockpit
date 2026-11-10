@@ -54,6 +54,10 @@ separately from securities value, and open the transaction journal with the
 current account, portfolio or group selected. On iPhone, use an expandable row
 for position metrics and a separate action to open the security.
 
+In iPhone file flows, prepare the snapshot before presenting the system
+picker. Show the saved filename only after the picker confirms the export.
+Allow cancellation without changing the open portfolio.
+
 On iPhone, check touch targets, scrolling and keyboard dismissal, and exercise
 VoiceOver and larger text in addition to the applicable items below. Capture
 iPhone scenes separately from Mac scenes; a macOS render at iPhone width does

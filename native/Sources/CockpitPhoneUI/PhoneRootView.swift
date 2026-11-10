@@ -8,9 +8,10 @@ import UniformTypeIdentifiers
 
 enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML
-  case section(AppSection)
+  case section(AppSection), watchlistAll
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
+  case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
   case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
 
@@ -31,7 +32,16 @@ enum PhoneRoute: Hashable {
     case .portfolio: L10n.text("Portfolio details")
     case .group: L10n.text("Account Group")
     case .watchlist: L10n.text("Watchlist")
+    case .watchlistAll: L10n.text("All Watchlists")
     case .plan: L10n.text("Investment Plan")
+    case .quoteHistory: L10n.text("Quotes")
+    case .quoteEditor(_, let target, let date):
+      switch (target, date) {
+      case (.latest, nil): L10n.text("Add latest quote")
+      case (.latest, _): L10n.text("Edit latest quote")
+      case (.history, nil): L10n.text("Enter Historical Quote")
+      case (.history, _): L10n.text("Edit historical quote")
+      }
     case .booking: L10n.text("Transaction details")
     case .journal: L10n.text("Transactions")
     case .newLedgerBooking: L10n.text("New transaction")
@@ -69,6 +79,12 @@ enum PhoneExportKind {
   }
 }
 
+private struct PhoneExportRequest: Identifiable {
+  let id = UUID()
+  let kind: PhoneExportKind
+  let document: PhoneExport
+}
+
 @MainActor public struct PhoneRootView: View {
   @Environment(\.colorScheme) private var scheme
   @Environment(\.scenePhase) private var scenePhase
@@ -77,11 +93,11 @@ enum PhoneExportKind {
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
   @State private var path: [PhoneRoute]
   @State private var importKind = PhoneImportKind.backup
-  @State private var exportKind = PhoneExportKind.backup
   @State private var isImporting = false
   @State private var importStamp: DocumentStamp?
   @State private var isExporting = false
-  @State private var exportDocument: PhoneExport?
+  @State private var exportRequest: PhoneExportRequest?
+  @State private var exportedFilename: String?
   @State private var showsClassifications = false
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
@@ -169,14 +185,22 @@ enum PhoneExportKind {
     .environmentObject(model)
     .fileImporter(isPresented: $isImporting, allowedContentTypes: importKind.types,
       allowsMultipleSelection: importKind == .pdf, onCompletion: readFiles)
-    .fileExporter(isPresented: $isExporting, document: exportDocument,
-      contentType: exportKind.type, defaultFilename: exportKind.name) { result in
-        exportDocument = nil
-        if case .failure(let error) = result { model.error = error.localizedDescription }
-      }
+    .fileExporter(isPresented: $isExporting, document: exportRequest?.document,
+      contentTypes: exportRequest.map { [$0.kind.type] } ?? [],
+      defaultFilename: exportRequest?.kind.name, onCompletion: { result in
+        exportRequest = nil
+        switch result {
+        case .success(let url): exportedFilename = url.lastPathComponent
+        case .failure(let error): model.error = error.localizedDescription
+        }
+      }, onCancellation: { exportRequest = nil })
+    .onChange(of: exportRequest?.id) { _, id in
+      if id != nil { isExporting = true }
+    }
     .onChange(of: model.session.documentIdentity) {
       selectedTaxonomy = ""
       selectedDashboard = ""
+      exportedFilename = nil
       selectedPerformanceProfile = ""
       if renderedRoute != .home { path = [.home] }
     }
@@ -292,7 +316,7 @@ enum PhoneExportKind {
     case .reportSettings: PhoneReportSettings()
     case .ledgerReportSettings: PhoneReportSettings(showsScope: false)
     case .section(.transfer):
-      PhoneTransfer(choose: { beginImport($0) }, export: export)
+      PhoneTransfer(exportedFilename: exportedFilename, choose: { beginImport($0) }, export: export)
     case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
     case .section(.dashboards): PhoneDashboards(selectedID: $selectedDashboard, push: push)
     case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
@@ -317,6 +341,17 @@ enum PhoneExportKind {
         }.accessibilityIdentifier("phone.xml.apply")
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
           .accessibilityIdentifier("phone.xml.cancel")
+      }
+    case .quoteHistory(let id):
+      PhoneQuoteHistory(securityID: id, push: push)
+    case .quoteEditor(let id, let target, let day):
+      if let security = model.security(id) {
+        let original = target == .latest ? security.latest : security.prices.first { $0.date == day }
+        if day == nil || original?.date == day {
+          PhoneQuoteEditor(security: security, original: original, target: target, stamp: model.stamp, close: back)
+        } else {
+          PhoneEmpty(title: L10n.text("The quote has changed. Reopen the editor."), symbol: "calendar")
+        }
       }
     case .journal(let scope): PhoneBookingList(initialScope: scope, push: push)
     case .newLedgerBooking(let target):
@@ -343,6 +378,7 @@ enum PhoneExportKind {
       PhoneEntityDetail(route: route, push: push,
         importLedger: { beginImport($0, ledger: $1) },
         importQuotes: { beginImport(.quotes, security: $0) })
+    case .watchlistAll: PhoneWatchlistMembers(list: nil, push: push)
     case .history: PhoneHistory()
     case .onboarding: PhoneOnboarding(push: push)
     case .apiKeys: PhoneAPIKeys()
@@ -405,10 +441,10 @@ enum PhoneExportKind {
 
   private func readFiles(_ result: Result<[URL], Error>) {
     defer { importStamp = nil }
-    if let importStamp, !model.session.requireCurrentDocument(importStamp) { return }
     do {
       let urls = try result.get()
       guard let url = urls.first else { return }
+      if let importStamp, !model.session.requireCurrentDocument(importStamp) { return }
       switch importKind {
       case .backup, .xml:
         let access = url.startAccessingSecurityScopedResource()
@@ -425,7 +461,8 @@ enum PhoneExportKind {
 
   private func export(_ kind: PhoneExportKind) {
     do {
-      guard model.isReady else { return }
+      guard model.isReady, exportRequest == nil else { return }
+      exportedFilename = nil
       let data: Data
       switch kind {
       case .xml: data = try Data(exportPortfolioXML(model.document).utf8)
@@ -439,9 +476,7 @@ enum PhoneExportKind {
         try backup.write(to: file)
         data = try Data(contentsOf: file)
       }
-      exportKind = kind
-      exportDocument = PhoneExport(data)
-      isExporting = true
+      exportRequest = PhoneExportRequest(kind: kind, document: PhoneExport(data))
     } catch { model.error = error.localizedDescription }
   }
 }

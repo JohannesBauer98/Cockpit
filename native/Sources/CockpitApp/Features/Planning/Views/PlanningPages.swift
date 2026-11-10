@@ -164,31 +164,6 @@ package struct WatchlistsPage: View {
   }
 }
 
-package struct WatchlistMembership {
-  package let byList: [String: [Security]]
-  package let all: [Security]
-  package let hasAssignments: Bool
-
-  package init(lists: [Watchlist], securities: [Security]) {
-    let securitiesByID = Dictionary(
-      securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    var byList: [String: [Security]] = [:]
-    var all: [Security] = []
-    var allIDs: Set<String> = []
-    for list in lists {
-      var listIDs: Set<String> = []
-      let members = list.securityIds.compactMap { id in
-        listIDs.insert(id).inserted ? securitiesByID[id] : nil
-      }
-      byList[list.id] = members
-      all.append(contentsOf: members.filter { allIDs.insert($0.id).inserted })
-    }
-    self.byList = byList
-    self.all = all
-    hasAssignments = lists.contains { !$0.securityIds.isEmpty }
-  }
-}
-
 package struct WatchlistSecurityTable: View {
   @State private var order: [TableColumnSort<Security>] = []
   package let members: [Security]
@@ -209,9 +184,7 @@ package struct WatchlistSecurityTable: View {
           title: L10n.text("Identifier"),
           comparator: .text(
             "identifier",
-            {
-              [$0.ticker, $0.isin, $0.wkn].compactMap { $0 }.first { !$0.isEmpty }
-            }), order: $order
+            watchlistIdentifier), order: $order
         ).frame(width: 110, alignment: .leading)
         TableSortHeader(
           title: L10n.text("Currency"), comparator: .text("currency", { $0.currency }),
@@ -234,8 +207,7 @@ package struct WatchlistSecurityTable: View {
             } label: {
               columns(
                 name: assetStatusLabel(security.name, retired: security.retired),
-                identifier: [security.ticker, security.isin, security.wkn]
-                  .compactMap { $0 }.first { !$0.isEmpty } ?? "—",
+                identifier: watchlistIdentifier(security) ?? "—",
                 currency: security.currency
               ) {
                 Image(systemName: "chevron.right")
@@ -303,10 +275,7 @@ package struct WatchlistSheet: View {
       Section(L10n.text("%@ selected", String(members.count))) {
         SearchField(placeholder: L10n.text("Search for a security"), value: $search)
         ForEach(
-          visibility.securities(in: model.document).filter {
-            search.isEmpty || $0.name.localizedStandardContains(search)
-              || $0.isin?.localizedStandardContains(search) == true
-          }
+          watchlistCandidates(in: model.document, visibility: visibility, query: search)
         ) { item in
           Toggle(
             assetStatusLabel(item.name, retired: item.retired),
@@ -331,14 +300,7 @@ package struct WatchlistSheet: View {
     if model.updateDocument(
       "Watchlist gespeichert",
       { document in
-        let name = try WorkbenchFormat.validatedName(name)
-        let ids = (row?.securityIds ?? []).filter { members.contains($0) }
-        let newIds = document.securities.map(\.id).filter {
-          members.contains($0) && !ids.contains($0)
-        }
-        upsert(
-          Watchlist(id: row?.id ?? UUID().uuidString, name: name, securityIds: ids + newIds),
-          in: &document.watchlists)
+        try saveWatchlist(original: row, name: name, members: members, in: &document)
       })
     {
       dismiss()
