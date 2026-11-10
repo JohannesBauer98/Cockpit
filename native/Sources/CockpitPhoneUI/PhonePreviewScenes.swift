@@ -10,7 +10,7 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys",
-    "security-detail", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "security-detail", "quote-history", "quote-editor", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
@@ -50,6 +50,8 @@ import PortfolioIO
       case "history": route = .history
       case "api-keys": route = .apiKeys
       case "security-detail": route = .security(security.id)
+      case "quote-history": route = .quoteHistory(security.id)
+      case "quote-editor": route = .quoteEditor(security.id, .history, security.prices.first?.date)
       case "account-detail": route = .account(account.id)
       case "portfolio-detail": route = .portfolio(portfolio.id)
       case "group-detail": route = .group(group.id)

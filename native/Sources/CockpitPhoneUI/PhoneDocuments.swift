@@ -61,6 +61,7 @@ struct PhoneCreate: View {
 
 struct PhoneTransfer: View {
   @EnvironmentObject private var model: PhoneModel
+  let exportedFilename: String?
   let choose: (PhoneImportKind) -> Void
   let export: (PhoneExportKind) -> Void
 
@@ -77,6 +78,14 @@ struct PhoneTransfer: View {
       }
     }
     PhoneSection(L10n.text("Save a copy")) {
+      if let exportedFilename {
+        PhoneCard {
+          FinancialContent(minHeight: 48) {
+            PhoneRow(title: L10n.text("Saved in Files"), detail: exportedFilename, symbol: "checkmark.circle")
+              .accessibilityIdentifier("phone.export.saved")
+          }
+        }
+      }
       PhoneCard {
         exportRow(L10n.text("Database backup"), detail: L10n.text("Open this copy in Cockpit on Mac or iPhone."), kind: .backup)
         Divider().padding(.leading, 54)

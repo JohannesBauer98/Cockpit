@@ -17,6 +17,172 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testBackupRoundTripThroughFiles() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    addDeposit("83.42", in: app)
+    openTransfer(app)
+    let backup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Database backup")).firstMatch
+    tap(backup, in: app)
+
+    openLocalFiles(app)
+
+    let folder = "Cockpit-Test-" + UUID().uuidString.prefix(8)
+    let overflow = app.buttons["TopOverflowBarButtonItem"].firstMatch
+    XCTAssertTrue(overflow.waitForExistence(timeout: 8), app.debugDescription)
+    overflow.tap()
+    app.buttons["New Folder"].firstMatch.tap()
+    let field = app.textViews["DOC.inlineRenameField"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+    field.typeText(folder)
+    app.keyboards.buttons["Done"].tap()
+    let currentFolder = app.navigationBars.descendants(matching: .any)
+      .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
+    if !currentFolder.waitForExistence(timeout: 5) {
+      let location = app.collectionViews.cells.matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
+      XCTAssertTrue(location.waitForExistence(timeout: 10), app.debugDescription)
+      location.tap()
+    }
+    XCTAssertTrue(currentFolder.waitForExistence(timeout: 10), app.debugDescription)
+    let pickerSave = app.buttons["DOCPicker.actionButton"].firstMatch
+    XCTAssertTrue(pickerSave.waitForExistence(timeout: 10), app.debugDescription)
+    pickerSave.tap()
+    XCTAssertTrue(pickerSave.waitForNonExistence(timeout: 12), app.debugDescription)
+    let exported = app.descendants(matching: .any).matching(identifier: "phone.export.saved").firstMatch
+    XCTAssertTrue(exported.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(exported.label.contains("Cockpit-Backup.sqlite"), exported.label)
+
+    app.buttons["Overview"].tap()
+    tap(app.buttons["Portfolios"], in: app)
+    tap(app.buttons["New portfolio"], in: app)
+    let blankName = app.textFields["Portfolio name"]
+    tap(blankName, in: app)
+    blankName.typeText("Blank before restore")
+    tap(app.buttons["Create portfolio"], in: app)
+    XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
+
+    openTransfer(app)
+    tap(app.buttons["phone.import.backup"], in: app)
+    let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Cockpit-Backup")).firstMatch
+    if !currentFolder.waitForExistence(timeout: 4) {
+      openLocalFiles(app)
+      let location = app.collectionViews.cells.matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
+      XCTAssertTrue(location.waitForExistence(timeout: 10), app.debugDescription)
+      location.tap()
+    }
+    XCTAssertTrue(file.waitForExistence(timeout: 10), app.debugDescription)
+    file.tap()
+    XCTAssertTrue(currentFolder.waitForNonExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    app.buttons["Transactions"].tap()
+    assertJournalAmount("83,42", in: app)
+  }
+
+  @MainActor
+  private func openLocalFiles(_ app: XCUIApplication) {
+    let navigation = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].firstMatch
+    let local = app.staticTexts["On My iPhone"].firstMatch
+    let localTitle = navigation.descendants(matching: .any)
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "On My iPhone")).firstMatch
+    XCTAssertTrue(navigation.waitForExistence(timeout: 20), app.debugDescription)
+    for _ in 0..<6 {
+      if localTitle.exists { return }
+      if local.isHittable {
+        local.tap()
+        if localTitle.waitForExistence(timeout: 5) { return }
+      } else if navigation.buttons["BackButton"].isHittable {
+        navigation.buttons["BackButton"].tap()
+      } else if app.tabBars.buttons["Browse"].isHittable {
+        app.tabBars.buttons["Browse"].tap()
+      } else if app.buttons["Browse"].firstMatch.isHittable {
+        app.buttons["Browse"].firstMatch.tap()
+      }
+    }
+    XCTFail("Could not open the local Files location. " + app.debugDescription)
+  }
+
+  @MainActor
+  func testWatchlistMembershipAndSecurityNavigation() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.watchlists"], in: app)
+    tap(app.buttons["phone.watchlist.new"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Research list\n")
+    let search = app.textFields["Search for a security"]
+    tap(search, in: app)
+    search.typeText("Beispielaktie\n")
+    tap(app.switches["Synthetische Beispielaktie"], in: app)
+    tap(app.buttons["Save"], in: app)
+    let list = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Research list")).firstMatch
+    tap(app.buttons["phone.watchlist.all"], in: app)
+    let member = app.buttons["phone.watchlist.member.11111111-1111-4111-8111-111111111111"]
+    tap(member, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+    app.buttons["Back"].tap()
+    app.buttons["Back"].tap()
+    tap(list, in: app)
+    tap(app.buttons["Edit"], in: app)
+    tap(name, in: app)
+    name.typeText(" updated\n")
+    tap(app.switches["Synthetische Beispielaktie"], in: app)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertTrue(app.staticTexts["No securities assigned yet."].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Research list updated"].exists)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(app.staticTexts["No watchlists"].waitForExistence(timeout: 10))
+    assertExampleSecurity(app)
+  }
+
+  @MainActor
+  func testManualQuotesSeparateLatestFromHistory() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    assertExampleSecurity(app)
+    tap(app.buttons["phone.security.quotes"], in: app)
+    let addHistory = app.buttons["phone.quotes.add-history"]
+    tap(addHistory, in: app)
+    enterQuote("123.45", in: app)
+    let historical = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "123,45")).firstMatch
+    XCTAssertTrue(historical.waitForExistence(timeout: 10))
+
+    tap(app.buttons["Add latest quote"], in: app)
+    enterQuote("101.9", in: app)
+    let latest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "101,9")).firstMatch
+    XCTAssertTrue(latest.waitForExistence(timeout: 10))
+    XCTAssertTrue(historical.exists)
+
+    tap(addHistory, in: app)
+    enterQuote("151.25", in: app)
+    let replace = app.sheets.buttons["Replace Quote"]
+    XCTAssertTrue(replace.waitForExistence(timeout: 10))
+    replace.tap()
+    let updated = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "151,25")).firstMatch
+    XCTAssertTrue(updated.waitForExistence(timeout: 10))
+    XCTAssertFalse(historical.exists)
+    tap(updated, in: app)
+    tap(app.buttons["Delete Quote …"], in: app)
+    app.sheets.buttons["Delete"].tap()
+    XCTAssertTrue(updated.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(latest.exists)
+  }
+
+  @MainActor
+  private func enterQuote(_ value: String, in app: XCUIApplication) {
+    let field = app.textFields["Quote in EUR"]
+    tap(field, in: app)
+    field.typeText(value)
+    tap(app.buttons["Save"], in: app)
+  }
+
+  @MainActor
   func testGermanPrivacy() {
     continueAfterFailure = false
     let app = launch(language: "de")
@@ -37,24 +203,7 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    app.buttons["Transactions"].tap()
-    let add = app.buttons["phone.booking.new"]
-    XCTAssertTrue(add.waitForExistence(timeout: 10))
-    add.tap()
-
-    let owner = app.buttons["phone.booking.owner"].firstMatch
-    XCTAssertTrue(owner.waitForExistence(timeout: 10))
-    owner.tap()
-    app.buttons["Synthetisches Konto"].tap()
-
-    let amount = app.textFields["Amount"]
-    XCTAssertTrue(amount.waitForExistence(timeout: 10))
-    amount.tap()
-    amount.typeText("17.25")
-    let save = app.buttons["phone.booking.save"]
-    for _ in 0..<3 where !save.isHittable { app.scrollViews.firstMatch.swipeUp() }
-    XCTAssertTrue(save.isEnabled && save.isHittable)
-    save.tap()
+    addDeposit("17.25", in: app)
 
     let deposit = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "17,25")).firstMatch
     XCTAssertTrue(deposit.waitForExistence(timeout: 10))
@@ -399,6 +548,28 @@ final class CockpitPhoneUITests: XCTestCase {
     for _ in 0..<8 where !element.isHittable { app.scrollViews.firstMatch.swipeUp() }
     XCTAssertTrue(element.isHittable)
     element.tap()
+  }
+
+  @MainActor
+  private func addDeposit(_ value: String, in app: XCUIApplication) {
+    app.buttons["Transactions"].tap()
+    let add = app.buttons["phone.booking.new"]
+    XCTAssertTrue(add.waitForExistence(timeout: 10))
+    add.tap()
+
+    let owner = app.buttons["phone.booking.owner"].firstMatch
+    XCTAssertTrue(owner.waitForExistence(timeout: 10))
+    owner.tap()
+    app.buttons["Synthetisches Konto"].tap()
+
+    let amount = app.textFields["Amount"]
+    XCTAssertTrue(amount.waitForExistence(timeout: 10))
+    amount.tap()
+    amount.typeText(value)
+    let save = app.buttons["phone.booking.save"]
+    for _ in 0..<3 where !save.isHittable { app.scrollViews.firstMatch.swipeUp() }
+    XCTAssertTrue(save.isEnabled && save.isHittable)
+    save.tap()
   }
 
   @MainActor

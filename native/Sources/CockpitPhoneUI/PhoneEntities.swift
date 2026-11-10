@@ -102,19 +102,7 @@ struct PhoneEntityDetail: View {
     case .watchlist(let id):
       if let row = model.document.watchlists.first(where: { $0.id == id }) {
         summary(row.name, subtitle: nil, kind: .watchlist, id: id)
-        PhoneSection(L10n.text("Securities")) {
-          if row.securityIds.isEmpty { PhoneEmpty(title: L10n.text("No securities found"), symbol: "star") }
-          else {
-            PhoneCard {
-              ForEach(row.securityIds.compactMap(model.security)) { item in
-                Button { push(.security(item.id)) } label: {
-                  PhoneRow(title: item.name, detail: item.isin ?? item.currency,
-                           symbol: "chart.line.uptrend.xyaxis", next: true)
-                }.buttonStyle(.plain)
-              }
-            }
-          }
-        }
+        PhoneWatchlistMembers(list: row, push: push)
       } else { missing }
     case .plan(let id):
       if let row = model.document.plans.first(where: { $0.id == id }) { plan(row) } else { missing }
@@ -202,6 +190,9 @@ struct PhoneEntityDetail: View {
         }
       }
     }
+    PhoneAction(title: L10n.text("Manage Quotes"), symbol: "list.bullet", prominent: false) {
+      push(.quoteHistory(row.id))
+    }.accessibilityIdentifier("phone.security.quotes")
     PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false) {
       importQuotes(row.id)
     }
@@ -265,6 +256,7 @@ struct PhoneEntityDetail: View {
 
 struct PhoneEntityEditor: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let kind: PhoneEntity
   let id: String?
@@ -286,6 +278,7 @@ struct PhoneEntityEditor: View {
   @State private var retired = false
   @State private var deleting = false
   @State private var selectedSecurities: Set<String> = []
+  @State private var watchlistSearch = ""
 
   let onDelete: () -> Void
 
@@ -321,7 +314,7 @@ struct PhoneEntityEditor: View {
       if kind == .group {
         groupMembers
       }
-      if kind == .watchlist { choices(.security, selection: $selectedSecurities) }
+      if kind == .watchlist { watchlistChoices }
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
         .disabled(WorkbenchFormat.trimmed(name).isEmpty)
       if id != nil, kind != .security, kind != .plan {
@@ -425,13 +418,20 @@ struct PhoneEntityEditor: View {
     }) { onDelete() }
   }
 
-  private func choices(_ entity: PhoneEntity, selection: Binding<Set<String>>) -> some View {
-    PhoneSection(entity.title) {
-      PhoneCard {
-        ForEach(entity.rows(model.document)) { row in
-          Toggle(row.name, isOn: Binding(get: { selection.wrappedValue.contains(row.id) }, set: {
-            if $0 { selection.wrappedValue.insert(row.id) } else { selection.wrappedValue.remove(row.id) }
-          })).padding(13)
+  private var watchlistChoices: some View {
+    PhoneSection(L10n.text("%@ selected", String(selectedSecurities.count))) {
+      PhoneField(label: L10n.text("Search for a security"), value: $watchlistSearch)
+      let candidates = watchlistCandidates(in: model.document, visibility: visibility, query: watchlistSearch)
+      if candidates.isEmpty {
+        PhoneEmpty(title: L10n.text("No matching securities"), symbol: "magnifyingglass")
+      } else {
+        PhoneCard {
+          ForEach(candidates) { row in
+            Toggle(assetStatusLabel(row.name, retired: row.retired), isOn: Binding(
+              get: { selectedSecurities.contains(row.id) },
+              set: { if $0 { selectedSecurities.insert(row.id) } else { selectedSecurities.remove(row.id) } }
+            )).padding(13)
+          }
         }
       }
     }
@@ -491,8 +491,8 @@ struct PhoneEntityEditor: View {
           try savePortfolioGroup(in: &document, original: original, id: id, name: name,
             accounts: selectedAccounts, portfolios: selectedPortfolios, weights: groupWeights)
         case .watchlist:
-          put(Watchlist(id: id, name: name,
-            securityIds: document.securities.map(\.id).filter(selectedSecurities.contains)), into: &document.watchlists)
+          let original = document.watchlists.first { $0.id == self.id }
+          try saveWatchlist(original: original, name: name, members: selectedSecurities, in: &document)
         case .plan: break
         }
       }

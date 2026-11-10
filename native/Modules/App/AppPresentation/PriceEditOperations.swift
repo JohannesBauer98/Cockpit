@@ -1,9 +1,8 @@
 import AppContracts
-import AppInterface
 import Foundation
 import PortfolioCore
 
-package enum PriceEditTarget: String {
+package enum PriceEditTarget: String, Sendable {
   case history
   case latest
 }
@@ -52,4 +51,12 @@ package func applyManualPrice(
     if let replacement { security.prices.append(replacement) }
     security.prices.sort { $0.date < $1.date }
   }
+}
+
+package func manualPrice(amount: String, date: Date) throws -> Price {
+  let amount = try WorkbenchFormat.localizedDecimal(amount, label: L10n.text("Quote"))
+  guard (WorkbenchFormat.decimal(amount) ?? 0) > 0 else {
+    throw ViewInputError(L10n.text("The quote must be greater than zero."))
+  }
+  return Price(date: WorkbenchFormat.iso(date), value: amount)
 }

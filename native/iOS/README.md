@@ -18,8 +18,10 @@ Build output stays in `.local/phone-iphonesimulator` or `.local/phone-iphoneos`.
 Use **Open example portfolio** for the public synthetic data. To bring a real
 portfolio over, export a standalone database backup in Cockpit on Mac, then
 open the backup through Files on iPhone. The app copies it into its own
-container. Export a new backup to move edits back. Live SQLite files and their
-WAL sidecars are not used as a synchronization mechanism.
+container. To move edits back, choose **More → Import & Export → Database
+backup**, choose a location in Files and wait for Cockpit to show the saved
+filename. Open that copy on the Mac. Live SQLite files and their WAL sidecars
+are not used as a synchronization mechanism.
 
 The development target has all 15 main sections, shared reports, and local
 backup and restore. Under **Import & Export**, choose an import format. CSV
@@ -45,6 +47,14 @@ Under **More → Investment Plans**, set a monthly or weekly schedule for
 a security purchase, inbound delivery, deposit, withdrawal or interest.
 Review due dates before generating transactions. The plan detail links to
 the generated transactions; deleting the plan keeps them in the journal.
+
+Under **More → Watchlists**, open an individual list or **All Watchlists**.
+Search by name or identifier when adding members. The combined view shows
+each security once and uses the same inactive-security setting as the Mac.
+
+Open a security and choose **Manage Quotes** to edit the separate latest
+quote or add, replace and remove historical prices. If a historical date
+already has a price, Cockpit asks before replacing it.
 
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
