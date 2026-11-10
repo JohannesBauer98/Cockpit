@@ -82,10 +82,10 @@ GitHub Actions uses the same naming rule. Follow the [release procedure](../.git
 
 ## CI runners
 
-Owner-authored pull requests from this repository use local runners when the
-repository owner triggers the run. The native gate also uses them for
-owner-triggered pushes to `main` and for new version tags on `main` created by
-the owner or the configured Factory App. Jobs select the following labels:
+Owner-authored pull requests from this repository targeting `main` use local
+runners when the repository owner triggers the run. The native gate also uses
+them for new version tags on `main` created by the owner or the configured
+Factory App. Jobs select the following labels:
 
 | Jobs | Required labels |
 | --- | --- |
@@ -105,7 +105,7 @@ locally.
 
 ## Factory checks and ownership
 
-`factory/ownership.json` maps every tracked path to a module, its guide, checks and risk level. The first matching rule wins. High-risk changes select the complete integrated gate. Pull requests combine their selected native modules into one macOS job, sharing compiled dependencies with view checks and the debug app. Main and release tags always run the full gate and package a disk image. Release tags additionally run optimized native assertions and bypass restored Swift build caches.
+`factory/ownership.json` maps every tracked path to a module, its guide, checks and risk level. The first matching rule wins. High-risk changes select the complete integrated gate. Pull requests targeting `main` combine their selected native modules into one macOS job, sharing compiled dependencies with view checks and the debug app. Pushes to the branch do not start the native gate. Release tags run the full gate with optimized native assertions and package a disk image without restoring Swift build caches.
 
 The `app.presentation` entry is an explicit allowlist of audited styling, chart-height, heading, translation and declarative scene-map files. Changes confined to these files run the **complete** headless view suite (including localization, privacy and app-state checks) and build/sign the debug app; they omit separate native business-rule execution. A changed State file, unaudited view, shared financial component or contract promotes the combined plan to its owning checks. Never add a screen to this allowlist merely because it lives in `Views/`; first check its data mutations, report calculations and imports. New behavior must retain owning native regressions. UI scene updates, both launch languages and an isolated visible smoke test remain required for UI changes.
 
