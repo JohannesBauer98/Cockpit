@@ -163,8 +163,15 @@ private struct PhoneExportRequest: Identifiable {
             """.utf8))
         }
         self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, quoteDownloads: downloads,
-          dividendDownloads: dividendDownloads,
-          searchSecurities: { query, _, _ in
+          dividendDownloads: dividendDownloads, downloadRates: {
+            [
+              ExchangeRate(date: "2025-01-02", baseCurrency: "EUR", currency: "USD", rate: "1.02"),
+              ExchangeRate(date: "2025-06-27", baseCurrency: "EUR", currency: "USD", rate: "1.17"),
+              ExchangeRate(date: "2025-06-30", baseCurrency: "EUR", currency: "USD", rate: "1.18"),
+              ExchangeRate(date: "2025-06-27", baseCurrency: "EUR", currency: "CHF", rate: "0.94"),
+              ExchangeRate(date: "2025-06-30", baseCurrency: "EUR", currency: "CHF", rate: "0.95"),
+            ]
+          }, searchSecurities: { query, _, _ in
             SecuritySearchResponse(results: query == "TESTX" ? [
               SecuritySearchResult(provider: "YAHOO", symbol: "TESTX", name: "Synthetic listing",
                 currency: "EUR", isin: "DE000SYNTH01", exchange: "Test exchange"),

@@ -26,6 +26,7 @@ import PortfolioPersistence
   private var dividendTask: Task<Void, Never>?
   let dividendDownloads: DividendDownloads
   private let quoteDownloads: QuoteDownloads
+  private let downloadRates: @MainActor () async throws -> [ExchangeRate]
   let searchSecurities: @MainActor (String, String, String?) async throws -> SecuritySearchResponse
   let ppAccount: PhonePPAccountSession
   private var importTask: Task<Void, Never>?
@@ -87,12 +88,14 @@ import PortfolioPersistence
 
   init(directory: URL, sampleURL: URL?, preview: Bool = false, quoteDownloads: QuoteDownloads = QuoteDownloads(),
        dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
+       downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() },
        searchSecurities: @escaping @MainActor (String, String, String?) async throws -> SecuritySearchResponse = {
          try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
        }) {
     self.searchSecurities = searchSecurities
     self.dividendDownloads = dividendDownloads
     self.quoteDownloads = quoteDownloads
+    self.downloadRates = downloadRates
     self.ppAccount = ppAccount ?? PhonePPAccountSession(preview: preview)
     self.sampleURL = sampleURL
     self.preview = preview
@@ -130,7 +133,7 @@ import PortfolioPersistence
     providerTask = Task {
       defer { if !Task.isCancelled { updating = false } }
       do {
-        let downloaded = try await downloadECBRates()
+        let downloaded = try await downloadRates()
         try Task.checkCancellation()
         guard session.requireCurrentDocument(expected) else { return }
         session.updateDocument("Exchange rates updated") { document in
