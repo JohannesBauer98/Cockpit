@@ -170,6 +170,13 @@ struct PhoneSettings: View {
         button(L10n.text("Switch portfolio"), "folder", .documents)
       }
     }
+    PhoneSection(L10n.text("Data dates")) {
+      PhoneCard {
+        retrieval(L10n.text("Quotes"), activity: model.marketDataActivity.quotes)
+        Divider()
+        retrieval(L10n.text("Exchange Rates"), activity: model.marketDataActivity.exchangeRates)
+      }
+    }
     PhoneSection(L10n.text("Help")) {
       PhoneCard {
         button(L10n.text("Get started"), "questionmark.circle", .onboarding)
@@ -179,6 +186,20 @@ struct PhoneSettings: View {
     Color.clear.frame(height: 0).onAppear {
       draft = SettingsDraft(document: model.document)
       expected = model.stamp
+    }
+  }
+
+  private func retrieval(_ title: String, activity: MarketDataActivity.Retrieval) -> some View {
+    let format = Date.FormatStyle(date: .abbreviated, time: .shortened).locale(WorkbenchFormat.locale)
+    let checked = activity.lastChecked.map { $0.formatted(format) } ?? L10n.text("Not recorded")
+    let updated = activity.lastUpdated.map { $0.formatted(format) } ?? L10n.text("Not recorded")
+    return VStack(alignment: .leading, spacing: 6) {
+      PhoneRow(title: title, detail: L10n.text("Last checked"), symbol: "clock", value: checked, sensitive: false)
+      PhoneRow(title: L10n.text("Last downloaded change"), value: updated, sensitive: false)
+      if activity.failed {
+        Label(L10n.text("The last retrieval did not complete successfully."), systemImage: "exclamationmark.circle")
+          .font(.footnote).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
+      }
     }
   }
 

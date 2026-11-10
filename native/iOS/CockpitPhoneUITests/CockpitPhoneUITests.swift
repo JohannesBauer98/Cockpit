@@ -220,16 +220,7 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch(marketData: true)
     importExample(app)
-    app.buttons["Securities"].tap()
-    tap(app.buttons["phone.security.discover"], in: app)
-    let field = app.textFields["phone.discovery.query"]
-    tap(field, in: app)
-    field.typeText("TESTX")
-    tap(app.buttons["phone.discovery.search"], in: app)
-    XCTAssertTrue(app.staticTexts["Synthetic listing"].waitForExistence(timeout: 10))
-    tap(app.buttons["phone.discovery.use"], in: app)
-    tap(app.buttons["Save"], in: app)
-    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+    discoverSyntheticSecurity(app)
     tap(app.buttons["phone.quotes.update"], in: app)
     tap(app.buttons["Historical and latest quotes"], in: app)
     tap(app.buttons["phone.security.quotes"], in: app)
@@ -698,6 +689,154 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.entity.delete"], in: app)
     tap(app.sheets.buttons["Delete"], in: app)
     XCTAssertTrue(app.staticTexts["Transactions or investment plans use this security."].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
+  func testWatchlistQuoteUpdateAndRefreshAfterReopening() {
+    continueAfterFailure = false
+    let app = launch(marketData: true)
+    importExample(app)
+    discoverSyntheticSecurity(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.watchlists"], in: app)
+    tap(app.buttons["phone.watchlist.new"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Watch quote test\n")
+    tap(app.switches["Synthetic listing"], in: app)
+    tap(app.switches["Synthetische Beispielaktie"], in: app)
+    tap(app.buttons["Save"], in: app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Watch quote test")).firstMatch, in: app)
+    tap(app.buttons["phone.quotes.update"], in: app)
+    tap(app.buttons["Historical quotes"], in: app)
+    let listing = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetic listing")).firstMatch
+    tap(listing, in: app)
+    tap(app.buttons["phone.security.quotes"], in: app)
+    let historical = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "123,45")).firstMatch
+    let latest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "101,9")).firstMatch
+    XCTAssertTrue(historical.waitForExistence(timeout: 15))
+    XCTAssertFalse(latest.exists)
+
+    app.buttons["Overview"].tap()
+    tap(app.buttons["Portfolios"], in: app)
+    tap(app.buttons["New portfolio"], in: app)
+    let newPortfolio = app.textFields["Portfolio name"]
+    tap(newPortfolio, in: app)
+    newPortfolio.typeText("Quote refresh switch")
+    tap(app.buttons["Create portfolio"], in: app)
+    tap(app.buttons["Portfolios"], in: app)
+    let original = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@",
+      "phone.portfolio.recent", "synthetic")).firstMatch
+    tap(original, in: app)
+    app.buttons["Securities"].tap()
+    tap(listing, in: app)
+    tap(app.buttons["phone.security.quotes"], in: app)
+    XCTAssertTrue(latest.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(historical.exists)
+  }
+
+  @MainActor
+  private func discoverSyntheticSecurity(_ app: XCUIApplication) {
+    app.buttons["Securities"].tap()
+    tap(app.buttons["phone.security.discover"], in: app)
+    let field = app.textFields["phone.discovery.query"]
+    tap(field, in: app)
+    field.typeText("TESTX")
+    tap(app.buttons["phone.discovery.search"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetic listing"].waitForExistence(timeout: 10))
+    tap(app.buttons["phone.discovery.use"], in: app)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+  }
+
+  @MainActor
+  func testHistoricalQuoteCSVRoundTripThroughFiles() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    assertExampleSecurity(app)
+    tap(app.buttons["phone.security.quotes"], in: app)
+    tap(app.buttons["phone.quotes.add-history"], in: app)
+    enterQuote("123.45", in: app)
+    let quote = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "123,45")).firstMatch
+    XCTAssertTrue(quote.waitForExistence(timeout: 10))
+    tap(app.buttons["Export historical quotes as CSV …"], in: app)
+    let folder = saveExportInLocalFiles(app, prefix: "Cockpit-Quotes-Test")
+    let saved = app.descendants(matching: .any).matching(identifier: "phone.csv.saved").firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 10))
+    XCTAssertTrue(saved.label.contains("Cockpit-Quotes.csv"))
+
+    tap(quote, in: app)
+    tap(app.buttons["Delete Quote …"], in: app)
+    tap(app.sheets.buttons["Delete"], in: app)
+    XCTAssertTrue(quote.waitForNonExistence(timeout: 10))
+    tap(app.buttons["phone.quotes.import"], in: app)
+    tap(app.buttons["phone.import.choose"], in: app)
+    pickSavedFile(app, folder: folder, filePrefix: "Cockpit-Quotes")
+    tap(app.buttons["Import quotes"], in: app)
+    app.buttons["Back"].tap()
+    XCTAssertTrue(quote.waitForExistence(timeout: 10), app.debugDescription)
+  }
+
+  @MainActor
+  func testNamedCSVTransferAndDuplicateProtection() {
+    continueAfterFailure = false
+    let app = launch(importFixtures: [
+      "COCKPIT_TEST_IMPORT_CSV":
+        "Datum;Typ;Betrag;Währung;Konto;Gegenkonto\n2025-06-26;TRANSFER_OUT;19,23;EUR;Synthetisches Konto;Named reserve"
+    ])
+    importExample(app)
+    openAccounts(app)
+    tap(app.buttons["Add account"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Named reserve")
+    tap(app.buttons["Save"], in: app)
+
+    func openCSVPreview() {
+      openTransfer(app)
+      tap(app.buttons["phone.import.csv"], in: app)
+      tap(app.switches["Use account and portfolio names from each CSV row"], in: app)
+      tap(app.buttons["phone.import.choose"], in: app)
+    }
+    openCSVPreview()
+    tap(app.buttons["phone.import.commit"], in: app)
+    app.buttons["Transactions"].tap()
+    let transfer = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Transfer Out", "19,23")).firstMatch
+    tap(transfer, in: app)
+    let peer = app.buttons["phone.booking.counterpart"]
+    XCTAssertTrue(peer.waitForExistence(timeout: 10))
+    XCTAssertTrue(peer.label.contains("Named reserve"))
+    tap(peer, in: app)
+    XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10))
+
+    openCSVPreview()
+    let commit = app.buttons["phone.import.commit"]
+    XCTAssertTrue(commit.waitForExistence(timeout: 10))
+    XCTAssertFalse(commit.isEnabled)
+    XCTAssertTrue(app.switches["Include duplicate"].firstMatch.exists)
+  }
+
+  @MainActor
+  func testInactiveSecurityVisibilityFollowsSettings() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    assertExampleSecurity(app)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.switches["Active"], in: app)
+    tap(app.buttons["Save"], in: app)
+    app.buttons["Securities"].tap()
+    let asset = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
+    XCTAssertTrue(app.staticTexts["No securities found"].waitForExistence(timeout: 10))
+    XCTAssertFalse(asset.exists)
+
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.switches["Show Inactive Items"], in: app)
+    app.buttons["Securities"].tap()
+    XCTAssertTrue(asset.waitForExistence(timeout: 10))
   }
 
   @MainActor

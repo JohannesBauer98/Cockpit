@@ -60,7 +60,7 @@ import PortfolioPersistence
   @Published var flexDraft: PhoneFlexDraft?
   @Published var hidden = false
 
-  var marketDataActivity = MarketDataActivity()
+  @Published var marketDataActivity = MarketDataActivity()
   var marketDataFreshness: MarketDataFreshness?
   var selectedPortfolioId: String?
   var selection: AppSection = .overview
@@ -104,6 +104,7 @@ import PortfolioPersistence
     customStartDate = Calendar.current.date(byAdding: .year, value: -1, to: today) ?? today
     session = DocumentSession(dataDirectory: directory, catalogDefaults: nil, runBackgroundWork: !preview)
     session.model = self
+    session.didActivate = { [weak self] in self?.updateQuotesAfterOpening() }
     bookings.model = session
     imports.model = session
     planning.model = session
@@ -125,7 +126,10 @@ import PortfolioPersistence
   func stopPlanClock() { planning.stopPlanClock() }
   func runDuePlans() { planning.runDuePlans() }
   func confirmLeavingDatabase() -> Bool { session.pendingImportDrafts.isEmpty }
-  func saveMarketDataActivity() { }
+  func saveMarketDataActivity() {
+    guard let url = session.activeDatabaseURL else { return }
+    try? marketDataActivity.save(database: url, directory: session.dataDirectory)
+  }
   func updateExchangeRates() {
     guard !preview, isReady, !updating else { return }
     let expected = stamp
@@ -136,22 +140,42 @@ import PortfolioPersistence
         let downloaded = try await downloadRates()
         try Task.checkCancellation()
         guard session.requireCurrentDocument(expected) else { return }
-        session.updateDocument("Exchange rates updated") { document in
+        var changed = false
+        let saved = session.updateDocument("Exchange rates updated") { document in
           var rates: [String: ExchangeRate] = [:]
           for rate in (document.exchangeRates ?? []) + downloaded {
             rates["\(rate.baseCurrency)/\(rate.currency)/\(rate.date)"] = rate
           }
-          document.exchangeRates = rates.values.sorted {
+          let merged = rates.values.sorted {
             ($0.date, $0.baseCurrency, $0.currency) < ($1.date, $1.baseCurrency, $1.currency)
           }
+          changed = document.exchangeRates != merged
+          document.exchangeRates = merged
         }
+        marketDataActivity.exchangeRates.finish(at: Date(), succeeded: saved, changed: saved && changed)
+        saveMarketDataActivity()
       } catch {
-        if !Task.isCancelled { self.error = error.localizedDescription }
+        guard !Task.isCancelled, stamp.identity == expected.identity else { return }
+        marketDataActivity.exchangeRates.finish(at: Date(), succeeded: false, changed: false)
+        saveMarketDataActivity()
+        self.error = error.localizedDescription
       }
     }
   }
 
-  func updateQuotes(_ securities: [Security], mode: QuoteUpdateMode) {
+  private func updateQuotesAfterOpening() {
+    guard !preview, isReady else { return }
+    let active = document.securities.filter { $0.retired != true }
+    let eligible = active.filter { hasQuoteSource($0) }
+    if eligible.isEmpty {
+      quoteSecurityIDs = Set(active.map(\.id))
+      quoteWarnings = quoteFreshnessWarnings(active, asOf: quoteDownloads.today())
+    } else {
+      updateQuotes(eligible, mode: .both, automatic: true)
+    }
+  }
+
+  func updateQuotes(_ securities: [Security], mode: QuoteUpdateMode, automatic: Bool = false) {
     guard !preview, isReady, !quoteUpdating else { return }
     let ids = Set(securities.map(\.id))
     let selected = document.securities.filter { ids.contains($0.id) && hasQuoteSource($0, mode: mode) }
@@ -166,7 +190,7 @@ import PortfolioPersistence
     quoteTotal = selected.count
     quoteWarnings = []
     quoteStatus = nil
-    quoteSecurityIDs = Set(selected.map(\.id))
+    quoteSecurityIDs = Set((automatic ? document.securities : selected).map(\.id))
     quoteTask = Task {
       defer { if stamp.identity == expected.identity { quoteUpdating = false } }
       do {
@@ -179,19 +203,25 @@ import PortfolioPersistence
         }
         let merged = batch.merged(into: document, asOf: today)
         var warnings = merged.warnings
+        var saved = true
         if merged.accepted.isEmpty {
           quoteStatus = L10n.text("No new quotes saved")
         } else {
           let message = L10n.text(
             "Quotes saved for %3$@ securities: %1$@ historical, %2$@ latest",
             String(merged.historyCount), String(merged.latestCount), String(merged.accepted.count))
-          if session.saveDocument(merged.document, description: message, statusMessage: message) {
+          saved = session.saveDocument(merged.document, description: message, statusMessage: message)
+          if saved {
             quoteStatus = message
           } else {
             warnings.append(L10n.text("The downloaded quotes could not be saved. Please retry the update."))
           }
         }
-        quoteWarnings = warnings + quoteFreshnessWarnings(selected.compactMap { security($0.id) }, asOf: today)
+        let freshness = automatic ? document.securities : selected.compactMap { security($0.id) }
+        quoteWarnings = warnings + quoteFreshnessWarnings(freshness, asOf: today)
+        marketDataActivity.quotes.finish(at: Date(), succeeded: saved && warnings.isEmpty,
+          changed: saved && !merged.accepted.isEmpty)
+        saveMarketDataActivity()
       } catch {
         if stamp.identity == expected.identity { quoteStatus = L10n.text("Quote retrieval canceled") }
       }
