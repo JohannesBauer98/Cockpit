@@ -201,6 +201,9 @@ struct PhoneEntityDetail: View {
         model.updateQuotes(row)
       }.disabled(model.updating)
     }
+    PhoneAction(title: L10n.text("Security Events"), symbol: "calendar", prominent: false) {
+      push(.securityEvents(row.id))
+    }.accessibilityIdentifier("phone.security.events")
     if row.retired != true {
       PhoneAction(title: L10n.text("Add investment plan"), symbol: "calendar.badge.plus", prominent: false) {
         push(.newSecurityPlan(row.id))

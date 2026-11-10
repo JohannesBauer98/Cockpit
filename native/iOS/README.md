@@ -58,7 +58,9 @@ each security once and uses the same inactive-security setting as the Mac.
 
 Open a security and choose **Manage Quotes** to edit the separate latest
 quote or add, replace and remove historical prices. If a historical date
-already has a price, Cockpit asks before replacing it.
+already has a price, Cockpit asks before replacing it. **Security Events**
+shows distributions and notes. Review the changes to earlier bookings
+and quotes before confirming a stock split.
 
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.

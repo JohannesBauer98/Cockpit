@@ -11,6 +11,7 @@ enum PhoneRoute: Hashable {
   case section(AppSection), watchlistAll
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
+  case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
   case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys
@@ -35,6 +36,9 @@ enum PhoneRoute: Hashable {
     case .watchlist: L10n.text("Watchlist")
     case .watchlistAll: L10n.text("All Watchlists")
     case .plan: L10n.text("Investment Plan")
+    case .securityEvents: L10n.text("Security Events")
+    case .securityNote(_, let index): L10n.text(index == nil ? "Add security note" : "Edit security note")
+    case .stockSplit: L10n.text("Record stock split")
     case .quoteHistory: L10n.text("Quotes")
     case .quoteEditor(_, let target, let date):
       switch (target, date) {
@@ -377,6 +381,23 @@ private struct PhoneExportRequest: Identifiable {
         }.accessibilityIdentifier("phone.backup.apply")
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
       }
+    case .securityEvents(let id):
+      PhoneSecurityEvents(securityID: id, push: push)
+    case .securityNote(let id, let index):
+      if let security = model.security(id) {
+        let original = index.flatMap { index -> SecurityNoteReference? in
+          guard let events = security.events, events.indices.contains(index), isEditableSecurityNote(events[index])
+          else { return nil }
+          return SecurityNoteReference(index: index, event: events[index])
+        }
+        if index == nil || original != nil {
+          PhoneSecurityNote(securityID: id, original: original, stamp: model.stamp, close: back)
+        } else {
+          PhoneEmpty(title: L10n.text("The note has changed or is read-only."), symbol: "note.text")
+        }
+      }
+    case .stockSplit(let id):
+      PhoneStockSplit(securityID: id, close: back)
     case .quoteHistory(let id):
       PhoneQuoteHistory(securityID: id, push: push)
     case .quoteEditor(let id, let target, let day):
