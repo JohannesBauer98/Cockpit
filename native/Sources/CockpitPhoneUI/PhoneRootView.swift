@@ -182,8 +182,9 @@ private struct PhoneExportRequest: Identifiable {
       } else {
         self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
       }
-      _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues",
-        store: UserDefaults(suiteName: "Cockpit.UITests.\(token)"))
+      let preferences = UserDefaults(suiteName: "Cockpit.UITests.\(token)")
+      _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues", store: preferences)
+      _showsInactiveAssets = AppStorage(wrappedValue: false, "showsInactiveAssets", store: preferences)
       return
     }
     #endif
@@ -482,7 +483,7 @@ private struct PhoneExportRequest: Identifiable {
     case .stockSplit(let id):
       PhoneStockSplit(securityID: id, close: back)
     case .quoteHistory(let id):
-      PhoneQuoteHistory(securityID: id, push: push)
+      PhoneQuoteHistory(securityID: id, push: push, importQuotes: { beginImport(.quotes, security: id) })
     case .quoteEditor(let id, let target, let day):
       if let security = model.security(id) {
         let original = target == .latest ? security.latest : security.prices.first { $0.date == day }

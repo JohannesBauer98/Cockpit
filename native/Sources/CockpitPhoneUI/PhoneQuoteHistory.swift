@@ -1,6 +1,7 @@
 import AppContracts
 import AppPresentation
 import PortfolioCore
+import PortfolioIO
 import SwiftUI
 
 struct PhoneQuoteHistory: View {
@@ -8,6 +9,7 @@ struct PhoneQuoteHistory: View {
   @State private var limit = 40
   let securityID: String
   let push: (PhoneRoute) -> Void
+  let importQuotes: () -> Void
 
   var body: some View {
     if let security = model.security(securityID) {
@@ -21,6 +23,11 @@ struct PhoneQuoteHistory: View {
           push(.quoteEditor(security.id, .history, nil))
         }.accessibilityIdentifier("phone.quotes.add-history")
         let prices = security.prices.sorted { $0.date > $1.date }
+        PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false, action: importQuotes)
+          .accessibilityIdentifier("phone.quotes.import")
+        PhoneCSVExport(title: L10n.text("Export historical quotes as CSV …"), filename: "Cockpit-Quotes.csv") {
+          exportPriceCSV(prices)
+        }.disabled(prices.isEmpty)
         if prices.isEmpty {
           PhoneEmpty(title: L10n.text("No historical quotes"), symbol: "chart.line.uptrend.xyaxis")
         } else {
