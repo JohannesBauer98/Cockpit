@@ -235,6 +235,7 @@
   ],
   "ci": {
     "package_paths": [
+      ".github/workflows/native.yml",
       "native/Package.swift",
       "native/Resources/**",
       "native/ThirdParty/**",
