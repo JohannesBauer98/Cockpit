@@ -71,6 +71,15 @@ class DiskImageTests(unittest.TestCase):
         self.assertTrue(image.is_file())
         self.assertEqual(self.commands[0][-2:], ['--version', '1.2.3'])
 
+    def test_prebuilt_release_is_packaged_without_a_second_build(self):
+        self.build(['--version', '1.2.3', '--prebuilt'], version='1.2.3')
+        self.assertEqual(self.commands[0][-3:], ['--version', '1.2.3', '--prebuilt'])
+        self.commands.clear()
+        self.build(['--version', '1.2.4'], version='1.2.4')
+        app_builds = [command for command in self.commands if command[0] == sys.executable]
+        self.assertEqual(len(app_builds), 1)
+        self.assertNotIn('--prebuilt', app_builds[0])
+
     def test_image_includes_first_launch_instructions_beside_the_app(self):
         self.build()
         self.assertEqual(self.staged_text['macOS First Launch.txt'],

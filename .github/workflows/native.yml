@@ -189,7 +189,8 @@ jobs:
           restore-keys: |
             swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-
       - name: Check native business rules and public reference cases
-        if: matrix.module != ''
+        # Release runs verify the same checks once against the optimized build below.
+        if: matrix.module != '' && github.ref_type != 'tag' && needs.release-source.result != 'success'
         env:
           PP_CHECK_MODULES: ${{ matrix.module }}
           PP_LOCAL_OAUTH_CHECK: '1'
@@ -208,7 +209,7 @@ jobs:
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: reference/synthetic.xml
-        run: python3 tools/check-native.py --configuration release
+        run: python3 tools/check-native.py --configuration release --all-products
       - name: Build and verify the Apple Silicon disk image
         if: matrix.package
         shell: bash
@@ -218,7 +219,8 @@ jobs:
           test "$(uname -m)" = arm64
           version_args=()
           if [[ -n "$RELEASE_TAG" ]]; then
-            version_args=(--version "${RELEASE_TAG#v}")
+            # The optimized check step already built the app in this job.
+            version_args=(--version "${RELEASE_TAG#v}" --prebuilt)
           fi
           python3 tools/build-dmg.py "${version_args[@]}"
       - name: Archive the matching application sources

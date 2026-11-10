@@ -32,6 +32,18 @@ let featureTargets: [Target] = featureNames.map { name in
                  path: path, exclude: recursiveDocumentation(path))
 }
 let featureDependencies: [Target.Dependency] = featureNames.map { .byName(name: "Feature\($0)") }
+// The view checks use @testable imports, which only compile in debug. tools/check-native.py --all-products
+// sets this to build every optimized product in one SwiftPM run.
+let optimizedProductsOnly = ProcessInfo.processInfo.environment["COCKPIT_OPTIMIZED_PRODUCTS"] == "1"
+let viewCheckProducts: [Product] = optimizedProductsOnly ? [] : [
+  .executable(name: "PortfolioViewChecks", targets: ["PortfolioViewChecks"]),
+]
+let viewCheckTargets: [Target] = optimizedProductsOnly ? [] : [
+  .executableTarget(
+    name: "PortfolioViewChecks",
+    dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem"] + sharedAppDependencies + featureDependencies,
+    path: "UITests", exclude: recursiveDocumentation("UITests") + ["check.py"]),
+]
 
 let package = Package(
   name: "Cockpit",
@@ -40,13 +52,12 @@ let package = Package(
   products: [
     .executable(name: "Cockpit", targets: ["CockpitLauncher"]),
     .executable(name: "PortfolioChecks", targets: ["PortfolioChecks"]),
-    .executable(name: "PortfolioViewChecks", targets: ["PortfolioViewChecks"]),
     .executable(name: "PortfolioCLI", targets: ["PortfolioCLI"]),
     .library(name: "PortfolioCore", targets: ["PortfolioCore"]),
     .library(name: "PortfolioIO", targets: ["PortfolioIO"]),
     .library(name: "PortfolioPersistence", targets: ["PortfolioPersistence"]),
-  ],
-  targets: featureTargets + [
+  ] + viewCheckProducts,
+  targets: featureTargets + viewCheckTargets + [
     .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "Modules/App/AppInterface", exclude: recursiveDocumentation("Modules/App/AppInterface")),
     .target(name: "DesignSystem", dependencies: sharedAppDependencies, path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
     .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Modules/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
@@ -72,11 +83,9 @@ let package = Package(
       name: "PortfolioChecks",
       dependencies: [
         "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "CSQLite", "ReferenceCases",
-      ], path: "Checks", exclude: recursiveDocumentation("Checks")),
-    .executableTarget(
-      name: "PortfolioViewChecks",
-      dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem"] + sharedAppDependencies + featureDependencies,
-      path: "UITests", exclude: recursiveDocumentation("UITests") + ["check.py"]),
+      ], path: "Checks", exclude: recursiveDocumentation("Checks"),
+      // Release checks exercise the optimized libraries; optimizing the harness itself only costs build time.
+      swiftSettings: [.unsafeFlags(["-Onone"], .when(configuration: .release))]),
     .executableTarget(
       name: "PortfolioCLI",
       dependencies: [
