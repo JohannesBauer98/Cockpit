@@ -112,8 +112,9 @@ final class CockpitPhoneUITests: XCTestCase {
       XCTAssertTrue(location.waitForExistence(timeout: 10), app.debugDescription)
       location.tap()
     }
-    let file = app.descendants(matching: .any)
-      .matching(NSPredicate(format: "label BEGINSWITH %@", filePrefix)).firstMatch
+    let file = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
+      filePrefix, filePrefix + ".", filePrefix + ",")).firstMatch
     XCTAssertTrue(file.waitForExistence(timeout: 10), app.debugDescription)
     file.tap()
     XCTAssertTrue(currentFolder.waitForNonExistence(timeout: 15), app.debugDescription)
@@ -516,6 +517,45 @@ final class CockpitPhoneUITests: XCTestCase {
       "Dividend", "12,34")).firstMatch
     tap(booking, in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+  }
+
+  @MainActor
+  func testPPXMLRoundTripThroughFilesAndCancelReplacement() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    addDeposit("73.21", in: app)
+    openTransfer(app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Export PP XML")).firstMatch, in: app)
+    let folder = saveExportInLocalFiles(app, prefix: "Cockpit-XML-Test")
+    let saved = app.descendants(matching: .any).matching(identifier: "phone.export.saved").firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 12), app.debugDescription)
+    XCTAssertTrue(saved.label.contains("Cockpit.xml"), saved.label)
+
+    app.buttons["Overview"].tap()
+    tap(app.buttons["Portfolios"], in: app)
+    tap(app.buttons["New portfolio"], in: app)
+    let name = app.textFields["Portfolio name"]
+    tap(name, in: app)
+    name.typeText("Existing portfolio before XML")
+    tap(app.buttons["Create portfolio"], in: app)
+    openAccounts(app)
+    tap(app.buttons["Add account"], in: app)
+    let account = app.textFields["Name"]
+    tap(account, in: app)
+    account.typeText("Local account before XML")
+    tap(app.buttons["Save"], in: app)
+    openTransfer(app)
+    tap(app.buttons["phone.import.xml"], in: app)
+    pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
+    tap(app.buttons["phone.xml.cancel"], in: app)
+    XCTAssertTrue(app.staticTexts["Existing portfolio before XML"].firstMatch.exists)
+
+    tap(app.buttons["phone.import.xml"], in: app)
+    pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
+    tap(app.buttons["phone.xml.apply"], in: app)
+    app.buttons["Transactions"].tap()
+    assertJournalAmount("73,21", in: app)
   }
 
   @MainActor
