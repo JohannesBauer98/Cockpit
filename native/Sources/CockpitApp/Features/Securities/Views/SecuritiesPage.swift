@@ -328,12 +328,6 @@ package struct SecuritiesPage: View {
   }
 }
 
-package func lastPrice(_ security: Security) -> Price? {
-  let lastHistorical = security.prices.max { $0.date < $1.date }
-  if let latest = security.latest, latest.date >= (lastHistorical?.date ?? "") { return latest }
-  return lastHistorical
-}
-
 package struct SecurityPlanButton: View {
   package let securityId: String
   @ObservedObject package var model: FeatureModel

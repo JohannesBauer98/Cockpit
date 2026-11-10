@@ -1,5 +1,4 @@
 import AppContracts
-import AppInterface
 import PortfolioCore
 
 package func securityLedgerBookings(_ securityId: String, document: PortfolioDocument)
@@ -46,4 +45,10 @@ package func securityLedgerPositions(
   return SecurityLedgerPositions(
     holdings: overview.holdings.filter { $0.securityId == securityId },
     reportCurrency: overview.baseCurrency)
+}
+
+package func lastPrice(_ security: Security) -> Price? {
+  let lastHistorical = security.prices.max { $0.date < $1.date }
+  if let latest = security.latest, latest.date >= (lastHistorical?.date ?? "") { return latest }
+  return lastHistorical
 }

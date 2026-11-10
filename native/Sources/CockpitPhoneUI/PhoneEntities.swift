@@ -3,6 +3,7 @@ import AppContracts
 import AppPresentation
 import MarketDataState
 import PortfolioCore
+import PortfolioMarketData
 import SwiftUI
 
 enum PhoneEntity: String, Hashable {
@@ -77,28 +78,13 @@ struct PhoneEntityDetail: View {
     case .group(let id):
       if let row = model.document.portfolioGroups?.first(where: { $0.id == id }) {
         summary(row.name, subtitle: nil, kind: .group, id: id)
-        PhoneSection(L10n.text("Members")) {
-          PhoneCard {
-            ForEach(model.document.accounts.filter { row.accountIds.contains($0.id) }) { account in
-              Button { push(.account(account.id)) } label: {
-                PhoneRow(title: account.name, symbol: "building.columns",
-                  value: WorkbenchFormat.percent(Double(row.accountWeight(account.id)) / 100), sensitive: false, next: true)
-              }.buttonStyle(.plain)
-            }
-            ForEach(model.document.portfolios.filter { row.portfolioIds.contains($0.id) }) { portfolio in
-              Button { push(.portfolio(portfolio.id)) } label: {
-                PhoneRow(title: portfolio.name, symbol: "briefcase",
-                  value: WorkbenchFormat.percent(Double(row.portfolioWeight(portfolio.id)) / 100), sensitive: false, next: true)
-              }.buttonStyle(.plain)
-            }
-          }
-        }
         PhoneAction(title: L10n.text("Use as report scope"), symbol: "line.3.horizontal.decrease.circle") {
           model.reportScopeSelection = .group(id); push(.home)
         }
         PhoneAction(title: L10n.text("Open transactions"), symbol: "list.bullet.rectangle", prominent: false) {
           push(.journal(.group(id)))
         }
+        PhoneGroupReport(group: row, push: push)
       } else { missing }
     case .watchlist(let id):
       if let row = model.document.watchlists.first(where: { $0.id == id }) {
@@ -163,18 +149,30 @@ struct PhoneEntityDetail: View {
   }
 
   @ViewBuilder private func security(_ row: Security) -> some View {
-    summary(row.name, subtitle: [row.ticker, row.isin, row.currency].compactMap { $0 }.joined(separator: " · "),
+    summary(row.name, subtitle: [row.ticker, row.isin, row.wkn, row.currency].compactMap { $0 }.joined(separator: " · "),
             kind: .security, id: row.id)
+    if row.retired == true {
+      PhoneCard { PhoneRow(title: L10n.text("Inactive"), symbol: "archivebox") }
+    }
+    if let note = row.note, !note.isEmpty {
+      FinancialContent(minHeight: 48) {
+        PhoneCard { PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text") }
+      }
+    }
     let prices = Dictionary(row.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
       .values.sorted { $0.date > $1.date }
     let end = WorkbenchFormat.day(prices.first?.date) ?? Date()
     let from = WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso) ?? ""
     PhoneSection(L10n.text("Quotes")) {
+      if let latest = lastPrice(row) {
+        PhoneCard {
+          PhoneRow(title: L10n.text("Quote as of"), detail: WorkbenchFormat.dayLabel(latest.date),
+            value: WorkbenchFormat.quote(latest.value, row.currency))
+        }
+      }
       if prices.isEmpty { PhoneEmpty(title: L10n.text("No historical quotes"), symbol: "chart.line.uptrend.xyaxis") }
       else {
         PhoneCard {
-          PhoneRow(title: L10n.text("Latest quote"), detail: WorkbenchFormat.dayLabel(row.latest?.date ?? prices.first?.date),
-                   value: WorkbenchFormat.quote(row.latest?.value ?? prices.first?.value, row.currency))
           Picker(L10n.text("Quote period"), selection: $quoteInterval) {
             Text(L10n.text("1 year")).tag(false)
             Text(L10n.text("All Time", key: "period.all")).tag(true)
@@ -198,17 +196,38 @@ struct PhoneEntityDetail: View {
       importQuotes(row.id)
     }
     PhoneQuoteRefresh(securities: [row])
+    if [row.feed, configuredLatestSecurity(for: row).feed].contains("PP"), !model.ppAccount.signedIn {
+      PhoneAction(title: L10n.text("PP sign-in"), symbol: "person.crop.circle", prominent: false) { push(.ppAccount) }
+    }
+    if canRepairYahooIndexCurrency(row, in: model.document) {
+      PhoneAction(title: L10n.text("Correct index currency …"), symbol: "dollarsign.arrow.circlepath",
+        prominent: false) { push(.indexCurrencyRepair(row.id)) }
+    }
     PhoneSecurityAttributeSummary(security: row, definitions: model.document.securityAttributeDefinitions ?? [])
     PhoneAction(title: L10n.text("Security Events"), symbol: "calendar", prominent: false) {
       push(.securityEvents(row.id))
     }.accessibilityIdentifier("phone.security.events")
     if row.retired != true {
+      let kinds = securityBookingTypes(in: model.document)
+      if !kinds.isEmpty {
+        Menu {
+          ForEach(kinds, id: \.self) { kind in
+            Button(bookingLabel(kind)) {
+              push(.newContextBooking(securityBookingContext(row, type: kind,
+                scope: model.reportScopeSelection, document: model.document)))
+            }
+          }
+        } label: {
+          Label(L10n.text("Record Transaction"), systemImage: "plus").frame(minHeight: 44)
+        }.buttonStyle(.bordered).accessibilityIdentifier("phone.security.record")
+      }
       PhoneAction(title: L10n.text("Add investment plan"), symbol: "calendar.badge.plus", prominent: false) {
         push(.newSecurityPlan(row.id))
       }
     }
+    PhoneSecurityPositions(securityID: row.id, push: push)
     PhoneSection(L10n.text("Transactions")) {
-      PhoneBookingRows(rows: model.document.transactions.filter { $0.securityId == row.id }
+      PhoneBookingRows(rows: securityLedgerBookings(row.id, document: model.document)
         .sorted { $0.date > $1.date }, push: push)
     }
   }

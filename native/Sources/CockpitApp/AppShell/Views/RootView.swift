@@ -510,25 +510,7 @@ struct RootView: View {
   }
 
   private var searchSections: [WorkbenchSearchSection] {
-    AppSection.allCases.map { section in
-      let keywords: [String]
-      switch section {
-      case .overview: keywords = ["Cockpit", L10n.text("Holdings", key: "report.balances")]
-      case .securities: keywords = [L10n.text("Quotes"), L10n.text("Security Details")]
-      case .accounts:
-        keywords = [
-          L10n.text("Account Balance"), L10n.text("Portfolio Holdings"),
-          L10n.text("Balance History"),
-        ]
-      case .transactions:
-        keywords = ["Journal", L10n.text("Transactions", key: "report.transactions")]
-      case .transfer: keywords = [L10n.text("Backup"), "Backup", "XML", "CSV", "PDF", "Flex"]
-      case .currencies: keywords = [L10n.text("Exchange Rates"), L10n.text("Converter")]
-      default: keywords = []
-      }
-      return WorkbenchSearchSection(
-        id: section.rawValue, title: section.title, icon: section.icon, keywords: keywords)
-    }
+    AppSection.allCases.map { WorkbenchSearchSection($0, title: $0.title) }
   }
 
   private func finishSearch() {

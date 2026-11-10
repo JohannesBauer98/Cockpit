@@ -1,21 +1,8 @@
 import AppContracts
-import AppInterface
-import DesignSystem
-import FeatureAccounts
-import FeatureAllocation
-import FeatureAnalysis
-import FeatureBookings
-import FeatureCurrencies
-import FeatureDashboards
-import FeatureImports
-import FeaturePayments
-import FeaturePlanning
-import FeatureSecurities
-import FeatureSettings
 import Foundation
 import PortfolioCore
 
-enum WorkbenchSearchDestination: Hashable, Sendable {
+package enum WorkbenchSearchDestination: Hashable, Sendable {
   case section(String)
   case security(String)
   case account(String)
@@ -23,21 +10,43 @@ enum WorkbenchSearchDestination: Hashable, Sendable {
   case transaction(String)
 }
 
-struct WorkbenchSearchSection: Sendable {
-  let id: String
-  let title: String
-  let icon: String
-  var keywords: [String] = []
+package struct WorkbenchSearchSection: Sendable {
+  package let id: String
+  package let title: String
+  package let icon: String
+  package var keywords: [String]
+
+  package init(id: String, title: String, icon: String, keywords: [String] = []) {
+    self.id = id
+    self.title = title
+    self.icon = icon
+    self.keywords = keywords
+  }
+
+  package init(_ section: AppSection, title: String) {
+    let keywords: [String]
+    switch section {
+    case .overview: keywords = ["Cockpit", L10n.text("Holdings", key: "report.balances")]
+    case .securities: keywords = [L10n.text("Quotes"), L10n.text("Security Details")]
+    case .accounts:
+      keywords = [L10n.text("Account Balance"), L10n.text("Portfolio Holdings"), L10n.text("Balance History")]
+    case .transactions: keywords = ["Journal", L10n.text("Transactions", key: "report.transactions")]
+    case .transfer: keywords = [L10n.text("Backup"), "Backup", "XML", "CSV", "PDF", "Flex"]
+    case .currencies: keywords = [L10n.text("Exchange Rates"), L10n.text("Converter")]
+    default: keywords = []
+    }
+    self.init(id: section.rawValue, title: title, icon: section.icon, keywords: keywords)
+  }
 }
 
-struct WorkbenchSearchResult: Identifiable, Sendable {
-  let id: WorkbenchSearchDestination
-  let title: String
-  let subtitle: String
-  let icon: String
+package struct WorkbenchSearchResult: Identifiable, Sendable {
+  package let id: WorkbenchSearchDestination
+  package let title: String
+  package let subtitle: String
+  package let icon: String
 }
 
-struct WorkbenchSearchIndex: Sendable {
+package struct WorkbenchSearchIndex: Sendable {
   private struct Entry: Sendable {
     let result: WorkbenchSearchResult
     let title: String
@@ -61,7 +70,7 @@ struct WorkbenchSearchIndex: Sendable {
   private let entries: [Entry]
   private let sections: [WorkbenchSearchResult]
 
-  init(
+  package init(
     document: PortfolioDocument, sections: [WorkbenchSearchSection],
     hidesFinancialValues: Bool = false
   ) {
@@ -133,7 +142,7 @@ struct WorkbenchSearchIndex: Sendable {
       sectionEntries + securityEntries + accountEntries + portfolioEntries + transactionEntries
   }
 
-  func results(
+  package func results(
     matching query: String, limit: Int = 36, visibility: AssetVisibility = .active
   ) -> [WorkbenchSearchResult] {
     guard limit > 0 else { return [] }

@@ -23,7 +23,7 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 - **Charts:** Use [AppCharts](../native/Modules/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. Keep iPhone charts inside the vertical scroll without taking over the scroll gesture. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
 
 - **Pages:** Use `PageTitle` for a fixed heading and `ContextPageTitle` when the heading also selects the current context. Use their action areas for page commands and `MoreActionsMenu` for secondary commands at the scope they affect. Use shared style values for panel insets and page spacing.
-- **Tables:** Use the existing `SortableTable`, `TableColumnSort`, and `TableSortHeader` helpers from [TableSorting.swift](../native/Sources/CockpitApp/DesignSystem/TableSorting.swift) where sorting is needed. Keep selection and row actions consistent with the owning feature. Format financial columns through the shared formatters and privacy components; verify sort behavior with values hidden.
+- **Tables:** Use the existing `SortableTable`, `TableColumnSort`, and `TableSortHeader` helpers from [TableSorting.swift](../native/Modules/App/AppCharts/TableSorting.swift) where sorting is needed. Keep selection and row actions consistent with the owning feature. Format financial columns through the shared formatters and privacy components; verify sort behavior with values hidden.
 - **Dialogs:** Use `SheetLayout` for the shared title, validation message, content, and action footer where it fits the workflow. Keep Cancel and the primary action in that footer, with Escape and Return behavior provided by the shared layout. Reuse the existing [editor host](../native/Sources/CockpitApp/DesignSystem/NativeEditor.swift) for supported entity editors; new features follow the boundaries in [Development](DEVELOPMENT.md#create-a-feature-work-package).
 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
@@ -68,6 +68,18 @@ detail must not change the main overview’s scope. Show the linked cash account
 separately from securities value, and open the transaction journal with the
 current account, portfolio or group selected. On iPhone, use an expandable row
 for position metrics and a separate action to open the security.
+
+For bulk actions on iPhone, enter selection mode explicitly. Mark selected
+rows visually and through accessibility, show the count next to the actions,
+and limit the actions to the displayed selection. Distinguish exporting the
+current view from exporting the selection. Show the affected row count and any
+linked entries before deletion. Keep financial search fields, sorting and
+exports from exposing values while privacy is on.
+
+Show the valuation date in market data reports. Distinguish the observation
+date from the expected date and from the last retrieval time. For index
+currency corrections, show the proposed quote changes before confirming,
+validate against the portfolio revision and save a backup before applying.
 
 On iPhone, open the linked transaction from the transaction detail. Use the
 shared `BookingCopyDraft` to open a new, editable cash booking with the original

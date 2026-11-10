@@ -1,4 +1,4 @@
-import DesignSystem
+import AppContracts
 import Foundation
 import PortfolioCore
 

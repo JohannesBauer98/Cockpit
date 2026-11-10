@@ -10,7 +10,7 @@ package let accountBookingTypes = [
   "TAX_REFUND", "TRANSFER_OUT",
 ]
 
-package struct BookingContext {
+package struct BookingContext: Hashable {
   package var owner: LedgerDetailTarget? = nil
   package var type: String? = nil
   package var securityId: String? = nil
@@ -67,6 +67,12 @@ package struct BookingDefaults: Equatable {
     currency = (usePortfolio ? peer?.currency : account?.currency) ?? document.baseCurrency
     securityId = document.securities.first { $0.id == context?.securityId }?.id ?? ""
   }
+}
+
+package func securityBookingTypes(in document: PortfolioDocument) -> [String] {
+  let depot = document.portfolios.isEmpty ? [] : ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"]
+  guard !document.accounts.isEmpty else { return depot }
+  return (depot.isEmpty ? [] : ["BUY", "SELL"]) + ["DIVIDENDS"] + depot
 }
 
 package func securityBookingContext(

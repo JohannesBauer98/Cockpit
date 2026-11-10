@@ -116,7 +116,12 @@ For iPhone, use full Xcode with iOS platform support:
 ```sh
 python3 tools/build-phone.py
 python3 tools/build-phone.py --sdk iphoneos
+python3 tools/test-phone.py --create
 ```
+
+The native CI gate checks macOS, builds for the iPhone simulator and device,
+and runs the iPhone UI suite. Use the [workflow inventory](docs/IPHONE_PARITY.md)
+when adding or changing a feature shared by the two apps.
 
 The checks use the public example portfolio `reference/synthetic.xml`. Set `COCKPIT_EXAMPLE_XML` to check a different PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. See [Development](docs/DEVELOPMENT.md) for isolated sessions, screenshot capture and packaging, and [Verification](docs/VERIFICATION.md) for check scope and independent PP comparisons.
 

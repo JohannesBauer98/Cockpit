@@ -77,6 +77,12 @@ struct PhoneRebalancing: View {
   @State private var result: SimpleRebalancing?
   @State private var task: Task<Void, Never>?
   @State private var calculating = false
+  let push: (PhoneRoute) -> Void
+
+  init(initialTaxonomy: String, push: @escaping (PhoneRoute) -> Void) {
+    _selected = State(initialValue: initialTaxonomy)
+    self.push = push
+  }
 
   private var taxonomy: Taxonomy? {
     model.document.taxonomies.first { $0.id == selected } ?? model.document.taxonomies.first
@@ -104,15 +110,20 @@ struct PhoneRebalancing: View {
     }
     if let taxonomy {
       PhoneAction(title: L10n.text("Calculate"), symbol: "scale.3d") { calculate(taxonomy) }
-        .disabled(hidden || calculating || assets(taxonomy).subtracting(excluded).isEmpty)
+        .disabled(hidden || calculating || model.reportScopeSelection != .client || assets(taxonomy).subtracting(excluded).isEmpty)
     }
     if calculating { ProgressView(L10n.text("Calculating…")) }
     if let result {
       PhoneSection(L10n.text("Proposed changes")) {
         PhoneCard {
           ForEach(result.items.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) { item in
-            PhoneRow(title: item.name, detail: rebalancingSolutionLabel(item), symbol: "arrow.left.arrow.right",
-              value: WorkbenchFormat.money(item.change, result.currency))
+            if model.security(item.vehicleId) != nil {
+              Button { push(.security(item.vehicleId)) } label: {
+                proposal(item, currency: result.currency, next: true)
+              }.buttonStyle(.plain)
+            } else {
+              proposal(item, currency: result.currency, next: false)
+            }
             PhoneRow(title: L10n.text("Actual Value"), value: WorkbenchFormat.money(item.currentValue, result.currency))
             PhoneRow(title: L10n.text("Target After Cash Flow"), value: WorkbenchFormat.money(item.targetValue, result.currency))
             Divider()
@@ -130,6 +141,7 @@ struct PhoneRebalancing: View {
       .onChange(of: excluded) { invalidate() }
       .onChange(of: visibility) { invalidate() }
       .onChange(of: model.options) { invalidate() }
+      .onChange(of: model.reportScopeSelection) { invalidate() }
       .onChange(of: model.stamp) { invalidate() }
       .onDisappear { invalidate() }
   }
@@ -144,6 +156,10 @@ struct PhoneRebalancing: View {
     let names = ledgerNames(model.document)
     let visible = assets(taxonomy).sorted { (names[$0] ?? $0).localizedStandardCompare(names[$1] ?? $1) == .orderedAscending }
     return DisclosureGroup {
+      Button(L10n.text("Select All")) { excluded.subtract(visible) }
+        .disabled(visible.allSatisfy { !excluded.contains($0) })
+      Button(L10n.text("Clear Selection")) { excluded.formUnion(visible) }
+        .disabled(visible.allSatisfy { excluded.contains($0) })
       ForEach(visible, id: \.self) { id in
         Toggle(names[id] ?? id, isOn: Binding(get: { !excluded.contains(id) }, set: { include in
           if include { excluded.remove(id) } else { excluded.insert(id) }
@@ -155,7 +171,7 @@ struct PhoneRebalancing: View {
   }
 
   private func calculate(_ taxonomy: Taxonomy) {
-    guard !hidden else { return }
+    guard !hidden, model.reportScopeSelection == .client else { return }
     invalidate()
     do {
       let amount = try draft.signedAmount()
@@ -182,6 +198,11 @@ struct PhoneRebalancing: View {
         calculating = false
       }
     } catch { model.error = error.localizedDescription }
+  }
+
+  private func proposal(_ item: SimpleRebalancingItem, currency: String, next: Bool) -> some View {
+    PhoneRow(title: item.name, detail: rebalancingSolutionLabel(item), symbol: "arrow.left.arrow.right",
+      value: WorkbenchFormat.money(item.change, currency), next: next)
   }
 
   private func invalidate() {

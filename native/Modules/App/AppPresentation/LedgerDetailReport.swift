@@ -45,6 +45,13 @@ package enum LedgerDetailOwner: Sendable {
   case account(Account)
   case portfolio(Portfolio)
 
+  package var detailLabel: String {
+    switch self {
+    case .account: L10n.text("Account details")
+    case .portfolio: L10n.text("Portfolio details")
+    }
+  }
+
   package var target: LedgerDetailTarget {
     switch self {
     case .account(let account): .account(account.id)
