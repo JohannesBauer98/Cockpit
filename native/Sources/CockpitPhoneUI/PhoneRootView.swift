@@ -141,11 +141,20 @@ private struct PhoneExportRequest: Identifiable {
         downloads.latest = { security, _, _ in
           LatestQuote(price: Price(date: "2025-06-30", value: "101.9"), source: security.feed ?? "")
         }
+        var dividendDownloads = DividendDownloads()
+        dividendDownloads.hasKey = { true }
+        dividendDownloads.readKey = { "synthetic-key" }
+        dividendDownloads.events = { _, _ in
+          try parseDivvyDiaryDividends(Data("""
+            {"dividends":[{"exDate":"2025-06-24","payDate":"2025-06-27","amount":3.42,"currency":"EUR"}]}
+            """.utf8))
+        }
         self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, quoteDownloads: downloads,
+          dividendDownloads: dividendDownloads,
           searchSecurities: { query, _, _ in
             SecuritySearchResponse(results: query == "TESTX" ? [
               SecuritySearchResult(provider: "YAHOO", symbol: "TESTX", name: "Synthetic listing",
-                currency: "EUR", exchange: "Test exchange"),
+                currency: "EUR", isin: "DE000SYNTH01", exchange: "Test exchange"),
             ] : [])
           }), route: .home)
       } else {

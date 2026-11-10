@@ -463,6 +463,7 @@ struct PhonePayments: View {
         ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().padding(12)
     }
+    PhoneDividendRefresh(securityID: nil, push: push)
     if let context = try? model.reportScopeSelection.prepare(in: model.document, options: model.options) {
       let options = reportOptionsWithStart(context)
       if let start = options.from,

@@ -249,51 +249,23 @@ import UniformTypeIdentifiers
     let identity = documentIdentity
     dividendTask = Task {
       defer { if identity == documentIdentity { dividendUpdating = false } }
-      var downloads: [(Security, [SecurityEvent])] = []
-      var messages: [String] = []
-      for security in securities {
-        do {
-          try Task.checkCancellation()
-          let events = try await downloadDivvyDiaryDividends(for: security, apiKey: key)
-          downloads.append((security, events))
-        } catch is CancellationError {
-          if identity == documentIdentity { status = L10n.text("Dividend retrieval canceled") }
-          return
-        } catch { messages.append("\(security.name): \(error.localizedDescription)") }
-        guard identity == documentIdentity else { return }
-        dividendProgress += 1
-      }
-      guard identity == documentIdentity else { return }
-      guard !Task.isCancelled else {
-        status = L10n.text("Dividend retrieval canceled")
+      let batch: DividendUpdateBatch
+      do {
+        batch = try await DividendUpdateBatch.download(securities, key: key, using: DividendDownloads(),
+          isCurrent: { identity == documentIdentity }, didFinish: { dividendProgress += 1 })
+      } catch {
+        if identity == documentIdentity { status = L10n.text("Dividend retrieval canceled") }
         return
       }
-      var updated = document
-      var accepted = 0
-      var added = 0
-      var removed = 0
-      for (snapshot, events) in downloads {
-        do {
-          guard let index = updated.securities.firstIndex(where: { $0.id == snapshot.id }) else {
-            throw MarketDataError.invalid(L10n.text("The security has been removed."))
-          }
-          let result = try mergeDownloadedDividendEvents(
-            events, snapshot: snapshot, into: &updated.securities[index])
-          if result.changed {
-            accepted += 1
-            added += result.added
-            removed += result.removed
-          }
-        } catch { messages.append("\(snapshot.name): \(error.localizedDescription)") }
-      }
-      dividendWarnings = messages
-      guard accepted > 0 else {
+      let merged = batch.merged(into: document)
+      dividendWarnings = merged.warnings
+      guard merged.accepted > 0 else {
         status = L10n.text("No dividend events changed")
-        if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
+        if !merged.warnings.isEmpty { error = merged.warnings.prefix(12).joined(separator: "\n") }
         return
       }
       // Export validation protects existing XML references and unknown event metadata before saving.
-      let candidate = updated
+      let candidate = merged.document
       let expectedRevision = revision
       let worker = Task.detached(priority: .userInitiated) {
         try validatePortfolioXMLMutation(candidate)
@@ -318,10 +290,8 @@ import UniformTypeIdentifiers
         saveDocument(
           candidate,
           description:
-            "Dividendenereignisse für \(accepted) Wertpapiere aktualisiert (\(added) ergänzt, \(removed) entfernt)",
-          statusMessage: L10n.text(
-            "Dividend events updated for %@ securities (%@ added, %@ removed)",
-            String(accepted), String(added), String(removed))
+            "Dividendenereignisse für \(merged.accepted) Wertpapiere aktualisiert (\(merged.added) ergänzt, \(merged.removed) entfernt)",
+          statusMessage: merged.status
         )
       } catch {
         guard identity == documentIdentity else { return }
