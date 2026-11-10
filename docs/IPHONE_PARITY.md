@@ -44,3 +44,9 @@ separately from headless assertions and screenshot captures.
 Review captures on iPhone SE at Accessibility Medium confirmed the full
 German benchmark name and the active tab contrast in Dark appearance.
 The comparison chart was also exercised with a touch selection on iPhone.
+
+On November 10, 2026, all 40 simulator scenarios were verified on iPhone 17e
+with iOS 27.2: 37 passed in the complete run, and the price limit, trade and
+weighted group scenarios passed separately after their test gestures were
+adjusted. The application code was the same in those runs. The unsigned
+iPhone device build and the macOS verification gate passed.
