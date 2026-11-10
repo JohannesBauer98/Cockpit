@@ -268,6 +268,37 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testDuplicateCashBookingAndReverseDelivery() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    addDeposit("17.25", in: app)
+    let deposits = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "17,25"))
+    tap(deposits.firstMatch, in: app)
+    tap(app.buttons["phone.booking.duplicate"], in: app)
+    tap(app.buttons["Cancel"], in: app)
+    app.buttons["Back"].tap()
+    XCTAssertEqual(deposits.count, 1)
+    tap(deposits.firstMatch, in: app)
+    tap(app.buttons["phone.booking.duplicate"], in: app)
+    tap(app.buttons["phone.booking.save"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+    app.buttons["Back"].tap()
+    XCTAssertEqual(deposits.count, 2)
+
+    let inbound = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Inbound Delivery")).firstMatch
+    tap(inbound, in: app)
+    tap(app.buttons["phone.booking.reverse"], in: app)
+    let review = app.staticTexts["Inbound Delivery → Outbound Delivery"]
+    XCTAssertTrue(review.waitForExistence(timeout: 10))
+    tap(app.buttons["phone.booking.apply-reversal"], in: app)
+    XCTAssertTrue(app.staticTexts["Outbound Delivery"].waitForExistence(timeout: 10))
+    app.buttons["Back"].tap()
+    XCTAssertFalse(inbound.exists)
+    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Outbound Delivery")).firstMatch.exists)
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)

@@ -103,6 +103,13 @@ struct PhoneBookingRows: View {
   }
 }
 
+struct PhoneBookingCopy: Hashable {
+  let draft: BookingCopyDraft
+
+  static func == (lhs: Self, rhs: Self) -> Bool { lhs.draft.id == rhs.draft.id }
+  func hash(into hasher: inout Hasher) { hasher.combine(draft.id) }
+}
+
 struct PhoneBookingDetail: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
@@ -111,6 +118,7 @@ struct PhoneBookingDetail: View {
   let close: () -> Void
   @State private var deleting = false
   @State private var deletionStamp: DocumentStamp?
+  @State private var reversal: PhoneDeliveryReversal?
 
   var body: some View {
     if let row = model.document.transactions.first(where: { $0.id == id }) {
@@ -129,6 +137,12 @@ struct PhoneBookingDetail: View {
               PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text")
             }
           }
+          if let peer = BookingSettlementDraft.counterpart(of: row, in: model.document) {
+            Button { push(.booking(peer.id)) } label: {
+              PhoneRow(title: model.owner(peer), detail: bookingLabel(peer.type),
+                symbol: "arrow.left.arrow.right", value: WorkbenchFormat.money(peer.amount, peer.currency), next: true)
+            }.buttonStyle(.plain).accessibilityIdentifier("phone.booking.counterpart")
+          }
           ForEach(Array(row.units.enumerated()), id: \.offset) { _, unit in
             PhoneRow(title: L10n.text(unit.type == "FEE" ? "Fees" : unit.type == "TAX" ? "Taxes" : "Gross amount"),
                      value: WorkbenchFormat.money(unit.amount, unit.currency))
@@ -136,6 +150,24 @@ struct PhoneBookingDetail: View {
         }
       }
       PhoneAction(title: L10n.text("Edit Transaction"), symbol: "pencil") { push(.editBooking(id)) }.disabled(hidden)
+      if BookingCopyDraft.supports(row, in: model.document) {
+        PhoneAction(title: L10n.text("Duplicate …"), symbol: "plus.square.on.square", prominent: false) {
+          guard let draft = BookingCopyDraft(sourceId: id, document: model.document, stamp: model.stamp) else { return }
+          push(.copyBooking(PhoneBookingCopy(draft: draft)))
+        }.disabled(hidden).accessibilityIdentifier("phone.booking.duplicate")
+      }
+      if row.ownerType == "portfolio", row.crossEntryId == nil,
+        ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(row.type) {
+        PhoneAction(title: L10n.text("Reverse Delivery"), symbol: "arrow.left.arrow.right", prominent: false) {
+          do {
+            let preview = try previewDeliveryReversal(model.document, transactionId: row.id)
+            reversal = PhoneDeliveryReversal(preview: preview, stamp: model.stamp)
+          } catch { model.error = error.localizedDescription }
+        }.disabled(hidden).accessibilityIdentifier("phone.booking.reverse")
+          .sheet(item: $reversal) { request in
+            PhoneDeliveryReversalReview(request: request, close: { reversal = nil })
+          }
+      }
       PhoneAction(title: L10n.text("Delete transaction"), symbol: "trash", prominent: false) {
         deletionStamp = model.stamp
         deleting = true
@@ -156,6 +188,7 @@ struct PhoneBookingEditor: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
   let original: PortfolioCore.Transaction?
+  let copyDraft: BookingCopyDraft?
   let close: () -> Void
 
   @State private var expected: DocumentStamp
@@ -179,34 +212,39 @@ struct PhoneBookingEditor: View {
   @State private var prepared = false
 
   init(original: PortfolioCore.Transaction?, stamp: DocumentStamp,
-       initialTarget: LedgerDetailTarget? = nil, close: @escaping () -> Void) {
+       initialTarget: LedgerDetailTarget? = nil, copyDraft: BookingCopyDraft? = nil, close: @escaping () -> Void) {
     self.original = original
+    self.copyDraft = copyDraft
+    let seed = original ?? copyDraft?.source
     self.close = close
     _expected = State(initialValue: stamp)
-    _date = State(initialValue: WorkbenchFormat.day(original?.date) ?? Date())
-    _time = State(initialValue: WorkbenchFormat.transactionTime(original?.date))
+    _date = State(initialValue: WorkbenchFormat.day(seed?.date) ?? Date())
+    _time = State(initialValue: WorkbenchFormat.transactionTime(seed?.date))
     let contextualOwner = switch initialTarget {
     case .account(let id): "account:" + id
     case .portfolio(let id): "portfolio:" + id
     case nil: ""
     }
-    let owner = original.map { "\($0.ownerType):\($0.ownerId)" } ?? contextualOwner
+    let owner = seed.map { "\($0.ownerType):\($0.ownerId)" } ?? contextualOwner
     _owner = State(initialValue: owner)
-    _type = State(initialValue: original?.type ?? (owner.hasPrefix("portfolio:") ? "BUY" : "DEPOSIT"))
-    _security = State(initialValue: original?.securityId ?? "")
-    _amount = State(initialValue: original?.amount ?? "")
-    _shares = State(initialValue: original?.shares ?? "")
-    _note = State(initialValue: original?.note ?? "")
-    _currency = State(initialValue: original?.currency ?? "")
-    _fee = State(initialValue: original?.units.first(where: { $0.type == "FEE" })?.amount ?? "")
-    _tax = State(initialValue: original?.units.first(where: { $0.type == "TAX" })?.amount ?? "")
-    _exDate = State(initialValue: DividendExDateDraft(original?.exDate))
+    _type = State(initialValue: seed?.type ?? (owner.hasPrefix("portfolio:") ? "BUY" : "DEPOSIT"))
+    _security = State(initialValue: seed?.securityId ?? "")
+    _amount = State(initialValue: seed?.amount ?? "")
+    _shares = State(initialValue: seed?.shares ?? "")
+    _note = State(initialValue: seed?.note ?? "")
+    _currency = State(initialValue: seed?.currency ?? "")
+    _fee = State(initialValue: seed?.units.first(where: { $0.type == "FEE" })?.amount ?? "")
+    _tax = State(initialValue: seed?.units.first(where: { $0.type == "TAX" })?.amount ?? "")
+    _exDate = State(initialValue: DividendExDateDraft(seed?.exDate))
     _trade = State(initialValue: BookingTradeDraft(calculatesFromQuote: original == nil))
   }
 
   private var isPortfolio: Bool { owner.hasPrefix("portfolio:") }
   private var ownerID: String { String(owner.split(separator: ":", maxSplits: 1).last ?? "") }
-  private var types: [String] { isPortfolio ? portfolioBookingTypes : accountBookingTypes }
+  private var types: [String] {
+    if copyDraft != nil { return BookingCopyDraft.types }
+    return isPortfolio ? portfolioBookingTypes : accountBookingTypes
+  }
   private var isTrade: Bool { isPortfolio && ["BUY", "SELL"].contains(type) }
   private var editableCharges: Bool { BookingSettlementDraft.editableCharges(original) }
   private var showsCharges: Bool {
@@ -230,8 +268,12 @@ struct PhoneBookingEditor: View {
           if original == nil {
             Picker(L10n.text("Account or portfolio"), selection: $owner) {
               Text(L10n.text("Select an account")).tag("")
-              ForEach(model.document.accounts.filter { $0.retired != true }) { Text($0.name).tag("account:" + $0.id) }
-              ForEach(model.document.portfolios.filter { $0.retired != true }) { Text($0.name).tag("portfolio:" + $0.id) }
+              ForEach(model.document.accounts.filter {
+                $0.retired != true && (copyDraft == nil || $0.currency == copyDraft?.source.currency)
+              }) { Text($0.name).tag("account:" + $0.id) }
+              if copyDraft == nil {
+                ForEach(model.document.portfolios.filter { $0.retired != true }) { Text($0.name).tag("portfolio:" + $0.id) }
+              }
             }.padding(13).accessibilityIdentifier("phone.booking.owner")
             Picker(L10n.text("Type"), selection: $type) {
               ForEach(types, id: \.self) { Text(bookingLabel($0)).tag($0) }
@@ -322,10 +364,11 @@ struct PhoneBookingEditor: View {
         }
       }
       PhoneCard { PhoneField(label: L10n.text("Note"), value: $note).padding(13) }
-      PhoneAction(title: L10n.text("Save transaction"), symbol: "checkmark") { save() }
+      PhoneAction(title: L10n.text(copyDraft == nil ? "Save transaction" : "Save as New Transaction"),
+        symbol: "checkmark") { save() }
         .accessibilityIdentifier("phone.booking.save")
         .disabled(owner.isEmpty || (!usesQuote && amount.isEmpty))
-      if original == nil {
+      if original == nil && copyDraft == nil {
         PhoneAction(title: L10n.text("Save & New"), symbol: "plus", prominent: false) { save(andNew: true) }
           .disabled(owner.isEmpty || (!usesQuote && amount.isEmpty))
       }
@@ -338,6 +381,9 @@ struct PhoneBookingEditor: View {
           foreignGross = ForeignGrossDraft(original: original, pair: foreignPair)
           targetAmount = counterpart?.amount ?? ""
         } else {
+          if copyDraft != nil, !model.document.accounts.contains(where: { $0.id == ownerID && $0.retired != true }) {
+            owner = ""
+          }
           ownerChanged()
         }
       }
@@ -359,6 +405,12 @@ struct PhoneBookingEditor: View {
   private func save(andNew: Bool = false) {
     guard !hidden, model.session.requireCurrentDocument(expected) else { return }
     do {
+      if let copyDraft {
+        let transaction = try copyDraft.transaction(ownerId: ownerID, type: type, date: date,
+          time: time, amount: amount, note: note, in: model.document, stamp: model.stamp)
+        if model.bookings.saveTransaction(transaction) { close() }
+        return
+      }
       let booking = try BookingSettlementDraft(ownerType: isPortfolio ? "portfolio" : "account",
         ownerId: ownerID, type: type, date: date, time: time, amount: amount, currency: currency,
         shares: shares, securityId: security, note: note, peer: peer, target: targetOwner,

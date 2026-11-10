@@ -63,6 +63,11 @@ separately from securities value, and open the transaction journal with the
 current account, portfolio or group selected. On iPhone, use an expandable row
 for position metrics and a separate action to open the security.
 
+On iPhone, open linked cash transfers from the transaction detail. Use the
+shared `BookingCopyDraft` to open a new, editable cash booking with the original
+values. Preview both directions and their net amounts before reversing a
+delivery; the shared session checks the captured revision at confirmation.
+
 In iPhone file flows, prepare the snapshot before presenting the system
 picker. Show the saved filename only after the picker confirms the export.
 Allow cancellation without changing the open portfolio. Give opening an

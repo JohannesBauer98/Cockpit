@@ -16,7 +16,7 @@ enum PhoneRoute: Hashable {
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
-  case booking(String), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys, ppAccount
+  case booking(String), copyBooking(PhoneBookingCopy), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys, ppAccount
 
   var title: String {
     switch self {
@@ -52,6 +52,7 @@ enum PhoneRoute: Hashable {
       case (.history, _): L10n.text("Edit historical quote")
       }
     case .booking: L10n.text("Transaction details")
+    case .copyBooking: L10n.text("Duplicate transaction …")
     case .journal: L10n.text("Transactions")
     case .newLedgerBooking: L10n.text("New transaction")
     case .editBooking(let id): id == nil ? L10n.text("New transaction") : L10n.text("Edit Transaction")
@@ -458,6 +459,8 @@ private struct PhoneExportRequest: Identifiable {
     case .newLedgerBooking(let target):
       PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: back)
     case .booking(let id): PhoneBookingDetail(id: id, push: push, close: back)
+    case .copyBooking(let copy):
+      PhoneBookingEditor(original: nil, stamp: copy.draft.stamp, copyDraft: copy.draft, close: back)
     case .editBooking(let id):
       if let id {
         if let transaction = model.document.transactions.first(where: { $0.id == id }) {
