@@ -47,23 +47,19 @@ Screenshots use example data in an isolated database. Click an image to inspect 
 
 ## Downloads
 
-Download **Cockpit 0.4.4** from [Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest):
-
-- [Apple Silicon DMG](https://github.com/JohannesBauer98/Cockpit/releases/download/v0.4.4/Cockpit-0.4.4-macOS-arm64.dmg)
-- [Matching source archive](https://github.com/JohannesBauer98/Cockpit/releases/download/v0.4.4/Cockpit-Quellcode.zip)
-- [Release notes](https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.4.4)
+Open the [latest Cockpit release](https://github.com/JohannesBauer98/Cockpit/releases/latest) for the release notes. Under **Assets**, you’ll find the Apple Silicon DMG and the matching source archive (`Cockpit-Quellcode.zip`).
 
 ## Installation
 
 Requires **macOS 14 or later** and an **Apple Silicon Mac** for the published build.
 
-1. Download the DMG from [Downloads](#downloads) or the latest [Release](https://github.com/JohannesBauer98/Cockpit/releases/latest).
+1. Download the Apple Silicon DMG from [Downloads](#downloads).
 2. Open it and drag **Cockpit** into **Applications**.
 3. Open Cockpit from Applications.
 
 ### If macOS blocks the first launch
 
-**The published build, including Cockpit 0.4.4, is ad hoc signed and is not notarized by Apple.** It has no Apple-verified Developer ID signature. macOS Gatekeeper may therefore block it with a message such as “Apple could not verify that Cockpit is free of malware.”
+**The published build is ad hoc signed and is not notarized by Apple.** It has no Apple-verified Developer ID signature. macOS Gatekeeper may therefore block it with a message such as “Apple could not verify that Cockpit is free of malware.”
 
 If you trust this release and want to open it:
 
