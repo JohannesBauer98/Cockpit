@@ -16,6 +16,8 @@ import SwiftUI
 private struct CockpitApp: App {
   @StateObject private var model: AppModel
   @StateObject private var walkthrough: WalkthroughCoordinator
+  @StateObject private var sidebarPreferences = SidebarPreferences.live()
+  @FocusedValue(\.customizeSidebar) private var customizeSidebar
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
 
@@ -29,7 +31,8 @@ private struct CockpitApp: App {
   var body: some Scene {
     Window("Cockpit", id: "portfolio") {
       WalkthroughWindow(
-        model: model, walkthrough: walkthrough, hidesFinancialValues: $hidesFinancialValues)
+        model: model, walkthrough: walkthrough, hidesFinancialValues: $hidesFinancialValues,
+        sidebarPreferences: sidebarPreferences)
         .frame(minWidth: 1080, minHeight: 700)
         .background {
           PortfolioWindowLifecycle(model: model)
@@ -73,6 +76,8 @@ private struct CockpitApp: App {
             hidesFinancialValues.toggle()
           }
           .keyboardShortcut("h", modifiers: [.command, .shift])
+          Button(L10n.text("Customize Sidebar")) { customizeSidebar?() }
+            .disabled(customizeSidebar == nil)
           Divider()
           Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
             !model.databaseReady)

@@ -28,6 +28,11 @@ struct RootView: View {
   @State private var bookingType = ""
   @State private var searching = false
   @State private var searchDestination: WorkbenchSearchDestination?
+  @ObservedObject private var sidebarPreferences: SidebarPreferences
+  @State private var sidebarDraft: SidebarLayout?
+  @State private var sidebarDraftRevision = 0
+  @State private var sidebarConflict = false
+  @State private var sidebarVisibility: NavigationSplitViewVisibility = .automatic
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
   private let screenshotAllocationComparison: Bool
@@ -37,6 +42,7 @@ struct RootView: View {
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
     screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
     screenshotPaymentsMatrix: Bool = false, showsEmptyWorkbench: Bool = false,
+    sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
@@ -47,6 +53,8 @@ struct RootView: View {
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
+    self.sidebarPreferences = sidebarPreferences
+    _sidebarDraft = State(initialValue: startsEditingSidebar ? sidebarPreferences.layout : nil)
   }
 
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
@@ -75,6 +83,7 @@ struct RootView: View {
       bookingType = ""
       searchDestination = nil
       searching = false
+      sidebarDraft = nil
     }
     .onChange(of: model.databaseReady) { _, ready in
       if !ready {
@@ -127,33 +136,50 @@ struct RootView: View {
     } message: {
       Text(hidesFinancialValues ? FinancialVisibility.hiddenLabel : model.error ?? "")
     }
+    .alert(L10n.text("The sidebar layout has changed."), isPresented: $sidebarConflict) {
+      Button(L10n.text("Reload Layout")) {
+        sidebarDraft = sidebarPreferences.layout
+        sidebarDraftRevision = sidebarPreferences.revision
+      }
+      Button(L10n.text("Cancel"), role: .cancel) {}
+    } message: {
+      Text(L10n.text("Reload the saved layout before making more changes."))
+    }
     .environment(\.assetVisibility, assetVisibility)
     .environment(\.hidesFinancialValues, hidesFinancialValues)
   }
 
   private var workbench: some View {
-    NavigationSplitView {
-      List(
-        selection: Binding<AppSection?>(
-          get: { model.selection },
-          set: { value in
-            if let value { model.selection = value }
-          })
-      ) {
-        sidebarSection(
-          "Portfolio",
-          sections: [.overview, .securities, .accounts, .groups, .watchlists])
-        sidebarSection(
-          L10n.text("Analysis"),
-          sections: [.performance, .allocation, .trades, .payments, .dashboards])
-        sidebarSection(
-          L10n.text("Transactions & Import"), sections: [.transactions, .plans, .transfer])
-        sidebarSection(L10n.text("Administration"), sections: [.currencies, .settings])
+    VStack(spacing: 0) {
+      navigation
+      statusBar
+    }
+  }
+
+  private var navigation: some View {
+    NavigationSplitView(columnVisibility: $sidebarVisibility) {
+      Group {
+        if sidebarDraft != nil {
+          SidebarEditor(
+            layout: Binding(
+              get: { sidebarDraft ?? sidebarPreferences.layout },
+              set: { if sidebarDraft != nil { sidebarDraft = $0 } }
+            ),
+            cancel: { sidebarDraft = nil }, done: saveSidebarDraft,
+            openSettings: { model.selection = .settings })
+        } else {
+          SidebarNavigation(
+            selection: $model.selection, layout: sidebarPreferences.layout,
+            expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
+        }
       }
-      .listStyle(.sidebar)
-      .guidanceTarget("navigation")
-      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
+      .background {
+        SidebarSplitWidth(width: sidebarWidth, resized: setSidebarWidth)
+          .frame(width: 0, height: 0)
+      }
+      .navigationSplitViewColumnWidth(
+        min: SidebarLayout.minimumWidth, ideal: sidebarWidth, max: SidebarLayout.maximumWidth)
     } detail: {
       Group {
         if model.selection == .watchlists || model.selection == .dashboards
@@ -186,7 +212,7 @@ struct RootView: View {
       .navigationSubtitle(model.selection.title)
     }
     .navigationSplitViewStyle(.balanced)
-    .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
+    .focusedSceneValue(\.customizeSidebar, beginSidebarCustomization)
   }
 
   private var sectionPage: some View {
@@ -217,13 +243,50 @@ struct RootView: View {
     }.padding(.horizontal, 14).padding(.vertical, 10)
   }
 
-  private func sidebarSection(_ name: String, sections: [AppSection]) -> some View {
-    Section(name) {
-      ForEach(sections) { section in
-        Label(section.title, systemImage: section.icon).tag(section)
-          .guidanceTarget("section-" + section.rawValue)
+  private var sidebarWidth: Double { sidebarDraft?.width ?? sidebarPreferences.layout.width }
+
+  private func beginSidebarCustomization() {
+    sidebarVisibility = .all
+    guard sidebarDraft == nil else { return }
+    sidebarDraftRevision = sidebarPreferences.revision
+    sidebarDraft = sidebarPreferences.layout
+  }
+
+  private func saveSidebarDraft() {
+    guard let draft = sidebarDraft else { return }
+    do {
+      guard try sidebarPreferences.save(draft, revision: sidebarDraftRevision) else {
+        sidebarConflict = true
+        return
       }
+      if !sidebarPreferences.layout.isVisible(model.selection) {
+        model.selection = sidebarPreferences.layout.firstVisibleSection
+      }
+      sidebarDraft = nil
+    } catch {
+      model.error = L10n.text("Could not save the sidebar layout.")
     }
+  }
+
+  private func setSidebarGroupExpanded(_ id: String, _ expanded: Bool) {
+    var layout = sidebarPreferences.layout
+    layout.setExpanded(expanded, groupID: id)
+    saveSidebarPreference(layout)
+  }
+
+  private func setSidebarWidth(_ width: Double) {
+    if sidebarDraft != nil {
+      sidebarDraft?.width = width
+    } else {
+      var layout = sidebarPreferences.layout
+      layout.width = width
+      saveSidebarPreference(layout)
+    }
+  }
+
+  private func saveSidebarPreference(_ layout: SidebarLayout) {
+    do { try sidebarPreferences.save(layout) }
+    catch { model.error = L10n.text("Could not save the sidebar layout.") }
   }
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -367,7 +430,9 @@ struct RootView: View {
         TransferPage(model: model)
       }
     case .settings:
-      SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets)
+      SettingsPage(
+        model: model, showsInactiveAssets: $showsInactiveAssets,
+        customizeSidebar: beginSidebarCustomization)
     }
   }
 

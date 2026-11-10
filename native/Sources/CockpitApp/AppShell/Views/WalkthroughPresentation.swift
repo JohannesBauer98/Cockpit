@@ -9,10 +9,15 @@ struct WalkthroughWindow: View {
   @ObservedObject var walkthrough: WalkthroughCoordinator
   @ObservedObject private var state: WalkthroughState
   @Binding var hidesFinancialValues: Bool
+  let sidebarPreferences: SidebarPreferences
 
-  init(model: AppModel, walkthrough: WalkthroughCoordinator, hidesFinancialValues: Binding<Bool>) {
+  init(
+    model: AppModel, walkthrough: WalkthroughCoordinator, hidesFinancialValues: Binding<Bool>,
+    sidebarPreferences: SidebarPreferences
+  ) {
     self.model = model
     self.walkthrough = walkthrough
+    self.sidebarPreferences = sidebarPreferences
     _state = ObservedObject(wrappedValue: walkthrough.state)
     _hidesFinancialValues = hidesFinancialValues
   }
@@ -21,7 +26,8 @@ struct WalkthroughWindow: View {
     // Keep one RootView mounted: starting/ending the guide must not discard editors or drafts.
     RootView(model: model, hidesFinancialValues: $hidesFinancialValues,
       showsEmptyWorkbench: walkthrough.isPresented
-        && (state.step.isWorkbench || state.step == .finish))
+        && (state.step.isWorkbench || state.step == .finish),
+      sidebarPreferences: sidebarPreferences)
       .walkthroughGuide(
         state: state, isPresented: walkthrough.isPresented, hasOpenDocument: model.databaseReady,
         isAtDestination: state.step.section == nil || model.selection == state.step.section,
