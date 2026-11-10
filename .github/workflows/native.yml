@@ -1,4 +1,4 @@
-name: Native macOS quality gate
+name: Native macOS and iPhone quality gate
 
 on:
   push:
@@ -156,7 +156,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: >-
+    runs-on: &mac-runner >-
       ${{ fromJSON(
       (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
       ((github.event_name == 'pull_request' &&
@@ -226,7 +226,9 @@ jobs:
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
+            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift \
+            tools/build-phone.py tools/test-phone.py reference/synthetic.xml \
+            reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
@@ -238,9 +240,39 @@ jobs:
           overwrite: true
           compression-level: 0
 
+  iphone:
+    name: iPhone build (${{ matrix.sdk }})
+    needs: [release-source, plan, tooling]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.native-required == 'true' }}
+    runs-on: *mac-runner
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphonesimulator, iphoneos]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-source.outputs.commit }}
+          persist-credentials: false
+      - name: Build the iPhone app without signing
+        env:
+          PHONE_SDK: ${{ matrix.sdk }}
+          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
+        shell: bash
+        run: |
+          options=()
+          if [[ -n "$RELEASE_TAG" && "$PHONE_SDK" == iphoneos ]]; then
+            options=(--configuration Release --version "${RELEASE_TAG#v}")
+          fi
+          python3 tools/build-phone.py --sdk "$PHONE_SDK" "${options[@]}"
+      - name: Exercise the app on a disposable iPhone simulator
+        if: matrix.sdk == 'iphonesimulator'
+        run: python3 tools/test-phone.py --create
+
   native-result:
     name: native
-    needs: [release-source, plan, tooling, native]
+    needs: [release-source, plan, tooling, native, iphone]
     if: *build-allowed
     runs-on: *linux-runner
     steps:
@@ -253,6 +285,7 @@ jobs:
           PLAN_RESULT: ${{ needs.plan.result }}
           TOOLING_RESULT: ${{ needs.tooling.result }}
           NATIVE_RESULT: ${{ needs.native.result }}
+          IPHONE_RESULT: ${{ needs.iphone.result }}
           NATIVE_REQUIRED: ${{ needs.plan.outputs.native-required }}
         run: python3 tools/ci-result.py
 

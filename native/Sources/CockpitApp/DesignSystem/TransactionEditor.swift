@@ -48,14 +48,7 @@ package struct TransactionEditor: View {
     self.model = model
     self.session = session
     self.copyDraft = copyDraft
-    let linkedTransfer: PortfolioCore.Transaction? =
-      if let row, row.ownerType == "account", let group = row.crossEntryId,
-        ["TRANSFER_IN", "TRANSFER_OUT"].contains(row.type)
-      {
-        model.document.transactions.first {
-          $0.crossEntryId == group && $0.id != row.id && $0.ownerType == "account"
-        }
-      } else { nil }
+    let linkedTransfer = BookingSettlementDraft.counterpart(of: row, in: model.document)
     self.linkedTransfer = linkedTransfer
     let defaults = BookingDefaults(model.document, context: context)
     let seed = row ?? copyDraft?.source
@@ -103,17 +96,9 @@ package struct TransactionEditor: View {
     isPortfolio || type == "DIVIDENDS" || row?.securityId != nil
   }
   private var showUnits: Bool {
-    isTrade || type == "DIVIDENDS"
-      || row?.units.contains(where: { $0.type == "FEE" || $0.type == "TAX" }) == true
+    BookingSettlementDraft.showsCharges(type: type, portfolio: isPortfolio, original: row)
   }
-  private var editableUnits: Bool {
-    let units = row?.units.filter { $0.type == "FEE" || $0.type == "TAX" } ?? []
-    return Set(units.map(\.type)).count == units.count
-      && units.allSatisfy {
-        $0.forexCurrency == nil && $0.forexAmount == nil && $0.exchangeRate == nil
-          && $0.currency == row?.currency
-      }
-  }
+  private var editableUnits: Bool { BookingSettlementDraft.editableCharges(row) }
   private var foreignPair: CurrencyPair? {
     ForeignGrossDraft.pair(
       type: type, securityCurrency: document.securities.first { $0.id == securityId }?.currency,
@@ -484,11 +469,6 @@ package struct TransactionEditor: View {
     }
   }
 
-  private struct PreparedBooking {
-    let transaction: PortfolioCore.Transaction
-    var targetAmount: String? = nil
-  }
-
   private func prepareBooking() throws -> PreparedBooking {
     if let copyDraft {
       let transaction = try copyDraft.transaction(
@@ -496,77 +476,12 @@ package struct TransactionEditor: View {
         in: document, stamp: DocumentStamp(model))
       return PreparedBooking(transaction: transaction)
     }
-    guard !ownerId.isEmpty else {
-      throw ViewInputError(L10n.text("Select an account or portfolio."))
-    }
-    if isPortfolio || type == "DIVIDENDS" {
-      guard !securityId.isEmpty else { throw ViewInputError(L10n.text("Select a security.")) }
-    }
-    if row == nil && isTrade && !document.accounts.contains(where: { $0.id == peer }) {
-      throw ViewInputError(L10n.text("Select a reference account."))
-    }
-    if row == nil && type == "TRANSFER_OUT" && target.isEmpty {
-      throw ViewInputError(L10n.text("Select a destination for the transfer."))
-    }
-    let currency = try WorkbenchFormat.validatedCurrency(currency)
-    let calculation = usesQuote ? try calculatedTrade() : nil
-    if isTrade && row == nil,
-      document.accounts.first(where: { $0.id == peer })?.currency != currency
-    {
-      throw ViewInputError(L10n.text("The currency must match the reference account."))
-    }
-    let enteredAmount =
-      try calculation?.total
-      ?? (row?.amount == amount
-        ? amount
-        : WorkbenchFormat.localizedDecimal(
-          amount, label: L10n.text("Amount"), fractionDigits: 2))
-    let amount =
-      if let row, WorkbenchFormat.decimal(row.amount) == WorkbenchFormat.decimal(enteredAmount) {
-        row.amount
-      } else { enteredAmount }
-    if isTrade && row == nil && (WorkbenchFormat.decimal(amount) ?? 0) <= 0 {
-      throw ViewInputError(L10n.text("The settlement amount must be greater than zero."))
-    }
-    let shares = try WorkbenchFormat.localizedDecimal(
-      shares.isEmpty ? "0" : shares, label: L10n.text("Shares"))
-    if isPortfolio && (WorkbenchFormat.decimal(shares) ?? 0) <= 0 {
-      throw ViewInputError(L10n.text("The number of shares must be greater than zero."))
-    }
-    var units = row?.units ?? []
-    if showUnits && editableUnits {
-      units = try editedTransactionCharges(units, fee: fee, tax: tax, currency: currency)
-    }
-    let counterpartAmount: String?
-    if let targetCurrency, targetCurrency != currency,
-      linkedTransfer != nil || (row == nil && type == "TRANSFER_OUT" && !isPortfolio)
-    {
-      let label =
-        linkedTransfer == nil ? L10n.text("Destination Amount") : L10n.text("Counter Amount")
-      let amount = try WorkbenchFormat.localizedDecimal(
-        targetAmount, label: label, fractionDigits: 2)
-      if let linkedTransfer,
-        WorkbenchFormat.decimal(linkedTransfer.amount) == WorkbenchFormat.decimal(amount)
-      {
-        counterpartAmount = linkedTransfer.amount
-      } else {
-        counterpartAmount = amount
-      }
-    } else {
-      counterpartAmount = nil
-    }
-    let date = try WorkbenchFormat.transactionDate(date, time: time, preserving: row?.date)
-    var transaction = PortfolioCore.Transaction(
-      id: row?.id ?? UUID().uuidString, ownerType: ownerType, ownerId: ownerId, type: type,
-      date: date, amount: amount, currency: currency, shares: shares,
-      securityId: includesSecurity ? optional(securityId) : nil, note: optional(note),
-      crossEntryId: row?.crossEntryId,
-      units: units, sourcePath: row?.sourcePath,
-      exDate: !isPortfolio && type == "DIVIDENDS" ? exDate.value : row?.exDate)
-    var gross = foreignGross
-    if let calculation, foreignPair != nil { gross.amount = calculation.gross }
-    try gross.apply(to: &transaction, original: row, pair: foreignPair)
-    return PreparedBooking(transaction: transaction, targetAmount: counterpartAmount)
+    return try BookingSettlementDraft(
+      ownerType: ownerType, ownerId: ownerId, type: type, date: date, time: time,
+      amount: amount, currency: currency, shares: shares, securityId: securityId,
+      note: note, peer: peer, target: target, targetAmount: targetAmount, fee: fee,
+      tax: tax, foreignGross: foreignGross, exDate: exDate, trade: trade
+    ).prepare(in: document, original: row)
   }
 
   private func save(andNew: Bool = false) {

@@ -1,0 +1,35 @@
+# Mac and iPhone workflow verification
+
+Use this inventory when changing a feature on either platform. The iPhone uses
+the same portfolio rules, storage and report data, with its own navigation and
+touch controls. Test against the public fixture in a fresh database. A route or
+a successful build does not establish workflow equivalence.
+
+The table tracks the remaining verification and implementation in the current
+iPhone port. Replace each open item with evidence as its workflow is completed.
+A release does not follow from unsigned builds or simulator evidence.
+
+| Area | Mac reference | iPhone workflow or remaining work |
+| --- | --- | --- |
+| Portfolio lifecycle | AppShell document session, file panels, first-launch guide | Simulator tests cover opening the bundled synthetic XML and reopening its SQLite database after relaunch. Still exercise backup transfer via Files in both directions, file switching, undo/redo, interrupted imports and the first-run tour. |
+| Overview | Analysis overview and report settings | Shared value/return chart, period, as-of date, scope and positions. Verify asset mix, warnings, empty-state entry actions and the full holdings drill-down. |
+| Securities | Securities pages and editors | Review search/discovery, quote source configuration, history and manual prices, dividend/attribute/event editing, stock splits, CSV actions and inactive visibility. |
+| Accounts & portfolios | Accounts pages and ledger details | Verify CRUD, account and portfolio balances/history, notes, grouped/individual positions, reference account, journal actions and contextual imports. |
+| Transactions | Booking page, booking editor and corrections | Shared journal and settlement validate scope, period, quote or statement input, charges, FX, and reference accounts. The iPhone UI suite records and reopens a 17.25 EUR deposit. Still exercise all supported booking types and paired transfers on-device, copy/cancel/delete, correction and undo. |
+| Performance | Analysis pages and risk/return panels | Shared return chart; verify full return and benchmark series, drawdown/risk, contribution detail, scopes and drill-down. |
+| Allocation | Allocation page and taxonomy/rebalancing editors | Shared holding distribution chart; verify classification trees, editing and assignments, actual/target charts and rebalancing selection/results. |
+| Investment plans | Plans page and schedule/plan editors | Verify editing and deletion, schedule preview, generation, automated due-plan behavior while active and transactions linked to a plan. |
+| Dashboards | Dashboard pages, editors and profile management | Shared report charts and heatmaps; verify widget configuration, ordering, scope/interval rules, saved layouts, chart profiles and warnings. |
+| Watchlists | Watchlist pages and membership editor | Verify creating, editing, deleting, changing membership and following a security to its details. |
+| Trades | Trades pages and filters | Verify open/closed trades, values and warnings, linked transactions, period/scope and detail. |
+| Payments | Payment page, matrix and calendar | Shared chart and payment cells; verify chart, matrix, calendar, related bookings, export, filters and cumulative semantics. |
+| Account groups | Group pages and weight editor | Verify adding/removing accounts and portfolios, editing weights, grouping and recalculating a report, deletion and XML restrictions. |
+| Currencies | Currency history and converter | Shared currency chart; verify pair, time window, conversion date, rate updates, selected period export and invalid-rate handling. |
+| Import & export | Transfer pages and contextual import panels | Verify XML, PDF, mapped CSV and Flex, multiple account destinations, review/selection, duplicates, preservation warnings, cancellation, stale commits and matching exports. |
+| Settings | Settings, authentication and provider services | Simulator tests verify German launch and privacy masking. Exercise English and German settings changes, inactive assets, portfolio settings, provider keys, PP ID sign-in/cancel/sign-out, and update/error states. |
+
+Verify shared components on the Mac and iPhone with equivalent data and period
+settings. Check chart selection, axes, legends, missing-value behavior and
+privacy. Verify the iPhone in English and German, Light and Dark appearance,
+and at a narrow width and larger text size. Record visible interaction evidence
+separately from headless assertions and screenshot captures.

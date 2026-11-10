@@ -1,0 +1,271 @@
+import AppContracts
+import AppPresentation
+import AppSession
+import BookingsState
+import Combine
+import Foundation
+import ImportsState
+import PlanningState
+import PortfolioCore
+import PortfolioIO
+import PortfolioMarketData
+import PortfolioPersistence
+
+@MainActor final class PhoneModel: ObservableObject, DocumentSessionDelegate {
+  let session: DocumentSession
+  let bookings = BookingsStore()
+  let imports = ImportStore()
+  let planning = PlanningStore()
+  let sampleURL: URL?
+  private let preview: Bool
+  private var subscription: AnyCancellable?
+  private var reportTask: Task<Void, Never>?
+  private var providerTask: Task<Void, Never>?
+  private var importTask: Task<Void, Never>?
+  private var currentReport = UUID()
+
+  @Published var error: String?
+  @Published var status = ""
+  @Published var overview: Overview?
+  @Published var reportError: String?
+  @Published var reporting = false
+  @Published var updating = false
+  @Published var analyzing = false
+  @Published var period: ReportPeriod = .all { didSet { refresh() } }
+  @Published var valuationDate: Date { didSet { refresh() } }
+  @Published var customStartDate: Date { didSet { if period == .custom { refresh() } } }
+  @Published var costMethod = "fifo" { didSet { refresh() } }
+  @Published var reportScopeSelection: ReportScopeSelection = .client { didSet { refresh() } }
+  @Published var xmlRequest: DocumentSession.XMLImportRequest?
+  @Published var importReview: PhoneImportReview?
+  @Published var hidden = false
+
+  var marketDataActivity = MarketDataActivity()
+  var marketDataFreshness: MarketDataFreshness?
+  var selectedPortfolioId: String?
+  var selection: AppSection = .overview
+  var cancelDocumentOperations: (() -> Void)? { { [weak self] in
+    self?.reportTask?.cancel()
+    self?.providerTask?.cancel()
+    self?.importTask?.cancel()
+    self?.updating = false
+    self?.analyzing = false
+    self?.xmlRequest = nil
+    self?.importReview = nil
+  } }
+
+  init(directory: URL, sampleURL: URL?, preview: Bool = false) {
+    self.sampleURL = sampleURL
+    self.preview = preview
+    let today = preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()
+    valuationDate = today
+    customStartDate = Calendar.current.date(byAdding: .year, value: -1, to: today) ?? today
+    session = DocumentSession(dataDirectory: directory, catalogDefaults: nil, runBackgroundWork: !preview)
+    session.model = self
+    bookings.model = session
+    imports.model = session
+    planning.model = session
+    subscription = session.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+  }
+
+  var document: PortfolioDocument { session.document }
+  var stamp: DocumentStamp { DocumentStamp(session) }
+  var options: OverviewOptions {
+    let start = period == .custom ? customStartDate : period.startDate(ending: valuationDate)
+    return OverviewOptions(
+      date: WorkbenchFormat.iso(valuationDate), from: start.map(WorkbenchFormat.iso),
+      costMethod: costMethod)
+  }
+  var isReady: Bool { session.databaseReady }
+  var isPreview: Bool { preview }
+
+  func startPlanClock() { planning.startPlanClock() }
+  func stopPlanClock() { planning.stopPlanClock() }
+  func runDuePlans() { planning.runDuePlans() }
+  func confirmLeavingDatabase() -> Bool { session.pendingImportDrafts.isEmpty }
+  func saveMarketDataActivity() { }
+  func updateExchangeRates() {
+    guard !preview, isReady, !updating else { return }
+    let expected = stamp
+    updating = true
+    providerTask = Task {
+      defer { if !Task.isCancelled { updating = false } }
+      do {
+        let downloaded = try await downloadECBRates()
+        try Task.checkCancellation()
+        guard session.requireCurrentDocument(expected) else { return }
+        session.updateDocument("Exchange rates updated") { document in
+          var rates: [String: ExchangeRate] = [:]
+          for rate in (document.exchangeRates ?? []) + downloaded {
+            rates["\(rate.baseCurrency)/\(rate.currency)/\(rate.date)"] = rate
+          }
+          document.exchangeRates = rates.values.sorted {
+            ($0.date, $0.baseCurrency, $0.currency) < ($1.date, $1.baseCurrency, $1.currency)
+          }
+        }
+      } catch {
+        if !Task.isCancelled { self.error = error.localizedDescription }
+      }
+    }
+  }
+
+  func updateQuotes(_ security: Security) {
+    guard !preview, isReady, !updating else { return }
+    let expected = stamp
+    updating = true
+    providerTask = Task {
+      defer { if !Task.isCancelled { updating = false } }
+      do {
+        let apiKey = QuoteAPIProvider(rawValue: security.feed ?? "").flatMap { try? QuoteAPIKeyStore.read($0) }
+        let result = try await downloadQuotes(for: security,
+          coinGeckoKey: security.feed == QuoteAPIProvider.coinGecko.rawValue ? apiKey : nil,
+          apiKey: apiKey)
+        try Task.checkCancellation()
+        guard session.requireCurrentDocument(expected) else { return }
+        session.updateDocument("Quotes updated") { document in
+          guard let index = document.securities.firstIndex(where: { $0.id == security.id }) else { return }
+          try mergeDownloadedQuotes(result, snapshot: security, into: &document.securities[index])
+        }
+        if !result.warnings.isEmpty { self.error = result.warnings.joined(separator: "\n") }
+      } catch {
+        if !Task.isCancelled { self.error = error.localizedDescription }
+      }
+    }
+  }
+
+  func refresh() {
+    reportTask?.cancel()
+    reportError = nil
+    guard isReady else { reporting = false; overview = nil; return }
+    let input = document, scope = reportScopeSelection, options = options
+    if preview {
+      do { overview = try calculateScopedOverview(scope.prepare(in: input, options: options)) }
+      catch { reportError = error.localizedDescription; overview = nil }
+      return
+    }
+    let request = UUID()
+    currentReport = request
+    let expected = stamp
+    reporting = true
+    overview = nil
+    reportTask = Task { [weak self] in
+      let worker = Task.detached(priority: .userInitiated) {
+        try calculateScopedOverview(scope.prepare(in: input, options: options))
+      }
+      let result = await withTaskCancellationHandler {
+        await worker.result
+      } onCancel: { worker.cancel() }
+      guard let self, !Task.isCancelled, currentReport == request, isReady, stamp == expected else { return }
+      reporting = false
+      switch result {
+      case .success(let value): overview = value
+      case .failure(let error): reportError = error.localizedDescription
+      }
+    }
+  }
+
+  func open(_ entry: RecentPortfolio) {
+    session.openDatabase(entry.url)
+  }
+
+  func create(_ name: String) {
+    guard canReplaceSession() else { return }
+    do {
+      let name = try WorkbenchFormat.validatedName(name)
+      let safeName = name.replacingOccurrences(of: "/", with: "∕")
+      let folder = session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+      session.createDatabase(folder.appendingPathComponent(safeName).appendingPathExtension("sqlite"))
+    } catch { self.error = error.localizedDescription }
+  }
+
+  func openSample() {
+    guard let sampleURL else { return }
+    create(L10n.text("Example portfolio"))
+    guard isReady, error == nil else { return }
+    receiveXML(sampleURL)
+  }
+
+  func openBackup(_ source: URL) throws {
+    guard canReplaceSession() else { return }
+    let folder = session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    let url = folder.appendingPathComponent(source.lastPathComponent)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    var accepted = false
+    defer { if !accepted { try? FileManager.default.removeItem(at: folder) } }
+    try FileManager.default.copyItem(at: source, to: url)
+    // Exported Cockpit backups use rollback journaling. A WAL database copied
+    // from a live document could be missing changes in its sidecar.
+    let header = try FileHandle(forReadingFrom: url)
+    defer { try? header.close() }
+    let bytes = try header.read(upToCount: 20) ?? Data()
+    guard bytes.count == 20, bytes[18] == 1, bytes[19] == 1 else {
+      throw ViewInputError(L10n.text("Choose a standalone backup exported by Cockpit."))
+    }
+    _ = try PortfolioStore.readBackup(url)
+    session.openDatabase(url)
+    accepted = session.activeDatabaseURL == url.standardizedFileURL
+  }
+
+  private func canReplaceSession() -> Bool {
+    guard confirmLeavingDatabase() else {
+      error = L10n.text("Close the import preview before switching portfolios.")
+      return false
+    }
+    return true
+  }
+
+  func receiveXML(_ url: URL) {
+    do {
+      let request = try session.prepareXMLImport(url)
+      if request.replacesData { xmlRequest = request }
+      else { session.applyXMLImport(request) }
+    } catch { self.error = error.localizedDescription }
+  }
+
+  func receiveTransactions(_ urls: [URL], kind: PhoneImportKind, accountID: String,
+                           portfolioID: String, securityID: String, delimiter: Character) {
+    guard isReady, !analyzing else { return }
+    let input = document
+    let account = input.accounts.first { $0.id == accountID && $0.retired != true }
+    if kind.needsAccount, account == nil {
+      error = L10n.text("Choose a destination account.")
+      return
+    }
+    let target = ImportContext(accountId: account?.id ?? "", portfolioId: portfolioID.isEmpty ? nil : portfolioID,
+      baseCurrency: input.baseCurrency, existingSecurities: input.securities,
+      accountCurrency: account?.currency)
+    let expected = stamp
+    analyzing = true
+    importTask = Task { [weak self] in
+      let worker = Task.detached(priority: .userInitiated) {
+        try PhoneImportReview.load(urls, kind: kind, context: target, stamp: expected, delimiter: delimiter,
+          document: input, securityID: securityID)
+      }
+      let result = await withTaskCancellationHandler {
+        await worker.result
+      } onCancel: { worker.cancel() }
+      guard let self, !Task.isCancelled, isReady else { return }
+      analyzing = false
+      guard session.requireCurrentDocument(expected) else { return }
+      switch result {
+      case .success(let review): importReview = review
+      case .failure(let error): self.error = error.localizedDescription
+      }
+    }
+  }
+
+  func cancelImport() {
+    importTask?.cancel()
+    importTask = nil
+    analyzing = false
+    importReview = nil
+    xmlRequest = nil
+  }
+
+  func security(_ id: String?) -> Security? { document.securities.first { $0.id == id } }
+  func owner(_ transaction: PortfolioCore.Transaction) -> String {
+    transaction.ownerType == "account"
+      ? document.accounts.first { $0.id == transaction.ownerId }?.name ?? "—"
+      : document.portfolios.first { $0.id == transaction.ownerId }?.name ?? "—"
+  }
+}

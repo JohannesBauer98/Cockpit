@@ -1,6 +1,6 @@
 # UI guidelines
 
-Use this guide when adding or changing Cockpit's macOS interface, including windows, menus, and dialogs. It is the shared baseline for new work. Align existing screens when changing the relevant area, and report remaining gaps. These requirements do not establish that every existing screen has been audited or already complies.
+Use this guide when adding or changing Cockpit’s Mac and iPhone interfaces, including windows, menus, dialogs, navigation and touch workflows. It is the shared baseline for new work. Align existing screens when changing the relevant area, and report remaining gaps. These requirements do not establish that every existing screen has been audited or already complies.
 
 ## Shared standards
 
@@ -9,16 +9,18 @@ Use this guide when adding or changing Cockpit's macOS interface, including wind
 | Page structure | Reuse `PageTitle`, `ContextPageTitle`, `Panel`, and `WorkbenchStyle` for headings, spacing, and surfaces. Keep actions near the content or selection they affect. See [Design.swift](../native/Sources/CockpitApp/DesignSystem/Design.swift) and [ContextPageTitle.swift](../native/Sources/CockpitApp/DesignSystem/ContextPageTitle.swift). |
 | Components | Reuse presentation components from [DesignSystem](../native/Sources/CockpitApp/DesignSystem/README.md). Keep feature-specific presentation in its owning feature; promote a pattern to DesignSystem when several features need it. |
 | Interaction | Keep selection, editing, saving, cancellation, and deletion consistent with the surrounding workflow. Use clear action labels, prevent invalid or duplicate submissions, and preserve entered values when validation fails. See `SheetLayout` in [Design.swift](../native/Sources/CockpitApp/DesignSystem/Design.swift). |
-| Content states | Distinguish empty results, loading, warnings, and failures. Explain what happened and provide an appropriate next action. Reuse `EmptyPanel` and `DataWarnings` from [Design.swift](../native/Sources/CockpitApp/DesignSystem/Design.swift). |
+| Content states | Distinguish empty results, loading, warnings, and failures. Explain what happened and provide an appropriate next action. Reuse [EmptyPanel](../native/Modules/App/AppCharts/EmptyPanel.swift) and the platform’s warning component. |
 | Language and values | Support English and German through `L10n.text`. Reuse `WorkbenchFormat` for numbers, currencies, percentages, and dates rather than introducing view-specific formatting. Preserve financial precision and external values at their boundaries. |
 | Privacy | Render confidential values through `FinancialValue` and `FinancialContent`. Include charts, tooltips, and accessibility output when checking for disclosure. See [FinancialVisibility.swift](../native/Sources/CockpitApp/DesignSystem/FinancialVisibility.swift). |
-| Accessibility and layout | Give controls meaningful accessible labels, provide keyboard access and a usable focus order, and communicate status beyond color alone. Keep content and actions usable when resizing the window and in Light and Dark appearance. `MoreActionsMenu` in [ContextPageTitle.swift](../native/Sources/CockpitApp/DesignSystem/ContextPageTitle.swift) shows labeled secondary actions. |
+| Accessibility and layout | Give controls meaningful accessible labels, keep iPhone actions reachable at large Dynamic Type sizes, provide Mac keyboard access and a usable focus order, and communicate status beyond color alone. Keep content and actions usable when resizing the window and in Light and Dark appearance. `MoreActionsMenu` in [ContextPageTitle.swift](../native/Sources/CockpitApp/DesignSystem/ContextPageTitle.swift) shows labeled secondary actions. |
 
 Pass new English display strings through `L10n.text` and add German translations to the app resource catalog under `native/Modules/App/AppContracts/Resources`. New installations use English. Choose English or German under **Settings → General → Language**, then relaunch to apply the setting. The language setting applies across portfolio files. Preserve file-format tokens, incoming strings, and external-provider values at their original boundaries. Interface language alone does not change the formatting policy in `WorkbenchFormat`.
 
 The privacy toggle masks absolute balances and amounts across windows. Relative charts can remain visible without amount axes or absolute tooltips. Editors with masked financial inputs cannot save. Exports retain the original values.
 
 ## Common patterns
+
+- **Charts:** Use [AppCharts](../native/Modules/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. Keep iPhone charts inside the vertical scroll without taking over the scroll gesture. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
 
 - **Pages:** Use `PageTitle` for a fixed heading and `ContextPageTitle` when the heading also selects the current context. Use their action areas for page commands and `MoreActionsMenu` for secondary commands at the scope they affect. Use shared style values for panel insets and page spacing.
 - **Tables:** Use the existing `SortableTable`, `TableColumnSort`, and `TableSortHeader` helpers from [TableSorting.swift](../native/Sources/CockpitApp/DesignSystem/TableSorting.swift) where sorting is needed. Keep selection and row actions consistent with the owning feature. Format financial columns through the shared formatters and privacy components; verify sort behavior with values hidden.
@@ -31,6 +33,21 @@ Before implementation, identify the applicable patterns and the expected user-vi
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
 
+## iPhone patterns
+
+Keep overview, securities and transactions in the bottom navigation. Group
+other screens under More. Use compact rows with a title, secondary context
+and at most one trailing figure, then open a dedicated detail page. Group
+edit fields vertically and keep their validation state when a commit fails.
+Show file destinations before asking for files, then preview and commit
+separately. Use `PhoneCard`, `PhoneRow` and `PhoneAction` for these patterns,
+and the same `FinancialValue` and `FinancialContent` as on Mac.
+
+On iPhone, check touch targets, scrolling and keyboard dismissal, and exercise
+VoiceOver and larger text in addition to the applicable items below. Capture
+iPhone scenes separately from Mac scenes; a macOS render at iPhone width does
+not verify iOS controls or interactions.
+
 ## UI change checklist
 
 Copy these five items into the change report or PR description for a UI change. Mark each **Verified**, **Not applicable**, or **Open**, with a short explanation. For verified items, state what was actually checked; for open items, describe the limitation and follow-up.
@@ -39,6 +56,6 @@ Copy these five items into the change report or PR description for a UI change. 
 - **Languages and values:** English and German checked, including longer labels and shared financial/date formatting where applicable.
 - **Privacy:** Visible and hidden values checked in the affected views, charts, tooltips, accessibility output, and editors where applicable.
 - **Content states:** Relevant empty, loading, validation, warning, and failure states checked.
-- **Layout and access:** Affected workflow checked in the running app for resizing, Light/Dark appearance, keyboard navigation, focus, and accessible labels. Record the window sizes and interactions exercised.
+- **Layout and access:** Affected workflows checked in both running apps. Check resizing, keyboard navigation and focus on Mac; check touch, small widths and Dynamic Type on iPhone. Check Light/Dark and accessible labels on both. Record the sizes, device and interactions exercised.
 
 Run the relevant [verification checks](VERIFICATION.md#check-layers) and build the app. Headless view checks establish app and presentation logic; they do not establish window layout, focus, keyboard, or VoiceOver behavior. Exercise the affected workflow visibly in an isolated portfolio. Follow the [screenshot scene workflow](DEVELOPMENT.md#software-factory-and-screenshot-scenes) for changed views and use synthetic data for public images. Screenshots document the captured layout; record interactive checks separately.

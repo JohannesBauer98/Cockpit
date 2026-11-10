@@ -1,3 +1,4 @@
+import AppSession
 import AppContracts
 import AppInterface
 import AppKit

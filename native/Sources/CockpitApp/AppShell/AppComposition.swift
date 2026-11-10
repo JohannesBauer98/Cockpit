@@ -1,3 +1,4 @@
+import AppSession
 import AppContracts
 import AppInterface
 import DesignSystem
@@ -18,7 +19,8 @@ import PortfolioPersistence
     documentSession.confirmXMLReplacement = { [fileDialogs] imported, url in
       fileDialogs.confirmXMLReplacement(imported, from: url)
     }
-    documentSession.model = self
+    documentSessionDelegate.model = self
+    documentSession.model = documentSessionDelegate
     documentSession.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
     fileDialogs.model = self

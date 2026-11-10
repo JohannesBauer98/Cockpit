@@ -34,6 +34,23 @@
       "view_checks": true
     },
     {
+      "id": "app.phone",
+      "paths": [
+        "native/iOS/**",
+        "native/Sources/CockpitPhoneUI/**",
+        "native/Support/PhonePreview/**",
+        "tools/capture-phone.py",
+        "tools/build-phone.py",
+        "tools/test-phone.py"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "native/iOS/AGENTS.md",
+      "risk": "high",
+      "view_checks": true
+    },
+    {
       "id": "app.shared",
       "paths": [
         "native/Modules/App/**",

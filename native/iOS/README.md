@@ -1,0 +1,36 @@
+# Cockpit for iPhone
+
+Open `CockpitPhone.xcodeproj` in Xcode with iOS platform support. Run the
+`CockpitPhone` scheme on an iPhone simulator. On a physical iPhone, select a
+development team under Signing & Capabilities and run the same scheme. The
+project targets iOS 17 or newer and links `CockpitPhoneUI` from the local Swift
+package. The Mac remains a separate build.
+
+Run an unsigned simulator build from the repository root:
+
+```sh
+python3 tools/build-phone.py
+python3 tools/build-phone.py --sdk iphoneos
+```
+
+Build output stays in `.local/phone-iphonesimulator` or `.local/phone-iphoneos`. The device build validates compilation and metadata; running it on a physical iPhone requires signing through Xcode.
+
+Use **Open example portfolio** for the public synthetic data. To bring a real
+portfolio over, export a standalone database backup in Cockpit on Mac, then
+open the backup through Files on iPhone. The app copies it into its own
+container. Export a new backup to move edits back. Live SQLite files and their
+WAL sidecars are not used as a synchronization mechanism.
+
+The development target has all 15 main sections, compact detail and edit screens,
+shared reports and imports, and local backup/restore. This is an independent
+mobile interface. Advanced Mac controls such as detailed import mapping,
+multiple source-account Flex destinations, some booking settlement and
+classification edits, PP sign-in, and advanced dashboard configuration
+still need iPhone equivalents.
+
+`PhonePreviewScenes.swift` lists the debug screenshot states. They use only
+the bundled public synthetic XML and statement text, write to a disposable
+directory, and skip background tasks and credential reads. For a complete
+image gallery, run `python3 tools/capture-phone.py --help`.
+
+Run `python3 tools/test-phone.py --create` from the repository root to exercise the app on a disposable iPhone simulator. The [workflow inventory](../../docs/IPHONE_PARITY.md) distinguishes implemented screens from verified workflows.
