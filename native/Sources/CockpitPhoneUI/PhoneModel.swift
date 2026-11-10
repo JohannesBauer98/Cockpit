@@ -41,6 +41,8 @@ import PortfolioPersistence
   @Published private(set) var quoteProgress = 0
   @Published private(set) var quoteTotal = 0
   @Published private(set) var quoteWarnings: [String] = []
+  @Published private(set) var quoteStatus: String?
+  private(set) var quoteSecurityIDs: Set<String> = []
   @Published private(set) var dividendUpdating = false
   @Published private(set) var dividendProgress = 0
   @Published private(set) var dividendTotal = 0
@@ -69,6 +71,8 @@ import PortfolioPersistence
     self?.quoteProgress = 0
     self?.quoteTotal = 0
     self?.quoteWarnings = []
+    self?.quoteStatus = nil
+    self?.quoteSecurityIDs = []
     self?.dividendTask?.cancel()
     self?.dividendUpdating = false
     self?.dividendWarnings = []
@@ -158,6 +162,8 @@ import PortfolioPersistence
     quoteProgress = 0
     quoteTotal = selected.count
     quoteWarnings = []
+    quoteStatus = nil
+    quoteSecurityIDs = Set(selected.map(\.id))
     quoteTask = Task {
       defer { if stamp.identity == expected.identity { quoteUpdating = false } }
       do {
@@ -171,18 +177,20 @@ import PortfolioPersistence
         let merged = batch.merged(into: document, asOf: today)
         var warnings = merged.warnings
         if merged.accepted.isEmpty {
-          status = L10n.text("No new quotes saved")
+          quoteStatus = L10n.text("No new quotes saved")
         } else {
           let message = L10n.text(
             "Quotes saved for %3$@ securities: %1$@ historical, %2$@ latest",
             String(merged.historyCount), String(merged.latestCount), String(merged.accepted.count))
-          if !session.saveDocument(merged.document, description: message, statusMessage: message) {
+          if session.saveDocument(merged.document, description: message, statusMessage: message) {
+            quoteStatus = message
+          } else {
             warnings.append(L10n.text("The downloaded quotes could not be saved. Please retry the update."))
           }
         }
         quoteWarnings = warnings + quoteFreshnessWarnings(selected.compactMap { security($0.id) }, asOf: today)
       } catch {
-        if stamp.identity == expected.identity { status = L10n.text("Quote retrieval canceled") }
+        if stamp.identity == expected.identity { quoteStatus = L10n.text("Quote retrieval canceled") }
       }
     }
   }

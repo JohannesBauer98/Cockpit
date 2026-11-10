@@ -46,7 +46,7 @@ flowchart LR
 | `PortfolioMarketData` | Providers, transport, authentication and credential storage |
 | `AppContracts` | DocumentReading/Editing, stamps, report selections, language/resources and shared session values |
 | `AppSession` | Shared document lifecycle, revision checks, history, backup and bounded PDF loading |
-| `MarketDataState` | Shared provider discovery, quote and dividend requests, merging and warnings |
+| `MarketDataState` | Shared provider discovery and configuration, quote and dividend requests, merging and warnings |
 | `AppPresentation` | Shared value formatting, privacy and dashboard reporting adapters |
 | `AppCharts` | SwiftUI/Swift Charts plots, palettes, axes, legends, heatmaps, and pointer or touch inspection |
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
