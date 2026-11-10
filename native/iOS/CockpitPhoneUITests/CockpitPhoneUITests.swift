@@ -765,6 +765,8 @@ final class CockpitPhoneUITests: XCTestCase {
     attribute.typeText("Trim target\n")
     tap(app.buttons["Add Attribute"], in: app)
     let limit = app.textFields["Price Limit in EUR"]
+    // Keep the new field above the keyboard when the attributes card reflows.
+    app.scrollViews.firstMatch.swipeUp()
     tap(limit, in: app)
     limit.typeText("180.50")
     tap(app.buttons["Save"], in: app)
