@@ -11,7 +11,7 @@ import PortfolioIO
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
     "security-detail", "security-discovery", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
-    "booking-detail", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
+    "booking-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
@@ -78,6 +78,11 @@ import PortfolioIO
       case "watchlist-detail": route = .watchlist(watchlist.id)
       case "plan-detail": route = .plan(plan.id)
       case "booking-detail": route = .booking(firstBooking.id)
+      case "booking-copy":
+        guard let source = model.document.transactions.first(where: { BookingCopyDraft.supports($0, in: model.document) }),
+          let copy = BookingCopyDraft(sourceId: source.id, document: model.document, stamp: model.stamp)
+        else { throw ViewInputError("The synthetic booking cannot be duplicated.") }
+        route = .copyBooking(PhoneBookingCopy(draft: copy))
       case "booking-edit": route = .editBooking(buy.id)
       case "booking-new": route = .editBooking(nil)
       case "security-edit": route = .editEntity(.security, security.id)
