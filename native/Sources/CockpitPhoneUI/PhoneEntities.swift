@@ -198,6 +198,7 @@ struct PhoneEntityDetail: View {
       importQuotes(row.id)
     }
     PhoneQuoteRefresh(securities: [row])
+    PhoneSecurityAttributeSummary(security: row, definitions: model.document.securityAttributeDefinitions ?? [])
     PhoneAction(title: L10n.text("Security Events"), symbol: "calendar", prominent: false) {
       push(.securityEvents(row.id))
     }.accessibilityIdentifier("phone.security.events")
@@ -271,6 +272,7 @@ struct PhoneEntityEditor: View {
   @State private var isin = ""
   @State private var wkn = ""
   @State private var quoteSource = SecurityQuoteDraft()
+  @State private var securityAttributes = SecurityAttributeDraft()
   @State private var ticker = ""
   @State private var account = ""
   @State private var selectedAccounts: Set<String> = []
@@ -321,10 +323,13 @@ struct PhoneEntityEditor: View {
         groupMembers
       }
       if kind == .watchlist { watchlistChoices }
-      if kind == .security { PhoneQuoteSourceForm(source: $quoteSource) }
+      if kind == .security {
+        PhoneQuoteSourceForm(source: $quoteSource)
+        PhoneSecurityAttributeEditor(draft: $securityAttributes, currency: currency)
+      }
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
         .disabled(WorkbenchFormat.trimmed(name).isEmpty)
-      if id != nil, kind != .security, kind != .plan {
+      if id != nil, kind != .plan {
         PhoneAction(title: kind == .group ? L10n.text("Delete group") : L10n.text("Delete …"),
           symbol: "trash", prominent: false) { deleting = true }
           .accessibilityIdentifier("phone.entity.delete")
@@ -409,7 +414,8 @@ struct PhoneEntityEditor: View {
     case .portfolio: "Depot gelöscht"
     case .group: "Kontengruppe gelöscht"
     case .watchlist: "Watchlist gelöscht"
-    case .plan, .security: ""
+    case .security: "Security deleted"
+    case .plan: ""
     }
     guard !description.isEmpty else { return }
     if model.session.updateDocument(description, statusMessage: nil, { document in
@@ -420,7 +426,8 @@ struct PhoneEntityEditor: View {
         guard let row = document.portfolioGroups?.first(where: { $0.id == id }) else { return }
         try removePortfolioGroup(row, from: &document)
       case .watchlist: document.watchlists.removeAll { $0.id == id }
-      case .plan, .security: break
+      case .security: try removeSecurity(id, from: &document)
+      case .plan: break
       }
     }) { onDelete() }
   }
@@ -456,6 +463,11 @@ struct PhoneEntityEditor: View {
     loaded = true
     let document = model.document
     currency = document.baseCurrency
+    if kind == .security {
+      securityAttributes = SecurityAttributeDraft(
+        definitions: document.securityAttributeDefinitions ?? [],
+        values: (suggested ?? model.security(id))?.typedAttributes)
+    }
     if let suggested {
       name = suggested.name
       currency = suggested.currency
@@ -523,6 +535,7 @@ struct PhoneEntityEditor: View {
             row.latestDetails = quote.details
           }
           try quoteSource.apply(to: &row, original: current)
+          try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
           put(row, into: &document.securities)
         case .account:
           try saveLedgerAccount(id: self.id, name: name, currency: currency, note: optional(note),

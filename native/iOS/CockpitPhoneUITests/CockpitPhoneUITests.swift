@@ -661,6 +661,46 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testPriceLimitAndProtectedSecurityDeletion() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["Securities"].tap()
+    tap(app.buttons["Add security"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Mobile limit test\n")
+    tap(app.buttons["Price Limits and Reminders"], in: app)
+    tap(app.buttons["Define New Attribute"], in: app)
+    let attribute = app.textFields["Attribute Name"]
+    tap(attribute, in: app)
+    attribute.typeText("Trim target\n")
+    tap(app.buttons["Add Attribute"], in: app)
+    let limit = app.textFields["Price Limit in EUR"]
+    tap(limit, in: app)
+    limit.typeText("180.50")
+    tap(app.buttons["Save"], in: app)
+
+    let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Mobile limit test")).firstMatch
+    tap(row, in: app)
+    let saved = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label BEGINSWITH %@ AND label CONTAINS %@", "Trim target", "180,5")).firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 10), app.debugDescription)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    tap(app.sheets.buttons["Delete"], in: app)
+    XCTAssertTrue(app.buttons["Add security"].waitForExistence(timeout: 10))
+    XCTAssertFalse(row.exists)
+
+    let used = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetische Beispielaktie")).firstMatch
+    tap(used, in: app)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    tap(app.sheets.buttons["Delete"], in: app)
+    XCTAssertTrue(app.staticTexts["Transactions or investment plans use this security."].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
