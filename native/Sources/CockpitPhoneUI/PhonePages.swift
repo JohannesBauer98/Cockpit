@@ -263,6 +263,9 @@ struct PhonePerformance: View {
     PhoneAction(title: L10n.text("Benchmark"), symbol: "chart.xyaxis.line", prominent: false) {
       push(.benchmark)
     }.accessibilityIdentifier("phone.performance.benchmark")
+    PhoneAction(title: L10n.text("Risk and Return"), symbol: "chart.dots.scatter", prominent: false) {
+      push(.riskReturn)
+    }.accessibilityIdentifier("phone.performance.risk")
     if let overview = model.overview {
       PhoneMetricPair(first: PhoneMetric(title: L10n.text("Time-weighted return"), value: WorkbenchFormat.percent(overview.twr, signed: true)),
         second: PhoneMetric(title: "IRR", value: WorkbenchFormat.percent(overview.irr, signed: true)))
@@ -278,6 +281,15 @@ struct PhonePerformance: View {
           PhoneRow(title: L10n.text("Volatility"), value: WorkbenchFormat.percent(risk.annualizedVolatilityPercent))
           PhoneRow(title: L10n.text("Max drawdown"), value: WorkbenchFormat.percent(risk.maxDrawdownPercent))
           PhoneRow(title: L10n.text("Absolute gain"), value: WorkbenchFormat.money(overview.gain, overview.baseCurrency))
+        }
+      }
+      PhoneSection(L10n.text("Analysis")) {
+        PhoneCard {
+          ForEach(PhonePerformanceBreakdownPage.allCases) { page in
+            Button { push(.performanceBreakdown(page)) } label: {
+              PhoneRow(title: page.title, symbol: page.icon, next: true)
+            }.buttonStyle(.plain).accessibilityIdentifier("phone.performance.\(page.rawValue)")
+          }
         }
       }
     } else { PhoneReportState() }

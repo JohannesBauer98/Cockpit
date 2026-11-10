@@ -1236,6 +1236,7 @@
 "Show inactive accounts under Settings → General." = "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.";
 "Show inactive holdings under Settings → General." = "Inaktive Bestände kannst du unter Einstellungen → Allgemein einblenden.";
 "Show inactive portfolios under Settings → General." = "Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden.";
+"Show inactive securities in Settings." = "Inaktive Wertpapiere kannst du in den Einstellungen einblenden.";
 "Show inactive securities under Settings → General." = "Inaktive Wertpapiere kannst du unter Einstellungen → Allgemein einblenden.";
 "Show" = "Anzeigen";
 "Sifting Asset Class" = "Sifting-Anlageklasse";

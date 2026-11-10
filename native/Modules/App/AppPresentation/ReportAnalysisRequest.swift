@@ -93,3 +93,13 @@ package func valuationWarnings(_ overview: Overview?) -> [String] {
     + (overview?.holdings.flatMap { holding in holding.warnings.map { "\(holding.name): \($0)" } }
       ?? [])
 }
+
+package func reportIncomeBookings(_ context: PortfolioReportContext) -> [Transaction] {
+  let options = context.options
+  return context.document.transactions.filter { row in
+    let date = String(row.date.prefix(10))
+    return row.ownerType == "account" && contains(row, in: context)
+      && ["DIVIDENDS", "INTEREST", "INTEREST_CHARGE"].contains(row.type)
+      && date <= options.date && options.from.map { date > $0 } != false
+  }
+}

@@ -370,6 +370,65 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testRiskReportShowsSharedScatterAndDrawdown() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.performance"], in: app)
+    tap(app.buttons["phone.performance.risk"], in: app)
+    let chart = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@", "Risk and return scatter plot")).firstMatch
+    XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
+    let drawdown = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label BEGINSWITH %@", "Maximum Drawdown")).firstMatch
+    XCTAssertTrue(drawdown.exists)
+    let measure = app.buttons["phone.risk.measure"]
+    tap(measure, in: app)
+    tap(app.buttons["Semivolatility"], in: app)
+    XCTAssertTrue(measure.label.contains("Semivolatility"))
+    XCTAssertTrue(chart.waitForExistence(timeout: 10))
+    tap(app.buttons["phone.risk.benchmark"], in: app)
+    tap(app.buttons["Synthetische Beispielaktie"], in: app)
+    XCTAssertTrue(chart.waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["phone.risk.benchmark"].label.contains("Synthetische Beispielaktie"))
+    tap(app.switches["Unit Risk Line"], in: app)
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "iPhone risk and return chart"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+  }
+
+  @MainActor
+  func testPerformanceBreakdownsOpenIncomeAndSecurityDetails() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.performance"], in: app)
+    tap(app.buttons["phone.performance.contributions"], in: app)
+    let income = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label BEGINSWITH %@ AND label CONTAINS %@", "Gross Income", "12,34")).firstMatch
+    XCTAssertTrue(income.waitForExistence(timeout: 15), app.debugDescription)
+
+    app.buttons["Back"].tap()
+    tap(app.buttons["phone.performance.income"], in: app)
+    let booking = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Dividend", "12,34")).firstMatch
+    tap(booking, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+    app.buttons["Back"].tap()
+    app.buttons["Back"].tap()
+
+    tap(app.buttons["phone.performance.securities"], in: app)
+    let security = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@",
+      "Synthetische Beispielaktie")).firstMatch
+    tap(security, in: app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Security Details")).firstMatch, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
