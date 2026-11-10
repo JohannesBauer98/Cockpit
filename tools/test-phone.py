@@ -13,10 +13,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def make_simulator() -> UUID:
     runtimes = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'runtimes', '-j']))['runtimes']
+    ios_prefix = 'com.apple.CoreSimulator.SimRuntime.iOS-'
+
+    def priority(runtime: dict) -> tuple[bool, tuple[int, ...]]:
+        version = runtime['version']
+        # A device-specific runtime can share the version of the standard one.
+        return runtime['identifier'] == ios_prefix + version.replace('.', '-'), tuple(map(int, version.split('.')))
+
     available = sorted(
         (r for r in runtimes if r.get('isAvailable') and not r.get('isInternal')
-         and r['identifier'].startswith('com.apple.CoreSimulator.SimRuntime.iOS-')),
-        key=lambda r: tuple(map(int, r['version'].split('.'))), reverse=True)
+         and r['identifier'].startswith(ios_prefix)),
+        key=priority, reverse=True)
     for runtime in available:
         phones = [d for d in runtime.get('supportedDeviceTypes', []) if d.get('productFamily') == 'iPhone']
         if phones:

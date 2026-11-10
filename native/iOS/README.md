@@ -78,3 +78,5 @@ Run `python3 tools/test-phone.py --create` from the repository root to
 exercise the app on a disposable iPhone simulator. Xcode signs the test app
 locally so it can use that simulator's Keychain. The tests use no Apple
 account and save their result bundles under `.local/phone-tests`.
+The runner prefers a standard iOS runtime when Xcode also has a runtime
+dedicated to a particular device.
