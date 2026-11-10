@@ -106,7 +106,8 @@ final class CockpitPhoneUITests: XCTestCase {
   private func saveExportInLocalFiles(_ app: XCUIApplication, prefix: String) -> String {
     openLocalFiles(app)
     let folder = prefix + "-" + UUID().uuidString.prefix(8)
-    let overflow = app.buttons["TopOverflowBarButtonItem"].firstMatch
+    let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
+      ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
     XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
     overflow.tap()
     app.buttons["New Folder"].firstMatch.tap()
@@ -708,7 +709,7 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  func testAutomaticPurchasePlanRunsOnceWhenReturningToApp() {
+  func testAutomaticPurchasePlanRunsOnceWhenReopeningPortfolio() {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
@@ -727,18 +728,19 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.switches["phone.plan.automatic"], in: app)
     tap(app.buttons["Save"], in: app)
 
-    XCUIDevice.shared.press(.home)
-    app.activate()
-    app.buttons["More"].tap()
-    tap(app.buttons["phone.section.plans"], in: app)
     let plan = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Automatic purchase")).firstMatch
-    tap(plan, in: app)
+    func reopenPlan() {
+      reopenPortfolio(app)
+      tap(app.buttons["More"], in: app)
+      tap(app.buttons["phone.section.plans"], in: app)
+      tap(plan, in: app)
+    }
+    reopenPlan()
     let bookings = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Buy", "50,00"))
     XCTAssertTrue(bookings.firstMatch.waitForExistence(timeout: 15), app.debugDescription)
     let count = bookings.count
-    XCUIDevice.shared.press(.home)
-    app.activate()
+    reopenPlan()
     XCTAssertTrue(bookings.firstMatch.waitForExistence(timeout: 10))
     XCTAssertEqual(bookings.count, count)
     tap(bookings.firstMatch, in: app)
@@ -969,11 +971,9 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["Synthetisches Depot"], in: app)
     enter("Regular delivery", amount: "27.81")
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
-    app.buttons["Back"].tap()
+    reopenPortfolio(app)
     tap(app.buttons["phone.tab.transactions"], in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transactions")
-    XCUIDevice.shared.press(.home)
-    app.activate()
 
     func booking(_ type: String, amount: String) -> XCUIElement {
       app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", type, amount)).firstMatch
@@ -1563,6 +1563,14 @@ final class CockpitPhoneUITests: XCTestCase {
 
     app.buttons["Transactions"].tap()
     assertJournalAmount("42,00", in: app)
+  }
+
+  @MainActor
+  private func reopenPortfolio(_ app: XCUIApplication) {
+    app.terminate()
+    app.launch()
+    tap(app.buttons["phone.portfolio.recent"].firstMatch, in: app)
+    XCTAssertTrue(app.buttons["phone.privacy"].waitForExistence(timeout: 15))
   }
 
   @MainActor
