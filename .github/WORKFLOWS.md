@@ -1,6 +1,8 @@
 # Continuous integration and releases
 
-[The macOS workflow](workflows/native.yml) checks release tooling and runs the native and view assertions with public fixtures. Packaging runs upload the Apple Silicon disk image and matching source archive as workflow artifacts.
+[The macOS workflow](workflows/native.yml) checks pull requests targeting `main` before merge, using public fixtures. Merging or pushing directly to `main` does not start another build. GitHub's rules for `main` control whether the `native` status and a review approval are required to merge.
+
+Version tags start the release build. Packaging runs upload the Apple Silicon disk image and matching source archive as workflow artifacts.
 
 ## Start a release
 
