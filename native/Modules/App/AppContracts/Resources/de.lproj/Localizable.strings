@@ -2249,6 +2249,8 @@
 "List order" = "Listenreihenfolge";
 "Sort by" = "Sortieren nach";
 "Saved in Files" = "In Dateien gespeichert";
+"Previous step" = "Vorheriger Schritt";
+"Use the eye button to hide amounts. You can replay this guide from Settings." = "Mit dem Augensymbol kannst du Beträge ausblenden. Die Einführung lässt sich in den Einstellungen erneut öffnen.";
 
 /* iPhone backup restoration */
 "Restore database backup" = "Datenbanksicherung wiederherstellen";

@@ -118,6 +118,7 @@ struct PhoneImportDestinations: View {
               if kind == .pdf {
                 accountPicker(L10n.text("Counter account"), selection: $options.pdfCounterpart,
                   rows: accounts.filter { $0.currency == accountCurrency && $0.id != options.account })
+                  .accessibilityIdentifier("phone.import.pdf-counterpart")
               }
             }
           }

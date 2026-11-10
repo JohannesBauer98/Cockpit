@@ -3,9 +3,12 @@ import AppPresentation
 import SwiftUI
 
 enum PhoneTheme {
-  static let accent = Color(red: 0.13, green: 0.45, blue: 0.40)
   static let ink = Color(red: 0.06, green: 0.23, blue: 0.21)
   static let mint = Color(red: 0.65, green: 0.87, blue: 0.77)
+
+  static func accent(_ scheme: ColorScheme) -> Color {
+    scheme == .dark ? mint : Color(red: 0.13, green: 0.45, blue: 0.40)
+  }
 
   static func surface(_ scheme: ColorScheme) -> Color {
     scheme == .dark ? Color(white: 0.15) : .white
@@ -42,6 +45,7 @@ struct PhoneSection<Content: View>: View {
 }
 
 struct PhoneRow: View {
+  @Environment(\.colorScheme) private var scheme
   let title: String
   var detail: String? = nil
   var symbol: String? = nil
@@ -54,9 +58,9 @@ struct PhoneRow: View {
       if let symbol {
         Image(systemName: symbol)
           .font(.subheadline.weight(.semibold))
-          .foregroundStyle(PhoneTheme.accent)
+          .foregroundStyle(PhoneTheme.accent(scheme))
           .frame(width: 34, height: 34)
-          .background(PhoneTheme.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+          .background(PhoneTheme.accent(scheme).opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
           .accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 4) {
@@ -86,6 +90,7 @@ struct PhoneRow: View {
 }
 
 struct PhoneEmpty: View {
+  @Environment(\.colorScheme) private var scheme
   let title: String
   let symbol: String
   var detail: String? = nil
@@ -93,7 +98,7 @@ struct PhoneEmpty: View {
   var body: some View {
     PhoneCard {
       VStack(spacing: 9) {
-        Image(systemName: symbol).font(.title2).foregroundStyle(PhoneTheme.accent)
+        Image(systemName: symbol).font(.title2).foregroundStyle(PhoneTheme.accent(scheme))
           .accessibilityHidden(true)
         Text(title).font(.subheadline.weight(.semibold))
         if let detail {
@@ -101,6 +106,27 @@ struct PhoneEmpty: View {
         }
       }.frame(maxWidth: .infinity).padding(22)
     }
+  }
+}
+
+struct PhoneSelectionMenu<Options: View>: View {
+  let title: String
+  let selection: String
+  @ViewBuilder let options: () -> Options
+
+  var body: some View {
+    Menu(content: options) {
+      HStack(spacing: 12) {
+        Text(selection).fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 0)
+        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+          .accessibilityHidden(true)
+      }
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .accessibilityLabel(title)
+    .accessibilityValue(selection)
   }
 }
 

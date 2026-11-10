@@ -92,10 +92,10 @@ struct PhoneRebalancing: View {
       FinancialContent(minHeight: 50) {
         Picker(L10n.text("Calculation"), selection: $draft.method) {
           ForEach(RebalancingMethod.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.padding(13)
+        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.rebalance.method")
         Picker(L10n.text("Cash Flow"), selection: $draft.direction) {
           ForEach(RebalancingDraft.Direction.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.padding(13)
+        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.rebalance.cash-flow")
         if draft.direction != .none {
           PhoneField(label: L10n.text("Amount"), value: $draft.amount, decimal: true).padding(13)
         }

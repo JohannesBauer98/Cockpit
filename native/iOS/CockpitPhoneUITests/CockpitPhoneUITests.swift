@@ -1,6 +1,37 @@
+import UIKit
 import XCTest
 
 final class CockpitPhoneUITests: XCTestCase {
+  @MainActor
+  func testFirstRunGuideCanBeReplayedAndOpensTheRelevantScreen() {
+    continueAfterFailure = false
+    let app = launch()
+    tap(app.buttons["Get started"], in: app)
+    let progress = app.descendants(matching: .any).matching(identifier: "phone.tour.progress").firstMatch
+    let next = app.buttons["phone.tour.next"]
+    XCTAssertTrue(progress.label.contains("Step 1 of 6"), progress.label)
+    tap(next, in: app)
+    XCTAssertTrue(progress.label.contains("Step 2 of 6"), progress.label)
+    XCTAssertTrue(app.buttons["phone.tour.destination"].exists)
+    tap(app.buttons["phone.tour.previous"], in: app)
+    XCTAssertTrue(progress.label.contains("Step 1 of 6"), progress.label)
+    tap(app.buttons["phone.tour.skip"], in: app)
+    importExample(app)
+
+    tap(app.buttons["More"], in: app)
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["Get started"], in: app)
+    for _ in 0..<4 { tap(next, in: app) }
+    XCTAssertTrue(progress.label.contains("Step 5 of 6"), progress.label)
+    tap(app.buttons["phone.tour.destination"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Allocation")
+    tap(app.buttons["Back"], in: app)
+    XCTAssertTrue(progress.label.contains("Step 5 of 6"), progress.label)
+    tap(next, in: app)
+    tap(next, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Settings")
+  }
+
   @MainActor
   func testSampleImportAndReopen() {
     continueAfterFailure = false
@@ -300,7 +331,7 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  func testCashTransferOpensBothLegsAndUndoRestoresThem() {
+  func testForeignCurrencyTransferOpensBothLegsAndUndoRestoresThem() {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
@@ -308,7 +339,10 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["Add account"], in: app)
     let name = app.textFields["Name"]
     tap(name, in: app)
-    name.typeText("Transfer test reserve")
+    name.typeText("Transfer test reserve\n")
+    let currency = app.textFields["Currency"]
+    tap(currency, in: app)
+    currency.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "CHF\n")
     tap(app.buttons["Save"], in: app)
 
     app.buttons["Transactions"].tap()
@@ -322,6 +356,9 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount"]
     tap(amount, in: app)
     amount.typeText("63.19")
+    let target = app.textFields["Target amount (CHF)"]
+    tap(target, in: app)
+    target.typeText("60")
     tap(app.buttons["phone.booking.save"], in: app)
     let outgoing = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Transfer Out", "63,19")).firstMatch
@@ -330,6 +367,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let peer = app.buttons["phone.booking.counterpart"]
     XCTAssertTrue(peer.waitForExistence(timeout: 10))
     XCTAssertTrue(peer.label.contains("Transfer test reserve"))
+    XCTAssertTrue(peer.label.contains("60,00"), peer.label)
     tap(peer, in: app)
     XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10))
     tap(app.buttons["Delete transaction"], in: app)
@@ -345,6 +383,63 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(outgoing, in: app)
     tap(peer, in: app)
     XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
+  func testSecuritiesTransferLinksPortfoliosAndProtectsTheDestination() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openAccounts(app)
+    let portfolioName = "Transfer test depot"
+    let portfolio = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", portfolioName)).firstMatch
+    func createPortfolio() {
+      tap(app.buttons["Add securities account"], in: app)
+      let name = app.textFields["Name"]
+      tap(name, in: app)
+      name.typeText(portfolioName + "\n")
+      tap(app.buttons["Save"], in: app)
+    }
+    createPortfolio()
+    tap(portfolio, in: app)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    tap(app.sheets.buttons["Delete"], in: app)
+    XCTAssertFalse(portfolio.exists)
+    createPortfolio()
+
+    tap(app.buttons["phone.tab.transactions"], in: app)
+    tap(app.buttons["phone.booking.new"], in: app)
+    tap(app.buttons["phone.booking.owner"], in: app)
+    tap(app.buttons["Synthetisches Depot"], in: app)
+    tap(app.buttons["phone.booking.type"], in: app)
+    tap(app.buttons["Transfer Out"], in: app)
+    tap(app.buttons["phone.booking.security"], in: app)
+    tap(app.buttons["Synthetische Beispielaktie"], in: app)
+    let amount = app.textFields["Amount"]
+    tap(amount, in: app)
+    amount.typeText("89.50")
+    let shares = app.textFields["Shares"]
+    tap(shares, in: app)
+    shares.typeText("2.5")
+    tap(app.buttons["phone.booking.destination"], in: app)
+    tap(app.buttons[portfolioName], in: app)
+    tap(app.buttons["phone.booking.save"], in: app)
+    let transfer = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Transfer Out", "89,50")).firstMatch
+    tap(transfer, in: app)
+    let partner = app.buttons["phone.booking.counterpart"]
+    XCTAssertTrue(partner.waitForExistence(timeout: 10))
+    XCTAssertTrue(partner.label.contains(portfolioName), partner.label)
+    tap(partner, in: app)
+    XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10))
+
+    openAccounts(app)
+    tap(portfolio, in: app)
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.entity.delete"], in: app)
+    tap(app.sheets.buttons["Delete"], in: app)
+    XCTAssertTrue(app.staticTexts["Transactions or investment plans use this portfolio."].waitForExistence(timeout: 10))
   }
 
   @MainActor
@@ -367,7 +462,7 @@ final class CockpitPhoneUITests: XCTestCase {
     screenshot.name = "iPhone benchmark chart with synthetic data"
     screenshot.lifetime = .keepAlways
     add(screenshot)
-    XCTAssertTrue(picker.label.contains("Synthetische Beispielaktie"))
+    XCTAssertEqual(picker.value as? String, "Synthetische Beispielaktie")
   }
 
   @MainActor
@@ -840,6 +935,107 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testAutomaticDeliveryWithdrawalAndInterestPlans() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.plans"], in: app)
+    func enter(_ name: String, amount: String) {
+      let field = app.textFields["Name"]
+      tap(field, in: app)
+      field.typeText(name + "\n")
+      setSwitch(app.switches["phone.plan.automatic"], to: true, in: app)
+      let input = app.textFields["Amount in account currency"]
+      tap(input, in: app)
+      input.typeText(amount)
+      tap(app.buttons["Save"], in: app)
+    }
+    func createCashPlan(_ name: String, type: String, amount: String) {
+      tap(app.buttons["Add Investment Plan"], in: app)
+      tap(app.buttons["phone.plan.type"], in: app)
+      tap(app.buttons[type], in: app)
+      tap(app.buttons["phone.plan.account"], in: app)
+      tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetisches Konto")).firstMatch, in: app)
+      enter(name, amount: amount)
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Investment Plans")
+    }
+    createCashPlan("Regular interest", type: "Interest", amount: "14.62")
+    createCashPlan("Regular withdrawal", type: "Withdrawal", amount: "17.27")
+
+    assertExampleSecurity(app)
+    tap(app.buttons["Add investment plan"], in: app)
+    tap(app.buttons["phone.plan.portfolio"], in: app)
+    tap(app.buttons["Synthetisches Depot"], in: app)
+    enter("Regular delivery", amount: "27.81")
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+    app.buttons["Back"].tap()
+    tap(app.buttons["phone.tab.transactions"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transactions")
+    XCUIDevice.shared.press(.home)
+    app.activate()
+
+    func booking(_ type: String, amount: String) -> XCUIElement {
+      app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", type, amount)).firstMatch
+    }
+    XCTAssertTrue(booking("Interest", amount: "14,62").waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(booking("Withdrawal", amount: "17,27").exists)
+    tap(booking("Inbound Delivery", amount: "27,81"), in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+    XCTAssertFalse(app.buttons["phone.booking.counterpart"].exists)
+  }
+
+  @MainActor
+  func testProviderKeyCanBeStoredAndRemoved() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["Provider API keys"], in: app)
+    func selectProvider() {
+      tap(app.buttons["phone.keys.provider"], in: app)
+      tap(app.buttons["Nasdaq Data Link (Quandl)"], in: app)
+    }
+    selectProvider()
+    XCTAssertTrue(app.staticTexts["No API key saved"].waitForExistence(timeout: 10))
+    let key = app.secureTextFields["API key"]
+    tap(key, in: app)
+    key.typeText("synthetic-only-token")
+    tap(app.buttons["Save API key"], in: app)
+    XCTAssertTrue(app.staticTexts["API key saved"].waitForExistence(timeout: 10), app.debugDescription)
+    app.buttons["Back"].tap()
+    tap(app.buttons["Provider API keys"], in: app)
+    selectProvider()
+    XCTAssertTrue(app.staticTexts["API key saved"].waitForExistence(timeout: 10))
+    tap(app.buttons["Remove API key"], in: app)
+    tap(app.sheets.buttons["Remove API key"], in: app)
+    XCTAssertTrue(app.staticTexts["No API key saved"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
+  func testLanguageSettingAppliesAfterRelaunch() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["phone.settings.language"], in: app)
+    tap(app.buttons["Deutsch"], in: app)
+    app.terminate()
+    let session = app.launchArguments[1]
+    app.launchArguments = ["--phone-test-session", session, "-AppleLanguages", "(en)"]
+    app.launch()
+    XCTAssertTrue(app.buttons["Neues Portfolio"].waitForExistence(timeout: 15), app.debugDescription)
+    tap(app.buttons["phone.portfolio.recent"].firstMatch, in: app)
+    XCTAssertTrue(app.buttons["Übersicht"].waitForExistence(timeout: 15), app.debugDescription)
+    app.buttons["Mehr"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["phone.settings.language"], in: app)
+    tap(app.buttons["English"], in: app)
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
@@ -943,6 +1139,87 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testAccountCSVImportKeepsTheLaunchingAccountLocked() {
+    continueAfterFailure = false
+    let app = launch(importFixtures: [
+      "COCKPIT_TEST_IMPORT_CSV": "Datum;Typ;Betrag;Währung\n2025-05-07;DEPOSIT;24,78;EUR"
+    ])
+    importExample(app)
+    openAccounts(app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetisches Konto")).firstMatch, in: app)
+    tap(app.buttons["Import transactions"], in: app)
+    tap(app.buttons["CSV transactions"], in: app)
+    let destination = app.buttons["phone.import.account"]
+    XCTAssertTrue(destination.waitForExistence(timeout: 10))
+    XCTAssertTrue(destination.label.contains("Synthetisches Konto"), destination.label)
+    XCTAssertFalse(destination.isEnabled)
+    tap(app.buttons["phone.import.choose"], in: app)
+    tap(app.buttons["phone.import.commit"], in: app)
+    app.buttons["Back"].tap()
+    XCTAssertTrue(app.buttons["phone.ledger.open-transactions"].waitForExistence(timeout: 10), app.debugDescription)
+    tap(app.buttons["phone.ledger.open-transactions"], in: app)
+    XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
+    assertJournalAmount("24,78", in: app)
+  }
+
+  @MainActor
+  func testAccountPDFImportRoutesBothLegsToTheChosenAccounts() {
+    continueAfterFailure = false
+    let statement = """
+      Kontoauszug Nordax Bank AB (publ)
+      Gävlegatan 22
+      Währung: EUR
+      Zeitraum: 01.05.2025 bis 31.05.2025
+      Kontostand am 01.05.2025 40,00
+      Summe Auszahlungen 28,37
+      Summe gebuchter Zinsertrag 0,00
+      Summe ausländische Quellensteuer 0,00
+      Kontostand am 31.05.2025 11,63
+      Valuta Datum Zahlungsvorgang Belastung Gutschrift Saldo
+      01.05.2025 Alter Kontostand 40,00
+      07.05.2025 Übertrag des verlängerten 28,37 11,63
+      Einlagebetrages
+      31.05.2025 Neuer Kontostand 11,63
+      Einlagensicherung
+      Seite 1 von 1
+      """
+    let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
+      context.beginPage()
+      for (row, line) in statement.components(separatedBy: .newlines).enumerated() {
+        (line as NSString).draw(at: CGPoint(x: 30, y: 30 + row * 18), withAttributes: [.font: UIFont.systemFont(ofSize: 11)])
+      }
+    }
+    let app = launch(importFixtures: ["COCKPIT_TEST_IMPORT_PDF": pdf.base64EncodedString()])
+    importExample(app)
+    openAccounts(app)
+    tap(app.buttons["Add account"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Statement counterpart\n")
+    tap(app.buttons["Save"], in: app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetisches Konto")).firstMatch, in: app)
+    tap(app.buttons["Import transactions"], in: app)
+    tap(app.buttons["PDF statements"], in: app)
+    let destination = app.buttons["phone.import.account"]
+    XCTAssertTrue(destination.waitForExistence(timeout: 10))
+    XCTAssertFalse(destination.isEnabled)
+    tap(app.buttons["phone.import.pdf-counterpart"], in: app)
+    tap(app.buttons["Statement counterpart · EUR"], in: app)
+    tap(app.buttons["phone.import.choose"], in: app)
+    let commit = app.buttons["phone.import.commit"]
+    XCTAssertTrue(commit.waitForExistence(timeout: 15) && commit.isEnabled, app.debugDescription)
+    tap(commit, in: app)
+    app.buttons["Back"].tap()
+    tap(app.buttons["phone.ledger.open-transactions"], in: app)
+    assertJournalAmount("28,37", in: app)
+    let linked = app.buttons["phone.booking.counterpart"]
+    XCTAssertTrue(linked.waitForExistence(timeout: 10))
+    XCTAssertTrue(linked.label.contains("Statement counterpart"), linked.label)
+    tap(linked, in: app)
+    XCTAssertTrue(app.staticTexts["Transfer In"].waitForExistence(timeout: 10), app.debugDescription)
+  }
+
+  @MainActor
   func testFlexMapsEachSourceAccount() {
     continueAfterFailure = false
     let app = launch(importFixtures: [
@@ -1009,12 +1286,29 @@ final class CockpitPhoneUITests: XCTestCase {
     app.scrollViews.firstMatch.swipeDown()
     let target = app.textFields["Target Weight in %"]
     tap(target, in: app)
-    target.typeText(XCUIKeyboardKey.delete.rawValue + "100")
+    target.typeText(XCUIKeyboardKey.delete.rawValue + "70")
 
-    tap(app.staticTexts["Add assignments"], in: app)
+    app.scrollViews.firstMatch.swipeUp()
+    tap(app.buttons["phone.taxonomy.add-assignments"], in: app)
     let security = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
     tap(security, in: app)
     XCTAssertTrue(app.textFields["Weight for Synthetische Beispielaktie in percent"].exists)
+
+    for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
+    tap(app.buttons["phone.taxonomy.category"], in: app)
+    tap(app.buttons["Gesamt"], in: app)
+    tap(app.buttons["Create Subcategory"], in: app)
+    app.scrollViews.firstMatch.swipeDown()
+    tap(target, in: app)
+    target.typeText(XCUIKeyboardKey.delete.rawValue + "30")
+    app.scrollViews.firstMatch.swipeUp()
+    tap(app.buttons["phone.taxonomy.add-assignments"], in: app)
+    let assetSearch = app.textFields["Search"]
+    tap(assetSearch, in: app)
+    assetSearch.typeText("Synthetisches Konto\n")
+    let cash = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Konto")).firstMatch
+    tap(cash, in: app)
+    XCTAssertTrue(app.textFields["Weight for Synthetisches Konto in percent"].exists)
     tap(app.buttons["Save"], in: app)
     XCTAssertTrue(app.staticTexts["Current Distribution"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Desired Distribution"].exists)
@@ -1022,6 +1316,42 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["Rebalancing"], in: app)
     tap(app.buttons["Calculate"], in: app)
     XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15))
+
+    app.scrollViews.firstMatch.swipeDown()
+    tap(app.buttons["phone.rebalance.method"], in: app)
+    tap(app.buttons["Simple Assignment"], in: app)
+    tap(app.buttons["2 of 2 assets included"], in: app)
+    let includeAccount = app.switches["Synthetisches Konto"]
+    reveal(includeAccount, in: app)
+    includeAccount.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    XCTAssertTrue(app.buttons["1 of 2 assets included"].waitForExistence(timeout: 10), app.debugDescription)
+    tap(app.buttons["phone.rebalance.cash-flow"], in: app)
+    tap(app.buttons["Investment Amount"], in: app)
+    let amount = app.textFields["Amount"]
+    tap(amount, in: app)
+    amount.typeText("20")
+    app.scrollViews.firstMatch.swipeUp()
+    tap(app.buttons["Calculate"], in: app)
+    XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15), app.debugDescription)
+
+    app.scrollViews.firstMatch.swipeDown()
+    tap(app.buttons["phone.rebalance.cash-flow"], in: app)
+    tap(app.buttons["Withdrawal"], in: app)
+    tap(app.buttons["Calculate"], in: app)
+    XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15), app.debugDescription)
+
+    app.buttons["Back"].tap()
+    tap(app.buttons["Edit Classification"], in: app)
+    tap(taxonomy, in: app)
+    taxonomy.typeText(" adjusted\n")
+    tap(app.buttons["Save"], in: app)
+    let renamed = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Equity target adjusted")).firstMatch
+    XCTAssertTrue(renamed.waitForExistence(timeout: 10))
+    tap(app.buttons["Edit Classification"], in: app)
+    tap(app.buttons["Delete Classification"], in: app)
+    tap(app.sheets.buttons["Delete Classification"], in: app)
+    XCTAssertTrue(app.buttons["New Classification"].waitForExistence(timeout: 10))
+    XCTAssertFalse(renamed.exists)
   }
 
   @MainActor
@@ -1249,10 +1579,31 @@ final class CockpitPhoneUITests: XCTestCase {
 
   @MainActor
   private func tap(_ element: XCUIElement, in app: XCUIApplication) {
-    XCTAssertTrue(element.waitForExistence(timeout: 10))
-    for _ in 0..<8 where !element.isHittable { app.scrollViews.firstMatch.swipeUp() }
-    XCTAssertTrue(element.isHittable)
+    reveal(element, in: app)
     element.tap()
+  }
+
+  @MainActor
+  private func setSwitch(_ element: XCUIElement, to enabled: Bool, in app: XCUIApplication) {
+    reveal(element, in: app)
+    let value = enabled ? "1" : "0"
+    if element.value as? String != value {
+      element.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    }
+    XCTAssertEqual(element.value as? String, value)
+  }
+
+  @MainActor
+  private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    XCTAssertTrue(element.exists || element.waitForExistence(timeout: 10), "Missing: \(element)")
+    let scroller = app.scrollViews.firstMatch
+    for _ in 0..<8 {
+      if element.isHittable { break }
+      guard scroller.exists else { break }
+      if element.frame.midY < scroller.frame.minY { scroller.swipeDown() }
+      else { scroller.swipeUp() }
+    }
+    XCTAssertTrue(element.isHittable, "Not hittable: \(element)")
   }
 
   @MainActor
@@ -1307,7 +1658,7 @@ final class CockpitPhoneUITests: XCTestCase {
 
   @MainActor
   private func assertExampleSecurity(_ app: XCUIApplication) {
-    app.buttons["Securities"].tap()
+    tap(app.buttons["phone.tab.securities"], in: app)
     let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 10))
     row.tap()

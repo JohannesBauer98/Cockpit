@@ -145,7 +145,7 @@ struct PhoneSettings: View {
         Divider()
         Picker(L10n.text("Language"), selection: $language) {
           ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
-        }.padding(13)
+        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.settings.language")
         Text(L10n.text("Language changes apply the next time you launch Cockpit."))
           .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
       }
@@ -272,24 +272,52 @@ struct PhoneSearch: View {
 
 struct PhoneOnboarding: View {
   @EnvironmentObject private var model: PhoneModel
+  @Binding var step: WalkthroughStep
   let push: (PhoneRoute) -> Void
+  let close: () -> Void
+  @AccessibilityFocusState private var headingFocused: Bool
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(L10n.text("Your portfolio at a glance")).font(.largeTitle.weight(.bold))
-      Text(L10n.text("A local workspace for your accounts, investments and returns."))
-        .font(.subheadline).foregroundStyle(.secondary)
-    }
     PhoneCard {
-      PhoneRow(title: L10n.text("1. Open or create a portfolio"), detail: L10n.text("Start from a Cockpit backup or create an empty file."), symbol: "folder")
-      Divider().padding(.leading, 54)
-      PhoneRow(title: L10n.text("2. Add transactions"), detail: L10n.text("Enter a transaction or review an import first."), symbol: "list.bullet.rectangle")
-      Divider().padding(.leading, 54)
-      PhoneRow(title: L10n.text("3. Explore your results"), detail: L10n.text("Review performance, allocation and payments."), symbol: "chart.xyaxis.line")
+      VStack(alignment: .leading, spacing: 14) {
+        Label(step.progressLabel, systemImage: step.symbol).font(.caption.weight(.semibold))
+          .foregroundStyle(.secondary).accessibilityIdentifier("phone.tour.progress")
+        Text(step.title).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
+          .accessibilityFocused($headingFocused)
+        Text(message).font(.body).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }.padding(18)
     }
-    PhoneAction(title: L10n.text("Portfolios"), symbol: "folder") { push(.documents) }
-    if model.isReady {
-      PhoneAction(title: L10n.text("Overview"), symbol: "chart.xyaxis.line", prominent: false) { push(.home) }
+    if let section = step.section, model.isReady {
+      PhoneAction(title: L10n.text("Show %@", section.phoneTitle), symbol: step.symbol, prominent: false) {
+        push(section == .overview ? .home : .section(section))
+      }.accessibilityIdentifier("phone.tour.destination")
+    } else if step == .file || step.isWorkbench && !model.isReady {
+      PhoneAction(title: L10n.text("Portfolios"), symbol: "folder", prominent: false) { push(.documents) }
+        .accessibilityIdentifier("phone.tour.destination")
     }
+    PhoneAction(title: step == .welcome ? L10n.text("Start tour")
+      : step == .finish ? L10n.text("Let's go") : L10n.text("Next"),
+      symbol: step == .finish ? "checkmark" : "arrow.right") {
+      if step == .finish { close() }
+      else { step = WalkthroughStep.allCases[step.index + 1] }
+    }.accessibilityIdentifier("phone.tour.next")
+    if step != .welcome {
+      PhoneAction(title: L10n.text("Previous step"), symbol: "arrow.left", prominent: false) {
+        step = WalkthroughStep.allCases[step.index - 1]
+      }.accessibilityIdentifier("phone.tour.previous")
+    }
+    PhoneAction(title: L10n.text("Skip tour"), symbol: "xmark", prominent: false, action: close)
+      .accessibilityIdentifier("phone.tour.skip")
+      .onAppear { headingFocused = true }
+      .onChange(of: step) { headingFocused = true }
+  }
+
+  private var message: String {
+    if step == .finish {
+      return L10n.text("Use the eye button to hide amounts. You can replay this guide from Settings.")
+    }
+    return model.isReady ? step.message : step.emptyMessage
   }
 }
 
@@ -305,7 +333,7 @@ struct PhoneAPIKeys: View {
     PhoneCard {
       Picker(L10n.text("Provider"), selection: $provider) {
         ForEach(QuoteAPIProvider.allCases) { Text($0.title).tag($0) }
-      }.padding(13)
+      }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.keys.provider")
       Divider()
       PhoneRow(title: saved ? L10n.text("API key saved") : L10n.text("No API key saved"),
         symbol: saved ? "key.fill" : "key")

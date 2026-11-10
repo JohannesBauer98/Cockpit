@@ -60,7 +60,7 @@ struct PhoneTaxonomyEditor: View {
         ForEach(taxonomyNodes(root), id: \.0.id) { node, depth in
           Text(String(repeating: "› ", count: min(depth, 5)) + node.name).tag(node.id)
         }
-      }.padding(13)
+      }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.taxonomy.category")
         .onChange(of: selection) {
           search = ""
           choosingAssets = false
@@ -140,7 +140,7 @@ struct PhoneTaxonomyEditor: View {
         }
       } label: {
         Label(L10n.text("Add assignments"), systemImage: "plus")
-      }.padding(13)
+      }.padding(13).accessibilityIdentifier("phone.taxonomy.add-assignments")
     }
   }
 
