@@ -140,6 +140,7 @@
 "All accounts & portfolios" = "Alle Konten & Depots";
 "All active securities with an ISIN (%@)" = "Alle aktiven Titel mit ISIN (%@)";
 "All import options" = "Alle Importfunktionen";
+"All holdings" = "Alle Positionen";
 "All securities" = "Alle Wertpapiere";
 "All transactions" = "Alle Buchungen";
 "All" = "Alle";
@@ -989,6 +990,7 @@
 "Portfolio (Inactive)" = "Depot (inaktiv)";
 "Portfolio + Account · " = "Depot + Konto · ";
 "Portfolio + Reference Account · " = "Depot + Verrechnungskonto · ";
+"Position details" = "Positionsdetails";
 "Portfolio Holdings" = "Depotbestand";
 "Portfolio Management" = "Portfolioverwaltung";
 "Portfolio Performance XML" = "Portfolio-Performance-XML";

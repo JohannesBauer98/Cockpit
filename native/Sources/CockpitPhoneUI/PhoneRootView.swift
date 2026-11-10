@@ -12,7 +12,7 @@ enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll, securityDiscovery, discoveredSecurity(PhoneDiscoveredSecurity)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
-  case trade(PhoneTradeSelection)
+  case holdings, holding(PhoneHoldingKey), trade(PhoneTradeSelection)
   case benchmark, riskReturn, performanceBreakdown(PhonePerformanceBreakdownPage)
   case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
@@ -72,6 +72,8 @@ enum PhoneRoute: Hashable {
     case .benchmark: L10n.text("Benchmark")
     case .riskReturn: L10n.text("Risk and Return")
     case .trade: L10n.text("Trade details")
+    case .holdings: L10n.text("Holdings")
+    case .holding: L10n.text("Position details")
     case .performanceBreakdown(let page): page.title
     case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
     }
@@ -192,7 +194,13 @@ private struct PhoneExportRequest: Identifiable {
 
   init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup) {
     _model = StateObject(wrappedValue: model)
-    _path = State(initialValue: route == .home || route == .documents ? [route] : [.home, route])
+    let ancestor: PhoneRoute = switch route {
+    case .security, .securityDiscovery, .discoveredSecurity, .quoteHistory, .quoteEditor,
+      .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)
+    case .booking, .copyBooking, .editBooking, .journal, .newLedgerBooking: .section(.transactions)
+    default: .home
+    }
+    _path = State(initialValue: route == .home || route == .documents ? [route] : [ancestor, route])
     _importKind = State(initialValue: kind)
     if route == .benchmark, model.isPreview {
       _selectedBenchmark = State(initialValue: model.document.securities.first?.id ?? "")
@@ -332,17 +340,26 @@ private struct PhoneExportRequest: Identifiable {
     .overlay(alignment: .bottom) { Divider() }
   }
 
+  private var selectedTab: PhoneRoute {
+    for ancestor in path.reversed() {
+      switch ancestor {
+      case .home, .section(.overview): return .home
+      case .section(.securities), .section(.transactions): return ancestor
+      case .menu, .section: return .menu
+      default: continue
+      }
+    }
+    return .menu
+  }
+
   private var bottomBar: some View {
     HStack(spacing: 4) {
-      tab(.home, title: L10n.text("Overview"), icon: "chart.xyaxis.line",
-          selected: renderedRoute == .home || renderedRoute == .section(.overview))
+      tab(.home, title: L10n.text("Overview"), icon: "chart.xyaxis.line", selected: selectedTab == .home)
       tab(.section(.securities), title: L10n.text("Securities"), icon: "chart.bar.xaxis",
-          selected: renderedRoute == .section(.securities))
+          selected: selectedTab == .section(.securities))
       tab(.section(.transactions), title: L10n.text("Transactions"), icon: "list.bullet.rectangle",
-          selected: renderedRoute == .section(.transactions))
-      tab(.menu, title: L10n.text("More"), icon: "square.grid.2x2",
-          selected: renderedRoute != .home && renderedRoute != .section(.overview)
-            && renderedRoute != .section(.securities) && renderedRoute != .section(.transactions))
+          selected: selectedTab == .section(.transactions))
+      tab(.menu, title: L10n.text("More"), icon: "square.grid.2x2", selected: selectedTab == .menu)
     }.padding(.horizontal, 8).padding(.vertical, 6)
       .background(PhoneTheme.surface(scheme))
       .overlay(alignment: .top) { Divider() }
@@ -511,6 +528,8 @@ private struct PhoneExportRequest: Identifiable {
       PhoneBenchmark(selection: $selectedBenchmark, push: push)
     case .riskReturn: PhoneRiskReport(push: push)
     case .trade(let selected): PhoneTradeDetails(selected: selected, push: push)
+    case .holdings: PhoneHoldings(push: push)
+    case .holding(let key): PhoneHoldingDetail(key: key, push: push)
     case .performanceBreakdown(let page): PhonePerformanceBreakdown(page: page, push: push)
     case .dashboardEditor(let id):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },

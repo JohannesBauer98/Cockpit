@@ -591,6 +591,37 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testOverviewOpensAllHoldingsAndOffersFirstAccount() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    let all = app.buttons["phone.overview.holdings"]
+    XCTAssertTrue(all.waitForExistence(timeout: 15))
+    XCTAssertTrue(app.otherElements["Asset Mix"].exists)
+    tap(all, in: app)
+    XCTAssertTrue(app.buttons["Overview"].isSelected)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Holdings")
+    tap(app.buttons["phone.holding.11111111-1111-4111-8111-111111111111"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Position details")
+    let shares = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label BEGINSWITH %@ AND label CONTAINS %@", "Shares", "8,5")).firstMatch
+    XCTAssertTrue(shares.waitForExistence(timeout: 10), app.debugDescription)
+    tap(app.buttons["phone.holding.security"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Security Details")
+    XCTAssertTrue(app.buttons["Overview"].isSelected)
+
+    app.buttons["Overview"].tap()
+    tap(app.buttons["Portfolios"], in: app)
+    tap(app.buttons["New portfolio"], in: app)
+    let name = app.textFields["Portfolio name"]
+    tap(name, in: app)
+    name.typeText("First account test")
+    tap(app.buttons["Create portfolio"], in: app)
+    tap(app.buttons["phone.overview.first-account"], in: app)
+    XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
