@@ -11,10 +11,15 @@ struct PhoneBookingList: View {
   let push: (PhoneRoute) -> Void
   @State private var query = ""
   @State private var type = ""
-  @State private var scope = BookingJournalScope.all
+  @State private var scope: BookingJournalScope
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
   @State private var until = Date.now
+
+  init(initialScope: BookingJournalScope = .all, push: @escaping (PhoneRoute) -> Void) {
+    self.push = push
+    _scope = State(initialValue: initialScope)
+  }
 
   var body: some View {
     let document = model.document
@@ -26,15 +31,19 @@ struct PhoneBookingList: View {
       Picker(L10n.text("Account or portfolio"), selection: $scope) {
         Text(L10n.text("Entire Portfolio")).tag(BookingJournalScope.all)
         Section(L10n.text("Accounts")) {
-          ForEach(visibility.accounts(in: document)) { Text($0.name).tag(BookingJournalScope.owner(.account($0.id))) }
+          ForEach(document.accounts.filter {
+            visibility.includes(retired: $0.retired) || scope == .owner(.account($0.id))
+          }) { Text($0.name).tag(BookingJournalScope.owner(.account($0.id))) }
         }
         Section(L10n.text("Portfolios")) {
-          ForEach(visibility.portfolios(in: document)) { Text($0.name).tag(BookingJournalScope.owner(.portfolio($0.id))) }
+          ForEach(document.portfolios.filter {
+            visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id))
+          }) { Text($0.name).tag(BookingJournalScope.owner(.portfolio($0.id))) }
         }
         Section(L10n.text("Account Groups")) {
           ForEach(document.portfolioGroups ?? []) { Text($0.name).tag(BookingJournalScope.group($0.id)) }
         }
-      }.padding(12)
+      }.padding(12).accessibilityIdentifier("phone.journal.scope")
       Divider()
       Picker(L10n.text("Transaction type"), selection: $type) {
         Text(L10n.text("All types")).tag("")
@@ -54,8 +63,15 @@ struct PhoneBookingList: View {
         DatePicker(L10n.text("End date"), selection: $until, in: from..., displayedComponents: .date).padding(12)
       }
     }
-    PhoneAction(title: L10n.text("New transaction"), symbol: "plus") { push(.editBooking(nil)) }
-      .accessibilityIdentifier("phone.booking.new")
+    PhoneAction(title: L10n.text("New transaction"), symbol: "plus") {
+      if case .owner(let target) = scope {
+        switch target.resolve(in: document) {
+        case .account(let account) where account.retired != true: push(.newLedgerBooking(target))
+        case .portfolio(let portfolio) where portfolio.retired != true: push(.newLedgerBooking(target))
+        default: push(.editBooking(nil))
+        }
+      } else { push(.editBooking(nil)) }
+    }.accessibilityIdentifier("phone.booking.new")
     PhoneBookingRows(rows: rows, push: push)
   }
 }
@@ -162,14 +178,21 @@ struct PhoneBookingEditor: View {
   @State private var trade: BookingTradeDraft
   @State private var prepared = false
 
-  init(original: PortfolioCore.Transaction?, stamp: DocumentStamp, close: @escaping () -> Void) {
+  init(original: PortfolioCore.Transaction?, stamp: DocumentStamp,
+       initialTarget: LedgerDetailTarget? = nil, close: @escaping () -> Void) {
     self.original = original
     self.close = close
     _expected = State(initialValue: stamp)
     _date = State(initialValue: WorkbenchFormat.day(original?.date) ?? Date())
     _time = State(initialValue: WorkbenchFormat.transactionTime(original?.date))
-    _owner = State(initialValue: original.map { "\($0.ownerType):\($0.ownerId)" } ?? "")
-    _type = State(initialValue: original?.type ?? "DEPOSIT")
+    let contextualOwner = switch initialTarget {
+    case .account(let id): "account:" + id
+    case .portfolio(let id): "portfolio:" + id
+    case nil: ""
+    }
+    let owner = original.map { "\($0.ownerType):\($0.ownerId)" } ?? contextualOwner
+    _owner = State(initialValue: owner)
+    _type = State(initialValue: original?.type ?? (owner.hasPrefix("portfolio:") ? "BUY" : "DEPOSIT"))
     _security = State(initialValue: original?.securityId ?? "")
     _amount = State(initialValue: original?.amount ?? "")
     _shares = State(initialValue: original?.shares ?? "")
@@ -315,7 +338,7 @@ struct PhoneBookingEditor: View {
           foreignGross = ForeignGrossDraft(original: original, pair: foreignPair)
           targetAmount = counterpart?.amount ?? ""
         } else {
-          currency = model.document.baseCurrency
+          ownerChanged()
         }
       }
   }

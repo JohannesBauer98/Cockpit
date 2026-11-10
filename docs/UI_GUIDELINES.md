@@ -48,6 +48,12 @@ on iPhone. Display columns in order down the page. Use the shared widget
 settings and chart profile fields in the platform editor, preview with the
 live dashboard renderer, and commit the whole draft with one Save action.
 
+Account and securities account details use their own report scope. Opening a
+detail must not change the main overview’s scope. Show the linked cash account
+separately from securities value, and open the transaction journal with the
+current account, portfolio or group selected. On iPhone, use an expandable row
+for position metrics and a separate action to open the security.
+
 On iPhone, check touch targets, scrolling and keyboard dismissal, and exercise
 VoiceOver and larger text in addition to the applicable items below. Capture
 iPhone scenes separately from Mac scenes; a macOS render at iPhone width does

@@ -100,12 +100,6 @@ package struct PeriodPicker: View {
   }
 }
 
-package func valuationWarnings(_ overview: Overview?) -> [String] {
-  (overview?.warnings ?? [])
-    + (overview?.holdings.flatMap { holding in holding.warnings.map { "\(holding.name): \($0)" } }
-      ?? [])
-}
-
 package struct HoldingsTable: View {
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues

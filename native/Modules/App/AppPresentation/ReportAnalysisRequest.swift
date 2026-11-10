@@ -87,3 +87,9 @@ package func renderPerformanceChartProfile(_ id: String, request: ReportAnalysis
     benchmark: { try calculateBenchmark(context.document, securityId: $0, options: options) })
   return DashboardReportResult(report: .chart(chart, isReturn: true), warnings: overview.warnings)
 }
+
+package func valuationWarnings(_ overview: Overview?) -> [String] {
+  (overview?.warnings ?? [])
+    + (overview?.holdings.flatMap { holding in holding.warnings.map { "\(holding.name): \($0)" } }
+      ?? [])
+}
