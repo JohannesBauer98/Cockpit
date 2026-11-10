@@ -45,7 +45,7 @@ struct PhonePlanEditor: View {
             ForEach(visibility.portfolios(in: model.document, retaining: [draft.portfolio])) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
             }
-          }.padding(13)
+          }.padding(13).accessibilityIdentifier("phone.plan.portfolio")
         }
         Picker(L10n.text("Account"), selection: $draft.account) {
           Text(draft.isPurchase ? L10n.text("Inbound delivery without an account transaction")
@@ -68,9 +68,10 @@ struct PhonePlanEditor: View {
           Text(L10n.text("Weeks")).tag(true)
         }.padding(13)
         PhoneField(label: L10n.text("Note"), value: $draft.note).padding(13)
-        Toggle(L10n.text("Generate due transactions automatically"), isOn: $draft.autoGenerate).padding(13)
+        Toggle(L10n.text("Generate due transactions automatically"), isOn: $draft.autoGenerate)
+          .padding(13).accessibilityIdentifier("phone.plan.automatic")
         if draft.autoGenerate {
-          Text(L10n.text("When you open this file and daily while it remains open."))
+          Text(L10n.text("When you open a portfolio or return to the app, and daily while it stays active."))
             .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
         }
       }

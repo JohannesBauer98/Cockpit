@@ -1588,6 +1588,7 @@
 "Weight for %@" = "Anteil für %@";
 "Weights must be between 0 and 100% and have at most two decimal places." = "Gewichte müssen zwischen 0 und 100 % liegen und dürfen höchstens zwei Nachkommastellen haben.";
 "With a gross amount and currency, the rate converts to the transaction currency. The importer can derive an exact rate from the two amounts when there are no fees or taxes. A standalone rate converts from the transaction currency to a known security currency. Deliveries and portfolio transfers can be imported without a cash account." = "Mit Bruttobetrag und Bruttowährung rechnet der Kurs in die Buchungswährung um. Ohne Gebühren oder Steuern kann der Import den Kurs aus den beiden Beträgen ableiten, wenn er sich exakt speichern lässt. Ein allein angegebener Kurs rechnet von der Buchungswährung in die bekannte Wertpapierwährung um. Ohne Zielkonto sind Ein-/Auslieferungen und Depotüberträge möglich.";
+"When you open a portfolio or return to the app, and daily while it stays active." = "Beim Öffnen eines Portfolios, bei der Rückkehr zur App und täglich, solange sie aktiv bleibt.";
 "When you open this file and daily while it remains open." = "Beim Öffnen des Vermögens und täglich, solange es geöffnet ist.";
 "With fees" = "Mit Gebühren";
 "With taxes" = "Mit Steuern";

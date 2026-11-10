@@ -24,6 +24,7 @@ import PortfolioCore
   }
   private static func day(_ value: Date) -> String { ReportDate.day(value) }
   package func startPlanClock() {
+    planClock?.cancel()
     planClock = Task { [weak self] in
       var previousDay = Self.day(Date())
       while !Task.isCancelled {
