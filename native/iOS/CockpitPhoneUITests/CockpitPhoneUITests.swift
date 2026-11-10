@@ -622,6 +622,45 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testAutomaticPurchasePlanRunsOnceWhenReturningToApp() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    assertExampleSecurity(app)
+    tap(app.buttons["Add investment plan"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Automatic purchase\n")
+    tap(app.buttons["phone.plan.portfolio"], in: app)
+    tap(app.buttons["Synthetisches Depot"], in: app)
+    tap(app.buttons["phone.plan.account"], in: app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetisches Konto")).firstMatch, in: app)
+    let amount = app.textFields["Amount in account currency"]
+    tap(amount, in: app)
+    amount.typeText("50")
+    tap(app.switches["phone.plan.automatic"], in: app)
+    tap(app.buttons["Save"], in: app)
+
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.plans"], in: app)
+    let plan = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Automatic purchase")).firstMatch
+    tap(plan, in: app)
+    let bookings = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Buy", "50,00"))
+    XCTAssertTrue(bookings.firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    let count = bookings.count
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    XCTAssertTrue(bookings.firstMatch.waitForExistence(timeout: 10))
+    XCTAssertEqual(bookings.count, count)
+    tap(bookings.firstMatch, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+    XCTAssertTrue(app.buttons["phone.booking.counterpart"].exists)
+  }
+
+  @MainActor
   private func enterQuote(_ value: String, in app: XCUIApplication) {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
