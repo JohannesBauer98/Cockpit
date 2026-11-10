@@ -109,19 +109,21 @@ explicitly reported as unavailable rather than represented by a fabricated PNG.
 
 `pr-screenshots` builds/captures the head and merge base with read-only
 credentials, verifies PNG dimensions, checksums, decoded pixels and a timeout,
-then uploads the manifest/images. Empty, uniform, corrupted or crashed scenes
-fail the `screenshots` check. Scale can differ between machines; compare
-consecutive captures on the same runner/OS.
+then uploads the manifest/images. A deliberately skipped capture uploads only
+its context, so factory review can still run. Empty, uniform, corrupted or
+crashed scenes fail the `screenshots` check. Scale can differ between machines;
+compare captures from the same runner/OS.
 
 The separate default-branch publisher validates the run/head/PR association and
 artifact member names, sizes and hashes. It never extracts or executes PR code.
-Only image blobs go to the orphan factory-screenshots branch; a second job with
-PR write permission maintains one sticky before/after comment with immutable
-image commit URLs. Closing a PR removes its directory. Fork publication requires
-an owner approval of that exact head; otherwise evidence stays in the read-only
-artifact. Re-run screenshots after approval to publish. Private repository image
-URLs require repository access. The initial installation PR can capture images,
-but its trusted publisher starts only after the workflow exists on main.
+It stores changed image pairs and new scenes on the `factory-screenshots`
+branch and embeds their immutable URLs in one managed **UI screenshots** section
+in the PR description. A successful run with no visible changes removes the
+section. Closing a PR removes its directory from the tip of the image branch.
+Fork publication requires owner approval of that exact head; otherwise evidence
+stays in the read-only artifact. Re-run screenshots after approval to publish.
+Private repository image URLs require repository access. The publisher follows
+the version on the default branch, so changes to publication take effect after merge.
 
 ## Upstream releases and independent references
 

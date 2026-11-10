@@ -41,8 +41,11 @@ def capture_plan(body, changed_files, mapping):
               'tools/icon.swift', '.github/factory/scene-map.yml',
               '.github/workflows/pr-screenshots.yml']
     nonvisual = ['docs/**', 'tools/**', 'factory/**', '.github/**', 'README.md']
+    tests = ['native/Checks/**', 'native/Tests/**', 'native/UITests/**']
     required = bool(re.search(r'<!--\s*factory:screenshots\s+', body)) or not changed_files
     for path in changed_files:
+        if any(fnmatch.fnmatchcase(path, pattern) for pattern in tests):
+            continue
         required = required or any(fnmatch.fnmatchcase(path, pattern) for pattern in [*visual, *mapping])
         required = required or not any(fnmatch.fnmatchcase(path, pattern) for pattern in nonvisual)
     return {'required': required, 'selection': selection}
@@ -81,6 +84,7 @@ def png_info(data):
         raise ValueError("Truncated or oversized PNG pixels")
     previous = bytearray(stride)
     colors = set()
+    pixels = hashlib.sha256(struct.pack(">IIB", width, height, channels))
     for row_index in range(height):
         start = row_index * (stride + 1)
         kind = raw[start]
@@ -105,10 +109,11 @@ def png_info(data):
         if row_index % 8 == 0 and len(colors) < 32:
             colors.update(bytes(row[i:i + 3]) for i in range(0, stride, channels * 8)
                           if channels == 3 or row[i + 3] > 0)
+        pixels.update(row)
         previous = row
     if len(colors) < 16:
         raise ValueError("Empty or uniform screenshot")
-    return width, height
+    return width, height, pixels.hexdigest()
 
 
 def main():
@@ -154,9 +159,10 @@ def main():
                             "--output", str(args.output.resolve())], cwd=project, env=environment, check=True, timeout=45)
         path = args.output / f"{scene}@{language}.png"
         data = path.read_bytes()
-        width, height = png_info(data)
+        width, height, pixel_hash = png_info(data)
         manifest["images"].append({"scene": scene, "language": language, "phase": args.phase,
-                                   "file": path.name, "size": [width, height], "sha256": hashlib.sha256(data).hexdigest()})
+                                   "file": path.name, "size": [width, height], "sha256": hashlib.sha256(data).hexdigest(),
+                                   "pixel_sha256": pixel_hash})
         print(f"{args.phase}: {scene}@{language} {width}x{height}", flush=True)
     (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
