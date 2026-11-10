@@ -89,7 +89,7 @@ the owner or the configured Factory App. Jobs select the following labels:
 
 | Jobs | Required labels |
 | --- | --- |
-| Native planning, tooling, and the final `native` status, screenshot planning, and factory configuration | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
+| Release authorization and publication, native planning, tooling, and the final `native` status, screenshot planning, and factory configuration | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
 | Native tests, app builds, and screenshot capture | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos` |
 
 Keep Docker Desktop and at least one `cockpit-linux` container running, and keep
@@ -97,10 +97,11 @@ the Mac signed in with the `cockpit-macos` runner service active. The Linux
 container needs Git, Python, Node.js, GitHub CLI, `zip`, and `unzip`. A second
 Linux runner can handle independent jobs in parallel. Keep the containers
 dedicated to Cockpit with no host data mounts or Docker socket. The Mac needs
-the supported Swift toolchain and a graphical session for screenshots. Pull
-requests from forks or other contributors, version-tag authorization, and
-publishing use GitHub-hosted runners. A manual native run can select
-`runner: self-hosted` when dispatched by the repository owner.
+the supported Swift toolchain and a graphical session for screenshots. Native
+pull request jobs from forks or other contributors use GitHub-hosted runners.
+The repository owner can select `runner: self-hosted` for a manual verification
+run or enter an existing version tag on `main` to run the full release pipeline
+locally.
 
 ## Factory checks and ownership
 
