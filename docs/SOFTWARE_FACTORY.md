@@ -102,7 +102,7 @@ A PR body can select Mac scenes explicitly:
 
 No language suffix means both languages; launch always runs in English and
 German. Without a block, `.github/factory/scene-map.yml` maps changed paths to
-scenes. Invalid/unknown head scenes fail. Contributors changing a view must keep
+scenes and samples up to 12 for broad changes. An explicit block selects the Mac scenes you want to review. Invalid/unknown head scenes fail. Contributors changing a view must keep
 the registry and map current. The head selection is reused on the merge base.
 New scenes have no before image; a merge base predating screenshot mode is
 explicitly reported as unavailable rather than represented by a fabricated PNG.
@@ -127,7 +127,7 @@ the version on the default branch, so changes to publication take effect after m
 
 The native workflow captures iPhone screens only for relevant diffs. Update
 `.github/factory/phone-scene-map.json` when adding or changing an iPhone scene.
-The `iphone-screenshots` artifact contains German and English simulator images
+The `iphone-screenshots` artifact samples up to 12 scenes and contains German and English simulator images
 and a local `index.html` for the build under test. It stays in the read-only
 workflow run; the default-branch publisher continues managing only the Mac
 before/after section.

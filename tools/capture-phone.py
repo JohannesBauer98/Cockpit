@@ -17,6 +17,10 @@ from phone_toolchain import disposable_simulator, verify_app
 from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
 BUNDLE_ID = "de.johannes.cockpit.ios"
+AUTO_SCENE_LIMIT = 12
+SCENE_PRIORITY = ('overview', 'performance', 'dashboards', 'allocation', 'payments-matrix',
+                  'securities', 'transactions', 'booking-detail', 'pdf-preview',
+                  'quote-history', 'market-data', 'launch')
 
 
 def screenshot_plan(changed_files, mapping):
@@ -31,7 +35,9 @@ def screenshot_plan(changed_files, mapping):
               if any(fnmatchcase(path, pattern) for path in paths)}
     if not changed_files or scenes or any(fnmatchcase(path, pattern) for path in paths for pattern in visual):
         scenes.update(('overview', 'performance'))
-    return sorted(scenes)
+    priority = {scene: index for index, scene in enumerate(SCENE_PRIORITY)}
+    sampled = sorted(scenes, key=lambda scene: (priority.get(scene, len(priority)), scene))[:AUTO_SCENE_LIMIT]
+    return sorted(sampled)
 
 
 def mac_renderer():

@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from string import ascii_lowercase
 import struct
 import subprocess
 import tempfile
@@ -61,6 +62,20 @@ class ScreenshotTests(unittest.TestCase):
         for path in ['README.md', phone_tests]:
             self.assertFalse(capture.capture_plan('', [path], mac_map)['required'])
             self.assertEqual(phone.screenshot_plan([path], phone_map), [])
+
+    def test_broad_automatic_capture_is_bounded_and_keeps_chart_scenes(self):
+        path = 'native/Modules/App/AppCharts/Chart.swift'
+        others = ['extra-' + suffix for suffix in ascii_lowercase]
+        mac = capture.capture_plan('', [path], {path: others + ['dashboard']})
+        self.assertEqual(len(mac['selection']), capture.AUTO_SCENE_LIMIT * 2)
+        self.assertIn(('launch', 'en'), mac['selection'])
+        self.assertIn(('dashboard', 'de'), mac['selection'])
+        explicit = capture.capture_plan('<!-- factory:screenshots extra-z@de -->', [path], {path: others})
+        self.assertEqual(explicit['selection'], [('extra-z', 'de'), ('launch', 'de'), ('launch', 'en')])
+        iphone = phone.screenshot_plan([path], {path: others + ['dashboards']})
+        self.assertEqual(len(iphone), phone.AUTO_SCENE_LIMIT)
+        self.assertIn('dashboards', iphone)
+        self.assertIn('performance', iphone)
 
     def test_explicit_languages_and_launches(self):
         self.assertEqual(capture.select_scenes('<!-- factory:screenshots payments@de dashboard -->',[],{}),
