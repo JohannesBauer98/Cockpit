@@ -66,9 +66,11 @@ The first command builds and opens a debug app with an isolated data directory. 
 
 ## iOS (iPhone)
 
-**Requires an iPhone with iOS 17 or later.** The target is iPhone only. Build and install it from source with Xcode; the GitHub release provides a Mac DMG.
+**Requires iOS 17 or later.**
 
-Use the **Overview**, **Securities** and **Transactions** tabs for daily tasks. **More** opens accounts, dashboards, performance, allocation, investment plans and imports. The iPhone uses the same report calculations and chart components as the Mac, with touch controls to inspect chart values. Its workflows include bookings and transfers, quote history, import previews with destination selection, and local database backup and restore. See the [iPhone guide](native/iOS/README.md) for the full workflow map.
+- **Portfolio and analysis:** overview, performance, dashboards and allocation, with touch controls for charts.
+- **Securities and transactions:** holdings, quote history, bookings, transfers and investment plans.
+- **Imports and backups:** review statements before import and back up or restore a local portfolio.
 
 ### iPhone screenshots
 
@@ -81,24 +83,6 @@ These images show the app running on an iPhone simulator with synthetic data. Cl
 | <a href="docs/images/iphone-dashboards.png"><img src="docs/images/iphone-dashboards.png" alt="iPhone dashboard with portfolio widgets" width="215"></a> | <a href="docs/images/iphone-transactions.png"><img src="docs/images/iphone-transactions.png" alt="iPhone transaction journal with its active scope and filters" width="215"></a> |
 | **Quote history** | **Statement import preview** |
 | <a href="docs/images/iphone-quote-history.png"><img src="docs/images/iphone-quote-history.png" alt="iPhone quote history with separate latest and historical prices" width="215"></a> | <a href="docs/images/iphone-pdf-preview.png"><img src="docs/images/iphone-pdf-preview.png" alt="iPhone PDF import preview with the selected file and destination account" width="215"></a> |
-
-### Run and try on iPhone
-
-1. Clone or download this repository to your Mac and install Xcode with iOS platform support. Open [`native/iOS/CockpitPhone.xcodeproj`](native/iOS/CockpitPhone.xcodeproj) and select the **CockpitPhone** scheme.
-2. **Simulator:** Select an iPhone simulator and press **Run**. **Your iPhone:** Pair it with the Mac, enable Developer Mode, select your development team under **Signing & Capabilities**, then select your iPhone and press **Run**. See Apple's [Xcode run guide](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices) and [Developer Mode instructions](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
-3. Tap **Open example portfolio** to try the app without importing personal data. To bring a portfolio from Mac, export a standalone database backup on the Mac, then choose **Open a backup** on iPhone and select the copy in Files.
-4. Explore the overview, inspect a security, or add a test transaction. To move your changes back, use **More → Import & Export → Database backup** and open the exported copy on the Mac. Each app works on its own copy; Cockpit does not sync live databases.
-
-### Build and test the iPhone app
-
-From the repository root, with full Xcode and an installed iOS Simulator runtime:
-
-```sh
-python3 tools/test-phone.py --create
-python3 tools/build-phone.py --sdk iphoneos
-```
-
-The first command builds the app and runs UI tests on a disposable simulator. The second verifies an unsigned device build. Use Xcode signing and **Run** to install on your own iPhone. The [workflow verification inventory](docs/IPHONE_PARITY.md) records simulator coverage and what still needs a physical device or further verification.
 
 ## Shared features
 
