@@ -13,7 +13,6 @@ struct PhoneQuoteHistory: View {
   @Environment(\.hidesFinancialValues) private var hidden
   let securityID: String
   let push: (PhoneRoute) -> Void
-  let importQuotes: () -> Void
 
   var body: some View {
     if let security = model.security(securityID) {
@@ -47,8 +46,6 @@ struct PhoneQuoteHistory: View {
         let column = sortByPrice && !hidden ? TableColumnSort<Price>.decimal("quote", { $0.value }) : dateOrder
         let prices = sortedTableRows(security.prices,
           using: [ascending ? column : column.reversedOrder, dateOrder.reversedOrder], hidingFinancialValues: hidden)
-        PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false, action: importQuotes)
-          .accessibilityIdentifier("phone.quotes.import")
         if !hidden {
           PhoneCSVExport(title: L10n.text("Export historical quotes as CSV …"), filename: "Cockpit-Quotes.csv") {
             exportPriceCSV(security.prices)

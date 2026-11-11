@@ -14,20 +14,6 @@ struct PhoneOverview: View {
   @State private var showsReturn = false
 
   var body: some View {
-    PhoneControlGroup {
-      Button { push(.reportSettings) } label: {
-        PhoneCompactLabel(title: model.reportScopeSelection.title(in: model.document), symbol: "scope")
-      }.buttonStyle(.plain)
-      Spacer(minLength: 0)
-      HStack(spacing: 6) {
-        Button { push(.marketData) } label: {
-          PhoneCompactLabel(title: L10n.text("Data freshness"), symbol: "clock.badge.checkmark", iconOnly: true)
-        }.buttonStyle(.plain).accessibilityIdentifier("phone.overview.market-data")
-        Button { push(.documents) } label: {
-          PhoneCompactLabel(title: L10n.text("Portfolios"), symbol: "folder", iconOnly: true)
-        }.buttonStyle(.plain).accessibilityIdentifier("phone.overview.portfolios")
-      }
-    }
     if let overview = model.overview {
       hero(overview)
       PhoneMetricPair(
@@ -61,14 +47,6 @@ struct PhoneOverview: View {
           }.accessibilityIdentifier("phone.overview.holdings")
         }
       }
-      PhoneCard {
-        PhoneRow(title: L10n.text("Capital Gain"),
-          detail: overview.gainPercent.map { L10n.text("%@ vs. cost basis", WorkbenchFormat.percent($0, signed: true)) }
-            ?? L10n.text("Market value minus cost basis"),
-          symbol: "chart.line.uptrend.xyaxis",
-          value: WorkbenchFormat.money(overview.gain, overview.baseCurrency))
-          .accessibilityIdentifier("phone.overview.gain")
-      }
       PhoneSection(L10n.text("Asset Mix")) {
         PhoneCard {
           OverviewAssetMixChart(overview: overview).padding(13)
@@ -90,7 +68,32 @@ struct PhoneOverview: View {
         PhoneMessages(title: L10n.text("Import notes"), messages: model.document.warnings, symbol: "exclamationmark.triangle")
       }
     } else {
+      HStack {
+        Spacer(minLength: 0)
+        periodButton
+      }
       PhoneReportState()
+    }
+  }
+
+  private var periodButton: some View {
+    Button { push(.reportSettings) } label: {
+      PhoneCompactLabel(title: shortPeriod, symbol: "calendar", compact: true)
+    }.buttonStyle(.plain)
+      .accessibilityLabel(L10n.text("Reporting period"))
+      .accessibilityValue(model.period.title)
+      .accessibilityIdentifier("phone.report.settings")
+      .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private var shortPeriod: String {
+    switch model.period {
+    case .month: L10n.text("1M")
+    case .quarter: L10n.text("3M")
+    case .yearToDate: L10n.text("YTD")
+    case .year: L10n.text("1Y")
+    case .all: L10n.text("All")
+    case .custom: L10n.text("Custom")
     }
   }
 
@@ -109,11 +112,13 @@ struct PhoneOverview: View {
                 FinancialValue(WorkbenchFormat.money(overview.totalValue, overview.baseCurrency))
               }
             }.font(.largeTitle.weight(.semibold)).monospacedDigit()
-          }.layoutPriority(1)
-          Spacer(minLength: 0)
-          Button { push(.reportSettings) } label: {
-            PhoneCompactLabel(title: model.period.title, symbol: "calendar")
-          }.buttonStyle(.plain).accessibilityIdentifier("phone.report.settings")
+              .lineLimit(1).minimumScaleFactor(0.7)
+            if model.reportScopeSelection != .client {
+              Text(model.reportScopeSelection.title(in: model.document))
+                .font(.caption).foregroundStyle(.secondary)
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading)
+          periodButton
         }
         Picker(L10n.text("Chart Metric"), selection: $showsReturn) {
           Text(L10n.text("Portfolio Value")).tag(false)
@@ -121,7 +126,7 @@ struct PhoneOverview: View {
         }.pickerStyle(.segmented).labelsHidden()
         Divider()
         WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: showsReturn,
-          valueLabel: L10n.text("Total Assets"), chartHeight: 218)
+          valueLabel: L10n.text("Total Assets"), chartHeight: 218, allowsTouchScrubbing: true)
       }.padding(14)
     }
   }
@@ -144,10 +149,7 @@ struct PhoneMenu: View {
   let push: (PhoneRoute) -> Void
 
   var body: some View {
-    PhoneControlGroup {
-      shortcut(.performance)
-      shortcut(.transfer)
-    }
+    shortcut(.transfer)
     group(L10n.text("Portfolio"), sections: [.accounts, .groups, .watchlists, .plans])
     group(L10n.text("Analysis"), sections: [.dashboards, .allocation, .payments, .trades, .currencies])
     group(L10n.text("Manage"), sections: [.settings])
@@ -185,6 +187,7 @@ struct PhoneMenu: View {
 struct PhoneSectionPage: View {
   @Binding var showsClassifications: Bool
   @Binding var selectedTaxonomy: String
+  @Binding var showsSecuritiesHoldings: Bool
   @EnvironmentObject private var model: PhoneModel
   let section: AppSection
   @Binding var tradeFilters: PhoneTradeFilters
@@ -192,7 +195,7 @@ struct PhoneSectionPage: View {
 
   var body: some View {
     switch section {
-    case .securities: PhoneSecuritiesDirectory(push: push)
+    case .securities: PhoneSecuritiesDirectory(showingHoldings: $showsSecuritiesHoldings, push: push)
     case .accounts: PhoneLedgerList(push: push)
     case .groups: entities(.group)
     case .watchlists: PhoneWatchlists(push: push)
@@ -233,7 +236,7 @@ struct PhoneReportSettings: View {
       PhoneCard {
         Picker(L10n.text("Period"), selection: $model.period) {
           ForEach(ReportPeriod.allCases) { Text($0.title).tag($0) }
-        }.padding(13)
+        }.padding(13).accessibilityIdentifier("phone.report.period")
         Divider()
         DatePicker(L10n.text("Valuation date"), selection: $model.valuationDate, displayedComponents: .date).padding(13)
         if model.period == .custom {
@@ -275,19 +278,21 @@ struct PhonePerformance: View {
   @Binding var selection: String
   let push: (PhoneRoute) -> Void
   var body: some View {
-    Button { push(.reportSettings) } label: {
-      PhoneCompactLabel(title: model.period.title, symbol: "calendar")
-    }.buttonStyle(.plain)
     if let overview = model.overview {
-      PhoneMetricPair(first: PhoneMetric(title: L10n.text("Time-weighted return"), value: WorkbenchFormat.percent(overview.twr, signed: true)),
-        second: PhoneMetric(title: "IRR", value: WorkbenchFormat.percent(overview.irr, signed: true)))
       PhoneSection(L10n.text("Return over time")) {
         PhoneCard {
           PhonePerformanceProfile(selection: $selection, overview: overview,
-            openProfiles: { push(.chartProfiles(.performance)) }).padding(12)
+            openProfiles: { push(.chartProfiles(.performance)) },
+            openPeriod: { push(.reportSettings) }).padding(12)
         }
       }
-    } else { PhoneReportState() }
+      PhoneMetricPair(first: PhoneMetric(title: L10n.text("Time-weighted return"), value: WorkbenchFormat.percent(overview.twr, signed: true)),
+        second: PhoneMetric(title: "IRR", value: WorkbenchFormat.percent(overview.irr, signed: true)))
+        .accessibilityIdentifier("phone.performance.metrics")
+    } else {
+      PhoneAction(title: L10n.text("Report settings"), symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportState()
+    }
     PhoneCard {
       PhoneRowLink(title: L10n.text("Benchmark"), symbol: "chart.xyaxis.line") {
         push(.benchmark)

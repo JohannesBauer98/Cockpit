@@ -19,7 +19,7 @@ from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 BUNDLE_ID = "de.johannes.cockpit.ios"
 AUTO_SCENE_LIMIT = 12
 SCENE_PRIORITY = ('overview', 'performance', 'dashboards', 'allocation', 'payments-matrix',
-                  'securities', 'transactions', 'booking-detail', 'pdf-preview',
+                  'securities', 'security-detail', 'settings', 'transactions', 'booking-detail', 'pdf-preview',
                   'quote-history', 'market-data', 'launch')
 
 

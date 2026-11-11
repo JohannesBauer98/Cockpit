@@ -52,3 +52,48 @@ struct PhoneQuoteRefresh: View {
     }
   }
 }
+
+struct PhoneQuoteRefreshPage: View {
+  @EnvironmentObject private var model: PhoneModel
+  @State private var selection = Scope.portfolio
+
+  private enum Scope: Hashable {
+    case portfolio, watchlist(String), security(String)
+  }
+
+  var body: some View {
+    let eligible = model.document.securities.filter { hasQuoteSource($0) }
+      .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    let eligibleIDs = Set(eligible.map(\.id))
+    let watchlists = model.document.watchlists.filter { !eligibleIDs.isDisjoint(with: $0.securityIds) }
+    let securities: [Security] = switch selection {
+    case .portfolio: eligible.filter { $0.retired != true }
+    case .watchlist(let id):
+      eligible.filter { model.document.watchlists.first { $0.id == id }?.securityIds.contains($0.id) == true }
+    case .security(let id): eligible.filter { $0.id == id }
+    }
+    let running = model.document.securities.filter { model.quoteSecurityIDs.contains($0.id) }
+    PhoneCard {
+      Picker(L10n.text("Quote update scope"), selection: $selection) {
+        Text(L10n.text("Entire Portfolio")).tag(Scope.portfolio)
+        if !watchlists.isEmpty {
+          Section(L10n.text("Watchlists")) {
+            ForEach(watchlists) { Text($0.name).tag(Scope.watchlist($0.id)) }
+          }
+        }
+        if !eligible.isEmpty {
+          Section(L10n.text("Securities")) {
+            ForEach(eligible) { Text($0.name).tag(Scope.security($0.id)) }
+          }
+        }
+      }.pickerStyle(.menu).padding(13)
+        .disabled(model.quoteUpdating)
+        .accessibilityIdentifier("phone.quotes.scope")
+    }
+    if !securities.isEmpty || model.quoteUpdating {
+      PhoneQuoteRefresh(securities: model.quoteUpdating ? running : securities)
+    } else {
+      PhoneEmpty(title: L10n.text("No configured quote sources"), symbol: "chart.line.uptrend.xyaxis")
+    }
+  }
+}

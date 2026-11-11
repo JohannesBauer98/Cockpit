@@ -59,7 +59,7 @@ From the repository root on a Mac with Python 3, Swift 6.1 or later, and Apple C
 
 ```sh
 python3 tools/dev.py open
-python3 tools/dev.py verify
+python3 tools/dev.py verify --platform macos
 ```
 
 The first command builds and opens a debug app with an isolated data directory. The second runs the integrated Mac checks.
@@ -100,7 +100,7 @@ Full compatibility with Portfolio Performance has not been established. Some sta
 
 ## Development and verification
 
-The [development guide](docs/DEVELOPMENT.md) explains local checks, isolated sessions, screenshots and packaging. The [native CI gate](.github/WORKFLOWS.md) checks the apps affected by a PR; shared changes verify both. Tests use the public [synthetic portfolio](reference/synthetic.xml). See the [verification guide](docs/VERIFICATION.md) for the scope of independent comparisons against Portfolio Performance.
+Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. The [development guide](docs/DEVELOPMENT.md) explains local checks, isolated sessions, screenshots and packaging. The [native CI gate](.github/WORKFLOWS.md) checks the apps affected by a PR; shared changes verify both. Tests use the public [synthetic portfolio](reference/synthetic.xml). See the [verification guide](docs/VERIFICATION.md) for the scope of independent comparisons against Portfolio Performance.
 
 | Path | Responsibility |
 | --- | --- |

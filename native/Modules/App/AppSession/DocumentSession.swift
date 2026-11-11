@@ -58,7 +58,7 @@ import PortfolioPersistence
     self.runBackgroundWork = runBackgroundWork
     recentPortfolios = catalog.load()
   }
-  private struct LoadedPortfolio {
+  fileprivate struct LoadedPortfolio {
     let document: PortfolioDocument
     let info: StoreInfo
     let history: [HistoryEntry]
@@ -131,8 +131,37 @@ import PortfolioPersistence
     databaseReady = true
     refresh()
   }
+  // The background reader transfers ownership of a fresh connection. The
+  // live session and its connection are only accessed on the main actor.
+  package struct PreparedDatabaseOpen {
+    fileprivate let store: PortfolioStore
+    fileprivate let loaded: LoadedPortfolio
+  }
+
+  package nonisolated static func prepareDatabaseOpen(
+    _ url: URL, prepareFile: @escaping @Sendable () throws -> Void = {}
+  ) async throws -> sending PreparedDatabaseOpen {
+    try await withCheckedThrowingContinuation { continuation in
+      DispatchQueue.global(qos: .userInitiated).async {
+        do {
+          try prepareFile()
+          let store = try PortfolioStore.openExisting(url)
+          let loaded = try LoadedPortfolio(store: store)
+          continuation.resume(returning: PreparedDatabaseOpen(store: store, loaded: loaded))
+        } catch { continuation.resume(throwing: error) }
+      }
+    }
+  }
+
+  package func activatePreparedDatabase(_ prepared: consuming PreparedDatabaseOpen, replacing entry: RecentPortfolio?) {
+    activate(prepared.store, loaded: prepared.loaded, replacing: entry)
+  }
+
   private func activate(_ candidate: PortfolioStore, replacing entry: RecentPortfolio?) throws {
-    let loaded = try LoadedPortfolio(store: candidate)
+    activate(candidate, loaded: try LoadedPortfolio(store: candidate), replacing: entry)
+  }
+
+  private func activate(_ candidate: PortfolioStore, loaded: LoadedPortfolio, replacing entry: RecentPortfolio?) {
     databaseReady = false
     cancelDocumentWork()
     stopPlanClock()
@@ -356,7 +385,7 @@ import PortfolioPersistence
       return false
     }
   }
-  package struct XMLImportRequest: Identifiable {
+  package struct XMLImportRequest: Identifiable, Sendable {
     package var id: UUID { requestID }
     package let document: PortfolioDocument
     package let url: URL
@@ -367,17 +396,33 @@ import PortfolioPersistence
 
   package func prepareXMLImport(_ url: URL) throws -> XMLImportRequest {
     guard databaseReady else { throw LedgerError.invalid(L10n.text("The database is unavailable.")) }
+    return try Self.readXMLImport(url, current: document, stamp: DocumentStamp(self))
+  }
+
+  package func prepareXMLImportInBackground(_ url: URL) async throws -> XMLImportRequest {
+    guard databaseReady else { throw LedgerError.invalid(L10n.text("The database is unavailable.")) }
+    let current = document
     let stamp = DocumentStamp(self)
+    return try await Task.detached(priority: .userInitiated) {
+      let access = url.startAccessingSecurityScopedResource()
+      defer { if access { url.stopAccessingSecurityScopedResource() } }
+      return try Self.readXMLImport(url, current: current, stamp: stamp)
+    }.value
+  }
+
+  private nonisolated static func readXMLImport(
+    _ url: URL, current: PortfolioDocument, stamp: DocumentStamp
+  ) throws -> XMLImportRequest {
     guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 64 * 1024 * 1024
     else { throw LedgerError.invalid(L10n.text("The import file exceeds 64 MB.")) }
     let xml = try String(contentsOf: url, encoding: .utf8)
     var imported = try parsePortfolioXML(xml)
-    imported.exchangeRates = document.exchangeRates
+    imported.exchangeRates = current.exchangeRates
     try LedgerCommands.validate(imported)
     return XMLImportRequest(
       document: imported, url: url, expected: stamp,
-      replacesData: document.rawXml != nil || !document.transactions.isEmpty
-        || !document.accounts.isEmpty || !document.securities.isEmpty || !document.portfolios.isEmpty)
+      replacesData: current.rawXml != nil || !current.transactions.isEmpty
+        || !current.accounts.isEmpty || !current.securities.isEmpty || !current.portfolios.isEmpty)
   }
 
   @discardableResult package func applyXMLImport(_ request: XMLImportRequest) -> Bool {

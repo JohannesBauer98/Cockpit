@@ -23,6 +23,8 @@ package struct PriceHistoryChart: View {
   package let valueLabel: String
   package let chartLabel: String
   package let height: CGFloat
+  private let allowsTouchScrubbing: Bool
+  private let inspectedDate: Binding<Date?>?
   @State private var selection = ChartSelection<Date>()
 
   package var body: some View {
@@ -66,7 +68,7 @@ package struct PriceHistoryChart: View {
             .accessibilityHidden(true)
           }
         }
-        .chartPointerSelection($selection) { proxy, point, _ in
+        .chartPointerSelection($selection, allowsTouchScrubbing: allowsTouchScrubbing) { proxy, point, _ in
           nearestChartValue(to: proxy.value(atX: point.x, as: Date.self), in: dates)
         }
         .workbenchDateAxis(
@@ -78,13 +80,15 @@ package struct PriceHistoryChart: View {
         .chartYScale(domain: .automatic(includesZero: false))
         .frame(height: height)
         .accessibilityLabel(chartLabel)
+        .accessibilityIdentifier("chart.price-history.plot")
 
         ChartDetailStrip(
-          title: selected.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.date)) },
-          values: selected.map {
+          title: inspectedDate == nil ? selected.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.date)) } : nil,
+          values: inspectedDate == nil ? selected.map {
             [.init(label: valueLabel, value: $0.detail, color: WorkbenchChartStyle.primary)]
-          } ?? [])
+          } ?? [] : [], allowsTouchScrubbing: allowsTouchScrubbing)
       }
+      .onChange(of: selection.value) { _, date in inspectedDate?.wrappedValue = date }
       .onChange(of: first.date) { _, _ in selection.reset() }
       .onChange(of: last.date) { _, _ in selection.reset() }
     } else {
@@ -94,10 +98,13 @@ package struct PriceHistoryChart: View {
     }
   }
 
-  package init(points: [Point], valueLabel: String, chartLabel: String, height: CGFloat) {
+  package init(points: [Point], valueLabel: String, chartLabel: String, height: CGFloat,
+               allowsTouchScrubbing: Bool = false, inspectedDate: Binding<Date?>? = nil) {
     self.points = points
     self.valueLabel = valueLabel
     self.chartLabel = chartLabel
     self.height = height
+    self.allowsTouchScrubbing = allowsTouchScrubbing
+    self.inspectedDate = inspectedDate
   }
 }

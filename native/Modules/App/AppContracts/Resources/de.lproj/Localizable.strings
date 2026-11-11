@@ -2052,6 +2052,8 @@
 "Choose a UTF-8 file of at most 32 MB." = "Wähle eine UTF-8-Datei mit höchstens 32 MB.";
 "Choose a cash account and, for a security plan, a security and portfolio." = "Wähle ein Geldkonto und bei einem Wertpapiersparplan ein Wertpapier und ein Depot.";
 "Choose a standalone backup exported by Cockpit." = "Wähle eine eigenständige Sicherung, die aus Cockpit exportiert wurde.";
+"Could not change the database journal mode. Close this portfolio in other apps and try again." = "Der Datenbankmodus konnte nicht geändert werden. Schließe dieses Portfolio in anderen Apps und versuche es erneut.";
+"Choose Browse in Files to find backups in iCloud Drive or On My iPhone." = "Tippe in „Dateien“ auf „Durchsuchen“, um Sicherungen in iCloud Drive oder unter „Auf meinem iPhone“ zu finden.";
 "Choose files" = "Dateien auswählen";
 "Classification could not be calculated" = "Klassifizierung konnte nicht berechnet werden";
 "Close the import preview before switching portfolios." = "Schließe die Importvorschau, bevor du das Portfolio wechselst.";
@@ -2220,6 +2222,7 @@
 "Widget" = "Widget";
 
 "Tap the chart to inspect a value" = "Tippe auf das Diagramm, um einen Wert zu sehen";
+"Tap or drag to inspect the chart" = "Tippen oder wischen, um Werte zu sehen";
 "Ex-Date" = "Ex-Tag";
 "Clear Ex-Date" = "Ex-Tag entfernen";
 "Set Ex-Date" = "Ex-Tag setzen";
@@ -2271,3 +2274,28 @@
 "Restore current portfolio" = "Geöffnetes Portfolio wiederherstellen";
 "Review a backup before replacing the open portfolio." = "Prüfe die Sicherung, bevor du das geöffnete Portfolio ersetzt.";
 "This replaces the open portfolio. You can undo the restore in History." = "Dadurch wird das geöffnete Portfolio ersetzt. Im Verlauf kannst du die Wiederherstellung rückgängig machen.";
+
+"As of: %@" = "Stand: %@";
+"Booking data" = "Buchungsdaten";
+"Opening portfolio…" = "Portfolio wird geöffnet …";
+"Reading import file…" = "Importdatei wird eingelesen …";
+"Cockpit is reading the file." = "Cockpit liest die Datei ein.";
+
+"6 months" = "6 Monate";
+"1 mo." = "1 Mon.";
+"3 mo." = "3 Mon.";
+"6 mo." = "6 Mon.";
+"Price history" = "Kursverlauf";
+"%@ shares" = "%@ Stück";
+"Open portfolio" = "Depot öffnen";
+"phone.settings.general" = "Allgemein";
+"Quotes & providers" = "Kurse & Anbieter";
+"Connected accounts" = "Verbundene Konten";
+"Quote data for this portfolio" = "Kursdaten für dieses Portfolio";
+"phone.settings.dataFreshness" = "Datenaktualität";
+"Last retrievals and data status" = "Letzte Abrufe und Datenstand";
+"Signed in" = "Angemeldet";
+"Not signed in" = "Nicht angemeldet";
+"Quote update scope" = "Wertpapiere für Kursupdate";
+"No configured quote sources" = "Keine Kursquellen eingerichtet";
+"phone.settings.display" = "Anzeige";

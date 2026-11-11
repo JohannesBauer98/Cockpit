@@ -42,14 +42,18 @@ func runPersistenceChecks() throws -> Int {
   let reopenedClosed = try PortfolioStore.openExisting(closedURL)
   try require(
     try reopenedClosed.info().name == "Geschlossen",
-    "Ein vollständig geschlossenes WAL-Portfolio lässt sich erneut validieren und öffnen")
+    "Ein vollständig geschlossenes Portfolio lässt sich erneut validieren und öffnen")
+  let closedHeader = try Data(contentsOf: closedURL).prefix(20)
+  try require(
+    Array(closedHeader.suffix(2)) == [1, 1],
+    "Neue Portfolios bleiben nach Schreiben, Schließen und erneutem Öffnen im Rollbackmodus")
   let symlink = directory.appendingPathComponent("symlink.sqlite")
   try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: closedURL)
   try require(
     PortfolioStore.refersToSameFile(symlink, closedURL)
       && !PortfolioStore.refersToSameFile(symlink, newURL)
       && (try PortfolioStore.openExisting(symlink).info()).name == "Geschlossen",
-    "Ein symbolischer Link öffnet das ursprüngliche Portfolio mit seinem WAL-Pfad")
+    "Ein symbolischer Link öffnet das ursprüngliche Portfolio")
   let store = try PortfolioStore(url: directory.appendingPathComponent("portfolio.sqlite"))
   let grouped = PortfolioDocument(
     accounts: [Account(id: "group-a", name: "A", currency: "EUR")],
@@ -158,6 +162,7 @@ func runPersistenceChecks() throws -> Int {
   try require(
     backupContents.document == document && backupContents.name == "Test",
     "Sicherung wird schreibgeschützt geöffnet und geprüft")
+  try checkWALConversion(store: store, directory: directory, document: document)
   let sharedDirectory = directory.appendingPathComponent("Weitergabe")
   try FileManager.default.createDirectory(at: sharedDirectory, withIntermediateDirectories: false)
   let copyURL = sharedDirectory.appendingPathComponent("backup.sqlite")
@@ -165,7 +170,7 @@ func runPersistenceChecks() throws -> Int {
   let copy = try PortfolioStore.openExisting(copyURL)
   try require(
     try copy.read() == document,
-    "Nur die einzelne Sicherungsdatei enthält auch Änderungen aus dem WAL des Originals")
+    "Die einzelne Sicherungsdatei enthält alle gespeicherten Änderungen des Originals")
   try copy.save(PortfolioDocument(), name: "Eigenständige Kopie")
   try require(
     try store.read() == document && store.info().name == "Test",
@@ -391,9 +396,58 @@ func runPersistenceChecks() throws -> Int {
   if let path = ProcessInfo.processInfo.environment["PP_EXAMPLE_FILE"] {
     let imported = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
     try LedgerCommands.validate(imported)
-    return 62 + codecChecks
+    return 70 + codecChecks
   }
-  return 61 + codecChecks
+  return 69 + codecChecks
+}
+
+private func checkWALConversion(store: PortfolioStore, directory: URL, document: PortfolioDocument) throws {
+  let source = directory.appendingPathComponent("old-wal.sqlite")
+  try store.backup(to: source)
+  let wal = URL(fileURLWithPath: source.path + "-wal")
+  var connection: OpaquePointer?
+  let openStatus = sqlite3_open_v2(source.path, &connection, SQLITE_OPEN_READWRITE, nil)
+  defer { sqlite3_close(connection) }
+  try require(openStatus == SQLITE_OK, "Älteres SQLite-Portfolio für WAL-Umstellung öffnen")
+  let update = sqlite3_exec(connection, """
+    PRAGMA journal_mode=WAL;
+    PRAGMA wal_autocheckpoint=0;
+    UPDATE project SET name='Latest change in WAL';
+    """, nil, nil, nil)
+  try require(update == SQLITE_OK && FileManager.default.fileExists(atPath: wal.path),
+    "Ein früherer Cockpit-Stand besitzt eine WAL-Datei mit einer neueren Änderung")
+
+  let beginRead = sqlite3_exec(connection, "BEGIN; SELECT name FROM project;", nil, nil, nil)
+  try require(beginRead == SQLITE_OK, "Die ältere Instanz hält einen SQLite-Lesezugriff")
+  var busyRejected = false
+  do { _ = try PortfolioStore.openExisting(source) } catch StoreError.journalModeUnavailable {
+    busyRejected = true
+  }
+  let endRead = sqlite3_exec(connection, "ROLLBACK;", nil, nil, nil)
+  try require(busyRejected && endRead == SQLITE_OK
+    && FileManager.default.fileExists(atPath: wal.path),
+    "Die Umstellung wartet auf das Schließen der alten Instanz und behält ihre WAL-Datei")
+
+  // The test source is idle and has no other writers. Copy the main file and
+  // WAL together so the test candidate starts with a change to recover.
+  let candidate = directory.appendingPathComponent("recovered-wal.sqlite")
+  try FileManager.default.copyItem(at: source, to: candidate)
+  try require(Array(try Data(contentsOf: candidate).prefix(20).suffix(2)) == [2, 2],
+    "Die ältere Kopie verwendet vor der Umstellung WAL")
+  try FileManager.default.copyItem(at: wal, to: URL(fileURLWithPath: candidate.path + "-wal"))
+  var converted: PortfolioStore? = try PortfolioStore.openExisting(candidate)
+  try require(
+    try converted?.info().name == "Latest change in WAL" && converted?.read() == document,
+    "Die Umstellung erhält die neueste WAL-Änderung und das Dokument")
+  converted = nil
+
+  let handoff = directory.appendingPathComponent("converted-single-file.sqlite")
+  try FileManager.default.copyItem(at: candidate, to: handoff)
+  let recovered = try PortfolioStore.readBackup(handoff)
+  try require(
+    Array(try Data(contentsOf: handoff).prefix(20).suffix(2)) == [1, 1]
+      && recovered.name == "Latest change in WAL" && recovered.document == document,
+    "Die umgestellte SQLite-Datei enthält auch ohne Begleitdateien den vollständigen Stand")
 }
 
 struct PersistenceCheckSuite: CheckSuite {

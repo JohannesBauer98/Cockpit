@@ -3,6 +3,9 @@ import AppPresentation
 import Charts
 import Foundation
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 package func chartTrendScale(_ values: some Sequence<Double>) -> Double {
   let magnitude = values.reduce(0.0) { largest, value in
@@ -24,6 +27,11 @@ package struct ChartSelection<Value: Equatable>: Equatable {
 
   package mutating func togglePin(_ value: Value?) {
     pinned = pinned == value ? nil : value
+    hovered = nil
+  }
+
+  mutating func scrub(_ value: Value?) {
+    pinned = value
     hovered = nil
   }
 
@@ -51,32 +59,46 @@ extension View {
   }
 
   package func chartPointerSelection<Value: Equatable>(
-    _ selection: Binding<ChartSelection<Value>>,
+    _ selection: Binding<ChartSelection<Value>>, allowsTouchScrubbing: Bool = false,
     resolve: @escaping (ChartProxy, CGPoint, CGSize) -> Value?
   ) -> some View {
     chartOverlay { proxy in
       GeometryReader { geometry in
         if let anchor = proxy.plotFrame {
           let plot = geometry[anchor]
-          Rectangle().fill(.clear).contentShape(Rectangle())
-            .frame(width: plot.width, height: plot.height)
-            #if os(macOS)
-            .onContinuousHover { phase in
-              var next = selection.wrappedValue
-              switch phase {
-              case .active(let point):
-                next.hover(resolve(proxy, point, plot.size))
-              case .ended:
-                next.hover(nil)
+          let resolvePoint: (CGPoint) -> Value? = { point in resolve(proxy, point, plot.size) }
+          Group {
+            #if os(iOS)
+            if allowsTouchScrubbing {
+              ChartTouchSurface(onTap: { point in
+                selection.wrappedValue.togglePin(resolvePoint(point))
+              }, onScrub: { point in
+                let clamped = CGPoint(x: min(max(point.x, 0), plot.width), y: point.y)
+                guard let value = resolvePoint(clamped), value != selection.wrappedValue.value else { return }
+                selection.wrappedValue.scrub(value)
+              })
+            } else {
+              Rectangle().fill(.clear).contentShape(Rectangle())
+                .onTapGesture { point in selection.wrappedValue.togglePin(resolvePoint(point)) }
+            }
+            #else
+            Rectangle().fill(.clear).contentShape(Rectangle())
+              .onContinuousHover { phase in
+                var next = selection.wrappedValue
+                switch phase {
+                case .active(let point):
+                  next.hover(resolvePoint(point))
+                case .ended:
+                  next.hover(nil)
+                }
+                if next != selection.wrappedValue { selection.wrappedValue = next }
               }
-              if next != selection.wrappedValue { selection.wrappedValue = next }
-            }
+              .onTapGesture { point in selection.wrappedValue.togglePin(resolvePoint(point)) }
             #endif
-            .onTapGesture { point in
-              selection.wrappedValue.togglePin(resolve(proxy, point, plot.size))
-            }
-            .position(x: plot.midX, y: plot.midY)
-            .accessibilityHidden(true)
+          }
+          .frame(width: plot.width, height: plot.height)
+          .position(x: plot.midX, y: plot.midY)
+          .accessibilityHidden(true)
         }
       }
     }
@@ -125,6 +147,61 @@ extension View {
     }
   }
 }
+
+#if os(iOS)
+private struct ChartTouchSurface: UIViewRepresentable {
+  let onTap: (CGPoint) -> Void
+  let onScrub: (CGPoint) -> Void
+
+  func makeCoordinator() -> Coordinator { Coordinator() }
+
+  func makeUIView(context: Context) -> UIView {
+    let view = UIView()
+    let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.scrub(_:)))
+    pan.maximumNumberOfTouches = 1
+    pan.delegate = context.coordinator
+    let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:)))
+    tap.require(toFail: pan)
+    view.addGestureRecognizer(pan)
+    view.addGestureRecognizer(tap)
+    return view
+  }
+
+  func updateUIView(_ view: UIView, context: Context) {
+    context.coordinator.onTap = onTap
+    context.coordinator.onScrub = onScrub
+  }
+
+  final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    var onTap: ((CGPoint) -> Void)?
+    var onScrub: ((CGPoint) -> Void)?
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+      guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+      let velocity = pan.velocity(in: pan.view)
+      return abs(velocity.x) > abs(velocity.y)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+      shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool
+    {
+      // The enclosing scroll view may start recognizing before the chart pan.
+      other.view is UIScrollView
+    }
+
+    @objc func tap(_ gesture: UITapGestureRecognizer) {
+      onTap?(gesture.location(in: gesture.view))
+    }
+
+    @objc func scrub(_ gesture: UIPanGestureRecognizer) {
+      switch gesture.state {
+      case .began, .changed, .ended: onScrub?(gesture.location(in: gesture.view))
+      default: break
+      }
+    }
+  }
+}
+#endif
 
 package struct ChartSelectionRule: ChartContent {
   package let date: Date
@@ -221,6 +298,7 @@ package struct ChartDetailValue {
 package struct ChartDetailStrip: View {
   package let title: String?
   package let values: [ChartDetailValue]
+  private let allowsTouchScrubbing: Bool
 
   package var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
@@ -239,7 +317,8 @@ package struct ChartDetailStrip: View {
           Label(L10n.text("Hover to explore · Click to pin"), systemImage: "cursorarrow")
             .foregroundStyle(.secondary)
           #else
-          Label(L10n.text("Tap the chart to inspect a value"), systemImage: "hand.tap")
+          Label(allowsTouchScrubbing ? L10n.text("Tap or drag to inspect the chart")
+            : L10n.text("Tap the chart to inspect a value"), systemImage: "hand.tap")
             .foregroundStyle(.secondary)
           #endif
         }
@@ -253,9 +332,10 @@ package struct ChartDetailStrip: View {
     .accessibilityElement(children: .combine)
   }
 
-  package init(title: String? = nil, values: [ChartDetailValue]) {
+  package init(title: String? = nil, values: [ChartDetailValue], allowsTouchScrubbing: Bool = false) {
     self.title = title
     self.values = values
+    self.allowsTouchScrubbing = allowsTouchScrubbing
   }
 }
 

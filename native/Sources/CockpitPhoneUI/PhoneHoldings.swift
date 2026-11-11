@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -29,7 +30,9 @@ struct PhoneHoldingRows: View {
           PhoneRow(title: holding.name, detail: portfolio ?? holding.currency,
             symbol: "chart.bar.xaxis", value: WorkbenchFormat.money(holding.value, holding.currency), next: true)
         }.buttonStyle(.plain).accessibilityIdentifier("phone.holding.\(holding.securityId)")
-        Divider().padding(.leading, 54)
+        if let last = rows.last, !item.id.matches(last) {
+          Divider().padding(.leading, 54)
+        }
       }
     }
   }
@@ -72,17 +75,29 @@ struct PhoneHoldings: View {
         }
         return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
       }
-      PhoneField(label: L10n.text("Search Securities or Portfolios"), value: $search)
-        .onChange(of: search) { limit = 40 }
-      PhoneCard {
-        PhoneRow(title: L10n.text("Holdings as of %@", WorkbenchFormat.dayLabel(overview.date)),
-          detail: model.reportScopeSelection.title(in: model.document), symbol: "calendar")
-        if canSortByValue {
-          Picker(L10n.text("Sort by"), selection: $sort) {
-            ForEach(Sort.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
-          }.padding(13)
-        }
+      HStack(spacing: 8) {
+        PhoneSearchField(title: L10n.text("Search Securities or Portfolios"),
+          prompt: L10n.text("Search Securities or Portfolios"), text: $search)
+          .accessibilityIdentifier("phone.holdings.search")
+          .onChange(of: search) { limit = 40 }
+        Menu {
+          if canSortByValue {
+            Picker(L10n.text("Sort by"), selection: $sort) {
+              ForEach(Sort.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
+            }
+          }
+          Button { push(.reportSettings) } label: {
+            Label(L10n.text("Report settings"), systemImage: "calendar")
+          }
+        } label: {
+          PhoneCompactLabel(title: L10n.text("Filters"), symbol: "slider.horizontal.3", iconOnly: true)
+        }.accessibilityIdentifier("phone.holdings.filters")
       }
+      Text([L10n.text("As of: %@", WorkbenchFormat.dayLabel(overview.date)),
+        model.reportScopeSelection.title(in: model.document)].joined(separator: " · "))
+        .font(.caption).foregroundStyle(.secondary)
+        .accessibilityIdentifier("phone.holdings.scope")
+      DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
       if filtered.isEmpty {
         PhoneEmpty(title: L10n.text("No visible positions"), symbol: "briefcase")
       } else {

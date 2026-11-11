@@ -31,19 +31,43 @@ Each launch retains its startup language settings and the shared toolchain envir
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
 4. Design the behavior for Mac and iPhone. Put common state, commands and presentation data in shared Swift targets. Keep desktop and touch navigation and platform services in the respective shells. A feature PR should include both workflows or document an OS-specific limitation and its reason.
 5. During iteration, use ownership-selected checks or explicitly choose affected modules/views. Reuse the same worktree and its caches. Build the debug app when needed to inspect a change; avoid clean builds and optimized builds after every edit.
-6. At feature completion, verify the affected apps with separate databases and the public fixture. For macOS, run `python3 tools/dev.py verify --open` once. For iPhone, run `python3 tools/test-phone.py --create` for a simulator build and UI tests, and `python3 tools/build-phone.py --sdk iphoneos` for the device build. Shared behavior needs verification on both. Record the paths and outcomes checked. Repeat checks only for subsequent changes or unresolved failures. Release candidates retain both build configurations through `release-native.py`.
+6. At feature completion, run `python3 tools/dev.py verify`. It builds and tests the affected apps. Exercise the changed workflows with separate databases and the public fixture. Use `verify --open` when you will exercise an affected Mac workflow visibly. The iPhone tests launch the app in their own simulator. Shared behavior needs verification on both apps. Record the paths and outcomes checked. Repeat checks only for subsequent changes or unresolved failures. Release candidates retain both build configurations through `release-native.py`.
 
 ```sh
 python3 tools/dev.py check --affected
 python3 tools/dev.py check --modules io,persistence
 python3 tools/dev.py check --views
 python3 tools/dev.py check --tooling
-python3 tools/dev.py verify --open
+python3 tools/dev.py verify
 ```
 
 `check --affected` uses the existing ownership policy for unstaged, staged and untracked edits, runs the selected native modules and complete view suite where required, and always runs Python tooling tests. Use `--affected --base origin/main` to plan committed branch changes instead. A failed planner stops the command; an empty diff retains the policy's full gate. Prose-only exemptions and high-risk changes follow the same rules as CI. This check command does not create an app bundle or disk image.
 
-`check --modules` accepts comma-separated `core`, `io`, `persistence`, `market`, `authentication`, and `private`. Combine it with `--views` or `--tooling` as needed. Plain `check` runs native checks using any existing selectors. `verify` runs all native debug checks, local OAuth checks, all view language modes, all Python tooling tests, and the debug app build. It clears `PP_CHECK_MODULES`, `PP_CHECK_SUITES`, and `PP_VIEW_SUITES` so inherited filters cannot narrow integration coverage. `--open` adds a launch for manual verification. Existing check entry points remain supported.
+`check --modules` accepts comma-separated `core`, `io`, `persistence`, `market`, `authentication`, and `private`. Combine it with `--views` or `--tooling` as needed. Plain `check` runs native checks using any existing selectors.
+
+`verify` uses the CI ownership policy for staged, unstaged and untracked files.
+Use `verify --base origin/main` for committed branch changes, or pass
+repository-relative paths to check one change in a worktree with unrelated
+edits. An empty diff checks both apps; explicitly exempt prose checks only
+the Python tooling. Use `--platform macos`, `--platform iphone` or
+`--platform both` to select an app or a full run deliberately.
+
+| Affected code | Local verification |
+| --- | --- |
+| Mac only | Native debug checks, local OAuth, all view language modes and the signed debug Mac build |
+| iPhone only | UI tests on a disposable iPhone simulator and an unsigned device build |
+| Shared or both app targets | Both sets of checks and builds |
+
+Python tooling tests run in each case. `verify` clears `PP_CHECK_MODULES`,
+`PP_CHECK_SUITES` and `PP_VIEW_SUITES` so inherited filters cannot narrow
+coverage. `--open` starts the Mac debug bundle with isolated data only when
+the verification scope includes macOS. Use it for manual Mac verification;
+for iPhone-only changes, it leaves the Mac app closed.
+
+```sh
+python3 tools/dev.py verify --open --base origin/main
+python3 tools/dev.py verify native/Sources/CockpitPhoneUI/PhoneHoldings.swift
+```
 
 Each development step prints its elapsed time. SwiftPM still evaluates source changes on every build. The packager reuses an app only when input content, bundle content, permissions and code signature match; otherwise it assembles and signs a fresh staging bundle before replacing the old app. Removed resources disappear, and failed signing preserves the previous app. The tracked icon and one-build language runner described above remain in use.
 

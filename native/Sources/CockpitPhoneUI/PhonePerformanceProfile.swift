@@ -9,6 +9,7 @@ struct PhonePerformanceProfile: View {
   @Binding var selection: String
   let overview: Overview
   let openProfiles: () -> Void
+  let openPeriod: () -> Void
   @State private var completed: Query?
   @State private var report: DashboardReportResult?
 
@@ -25,11 +26,19 @@ struct PhonePerformanceProfile: View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
       profile: profile?.id)
     VStack(alignment: .leading, spacing: 10) {
-      if !profiles.isEmpty { ChartProfilePicker(profiles: profiles, selection: $selection) }
-      Button(action: openProfiles) {
-        Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-          .frame(minHeight: 44)
+      PhoneControlGroup {
+        Button(action: openProfiles) {
+          Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        }.buttonStyle(.plain)
+        Button(action: openPeriod) {
+          PhoneCompactLabel(title: model.period.title, symbol: "calendar", compact: true)
+        }.buttonStyle(.plain)
+          .accessibilityLabel(L10n.text("Reporting period")).accessibilityValue(model.period.title)
+          .accessibilityIdentifier("phone.performance.period")
+          .fixedSize(horizontal: true, vertical: false)
       }
+      if !profiles.isEmpty { ChartProfilePicker(profiles: profiles, selection: $selection) }
       if profile == nil {
         WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true, chartHeight: 218)
       } else if query != completed {
