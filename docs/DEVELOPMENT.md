@@ -1,6 +1,6 @@
 # Development
 
-Run these commands from the repository root. Use macOS with Swift 6.1 or newer, Apple Command Line Tools or Xcode, and Python 3. The scripts prefer the installed macOS 26.5 SDK when present and otherwise use the SDK selected by `xcrun`. The app targets macOS 14 and later. Java and ECJ are needed for independent Portfolio Performance comparisons.
+Run these commands from the repository root. Use macOS with Swift 6.1 or newer, Apple Command Line Tools or Xcode, and Python 3. The scripts use the macOS SDK of the active developer tools, as reported by `xcrun --sdk macosx`. Set `DEVELOPER_DIR` for a single command to use a different installed Xcode or the Command Line Tools. The app targets macOS 14 and later. Java and ECJ are needed for independent Portfolio Performance comparisons.
 
 ## Build and open an isolated session
 
@@ -31,7 +31,7 @@ Each launch retains its startup language settings and the shared toolchain envir
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
 4. Design the behavior for Mac and iPhone. Put common state, commands and presentation data in shared Swift targets. Keep desktop and touch navigation and platform services in the respective shells. A feature PR should include both workflows or document an OS-specific limitation and its reason.
 5. During iteration, use ownership-selected checks or explicitly choose affected modules/views. Reuse the same worktree and its caches. Build the debug app when needed to inspect a change; avoid clean builds and optimized builds after every edit.
-6. At feature completion for app/build changes, run `python3 tools/dev.py verify --open` once for full debug integration and a signed debug app. Build for the iPhone simulator and device, and exercise affected workflows visibly on Mac and a dedicated iPhone simulator with separate databases and the public fixture. Record the paths and outcomes checked. Repeat checks only for subsequent changes or unresolved failures. Release candidates retain both build configurations through `release-native.py`.
+6. At feature completion, verify the affected apps with separate databases and the public fixture. For macOS, run `python3 tools/dev.py verify --open` once. For iPhone, run `python3 tools/test-phone.py --create` for a simulator build and UI tests, and `python3 tools/build-phone.py --sdk iphoneos` for the device build. Shared behavior needs verification on both. Record the paths and outcomes checked. Repeat checks only for subsequent changes or unresolved failures. Release candidates retain both build configurations through `release-native.py`.
 
 ```sh
 python3 tools/dev.py check --affected
@@ -133,15 +133,18 @@ The `docs.prose` entry allows only the listed README, Quickstart and PNG images 
 
 Core changes select the full native gate because every adapter depends on its model and numeric contracts. Market-data changes select authentication checks as well as provider checks. Both also run the app integration suite; runtime selection must cover consumers, not just the directory that changed.
 
-Package requirements are independent of test risk. `ci.package_paths` lists manifest, icon, legal, upstream-pin and release/build inputs that require complete verification plus a DMG on PRs. Other high-risk PRs use full checks and a signed debug app without building a release image. Manual **Native macOS and iPhone quality gate** runs accept `checks` (full assertions/debug app) or `package` (full assertions/DMG). The final required status remains `native`; it requires the macOS job and both iPhone SDK builds whenever the planner selects native work. It accepts both app jobs being deliberately skipped only for a tooling-only plan after successful planning and Linux checks. The iPhone job runs the UI tests in sequence against isolated synthetic portfolios. It saves the XCTest result bundle for seven days when the simulator job fails.
+Platform routing and test scope are separate. The `ci.platform_paths` section of `factory/ownership.json` lists paths exclusive to macOS or iPhone. For example, Mac views and `DesignSystem` are macOS-only; `CockpitPhoneUI` and the Xcode target are iPhone-only. `AppCharts`, shared feature state, persistence and the package manifest exercise both apps. Unclassified paths keep both gates. Register new platform-specific tooling here and verify its plan before relying on a skip.
 
-PR screenshot planning runs on Linux before allocating a Mac. Documentation, native test suites and unrelated tooling changes omit capture unless a screenshot block explicitly requests it. App/reference changes, mapped scenes, rendering/build changes and unknown paths retain capture. Head and merge base are built and captured from their own revisions. The planner uploads a small context file for a deliberate skip so publication and factory review can distinguish it from missing evidence.
+The required `native` status always checks the plan and Linux tooling. It requires success for each selected app and an intentional skip for the other. The iPhone scope includes the unsigned device build and the simulator UI suite, which builds the app once on a disposable device. It saves a failing XCTest result bundle for seven days. Manual runs support `platform: both`, `macos` or `iphone`. A package run requires macOS; authorized version tags always verify both apps and package the Mac release. `ci.package_paths` lists inputs that require a DMG in addition to the checks when macOS is affected.
 
-Compatible CI runs restore only `.local/swift/{build,clang,modules,cache}`; portfolios, credentials, security/config stores and app/image artifacts are excluded. Cache keys include the runner OS/architecture, compiler, SDK, OS build, workspace, manifest/toolchain inputs and revision. SwiftPM always runs after restoration and keeps debug/release products in distinct configuration directories. Release tags start without restored build caches. Treat cache transfer time, compilation time and summed macOS runner time as measurements, not assumed savings; workflow step durations, cache-hit output and the selected-plan summary provide the inputs. New local worktrees retain independent writable caches.
+The macOS screenshot planner runs on Linux and skips a pure iPhone change. It captures selected scenes from the PR head and merge base on the same Mac, or uploads a small context file for a deliberate skip. The iPhone simulator job reuses its own built app to capture the affected scenes in German and English. Open the `iphone-screenshots` artifact from the native run and open `index.html`. It records the PR head and the revision actually built. The iPhone artifact shows the new state; shared visual changes produce evidence on both platforms.
+
+The macOS jobs cache `.local/swift/{build,clang,modules,cache}`. The iPhone jobs cache Xcode intermediates, module and SDK stat caches separately for `iphonesimulator` and `iphoneos`. Keys include runner architecture, active SDK and compiler, OS build, workspace and build inputs, with a fallback across revisions that share those inputs. Each job still invokes its build tool to validate inputs. The caches exclude app bundles, simulator data, portfolios, credentials and results. Release tags skip cache restoration. Use step durations and cache-hit output from successive CI runs to measure savings.
 
 ```sh
 python3 tools/affected-checks.py --validate
-python3 tools/affected-checks.py --base origin/main --matrix
+python3 tools/affected-checks.py --base origin/main --ci
+python3 tools/affected-checks.py --full --platform iphone --ci
 python3 tools/affected-checks.py --full --matrix
 python3 tools/affected-checks.py --package --matrix
 PP_CHECK_SUITES=io.pdf.comdirect python3 tools/check-native.py
@@ -184,7 +187,7 @@ Historical reference evidence and upstream financial labels retain their recorde
 
 ## Software factory and screenshot scenes
 
-See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/Sources/CockpitPhoneUI/PhonePreviewScenes.swift` and use `tools/capture-phone.py` with a dedicated simulator. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/Sources/CockpitPhoneUI/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
 
 ## README screenshots
 

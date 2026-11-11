@@ -74,7 +74,8 @@ struct PhoneMarketData: View {
           DisclosureGroup(L10n.text("Data dates")) {
             ForEach(values) { item in
               if quotes {
-                Button { push(.security(item.id)) } label: { itemRow(item, next: true) }.buttonStyle(.plain)
+                Button { push(.security(item.id)) } label: { itemRow(item, next: true) }
+                  .buttonStyle(.plain).accessibilityIdentifier("phone.market-data.quote.\(item.id)")
               } else {
                 itemRow(item, next: false)
               }

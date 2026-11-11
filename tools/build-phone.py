@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-import plistlib
 import re
 import subprocess
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from native_toolchain import ROOT
+from phone_toolchain import derived_data, verify_app
+
 DESTINATIONS = {
     'iphonesimulator': 'generic/platform=iOS Simulator',
     'iphoneos': 'generic/platform=iOS',
@@ -27,21 +27,12 @@ def main() -> None:
         [f'MARKETING_VERSION={args.version}', f'CURRENT_PROJECT_VERSION={args.version}']
         if args.version else []
     )
-    derived_data = ROOT / '.local' / f'phone-{args.sdk}'
     subprocess.run([
         'xcodebuild', '-project', 'native/iOS/CockpitPhone.xcodeproj', '-scheme', 'CockpitPhone',
-        '-destination', DESTINATIONS[args.sdk], '-derivedDataPath', str(derived_data),
+        '-destination', DESTINATIONS[args.sdk], '-derivedDataPath', str(derived_data(args.sdk)),
         '-configuration', args.configuration, 'CODE_SIGNING_ALLOWED=NO', *version_settings, 'build',
     ], cwd=ROOT, check=True)
-    app = derived_data / 'Build' / 'Products' / f'{args.configuration}-{args.sdk}' / 'Cockpit.app'
-    with (app / 'Info.plist').open('rb') as info:
-        settings = plistlib.load(info)
-    if settings.get('UIDeviceFamily') != [1]:
-        raise SystemExit(f'Expected an iPhone-only app; UIDeviceFamily is {settings.get("UIDeviceFamily")!r}')
-    if args.version and any(settings.get(key) != args.version for key in
-                            ('CFBundleShortVersionString', 'CFBundleVersion')):
-        raise SystemExit(f'The iPhone bundle version does not match {args.version}.')
-    print(f'iPhone-only app: {app}')
+    verify_app(args.sdk, args.configuration, args.version)
 
 
 if __name__ == '__main__':

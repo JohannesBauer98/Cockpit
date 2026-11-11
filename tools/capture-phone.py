@@ -1,16 +1,37 @@
 #!/usr/bin/env python3
 """Render the iPhone screen catalog in English and German and write an offline gallery."""
 import argparse
+from fnmatch import fnmatchcase
 from hashlib import sha256
 from html import escape
+import json
 from pathlib import Path
+import re
+import struct
 import subprocess
 import time
-from uuid import uuid4
+from uuid import UUID, uuid4
 
+from ci_scope import path_platforms, platform_policy
+from phone_toolchain import disposable_simulator, verify_app
 from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
 BUNDLE_ID = "de.johannes.cockpit.ios"
+
+
+def screenshot_plan(changed_files, mapping):
+    policy = platform_policy(ROOT)
+    paths = [path for path in changed_files if 'iphone' in path_platforms(path, policy)
+             and not path.endswith('.md')
+             and not fnmatchcase(path, 'native/iOS/CockpitPhoneUITests/**')]
+    visual = ('native/Sources/**', 'native/Modules/**', 'native/iOS/**', 'native/Package.swift',
+              'reference/synthetic.xml', 'tools/capture-phone.py', 'tools/phone_toolchain.py',
+              '.github/factory/phone-scene-map.json')
+    scenes = {scene for pattern, values in mapping.items() for scene in values
+              if any(fnmatchcase(path, pattern) for path in paths)}
+    if not changed_files or scenes or any(fnmatchcase(path, pattern) for path in paths for pattern in visual):
+        scenes.update(('overview', 'performance'))
+    return sorted(scenes)
 
 
 def mac_renderer():
@@ -83,8 +104,12 @@ def gallery(folder, scenes, languages, simulator):
         for scene in scenes:
             relative = f"{language}/{scene}.png"
             data = (folder / relative).read_bytes()
-            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-                raise ValueError(f"Expected a PNG at {relative}")
+            if (len(data) < 45 or not data.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR")
+                    or not data.endswith(b"IEND\xae\x42\x60\x82")):
+                raise ValueError(f"Expected a complete PNG at {relative}")
+            width, height = struct.unpack_from(">II", data, 16)
+            if not (width > 0 and height > 0) or simulator and width >= height:
+                raise ValueError(f"Unexpected screenshot dimensions at {relative}: {width}×{height}")
             digest = sha256(data).hexdigest()
             if digest in seen:
                 print(f"Review identical captures: {seen[digest]} and {relative}", flush=True)
@@ -115,26 +140,52 @@ def gallery(folder, scenes, languages, simulator):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / ".local/phone-gallery")
-    parser.add_argument("--simulator", help="UDID of a disposable iPhone simulator")
-    parser.add_argument("--app", type=Path, help="Path to the simulator .app")
+    devices = parser.add_mutually_exclusive_group()
+    devices.add_argument("--simulator", type=UUID, help="UDID of a dedicated iPhone simulator")
+    devices.add_argument("--create", action="store_true", help="Create and remove a disposable iPhone simulator")
+    parser.add_argument("--app", type=Path, help="Path to the simulator .app; defaults to the debug build")
+    parser.add_argument("--plan", action="store_true", help="Print selected iPhone scenes as JSON without building")
+    paths = parser.add_mutually_exclusive_group()
+    paths.add_argument("--base", help="Git base commit for --plan")
+    paths.add_argument("--changed-files", nargs="*", default=[], help="Changed paths for --plan")
     parser.add_argument("--language", action="append", choices=["de", "en"])
     parser.add_argument("--scene", action="append", help="Capture only the selected screen")
     parser.add_argument("--renderer", type=Path, help="Reuse an already built CockpitPhonePreview")
     args = parser.parse_args()
-    binary = args.renderer.resolve() if args.renderer else mac_renderer()
-    available = subprocess.check_output([binary, "--list-scenes"], text=True).splitlines()
-    scenes = args.scene or available
-    if not set(scenes).issubset(available) or len(scenes) != len(set(scenes)):
-        parser.error("Choose distinct scene IDs from CockpitPhonePreview --list-scenes.")
+    if args.plan:
+        changed = args.changed_files
+        if args.base:
+            changed = subprocess.check_output(
+                ["git", "diff", "--no-renames", "--name-only", "-z", f"{args.base}...HEAD"],
+                cwd=ROOT).decode().split("\0")
+            changed = list(filter(None, changed))
+        mapping = json.loads((ROOT / ".github/factory/phone-scene-map.json").read_text())
+        print(json.dumps(screenshot_plan(changed, mapping)))
+        return
+    simulator = bool(args.simulator or args.create)
+    scenes = args.scene
+    if scenes and (len(scenes) != len(set(scenes)) or not all(re.fullmatch(r"[a-z][a-z-]*", s) for s in scenes)):
+        parser.error("Choose distinct scene IDs.")
+    # The simulator app validates each explicit scene via its debug capture protocol.
+    # Only the macOS preview and the full gallery need the renderer's scene catalog.
+    if not simulator or not scenes:
+        binary = args.renderer.resolve() if args.renderer else mac_renderer()
+        available = subprocess.check_output([binary, "--list-scenes"], text=True).splitlines()
+        scenes = scenes or available
+        if not set(scenes).issubset(available):
+            parser.error("Choose scene IDs from CockpitPhonePreview --list-scenes.")
     languages = args.language or ["de", "en"]
     folder = args.output.resolve()
-    if args.simulator:
-        capture_simulator(args.simulator, args.app and args.app.resolve(), folder, scenes, languages)
+    if simulator:
+        app = args.app.resolve() if args.app else verify_app("iphonesimulator")
+        with disposable_simulator(args.simulator) as device:
+            capture_simulator(device, app, folder, scenes, languages)
     else:
         for language in languages:
             subprocess.run([binary, ROOT / "reference/synthetic.xml", folder / language, language, *scenes],
                            check=True, cwd=ROOT)
-    gallery(folder, scenes, languages, bool(args.simulator))
+    gallery(folder, scenes, languages, simulator)
+
 
 
 if __name__ == "__main__":

@@ -101,6 +101,9 @@ image gallery, run `python3 tools/capture-phone.py --help`.
 Run `python3 tools/test-phone.py --create` from the repository root to
 exercise the app on a disposable iPhone simulator. Xcode signs the test app
 locally so it can use that simulator's Keychain. The tests use no Apple
-account and save their result bundles under `.local/phone-tests`.
+account and save their result bundles under `.local/phone-tests`. Use
+`--only testMappedCSVImport` for a focused run. CI reuses the simulator build
+for affected iPhone screenshots; see the `iphone-screenshots` artifact in
+the native workflow run.
 The runner prefers a standard iOS runtime when Xcode also has a runtime
 dedicated to a particular device.

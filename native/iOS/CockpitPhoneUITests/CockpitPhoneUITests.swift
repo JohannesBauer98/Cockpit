@@ -107,12 +107,15 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     XCTAssertTrue(app.descendants(matching: .any)["phone.overview.gain"].firstMatch.waitForExistence(timeout: 10))
     tap(app.buttons["phone.report.settings"], in: app)
-    tap(app.buttons["phone.report.recalculate"], in: app)
+    let recalculate = app.buttons["phone.report.recalculate"]
+    tap(recalculate, in: app)
+    XCTAssertTrue(recalculate.wait(for: \.isEnabled, toEqual: true, timeout: 15))
     tap(app.buttons["Overview"], in: app)
     tap(app.buttons["phone.overview.market-data"], in: app)
+    XCTAssertTrue(app.staticTexts["phone.page.title"].wait(for: \.label, toEqual: "Data freshness", timeout: 10))
     XCTAssertTrue(app.staticTexts["Security quotes"].waitForExistence(timeout: 15), app.debugDescription)
     tap(app.buttons["Data dates"].firstMatch, in: app)
-    let quote = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetische Beispielaktie")).firstMatch
+    let quote = app.buttons["phone.market-data.quote.11111111-1111-4111-8111-111111111111"]
     XCTAssertTrue(quote.waitForExistence(timeout: 10))
     XCTAssertTrue(quote.label.contains("30/06/2025"), quote.label)
     tap(quote, in: app)
@@ -408,13 +411,16 @@ final class CockpitPhoneUITests: XCTestCase {
     let replace = app.sheets.buttons["Replace Quote"]
     XCTAssertTrue(replace.waitForExistence(timeout: 10))
     replace.tap()
+    XCTAssertTrue(replace.waitForNonExistence(timeout: 10))
     let updated = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "151,25")).firstMatch
     XCTAssertTrue(updated.waitForExistence(timeout: 10))
     XCTAssertFalse(historical.exists)
     tap(updated, in: app)
-    tap(app.buttons["Delete Quote …"], in: app)
+    XCTAssertTrue(app.staticTexts["phone.page.title"].wait(for: \.label, toEqual: "Edit historical quote", timeout: 10))
+    tap(app.buttons["phone.quotes.delete"], in: app)
     app.sheets.buttons["Delete"].tap()
-    XCTAssertTrue(updated.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(addHistory.waitForExistence(timeout: 10))
+    XCTAssertFalse(updated.exists)
     XCTAssertTrue(latest.exists)
   }
 
@@ -1054,7 +1060,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(saved.label.contains("Cockpit-Quotes.csv"))
 
     tap(quote, in: app)
-    tap(app.buttons["Delete Quote …"], in: app)
+    tap(app.buttons["phone.quotes.delete"], in: app)
     tap(app.sheets.buttons["Delete"], in: app)
     XCTAssertTrue(quote.waitForNonExistence(timeout: 10))
     tap(app.buttons["phone.quotes.import"], in: app)
@@ -1307,8 +1313,8 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch(importFixtures: [
       "COCKPIT_TEST_IMPORT_CSV": "BookingDay;Kind;Settlement;Währung\n2025-05-07;DEPOSIT;41,73;EUR"
-    ])
-    importExample(app)
+    ], openExample: true)
+    XCTAssertTrue(app.buttons["phone.overview.portfolios"].waitForExistence(timeout: 15))
     openTransfer(app)
     tap(app.buttons["phone.import.csv"], in: app)
     app.buttons["phone.import.account"].tap()
@@ -1852,12 +1858,13 @@ final class CockpitPhoneUITests: XCTestCase {
 
   @MainActor
   private func launch(language: String = "en", importFixtures: [String: String] = [:],
-                      marketData: Bool = false, ppAccount: Bool = false) -> XCUIApplication {
+                      marketData: Bool = false, ppAccount: Bool = false, openExample: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--phone-test-session", UUID().uuidString, "-interfaceLanguage", language,
                            "-AppleLanguages", "(\(language))"]
     if marketData { app.launchArguments.append("--phone-test-market-data") }
     if ppAccount { app.launchArguments.append("--phone-test-pp-account") }
+    if openExample { app.launchArguments.append("--phone-test-open-example") }
     app.launchEnvironment = importFixtures
     app.launch()
     return app

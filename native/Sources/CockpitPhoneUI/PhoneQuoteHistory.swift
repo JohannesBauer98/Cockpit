@@ -133,7 +133,7 @@ struct PhoneQuoteEditor: View {
         .disabled(WorkbenchFormat.trimmed(amount).isEmpty || model.stamp != stamp)
       if original != nil {
         PhoneAction(title: L10n.text("Delete Quote …"), symbol: "trash", prominent: false) { action = .delete }
-          .disabled(model.stamp != stamp)
+          .disabled(model.stamp != stamp).accessibilityIdentifier("phone.quotes.delete")
       }
     }
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)

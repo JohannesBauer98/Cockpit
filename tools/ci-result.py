@@ -3,13 +3,14 @@
 import os
 
 
-def successful(plan, tooling, native, iphone, required):
-    expected = 'success' if required == 'true' else 'skipped'
+def successful(plan, tooling, native, iphone, macos_required, iphone_required):
+    def matches(result, required):
+        return {'true': 'success', 'false': 'skipped'}.get(required) == result
+
     return (plan == 'success' and tooling == 'success'
-            and required in ('true', 'false')
-            and native == expected and iphone == expected)
+            and matches(native, macos_required) and matches(iphone, iphone_required))
 
 
 if __name__ == '__main__':
     raise SystemExit(0 if successful(*(os.environ.get(key, '') for key in
-        ('PLAN_RESULT', 'TOOLING_RESULT', 'NATIVE_RESULT', 'IPHONE_RESULT', 'NATIVE_REQUIRED'))) else 1)
+        ('PLAN_RESULT', 'TOOLING_RESULT', 'NATIVE_RESULT', 'IPHONE_RESULT', 'MACOS_REQUIRED', 'IPHONE_REQUIRED'))) else 1)
