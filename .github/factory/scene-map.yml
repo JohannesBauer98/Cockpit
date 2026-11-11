@@ -1,4 +1,19 @@
 {
+  "native/Modules/App/AppCharts/**": [
+    "overview",
+    "dashboard",
+    "allocation",
+    "payments-matrix"
+  ],
+  "native/Modules/App/FeatureState/Analysis/**": [
+    "overview",
+    "dashboard",
+    "allocation"
+  ],
+  "native/Modules/App/FeatureState/Payments/**": [
+    "payments",
+    "payments-matrix"
+  ],
   "native/Sources/CockpitApp/AppShell/Views/*": [
     "data-check",
     "overview",

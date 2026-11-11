@@ -305,6 +305,14 @@ private struct PhoneExportRequest: Identifiable {
     .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environmentObject(model)
+    #if DEBUG && os(iOS)
+    .task {
+      let arguments = ProcessInfo.processInfo.arguments
+      if arguments.contains("--phone-test-session"), arguments.contains("--phone-test-open-example"), !model.isReady {
+        model.openSample()
+      }
+    }
+    #endif
     .fileImporter(isPresented: $isImporting, allowedContentTypes: importKind.types,
       allowsMultipleSelection: importKind == .pdf, onCompletion: readFiles)
     .fileExporter(isPresented: $isExporting, document: exportRequest?.document,

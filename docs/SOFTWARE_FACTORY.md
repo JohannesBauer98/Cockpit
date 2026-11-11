@@ -94,7 +94,7 @@ python3 tools/capture-screenshots.py --changed-files \
   native/Sources/CockpitApp/Features/Payments/Views/PaymentsPage.swift
 ```
 
-A PR body can select scenes explicitly:
+A PR body can select Mac scenes explicitly:
 
 ```html
 <!-- factory:screenshots dashboard payments@de security-detail -->
@@ -108,7 +108,7 @@ New scenes have no before image; a merge base predating screenshot mode is
 explicitly reported as unavailable rather than represented by a fabricated PNG.
 
 `pr-screenshots` builds/captures the head and merge base with read-only
-credentials, verifies PNG dimensions, checksums, decoded pixels and a timeout,
+credentials for relevant macOS changes, verifies PNG dimensions, checksums, decoded pixels and a timeout,
 then uploads the manifest/images. A deliberately skipped capture uploads only
 its context, so factory review can still run. Empty, uniform, corrupted or
 crashed scenes fail the `screenshots` check. Scale can differ between machines;
@@ -124,6 +124,13 @@ Fork publication requires owner approval of that exact head; otherwise evidence
 stays in the read-only artifact. Re-run screenshots after approval to publish.
 Private repository image URLs require repository access. The publisher follows
 the version on the default branch, so changes to publication take effect after merge.
+
+The native workflow captures iPhone screens only for relevant diffs. Update
+`.github/factory/phone-scene-map.json` when adding or changing an iPhone scene.
+The `iphone-screenshots` artifact contains German and English simulator images
+and a local `index.html` for the build under test. It stays in the read-only
+workflow run; the default-branch publisher continues managing only the Mac
+before/after section.
 
 ## Upstream releases and independent references
 

@@ -1,4 +1,5 @@
 """Shared Swift toolchain for the app, checks, and CLI."""
+import argparse
 from pathlib import Path
 import hashlib
 import os
@@ -8,11 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".local" / "swift"
 
 
+def sdk_path(sdk: str) -> Path:
+    return Path(subprocess.check_output(["xcrun", "--sdk", sdk, "--show-sdk-path"], text=True).strip())
+
+
 def macos_sdk() -> Path:
-    sdk = Path("/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk")
-    if sdk.is_dir():
-        return sdk
-    return Path(subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip())
+    return sdk_path("macosx")
 
 
 def swiftpm_command(action: str, sdk: Path) -> list[str]:
@@ -34,18 +36,23 @@ def swift_environment() -> dict[str, str]:
     )
 
 
-def cache_fingerprint() -> str:
+def cache_fingerprint(sdk_name: str = "macosx") -> str:
     """Separate build caches across actual runner images, compilers and SDKs."""
-    sdk = macos_sdk().resolve()
-    parts = [str(sdk), str(ROOT.resolve())]
+    sdk = (macos_sdk() if sdk_name == "macosx" else sdk_path(sdk_name)).resolve()
+    parts = [sdk_name, str(sdk), str(ROOT.resolve())]
     settings = sdk / 'SDKSettings.json'
     if settings.is_file():
         parts.append(hashlib.sha256(settings.read_bytes()).hexdigest())
-    for command in (["swift", "--version"], ["xcrun", "--sdk", str(sdk), "--show-sdk-version"],
-                    ["sw_vers", "-buildVersion"]):
+    commands = [["xcrun", "swift", "--version"], ["xcrun", "--sdk", sdk_name, "--show-sdk-version"],
+                ["sw_vers", "-buildVersion"]]
+    if sdk_name != "macosx":
+        commands.append(["xcodebuild", "-version"])
+    for command in commands:
         parts.append(subprocess.check_output(command, text=True).strip())
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
 if __name__ == '__main__':
-    print(cache_fingerprint())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk", choices=("macosx", "iphonesimulator", "iphoneos"), default="macosx")
+    print(cache_fingerprint(parser.parse_args().sdk))
