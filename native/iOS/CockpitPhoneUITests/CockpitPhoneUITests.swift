@@ -605,14 +605,19 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["Transfer Out"], in: app)
     tap(app.buttons["phone.booking.security"], in: app)
     tap(app.buttons["Synthetische Beispielaktie"], in: app)
+    // Select from the system menu before the numeric keyboard can resize the form.
+    let destination = app.buttons["phone.booking.destination"]
+    tap(destination, in: app)
+    let option = app.buttons[portfolioName]
+    XCTAssertTrue(option.waitForExistence(timeout: 10))
+    option.tap()
+    XCTAssertTrue(destination.wait(for: \.label, toEqual: "Destination, " + portfolioName, timeout: 10))
     let amount = app.textFields["Amount"]
     tap(amount, in: app)
     amount.typeText("89.50")
     let shares = app.textFields["Shares"]
     tap(shares, in: app)
     shares.typeText("2.5")
-    tap(app.buttons["phone.booking.destination"], in: app)
-    tap(app.buttons[portfolioName], in: app)
     tap(app.buttons["phone.booking.save"], in: app)
     let transfer = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Transfer Out", "89,50")).firstMatch
