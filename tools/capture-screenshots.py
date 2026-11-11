@@ -15,6 +15,10 @@ import zlib
 from ci_scope import path_platforms, platform_policy
 
 ROOT = Path(__file__).resolve().parents[1]
+AUTO_SCENE_LIMIT = 12
+SCENE_PRIORITY = ('launch', 'overview', 'dashboard', 'allocation', 'payments-matrix', 'securities',
+                  'security-detail', 'transactions', 'portfolio-detail', 'group-editor',
+                  'booking-sale', 'pdf-import-review')
 
 
 def select_scenes(body, changed_files, mapping):
@@ -22,10 +26,15 @@ def select_scenes(body, changed_files, mapping):
     blocks = re.findall(r"<!--\s*factory:screenshots\s+(.*?)-->", body, re.S)
     if len(blocks) > 1:
         raise ValueError("Use only one factory:screenshots block")
-    tokens = blocks[0].split() if blocks else [
-        scene for pattern, scenes in mapping.items()
-        if any(fnmatch.fnmatchcase(path, pattern) for path in changed_files) for scene in scenes
-    ]
+    if blocks:
+        tokens = blocks[0].split()
+    else:
+        tokens = {scene for pattern, scenes in mapping.items()
+                  if any(fnmatch.fnmatchcase(path, pattern) for path in changed_files) for scene in scenes}
+        ids = {token.partition('@')[0] for token in tokens} | {'launch'}
+        priority = {scene: index for index, scene in enumerate(SCENE_PRIORITY)}
+        sampled = set(sorted(ids, key=lambda scene: (priority.get(scene, len(priority)), scene))[:AUTO_SCENE_LIMIT])
+        tokens = [token for token in tokens if token.partition('@')[0] in sampled]
     for token in tokens:
         match = re.fullmatch(r"([a-z][a-z-]*)(?:@(de|en))?", token)
         if not match:
