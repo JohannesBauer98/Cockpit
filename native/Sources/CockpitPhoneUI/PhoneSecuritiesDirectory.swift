@@ -6,6 +6,7 @@ import SwiftUI
 
 struct PhoneSecuritiesDirectory: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.colorScheme) private var scheme
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let push: (PhoneRoute) -> Void
@@ -59,58 +60,68 @@ struct PhoneSecuritiesDirectory: View {
       : selecting ? selected : directoryTargets
     let dividendTargets = selecting ? Set(selected.map(\.id)) : watchlistIDs
 
-    VStack(alignment: .leading, spacing: 15) {
+    VStack(alignment: .leading, spacing: 10) {
       Picker(L10n.text("View"), selection: $showingHoldings) {
         Text(L10n.text("Security Details")).tag(false)
         Text(L10n.text("Holdings", key: "report.balances")).tag(true)
       }.pickerStyle(.segmented).accessibilityIdentifier("phone.securities.view")
       if showingHoldings {
-        PhoneAction(title: L10n.text("Report settings"), symbol: "calendar", prominent: false) {
-          push(.reportSettings)
-        }
+        Button { push(.reportSettings) } label: {
+          PhoneCompactLabel(title: L10n.text("Report settings"), symbol: "calendar")
+        }.buttonStyle(.plain)
         DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(model.overview))
         PhoneHoldings(push: push)
       } else {
-        PhoneField(label: L10n.text("Search securities"), value: $search)
-        if !document.watchlists.isEmpty || visibility == .all {
-          PhoneCard {
-            if !document.watchlists.isEmpty {
-              Picker(L10n.text("Watchlist"), selection: $watchlist) {
-                Text(L10n.text("All securities")).tag("")
-                ForEach(document.watchlists) { Text($0.name).tag($0.id) }
-              }.padding(12).accessibilityIdentifier("phone.securities.watchlist")
-            }
-            if visibility == .all {
-              Toggle(L10n.text("Inactive only"), isOn: $onlyInactive).padding(12)
-            }
-          }
+        HStack(spacing: 8) {
+          PhoneSearchField(title: L10n.text("Search securities"),
+            prompt: L10n.text("Name, ISIN or ticker"), text: $search)
+          Button { push(.editEntity(.security, nil)) } label: {
+            PhoneCompactLabel(title: L10n.text("Add security"), symbol: "plus", strong: true, iconOnly: true)
+          }.buttonStyle(.plain)
         }
-        PhoneAction(title: L10n.text("Add security"), symbol: "plus") { push(.editEntity(.security, nil)) }
-        PhoneAction(title: L10n.text("Search Securities"), symbol: "globe", prominent: false) {
-          push(.securityDiscovery)
-        }.accessibilityIdentifier("phone.security.discover")
-        PhoneQuoteRefresh(securities: quoteTargets)
-        PhoneDividendRefresh(securityID: nil, selection: dividendTargets, push: push)
-        PhoneSection(L10n.text("Securities")) {
+        PhoneControlGroup {
+          Button { push(.securityDiscovery) } label: {
+            PhoneCompactLabel(title: L10n.text("Provider search"), symbol: "globe")
+          }.buttonStyle(.plain).accessibilityIdentifier("phone.security.discover")
+          Spacer(minLength: 0)
+          Menu {
+            Picker(L10n.text("Watchlist"), selection: $watchlist) {
+              Text(L10n.text("All securities")).tag("")
+              ForEach(document.watchlists) { Text($0.name).tag($0.id) }
+            }
+            if visibility == .all { Toggle(L10n.text("Inactive only"), isOn: $onlyInactive) }
+          } label: {
+            PhoneCompactLabel(title: L10n.text("Filters"), symbol: onlyInactive || list != nil
+              ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease", iconOnly: true)
+          }.accessibilityIdentifier("phone.securities.watchlist")
+            .accessibilityValue(list?.name ?? L10n.text(onlyInactive ? "Inactive only" : "All securities"))
+            .disabled(document.watchlists.isEmpty && visibility != .all)
+          Menu {
+            Picker(L10n.text("Sort by"), selection: $sort) {
+              ForEach(DirectorySort.allCases.filter { !hidden || $0 != .quote }) { Text(L10n.text($0.rawValue)).tag($0) }
+            }
+            Toggle(L10n.text("Ascending"), isOn: $ascending)
+          } label: {
+            PhoneCompactLabel(title: L10n.text("Sort by"), symbol: "arrow.up.arrow.down", iconOnly: true)
+          }.accessibilityIdentifier("phone.securities.sort")
+        }
+        if let list {
+          Text(list.name).font(.caption).foregroundStyle(.secondary)
+        }
+        if onlyInactive {
+          Text(L10n.text("Inactive only")).font(.caption).foregroundStyle(.secondary)
+        }
+        if model.quoteUpdating { PhoneQuoteRefresh(securities: quoteTargets) }
+        if model.dividendUpdating {
+          PhoneDividendRefresh(securityID: nil, selection: dividendTargets, push: push)
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          if selecting || !rows.isEmpty {
+            directorySelection(rows, selected: selected)
+          }
           if rows.isEmpty {
             PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass")
           } else {
-            Menu {
-              Picker(L10n.text("Sort by"), selection: $sort) {
-                ForEach(DirectorySort.allCases.filter { !hidden || $0 != .quote }) { Text(L10n.text($0.rawValue)).tag($0) }
-              }
-              Toggle(L10n.text("Ascending"), isOn: $ascending)
-            } label: {
-              Label(L10n.text("Sort by"), systemImage: "arrow.up.arrow.down").frame(minHeight: 44)
-            }.accessibilityIdentifier("phone.securities.sort")
-            PhoneAction(title: selecting ? L10n.text("Done") : L10n.text("Select securities"),
-              symbol: "checkmark.circle", prominent: false) {
-              selecting.toggle()
-              if !selecting { selection = [] }
-            }.accessibilityIdentifier("phone.securities.select")
-            if !selected.isEmpty {
-              selectionActions(selected)
-            }
             PhoneCard {
               ForEach(rows) { security in
                 let checked = selection.contains(security.id)
@@ -125,10 +136,14 @@ struct PhoneSecuritiesDirectory: View {
                     symbol: selecting ? (checked ? "checkmark.circle.fill" : "circle") : "chart.line.uptrend.xyaxis",
                     value: WorkbenchFormat.quote(lastPrice(security)?.value, security.currency), next: !selecting)
                 }.buttonStyle(.plain).accessibilityAddTraits(checked ? .isSelected : [])
-                Divider().padding(.leading, 54)
+                if security.id != rows.last?.id { Divider().padding(.leading, 54) }
               }
             }
           }
+        }
+        if !model.quoteUpdating { PhoneQuoteRefresh(securities: quoteTargets) }
+        if !model.dividendUpdating {
+          PhoneDividendRefresh(securityID: nil, selection: dividendTargets, push: push)
         }
       }
     }
@@ -147,6 +162,23 @@ struct PhoneSecuritiesDirectory: View {
       } message: { change in
         Text(L10n.text("Selected securities affected: %@", String(change.ids.count)))
       }
+  }
+
+  private func directorySelection(_ rows: [Security], selected: [Security]) -> some View {
+    PhoneControlGroup {
+      if selected.isEmpty {
+        Text(rows.count == 1 ? L10n.text("1 security") : L10n.text("%@ securities", String(rows.count)))
+          .font(.footnote).foregroundStyle(.secondary)
+      } else {
+        selectionActions(selected)
+      }
+      Spacer(minLength: 0)
+      Button(selecting ? L10n.text("Done") : L10n.text("Select securities")) {
+        selecting.toggle()
+        if !selecting { selection = [] }
+      }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme)).frame(minHeight: 44)
+        .accessibilityIdentifier("phone.securities.select")
+    }
   }
 
   private func selectionActions(_ securities: [Security]) -> some View {

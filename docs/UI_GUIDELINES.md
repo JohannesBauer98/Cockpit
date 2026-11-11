@@ -76,6 +76,16 @@ current view from exporting the selection. Show the affected row count and any
 linked entries before deletion. Keep financial search fields, sorting and
 exports from exposing values while privacy is on.
 
+Use `PhoneSearchField` for a single search row and `PhoneCompactLabel` for
+short actions next to the content they control. Keep a text label for
+ambiguous actions and an accessibility label for every icon control. Stack
+control groups at accessibility text sizes and place row values below the
+description so long names can use the available width. In the journal, keep
+the scope visible, collapse the other filters, group entries by month only when
+sorting by date, and put export and deletion in the journal actions menu.
+Reports place the chart before links to related analyses; reuse the existing
+chart, axes, legend and tap selection.
+
 Show the valuation date in market data reports. Distinguish the observation
 date from the expected date and from the last retrieval time. For index
 currency corrections, show the proposed quote changes before confirming,
@@ -85,6 +95,14 @@ On iPhone, open the linked transaction from the transaction detail. Use the
 shared `BookingCopyDraft` to open a new, editable cash booking with the original
 values. Preview both directions and their net amounts before reversing a
 delivery; the shared session checks the captured revision at confirmation.
+
+Use `PhoneTaskLayout` for transaction editing and import review. Put Cancel
+in the header and keep the primary action above the bottom safe area while
+the fields and preview rows scroll. Hide tab navigation during the task.
+Keep required or type-specific fields visible; put optional time and notes
+under Additional details. In an import review, show the destinations and
+the count of transactions the primary action will apply. Preserve privacy,
+duplicate and revision checks when moving the controls.
 
 In iPhone file flows, prepare the snapshot before presenting the system
 picker. Show the saved filename only after the picker confirms the export.

@@ -197,99 +197,123 @@ struct PhoneImportReviewPage: View {
       duplicates = model.imports.duplicateImportIds(result)
     }
     let include = includedDuplicates.intersection(duplicates)
-    let available: Int
+    let ready: [PortfolioCore.Transaction]
     if case .positions(let preview) = review.source {
-      available = preview.selection(includingDuplicates: include).transactions.count
+      ready = preview.selection(includingDuplicates: include).transactions
     } else {
-      available = result.transactions.filter { !duplicates.contains($0.id) || include.contains($0.id) }.count
+      ready = result.transactions.filter { !duplicates.contains($0.id) || include.contains($0.id) }
     }
-    return VStack(alignment: .leading, spacing: 18) {
-    PhoneMetricPair(
-      first: PhoneMetric(title: L10n.text("Ready to import"), value: String(available), sensitive: false),
-      second: PhoneMetric(title: L10n.text("Duplicates"), value: String(duplicates.count), sensitive: false))
-    if case .batch(let batch) = review.source {
-      PhoneSection(L10n.text("Selected files")) {
-        let failed = Set(batch.files.filter { !$0.preview.errors.isEmpty }.map(\.id))
-        if !selected.isDisjoint(with: failed) {
-          PhoneAction(title: L10n.text("Deselect files with errors"), symbol: "minus.circle", prominent: false) {
-            selected.subtract(failed)
-            includedDuplicates.removeAll()
-          }
-        }
-        PhoneCard {
-          ForEach(batch.files, id: \.id) { file in
-            Toggle(isOn: Binding(get: { selected.contains(file.id) }, set: { include in
-              if include { selected.insert(file.id) } else { selected.remove(file.id) }
+    let available = ready.count
+    return PhoneTaskLayout {
+      PhoneMetricPair(
+        first: PhoneMetric(title: L10n.text("Ready to import"), value: String(available), sensitive: false),
+        second: PhoneMetric(title: L10n.text("Duplicates"), value: String(duplicates.count), sensitive: false))
+      if case .batch(let batch) = review.source {
+        PhoneSection(L10n.text("Selected files")) {
+          let failed = Set(batch.files.filter { !$0.preview.errors.isEmpty }.map(\.id))
+          if !selected.isDisjoint(with: failed) {
+            PhoneAction(title: L10n.text("Deselect files with errors"), symbol: "minus.circle", prominent: false) {
+              selected.subtract(failed)
               includedDuplicates.removeAll()
-            })) {
-              VStack(alignment: .leading) {
-                Text(file.filename).font(.subheadline)
-                if !file.preview.errors.isEmpty {
-                  Text(L10n.text("Review required")).font(.caption).foregroundStyle(.red)
-                } else {
-                  Text(L10n.text("%@ transactions to import", String(file.preview.transactions.count)))
-                    .font(.caption).foregroundStyle(.secondary)
+            }
+          }
+          PhoneCard {
+            ForEach(batch.files, id: \.id) { file in
+              Toggle(isOn: Binding(get: { selected.contains(file.id) }, set: { include in
+                if include { selected.insert(file.id) } else { selected.remove(file.id) }
+                includedDuplicates.removeAll()
+              })) {
+                VStack(alignment: .leading) {
+                  Text(file.filename).font(.subheadline)
+                  if !file.preview.errors.isEmpty {
+                    Text(L10n.text("Review required")).font(.caption).foregroundStyle(.red)
+                  } else {
+                    let count = file.preview.transactions.count
+                    Text(count == 1 ? L10n.text("1 transaction to import") : L10n.text("%@ transactions to import", String(count)))
+                      .font(.caption).foregroundStyle(.secondary)
+                  }
                 }
+              }.padding(12)
+            }
+          }
+        }
+      }
+      if !result.errors.isEmpty {
+        PhoneMessages(title: L10n.text("Import errors"), messages: result.errors, symbol: "exclamationmark.octagon")
+      }
+      if !result.warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Warnings"), messages: result.warnings, symbol: "exclamationmark.triangle")
+      }
+      if let skipped = result.skippedItems, !skipped.isEmpty {
+        PhoneMessages(title: L10n.text("Skipped entries"),
+          messages: skipped.map(\.reason), symbol: "arrow.uturn.right")
+      }
+      if model.stamp != review.expected {
+        PhoneMessages(title: L10n.text("Review required"),
+          messages: [L10n.text("The portfolio has changed since the preview. Create a new preview.")],
+          symbol: "exclamationmark.triangle")
+      }
+      PhoneSection(L10n.text("Transactions")) {
+        if result.transactions.isEmpty {
+          PhoneEmpty(title: L10n.text("No transactions to preview"), symbol: "tray")
+        } else {
+          PhoneCard {
+            ForEach(result.transactions) { transaction in
+              let security = model.security(transaction.securityId)
+                ?? result.securities.first { $0.id == transaction.securityId }
+              PhoneRow(title: security?.name ?? bookingLabel(transaction.type),
+                detail: [model.owner(transaction), WorkbenchFormat.dayLabel(transaction.date)]
+                  .joined(separator: " · "),
+                symbol: duplicates.contains(transaction.id) ? "doc.on.doc" : "checkmark.circle",
+                value: WorkbenchFormat.money(transaction.amount, transaction.currency))
+              if !hidden {
+                bookingDetails(transaction)
               }
-            }.padding(12)
+              if duplicates.contains(transaction.id) {
+                Toggle(L10n.text("Include duplicate"), isOn: Binding(get: { includedDuplicates.contains(transaction.id) }, set: {
+                  let ids = result.linkedBookingIds(including: [transaction.id])
+                  if $0 { includedDuplicates.formUnion(ids) } else { includedDuplicates.subtract(ids) }
+                })).padding(.horizontal, 13).padding(.bottom, 8).disabled(hidden)
+              }
+              Divider().padding(.leading, 14)
+            }
           }
         }
       }
-    }
-    if !result.errors.isEmpty {
-      PhoneMessages(title: L10n.text("Import errors"), messages: result.errors, symbol: "exclamationmark.octagon")
-    }
-    if !result.warnings.isEmpty {
-      PhoneMessages(title: L10n.text("Warnings"), messages: result.warnings, symbol: "exclamationmark.triangle")
-    }
-    if let skipped = result.skippedItems, !skipped.isEmpty {
-      PhoneMessages(title: L10n.text("Skipped entries"),
-        messages: skipped.map(\.reason), symbol: "arrow.uturn.right")
-    }
-    if model.stamp != review.expected {
-      PhoneMessages(title: L10n.text("Review required"),
-        messages: [L10n.text("The portfolio has changed since the preview. Create a new preview.")],
-        symbol: "exclamationmark.triangle")
-    }
-    PhoneSection(L10n.text("Transactions")) {
-      if result.transactions.isEmpty {
-        PhoneEmpty(title: L10n.text("No transactions to preview"), symbol: "tray")
-      } else {
-        PhoneCard {
-          ForEach(result.transactions) { transaction in
-            let security = model.security(transaction.securityId)
-              ?? result.securities.first { $0.id == transaction.securityId }
-            PhoneRow(title: security?.name ?? bookingLabel(transaction.type),
-              detail: [model.owner(transaction), WorkbenchFormat.dayLabel(transaction.date)]
-                .joined(separator: " · "),
-              symbol: duplicates.contains(transaction.id) ? "doc.on.doc" : "checkmark.circle",
-              value: WorkbenchFormat.money(transaction.amount, transaction.currency))
-            if !hidden {
-              bookingDetails(transaction)
-            }
-            if duplicates.contains(transaction.id) {
-              Toggle(L10n.text("Include duplicate"), isOn: Binding(get: { includedDuplicates.contains(transaction.id) }, set: {
-                let ids = result.linkedBookingIds(including: [transaction.id])
-                if $0 { includedDuplicates.formUnion(ids) } else { includedDuplicates.subtract(ids) }
-              })).padding(.horizontal, 13).padding(.bottom, 8).disabled(hidden)
-            }
-            Divider().padding(.leading, 14)
-          }
+      destinationSummary(ready)
+    } footer: {
+      PhoneAction(title: available == 1 ? L10n.text("Import 1 transaction") : L10n.text("Import %@ transactions", String(available)),
+        symbol: "tray.and.arrow.down") {
+        let applied: Bool
+        if case .positions(let preview) = review.source {
+          applied = model.imports.commitPositionCSV(preview, includingDuplicates: include,
+            expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
+        } else {
+          applied = model.imports.commitImport(result, includingDuplicates: include,
+            expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
         }
-      }
+        if applied { close() }
+      }.accessibilityIdentifier("phone.import.commit")
+        .disabled(hidden || available == 0 || !result.errors.isEmpty || model.stamp != review.expected)
     }
-    PhoneAction(title: L10n.text("Import selected transactions"), symbol: "tray.and.arrow.down") {
-      let applied: Bool
-      if case .positions(let preview) = review.source {
-        applied = model.imports.commitPositionCSV(preview, includingDuplicates: include,
-          expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
-      } else {
-        applied = model.imports.commitImport(result, includingDuplicates: include,
-          expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
-      }
-      if applied { close() }
-    }.accessibilityIdentifier("phone.import.commit")
-      .disabled(hidden || available == 0 || !result.errors.isEmpty || model.stamp != review.expected)
+  }
+
+  @ViewBuilder private func destinationSummary(_ transactions: [PortfolioCore.Transaction]) -> some View {
+    let targets = Set(transactions.map {
+      $0.ownerType == "portfolio" ? LedgerDetailTarget.portfolio($0.ownerId) : .account($0.ownerId)
+    })
+    let document = model.document
+    let accounts = document.accounts.filter { targets.contains(.account($0.id)) }
+    let portfolios = document.portfolios.filter { targets.contains(.portfolio($0.id)) }
+    if !accounts.isEmpty || !portfolios.isEmpty {
+      PhoneCard {
+        ForEach(accounts) {
+          PhoneRow(title: $0.name, detail: L10n.text("Destination Account"), symbol: "building.columns")
+        }
+        ForEach(portfolios) {
+          PhoneRow(title: $0.name, detail: L10n.text("Destination Portfolio"), symbol: "briefcase")
+        }
+      }.accessibilityIdentifier("phone.import.destinations")
     }
   }
 
@@ -323,21 +347,24 @@ struct PhoneImportReviewPage: View {
   }
 
   @ViewBuilder private func securityPreview(_ preview: SecurityCSVPreview) -> some View {
-    if !preview.errors.isEmpty { PhoneMessages(title: L10n.text("Import errors"), messages: preview.errors, symbol: "exclamationmark.octagon") }
-    if !preview.warnings.isEmpty { PhoneMessages(title: L10n.text("Warnings"), messages: preview.warnings, symbol: "exclamationmark.triangle") }
-    PhoneCard {
-      ForEach(preview.created) { row in
-        PhoneRow(title: row.name, detail: row.isin ?? row.currency, symbol: "plus.circle")
+    PhoneTaskLayout {
+      if !preview.errors.isEmpty { PhoneMessages(title: L10n.text("Import errors"), messages: preview.errors, symbol: "exclamationmark.octagon") }
+      if !preview.warnings.isEmpty { PhoneMessages(title: L10n.text("Warnings"), messages: preview.warnings, symbol: "exclamationmark.triangle") }
+      PhoneCard {
+        ForEach(preview.created) { row in
+          PhoneRow(title: row.name, detail: row.isin ?? row.currency, symbol: "plus.circle")
+        }
+        ForEach(preview.updates.map(\.after)) { row in
+          PhoneRow(title: row.name, detail: row.isin ?? row.currency, symbol: "pencil.circle")
+        }
       }
-      ForEach(preview.updates.map(\.after)) { row in
-        PhoneRow(title: row.name, detail: row.isin ?? row.currency, symbol: "pencil.circle")
-      }
+    } footer: {
+      PhoneAction(title: L10n.text("Import securities"), symbol: "tray.and.arrow.down") {
+        if model.imports.commitSecurityCSV(preview, expectedRevision: review.expected.revision,
+            expectedIdentity: review.expected.identity) { close() }
+      }.disabled(hidden || model.stamp != review.expected || !preview.errors.isEmpty
+        || (preview.created.isEmpty && preview.updates.isEmpty))
     }
-    PhoneAction(title: L10n.text("Import securities"), symbol: "tray.and.arrow.down") {
-      if model.imports.commitSecurityCSV(preview, expectedRevision: review.expected.revision,
-          expectedIdentity: review.expected.identity) { close() }
-    }.disabled(hidden || model.stamp != review.expected || !preview.errors.isEmpty
-      || (preview.created.isEmpty && preview.updates.isEmpty))
   }
 
   @ViewBuilder private func quotesPreview(_ preview: PriceCSVPreview, id: String) -> some View {
@@ -346,24 +373,27 @@ struct PhoneImportReviewPage: View {
       let candidates = preview.prices.filter {
         existing[$0.date] == nil || (overwriteQuotes && existing[$0.date] != $0)
       }
-      if !preview.errors.isEmpty { PhoneMessages(title: L10n.text("Import errors"), messages: preview.errors, symbol: "exclamationmark.octagon") }
-      if !preview.warnings.isEmpty { PhoneMessages(title: L10n.text("Warnings"), messages: preview.warnings, symbol: "exclamationmark.triangle") }
-      PhoneCard {
-        PhoneRow(title: security.name, symbol: "chart.line.uptrend.xyaxis")
-        Toggle(L10n.text("Replace existing quotes that differ"), isOn: $overwriteQuotes).padding(13)
-        ForEach(preview.prices, id: \.date) { price in
-          PhoneRow(title: WorkbenchFormat.dayLabel(price.date), value: WorkbenchFormat.quote(price.value, security.currency))
-        }
-      }
-      PhoneAction(title: L10n.text("Import quotes"), symbol: "tray.and.arrow.down") {
-        guard !hidden, model.session.requireCurrentDocument(review.expected) else { return }
-        if model.session.updateDocument("Quotes imported", statusMessage: nil, { document in
-          guard let index = document.securities.firstIndex(where: { $0.id == id }) else {
-            throw ViewInputError(L10n.text("The security is missing."))
+      PhoneTaskLayout {
+        if !preview.errors.isEmpty { PhoneMessages(title: L10n.text("Import errors"), messages: preview.errors, symbol: "exclamationmark.octagon") }
+        if !preview.warnings.isEmpty { PhoneMessages(title: L10n.text("Warnings"), messages: preview.warnings, symbol: "exclamationmark.triangle") }
+        PhoneCard {
+          PhoneRow(title: security.name, symbol: "chart.line.uptrend.xyaxis")
+          Toggle(L10n.text("Replace existing quotes that differ"), isOn: $overwriteQuotes).padding(13)
+          ForEach(preview.prices, id: \.date) { price in
+            PhoneRow(title: WorkbenchFormat.dayLabel(price.date), value: WorkbenchFormat.quote(price.value, security.currency))
           }
-          applyPriceCSV(candidates, to: &document.securities[index])
-        }) { close() }
-      }.disabled(hidden || candidates.isEmpty || model.stamp != review.expected || !preview.errors.isEmpty)
+        }
+      } footer: {
+        PhoneAction(title: L10n.text("Import quotes"), symbol: "tray.and.arrow.down") {
+          guard !hidden, model.session.requireCurrentDocument(review.expected) else { return }
+          if model.session.updateDocument("Quotes imported", statusMessage: nil, { document in
+            guard let index = document.securities.firstIndex(where: { $0.id == id }) else {
+              throw ViewInputError(L10n.text("The security is missing."))
+            }
+            applyPriceCSV(candidates, to: &document.securities[index])
+          }) { close() }
+        }.disabled(hidden || candidates.isEmpty || model.stamp != review.expected || !preview.errors.isEmpty)
+      }
     }
   }
 }

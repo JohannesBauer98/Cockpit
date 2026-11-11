@@ -331,56 +331,57 @@ struct PhoneSecurityPositions: View {
 
   var body: some View {
     let query = Query(stamp: model.stamp, id: securityID, date: model.options.date, costMethod: model.costMethod)
-    PhoneCard {
-      DisclosureGroup(L10n.text("Holdings by Portfolio"), isExpanded: $expanded) {
-        Text(L10n.text("Holdings as of %@", WorkbenchFormat.dayLabel(query.date)))
-          .font(.caption).foregroundStyle(.secondary)
-        if completed != query {
-          ProgressView(L10n.text("Calculating holdings"))
-        } else if case .success(let positions) = result {
-          let ids = visibility.visiblePortfolioIDs(in: model.document)
-          let holdings = positions.holdings.filter { $0.portfolioId.map(ids.contains) ?? true }
-          if holdings.isEmpty {
-            PhoneEmpty(title: L10n.text("No visible holdings"), symbol: "briefcase")
-          }
-          ForEach(Array(holdings.enumerated()), id: \.offset) { _, holding in
-            let portfolio = model.document.portfolios.first { $0.id == holding.portfolioId }
-            if let portfolio {
-              Button { push(.portfolio(portfolio.id)) } label: {
-                PhoneRow(title: assetStatusLabel(portfolio.name, retired: portfolio.retired),
-                  symbol: "briefcase", next: true)
-              }.buttonStyle(.plain)
-            }
-            PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(holding.shares))
-            PhoneRow(title: L10n.text("Market Value"), value: WorkbenchFormat.money(holding.value, holding.currency))
-            PhoneRow(title: L10n.text("Cost Basis"), value: WorkbenchFormat.money(holding.costBasis, holding.currency))
-            if holding.currency != positions.reportCurrency {
-              PhoneRow(title: L10n.text("Cost basis in %@ (historical)", positions.reportCurrency),
-                value: positions.historicalCostText(holding))
-            }
-            PhoneRow(title: L10n.text("Absolute gain"), value: WorkbenchFormat.money(holding.gain, holding.currency))
-            PhoneRow(title: L10n.text("Gain (%)"), value: WorkbenchFormat.percent(holding.gainPercent, signed: true))
-          }
-          DataWarnings(title: L10n.text("Valuation Notes"), messages: holdings.flatMap(\.warnings))
-        } else if case .failure(let error) = result {
-          DataWarnings(title: L10n.text("Could not calculate holdings"), messages: [error.localizedDescription])
+    DisclosureGroup(isExpanded: $expanded) {
+      Text(L10n.text("Holdings as of %@", WorkbenchFormat.dayLabel(query.date)))
+        .font(.caption).foregroundStyle(.secondary)
+      if completed != query {
+        ProgressView(L10n.text("Calculating holdings"))
+      } else if case .success(let positions) = result {
+        let ids = visibility.visiblePortfolioIDs(in: model.document)
+        let holdings = positions.holdings.filter { $0.portfolioId.map(ids.contains) ?? true }
+        if holdings.isEmpty {
+          PhoneEmpty(title: L10n.text("No visible holdings"), symbol: "briefcase")
         }
-      }.padding(13)
-        .task(id: expanded ? query : nil) {
-          guard expanded else { return }
-          let document = model.document
-          do {
-            let positions = try await calculateReport {
-              try securityLedgerPositions(query.id, document: document, date: query.date, costMethod: query.costMethod)
-            }
-            guard !Task.isCancelled else { return }
-            result = .success(positions)
-          } catch {
-            guard !Task.isCancelled else { return }
-            result = .failure(error)
+        ForEach(Array(holdings.enumerated()), id: \.offset) { _, holding in
+          let portfolio = model.document.portfolios.first { $0.id == holding.portfolioId }
+          if let portfolio {
+            Button { push(.portfolio(portfolio.id)) } label: {
+              PhoneRow(title: assetStatusLabel(portfolio.name, retired: portfolio.retired),
+                symbol: "briefcase", next: true)
+            }.buttonStyle(.plain)
           }
-          completed = query
+          PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(holding.shares))
+          PhoneRow(title: L10n.text("Market Value"), value: WorkbenchFormat.money(holding.value, holding.currency))
+          PhoneRow(title: L10n.text("Cost Basis"), value: WorkbenchFormat.money(holding.costBasis, holding.currency))
+          if holding.currency != positions.reportCurrency {
+            PhoneRow(title: L10n.text("Cost basis in %@ (historical)", positions.reportCurrency),
+              value: positions.historicalCostText(holding))
+          }
+          PhoneRow(title: L10n.text("Absolute gain"), value: WorkbenchFormat.money(holding.gain, holding.currency))
+          PhoneRow(title: L10n.text("Gain (%)"), value: WorkbenchFormat.percent(holding.gainPercent, signed: true))
         }
-    }
+        DataWarnings(title: L10n.text("Valuation Notes"), messages: holdings.flatMap(\.warnings))
+      } else if case .failure(let error) = result {
+        DataWarnings(title: L10n.text("Could not calculate holdings"), messages: [error.localizedDescription])
+      }
+    } label: {
+      Label(L10n.text("Holdings by Portfolio"), systemImage: "briefcase")
+        .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+    }.padding(.horizontal, 13).padding(.vertical, 4)
+      .task(id: expanded ? query : nil) {
+        guard expanded else { return }
+        let document = model.document
+        do {
+          let positions = try await calculateReport {
+            try securityLedgerPositions(query.id, document: document, date: query.date, costMethod: query.costMethod)
+          }
+          guard !Task.isCancelled else { return }
+          result = .success(positions)
+        } catch {
+          guard !Task.isCancelled else { return }
+          result = .failure(error)
+        }
+        completed = query
+      }
   }
 }
