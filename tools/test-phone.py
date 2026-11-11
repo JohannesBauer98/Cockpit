@@ -30,7 +30,7 @@ def main() -> None:
                 'xcodebuild', '-project', 'native/iOS/CockpitPhone.xcodeproj', '-scheme', 'CockpitPhone',
                 '-destination', f'platform=iOS Simulator,id={device_id}',
                 '-derivedDataPath', str(data), '-resultBundlePath', str(results),
-                '-parallel-testing-enabled', 'NO', 'ONLY_ACTIVE_ARCH=YES',
+                '-parallel-testing-enabled', 'NO',
                 # Xcode injects a local simulator application identifier so the test app can use Keychain.
                 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', 'DEVELOPMENT_TEAM=',
                 *('-only-testing:CockpitPhoneUITests/CockpitPhoneUITests/' + name for name in args.only),

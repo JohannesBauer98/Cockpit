@@ -70,7 +70,7 @@ struct QuoteHTMLNode {
   private func copyString(_ value: UnsafeMutablePointer<xmlChar>?) -> String? {
     guard let value else { return nil }
     defer { xmlFree(value) }
-    return String(validatingUTF8: UnsafeRawPointer(value).assumingMemoryBound(to: CChar.self))
+    return String(validatingCString: UnsafeRawPointer(value).assumingMemoryBound(to: CChar.self))
   }
 }
 
