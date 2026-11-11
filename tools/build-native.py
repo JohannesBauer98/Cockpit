@@ -50,6 +50,8 @@ files = {
     "MacOS/Cockpit": binary_directory / "Cockpit",
     "Resources/" + localizations: binary_directory / localizations,
     "Resources/Cockpit.icns": icon,
+    "Resources/LICENSE": ROOT / "LICENSE",
+    "Resources/NOTICE": ROOT / "NOTICE",
 }
 info = {
     "CFBundleName": "Cockpit", "CFBundleDisplayName": "Cockpit",

@@ -4,7 +4,7 @@
 
 <h1 align="center">Cockpit</h1>
 
-<p align="center">A native macOS portfolio tracker, local-first and compatible with Portfolio Performance XML.</p>
+<p align="center">An open source Portfolio Performance fork with a native macOS interface.</p>
 
 <p align="center">
   <a href="https://github.com/JohannesBauer98/Cockpit/releases/latest"><img alt="Latest release" src="https://img.shields.io/badge/Latest_release-Downloads-214f43"></a>
@@ -17,11 +17,11 @@
 
 ## What is Cockpit?
 
-Cockpit is an independent native reimplementation of [Portfolio Performance](https://www.portfolio-performance.info/) 0.90.0 for macOS. It combines a newly built SwiftUI interface with application logic reimplemented in Swift, using PP 0.90.0's functionality, financial rules and import behavior as the reference. Cockpit has been developed further on that foundation with its own interface, architecture and additional features.
+Cockpit is an independently maintained fork of [Portfolio Performance](https://github.com/portfolio-performance/portfolio), based on version 0.90.0. It replaces the original Java desktop interface with a native SwiftUI app and ports or reimplements the application logic in Swift. Cockpit extends that foundation with its own SQLite storage, transaction history with undo and redo, and a review workflow for statement imports.
 
 Each portfolio lives in its own local SQLite file; no cloud storage or account is required. Import and export unencrypted Portfolio Performance 0.90.0 XML to move between applications.
 
-Financial calculations and import rules are checked against the original PP 0.90.0 implementation within the [documented verification scope](docs/VERIFICATION.md). Full feature parity is not established; see [Coming from Portfolio Performance](#coming-from-portfolio-performance) for compatibility and migration limits. Cockpit is an independent project and is not affiliated with Portfolio Performance.
+Financial calculations and import rules are checked against the original PP 0.90.0 implementation within the [documented verification scope](docs/VERIFICATION.md). Full feature parity is not established; see [Coming from Portfolio Performance](#coming-from-portfolio-performance) for compatibility and migration limits. Cockpit is an unofficial fork and is not affiliated with the upstream project.
 
 ## Features
 
@@ -117,8 +117,12 @@ The checks use the public example portfolio `reference/synthetic.xml`. Set `COCK
 | [factory](docs/FACTORY.md) | Module ownership, scaffolding, and generated check catalogs |
 | [.github](.github/WORKFLOWS.md) | GitHub Actions checks and tagged releases |
 
-## Privacy · Acknowledgements
+## License
 
-Portfolio files and backups stay where you save them. Online quote, exchange-rate, dividend and security-search features contact their selected providers; optional provider authentication also uses the network. Credentials are stored separately in the macOS Keychain. There is no portfolio cloud sync or required Cockpit account.
+Cockpit is distributed under the [Eclipse Public License 1.0 (EPL-1.0)](LICENSE), unless otherwise noted. See [NOTICE](NOTICE) for upstream attribution and third-party terms. For a released build, download its matching application source (`Cockpit-Quellcode.zip`) from the corresponding [GitHub release](https://github.com/JohannesBauer98/Cockpit/releases).
 
 Thanks to [Portfolio Performance](https://www.portfolio-performance.info/) and its contributors for the reference implementation, financial rules and public test fixtures that make independent comparisons possible.
+
+## Privacy
+
+Portfolio files and backups stay where you save them. Online quote, exchange-rate, dividend and security-search features contact their selected providers; optional provider authentication also uses the network. Credentials are stored separately in the macOS Keychain. There is no portfolio cloud sync or required Cockpit account.
