@@ -1,6 +1,6 @@
 # Import fixture provenance and scope
 
-The public IB Flex and statement parsing cases were compared with Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Andreas Buchen and the respective Portfolio Performance contributors retain copyright in the upstream references. Copied fixtures and derived parser files that cite the original source are under the [Eclipse Public License 1.0](LICENSE-PP.txt). CSV parsing is a separate Swift implementation of the quoted table format.
+The public IB Flex and statement parsing cases were compared with Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Andreas Buchen and the respective Portfolio Performance contributors retain copyright in the upstream references. Copied fixtures and derived parser files that cite the original source are under the [Eclipse Public License 1.0](../LICENSE). CSV parsing is a separate Swift implementation of the quoted table format.
 
 The upstream extractors are under `name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/`. The original Flex class is `ibflex/IBFlexStatementExtractor.java`. The matching PDF classes under `pdf/` are `TradeRepublicPDFExtractor`, `ScalableCapitalPDFExtractor`, `BaaderBankPDFExtractor`, `INGDiBaPDFExtractor`, `DkbPDFExtractor`, `ComdirectPDFExtractor`, `ConsorsbankPDFExtractor`, `SBrokerPDFExtractor`, `CommerzbankPDFExtractor`, `PostbankPDFExtractor`, and `FinTechGroupBankPDFExtractor`.
 
@@ -12,7 +12,7 @@ The 39 included public FinTechGroupBank/Flatex documents are byte-identical to P
 
 `synthetic-csv-fx-scenarios.json` and `synthetic-csv-fx-buy.csv` are synthetic. The oracle runs the cases through the original CSV extractor with explicit column formats. They are outside the PDF corpus count.
 
-See [Import coverage and boundaries](../../docs/IMPORT_GAPS.md) for current format support and [the project notice](../../NOTICE) for repository attribution.
+See [Import coverage and boundaries](../docs/IMPORT_GAPS.md) for current format support and [the project notice](../NOTICE) for repository attribution.
 
 `synthetic-csv-additional-fx.json` contains standalone rates on buys, sells and deliveries, and exact rates implied by gross and booking amounts. The [recorded original](../csv-additional-fx.pp-0.90.0.json) uses the installed PP 0.90.0 CSV extractors.
 

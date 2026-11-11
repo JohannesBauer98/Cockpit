@@ -39,10 +39,11 @@ def cache_fingerprint() -> str:
     sdk = macos_sdk().resolve()
     parts = [str(sdk), str(ROOT.resolve())]
     settings = sdk / 'SDKSettings.json'
-    if settings.is_file():
-        parts.append(hashlib.sha256(settings.read_bytes()).hexdigest())
-    for command in (["swift", "--version"], ["xcrun", "--sdk", str(sdk), "--show-sdk-version"],
-                    ["sw_vers", "-buildVersion"]):
+    if not settings.is_file():
+        settings = sdk / 'SDKSettings.plist'
+    # The selected SDK can come from Command Line Tools while xcrun uses Xcode.
+    parts.append(hashlib.sha256(settings.read_bytes()).hexdigest())
+    for command in (["swift", "--version"], ["sw_vers", "-buildVersion"]):
         parts.append(subprocess.check_output(command, text=True).strip())
     return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 

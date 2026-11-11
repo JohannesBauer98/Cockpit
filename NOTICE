@@ -1,0 +1,19 @@
+Cockpit
+
+Cockpit is an independently maintained fork of Portfolio Performance 0.90.0.
+The upstream source revision is 789cbb149c2d891d9c353dbac467a15f91e5890b.
+Upstream: https://github.com/portfolio-performance/portfolio/tree/789cbb149c2d891d9c353dbac467a15f91e5890b
+
+Portfolio Performance material remains copyright Andreas Buchen and the
+respective upstream contributors. Cockpit includes Swift ports of parts of
+Portfolio Performance and public test fixtures from the upstream repository.
+Existing copyright, license and provenance notices apply to that material.
+The full repository records fixture provenance under reference/.
+
+Cockpit is distributed under the Eclipse Public License 1.0 (see LICENSE),
+unless otherwise noted. For the Apache Commons Math adaptation, see
+native/ThirdParty/ in the source tree or Contents/Resources/ThirdParty/
+in the application bundle.
+
+The matching application source is available as Cockpit-Quellcode.zip
+from the corresponding release at https://github.com/JohannesBauer98/Cockpit/releases.
