@@ -158,17 +158,29 @@ class FactoryTests(unittest.TestCase):
         self.assertFalse(successful('success', 'success', 'success', ''))
 
     def test_cache_identity_tracks_compiler_sdk_image_and_workspace(self):
+        import tempfile
         import native_toolchain
-        with patch.object(native_toolchain, 'macos_sdk', return_value=Path('/SDK')):
-            def fingerprint(values):
-                with patch.object(native_toolchain.subprocess, 'check_output', side_effect=values):
+        with tempfile.TemporaryDirectory() as temporary:
+            sdk = Path(temporary) / 'MacOSX26.5.sdk'
+            sdk.mkdir()
+            settings = sdk / 'SDKSettings.json'
+            settings.write_text('{"Version": "26.5"}')
+
+            def fingerprint(compiler='swift 6', runner='runner A'):
+                commands = {('swift', '--version'): compiler, ('sw_vers', '-buildVersion'): runner}
+                # xcrun cannot query a standalone SDK under the active Xcode.
+                with patch.object(native_toolchain, 'macos_sdk', return_value=sdk), \
+                     patch.object(native_toolchain.subprocess, 'check_output',
+                                  side_effect=lambda command, **_: commands[tuple(command)]):
                     return native_toolchain.cache_fingerprint()
-            original = fingerprint(['swift 6', '26.5', 'runner A'])
-            for values in [['swift 7', '26.5', 'runner A'], ['swift 6', '27', 'runner A'],
-                           ['swift 6', '26.5', 'runner B']]:
-                self.assertNotEqual(original, fingerprint(values))
+
+            original = fingerprint()
+            self.assertNotEqual(original, fingerprint(compiler='swift 7'))
+            self.assertNotEqual(original, fingerprint(runner='runner B'))
             with patch.object(native_toolchain, 'ROOT', Path('/another-worktree')):
-                self.assertNotEqual(original, fingerprint(['swift 6', '26.5', 'runner A']))
+                self.assertNotEqual(original, fingerprint())
+            settings.write_text('{"Version": "27.0"}')
+            self.assertNotEqual(original, fingerprint())
 
     def test_registry_freshness(self):
         load('generate-check-registry').generate(check=True)
