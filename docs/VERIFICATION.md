@@ -43,13 +43,13 @@ gate, and version tags also run optimized native assertions without restored cac
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 native/UITests/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
 | Development checks | `python3 tools/dev.py check --affected` | Existing ownership-selected checks and Python tooling tests; no app packaging |
-| Feature completion | `python3 tools/dev.py verify --open` | Full debug native checks including local OAuth, complete views and startup languages, Python tooling tests, signed debug app, isolated launch for manual verification |
+| Feature completion | `python3 tools/dev.py verify` | Uses CI path ownership to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
+| Mac visible smoke test | `python3 tools/dev.py verify --open` | Launches an isolated Mac debug app only when macOS is in scope; manually exercise and record the affected workflows |
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
 | iPhone UI suite | `python3 tools/test-phone.py --create` | Run real interactions against an isolated simulator and the bundled public XML; executed scenarios are listed in the XCTest result |
 | iPhone visible smoke test | Run the shared `CockpitPhone` scheme on a dedicated iPhone simulator | Touch flows, layout, and platform integration actually exercised using a separate synthetic database |
 | Release tooling | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Check summary validation, verification inputs, and PDF corpus counts |
 | Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
-| Visible smoke test | App build with a fresh SQLite file under `.local` | The windows and controls actually exercised |
 | Original comparison | `tools/oracle/` and `reference/` | The exact inputs, fields, and behaviors recorded per case |
 
 The checks use `reference/synthetic.xml` locally and in CI. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.

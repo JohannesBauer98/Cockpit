@@ -23,7 +23,7 @@ struct PhoneDocuments: View {
           ForEach(model.session.recentPortfolios) { entry in
             HStack(spacing: 0) {
               Button {
-                if entry.isAvailable { model.open(entry) } else { locateBackup(entry) }
+                if entry.isAvailable { model.openRecent(entry) } else { locateBackup(entry) }
               } label: {
                 PhoneRow(title: entry.name,
                   detail: entry.isAvailable ? L10n.text("Stored on this iPhone") : L10n.text("File unavailable"),
@@ -43,7 +43,11 @@ struct PhoneDocuments: View {
       }
     }
     PhoneAction(title: L10n.text("New portfolio"), symbol: "plus") { push(.create) }
-    PhoneAction(title: L10n.text("Open a backup"), symbol: "externaldrive", prominent: false, action: openBackup)
+    VStack(alignment: .leading, spacing: 6) {
+      PhoneAction(title: L10n.text("Open a backup"), symbol: "externaldrive", prominent: false, action: openBackup)
+      Text(L10n.text("Choose Browse in Files to find backups in iCloud Drive or On My iPhone."))
+        .font(.footnote).foregroundStyle(.secondary)
+    }
     if model.isReady {
       PhoneAction(title: L10n.text("Close Portfolio File"), symbol: "xmark.circle", prominent: false) {
         model.session.closeDatabase()
@@ -51,13 +55,31 @@ struct PhoneDocuments: View {
     }
     if model.sampleURL != nil {
       PhoneAction(title: L10n.text("Open example portfolio"), symbol: "sparkles", prominent: false) {
-        model.openSample()
+        model.loadSample()
       }.accessibilityIdentifier("phone.portfolio.example")
     }
     PhoneAction(title: L10n.text("Get started"), symbol: "questionmark.circle", prominent: false) {
       push(.onboarding)
     }
-    PhoneCard { PhoneLanguagePreference() }
+  }
+}
+
+struct PhonePortfolioLoading: View {
+  @Environment(\.colorScheme) private var scheme
+  let title: String
+
+  var body: some View {
+    VStack(spacing: 14) {
+      ProgressView().controlSize(.large).accessibilityHidden(true)
+      Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+      Text(L10n.text("Cockpit is reading the file.")).font(.subheadline).foregroundStyle(.secondary)
+    }
+    .multilineTextAlignment(.center)
+    .padding(24)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(PhoneTheme.canvas(scheme).ignoresSafeArea())
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("phone.portfolio.loading")
   }
 }
 
@@ -65,11 +87,16 @@ private struct PhoneLanguagePreference: View {
   @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.defaultLanguage.rawValue
 
   var body: some View {
-    Picker(L10n.text("Language"), selection: $language) {
-      ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
-    }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.settings.language")
-    Text(L10n.text("Language changes apply the next time you launch Cockpit."))
-      .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
+    let selected = AppLanguage(rawValue: language) ?? AppLanguage.defaultLanguage
+    Menu {
+      Picker(L10n.text("Language"), selection: $language) {
+        ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
+      }
+      Text(L10n.text("Language changes apply the next time you launch Cockpit."))
+    } label: {
+      PhoneRow(title: L10n.text("Language"), symbol: "globe", value: selected.title, sensitive: false, next: true)
+    }.accessibilityLabel(L10n.text("Language")).accessibilityValue(selected.title)
+      .accessibilityIdentifier("phone.settings.language")
   }
 }
 
@@ -166,12 +193,31 @@ struct PhoneSettings: View {
   @State private var expected: DocumentStamp?
 
   var body: some View {
-    PhoneSection(L10n.text("Preferences")) {
+    PhoneSection(L10n.text("General", key: "phone.settings.general")) {
+      PhoneCard { PhoneLanguagePreference() }
+    }
+    PhoneSection(L10n.text("Quotes & providers")) {
+      PhoneCard {
+        button(L10n.text("Update quotes"), "arrow.clockwise", .quoteRefresh,
+          detail: L10n.text("Quote data for this portfolio"))
+          .accessibilityIdentifier("phone.settings.quote-refresh")
+        Divider().padding(.leading, 54)
+        button(L10n.text("Data freshness", key: "phone.settings.dataFreshness"), "clock.badge.checkmark", .marketData,
+          detail: L10n.text("Last retrievals and data status"))
+          .accessibilityIdentifier("phone.settings.market-data")
+        Divider().padding(.leading, 54)
+        button(L10n.text("Provider API keys"), "key", .apiKeys)
+      }
+    }
+    PhoneSection(L10n.text("Connected accounts")) {
+      PhoneCard {
+        PhonePPAccountLink(account: model.ppAccount) { push(.ppAccount) }
+      }
+    }
+    PhoneSection(L10n.text("Display", key: "phone.settings.display")) {
       PhoneCard {
         Toggle(L10n.text("Hide Values"), isOn: $hidden).padding(13)
         Toggle(L10n.text("Show Inactive Items"), isOn: $showsInactiveAssets).padding(13)
-        Divider()
-        PhoneLanguagePreference()
       }
     }
     PhoneSection(L10n.text("Portfolio")) {
@@ -187,16 +233,13 @@ struct PhoneSettings: View {
         }
         button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
         button(L10n.text("History"), "clock.arrow.circlepath", .history)
-        button(L10n.text("Provider API keys"), "key", .apiKeys)
-        button("Portfolio Performance ID", "person.crop.circle", .ppAccount)
-          .accessibilityIdentifier("phone.settings.pp-account")
         button(L10n.text("Import & Export"), "arrow.up.arrow.down", .section(.transfer))
         button(L10n.text("Switch portfolio"), "folder", .documents)
+          .accessibilityIdentifier("phone.settings.switch-portfolio")
       }
     }
     PhoneSection(L10n.text("Data dates")) {
       PhoneCard {
-        button(L10n.text("Data freshness"), "clock.badge.checkmark", .marketData)
         retrieval(L10n.text("Quotes"), activity: model.marketDataActivity.quotes)
         Divider()
         retrieval(L10n.text("Exchange Rates"), activity: model.marketDataActivity.exchangeRates)
@@ -228,9 +271,21 @@ struct PhoneSettings: View {
     }
   }
 
-  private func button(_ title: String, _ icon: String, _ route: PhoneRoute) -> some View {
-    Button { push(route) } label: { PhoneRow(title: title, symbol: icon, next: true) }
+  private func button(_ title: String, _ icon: String, _ route: PhoneRoute, detail: String? = nil) -> some View {
+    Button { push(route) } label: { PhoneRow(title: title, detail: detail, symbol: icon, next: true) }
       .buttonStyle(.plain)
+  }
+}
+
+private struct PhonePPAccountLink: View {
+  @ObservedObject var account: PhonePPAccountSession
+  let open: () -> Void
+
+  var body: some View {
+    Button(action: open) {
+      PhoneRow(title: "Portfolio Performance ID", detail: L10n.text(account.signedIn ? "Signed in" : "Not signed in"),
+        symbol: "person.crop.circle", next: true)
+    }.buttonStyle(.plain).accessibilityIdentifier("phone.settings.pp-account")
   }
 }
 

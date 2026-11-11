@@ -81,22 +81,17 @@ struct PhoneBookingList: View {
             .accessibilityIdentifier("phone.journal.filters")
             .accessibilityValue(filterSummary)
             .accessibilityAddTraits(showsFilters ? .isSelected : [])
-          if !rows.isEmpty && !hidden {
+          if !selected.isEmpty && !hidden {
             Menu {
               Button {
-                export(rows, filename: "Cockpit-Journal.csv")
-              } label: { Label(L10n.text("Current view as CSV …"), systemImage: "square.and.arrow.up") }
-              if !selected.isEmpty {
-                Button {
-                  export(selected, filename: "Cockpit-Selected-Transactions.csv")
-                } label: { Label(L10n.text("Selection as CSV …"), systemImage: "square.and.arrow.up") }
-                Button(L10n.text("Clear selection")) { selection = [] }
-                Button(L10n.text("Delete selection …"), role: .destructive) {
-                  let ids = Set(selected.map(\.id))
-                  deletion = JournalDeletion(ids: ids,
-                    counterpartCount: journal.affectedRows(deleting: ids).count - ids.count, stamp: model.stamp)
-                }.accessibilityIdentifier("phone.journal.delete-selection")
-              }
+                export(selected, filename: "Cockpit-Selected-Transactions.csv")
+              } label: { Label(L10n.text("Selection as CSV …"), systemImage: "square.and.arrow.up") }
+              Button(L10n.text("Clear selection")) { selection = [] }
+              Button(L10n.text("Delete selection …"), role: .destructive) {
+                let ids = Set(selected.map(\.id))
+                deletion = JournalDeletion(ids: ids,
+                  counterpartCount: journal.affectedRows(deleting: ids).count - ids.count, stamp: model.stamp)
+              }.accessibilityIdentifier("phone.journal.delete-selection")
             } label: {
               PhoneCompactLabel(title: L10n.text("Journal actions"), symbol: "ellipsis", iconOnly: true)
             }.accessibilityIdentifier("phone.journal.actions")
@@ -345,6 +340,9 @@ struct PhoneBookingCopy: Hashable {
 
 struct PhoneBookingDetail: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @ScaledMetric(relativeTo: .subheadline) private var fieldLabelWidth = 112.0
   @Environment(\.hidesFinancialValues) private var hidden
   let id: String
   let push: (PhoneRoute) -> Void
@@ -355,40 +353,54 @@ struct PhoneBookingDetail: View {
 
   var body: some View {
     if let row = model.document.transactions.first(where: { $0.id == id }) {
-      PhoneSection(bookingLabel(row.type)) {
+      let security = model.security(row.securityId)
+      let date = WorkbenchFormat.dayLabel(row.date)
+      PhoneCard {
+        VStack(alignment: .leading, spacing: 8) {
+          Text(bookingLabel(row.type))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(PhoneTheme.accent(scheme))
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(PhoneTheme.accent(scheme).opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+          if let security { Text(security.name).font(.headline) }
+          Text(date).font(.subheadline).foregroundStyle(.secondary)
+          FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
+            .font(.largeTitle.weight(.bold)).monospacedDigit()
+            .padding(.top, 4)
+            .accessibilityIdentifier("phone.booking.amount")
+        }.padding(16)
+      }
+      PhoneSection(L10n.text("Booking data")) {
         PhoneCard {
-          PhoneRow(title: model.owner(row), detail: WorkbenchFormat.dayLabel(row.date), symbol: "list.bullet.rectangle",
-                   value: WorkbenchFormat.money(row.amount, row.currency))
-          if let security = model.security(row.securityId) {
+          bookingField(row.ownerType == "portfolio" ? "Portfolio" : "Account", model.owner(row))
+          if let security {
+            Divider().padding(.horizontal, 14)
             Button { push(.security(security.id)) } label: {
-              PhoneRow(title: security.name, symbol: "chart.line.uptrend.xyaxis", next: true)
+              bookingField("Security", security.name, link: true)
             }.buttonStyle(.plain)
-            PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(row.shares))
+            Divider().padding(.horizontal, 14)
+            bookingField("Number of shares", WorkbenchFormat.number(row.shares), sensitive: true)
+          }
+          ForEach(Array(row.units.enumerated()), id: \.offset) { _, unit in
+            Divider().padding(.horizontal, 14)
+            bookingField(unit.type == "FEE" ? "Fees" : unit.type == "TAX" ? "Taxes" : "Gross amount",
+              WorkbenchFormat.money(unit.amount, unit.currency), sensitive: true)
           }
           if let note = row.note, !note.isEmpty {
-            FinancialContent(minHeight: 48) {
-              PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text")
-            }
+            Divider().padding(.horizontal, 14)
+            bookingField("Note", note, sensitive: true)
           }
           if let peer = BookingJournal(model.document).peer(of: row) {
+            Divider().padding(.horizontal, 14)
             Button { push(.booking(peer.id)) } label: {
               PhoneRow(title: model.owner(peer), detail: bookingLabel(peer.type),
                 symbol: "arrow.left.arrow.right", value: WorkbenchFormat.money(peer.amount, peer.currency), next: true)
             }.buttonStyle(.plain).accessibilityIdentifier("phone.booking.counterpart")
           }
-          ForEach(Array(row.units.enumerated()), id: \.offset) { _, unit in
-            PhoneRow(title: L10n.text(unit.type == "FEE" ? "Fees" : unit.type == "TAX" ? "Taxes" : "Gross amount"),
-                     value: WorkbenchFormat.money(unit.amount, unit.currency))
-          }
         }
       }
-      PhoneAction(title: L10n.text("Edit Transaction"), symbol: "pencil") { push(.editBooking(id)) }.disabled(hidden)
-      if BookingCopyDraft.supports(row, in: model.document) {
-        PhoneAction(title: L10n.text("Duplicate …"), symbol: "plus.square.on.square", prominent: false) {
-          guard let draft = BookingCopyDraft(sourceId: id, document: model.document, stamp: model.stamp) else { return }
-          push(.copyBooking(PhoneBookingCopy(draft: draft)))
-        }.disabled(hidden).accessibilityIdentifier("phone.booking.duplicate")
-      }
+      PhoneAction(title: L10n.text("Edit"), symbol: "pencil") { push(.editBooking(id)) }
+        .disabled(hidden).accessibilityLabel(L10n.text("Edit Transaction"))
       if row.ownerType == "portfolio", row.crossEntryId == nil,
         ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(row.type) {
         PhoneAction(title: L10n.text("Reverse Delivery"), symbol: "arrow.left.arrow.right", prominent: false) {
@@ -401,10 +413,24 @@ struct PhoneBookingDetail: View {
             PhoneDeliveryReversalReview(request: request, close: { reversal = nil })
           }
       }
-      PhoneAction(title: L10n.text("Delete transaction"), symbol: "trash", prominent: false) {
-        deletionStamp = model.stamp
-        deleting = true
-      }.disabled(hidden)
+      PhoneControlGroup {
+        if BookingCopyDraft.supports(row, in: model.document) {
+          Button {
+            guard let draft = BookingCopyDraft(sourceId: id, document: model.document, stamp: model.stamp) else { return }
+            push(.copyBooking(PhoneBookingCopy(draft: draft)))
+          } label: {
+            secondaryAction("Duplicate …", symbol: "plus.square.on.square")
+              .foregroundStyle(PhoneTheme.accent(scheme))
+          }.accessibilityIdentifier("phone.booking.duplicate")
+          if !typeSize.isAccessibilitySize { Divider().frame(height: 18) }
+        }
+        Button(role: .destructive) {
+          deletionStamp = model.stamp
+          deleting = true
+        } label: {
+          secondaryAction("Delete …", symbol: "trash").foregroundStyle(.red)
+        }.accessibilityLabel(L10n.text("Delete transaction"))
+      }.buttonStyle(.borderless).disabled(hidden)
         .confirmationDialog(L10n.text("Delete this transaction?"), isPresented: $deleting, titleVisibility: .visible) {
           Button(L10n.text("Delete transaction"), role: .destructive) {
             if !hidden, let deletionStamp, model.session.requireCurrentDocument(deletionStamp),
@@ -414,6 +440,41 @@ struct PhoneBookingDetail: View {
           Text(L10n.text("Linked entries are deleted together. You can undo this change."))
         }
     } else { PhoneEmpty(title: L10n.text("Transaction is no longer available"), symbol: "tray") }
+  }
+
+  private func bookingField(_ title: String, _ value: String, sensitive: Bool = false, link: Bool = false) -> some View {
+    let layout = typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+      : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+    return layout {
+      Text(L10n.text(title)).foregroundStyle(.secondary)
+        .frame(width: typeSize.isAccessibilitySize ? nil : fieldLabelWidth, alignment: .leading)
+      HStack(spacing: 8) {
+        Group {
+          if sensitive { FinancialValue(value) }
+          else { Text(value) }
+        }.fontWeight(.medium)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .multilineTextAlignment(.leading)
+          .foregroundStyle(link ? PhoneTheme.accent(scheme) : Color.primary)
+        if link {
+          Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary).accessibilityHidden(true)
+        }
+      }
+    }.font(.subheadline)
+      .padding(.horizontal, 14).padding(.vertical, 10)
+      .frame(minHeight: 48)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .contentShape(Rectangle())
+      .accessibilityElement(children: .combine)
+  }
+
+  private func secondaryAction(_ title: String, symbol: String) -> some View {
+    Label(L10n.text(title), systemImage: symbol)
+      .font(.subheadline.weight(.semibold))
+      .frame(maxWidth: .infinity, minHeight: 44)
+      .contentShape(Rectangle())
   }
 }
 

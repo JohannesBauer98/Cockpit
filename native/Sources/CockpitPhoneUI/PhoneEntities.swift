@@ -64,10 +64,8 @@ struct PhoneEntityRow: Identifiable {
 struct PhoneEntityDetail: View {
   @EnvironmentObject private var model: PhoneModel
   let route: PhoneRoute
-  @State private var quoteInterval = false
   let push: (PhoneRoute) -> Void
   let importLedger: (PhoneImportKind, LedgerDetailTarget) -> Void
-  let importQuotes: (String) -> Void
 
   var body: some View {
     switch route {
@@ -149,44 +147,12 @@ struct PhoneEntityDetail: View {
   }
 
   @ViewBuilder private func security(_ row: Security) -> some View {
-    let prices = Dictionary(row.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
-      .values.sorted { $0.date > $1.date }
-    let end = WorkbenchFormat.day(prices.first?.date) ?? Date()
-    let from = WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso) ?? ""
-    PhoneCard {
-      VStack(alignment: .leading, spacing: 8) {
-        if let latest = lastPrice(row) {
-          Text(L10n.text("Latest Quote")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-          FinancialValue(WorkbenchFormat.quote(latest.value, row.currency))
-            .font(.title.weight(.semibold)).monospacedDigit()
-          Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
-        }
-        if prices.isEmpty {
-          Label(L10n.text("No historical quotes"), systemImage: "chart.line.uptrend.xyaxis")
-            .font(.subheadline).foregroundStyle(.secondary)
-        } else {
-          Picker(L10n.text("Quote period"), selection: $quoteInterval) {
-            Text(L10n.text("1 year")).tag(false)
-            Text(L10n.text("All Time", key: "period.all")).tag(true)
-          }.pickerStyle(.segmented).labelsHidden()
-          PriceHistoryChart(points: prices.reversed().compactMap { price in
-            guard quoteInterval || price.date >= from,
-              let day = WorkbenchFormat.day(price.date),
-              let decimal = WorkbenchFormat.decimal(price.value) else { return nil }
-            let value = NSDecimalNumber(decimal: decimal).doubleValue
-            guard value.isFinite else { return nil }
-            return PriceHistoryChart.Point(date: day, value: value, detail: WorkbenchFormat.quote(price.value, row.currency))
-          }, valueLabel: L10n.text("Quote"), chartLabel: L10n.text("Historical Quote Chart"), height: 215)
-          .id(quoteInterval)
-        }
-      }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
-    }
+    PhoneSecurityPositions(securityID: row.id, push: push)
+    PhoneSecurityChart(security: row)
     PhoneCard {
       PhoneRowLink(title: L10n.text("Manage Quotes"), symbol: "list.bullet") {
         push(.quoteHistory(row.id))
       }.accessibilityIdentifier("phone.security.quotes")
-      Divider().padding(.leading, 54)
-      PhoneSecurityPositions(securityID: row.id, push: push)
       Divider().padding(.leading, 54)
       DisclosureGroup {
         PhoneBookingRows(rows: securityLedgerBookings(row.id, document: model.document)
@@ -202,8 +168,6 @@ struct PhoneEntityDetail: View {
       }.accessibilityIdentifier("phone.security.events")
       Divider().padding(.leading, 54)
       PhoneRowLink(title: L10n.text("Edit"), symbol: "pencil") { push(.editEntity(.security, row.id)) }
-      Divider().padding(.leading, 54)
-      PhoneRowLink(title: L10n.text("Import quotes"), symbol: "tablecells") { importQuotes(row.id) }
     }
     if row.retired == true {
       PhoneCard { PhoneRow(title: L10n.text("Inactive"), symbol: "archivebox") }
@@ -212,10 +176,6 @@ struct PhoneEntityDetail: View {
       FinancialContent(minHeight: 48) {
         PhoneCard { PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text") }
       }
-    }
-    PhoneQuoteRefresh(securities: [row])
-    if [row.feed, configuredLatestSecurity(for: row).feed].contains("PP"), !model.ppAccount.signedIn {
-      PhoneAction(title: L10n.text("PP sign-in"), symbol: "person.crop.circle", prominent: false) { push(.ppAccount) }
     }
     if canRepairYahooIndexCurrency(row, in: model.document) {
       PhoneAction(title: L10n.text("Correct index currency …"), symbol: "dollarsign.arrow.circlepath",
@@ -284,13 +244,106 @@ struct PhoneEntityDetail: View {
   }
 }
 
+private struct PhoneSecurityChart: View {
+  @Environment(\.hidesFinancialValues) private var hidden
+  let security: Security
+  @State private var window: Window = .halfYear
+  @State private var inspectedDate: Date?
+
+  private enum Window: Int, CaseIterable, Identifiable {
+    case month = 1, quarter = 3, halfYear = 6, year = 12, all = 0
+
+    var id: Self { self }
+    var title: String {
+      switch self {
+      case .month: L10n.text("1 month")
+      case .quarter: L10n.text("3 months")
+      case .halfYear: L10n.text("6 months")
+      case .year: L10n.text("1 year")
+      case .all: L10n.text("All Time", key: "period.all")
+      }
+    }
+    var compactTitle: String {
+      switch self {
+      case .month: L10n.text("1 mo.")
+      case .quarter: L10n.text("3 mo.")
+      case .halfYear: L10n.text("6 mo.")
+      case .year, .all: title
+      }
+    }
+  }
+
+  var body: some View {
+    let history = Dictionary(security.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+    let end = history.keys.max().flatMap { WorkbenchFormat.day($0) }
+    let start = window == .all ? nil : end.flatMap {
+      WorkbenchFormat.calendar.date(byAdding: .month, value: -window.rawValue, to: $0)
+    }.map(WorkbenchFormat.iso)
+    let points = history.keys.sorted().compactMap { key -> PriceHistoryChart.Point? in
+      guard start.map({ key >= $0 }) ?? true,
+        let price = history[key], let day = WorkbenchFormat.day(key),
+        let decimal = WorkbenchFormat.decimal(price.value) else { return nil }
+      let value = NSDecimalNumber(decimal: decimal).doubleValue
+      guard value.isFinite else { return nil }
+      return PriceHistoryChart.Point(date: day, value: value,
+        detail: WorkbenchFormat.quote(price.value, security.currency))
+    }
+    let inspected = inspectedDate.map(WorkbenchFormat.iso).flatMap { history[$0] }
+    let shown = inspected ?? lastPrice(security)
+
+    PhoneCard {
+      VStack(alignment: .leading, spacing: 10) {
+        PhoneControlGroup {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(L10n.text("Price history")).font(.subheadline.weight(.semibold))
+              .foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+            if let shown {
+              FinancialValue(WorkbenchFormat.quote(shown.value, security.currency))
+                .font(.title.weight(.semibold)).monospacedDigit()
+                .accessibilityIdentifier("phone.security.chart-value")
+              Text(WorkbenchFormat.dayLabel(shown.date)).font(.caption).foregroundStyle(.secondary)
+                .accessibilityIdentifier("phone.security.chart-date")
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading)
+          if !history.isEmpty { windowMenu }
+        }
+        if history.isEmpty {
+          Label(L10n.text("No historical quotes"), systemImage: "chart.line.uptrend.xyaxis")
+            .font(.subheadline).foregroundStyle(.secondary)
+        } else {
+          FinancialContent(minHeight: 215) {
+            PriceHistoryChart(points: points, valueLabel: L10n.text("Quote"),
+              chartLabel: L10n.text("Historical Quote Chart"), height: 215,
+              allowsTouchScrubbing: true, inspectedDate: $inspectedDate)
+              .id(window)
+          }
+        }
+      }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .onChange(of: hidden) { inspectedDate = nil }
+    .onChange(of: window) { inspectedDate = nil }
+  }
+
+  private var windowMenu: some View {
+    Menu {
+      Picker(L10n.text("Quote period"), selection: $window) {
+        ForEach(Window.allCases) { Text($0.title).tag($0) }
+      }
+    } label: {
+      PhoneCompactLabel(title: window.compactTitle, symbol: "calendar", compact: true, menuChevron: true)
+    }
+    .accessibilityLabel(L10n.text("Quote period")).accessibilityValue(window.title)
+    .accessibilityIdentifier("phone.security.quote-period")
+    .fixedSize(horizontal: true, vertical: false)
+  }
+}
+
 struct PhoneEntityEditor: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let kind: PhoneEntity
   let id: String?
-  let suggested: Security?
   let close: () -> Void
 
   @State private var expected: DocumentStamp
@@ -316,11 +369,10 @@ struct PhoneEntityEditor: View {
 
   let onDelete: () -> Void
 
-  init(kind: PhoneEntity, id: String?, suggested: Security? = nil, stamp: DocumentStamp, close: @escaping () -> Void,
+  init(kind: PhoneEntity, id: String?, stamp: DocumentStamp, close: @escaping () -> Void,
        onDelete: @escaping () -> Void) {
     self.kind = kind
     self.id = id
-    self.suggested = suggested
     self.close = close
     self.onDelete = onDelete
     _expected = State(initialValue: stamp)
@@ -495,16 +547,7 @@ struct PhoneEntityEditor: View {
     if kind == .security {
       securityAttributes = SecurityAttributeDraft(
         definitions: document.securityAttributeDefinitions ?? [],
-        values: (suggested ?? model.security(id))?.typedAttributes)
-    }
-    if let suggested {
-      name = suggested.name
-      currency = suggested.currency
-      ticker = suggested.ticker ?? ""
-      isin = suggested.isin ?? ""
-      wkn = suggested.wkn ?? ""
-      quoteSource = SecurityQuoteDraft(suggested)
-      return
+        values: model.security(id)?.typedAttributes)
     }
     guard let id else { return }
     name = kind.rows(document).first { $0.id == id }?.name ?? ""
@@ -538,7 +581,7 @@ struct PhoneEntityEditor: View {
     guard kind != .plan, !hidden, model.session.requireCurrentDocument(expected) else { return }
     do {
       let name = try WorkbenchFormat.validatedName(name)
-      let id = id ?? suggested?.id ?? UUID().uuidString
+      let id = id ?? UUID().uuidString
       let ok = model.session.updateDocument("Updated portfolio details", statusMessage: L10n.text("Saved locally")) { document in
         switch kind {
         case .security:
@@ -546,7 +589,7 @@ struct PhoneEntityEditor: View {
           if self.id != nil, current == nil {
             throw ViewInputError(L10n.text("This security has been removed."))
           }
-          var row = current ?? suggested ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
+          var row = current ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
           let currency = try WorkbenchFormat.validatedCurrency(currency)
           try validateSecurityQuoteCurrency(currency, previous: row, current: current,
             ticker: ticker, feed: quoteSource.feed, document: document)
@@ -554,15 +597,9 @@ struct PhoneEntityEditor: View {
           row.currency = currency
           row.note = optional(note)
           row.ticker = optional(ticker)
-          row.isin = try validatedSecurityISIN(isin, previous: (current ?? suggested)?.isin)
+          row.isin = try validatedSecurityISIN(isin, previous: current?.isin)
           row.wkn = optional(wkn.uppercased())
           if retired || row.retired != nil { row.retired = retired }
-          if let suggested {
-            let quote = discoveryInitialQuote(suggested.latest, details: suggested.latestDetails,
-              sourceCurrency: suggested.currency, confirmedCurrency: row.currency)
-            row.latest = quote.price
-            row.latestDetails = quote.details
-          }
           try quoteSource.apply(to: &row, original: current)
           try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
           put(row, into: &document.securities)

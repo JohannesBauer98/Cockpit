@@ -247,15 +247,22 @@ struct PhoneCompactLabel: View {
   let symbol: String
   var strong = false
   var iconOnly = false
+  var compact = false
+  var menuChevron = false
 
   var body: some View {
     Group {
       if iconOnly { Image(systemName: symbol) }
-      else { Label(title, systemImage: symbol) }
+      else if menuChevron {
+        HStack(spacing: 5) {
+          Label(title, systemImage: symbol)
+          Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+        }
+      } else { Label(title, systemImage: symbol) }
     }
-      .font(.subheadline.weight(.semibold))
+      .font((compact ? Font.caption : .subheadline).weight(.semibold))
       .foregroundStyle(strong ? Color.white : PhoneTheme.accent(scheme))
-      .padding(.horizontal, iconOnly ? 0 : 12).padding(.vertical, 6)
+      .padding(.horizontal, iconOnly ? 0 : compact ? 8 : 12).padding(.vertical, 6)
       .frame(minWidth: 44, minHeight: 44)
       .background(strong ? PhoneTheme.ink : PhoneTheme.accent(scheme).opacity(0.11),
                   in: RoundedRectangle(cornerRadius: 12))

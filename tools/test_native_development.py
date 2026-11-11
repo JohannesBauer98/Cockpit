@@ -36,7 +36,7 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_verify_cannot_inherit_a_partial_suite_and_uses_debug(self):
         with patch.dict(os.environ, {'PP_CHECK_MODULES': 'core', 'PP_CHECK_SUITES': 'core.small', 'PP_VIEW_SUITES': 'view.small'}), patch('dev.subprocess.run') as run:
-            dev.main(['verify'])
+            dev.main(['verify', '--platform', 'macos'])
         self.assertEqual(run.call_count, 4)
         for call in run.call_args_list:
             for selector in ('PP_CHECK_MODULES', 'PP_CHECK_SUITES', 'PP_VIEW_SUITES'):
@@ -50,8 +50,38 @@ class DevelopmentTests(unittest.TestCase):
     def test_failure_stops_verification_before_app_build(self):
         with patch('dev.subprocess.run', side_effect=subprocess.CalledProcessError(7, 'checks')) as run:
             with self.assertRaises(subprocess.CalledProcessError):
-                dev.main(['verify'])
+                dev.main(['verify', '--platform', 'macos'])
         self.assertEqual(run.call_count, 1)
+
+    def test_iphone_only_does_not_build_or_launch_mac_even_with_open(self):
+        with patch('dev.run_step') as step:
+            dev.main(['verify', '--open', 'native/Sources/CockpitPhoneUI/PhoneHoldings.swift'])
+        commands = [call.args[1][1:] for call in step.call_args_list]
+        self.assertEqual([command[0] for command in commands], ['-m', 'tools/test-phone.py', 'tools/build-phone.py'])
+        self.assertEqual(commands[1:], [
+            ['tools/test-phone.py', '--create'], ['tools/build-phone.py', '--sdk', 'iphoneos']])
+
+    def test_mac_only_does_not_verify_iphone_or_launch_by_default(self):
+        with patch('dev.run_step') as step:
+            dev.main(['verify', 'native/Sources/CockpitApp/AppShell/AppShell.swift'])
+        self.assertEqual([call.args[1][1] for call in step.call_args_list],
+                         ['tools/check-native.py', 'native/UITests/check.py', '-m', 'tools/build-native.py'])
+
+    def test_shared_change_verifies_both_with_an_optional_isolated_mac_launch(self):
+        path = 'native/Modules/App/AppSession/DocumentSession.swift'
+        plan = dev.affected_plan(None, [path])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            with patch('dev.ROOT', root), patch('dev.affected_plan', return_value=plan), patch('dev.run_step') as step:
+                dev.main(['verify', '--open', path])
+            commands = [call.args[1] for call in step.call_args_list]
+            self.assertEqual([cmd[1] for cmd in commands[:-1]], [
+                'tools/check-native.py', 'native/UITests/check.py', '-m', 'tools/build-native.py',
+                'tools/test-phone.py', 'tools/build-phone.py'])
+            self.assertEqual(commands[-1][:3], ['open', '-n', '--env'])
+            data = Path(commands[-1][3].removeprefix('COCKPIT_DATA_DIR='))
+            self.assertTrue(data.is_dir())
+            self.assertEqual(data.parent, root / '.local')
 
     def test_launch_creates_fresh_local_directories_and_can_reuse_one(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -11,18 +11,19 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
-    "market-data", "index-currency-repair",
-    "security-detail", "security-discovery", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
-    "booking-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
+    "market-data", "quote-refresh", "index-currency-repair",
+    "securities-holdings", "security-detail", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
   static func make(_ id: String, fixture: URL, directory: URL) throws -> (PhoneModel, PhoneRoute, PhoneImportKind) {
-    let model = PhoneModel(directory: directory, sampleURL: fixture, preview: true)
+    let model = PhoneModel(directory: directory, sampleURL: fixture, preview: true,
+      showsPreviewHoldings: id == "securities-holdings")
     if id == "launch" { return (model, .documents, .backup) }
     model.openSample()
     guard model.isReady, model.error == nil, let account = model.document.accounts.first,
@@ -53,6 +54,7 @@ import PortfolioIO
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
       case "market-data": route = .marketData
+      case "quote-refresh": route = .quoteRefresh
       case "index-currency-repair":
         let id = "preview-yahoo-index"
         _ = model.session.updateDocument("Preview index currency correction", statusMessage: nil) { document in
@@ -63,8 +65,8 @@ import PortfolioIO
           document.securities.append(index)
         }
         route = .indexCurrencyRepair(id)
+      case "securities-holdings": route = .section(.securities)
       case "security-detail": route = .security(security.id)
-      case "security-discovery": route = .securityDiscovery
       case "security-market":
         _ = model.session.updateDocument("Preview provider configuration", statusMessage: nil) { document in
           document.securities[0].ticker = "TESTX"
@@ -90,6 +92,7 @@ import PortfolioIO
       case "group-detail": route = .group(group.id)
       case "watchlist-detail": route = .watchlist(watchlist.id)
       case "plan-detail": route = .plan(plan.id)
+      case "booking-trade-detail": route = .booking(buy.id)
       case "booking-detail": route = .booking(firstBooking.id)
       case "booking-copy":
         guard let source = model.document.transactions.first(where: { BookingCopyDraft.supports($0, in: model.document) }),
@@ -153,6 +156,7 @@ import PortfolioIO
       case "backup-restore": route = .confirmBackup
       case "overview-privacy": model.hidden = true; route = .home
       case "overview-dark": route = .home
+      case "overview-ytd": model.period = .yearToDate; route = .home
       case "holdings": route = .holdings
       case "holding-detail":
         guard let holding = model.overview?.holdings.first

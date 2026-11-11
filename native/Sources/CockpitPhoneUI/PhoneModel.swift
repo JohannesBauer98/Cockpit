@@ -19,6 +19,13 @@ import PortfolioPersistence
   let planning = PlanningStore()
   let sampleURL: URL?
   private let preview: Bool
+  let showsPreviewHoldings: Bool
+  private let reportPreferences: UserDefaults?
+  private enum ReportPreference {
+    static let period = "phone.report.period"
+    static let customStart = "phone.report.customStart"
+    static let customEnd = "phone.report.customEnd"
+  }
   private var subscription: AnyCancellable?
   private var reportTask: Task<Void, Never>?
   private var providerTask: Task<Void, Never>?
@@ -27,12 +34,20 @@ import PortfolioPersistence
   let dividendDownloads: DividendDownloads
   private let quoteDownloads: QuoteDownloads
   private let downloadRates: @MainActor () async throws -> [ExchangeRate]
-  let searchSecurities: @MainActor (String, String, String?) async throws -> SecuritySearchResponse
   let ppAccount: PhonePPAccountSession
   private var importTask: Task<Void, Never>?
   private var currentReport = UUID()
 
   @Published var error: String?
+  enum FileLoad {
+    case portfolio, importFile
+
+    var title: String {
+      L10n.text(self == .portfolio ? "Opening portfolio…" : "Reading import file…")
+    }
+  }
+
+  @Published private(set) var fileLoad: FileLoad?
   @Published var status = ""
   @Published var overview: Overview?
   @Published var reportError: String?
@@ -50,9 +65,21 @@ import PortfolioPersistence
   @Published private(set) var dividendWarnings: [String] = []
   @Published private(set) var dividendStatus: String?
   @Published var analyzing = false
-  @Published var period: ReportPeriod = .all { didSet { refresh() } }
-  @Published var valuationDate: Date { didSet { refresh() } }
-  @Published var customStartDate: Date { didSet { if period == .custom { refresh() } } }
+  @Published var period: ReportPeriod {
+    didSet {
+      reportPreferences?.set(period.rawValue, forKey: ReportPreference.period)
+      saveCustomPeriod()
+      refresh()
+    }
+  }
+  @Published var valuationDate: Date {
+    didSet { saveCustomPeriod(); refresh() }
+  }
+  @Published var customStartDate: Date {
+    didSet {
+      if period == .custom { saveCustomPeriod(); refresh() }
+    }
+  }
   @Published var costMethod = "fifo" { didSet { refresh() } }
   @Published var reportScopeSelection: ReportScopeSelection = .client { didSet { refresh() } }
   @Published var xmlRequest: DocumentSession.XMLImportRequest?
@@ -86,22 +113,29 @@ import PortfolioPersistence
     self?.flexDraft = nil
   } }
 
-  init(directory: URL, sampleURL: URL?, preview: Bool = false, quoteDownloads: QuoteDownloads = QuoteDownloads(),
+  init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false, reportPreferences: UserDefaults? = .standard,
+       quoteDownloads: QuoteDownloads = QuoteDownloads(),
        dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
-       downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() },
-       searchSecurities: @escaping @MainActor (String, String, String?) async throws -> SecuritySearchResponse = {
-         try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
-       }) {
-    self.searchSecurities = searchSecurities
+       downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() }) {
     self.dividendDownloads = dividendDownloads
     self.quoteDownloads = quoteDownloads
     self.downloadRates = downloadRates
     self.ppAccount = ppAccount ?? PhonePPAccountSession(preview: preview)
     self.sampleURL = sampleURL
     self.preview = preview
+    self.showsPreviewHoldings = showsPreviewHoldings
+    let preferences = preview ? nil : reportPreferences
+    self.reportPreferences = preferences
     let today = preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()
-    valuationDate = today
-    customStartDate = Calendar.current.date(byAdding: .year, value: -1, to: today) ?? today
+    let savedPeriod = preferences?.string(forKey: ReportPreference.period).flatMap(ReportPeriod.init(rawValue:)) ?? .all
+    let custom = savedPeriod == .custom
+    let savedEnd = custom ? preferences?.object(forKey: ReportPreference.customEnd) as? Date : nil
+    let savedStart = custom ? preferences?.object(forKey: ReportPreference.customStart) as? Date : nil
+    let end = savedEnd ?? today
+    period = savedPeriod
+    valuationDate = end
+    let start = savedStart ?? Calendar.current.date(byAdding: .year, value: -1, to: end) ?? end
+    customStartDate = min(start, end)
     session = DocumentSession(dataDirectory: directory, catalogDefaults: nil, runBackgroundWork: !preview)
     session.model = self
     session.didActivate = { [weak self] in self?.updateQuotesAfterOpening() }
@@ -109,6 +143,12 @@ import PortfolioPersistence
     imports.model = session
     planning.model = session
     subscription = session.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+  }
+
+  private func saveCustomPeriod() {
+    guard period == .custom else { return }
+    reportPreferences?.set(min(customStartDate, valuationDate), forKey: ReportPreference.customStart)
+    reportPreferences?.set(valuationDate, forKey: ReportPreference.customEnd)
   }
 
   var document: PortfolioDocument { session.document }
@@ -384,8 +424,43 @@ import PortfolioPersistence
     }
   }
 
-  func open(_ entry: RecentPortfolio) {
-    session.openDatabase(entry.url)
+  func openRecent(_ entry: RecentPortfolio) {
+    if let active = session.activeDatabaseURL, PortfolioStore.refersToSameFile(active, entry.url) {
+      session.openDatabase(entry.url)
+      return
+    }
+    guard canReplaceSession() else { return }
+    withFileLoad(.portfolio) {
+      let identity = self.session.documentIdentity
+      let prepared = try await DocumentSession.prepareDatabaseOpen(entry.url)
+      guard self.canFinishOpening(identity) else { return }
+      self.session.activatePreparedDatabase(prepared, replacing: nil)
+    }
+  }
+
+  private func withFileLoad(_ kind: FileLoad, operation: @escaping @MainActor () async throws -> Void) {
+    guard fileLoad == nil else { return }
+    fileLoad = kind
+    error = nil
+    Task {
+      defer { fileLoad = nil }
+      do {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--phone-test-observe-file-loading") {
+          try await Task.sleep(for: .seconds(2))
+        }
+        #endif
+        try await operation()
+      } catch { self.error = error.localizedDescription }
+    }
+  }
+
+  private func canFinishOpening(_ identity: UUID) -> Bool {
+    guard session.documentIdentity == identity else {
+      error = L10n.text("The portfolio changed while you were choosing a file or confirming the action. Please start again.")
+      return false
+    }
+    return canReplaceSession()
   }
 
   func create(_ name: String) {
@@ -398,6 +473,42 @@ import PortfolioPersistence
     } catch { self.error = error.localizedDescription }
   }
 
+  func loadSample() {
+    guard let sampleURL, canReplaceSession() else { return }
+    withFileLoad(.portfolio) {
+      self.create(L10n.text("Example portfolio"))
+      guard self.isReady, self.error == nil else { return }
+      try await self.loadXMLRequest(sampleURL)
+    }
+  }
+
+  func loadBackup(_ source: URL, replacing entry: RecentPortfolio? = nil) {
+    guard canReplaceSession() else { return }
+    withFileLoad(.portfolio) {
+      let identity = self.session.documentIdentity
+      let folder = self.session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+      let url = folder.appendingPathComponent(source.lastPathComponent)
+      var accepted = false
+      defer { if !accepted { try? FileManager.default.removeItem(at: folder) } }
+      let prepared = try await DocumentSession.prepareDatabaseOpen(url) {
+        let access = source.startAccessingSecurityScopedResource()
+        defer { if access { source.stopAccessingSecurityScopedResource() } }
+        try Self.copyStandaloneBackup(from: source, to: url)
+      }
+      guard self.canFinishOpening(identity) else { return }
+      self.session.activatePreparedDatabase(prepared, replacing: entry)
+      accepted = true
+    }
+  }
+
+  private nonisolated static func copyStandaloneBackup(from source: URL, to url: URL) throws {
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try FileManager.default.copyItem(at: source, to: url)
+    try validateStandaloneHeader(url)
+    _ = try PortfolioStore.readBackup(url)
+  }
+
+  #if DEBUG
   func openSample() {
     guard let sampleURL else { return }
     create(L10n.text("Example portfolio"))
@@ -405,18 +516,17 @@ import PortfolioPersistence
     receiveXML(sampleURL)
   }
 
-  func openBackup(_ source: URL, replacing entry: RecentPortfolio? = nil) throws {
+  func openBackup(_ source: URL) throws {
     guard canReplaceSession() else { return }
     let folder = session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     let url = folder.appendingPathComponent(source.lastPathComponent)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    var accepted = false
-    defer { if !accepted { try? FileManager.default.removeItem(at: folder) } }
-    try FileManager.default.copyItem(at: source, to: url)
-    _ = try readStandaloneBackup(url)
-    session.openDatabase(url, replacing: entry)
-    accepted = session.activeDatabaseURL == url.standardizedFileURL
+    defer {
+      if session.activeDatabaseURL != url.standardizedFileURL { try? FileManager.default.removeItem(at: folder) }
+    }
+    try Self.copyStandaloneBackup(from: source, to: url)
+    session.openDatabase(url)
   }
+  #endif
 
   struct BackupRestoreRequest {
     let expected: DocumentStamp
@@ -425,11 +535,21 @@ import PortfolioPersistence
     let document: PortfolioDocument
   }
 
-  func reviewBackup(_ url: URL, expected: DocumentStamp) throws -> BackupRestoreRequest? {
-    guard canReplaceSession(), session.requireCurrentDocument(expected) else { return nil }
-    let backup = try readStandaloneBackup(url)
-    return BackupRestoreRequest(expected: expected, filename: url.lastPathComponent,
-      name: backup.name, document: backup.document)
+  func loadBackupReview(
+    _ url: URL, expected: DocumentStamp, show: @escaping @MainActor (BackupRestoreRequest) -> Void
+  ) {
+    guard canReplaceSession(), session.requireCurrentDocument(expected) else { return }
+    withFileLoad(.importFile) {
+      let backup = try await Task.detached(priority: .userInitiated) {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        try Self.validateStandaloneHeader(url)
+        return try PortfolioStore.readBackup(url)
+      }.value
+      guard self.session.requireCurrentDocument(expected), self.canReplaceSession() else { return }
+      show(BackupRestoreRequest(expected: expected, filename: url.lastPathComponent,
+        name: backup.name, document: backup.document))
+    }
   }
 
   func applyBackup(_ request: BackupRestoreRequest) -> Bool {
@@ -440,16 +560,16 @@ import PortfolioPersistence
     return true
   }
 
-  private func readStandaloneBackup(_ url: URL) throws -> (document: PortfolioDocument, name: String) {
+  private nonisolated static func validateStandaloneHeader(_ url: URL) throws {
     // Exported Cockpit backups use rollback journaling. A WAL database copied
     // from a live document could be missing changes in its sidecar.
     let header = try FileHandle(forReadingFrom: url)
     defer { try? header.close() }
     let bytes = try header.read(upToCount: 20) ?? Data()
-    guard bytes.count == 20, bytes[18] == 1, bytes[19] == 1 else {
+    guard bytes.count == 20, bytes.starts(with: "SQLite format 3\0".utf8),
+      bytes[18] == 1, bytes[19] == 1 else {
       throw ViewInputError(L10n.text("Choose a standalone backup exported by Cockpit."))
     }
-    return try PortfolioStore.readBackup(url)
   }
 
   private func canReplaceSession() -> Bool {
@@ -460,12 +580,26 @@ import PortfolioPersistence
     return true
   }
 
+  func loadXML(_ url: URL) {
+    withFileLoad(.importFile) { try await self.loadXMLRequest(url) }
+  }
+
+  private func loadXMLRequest(_ url: URL) async throws {
+    let request = try await session.prepareXMLImportInBackground(url)
+    guard session.requireCurrentDocument(request.expected) else { return }
+    acceptXMLRequest(request)
+  }
+
+  #if DEBUG
   func receiveXML(_ url: URL) {
-    do {
-      let request = try session.prepareXMLImport(url)
-      if request.replacesData { xmlRequest = request }
-      else { session.applyXMLImport(request) }
-    } catch { self.error = error.localizedDescription }
+    do { acceptXMLRequest(try session.prepareXMLImport(url)) }
+    catch { self.error = error.localizedDescription }
+  }
+  #endif
+
+  private func acceptXMLRequest(_ request: DocumentSession.XMLImportRequest) {
+    if request.replacesData { xmlRequest = request }
+    else { session.applyXMLImport(request) }
   }
 
   private enum ImportPreparation: Sendable {

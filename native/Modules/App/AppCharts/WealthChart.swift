@@ -13,6 +13,7 @@ package struct WealthChart: View {
   package var valueLabel = L10n.text("Portfolio Value")
   package var chartLabel = L10n.text("Portfolio Value Over Time")
   package var chartHeight: CGFloat = 225
+  private let allowsTouchScrubbing: Bool
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
@@ -86,7 +87,7 @@ package struct WealthChart: View {
             ChartSelectionRule(date: date)
           }
         }
-        .chartPointerSelection($selection) { proxy, location, _ in
+        .chartPointerSelection($selection, allowsTouchScrubbing: allowsTouchScrubbing) { proxy, location, _ in
           nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
         }
         .workbenchDateAxis(spansYears: spansYears)
@@ -97,9 +98,12 @@ package struct WealthChart: View {
         }
         .frame(height: chartHeight)
         .accessibilityLabel(returnSeries ? L10n.text("Time-Weighted Rate of Return") : chartLabel)
+        .accessibilityIdentifier("chart.wealth.plot")
         ChartDetailStrip(
           title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
-          values: masksAmounts ? [] : selectedPoint.map(detailValues) ?? [])
+          values: masksAmounts ? [] : selectedPoint.map(detailValues) ?? [],
+          allowsTouchScrubbing: allowsTouchScrubbing)
+          .accessibilityIdentifier("chart.wealth.detail")
         if !returnSeries && showCapital {
           HStack(spacing: 14) {
             Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
@@ -142,7 +146,8 @@ package struct WealthChart: View {
   package init(
     points: [TimelinePoint], currency: String, returnSeries: Bool = false, showCapital: Bool = true,
     valueLabel: String = L10n.text("Portfolio Value"),
-    chartLabel: String = L10n.text("Portfolio Value Over Time"), chartHeight: CGFloat = 225
+    chartLabel: String = L10n.text("Portfolio Value Over Time"), chartHeight: CGFloat = 225,
+    allowsTouchScrubbing: Bool = false
   ) {
     self.points = points
     self.currency = currency
@@ -151,5 +156,6 @@ package struct WealthChart: View {
     self.valueLabel = valueLabel
     self.chartLabel = chartLabel
     self.chartHeight = chartHeight
+    self.allowsTouchScrubbing = allowsTouchScrubbing
   }
 }

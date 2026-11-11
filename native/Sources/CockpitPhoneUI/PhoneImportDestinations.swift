@@ -126,7 +126,7 @@ struct PhoneImportDestinations: View {
             Picker(L10n.text("Security"), selection: $options.security) {
               Text(L10n.text("None")).tag("")
               ForEach(model.document.securities) { Text($0.name).tag($0.id) }
-            }.padding(13)
+            }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.import.quote-security")
           }
         }
       }

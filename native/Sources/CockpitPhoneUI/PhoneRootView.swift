@@ -13,7 +13,7 @@ import UIKit
 
 enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
-  case section(AppSection), watchlistAll, securityDiscovery, discoveredSecurity(PhoneDiscoveredSecurity)
+  case section(AppSection), watchlistAll
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case holdings, holding(PhoneHoldingKey), trade(PhoneTradeSelection)
   case benchmark, riskReturn, performanceBreakdown(PhonePerformanceBreakdownPage)
@@ -22,7 +22,7 @@ enum PhoneRoute: Hashable {
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
   case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
   case newContextBooking(BookingContext)
-  case marketData, indexCurrencyRepair(String?)
+  case marketData, quoteRefresh, indexCurrencyRepair(String?)
   case booking(String), copyBooking(PhoneBookingCopy), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys, ppAccount
 
   var title: String {
@@ -39,8 +39,6 @@ enum PhoneRoute: Hashable {
     case .confirmBackup: L10n.text("Restore database backup")
     case .section(let section): section.phoneTitle
     case .security: L10n.text("Security Details")
-    case .securityDiscovery: L10n.text("Search Securities")
-    case .discoveredSecurity: L10n.text("Add security")
     case .account: L10n.text("Account details")
     case .portfolio: L10n.text("Portfolio details")
     case .group: L10n.text("Account Group")
@@ -66,6 +64,7 @@ enum PhoneRoute: Hashable {
     case .editEntity(let kind, let id): id == nil ? L10n.text("Add %@", kind.title) : L10n.text("Edit %@", kind.title)
     case .history: L10n.text("History")
     case .marketData: L10n.text("Data freshness")
+    case .quoteRefresh: L10n.text("Update quotes")
     case .indexCurrencyRepair: L10n.text("Correct index currency")
     case .onboarding: L10n.text("Get started")
     case .apiKeys: L10n.text("Provider API keys")
@@ -114,12 +113,16 @@ private struct PhoneExportRequest: Identifiable {
 @MainActor public struct PhoneRootView: View {
   @Environment(\.colorScheme) private var scheme
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.dynamicTypeSize) private var typeSize
   @StateObject private var model: PhoneModel
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
   @State private var path: [PhoneRoute]
   @State private var importKind = PhoneImportKind.backup
   @State private var isImporting = false
+  #if os(iOS)
+  @State private var isChoosingBackup = false
+  #endif
   @State private var importStamp: DocumentStamp?
   @State private var restoresCurrentPortfolio = false
   @State private var backupToRestore: PhoneModel.BackupRestoreRequest?
@@ -127,6 +130,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var isExporting = false
   @State private var exportRequest: PhoneExportRequest?
   @State private var exportedFilename: String?
+  @State private var showsSecuritiesHoldings = false
   @State private var showsClassifications = false
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
@@ -153,8 +157,9 @@ private struct PhoneExportRequest: Identifiable {
     if let index = args.firstIndex(of: "--phone-test-session"), args.indices.contains(index + 1),
       let token = UUID(uuidString: args[index + 1]) {
       let data = URL.applicationSupportDirectory.appendingPathComponent("UITests/\(token)", isDirectory: true)
+      let preferences = UserDefaults(suiteName: "Cockpit.UITests.\(token)")
       if args.contains("--phone-test-pp-account") {
-        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL,
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences,
           ppAccount: PhoneTestPPStorage.account()), route: .home)
       } else if args.contains("--phone-test-market-data") {
         var downloads = QuoteDownloads()
@@ -173,7 +178,8 @@ private struct PhoneExportRequest: Identifiable {
             {"dividends":[{"exDate":"2025-06-24","payDate":"2025-06-27","amount":3.42,"currency":"EUR"}]}
             """.utf8))
         }
-        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, quoteDownloads: downloads,
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences,
+          quoteDownloads: downloads,
           dividendDownloads: dividendDownloads, downloadRates: {
             [
               ExchangeRate(date: "2025-01-02", baseCurrency: "EUR", currency: "USD", rate: "1.02"),
@@ -182,16 +188,10 @@ private struct PhoneExportRequest: Identifiable {
               ExchangeRate(date: "2025-06-27", baseCurrency: "EUR", currency: "CHF", rate: "0.94"),
               ExchangeRate(date: "2025-06-30", baseCurrency: "EUR", currency: "CHF", rate: "0.95"),
             ]
-          }, searchSecurities: { query, _, _ in
-            SecuritySearchResponse(results: query == "TESTX" ? [
-              SecuritySearchResult(provider: "YAHOO", symbol: "TESTX", name: "Synthetic listing",
-                currency: "EUR", isin: "DE000SYNTH01", exchange: "Test exchange"),
-            ] : [])
           }), route: .home)
       } else {
-        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences), route: .home)
       }
-      let preferences = UserDefaults(suiteName: "Cockpit.UITests.\(token)")
       _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues", store: preferences)
       _showsInactiveAssets = AppStorage(wrappedValue: false, "showsInactiveAssets", store: preferences)
       return
@@ -205,14 +205,18 @@ private struct PhoneExportRequest: Identifiable {
   init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup) {
     _model = StateObject(wrappedValue: model)
     let ancestor: PhoneRoute = switch route {
-    case .security, .securityDiscovery, .discoveredSecurity, .quoteHistory, .quoteEditor,
+    case .security, .quoteHistory, .quoteEditor,
       .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)
     case .booking, .copyBooking, .editBooking, .journal, .newLedgerBooking: .section(.transactions)
+    case .benchmark, .riskReturn, .performanceBreakdown, .chartProfiles(.performance): .section(.performance)
+    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings): .menu
     default: .home
     }
-    let startsAtRoot = [.home, .documents, .menu, .section(.securities), .section(.transactions)].contains(route)
+    let startsAtRoot = [.home, .documents, .menu, .section(.securities), .section(.transactions),
+      .section(.performance)].contains(route)
     _path = State(initialValue: startsAtRoot ? [route] : [ancestor, route])
     _importKind = State(initialValue: kind)
+    _showsSecuritiesHoldings = State(initialValue: model.showsPreviewHoldings)
     if route == .benchmark, model.isPreview {
       _selectedBenchmark = State(initialValue: model.document.securities.first?.id ?? "")
     }
@@ -295,6 +299,13 @@ private struct PhoneExportRequest: Identifiable {
         if model.isReady { bottomBar }
       }
     }
+    .allowsHitTesting(model.fileLoad == nil)
+    .accessibilityHidden(model.fileLoad != nil)
+    .overlay {
+      if let fileLoad = model.fileLoad {
+        PhonePortfolioLoading(title: fileLoad.title)
+      }
+    }
     .background(PhoneTheme.canvas(scheme).ignoresSafeArea())
     #if os(iOS)
     .background(PhonePPBrowser(account: model.ppAccount).frame(width: 0, height: 0))
@@ -309,8 +320,18 @@ private struct PhoneExportRequest: Identifiable {
     .task {
       let arguments = ProcessInfo.processInfo.arguments
       if arguments.contains("--phone-test-session"), arguments.contains("--phone-test-open-example"), !model.isReady {
-        model.openSample()
+        model.loadSample()
       }
+    }
+    #endif
+    #if os(iOS)
+    .background {
+      PhoneBackupPicker(isRequested: isChoosingBackup) { urls in
+        isChoosingBackup = false
+        readFiles(.success(urls))
+      }
+      .frame(width: 0, height: 0)
+      .accessibilityHidden(true)
     }
     #endif
     .fileImporter(isPresented: $isImporting, allowedContentTypes: importKind.types,
@@ -328,6 +349,7 @@ private struct PhoneExportRequest: Identifiable {
       if id != nil { isExporting = true }
     }
     .onChange(of: model.session.documentIdentity) {
+      showsSecuritiesHoldings = false
       selectedTaxonomy = ""
       selectedDashboard = ""
       exportedFilename = nil
@@ -423,7 +445,7 @@ private struct PhoneExportRequest: Identifiable {
     for ancestor in path.reversed() {
       switch ancestor {
       case .home, .section(.overview): return .home
-      case .section(.securities), .section(.transactions): return ancestor
+      case .section(.securities), .section(.transactions), .section(.performance): return ancestor
       case .menu, .section: return .menu
       default: continue
       }
@@ -434,6 +456,9 @@ private struct PhoneExportRequest: Identifiable {
   private var bottomBar: some View {
     HStack(spacing: 4) {
       tab(.home, title: L10n.text("Overview"), icon: "chart.xyaxis.line", selected: selectedTab == .home)
+      tab(.section(.performance), title: L10n.text("Performance"), icon: "gauge.with.dots.needle.50percent",
+          selected: selectedTab == .section(.performance))
+        .accessibilityIdentifier("phone.tab.performance")
       tab(.section(.securities), title: L10n.text("Securities"), icon: "chart.bar.xaxis",
           selected: selectedTab == .section(.securities))
         .accessibilityIdentifier("phone.tab.securities")
@@ -456,7 +481,9 @@ private struct PhoneExportRequest: Identifiable {
         Image(systemName: icon).font(.system(size: 18, weight: selected ? .semibold : .regular))
           .accessibilityHidden(true)
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
-          .multilineTextAlignment(.center).lineLimit(2)
+          .multilineTextAlignment(.center)
+          .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+          .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.82)
       }.foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
         .frame(maxWidth: .infinity, minHeight: 49).contentShape(Rectangle())
     }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
@@ -514,7 +541,7 @@ private struct PhoneExportRequest: Identifiable {
     case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
     case .section(let section):
       PhoneSectionPage(showsClassifications: $showsClassifications, selectedTaxonomy: $selectedTaxonomy,
-        section: section, tradeFilters: $tradeFilters, push: push)
+        showsSecuritiesHoldings: $showsSecuritiesHoldings, section: section, tradeFilters: $tradeFilters, push: push)
     case .importSetup:
       PhoneImportDestinations(options: $importOptions, flexTargets: $flexTargets,
         kind: importKind, contextualLedger: contextualLedger, choose: { choose(importKind) })
@@ -553,13 +580,6 @@ private struct PhoneExportRequest: Identifiable {
         }.accessibilityIdentifier("phone.backup.apply")
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
       }
-    case .securityDiscovery:
-      PhoneSecurityDiscovery(push: push)
-    case .discoveredSecurity(let draft):
-      PhoneEntityEditor(kind: .security, id: nil, suggested: draft.security, stamp: model.stamp, close: {
-        back()
-        push(.security(draft.security.id))
-      }, onDelete: back)
     case .securityEvents(let id):
       PhoneSecurityEvents(securityID: id, push: push)
     case .securityNote(let id, let index):
@@ -578,7 +598,7 @@ private struct PhoneExportRequest: Identifiable {
     case .stockSplit(let id):
       PhoneStockSplit(securityID: id, close: back)
     case .quoteHistory(let id):
-      PhoneQuoteHistory(securityID: id, push: push, importQuotes: { beginImport(.quotes, security: id) })
+      PhoneQuoteHistory(securityID: id, push: push)
     case .quoteEditor(let id, let target, let day):
       if let security = model.security(id) {
         let original = target == .latest ? security.latest : security.prices.first { $0.date == day }
@@ -616,8 +636,7 @@ private struct PhoneExportRequest: Identifiable {
         onDelete: { closeDeletedEntity(kind, id: id) })
     case .security, .account, .portfolio, .group, .watchlist, .plan:
       PhoneEntityDetail(route: route, push: push,
-        importLedger: { beginImport($0, ledger: $1) },
-        importQuotes: { beginImport(.quotes, security: $0) })
+        importLedger: { beginImport($0, ledger: $1) })
     case .watchlistAll: PhoneWatchlistMembers(list: nil, push: push)
     case .history: PhoneHistory()
     case .marketData: PhoneMarketData(push: push)
@@ -625,6 +644,7 @@ private struct PhoneExportRequest: Identifiable {
     case .onboarding: PhoneOnboarding(step: $walkthroughStep, push: push, close: back)
     case .apiKeys: PhoneAPIKeys()
     case .ppAccount: PhonePPAccount(account: model.ppAccount)
+    case .quoteRefresh: PhoneQuoteRefreshPage()
     case .benchmark:
       PhoneBenchmark(selection: $selectedBenchmark, push: push)
     case .riskReturn: PhoneRiskReport(push: push)
@@ -651,7 +671,7 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
-  private func beginImport(_ kind: PhoneImportKind, ledger: LedgerDetailTarget? = nil, security: String? = nil) {
+  private func beginImport(_ kind: PhoneImportKind, ledger: LedgerDetailTarget? = nil) {
     var options = PhoneImportOptions()
     if kind == .positions || kind == .securities { options.decimal = "," }
     if let ledger {
@@ -660,7 +680,6 @@ private struct PhoneExportRequest: Identifiable {
       options.account = targets.accountId ?? ""
       options.portfolio = targets.portfolioId ?? ""
     }
-    options.security = security ?? ""
     contextualLedger = ledger
     importOptions = options
     importKind = kind
@@ -695,30 +714,40 @@ private struct PhoneExportRequest: Identifiable {
       return
     }
     #endif
+    #if os(iOS)
+    if kind == .backup {
+      isChoosingBackup = true
+      return
+    }
+    #endif
     isImporting = true
   }
 
+  private func clearFileSelection() {
+    importStamp = nil
+    recentToRelocate = nil
+    restoresCurrentPortfolio = false
+  }
+
   private func readFiles(_ result: Result<[URL], Error>) {
-    defer { importStamp = nil; recentToRelocate = nil }
+    defer { clearFileSelection() }
     do {
       let urls = try result.get()
       guard let url = urls.first else { return }
       if let importStamp, !model.session.requireCurrentDocument(importStamp) { return }
       switch importKind {
-      case .backup, .xml:
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        if importKind == .backup {
-          if restoresCurrentPortfolio {
-            guard let importStamp else { throw ViewInputError(L10n.text("The database is unavailable.")) }
-            if let backup = try model.reviewBackup(url, expected: importStamp) {
-              backupToRestore = backup
-              push(.confirmBackup)
-            }
-          } else {
-            try model.openBackup(url, replacing: recentToRelocate)
+      case .backup:
+        if restoresCurrentPortfolio {
+          guard let importStamp else { throw ViewInputError(L10n.text("The database is unavailable.")) }
+          model.loadBackupReview(url, expected: importStamp) { backup in
+            backupToRestore = backup
+            push(.confirmBackup)
           }
-        } else { model.receiveXML(url) }
+        } else {
+          model.loadBackup(url, replacing: recentToRelocate)
+        }
+      case .xml:
+        model.loadXML(url)
       case .pdf, .csv, .tradeRepublic, .xtb, .flex, .positions, .securities, .quotes:
         model.receiveTransactions(urls, kind: importKind, options: importOptions)
       }

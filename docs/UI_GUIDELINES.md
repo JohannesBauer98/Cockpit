@@ -20,7 +20,7 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 
 ## Common patterns
 
-- **Charts:** Use [AppCharts](../native/Modules/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. Keep iPhone charts inside the vertical scroll without taking over the scroll gesture. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
+- **Charts:** Use [AppCharts](../native/Modules/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. The iPhone overview also follows a horizontal drag and keeps the last selected point when the finger lifts. Use the directional chart overlay so vertical swipes continue to scroll the page. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
 
 - **Pages:** Use `PageTitle` for a fixed heading and `ContextPageTitle` when the heading also selects the current context. Use their action areas for page commands and `MoreActionsMenu` for secondary commands at the scope they affect. Use shared style values for panel insets and page spacing.
 - **Tables:** Use the existing `SortableTable`, `TableColumnSort`, and `TableSortHeader` helpers from [TableSorting.swift](../native/Modules/App/AppCharts/TableSorting.swift) where sorting is needed. Keep selection and row actions consistent with the owning feature. Format financial columns through the shared formatters and privacy components; verify sort behavior with values hidden.
@@ -35,8 +35,10 @@ Before implementation, identify the applicable patterns and the expected user-vi
 
 ## iPhone patterns
 
-Keep overview, securities and transactions in the bottom navigation. Group
-other screens under More. Use compact rows with a title, secondary context
+Keep Overview, Performance, Securities, Transactions and More in the bottom
+navigation. The Performance tab opens the existing return report. Put its
+period control in the chart card, alongside chart profiles, and show the
+return metrics below the chart. Use compact rows with a title, secondary context
 and at most one trailing figure, then open a dedicated detail page. Group
 edit fields vertically and keep their validation state when a commit fails.
 Dismiss the keyboard before changing the active screen.
@@ -49,11 +51,25 @@ let the selected name wrap at large text sizes and announce it as the
 control's accessibility value. Use the brighter phone accent on dark
 surfaces for selected navigation and icon labels.
 
-For securities, use a separate provider search page. Show the actual listing
-identifiers, possible duplicates and any partial-response warnings before
-creating a security. Use `PhoneQuoteRefresh` on securities and watchlist
-pages: offer only the update modes available to the current selection, show
-progress with Cancel, and keep any provider warnings available after the run.
+Keep the iPhone overview focused on the portfolio value. Use an abbreviated
+period button with the full period available to accessibility, remember the
+last period, and put scope selection in Report settings. Show a non-default
+scope as text. Keep Language and Data freshness under More → Settings, and
+use Switch portfolio there to manage portfolio files.
+
+Keep the iPhone securities directory focused on securities in the portfolio.
+Use its search field for local records and keep manual entry available.
+Place a security's holdings by portfolio above its price chart. Show the
+portfolio, quantity and value in each compact, expandable row. The chart's
+own time window leaves the report date and holdings unchanged. Use the
+directional chart overlay to inspect prices by touch, and keep the selected
+date and quote above the plot. Hide chart values and quantities in privacy mode.
+
+Put manual security quote refresh under More → Settings → Quotes & providers.
+Allow the entire active portfolio, a watchlist or one security as the scope.
+Offer only compatible update modes, show progress with Cancel, and keep
+provider warnings available. Keep quote file imports under Import & Export.
+Put Portfolio Performance ID under Connected accounts in Settings.
 In `PhoneQuoteSourceForm`, group the historical and latest sources separately.
 Reveal settings only when they apply to the selected provider and validate
 both forms with the shared `SecurityQuoteDraft`.
@@ -71,8 +87,8 @@ for position metrics and a separate action to open the security.
 
 For bulk actions on iPhone, enter selection mode explicitly. Mark selected
 rows visually and through accessibility, show the count next to the actions,
-and limit the actions to the displayed selection. Distinguish exporting the
-current view from exporting the selection. Show the affected row count and any
+and limit the actions to the displayed selection. In the iPhone journal, offer
+export only for an explicit selection. Show the affected row count and any
 linked entries before deletion. Keep financial search fields, sorting and
 exports from exposing values while privacy is on.
 
@@ -82,18 +98,21 @@ ambiguous actions and an accessibility label for every icon control. Stack
 control groups at accessibility text sizes and place row values below the
 description so long names can use the available width. In the journal, keep
 the scope visible, collapse the other filters, group entries by month only when
-sorting by date, and put export and deletion in the journal actions menu.
-Reports place the chart before links to related analyses; reuse the existing
-chart, axes, legend and tap selection.
+sorting by date, and show the journal actions menu only with selected rows.
+On Securities → Holdings, place search and a sliders button in the same row.
+Keep sorting and report settings in that menu, and show the valuation date
+and scope below it. Reports place the chart before links to related analyses;
+reuse the existing chart, axes, legend and tap selection.
 
 Show the valuation date in market data reports. Distinguish the observation
 date from the expected date and from the last retrieval time. For index
 currency corrections, show the proposed quote changes before confirming,
 validate against the portfolio revision and save a backup before applying.
 
-On iPhone, open the linked transaction from the transaction detail. Use the
-shared `BookingCopyDraft` to open a new, editable cash booking with the original
-values. Preview both directions and their net amounts before reversing a
+On iPhone, lead the transaction detail with type, amount and date. Group the
+owner, security, units and linked transaction below. Make Edit the primary
+action; keep Duplicate and Delete as secondary actions. Use the shared
+`BookingCopyDraft` to open a new, editable cash booking with the original values. Preview both directions and their net amounts before reversing a
 delivery; the shared session checks the captured revision at confirmation.
 
 Use `PhoneTaskLayout` for transaction editing and import review. Put Cancel
@@ -104,8 +123,11 @@ under Additional details. In an import review, show the destinations and
 the count of transactions the primary action will apply. Preserve privacy,
 duplicate and revision checks when moving the controls.
 
-In iPhone file flows, prepare the snapshot before presenting the system
-picker. Show the saved filename only after the picker confirms the export.
+Use the system Files browser for iPhone backups, including iCloud Drive and
+On My iPhone. Import an independent copy and validate it before opening or
+previewing a restore. Show a progress screen while opening or reading a
+portfolio file in the background. For exports, prepare the snapshot before
+presenting the system picker. Show the saved filename only after the picker confirms the export.
 Allow cancellation without changing the open portfolio. Give opening an
 independent backup and restoring into the current portfolio separate actions.
 Review the name and record counts before applying an in-place restore.

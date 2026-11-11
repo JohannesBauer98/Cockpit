@@ -20,10 +20,13 @@ portfolio over, export a standalone database backup in Cockpit on Mac, then
 open the backup through Files on iPhone. The app copies it into its own
 container. To move edits back, choose **More → Import & Export → Database
 backup**, choose a location in Files and wait for Cockpit to show the saved
-filename. Open that copy on the Mac. Live SQLite files and their WAL sidecars
-are not used as a synchronization mechanism.
+filename. Open that copy on the Mac. Both apps use SQLite rollback journals
+for active portfolios. On Mac, open an older WAL portfolio with its original
+sidecars before sharing it so SQLite can merge pending changes. Copy files
+only after closing the portfolio cleanly, or use the backup command to
+share a consistent snapshot. The apps do not synchronize live databases.
 
-Use **More → Switch portfolio** to close a portfolio, find a moved backup in
+Use **More → Settings → Switch portfolio** to close a portfolio, find a moved backup in
 Files or remove a recent entry. Use the search button to open a screen, security,
 account, securities account or transaction by name, identifier or booking
 details. When values are hidden, search excludes amounts and notes.
@@ -32,9 +35,13 @@ Choose **Get started** from the portfolio screen or Settings to open the
 same six topics as the Mac walkthrough. With a portfolio open, the iPhone
 guide can take you directly to the related screen.
 
-Choose **Open a backup** to open an independent copy. To replace the open
-portfolio, choose **Restore current portfolio**, review the backup and
-confirm. Use **Settings → History** to undo or redo the replacement.
+Choose **Open a backup** and use **Browse → Locations → iCloud Drive** or
+**On My iPhone** in Files. If Files opens inside a folder, go back to the list
+of locations. iCloud Drive must be enabled on the iPhone. Files downloads
+the selected backup if needed, and Cockpit shows progress while it validates
+and opens an independent local copy. The source backup remains unchanged. To replace the open portfolio, choose
+**Restore current portfolio**, review the backup and confirm. Use
+**Settings → History** to undo or redo the replacement.
 
 The development target has all 15 main sections, shared reports, and local
 backup and restore. Under **Import & Export**, choose an import format. CSV
@@ -57,9 +64,9 @@ account. These details keep their own scope when the overview is filtered.
 Open **Transactions** from a detail to start with that account selected.
 In the journal, the current scope is always visible. Open **Filters** for
 transaction type, date and sort order. The journal groups entries by month
-when sorted by date. Use the **…** menu to export the current view. Enter
-**Select transactions** to export or delete specific rows from the same menu.
-The deletion preview includes linked entries.
+when sorted by date. Enter **Select transactions** to export or delete specific
+rows. The deletion preview includes linked entries. Open a transaction to see
+its amount, date and booking data together, with **Edit** as the primary action.
 Open an account group to see its weighted balances and positions without
 changing the overview scope.
 
@@ -84,11 +91,22 @@ shows distributions and notes. Review the changes to earlier bookings
 and quotes before confirming a stock split.
 
 In **Securities**, switch between the directory and current holdings. Search
-the local directory by name or identifier; **Provider search** finds new listings.
-Use **Select securities** for batch updates, watchlist membership and status
-changes. Open **Data freshness** from the overview or Settings to see which
-quotes and exchange rates are used for valuation and when they were checked.
-Use **Recalculate** in the overview’s report settings to recalculate the report.
+the local directory by name or identifier, or add a security manually. In
+**Holdings**, the filters beside search open sorting and report settings. The
+valuation date and scope are visible below the search row. In a security
+detail, expand a portfolio row for cost and gain. Tap or drag across the
+price chart to inspect a quote. The chart period is independent of the
+portfolio valuation date.
+
+Under **More → Settings → Quotes & providers**, update prices for the
+portfolio, a watchlist or one security. **Data freshness** shows when quotes
+and rates were checked. Import quote files from **Import & Export**.
+**Portfolio Performance ID** is under **Connected accounts** in Settings.
+
+Open the **Performance** tab to see the return chart with its period control,
+followed by time-weighted return and IRR. The Overview remembers the last
+reporting period. Use **Recalculate** in its report settings to recalculate
+the report.
 
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
@@ -98,7 +116,9 @@ the bundled public synthetic XML and statement text, write to a disposable
 directory, and skip background tasks and credential reads. For a complete
 image gallery, run `python3 tools/capture-phone.py --help`.
 
-Run `python3 tools/test-phone.py --create` from the repository root to
+Run `python3 tools/dev.py verify` from the repository root for the affected
+apps. An iPhone-only change runs the simulator tests and device build without
+starting the Mac app. Run `python3 tools/test-phone.py --create` to
 exercise the app on a disposable iPhone simulator. Xcode signs the test app
 locally so it can use that simulator's Keychain. The tests use no Apple
 account and save their result bundles under `.local/phone-tests`. Use
