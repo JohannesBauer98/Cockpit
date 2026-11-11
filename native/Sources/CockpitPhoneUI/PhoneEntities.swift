@@ -149,34 +149,26 @@ struct PhoneEntityDetail: View {
   }
 
   @ViewBuilder private func security(_ row: Security) -> some View {
-    summary(row.name, subtitle: [row.ticker, row.isin, row.wkn, row.currency].compactMap { $0 }.joined(separator: " · "),
-            kind: .security, id: row.id)
-    if row.retired == true {
-      PhoneCard { PhoneRow(title: L10n.text("Inactive"), symbol: "archivebox") }
-    }
-    if let note = row.note, !note.isEmpty {
-      FinancialContent(minHeight: 48) {
-        PhoneCard { PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text") }
-      }
-    }
     let prices = Dictionary(row.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
       .values.sorted { $0.date > $1.date }
     let end = WorkbenchFormat.day(prices.first?.date) ?? Date()
     let from = WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso) ?? ""
-    PhoneSection(L10n.text("Quotes")) {
-      if let latest = lastPrice(row) {
-        PhoneCard {
-          PhoneRow(title: L10n.text("Quote as of"), detail: WorkbenchFormat.dayLabel(latest.date),
-            value: WorkbenchFormat.quote(latest.value, row.currency))
+    PhoneCard {
+      VStack(alignment: .leading, spacing: 8) {
+        if let latest = lastPrice(row) {
+          Text(L10n.text("Latest Quote")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+          FinancialValue(WorkbenchFormat.quote(latest.value, row.currency))
+            .font(.title.weight(.semibold)).monospacedDigit()
+          Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
         }
-      }
-      if prices.isEmpty { PhoneEmpty(title: L10n.text("No historical quotes"), symbol: "chart.line.uptrend.xyaxis") }
-      else {
-        PhoneCard {
+        if prices.isEmpty {
+          Label(L10n.text("No historical quotes"), systemImage: "chart.line.uptrend.xyaxis")
+            .font(.subheadline).foregroundStyle(.secondary)
+        } else {
           Picker(L10n.text("Quote period"), selection: $quoteInterval) {
             Text(L10n.text("1 year")).tag(false)
             Text(L10n.text("All Time", key: "period.all")).tag(true)
-          }.pickerStyle(.segmented).labelsHidden().padding(13)
+          }.pickerStyle(.segmented).labelsHidden()
           PriceHistoryChart(points: prices.reversed().compactMap { price in
             guard quoteInterval || price.date >= from,
               let day = WorkbenchFormat.day(price.date),
@@ -185,15 +177,41 @@ struct PhoneEntityDetail: View {
             guard value.isFinite else { return nil }
             return PriceHistoryChart.Point(date: day, value: value, detail: WorkbenchFormat.quote(price.value, row.currency))
           }, valueLabel: L10n.text("Quote"), chartLabel: L10n.text("Historical Quote Chart"), height: 215)
-          .id(quoteInterval).padding(14)
+          .id(quoteInterval)
         }
-      }
+      }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
     }
-    PhoneAction(title: L10n.text("Manage Quotes"), symbol: "list.bullet", prominent: false) {
-      push(.quoteHistory(row.id))
-    }.accessibilityIdentifier("phone.security.quotes")
-    PhoneAction(title: L10n.text("Import quotes"), symbol: "tablecells", prominent: false) {
-      importQuotes(row.id)
+    PhoneCard {
+      PhoneRowLink(title: L10n.text("Manage Quotes"), symbol: "list.bullet") {
+        push(.quoteHistory(row.id))
+      }.accessibilityIdentifier("phone.security.quotes")
+      Divider().padding(.leading, 54)
+      PhoneSecurityPositions(securityID: row.id, push: push)
+      Divider().padding(.leading, 54)
+      DisclosureGroup {
+        PhoneBookingRows(rows: securityLedgerBookings(row.id, document: model.document)
+          .sorted { $0.date > $1.date }, push: push)
+      } label: {
+        Label(L10n.text("Transactions"), systemImage: "list.bullet.rectangle")
+          .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+      }.padding(.horizontal, 13).padding(.vertical, 4)
+    }
+    PhoneCard {
+      PhoneRowLink(title: L10n.text("Security Events"), symbol: "calendar") {
+        push(.securityEvents(row.id))
+      }.accessibilityIdentifier("phone.security.events")
+      Divider().padding(.leading, 54)
+      PhoneRowLink(title: L10n.text("Edit"), symbol: "pencil") { push(.editEntity(.security, row.id)) }
+      Divider().padding(.leading, 54)
+      PhoneRowLink(title: L10n.text("Import quotes"), symbol: "tablecells") { importQuotes(row.id) }
+    }
+    if row.retired == true {
+      PhoneCard { PhoneRow(title: L10n.text("Inactive"), symbol: "archivebox") }
+    }
+    if let note = row.note, !note.isEmpty {
+      FinancialContent(minHeight: 48) {
+        PhoneCard { PhoneRow(title: L10n.text("Note"), detail: note, symbol: "note.text") }
+      }
     }
     PhoneQuoteRefresh(securities: [row])
     if [row.feed, configuredLatestSecurity(for: row).feed].contains("PP"), !model.ppAccount.signedIn {
@@ -204,9 +222,6 @@ struct PhoneEntityDetail: View {
         prominent: false) { push(.indexCurrencyRepair(row.id)) }
     }
     PhoneSecurityAttributeSummary(security: row, definitions: model.document.securityAttributeDefinitions ?? [])
-    PhoneAction(title: L10n.text("Security Events"), symbol: "calendar", prominent: false) {
-      push(.securityEvents(row.id))
-    }.accessibilityIdentifier("phone.security.events")
     if row.retired != true {
       let kinds = securityBookingTypes(in: model.document)
       if !kinds.isEmpty {
@@ -224,11 +239,6 @@ struct PhoneEntityDetail: View {
       PhoneAction(title: L10n.text("Add investment plan"), symbol: "calendar.badge.plus", prominent: false) {
         push(.newSecurityPlan(row.id))
       }
-    }
-    PhoneSecurityPositions(securityID: row.id, push: push)
-    PhoneSection(L10n.text("Transactions")) {
-      PhoneBookingRows(rows: securityLedgerBookings(row.id, document: model.document)
-        .sorted { $0.date > $1.date }, push: push)
     }
   }
 

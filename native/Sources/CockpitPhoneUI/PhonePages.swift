@@ -14,31 +14,25 @@ struct PhoneOverview: View {
   @State private var showsReturn = false
 
   var body: some View {
-    HStack {
-      Button { push(.documents) } label: {
-        Label(L10n.text("Portfolios"), systemImage: "folder")
-      }.buttonStyle(.bordered)
-      Spacer()
+    PhoneControlGroup {
       Button { push(.reportSettings) } label: {
-        Label(model.period.title, systemImage: "calendar")
-      }.buttonStyle(.bordered).accessibilityIdentifier("phone.report.settings")
-    }.font(.subheadline.weight(.medium))
-    PhoneAction(title: L10n.text("Data freshness"), symbol: "clock.badge.checkmark", prominent: false) {
-      push(.marketData)
-    }.accessibilityIdentifier("phone.overview.market-data")
+        PhoneCompactLabel(title: model.reportScopeSelection.title(in: model.document), symbol: "scope")
+      }.buttonStyle(.plain)
+      Spacer(minLength: 0)
+      HStack(spacing: 6) {
+        Button { push(.marketData) } label: {
+          PhoneCompactLabel(title: L10n.text("Data freshness"), symbol: "clock.badge.checkmark", iconOnly: true)
+        }.buttonStyle(.plain).accessibilityIdentifier("phone.overview.market-data")
+        Button { push(.documents) } label: {
+          PhoneCompactLabel(title: L10n.text("Portfolios"), symbol: "folder", iconOnly: true)
+        }.buttonStyle(.plain).accessibilityIdentifier("phone.overview.portfolios")
+      }
+    }
     if let overview = model.overview {
       hero(overview)
       PhoneMetricPair(
         first: PhoneMetric(title: L10n.text("Securities"), value: WorkbenchFormat.money(overview.securitiesValue, overview.baseCurrency)),
         second: PhoneMetric(title: L10n.text("Cash"), value: WorkbenchFormat.money(overview.cashValue, overview.baseCurrency)))
-      PhoneCard {
-        PhoneRow(title: L10n.text("Capital Gain"),
-          detail: overview.gainPercent.map { L10n.text("%@ vs. cost basis", WorkbenchFormat.percent($0, signed: true)) }
-            ?? L10n.text("Market value minus cost basis"),
-          symbol: "chart.line.uptrend.xyaxis",
-          value: WorkbenchFormat.money(overview.gain, overview.baseCurrency))
-          .accessibilityIdentifier("phone.overview.gain")
-      }
       let visible = visibility.visibleHoldings(overview.holdings, in: model.document)
       let holdings = hidden ? visible.sorted {
         $0.name.localizedStandardCompare($1.name) == .orderedAscending
@@ -67,6 +61,14 @@ struct PhoneOverview: View {
           }.accessibilityIdentifier("phone.overview.holdings")
         }
       }
+      PhoneCard {
+        PhoneRow(title: L10n.text("Capital Gain"),
+          detail: overview.gainPercent.map { L10n.text("%@ vs. cost basis", WorkbenchFormat.percent($0, signed: true)) }
+            ?? L10n.text("Market value minus cost basis"),
+          symbol: "chart.line.uptrend.xyaxis",
+          value: WorkbenchFormat.money(overview.gain, overview.baseCurrency))
+          .accessibilityIdentifier("phone.overview.gain")
+      }
       PhoneSection(L10n.text("Asset Mix")) {
         PhoneCard {
           OverviewAssetMixChart(overview: overview).padding(13)
@@ -94,20 +96,24 @@ struct PhoneOverview: View {
 
   private func hero(_ overview: Overview) -> some View {
     PhoneCard {
-      VStack(alignment: .leading, spacing: 12) {
-        VStack(alignment: .leading, spacing: 5) {
-          Text(showsReturn ? L10n.text("Time-Weighted Rate of Return") : L10n.text("Total Assets"))
-            .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-            .accessibilityAddTraits(.isHeader)
-          Group {
-            if showsReturn {
-              Text(WorkbenchFormat.percent(overview.twr, signed: true))
-            } else {
-              FinancialValue(WorkbenchFormat.money(overview.totalValue, overview.baseCurrency))
-            }
-          }.font(.largeTitle.weight(.semibold)).monospacedDigit()
-          Text(model.reportScopeSelection.title(in: model.document))
-            .font(.caption).foregroundStyle(.secondary)
+      VStack(alignment: .leading, spacing: 8) {
+        PhoneControlGroup {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(showsReturn ? L10n.text("Time-Weighted Rate of Return") : L10n.text("Total Assets"))
+              .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+              .accessibilityAddTraits(.isHeader)
+            Group {
+              if showsReturn {
+                Text(WorkbenchFormat.percent(overview.twr, signed: true))
+              } else {
+                FinancialValue(WorkbenchFormat.money(overview.totalValue, overview.baseCurrency))
+              }
+            }.font(.largeTitle.weight(.semibold)).monospacedDigit()
+          }.layoutPriority(1)
+          Spacer(minLength: 0)
+          Button { push(.reportSettings) } label: {
+            PhoneCompactLabel(title: model.period.title, symbol: "calendar")
+          }.buttonStyle(.plain).accessibilityIdentifier("phone.report.settings")
         }
         Picker(L10n.text("Chart Metric"), selection: $showsReturn) {
           Text(L10n.text("Portfolio Value")).tag(false)
@@ -138,14 +144,25 @@ struct PhoneMenu: View {
   let push: (PhoneRoute) -> Void
 
   var body: some View {
+    PhoneControlGroup {
+      shortcut(.performance)
+      shortcut(.transfer)
+    }
     group(L10n.text("Portfolio"), sections: [.accounts, .groups, .watchlists, .plans])
-    group(L10n.text("Analysis"), sections: [.dashboards, .performance, .allocation, .payments, .trades, .currencies])
-    group(L10n.text("Manage"), sections: [.transfer, .settings])
+    group(L10n.text("Analysis"), sections: [.dashboards, .allocation, .payments, .trades, .currencies])
+    group(L10n.text("Manage"), sections: [.settings])
     PhoneCard {
       link(L10n.text("Switch portfolio"), symbol: "folder", route: .documents)
       Divider().padding(.leading, 54)
       link(L10n.text("Get started"), symbol: "sparkles", route: .onboarding)
     }
+  }
+
+  private func shortcut(_ section: AppSection) -> some View {
+    Button { push(.section(section)) } label: {
+      PhoneCompactLabel(title: section.phoneTitle, symbol: section.icon)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }.buttonStyle(.plain).accessibilityIdentifier("phone.section.\(section.rawValue)")
   }
 
   private func group(_ title: String, sections: [AppSection]) -> some View {
@@ -258,22 +275,29 @@ struct PhonePerformance: View {
   @Binding var selection: String
   let push: (PhoneRoute) -> Void
   var body: some View {
-    PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
-    PhoneAction(title: L10n.text("Benchmark"), symbol: "chart.xyaxis.line", prominent: false) {
-      push(.benchmark)
-    }.accessibilityIdentifier("phone.performance.benchmark")
-    PhoneAction(title: L10n.text("Risk and Return"), symbol: "chart.dots.scatter", prominent: false) {
-      push(.riskReturn)
-    }.accessibilityIdentifier("phone.performance.risk")
+    Button { push(.reportSettings) } label: {
+      PhoneCompactLabel(title: model.period.title, symbol: "calendar")
+    }.buttonStyle(.plain)
     if let overview = model.overview {
       PhoneMetricPair(first: PhoneMetric(title: L10n.text("Time-weighted return"), value: WorkbenchFormat.percent(overview.twr, signed: true)),
         second: PhoneMetric(title: "IRR", value: WorkbenchFormat.percent(overview.irr, signed: true)))
       PhoneSection(L10n.text("Return over time")) {
         PhoneCard {
           PhonePerformanceProfile(selection: $selection, overview: overview,
-            openProfiles: { push(.chartProfiles(.performance)) }).padding(14)
+            openProfiles: { push(.chartProfiles(.performance)) }).padding(12)
         }
       }
+    } else { PhoneReportState() }
+    PhoneCard {
+      PhoneRowLink(title: L10n.text("Benchmark"), symbol: "chart.xyaxis.line") {
+        push(.benchmark)
+      }.accessibilityIdentifier("phone.performance.benchmark")
+      Divider().padding(.leading, 54)
+      PhoneRowLink(title: L10n.text("Risk and Return"), symbol: "chart.dots.scatter") {
+        push(.riskReturn)
+      }.accessibilityIdentifier("phone.performance.risk")
+    }
+    if let overview = model.overview {
       PhoneSection(L10n.text("Risk & Return")) {
         let risk = calculateRisk(overview.timeline)
         PhoneCard {
@@ -291,7 +315,7 @@ struct PhonePerformance: View {
           }
         }
       }
-    } else { PhoneReportState() }
+    }
   }
 }
 
@@ -312,12 +336,13 @@ struct PhoneAllocation: View {
     let id: String
   }
   var body: some View {
+    Button { push(.reportSettings) } label: {
+      PhoneCompactLabel(title: model.reportScopeSelection.title(in: model.document), symbol: "scope")
+    }.buttonStyle(.plain)
     Picker(L10n.text("View"), selection: $showsClassifications) {
       Text(L10n.text("Market Values")).tag(false)
       Text(L10n.text("Classifications")).tag(true)
     }.pickerStyle(.segmented).labelsHidden()
-    PhoneAction(title: model.reportScopeSelection.title(in: model.document),
-      symbol: "scope", prominent: false) { push(.reportSettings) }
     if showsClassifications {
       classifications
     } else if let overview = model.overview {
@@ -658,33 +683,65 @@ struct PhonePayments: View {
   }
 }
 
+struct PhoneCSVExportRequest: Identifiable {
+  let id = UUID()
+  let filename: String
+  let document: PhoneExport
+
+  init(filename: String, contents: String) {
+    self.filename = filename
+    document = PhoneExport(Data(contents.utf8))
+  }
+}
+
 struct PhoneCSVExport: View {
-  @EnvironmentObject private var model: PhoneModel
   let title: String
   let filename: String
   let contents: () -> String
-  @State private var document: PhoneExport?
-  @State private var presenting = false
-  @State private var savedFilename: String?
+  @State private var request: PhoneCSVExportRequest?
 
   var body: some View {
     PhoneAction(title: title, symbol: "square.and.arrow.up", prominent: false) {
-      savedFilename = nil
-      document = PhoneExport(Data(contents().utf8))
-      presenting = true
-    }.fileExporter(isPresented: $presenting, document: document,
-      contentTypes: [.commaSeparatedText], defaultFilename: filename, onCompletion: { result in
-        document = nil
+      request = PhoneCSVExportRequest(filename: filename, contents: contents())
+    }.phoneCSVExporter($request)
+  }
+}
+
+private struct PhoneCSVExporter: ViewModifier {
+  @EnvironmentObject private var model: PhoneModel
+  @Binding var request: PhoneCSVExportRequest?
+  @State private var presenting = false
+  @State private var savedFilename: String?
+
+  func body(content: Content) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      content
+      if let savedFilename {
+        FinancialContent(minHeight: 48) {
+          PhoneRow(title: L10n.text("Saved in Files"), detail: savedFilename, symbol: "checkmark.circle")
+            .accessibilityIdentifier("phone.csv.saved")
+        }
+      }
+    }
+    .fileExporter(isPresented: $presenting, document: request?.document,
+      contentTypes: [.commaSeparatedText], defaultFilename: request?.filename, onCompletion: { result in
+        request = nil
         switch result {
         case .success(let url): savedFilename = url.lastPathComponent
         case .failure(let error): model.error = error.localizedDescription
         }
-      }, onCancellation: { document = nil })
-    if let savedFilename {
-      FinancialContent(minHeight: 48) {
-        PhoneRow(title: L10n.text("Saved in Files"), detail: savedFilename, symbol: "checkmark.circle")
-          .accessibilityIdentifier("phone.csv.saved")
+      }, onCancellation: { request = nil })
+    .onChange(of: request?.id) { _, id in
+      if id != nil {
+        savedFilename = nil
+        presenting = true
       }
     }
+  }
+}
+
+extension View {
+  func phoneCSVExporter(_ request: Binding<PhoneCSVExportRequest?>) -> some View {
+    modifier(PhoneCSVExporter(request: request))
   }
 }

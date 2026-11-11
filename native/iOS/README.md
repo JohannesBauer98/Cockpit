@@ -55,10 +55,18 @@ Under **More → Accounts & Portfolios**, tap an account for its balance
 history or a securities account for its positions and separate reference
 account. These details keep their own scope when the overview is filtered.
 Open **Transactions** from a detail to start with that account selected.
-In the journal, export the filtered view or enter **Select transactions** to
-export or delete specific rows. The deletion preview includes linked entries.
+In the journal, the current scope is always visible. Open **Filters** for
+transaction type, date and sort order. The journal groups entries by month
+when sorted by date. Use the **…** menu to export the current view. Enter
+**Select transactions** to export or delete specific rows from the same menu.
+The deletion preview includes linked entries.
 Open an account group to see its weighted balances and positions without
 changing the overview scope.
+
+When editing a transaction, find optional time and notes under **Additional
+details**. Save and import actions stay at the bottom of their screens.
+Check the selected files, destination accounts and count in the import
+preview before applying it.
 
 Under **More → Investment Plans**, set a monthly or weekly schedule for
 a security purchase, inbound delivery, deposit, withdrawal or interest.
@@ -75,8 +83,9 @@ already has a price, Cockpit asks before replacing it. **Security Events**
 shows distributions and notes. Review the changes to earlier bookings
 and quotes before confirming a stock split.
 
-In **Securities**, switch between the directory and current holdings. Use
-**Select securities** for batch updates, watchlist membership and status
+In **Securities**, switch between the directory and current holdings. Search
+the local directory by name or identifier; **Provider search** finds new listings.
+Use **Select securities** for batch updates, watchlist membership and status
 changes. Open **Data freshness** from the overview or Settings to see which
 quotes and exchange rates are used for valuation and when they were checked.
 Use **Recalculate** in the overview’s report settings to recalculate the report.

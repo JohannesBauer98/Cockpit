@@ -91,3 +91,30 @@ Follow-up UI review:
   flows on iPhone. Reviewed five German scenes on iPhone SE at Accessibility
   Medium and the overview in Dark appearance. Mac resizing and a complete
   VoiceOver walkthrough remain open.
+
+On November 11, 2026, the iPhone layout refinement covered the overview,
+securities directory, journal, performance, allocation, security details,
+More, transaction editor, and import review. The Mac verification gate, the
+iPhone device build, and 20 targeted iPhone UI scenarios passed across
+separate runs. The Mac UI and shared chart rendering stayed unchanged.
+
+- **Components and patterns — Verified:** The iPhone layouts use the shared
+  charts, formatters, booking and import services. The UI guide documents
+  compact controls, accessible row layout and the fixed task footer.
+- **Languages and values — Verified for selected workflows:** Captured the
+  nine changed screens in English and German. Read back the two journal
+  exports: nine rows in the current view, and only the fee and dividend in
+  the selection.
+- **Privacy — Verified for selected workflows:** The German privacy scenario
+  passed. Captures show masked overview amounts and a chart without amount
+  labels. A complete VoiceOver audit remains open.
+- **Content states — Verified for selected workflows:** Exercised the empty
+  portfolio, booking validation, PDF selection with an invalid file, and CSV
+  duplicate protection. Confirmed that sorting the journal by amount removes
+  month headings and resetting the sort restores them.
+- **Layout and access — Verified on iPhone Simulator:** Reviewed Light and
+  Dark appearance. Captured seven German scenes on iPhone SE at Accessibility
+  Medium and inspected the journal and import preview at that size. Tested
+  touch, keyboard entry, fixed Save and Import actions, and the Files picker.
+  Physical-device layout and Mac-specific layout checks were outside this
+  iPhone UI change.
