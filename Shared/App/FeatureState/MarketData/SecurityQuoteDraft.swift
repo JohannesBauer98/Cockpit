@@ -22,7 +22,8 @@ package struct SecurityQuoteDraft {
 
   package init(_ security: Security? = nil) {
     let properties = security?.feedProperties ?? [:]
-    feed = security?.feed ?? "MANUAL"
+    // A missing feed on an existing/imported security remains manual.
+    feed = security == nil ? SecurityDiscoveryProvider.defaultProvider.rawValue : security?.feed ?? "MANUAL"
     coinID = properties["COINGECKOCOINID"] ?? ""
     schemeCode = properties["SCHEMECODE"] ?? ""
     siftingAssetClass = properties["SIFTINGASSETCLASS"] ?? "stocks"

@@ -14,6 +14,9 @@ package enum SecurityDiscoveryProvider: String, CaseIterable, Identifiable {
   case coinGecko = "COINGECKO"
   case divvyDiary = "DIVVYDIARY"
 
+  /// Used only when starting discovery or creating a security without a source suggestion.
+  package static let defaultProvider: Self = .yahoo
+
   package var id: String { rawValue }
 
   package var title: String {

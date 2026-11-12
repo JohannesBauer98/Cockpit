@@ -11,7 +11,7 @@ package struct SecurityDiscoverySheet: View {
   @Environment(\.dismiss) private var dismiss
   @FocusState private var queryFocused: Bool
   @State private var identity: UUID
-  @State private var provider = SecurityDiscoveryProvider.portfolioPerformance
+  @State private var provider = SecurityDiscoveryProvider.defaultProvider
   @State private var query = ""
   @State private var answer: SecurityDiscoveryAnswer?
   @State private var selectedId: String?
