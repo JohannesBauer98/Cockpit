@@ -34,6 +34,15 @@ Each launch retains its startup language settings and the shared toolchain envir
 
 ## Implement a change
 
+```mermaid
+flowchart TD
+    Change{"What are you doing?"}
+    Change -->|Iterating on code| Check["dev.py check --affected"]
+    Change -->|Finishing a change| Verify["dev.py verify<br/>Test and build affected apps"]
+    Verify -->|Exercise a Mac workflow| Smoke["Add --open<br/>Press Enter to quit the test app"]
+    Change -->|Preparing a release candidate| Release["release-native.py<br/>Run both Swift configurations<br/>and record a checkpoint"]
+```
+
 1. Check `git status --short` and read the closest `AGENTS.md`. The Swift package manifest defines target dependencies. The [architecture guide](ARCHITECTURE.md) explains the data boundaries.
 2. For changed financial or format behavior, inspect the pinned PP release source and establish the expected result with the installed JAR.
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
@@ -63,7 +72,7 @@ the Python tooling. Use `--platform macos`, `--platform iphone` or
 | Affected code | Local verification |
 | --- | --- |
 | Mac only | Native debug checks, local OAuth, all view language modes and the signed debug Mac build |
-| iPhone only | UI tests on a disposable iPhone simulator and an unsigned device build |
+| iPhone only | UI tests across two disposable iPhone simulators and an unsigned device build |
 | Shared or both app targets | Both sets of checks and builds |
 
 Python tooling tests run in each case. `verify` clears `PP_CHECK_MODULES`,

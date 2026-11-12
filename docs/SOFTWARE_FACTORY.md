@@ -39,6 +39,23 @@ runs, change branch protection or claim the rollout trials have happened.
 
 ## Issue and PR flow
 
+```mermaid
+flowchart TD
+    Issue["Factory request"] --> Refine["factory-refine prepares acceptance criteria"]
+    Refine --> Go["Owner adds factory:go"]
+    Go --> Implement["factory-implement opens a Factory PR"]
+    Implement --> CI["Native checks for this PR head"]
+    CI --> Control["factory-control"]
+    Control -->|Ready for review| Review["factory-review<br/>via factory:checks-passed"]
+    Review -->|Shadow| Owner["Owner review"]
+    Review -->|Active and approved| Merge["Manual merge or<br/>factory-merge"]
+    Control -->|Checks fail| Fix{"Fix round still available?"}
+    Review -->|Changes requested| Fix
+    Fix -->|Yes, at most two| Agent["factory-fix pushes a correction"]
+    Agent --> CI
+    Fix -->|No| Human["needs-human"]
+```
+
 Use the **Software factory request** issue form. `factory-refine` follows the
 ownership/scoped-guide chain, preserves the original request and writes the
 refined template. It recommends a release in prose and adds `factory:ready`.
@@ -102,6 +119,16 @@ with a disposable simulator. The Mac and iPhone scene maps remain available
 for local selection. Record visual checks that still need an owner review.
 
 ## Upstream releases and independent references
+
+```mermaid
+flowchart TD
+    Watch["Monthly schedule or manual upstream-watch"] --> Analyze["Track and analyze the next stable PP release"]
+    Analyze --> Go["Owner authorizes factory:go"]
+    Go --> Oracle["upstream-oracle runs the original JAR and records differences"]
+    Oracle -->|Complete evidence| Ready["factory:oracle-ready starts implementation"]
+    Oracle -->|Missing or failed evidence| Human["needs-human; keep the existing pin"]
+    Ready --> PR["Review the refresh, pin change and any Cockpit ports together"]
+```
 
 `tools/oracle/upstream.json` owns the current version, source commit, explicitly
 used JAR checksums, ECJ checksum and automatic-start switch. Runners and release

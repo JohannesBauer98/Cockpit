@@ -17,6 +17,18 @@ Build output stays in `.local/phone-iphonesimulator` or `.local/phone-iphoneos`.
 
 Use **Open example portfolio** for the public synthetic data.
 
+## Open a copy or link a portfolio
+
+```mermaid
+flowchart TD
+    File{"How should this portfolio open?"}
+    File -->|Open a backup| Copy["Copy into Cockpit<br/>Edits stay in the copy"]
+    File -->|Open linked portfolio| Link["Choose the shared<br/>SQLite file in Files"]
+    Link --> Save{"Did the linked save succeed?"}
+    Save -->|Yes| Switch["Wait for iCloud to sync<br/>before switching devices"]
+    Save -->|No| Recover["Retry the save or<br/>open Recovered changes"]
+```
+
 To use one portfolio on Mac and iPhone, put a standalone Cockpit SQLite file
 in iCloud Drive. If your portfolio is outside iCloud Drive, use **Database
 backup** on Mac to save a complete snapshot there. Open the iCloud file on

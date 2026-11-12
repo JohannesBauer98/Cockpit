@@ -46,7 +46,7 @@ Screenshots use synthetic portfolios. Click any image to open it at full size.
 
 1. Download the Apple Silicon DMG from the [latest macOS release](https://github.com/JohannesBauer98/Cockpit/releases/latest). **Assets** also contains the matching source archive, `Cockpit-Quellcode.zip`. Private releases require repository access.
 2. Open the DMG, drag **Cockpit** into **Applications**, then open it from there.
-3. Try the optional tour with its read-only sample. To start tracking your own portfolio, choose **New Portfolio File …** and create a local database. Use **File → Import PP XML …** to copy data from an unencrypted Portfolio Performance file.
+3. The optional tour uses the real app. It shows empty views until you create or open a portfolio, and actions apply to the open portfolio. Choose **New Portfolio File …** to start. With a portfolio open, use **File → Import PP XML …** to copy data from an unencrypted Portfolio Performance file.
 4. Open **Overview**, choose a period and portfolio scope, then inspect holdings and transactions. Use **Import & Export** to review statements and the **File** menu to save a separate database backup.
 
 See the [Mac quickstart](docs/QUICKSTART.md) for the walkthrough, statement review and market data setup.
@@ -103,16 +103,7 @@ Full compatibility with Portfolio Performance has not been established. Some sta
 
 ## Development and verification
 
-Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. The [development guide](docs/DEVELOPMENT.md) explains local checks, isolated sessions, screenshots and packaging. The [native CI gate](.github/WORKFLOWS.md) checks the apps affected by a PR; shared changes verify both. Tests use the public [synthetic portfolio](reference/synthetic.xml). See the [verification guide](docs/VERIFICATION.md) for the scope of independent comparisons against Portfolio Performance.
-
-| Path | Responsibility |
-| --- | --- |
-| [native/Shared/App](native/Shared/App) | Shared state, presentation, chart components and sessions |
-| [native/macOS/CockpitApp](native/macOS/CockpitApp/README.md) | macOS app shell, navigation and feature views |
-| [native/iOS/CockpitPhoneUI](native/iOS/CockpitPhoneUI/README.md) | iPhone interface and touch workflows |
-| [native/iOS](native/iOS/README.md) | iPhone Xcode target, resources and UI tests |
-| [native](native/README.md) | Swift package, portfolio libraries, CLI and executable checks |
-| [tools](tools/README.md) · [reference](reference/README.md) | Build tooling, synthetic fixtures and independent comparisons |
+Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. Start with the [documentation index](docs/README.md), the [native folder map](native/README.md) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](reference/synthetic.xml).
 
 ## License
 

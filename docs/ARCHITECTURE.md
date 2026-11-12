@@ -7,38 +7,24 @@ The [native folder map](../native/README.md) locates each target under Shared, m
 ## Dependency boundaries
 
 ```mermaid
-flowchart LR
-    Launcher[CockpitLauncher] --> Shell[CockpitApp / AppShell]
-    Phone[PhoneRootView] --> Session[AppSession]
-    Shell --> Session
-    Phone --> Presentation[AppPresentation]
-    Phone --> AppCharts
-    Phone --> MarketState[MarketDataState]
-    Design --> AppCharts
-    AppCharts --> Presentation
-    Design --> Presentation
-    Session --> Store
-    Session --> IO
-    Shell --> Features[Mac feature targets: State + Views]
-    Shell --> Services[Document / Reports / Market / Account / Dialogs]
-    Features --> Design[DesignSystem]
-    Features --> Contracts[AppContracts]
-    Features --> Interface[AppInterface: Mac only]
-    Interface --> Contracts
-    Design --> Contracts
-    Services --> Contracts
-    Contracts --> Core[PortfolioCore]
-    Services --> IO[PortfolioIO]
-    IO --> PDF[PDFAdapters]
-    PDF --> Kit[ImportKit]
-    Kit --> Core
-    Services --> Store[PortfolioPersistence]
-    Services --> MarketState
-    MarketState --> Market[PortfolioMarketData]
-    Store --> Core
-    Market --> Core
-    Store --> SQLite[(Local SQLite)]
+flowchart TD
+    Mac["macOS<br/>CockpitLauncher and AppShell<br/>Desktop features and DesignSystem"]
+    Phone["iPhone<br/>CockpitPhone Xcode app<br/>CockpitPhoneUI and touch workflows"]
+    subgraph Shared["Shared Swift package"]
+        App["AppSession and AppContracts<br/>FeatureState, AppPresentation<br/>and AppCharts"]
+        Domain["PortfolioCore, imports<br/>and market data"]
+        Store["PortfolioPersistence"]
+        App --> Domain
+        App --> Store
+    end
+    Mac --> App
+    Phone --> App
+    Store --> SQLite[("Local SQLite")]
 ```
+
+Arrows show the main relationships between groups. `Package.swift` defines
+the exact dependencies. Neither app depends on the other, and the shared
+targets do not depend on either app.
 
 | Swift target | Owns |
 | --- | --- |
@@ -94,6 +80,17 @@ Dashboards use a materialized report document. Scope-specific widget data stays 
 Treat unknown FX rates or valuation gaps as missing values. A cumulative chart must stop presenting a complete series after an unvalued movement. Opening-day details for payment charts are calculated separately from the performance anchor. Chart display rules stay separate from stored values.
 
 ## Preview and commit
+
+```mermaid
+flowchart TD
+    File["Selected import file or batch"] --> Parse["Parse into a preview without writing to SQLite"]
+    Parse --> Review["Review targets, warnings and selected items"]
+    Review -->|Cancel| Keep["Active portfolio stays unchanged"]
+    Review -->|Confirm selection| Check{"Targets and document revision still valid?"}
+    Check -->|No| Keep
+    Check -->|Yes| Save["Apply the validated selection as one SQLite change"]
+    Save --> Undo["Undo restores the previous state"]
+```
 
 Parse each input into a preview. Validate selected accounts, portfolios, and securities by type and ID. The preview can show warnings, protected variants, explicit skips, and source-file IDs. A preview error blocks the selected commit.
 

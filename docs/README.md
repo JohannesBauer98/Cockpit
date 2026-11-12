@@ -1,13 +1,12 @@
 # Documentation
 
-| Guide | Use it to |
+| I want to… | Start here |
 | --- | --- |
-| [Quickstart](QUICKSTART.md) | Install the app and try it with a separate portfolio |
-| [Development](DEVELOPMENT.md) | Build, test, and package the native app |
-| [UI guidelines](UI_GUIDELINES.md) | Apply shared interface patterns and review UI changes |
-| [Architecture](ARCHITECTURE.md) | Locate responsibility and understand persistence, reporting, and import boundaries |
-| [iPhone workflow verification](IPHONE_PARITY.md) | Track equivalent Mac and iPhone workflows and their verification |
-| [Verification](VERIFICATION.md) | Reproduce the checks and interpret original comparisons |
-| [Import coverage and boundaries](IMPORT_GAPS.md) | Find format-specific support and limits |
-
-The [reference directory](../reference/README.md) contains public test inputs and comparison evidence.
+| Try Cockpit or open a portfolio | [Mac quickstart](QUICKSTART.md) · [iPhone and linked files](../native/iOS/README.md) |
+| Find out what can be imported | [Import formats and limits](IMPORT_GAPS.md) |
+| Find the right place for a code change | [Architecture](ARCHITECTURE.md) · [Native folder map](../native/README.md) |
+| Build, test or package locally | [Development](DEVELOPMENT.md) · [Command reference](../tools/README.md) |
+| Design or check a screen | [UI guidelines](UI_GUIDELINES.md) · [Mac and iPhone workflow coverage](IPHONE_PARITY.md) |
+| Reproduce a test or Portfolio Performance comparison | [Verification](VERIFICATION.md) · [Reference inputs and evidence](../reference/README.md) |
+| Understand a PR check or publish a release | [CI and releases](../.github/WORKFLOWS.md) |
+| Configure or operate the Factory | [Software Factory](SOFTWARE_FACTORY.md) |

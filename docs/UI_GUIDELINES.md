@@ -132,6 +132,20 @@ delivery; the shared session checks the captured revision at confirmation.
 Use `PhoneTaskLayout` for transaction editing and import review. Put Cancel
 in the header and keep the primary action above the bottom safe area while
 the fields and preview rows scroll. Hide tab navigation during the task.
+
+```mermaid
+flowchart LR
+    subgraph Mac["macOS sheet"]
+        direction TB
+        MacForm["Editable fields and inline validation"] --> MacActions["Cancel and Save in the sheet"]
+    end
+    subgraph Phone["iPhone task"]
+        direction TB
+        PhoneCancel["Cancel in the header"] ~~~ PhoneForm["Scrollable fields and inline validation"]
+        PhoneForm ~~~ PhoneSave["Save above the bottom safe area"]
+    end
+```
+
 Keep required or type-specific fields visible; put optional time and notes
 under Additional details. In an import review, show the destinations and
 the count of transactions the primary action will apply. Preserve privacy,
