@@ -4,7 +4,7 @@
 
 <h1 align="center">Cockpit</h1>
 
-<p align="center">A native Mac and iPhone portfolio tracker with local files and Portfolio Performance XML import and export.</p>
+<p align="center">An open source Portfolio Performance fork with native apps for Mac and iPhone.</p>
 
 <p align="center">
   <a href="https://github.com/JohannesBauer98/Cockpit/releases/latest"><img alt="Download the latest macOS release" src="https://img.shields.io/badge/macOS_release-Download-214f43"></a>
@@ -20,7 +20,9 @@
   <a href="#development-and-verification">Development</a>
 </p>
 
-Cockpit independently reimplements portfolio tracking from [Portfolio Performance](https://www.portfolio-performance.info/) 0.90.0 in Swift. The two apps have their own SwiftUI interfaces and share the portfolio rules, reports, chart components, import services and SQLite storage. Each portfolio lives in a SQLite file. Both apps support English and German.
+Cockpit is an independently maintained, unofficial fork of [Portfolio Performance](https://github.com/portfolio-performance/portfolio), based on version 0.90.0. It ports or reimplements the application logic in Swift and adds SQLite storage, transaction history with undo and redo, and statement import previews. The Mac and iPhone apps have their own SwiftUI interfaces and share the portfolio rules, reports, chart components, import services and storage. Both apps support English and German.
+
+Financial calculations and import rules are checked against the original PP 0.90.0 implementation within the [documented verification scope](docs/VERIFICATION.md). Cockpit is not affiliated with the upstream project.
 
 ## macOS
 
@@ -112,4 +114,12 @@ Run `python3 tools/dev.py verify` to test and build the apps affected by your ch
 | [native](native/README.md) | Swift package, portfolio libraries, CLI and executable checks |
 | [tools](tools/README.md) · [reference](reference/README.md) | Build tooling, synthetic fixtures and independent comparisons |
 
-Cockpit is independent and is not affiliated with Portfolio Performance. Thanks to the [Portfolio Performance](https://www.portfolio-performance.info/) contributors for the reference implementation and public test fixtures.
+## License
+
+Cockpit is distributed under the [Eclipse Public License 1.0 (EPL-1.0)](LICENSE), unless otherwise noted. See [NOTICE](NOTICE) for upstream attribution and third-party terms. For a released build, download its matching application source (`Cockpit-Quellcode.zip`) from the corresponding [GitHub release](https://github.com/JohannesBauer98/Cockpit/releases).
+
+Thanks to [Portfolio Performance](https://www.portfolio-performance.info/) and its contributors for the reference implementation, financial rules and public test fixtures that make independent comparisons possible.
+
+## Privacy
+
+Portfolio files and backups stay where you save them. Online quote, exchange-rate, dividend and security-search features contact their selected providers; optional provider authentication also uses the network. Credentials are stored separately in the system Keychain. Using iCloud Drive for a linked file is optional; no Cockpit account is required.

@@ -81,8 +81,9 @@ def main() -> None:
             "Read macOS First Launch.txt for the explanation and Open Anyway instructions.\n\n"
             "Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. "
             "The source XML stays intact.\n\n"
-            "The matching source archive is Cockpit-Quellcode.zip. "
-            "See Contents/Resources/ThirdParty inside the app for component notices.\n",
+            "Download the matching Cockpit-Quellcode.zip from the corresponding release:\n"
+            "https://github.com/JohannesBauer98/Cockpit/releases\n"
+            "See Contents/Resources inside the app for LICENSE, NOTICE and third-party terms.\n",
             encoding="utf-8",
         )
 
