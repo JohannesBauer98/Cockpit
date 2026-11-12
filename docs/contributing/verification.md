@@ -32,7 +32,7 @@ A filtered check does not establish release verification.
 | Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
 | Original comparison | `tools/oracle/` and `src/reference/` | The exact inputs, fields, and behaviors recorded per case |
 
-The checks use `src/reference/synthetic.xml` locally and in CI. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.
+The checks use `src/reference/fixtures/synthetic.xml` locally and in CI. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.
 
 Use exact decimal or scaled-integer comparisons for money, shares, and quotes. Use the tolerances documented in each check for IRR, TWR, and other derived values. For a new finance rule, generate the expected result independently with the original PP behavior before comparing native output.
 
@@ -140,7 +140,7 @@ before claiming support.
 The oracle expects the pinned upstream source at `work/pp-0.90.0`, the installed PP 0.90.0 application, and a pinned ECJ compiler for the Java harness. See the [oracle tools](../../tools/oracle) and the reference files for the input, JAR, compiler, harness hashes, and recorded execution time.
 
 ```sh
-python3 tools/oracle/run.py src/reference/synthetic.xml 2025-06-30 2024-12-31
+python3 tools/oracle/run.py src/reference/fixtures/synthetic.xml 2025-06-30 2024-12-31
 python3 tools/oracle/run-pdf.py comdirect src/reference/cases/pdf/comdirect/comdirect-Dividende11.txt
 python3 tools/oracle/run-quotes.py --provider PROVIDER_LATEST src/reference/cases/market/latest-provider-fixtures/latest-provider-fixtures.json
 ```
