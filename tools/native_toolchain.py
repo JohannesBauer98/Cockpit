@@ -41,10 +41,12 @@ def cache_fingerprint(sdk_name: str = "macosx") -> str:
     sdk = (macos_sdk() if sdk_name == "macosx" else sdk_path(sdk_name)).resolve()
     parts = [sdk_name, str(sdk), str(ROOT.resolve())]
     settings = sdk / 'SDKSettings.json'
-    if settings.is_file():
-        parts.append(hashlib.sha256(settings.read_bytes()).hexdigest())
-    commands = [["xcrun", "swift", "--version"], ["xcrun", "--sdk", sdk_name, "--show-sdk-version"],
-                ["sw_vers", "-buildVersion"]]
+    if not settings.is_file():
+        settings = sdk / 'SDKSettings.plist'
+    # Fingerprint the selected SDK even if xcrun points at a different Xcode.
+    parts.append(hashlib.sha256(settings.read_bytes()).hexdigest())
+    compiler = ["swift", "--version"] if sdk_name == "macosx" else ["xcrun", "swift", "--version"]
+    commands = [compiler, ["sw_vers", "-buildVersion"]]
     if sdk_name != "macosx":
         commands.append(["xcodebuild", "-version"])
     for command in commands:
