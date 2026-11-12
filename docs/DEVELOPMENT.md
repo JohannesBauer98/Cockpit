@@ -58,7 +58,7 @@ python3 tools/dev.py check --tooling
 python3 tools/dev.py verify
 ```
 
-`check --affected` selects platforms from unstaged, staged and untracked edits. It runs the full native and view suites when Mac is affected or the diff is empty, and always runs Python tooling tests. Use `--affected --base origin/main` to plan committed branch changes instead. A failed planner stops the command. This check command does not create an app bundle or disk image.
+`check --affected` selects platforms from unstaged, staged and untracked edits. It runs all Mac view suites when Mac is affected. Native domain suites also run unless every relevant change is confined to known app code or Mac view checks. An empty diff runs both suites. Python tooling tests always run. Use `--affected --base origin/main` to plan committed branch changes instead. A failed planner stops the command. This check command does not create an app bundle or disk image.
 
 `check --modules` accepts comma-separated `core`, `io`, `persistence`, `market`, `authentication`, and `private`. Combine it with `--views` or `--tooling` as needed. Plain `check` runs native checks using any existing selectors.
 
@@ -72,7 +72,7 @@ verify only the Mac app.
 
 | Affected code | Local verification |
 | --- | --- |
-| Mac only | Native debug checks, local OAuth, all view language modes and the signed debug Mac build |
+| Mac only | All view language modes and the signed debug Mac build; native debug checks and local OAuth when domain checks are selected |
 | iPhone only | Selected UI tests on one disposable iPhone simulator and an unsigned device build |
 | Shared or both app targets | Both sets of checks and builds |
 
@@ -88,7 +88,9 @@ python3 tools/dev.py verify --open --base origin/main
 python3 tools/dev.py verify src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift
 ```
 
-Each development step prints its elapsed time. SwiftPM still evaluates source changes on every build. The packager reuses an app only when input content, bundle content, permissions and code signature match; otherwise it assembles and signs a fresh staging bundle before replacing the old app. Removed resources disappear, and failed signing preserves the previous app. The tracked icon and one-build language runner described above remain in use.
+Each development step prints its elapsed time. SwiftPM still evaluates source changes on every build. Mac verification builds the selected products in one SwiftPM invocation: `MacAppBuild` links the app and view checks; `MacVerificationBuild` also links the domain checks. Neither aggregation target is part of a shipping app. The checks execute those freshly built binaries, then the packager assembles the debug app without a second compilation. A failed build or check stops the command. Standalone check commands still validate and build their own products.
+
+The packager reuses an app only when input content, bundle content, permissions and code signature match; otherwise it assembles and signs a fresh staging bundle before replacing the old app. Removed resources disappear, and failed signing preserves the previous app. The tracked icon and one-build language runner described above remain in use.
 
 Build caches live under `.local/swift` per checkout. New worktrees start cold; keep related iterations in the same worktree and do not share writable SwiftPM scratch directories between concurrent worktrees. `build-native.py` still defaults to release for packaging; use `dev.py build` or pass `--debug` during development.
 
@@ -171,7 +173,12 @@ locally.
 `tools/affected-checks.py` selects the apps for native CI and `dev.py`. Changes
 under `src/macOS/` or `src/iOS/`, their tests and their dedicated tools select
 the respective platform. Shared and unclassified files select both. Mac checks
-include the full native and view suites. Only the README, Quickstart and PNGs
+include every view suite. Known app-only changes (`src/macOS/`,
+`src/Shared/App/`, and `tests/macOS/`) omit the independent `PortfolioChecks`
+executable, which has no dependency on those app targets. Domain code, fixtures,
+shared test support, build configuration, and unknown paths retain all native
+suites. Mixed changes take the union. Explicit full runs and releases retain
+both suites. Only the README, Quickstart and PNGs
 under `docs/images/` can skip both builds; Python tooling tests still run. An
 empty diff selects both apps. An invalid base fails planning. Both paths of a
 rename count so that moving a file between platforms checks both.
@@ -197,7 +204,34 @@ Mac checks.
 
 CI does not capture or publish screenshots. Capture visual evidence locally when a change needs it. The legacy `screenshots` status runs on Linux without building an app to support existing branch rules.
 
-The macOS jobs cache `.local/swift/{build,clang,modules,cache}`. The iPhone jobs cache Xcode intermediates, module and SDK stat caches separately for `iphonesimulator` and `iphoneos`. Keys include runner architecture, active SDK and compiler, OS build, workspace and build inputs, with a fallback across revisions that share those inputs. Each job still invokes its build tool to validate inputs. The caches exclude app bundles, simulator data, portfolios, credentials and results. Release tags skip cache restoration. Use step durations and cache-hit output from successive CI runs to measure savings.
+The macOS jobs cache `.local/swift/{build,clang,modules,cache}`. The iPhone jobs
+cache Xcode intermediates **and build products**, plus module, explicit SDK
+module and SDK stat caches, separately for `iphonesimulator` and `iphoneos`. Keeping products with
+their intermediates avoids rebuilding missing outputs after cache restoration.
+Simulator products use an ad hoc signature; device products are unsigned.
+Keys include runner architecture, active SDK and compiler, OS build, workspace
+and build inputs, with a fallback across compatible revisions. Each job still
+invokes its build tool to validate current inputs; a cache hit never skips a
+build or test. The simulator runner regenerates its test-run specification.
+Simulator data, portfolios, credentials and test results are not cached.
+Release tags skip cache restoration.
+
+Mac verification prints its combined build duration. Both iPhone build paths
+print Xcode's build timing summary (the simulator also retains it in `build.log`).
+Compare cold, unchanged, app-only and shared-code builds, including cache
+restore/save time and which compile/link tasks actually run. Do not infer a
+speedup from a cache hit alone or add the savings from overlapping changes.
+
+```mermaid
+flowchart LR
+    Plan["Affected code"] --> Scope{"Domain checks needed?"}
+    Scope -->|App only| App["MacAppBuild"]
+    Scope -->|Shared, unknown or full| Full["MacVerificationBuild"]
+    App --> Views["All view language modes"]
+    Full --> Native["All native checks"]
+    Native --> Views
+    Views --> Bundle["Package the freshly built debug app"]
+```
 
 ```sh
 python3 tools/affected-checks.py --base origin/main

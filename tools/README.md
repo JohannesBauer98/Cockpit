@@ -4,7 +4,7 @@ Run these commands from the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `python3 tools/dev.py check --affected` | Run full native and view checks if Mac is affected, plus Python tooling tests |
+| `python3 tools/dev.py check --affected` | Run domain checks when affected, all Mac view checks when Mac is affected, and Python tooling tests |
 | `python3 tools/dev.py check --modules io,persistence` | Run focused debug module checks |
 | `python3 tools/dev.py check --views` | Run all view-check language modes |
 | `python3 tools/dev.py check --tooling` | Run all Python tooling tests |
@@ -15,6 +15,7 @@ Run these commands from the repository root.
 | `python3 tools/dev.py verify --open` | Run the same smoke session after verification when macOS is in scope |
 | `python3 tools/dev.py verify --platform iphone` | Run the simulator suite and the unsigned iPhone device build explicitly |
 | `python3 tools/check-native.py` | Run the Swift check suite; `--configuration release --all-products` builds every optimized product in one SwiftPM run |
+| `python3 tools/verify-mac.py` | Build the Mac verification products together, run checks and package the debug app; CI and `dev.py verify` pass the planned domain-check scope |
 | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Test release verification tooling |
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
 | `python3 tools/build-native.py` | Build and sign the macOS app at `dist/Cockpit.app` |
