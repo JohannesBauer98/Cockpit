@@ -3,11 +3,14 @@ from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import plistlib
+import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import native_icon
@@ -121,6 +124,33 @@ class DiskImageTests(unittest.TestCase):
                                        ('0.4.2', ['arm64', 'unknown'])]:
             with self.subTest(version=version, architectures=architectures), self.assertRaises(ValueError):
                 build_dmg.disk_image_name(version, architectures)
+
+
+class SourceArchiveTests(unittest.TestCase):
+    def test_workflow_archives_current_layout_and_build_dependencies(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / '.github/workflows/native.yml').read_text()
+        match = re.search(r'git archive\b(?:[^\n]*\\\n)*[^\n]*', workflow)
+        self.assertIsNotNone(match)
+        command = shlex.split(match.group().replace('\\\n', ''))
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'sources.zip'
+            command = [f'--output={output}' if arg.startswith('--output=') else arg
+                       for arg in command]
+            subprocess.run(command, cwd=root, check=True, capture_output=True)
+            with zipfile.ZipFile(output) as archive:
+                names = {name.removeprefix('Cockpit-Quellcode/')
+                         for name in archive.namelist() if not name.endswith('/')}
+                required = subprocess.check_output([
+                    'git', 'ls-tree', '-rz', '--name-only', 'HEAD', '--',
+                    'Package.swift', 'src', 'tests', 'tools', 'factory', 'docs',
+                    'LICENSE', 'NOTICE', 'README.md',
+                ], cwd=root, text=True).rstrip('\0').split('\0')
+                self.assertTrue(set(required).issubset(names), sorted(set(required) - names))
+                self.assertEqual(archive.read('Cockpit-Quellcode/Package.swift'),
+                                 subprocess.check_output(['git', 'show', 'HEAD:Package.swift'], cwd=root))
+                self.assertFalse({Path(name).parts[0] for name in names}
+                                 & {'.local', 'work', 'dist', '.git'})
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
