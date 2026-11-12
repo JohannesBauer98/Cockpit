@@ -1,116 +1,75 @@
 #!/usr/bin/env python3
-"""Resolve changed paths to owners and a conservative CI matrix."""
+"""Select Mac and iPhone checks for local development and native CI."""
 import argparse
-import fnmatch
+from fnmatch import fnmatchcase
 import json
-import subprocess
 from pathlib import Path
-
-from ci_scope import PLATFORMS, path_platforms, platform_policy
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-ALL = ['core', 'io', 'persistence', 'market', 'authentication', 'private']
-
-
-def ownership():
-    modules = json.loads((ROOT / 'factory/ownership.json').read_text())['modules']
-    for module in modules:
-        selected = set(filter(None, module['checks']['PP_CHECK_MODULES'].split(',')))
-        views = module.get('view_checks', False)
-        empty_gate = not selected and not views and module['risk'] != 'high' and module['id'] != 'docs.prose'
-        if (not selected.issubset(ALL) or module['risk'] not in ('normal', 'high')
-                or type(views) is not bool or empty_gate):
-            raise ValueError(f"Invalid check policy for {module['id']}")
-    return modules
-
-
-def owner(path, modules):
-    # A root '*' covers root files only; recursive catch-alls must be explicit.
-    for module in modules:
-        if any(fnmatch.fnmatchcase(path, pattern) and (pattern != '*' or '/' not in path)
-               for pattern in module['paths']):
-            return module
-    raise ValueError(f'No owner for {path}')
+PLATFORM_PATHS = {
+    'macos': (
+        'src/macOS/**', 'tests/macOS/**', 'tests/Checks/**', 'tests/Unit/**',
+        'tests/Support/ReferenceCases/**', 'tools/build-native.py', 'tools/build-dmg.py',
+        'tools/check-native.py', 'tools/native_bundle.py', 'tools/native_icon.py',
+        'tools/icon.swift', 'tools/capture-screenshots.py', '.github/workflows/pr-screenshots.yml',
+    ),
+    'iphone': (
+        'src/iOS/**', 'tests/iOS/**', 'tools/build-phone.py', 'tools/test-phone.py',
+        'tools/phone_toolchain.py', 'tools/capture-phone.py',
+    ),
+}
+PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
+PACKAGE_PATHS = (
+    '.github/workflows/native.yml', 'Package.swift', 'src/macOS/Resources/**',
+    'ThirdParty/**', 'tools/build-native.py', 'tools/build-dmg.py', 'tools/native_toolchain.py',
+    'tools/native_bundle.py', 'tools/native_icon.py', 'tools/icon.swift', 'tools/release-native.py',
+    'tools/package-native.py', 'tools/native_release.py', 'tools/oracle/upstream.json', 'LICENSE', 'NOTICE',
+)
 
 
 def matches(path, patterns):
-    return any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)
+    return any(fnmatchcase(path, pattern) for pattern in patterns)
 
 
-def plan(paths, full=False, package=False, platform='both'):
-    policy = json.loads((ROOT / 'factory/ownership.json').read_text())['ci']
-    platforms = platform_policy(ROOT)
-    paths = sorted(set(paths))
-    # An absent/uncertain diff must never silently pass without verification.
-    forced = full or package or not paths
-    scope = PLATFORMS if platform == 'both' else (platform,)
-    required = set(scope if forced else ())
-    modules, selected, views = ownership(), set(), False
-    full_mac = forced
-    for path in paths:
-        module = owner(path, modules)
-        affected = path_platforms(path, platforms)
-        if module['id'] == 'docs.prose':
-            continue
-        if not forced:
-            required.update(affected)
-        if 'macos' not in affected:
-            continue
-        package = package or matches(path, policy['package_paths'])
-        full_mac = full_mac or module['risk'] == 'high'
-        selected.update(filter(None, module['checks']['PP_CHECK_MODULES'].split(',')))
-        views = views or module.get('view_checks', False)
-    include = []
-    if 'macos' in required:
-        if full_mac or package:
-            selected, views = set(ALL), True
-        # Reverse dependencies: native rule/adapter changes also exercise app contracts.
-        views = views or bool(selected)
-        # Module selection is runtime-only: build the common product once per runner.
-        include.append({'module': ','.join(m for m in ALL if m in selected),
-                        'views': views, 'package': package})
-    return {'include': include, 'iphone': 'iphone' in required}
+def plan(paths, *, full=False, package=False, platform='both'):
+    if full or package or not paths:
+        return {'macos': platform != 'iphone', 'iphone': platform != 'macos', 'package': package}
+    relevant = [path for path in paths if not matches(path, PROSE_PATHS)]
+    # Shared and unclassified paths exercise both apps.
+    macos = any(not matches(path, PLATFORM_PATHS['iphone']) for path in relevant)
+    iphone = any(not matches(path, PLATFORM_PATHS['macos']) for path in relevant)
+    return {'macos': macos, 'iphone': iphone,
+            'package': macos and any(matches(path, PACKAGE_PATHS) for path in relevant)}
+
+
+def changed_paths(base):
+    commands = [['git', 'diff', '--no-renames', '--name-only', '-z']]
+    if base:
+        commands[0].append(f'{base}...HEAD')
+    else:
+        commands += [
+            ['git', 'diff', '--cached', '--no-renames', '--name-only', '-z'],
+            ['git', 'ls-files', '--others', '--exclude-standard', '-z'],
+        ]
+    return {path for command in commands
+            for path in subprocess.check_output(command, cwd=ROOT).decode().split('\0') if path}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--base')
+    parser.add_argument('--base', help='Compare committed changes with this base')
     parser.add_argument('--full', action='store_true')
-    parser.add_argument('--package', action='store_true', help='Require full checks and a release disk image')
-    output = parser.add_mutually_exclusive_group()
-    output.add_argument('--matrix', action='store_true', help='Output the macOS check matrix')
-    output.add_argument('--ci', action='store_true', help='Output the macOS matrix and iPhone requirement')
-    parser.add_argument('--platform', choices=('both', *PLATFORMS), default='both')
-    parser.add_argument('--validate', action='store_true')
+    parser.add_argument('--package', action='store_true', help='Require checks and a release disk image')
+    parser.add_argument('--platform', choices=('both', *PLATFORM_PATHS), default='both')
     parser.add_argument('paths', nargs='*')
     args = parser.parse_args()
     if args.platform != 'both' and (not args.full or args.package and args.platform == 'iphone'):
         parser.error('Use --platform with --full; --package requires macOS.')
-    if args.validate:
-        platforms = platform_policy(ROOT)
-        paths = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
-        modules = ownership()
-        for path in filter(None, paths):
-            owner(path, modules)
-            path_platforms(path, platforms)
-        print('All tracked paths have owners.')
-        return
-    paths = args.paths
-    if not paths:
-        command = ['git', 'diff', '--no-renames', '--name-only', '-z']
-        if args.base:
-            command += [f'{args.base}...HEAD']
-        paths = list(filter(None, subprocess.check_output(command, cwd=ROOT).decode().split('\0')))
-        if not args.base:
-            for command in (['git', 'diff', '--cached', '--no-renames', '--name-only', '-z'],
-                            ['git', 'ls-files', '--others', '--exclude-standard', '-z']):
-                paths += list(filter(None, subprocess.check_output(command, cwd=ROOT).decode().split('\0')))
-    result = plan(paths, args.full, args.package, args.platform)
-    if args.ci or args.matrix:
-        print(json.dumps(result if args.ci else {'include': result['include']}, separators=(',', ':')))
-    else:
-        selected = {m for item in result['include'] for m in item['module'].split(',')}
-        print('PP_CHECK_MODULES=' + ','.join(m for m in ALL if m in selected))
+    if args.base and args.paths:
+        parser.error('Choose either --base or explicit paths.')
+    paths = args.paths or ([] if args.full or args.package else changed_paths(args.base))
+    print(json.dumps(plan(paths, full=args.full, package=args.package, platform=args.platform)))
 
 
 if __name__ == '__main__':

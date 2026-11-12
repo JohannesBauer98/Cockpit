@@ -1,4 +1,4 @@
-"""Regression checks for conservative factory planning and registry freshness."""
+"""Regression checks for native CI, caches and registry freshness."""
 import importlib.util
 import unittest
 from pathlib import Path
@@ -14,171 +14,63 @@ def load(name):
     return module
 
 
-class FactoryTests(unittest.TestCase):
-    def test_pdf_is_scoped(self):
-        planner=load('affected-checks')
-        matrix=planner.plan(['src/Shared/Importers/PDF/NewBank/Parser.swift'])
-        self.assertEqual(matrix, {'include':[{'module':'io','views':True,'package':False}], 'iphone': True})
-
-    def test_high_risk_expands(self):
-        planner=load('affected-checks')
-        for path in ['src/Shared/Portfolio/PortfolioIO/XML/XMLImport.swift',
-                     'src/Shared/Portfolio/PortfolioPersistence/Migration.swift']:
-            item=planner.plan([path])['include'][0]
-            self.assertEqual(item['module'].split(','),planner.ALL)
-            self.assertFalse(item['package'])
-            self.assertTrue(item['views'])
-
-    def test_all_tracked_paths_owned(self):
-        import subprocess
-        planner=load('affected-checks')
-        for path in subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0'):
-            if path: planner.owner(path,planner.ownership())
-
-    def test_unowned_path_fails(self):
-        planner=load('affected-checks')
-        with self.assertRaisesRegex(ValueError,'No owner'):
-            planner.plan(['unregistered/new.file'])
-
-    def test_invalid_module_or_risk_cannot_silently_omit_checks(self):
-        import json
-        import tempfile
+class NativeToolingTests(unittest.TestCase):
+    def test_plan_scopes_platforms_and_packages_mac_release_inputs(self):
         planner = load('affected-checks')
-        policy = json.loads((ROOT / 'factory/ownership.json').read_text())
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / 'factory').mkdir()
-            policy['modules'][0]['id'] = 'accidentally-empty'
-            for checks, risk in [('unknown', 'normal'), ('core', 'low'), ('', 'normal')]:
-                policy['modules'][0]['checks']['PP_CHECK_MODULES'] = checks
-                policy['modules'][0]['risk'] = risk
-                (root / 'factory/ownership.json').write_text(json.dumps(policy))
-                with patch.object(planner, 'ROOT', root), self.assertRaisesRegex(ValueError, 'Invalid check policy'):
-                    planner.plan(['README.md'])
-
-    def test_empty_diff(self):
-        planner = load('affected-checks')
-        self.assertEqual(planner.plan([])['include'][0]['module'].split(','), planner.ALL)
-
-    def test_old_layout_deletions_keep_both_platform_gates(self):
-        planner = load('affected-checks')
-        for root in ['Shared', 'macOS', 'iOS', 'Checks', 'Tests', 'CLI', 'Support', 'native']:
-            with self.subTest(root=root):
-                plan = planner.plan([f'{root}/Deleted.swift'])
-                self.assertTrue(plan['iphone'])
-                self.assertEqual(plan['include'][0]['module'].split(','), planner.ALL)
-                self.assertTrue(plan['include'][0]['views'])
-
-    def test_feature_checks_share_one_build_and_keep_their_modules(self):
-        matrix = load('affected-checks').plan([
-            'src/macOS/CockpitApp/Features/Payments/State/PaymentState.swift'])
-        self.assertEqual(matrix, {'include': [dict(module='core,io,persistence', views=True, package=False)], 'iphone': False})
-
-    def test_audited_presentation_keeps_all_views_without_native_rule_execution(self):
-        planner = load('affected-checks')
-        paths = [
-            'src/macOS/CockpitApp/Features/Allocation/Views/AllocationCharts.swift',
-            'src/macOS/CockpitApp/DesignSystem/ContextPageTitle.swift',
-            'src/Shared/App/AppContracts/Resources/de.lproj/Localizable.strings',
-            '.github/factory/scene-map.yml', 'README.md']
-        self.assertEqual(planner.plan(paths), {'include': [dict(module='', views=True, package=False)], 'iphone': True})
-        # Adding State or an unaudited view must promote the entire plan.
-        for extra in ['src/macOS/CockpitApp/Features/Payments/State/Draft.swift',
-                      'src/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift']:
-            self.assertEqual(planner.plan(paths + [extra])['include'][0]['module'], 'core,io,persistence')
-        for extra in ['src/macOS/CockpitApp/DesignSystem/FinancialVisibility.swift',
-                      'src/Shared/App/AppContracts/Document.swift',
-                      'src/macOS/CockpitApp/AppShell/AppModel.swift']:
-            self.assertEqual(planner.plan(paths + [extra])['include'][0]['module'].split(','), planner.ALL)
-
-    def test_docs_only_is_explicit_and_full_mode_overrides_it(self):
-        planner = load('affected-checks')
-        docs = ['README.md', 'docs/QUICKSTART.md', 'docs/images/overview.png']
-        self.assertEqual(planner.plan(docs), {'include': [], 'iphone': False})
-        self.assertEqual(planner.plan(docs, full=True)['include'][0]['module'].split(','), planner.ALL)
-        # Contributor/policy/evidence changes do not take the prose-only exemption.
-        for path in ['docs/DEVELOPMENT.md', 'AGENTS.md', 'src/reference/cases/example/case.json',
-                     'reference/AGENTS.md']:  # Deleted paths in relocation diffs still need an owner.
-            self.assertEqual(planner.plan([path])['include'][0]['module'].split(','), planner.ALL)
-
-    def test_packaging_is_independent_of_risk_and_mandatory_for_release_inputs(self):
-        planner = load('affected-checks')
-        for path in ['Package.swift', 'src/macOS/Resources/Cockpit.icns',
-                     'tools/build-native.py', 'tools/native_bundle.py', 'tools/oracle/upstream.json', 'LICENSE']:
-            item = planner.plan([path])['include'][0]
-            self.assertTrue(item['package'])
-            self.assertEqual(item['module'].split(','), planner.ALL)
-        item = planner.plan(['README.md'], package=True)['include'][0]
-        self.assertTrue(item['package'])
-        self.assertEqual(item['module'].split(','), planner.ALL)
-
-    def test_native_changes_cover_app_consumers(self):
-        planner = load('affected-checks')
-        for path, expected in [('src/Shared/Portfolio/PortfolioCore/Models.swift', planner.ALL),
-                               ('src/Shared/Portfolio/PortfolioMarketData/Quotes.swift', ['market', 'authentication'])]:
-            item = planner.plan([path])['include'][0]
-            self.assertTrue(item['views'])
-            self.assertEqual(item['module'].split(','), expected)
+        cases = [
+            ([], (True, True, False)),
+            (['src/macOS/CockpitApp/Features/Payments/State/PaymentState.swift'], (True, False, False)),
+            (['tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'], (False, True, False)),
+            (['src/macOS/Resources/Cockpit.icns'], (True, False, True)),
+            (['src/Shared/App/AppCharts/Chart.swift'], (True, True, False)),
+            (['Package.swift'], (True, True, True)),
+            (['unknown/new.file'], (True, True, False)),
+            (['README.md', 'docs/QUICKSTART.md', 'docs/images/overview.png'], (False, False, False)),
+        ]
+        for paths, (mac, phone, package) in cases:
+            with self.subTest(paths=paths):
+                self.assertEqual(planner.plan(paths), dict(macos=mac, iphone=phone, package=package))
+        self.assertEqual(planner.plan([], full=True, platform='iphone'),
+                         dict(macos=False, iphone=True, package=False))
+        self.assertEqual(planner.plan([], full=True, package=True),
+                         dict(macos=True, iphone=True, package=True))
 
     def test_deleted_and_renamed_paths_and_missing_history(self):
         import json
         import shutil
         import subprocess
+        import sys
         import tempfile
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'tools').mkdir()
-            (root / 'factory').mkdir()
-            for name in ['affected-checks.py', 'ci_scope.py']:
-                shutil.copy2(ROOT / 'tools' / name, root / 'tools' / name)
-            shutil.copy2(ROOT / 'factory/ownership.json', root / 'factory/ownership.json')
+            shutil.copy2(ROOT / 'tools/affected-checks.py', root / 'tools/affected-checks.py')
+
             def git(*args):
                 return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
+
             git('init', '-q')
             git('config', 'user.email', 'test@example.invalid')
             git('config', 'user.name', 'Test')
-            document = root / 'README.md'
-            document.write_text('example')
+            mac = root / 'src/macOS/Move.swift'
+            phone = root / 'src/iOS/Move.swift'
+            for source in (mac, phone):
+                source.parent.mkdir(parents=True)
+            mac.write_text('example')
             git('add', '.')
             git('commit', '-qm', 'base')
             base = git('rev-parse', 'HEAD')
-            # A rename into an infrastructure path must include the destination.
-            git('mv', 'README.md', 'AGENTS.md')
+            git('mv', str(mac), str(phone))
             git('commit', '-qm', 'rename')
-            command = ['python3', str(root / 'tools/affected-checks.py'), '--matrix', '--base']
+            command = [sys.executable, 'tools/affected-checks.py', '--base']
             result = json.loads(subprocess.check_output(command + [base], cwd=root))
-            self.assertEqual(result['include'][0]['module'].split(','), load('affected-checks').ALL)
-            git('rm', 'AGENTS.md')
+            self.assertEqual(result, dict(macos=True, iphone=True, package=False))
+            git('rm', str(phone))
             git('commit', '-qm', 'delete')
             result = json.loads(subprocess.check_output(command + ['HEAD^'], cwd=root))
-            self.assertTrue(result['include'][0]['views'])
+            self.assertEqual(result, dict(macos=False, iphone=True, package=False))
             result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-
-    def test_platform_scope_keeps_shared_dependencies_and_selects_mac_packaging_only_when_needed(self):
-        planner = load('affected-checks')
-        phone = 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneQuoteHistory.swift'
-        mac = 'src/macOS/CockpitApp/DesignSystem/FinancialVisibility.swift'
-        for path in [phone, 'tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift',
-                     'tools/build-phone.py', '.github/factory/phone-scene-map.json']:
-            self.assertEqual(planner.plan([path]), {'include': [], 'iphone': True})
-        for path in [mac, 'src/macOS/AppInterface/FeatureModel.swift',
-                     'tests/macOS/ViewChecks/PrivacyChecks.swift', 'tools/build-native.py',
-                     '.github/workflows/pr-screenshots.yml']:
-            result = planner.plan([path])
-            self.assertTrue(result['include'])
-            self.assertFalse(result['iphone'])
-        self.assertTrue(planner.plan(['tools/build-native.py'])['include'][0]['package'])
-        for paths in [[phone, mac], ['src/Shared/App/AppCharts/Chart.swift'],
-                      ['src/Shared/App/FeatureState/Bookings/Booking.swift'],
-                      ['Package.swift'], ['src/reference/synthetic.xml']]:
-            result = planner.plan(paths)
-            self.assertTrue(result['include'])
-            self.assertTrue(result['iphone'])
-        self.assertEqual(planner.plan([mac], full=True, platform='iphone'), {'include': [], 'iphone': True})
-        result = planner.plan([phone], full=True, package=True, platform='macos')
-        self.assertTrue(result['include'][0]['package'])
-        self.assertFalse(result['iphone'])
 
     def test_phone_discovery_and_sharding_preserve_every_test_once(self):
         phone = load('test-phone')
@@ -299,26 +191,6 @@ class FactoryTests(unittest.TestCase):
 
     def test_application_boundaries(self):
         self.assertTrue({'Currencies','Planning','Dashboards'}.issubset(load('check-app-boundaries').validate()))
-
-    def test_feature_template_creates_independent_smoke(self):
-        import tempfile
-        import shutil
-        generator=load('new')
-        with tempfile.TemporaryDirectory() as temporary:
-            generator.ROOT=Path(temporary)
-            shutil.copytree(ROOT/'factory/templates',generator.ROOT/'factory/templates')
-            target=generator.create('feature','ExampleFeature','app.example','view.example')
-            self.assertTrue((target/'State/ExampleFeatureState.swift').is_file())
-            self.assertTrue((target/'Views/ExampleFeatureView.swift').is_file())
-            self.assertFalse((target/'Smoke.swift.template').exists())
-            smoke=generator.ROOT/'tests/macOS/ViewChecks/ExampleFeature/ExampleFeatureSmoke.swift'
-            self.assertIn('import FeatureExampleFeature',smoke.read_text())
-            self.assertIn('"view.example"',smoke.read_text())
-            self.assertNotIn('{{',smoke.read_text())
-            with self.assertRaisesRegex(ValueError,'already exists'):
-                generator.create('feature','ExampleFeature','app.example','view.example')
-            with self.assertRaisesRegex(ValueError,'PascalCase'):
-                generator.create('feature','invalid-name','app.example','view.example')
 
     def test_target_boundaries_reject_reverse_and_cross_platform_edges(self):
         validator = load('check-app-boundaries')

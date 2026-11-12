@@ -25,7 +25,7 @@ def modules(value: str) -> str:
 
 
 def affected_plan(base: str | None, paths: list[str] | None = None) -> dict:
-    command = [sys.executable, 'tools/affected-checks.py', '--ci']
+    command = [sys.executable, 'tools/affected-checks.py']
     if base:
         command += ['--base', base]
     if paths:
@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> None:
     check = actions.add_parser('check', help='Run selected checks; default: all native modules')
     selection = check.add_mutually_exclusive_group()
     selection.add_argument('--modules', type=modules, help='Native modules, e.g. io,persistence')
-    selection.add_argument('--affected', action='store_true', help='Use the existing ownership policy for changed paths')
+    selection.add_argument('--affected', action='store_true', help='Select checks by affected platform')
     check.add_argument('--base', help='With --affected, plan committed changes since this base instead of local edits')
     check.add_argument('--views', action='store_true', help='Run app logic checks in all language modes')
     check.add_argument('--tooling', action='store_true', help='Run Python build and release tooling tests')
@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> None:
             macos, iphone = args.platform != 'iphone', args.platform != 'macos'
         else:
             plan = affected_plan(args.base, args.paths)
-            macos, iphone = bool(plan['include']), plan['iphone']
+            macos, iphone = plan['macos'], plan['iphone']
         if args.data_directory is not None and not macos:
             parser.error('--data-directory requires macOS verification')
         selected = [name for enabled, name in ((macos, 'macOS'), (iphone, 'iPhone')) if enabled]
@@ -132,14 +132,8 @@ def main(argv: list[str] | None = None) -> None:
         views, tooling = args.views, args.tooling
         if args.affected:
             plan = affected_plan(args.base)
-            selected = set()
-            for item in plan['include']:
-                selected.update(filter(None, item['module'].split(',')))
-                views = views or item['views']
-            native, tooling = bool(selected), True
-            if selected:
-                environment['PP_CHECK_MODULES'] = modules(','.join(selected))
-            print(f"Selected modules: {','.join(sorted(selected)) or '(none)'}; views: {views}", flush=True)
+            native, tooling = plan['macos'], True
+            views = views or native
     if native:
         run('Native checks (debug)', [py, 'tools/check-native.py'])
     if views:
