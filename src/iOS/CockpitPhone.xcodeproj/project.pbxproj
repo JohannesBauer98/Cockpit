@@ -106,11 +106,11 @@
     A00000000000000000000016 = { isa = PBXBuildFile; fileRef = A00000000000000000000014; };
     A00000000000000000000017 = { isa = PBXBuildFile; fileRef = A00000000000000000000015; };
     A00000000000000000000018 = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CockpitPhone.xcconfig; sourceTree = SOURCE_ROOT; };
-    A00000000000000000000019 = { isa = PBXFileReference; lastKnownFileType = text.xml; path = ../../reference/synthetic.xml; sourceTree = SOURCE_ROOT; };
+    A00000000000000000000019 = { isa = PBXFileReference; lastKnownFileType = text.xml; path = ../reference/synthetic.xml; sourceTree = SOURCE_ROOT; };
     A0000000000000000000001A = { isa = PBXBuildFile; fileRef = A00000000000000000000019; };
     A0000000000000000000001B = { isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
     A0000000000000000000001C = { isa = PBXBuildFile; fileRef = A0000000000000000000001B; };
-    A0000000000000000000001D = { isa = PBXFileReference; lastKnownFileType = text; path = "../../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt"; sourceTree = SOURCE_ROOT; };
+    A0000000000000000000001D = { isa = PBXFileReference; lastKnownFileType = text; path = "../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt"; sourceTree = SOURCE_ROOT; };
     A0000000000000000000001E = { isa = PBXBuildFile; fileRef = A0000000000000000000001D; };
     B00000000000000000000001 = {
       isa = PBXNativeTarget;

@@ -119,7 +119,7 @@ import SwiftUI
       let database = URL(fileURLWithPath: databasePath)
       let store = try PortfolioStore.createNew(database)
       let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        .appendingPathComponent("reference/synthetic.xml")
+        .appendingPathComponent("src/reference/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
       if scene.id.hasPrefix("booking-") {
         // Archived entries precede active ones to exercise transaction-entry defaults.

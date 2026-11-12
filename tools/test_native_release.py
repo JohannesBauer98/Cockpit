@@ -150,10 +150,10 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_fixture_and_source_changes_invalidate_run_but_private_work_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('src/Shared', 'reference', 'tools', '.local', 'work', 'dist'):
+            for name in ('src/Shared', 'src/reference', 'tools', '.local', 'work', 'dist'):
                 (root / name).mkdir(parents=True)
             swift = root / 'src/Shared/App.swift'
-            fixture = root / 'reference/test.json'
+            fixture = root / 'src/reference/test.json'
             localization = root / 'src/macOS/Resources/en.lproj/Localizable.strings'
             localization.parent.mkdir(parents=True)
             swift.write_text('old')
@@ -164,7 +164,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             (root / '.local/private.xml').write_text('private')
             (root / 'work/Probe.swift').write_text('temporary experiment')
             (root / 'dist/Generated.swift').write_text('build output')
-            (root / 'reference/native-checkpoint.json').write_text('{}')
+            (root / 'src/reference/native-checkpoint.json').write_text('{}')
             self.assertEqual(before, release.verification_inputs(root))
             fixture.write_text('{"changed":true}')
             self.assertNotEqual(before, release.verification_inputs(root))
@@ -206,7 +206,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_case_checkpoint_does_not_hash_itself(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
-            checkpoint=root/'reference/cases/evidence/checkpoint'
+            checkpoint=root/'src/reference/cases/evidence/checkpoint'
             checkpoint.mkdir(parents=True)
             before=release.verification_inputs(root)
             (checkpoint/'case.json').write_text('{}')
@@ -219,9 +219,9 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_symlinked_verification_input_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / 'reference').mkdir()
+            (root / 'src/reference').mkdir(parents=True)
             (root / 'outside').write_text('external')
-            (root / 'reference/fixture').symlink_to(root / 'outside')
+            (root / 'src/reference/fixture').symlink_to(root / 'outside')
             with self.assertRaises(ValueError):
                 release.verification_inputs(root)
 

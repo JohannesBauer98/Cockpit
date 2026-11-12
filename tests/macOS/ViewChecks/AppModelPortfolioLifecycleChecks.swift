@@ -15,7 +15,7 @@ import PortfolioPersistence
   let root = URL(fileURLWithPath: files.currentDirectoryPath, isDirectory: true)
   let fixturePath = ["COCKPIT_EXAMPLE_XML", "VERMOEGEN_EXAMPLE_XML"]
     .compactMap { ProcessInfo.processInfo.environment[$0] }
-    .first { !$0.isEmpty } ?? "reference/synthetic.xml"
+    .first { !$0.isEmpty } ?? "src/reference/synthetic.xml"
   let fixture = fixturePath.hasPrefix("/")
     ? URL(fileURLWithPath: fixturePath) : root.appendingPathComponent(fixturePath)
   guard files.isReadableFile(atPath: fixture.path) else {

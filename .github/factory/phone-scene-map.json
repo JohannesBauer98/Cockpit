@@ -36,5 +36,5 @@
   "src/Shared/App/FeatureState/MarketData/**": ["market-data", "security-detail", "security-new"],
   "src/Shared/App/FeatureState/Planning/**": ["plans", "plan-detail"],
   "src/Shared/App/AppPresentation/WatchlistDraft.swift": ["watchlists", "watchlist-detail"],
-  "reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt": ["pdf-preview"]
+  "src/reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt": ["pdf-preview"]
 }

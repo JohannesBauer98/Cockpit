@@ -21,7 +21,7 @@ def main():
     if not report['complete'] or report['pin'] != pin or any('failure' in x for x in report['results']):
         raise ValueError('Refusing a partial or inconsistent refresh')
     baseline = f'.pp-{upstream.VERSION}.json'
-    expected = {str(p.relative_to(upstream.ROOT)) for p in (upstream.ROOT / 'reference/cases').rglob('*' + baseline)}
+    expected = {str(p.relative_to(upstream.ROOT)) for p in (upstream.ROOT / 'src/reference/cases').rglob('*' + baseline)}
     if len(report['results']) != len(expected) or {x['source'] for x in report['results']} != expected:
         raise ValueError('Artifact does not cover every tracked baseline report')
     changes = []
@@ -29,7 +29,7 @@ def main():
         old = (upstream.ROOT / item['source']).resolve()
         new = (upstream.ROOT / item['destination']).resolve()
         data_path = (artifact / item['destination']).resolve()
-        if not old.is_relative_to(upstream.ROOT / 'reference/cases') or new.parent != old.parent or not data_path.is_relative_to(artifact):
+        if not old.is_relative_to(upstream.ROOT / 'src/reference/cases') or new.parent != old.parent or not data_path.is_relative_to(artifact):
             raise ValueError('Reference path escapes its case')
         if new.name != old.name.replace(baseline, f'.pp-{pin["version"]}.json'):
             raise ValueError('Unexpected reference rename')

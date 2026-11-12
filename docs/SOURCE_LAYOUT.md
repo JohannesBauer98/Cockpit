@@ -1,6 +1,6 @@
 # Source layout
 
-[Package.swift](../Package.swift) lives at the repository root and defines the targets for macOS 14 and iOS 17 or later. Application sources live under `src/`; verification code lives under `tests/`. Run development commands from the repository root.
+[Package.swift](../Package.swift) lives at the repository root and defines the targets for macOS 14 and iOS 17 or later. Application sources and public reference data live under `src/`; verification code lives under `tests/`. Run development commands from the repository root.
 
 ```text
 src/
@@ -8,13 +8,13 @@ src/
   macOS/        Mac launcher, interface, features and resources
   iOS/          iPhone Xcode project, interface, resources and preview host
   CLI/          Developer command-line executable
+  reference/    Public fixtures, independent expectations and historical evidence
 tests/
   Unit/         SwiftPM XCTest targets
   Checks/       Executable module checks
   macOS/        Mac view and integration checks
   iOS/          iPhone simulator UI tests
   Support/      Reference-case loader shared by verification targets
-reference/      Public fixtures, independent expectations and historical evidence
 tools/          Build, verification, generation and oracle commands
 docs/           Maintained contributor and product documentation
 factory/        Ownership policy and work-package templates
@@ -29,6 +29,7 @@ ThirdParty/     Licensing and attribution
 | [tests/Checks/](../tests/Checks/README.md) and [tests/Unit/](../tests/Unit/README.md) | Executable module checks and XCTest coverage for portfolio behavior. |
 | [tests/macOS/ViewChecks/](../tests/macOS/ViewChecks/README.md) and [tests/iOS/CockpitPhoneUITests/](../tests/iOS/CockpitPhoneUITests/) | Mac view/integration checks and iPhone simulator UI tests. |
 | [tests/Support/ReferenceCases/](../tests/Support/ReferenceCases/README.md) | Fixture lookup for verification; never linked into the apps. |
+| [src/reference/](../src/reference/README.md) | Public verification inputs and historical evidence; outside Swift source targets. |
 | [src/CLI/](../src/CLI/README.md) | Developer executable. |
 | [ThirdParty/](../ThirdParty/README.md) | Bundled licensing and attribution. |
 

@@ -204,12 +204,12 @@ jobs:
         env:
           PP_CHECK_MODULES: ${{ matrix.module }}
           PP_LOCAL_OAUTH_CHECK: '1'
-          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
         if: matrix.views
         env:
-          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tests/macOS/ViewChecks/check.py
       - name: Build and verify the debug application
         if: ${{ !matrix.package }}
@@ -218,7 +218,7 @@ jobs:
         if: github.ref_type == 'tag' || needs.release-source.result == 'success'
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
-          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tools/check-native.py --configuration release --all-products
       - name: Build and verify the Apple Silicon disk image
         if: matrix.package
@@ -240,8 +240,8 @@ jobs:
             --output=dist/Cockpit-Quellcode.zip HEAD \
             LICENSE NOTICE \
             native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift \
-            tools/build-phone.py tools/test-phone.py tools/phone_toolchain.py reference/synthetic.xml \
-            reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt
+            tools/build-phone.py tools/test-phone.py tools/phone_toolchain.py src/reference/synthetic.xml \
+            src/reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
