@@ -10,8 +10,8 @@ on iPhone. Open items identify variants that still need verification. A
 release requires device signing and checks beyond the unsigned build and
 simulator evidence.
 
-See the [iPhone guide](../src/iOS/README.md) for navigation, file options
-and recovery. The simulator verifies writing a booking to a linked file and
+See the [portfolio guide](../guides/portfolios.md) for navigation, file
+options and recovery. The simulator verifies writing a booking to a linked file and
 reading it after relaunch. Mac checks cover write-back, undo and redo, and
 retaining local edits when the source changes. Live iCloud transfer between
 devices still needs a signed device check. Automatic plans are checked when
@@ -56,4 +56,4 @@ privacy. Verify the iPhone in English and German, Light and Dark appearance,
 and at a narrow width and larger text size. Record visible interaction evidence
 separately from headless assertions and screenshot captures.
 
-See the [November 2026 workflow verification record](../src/reference/history/iphone-workflow-verification-2026-11.md) for the dated simulator runs and UI checklists. Simulator coverage does not establish signing, live iCloud transfer, or physical-device accessibility.
+See the [November 2026 workflow verification record](../../src/reference/history/iphone-workflow-verification-2026-11.md) for the dated simulator runs and UI checklists. Simulator coverage does not establish signing, live iCloud transfer, or physical-device accessibility.
