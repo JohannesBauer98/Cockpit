@@ -112,11 +112,8 @@ public final class PortfolioStore {
       }
       try enableRollbackJournal()
       try execute("PRAGMA foreign_keys=ON")
-      if !openingExisting || version < PortfolioSchema.currentVersion {
-        try execute(PortfolioSchema.installSQL)
-      } else {
-        try execute("BEGIN IMMEDIATE; ROLLBACK;")
-      }
+      if version < PortfolioSchema.currentVersion { try migrate() }
+      else { try execute("BEGIN IMMEDIATE; ROLLBACK;") }
       if !openingExisting {
         if try scalar("SELECT count(*) FROM project") == 0 {
           try save(
@@ -133,11 +130,93 @@ public final class PortfolioStore {
   }
   deinit { sqlite3_close(db) }
 
+  private func migrate() throws {
+    try execute("BEGIN IMMEDIATE")
+    var migrated = false
+    do {
+      // Another instance may have migrated the file while this connection waited.
+      let version = try PortfolioSchema.readVersion(db)
+      if version < PortfolioSchema.currentVersion {
+        try execute(PortfolioSchema.legacyTablesSQL)
+        try execute(PortfolioSchema.snapshotTablesSQL)
+        if try scalar("SELECT count(*) FROM project") != 0 {
+          let current = try SnapshotBlocks(db: db).read(projectBlob())
+          let stmt = try prepare("UPDATE project SET document=? WHERE id=1")
+          defer { sqlite3_finalize(stmt) }
+          try bind(stmt, 1, storeSnapshot(current))
+          try step(stmt)
+          try migrateHistory(.history, from: current)
+          try migrateHistory(.redo, from: current)
+        }
+        for version in 1...PortfolioSchema.currentVersion {
+          try execute("INSERT OR IGNORE INTO schema_migrations VALUES(\(version),datetime('now'))")
+        }
+        try collectUnreferencedSnapshots()
+        migrated = version > 0
+      }
+      try execute("COMMIT")
+    } catch {
+      try? execute("ROLLBACK")
+      throw error
+    }
+    // Compaction is optional after a committed migration. If SQLite is busy
+    // or disk space is tight, free pages remain available for later saves.
+    if migrated, let free = try? scalar("PRAGMA freelist_count"), free >= 256,
+      let pages = try? scalar("PRAGMA page_count"), free >= pages / 3
+    {
+      try? execute("VACUUM")
+    }
+  }
+
+  private func storeSnapshot(_ document: PortfolioDocument) throws -> Data {
+    let json = try encodeSnapshotJSON(document)
+    let reference = SnapshotBlocks.reference(to: json)
+    try SnapshotBlocks(db: db).store(json, reference: reference)
+    return reference
+  }
+
+  private func migrateHistory(_ table: HistoryTable, from current: PortfolioDocument) throws {
+    let rows = try prepare("SELECT id FROM \(table.rawValue) ORDER BY id DESC")
+    defer { sqlite3_finalize(rows) }
+    var ids: [Int64] = []
+    var status = sqlite3_step(rows)
+    while status == SQLITE_ROW {
+      ids.append(sqlite3_column_int64(rows, 0))
+      status = sqlite3_step(rows)
+    }
+    guard status == SQLITE_DONE else { throw failure() }
+    var adjacent = current
+    for id in ids {
+      let read = try prepare("SELECT document FROM \(table.rawValue) WHERE id=?")
+      defer { sqlite3_finalize(read) }
+      sqlite3_bind_int64(read, 1, id)
+      guard sqlite3_step(read) == SQLITE_ROW else { throw failure() }
+      let blob = data(read, 0)
+      sqlite3_reset(read)
+      if blob.starts(with: HistoryDelta.magic) {
+        let delta: HistoryDelta
+        do { delta = try JSONDecoder().decode(HistoryDelta.self, from: blob.dropFirst(HistoryDelta.magic.count)) }
+        catch { throw StoreError.invalidData }
+        adjacent = try delta.applying(to: adjacent)
+      } else {
+        adjacent = try SnapshotBlocks(db: db).read(blob)
+      }
+      try LedgerCommands.validate(adjacent)
+      let update = try prepare("UPDATE \(table.rawValue) SET document=? WHERE id=?")
+      defer { sqlite3_finalize(update) }
+      try bind(update, 1, storeSnapshot(adjacent))
+      sqlite3_bind_int64(update, 2, id)
+      try step(update)
+    }
+  }
+
   private func validateExistingSchema(version: Int64) throws {
-    let tables = version >= 2 ? "'project','history','redo_history'" : "'project','history'"
+    var tables = ["'project'", "'history'"]
+    if version >= 2 { tables.append("'redo_history'") }
+    if version >= 4 { tables += ["'snapshot_blocks'", "'snapshot_parts'"] }
     let count = try scalar(
-      "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (\(tables))")
-    guard count == (version >= 2 ? 3 : 2) else { throw StoreError.invalidData }
+      "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (\(tables.joined(separator: ",")))")
+    guard count == tables.count else { throw StoreError.invalidData }
     try LedgerCommands.validate(snapshot().document)
     let project = try prepare("SELECT updated_at FROM project LIMIT 0")
     sqlite3_finalize(project)
@@ -169,6 +248,9 @@ public final class PortfolioStore {
     return StoreInfo(name: string(stmt, 0), revision: sqlite3_column_int64(stmt, 1))
   }
   public func read() throws -> PortfolioDocument {
+    try snapshot().document
+  }
+  private func projectBlob() throws -> Data {
     let stmt = try prepare("SELECT document FROM project WHERE id=1")
     defer { sqlite3_finalize(stmt) }
     let result = sqlite3_step(stmt)
@@ -176,7 +258,7 @@ public final class PortfolioStore {
       if result != SQLITE_DONE { throw failure() }
       throw StoreError.invalidData
     }
-    return try decodePortfolioDocument(data(stmt, 0))
+    return data(stmt, 0)
   }
   /// One SQL statement keeps the document and its optimistic-lock revision together.
   public func snapshot() throws -> (document: PortfolioDocument, info: StoreInfo) {
@@ -184,7 +266,7 @@ public final class PortfolioStore {
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
     return (
-      try decodePortfolioDocument(data(stmt, 0)),
+      try SnapshotBlocks(db: db).read(data(stmt, 0)),
       StoreInfo(name: string(stmt, 1), revision: sqlite3_column_int64(stmt, 2))
     )
   }
@@ -192,13 +274,37 @@ public final class PortfolioStore {
     _ document: PortfolioDocument, name: String, description: String = "Änderung",
     recordHistory: Bool = true, expectedRevision: Int64? = nil
   ) throws -> Int64 {
+    try save(document, name: name, description: description, recordHistory: recordHistory,
+      expectedRevision: expectedRevision, beforeWrite: {})
+  }
+
+  @discardableResult package func save(
+    _ document: PortfolioDocument, name: String, description: String,
+    recordHistory: Bool = true, expectedRevision: Int64?,
+    beforeWrite: () throws -> Void
+  ) throws -> Int64 {
     try LedgerCommands.validate(document)
+    let json = try encodeSnapshotJSON(document)
+    let reference = SnapshotBlocks.reference(to: json)
     try execute("BEGIN IMMEDIATE")
     do {
-      let revision = try write(
-        document, name: name, description: description, recordHistory: recordHistory,
-        expectedRevision: expectedRevision)
+      let exists = try scalar("SELECT count(*) FROM project") != 0
+      let old = exists ? try info() : StoreInfo(name: name, revision: 0)
+      try requireRevision(expectedRevision, actual: old.revision)
+      let previous = exists ? try projectBlob() : nil
+      if previous == reference && old.name == name {
+        try execute("COMMIT")
+        return old.revision
+      }
+      try beforeWrite()
+      if let previous, recordHistory {
+        try record(.history, description: description, name: old.name, reference: previous)
+      }
+      try SnapshotBlocks(db: db).store(json, reference: reference)
+      let revision = try writeProject(reference, name: name, previousRevision: old.revision)
+      try pruneHistory()
       try execute("DELETE FROM redo_history")
+      try collectUnreferencedSnapshots()
       try execute("COMMIT")
       return revision
     } catch {
@@ -206,35 +312,49 @@ public final class PortfolioStore {
       throw error
     }
   }
-  private func write(
-    _ document: PortfolioDocument, name: String, description: String, recordHistory: Bool,
-    expectedRevision: Int64?
+  private func requireRevision(_ expected: Int64?, actual: Int64) throws {
+    if let expected, expected != actual { throw StoreError.conflict }
+  }
+  private func writeProject(
+    _ reference: Data, name: String, previousRevision: Int64
   ) throws -> Int64 {
-    let exists = try scalar("SELECT count(*) FROM project") != 0
-    let old = exists ? try info() : StoreInfo(name: name, revision: 0)
-    if let expectedRevision, expectedRevision != old.revision { throw StoreError.conflict }
-    if exists && recordHistory {
-      let stmt = try prepare(
-        "INSERT INTO history(description,created_at,document,name) SELECT ?,?,document,name FROM project WHERE id=1"
-      )
-      defer { sqlite3_finalize(stmt) }
-      bind(stmt, 1, description)
-      bind(stmt, 2, ISO8601DateFormatter().string(from: Date()))
-      try step(stmt)
-    }
+    let revision = previousRevision + 1
     let stmt = try prepare("INSERT OR REPLACE INTO project VALUES(1,?,?,?,?)")
     defer { sqlite3_finalize(stmt) }
     bind(stmt, 1, name)
-    sqlite3_bind_int64(stmt, 2, old.revision + 1)
-    let encoded = try encodePortfolioDocument(document)
-    _ = encoded.withUnsafeBytes {
-      sqlite3_bind_blob(stmt, 3, $0.baseAddress, Int32(encoded.count), transient)
-    }
+    sqlite3_bind_int64(stmt, 2, revision)
+    try bind(stmt, 3, reference)
     bind(stmt, 4, ISO8601DateFormatter().string(from: Date()))
     try step(stmt)
+    return revision
+  }
+  private func pruneHistory() throws {
     try execute(
       "DELETE FROM history WHERE id NOT IN (SELECT id FROM history ORDER BY id DESC LIMIT 30)")
-    return old.revision + 1
+  }
+
+  private enum HistoryTable: String { case history, redo = "redo_history" }
+
+  private func record(_ table: HistoryTable, description: String, name: String, reference: Data) throws {
+    let stmt = try prepare(
+      "INSERT INTO \(table.rawValue)(description,created_at,document,name) VALUES(?,?,?,?)")
+    defer { sqlite3_finalize(stmt) }
+    bind(stmt, 1, description)
+    bind(stmt, 2, ISO8601DateFormatter().string(from: Date()))
+    try bind(stmt, 3, reference)
+    bind(stmt, 4, name)
+    try step(stmt)
+  }
+
+  private func collectUnreferencedSnapshots() throws {
+    try execute("""
+      DELETE FROM snapshot_parts WHERE snapshot NOT IN (
+        SELECT document FROM project UNION SELECT document FROM history
+        UNION SELECT document FROM redo_history
+      );
+      DELETE FROM snapshot_blocks
+        WHERE NOT EXISTS (SELECT 1 FROM snapshot_parts WHERE digest=snapshot_blocks.digest);
+      """)
   }
   public func history() throws -> [HistoryEntry] {
     let stmt = try prepare("SELECT id,description,created_at FROM history ORDER BY id DESC")
@@ -252,48 +372,37 @@ public final class PortfolioStore {
     return result
   }
   public func undo(expectedRevision: Int64? = nil) throws {
-    try execute("BEGIN IMMEDIATE")
-    do {
-      let stmt = try prepare(
-        "SELECT id,document,name,description FROM history ORDER BY id DESC LIMIT 1")
-      defer { sqlite3_finalize(stmt) }
-      guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.noHistory }
-      let id = sqlite3_column_int64(stmt, 0)
-      let document = try decodePortfolioDocument(data(stmt, 1))
-      let name = string(stmt, 2)
-      let redo = try prepare(
-        "INSERT INTO redo_history(description,created_at,document,name) SELECT ?,?,document,name FROM project WHERE id=1"
-      )
-      defer { sqlite3_finalize(redo) }
-      bind(redo, 1, string(stmt, 3))
-      bind(redo, 2, ISO8601DateFormatter().string(from: Date()))
-      try step(redo)
-      _ = try write(
-        document, name: name, description: "Rückgängig", recordHistory: false,
-        expectedRevision: expectedRevision
-      )
-      try execute("DELETE FROM history WHERE id=\(id)")
-      try execute("COMMIT")
-    } catch {
-      try? execute("ROLLBACK")
-      throw error
-    }
+    try moveHistory(from: .history, to: .redo, expectedRevision: expectedRevision)
   }
   public func canRedo() throws -> Bool { try scalar("SELECT count(*) FROM redo_history") > 0 }
 
   public func redo(expectedRevision: Int64? = nil) throws {
+    try moveHistory(from: .redo, to: .history, expectedRevision: expectedRevision)
+  }
+
+  private func moveHistory(from source: HistoryTable, to destination: HistoryTable,
+    expectedRevision: Int64?
+  ) throws {
     try execute("BEGIN IMMEDIATE")
     do {
       let stmt = try prepare(
-        "SELECT id,document,name,description FROM redo_history ORDER BY id DESC LIMIT 1")
+        "SELECT id,document,name,description FROM \(source.rawValue) ORDER BY id DESC LIMIT 1")
       defer { sqlite3_finalize(stmt) }
-      guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.noRedo }
+      let status = sqlite3_step(stmt)
+      if status == SQLITE_DONE {
+        throw source == .history ? StoreError.noHistory : StoreError.noRedo
+      }
+      guard status == SQLITE_ROW else { throw failure() }
+      let old = try info()
+      try requireRevision(expectedRevision, actual: old.revision)
       let id = sqlite3_column_int64(stmt, 0)
-      let document = try decodePortfolioDocument(data(stmt, 1))
-      _ = try write(
-        document, name: string(stmt, 2), description: string(stmt, 3), recordHistory: true,
-        expectedRevision: expectedRevision)
-      try execute("DELETE FROM redo_history WHERE id=\(id)")
+      let reference = data(stmt, 1)
+      try LedgerCommands.validate(SnapshotBlocks(db: db).read(reference))
+      try record(destination, description: string(stmt, 3), name: old.name, reference: projectBlob())
+      _ = try writeProject(reference, name: string(stmt, 2), previousRevision: old.revision)
+      try execute("DELETE FROM \(source.rawValue) WHERE id=\(id)")
+      if destination == .history { try pruneHistory() }
+      try collectUnreferencedSnapshots()
       try execute("COMMIT")
     } catch {
       try? execute("ROLLBACK")
@@ -304,7 +413,7 @@ public final class PortfolioStore {
     if Self.refersToSameFile(url, destination) {
       throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
     }
-    try Self.backup(db, to: destination)
+    try Self.backup(db, to: destination, compact: true)
   }
 
   /// Export a consistent snapshot from a private workspace while another
@@ -321,7 +430,7 @@ public final class PortfolioStore {
     try backup(input, to: destination)
   }
 
-  private static func backup(_ input: OpaquePointer?, to destination: URL) throws {
+  private static func backup(_ input: OpaquePointer?, to destination: URL, compact: Bool = false) throws {
     var output: OpaquePointer?
     guard sqlite3_open(destination.path, &output) == SQLITE_OK else {
       sqlite3_close(output)
@@ -342,6 +451,8 @@ public final class PortfolioStore {
       throw StoreError.sqlite(
         "Sicherung konnte nicht als eigenständige Datei abgeschlossen werden.")
     }
+    // Keep a valid backup even when optional compaction cannot run.
+    if compact { sqlite3_exec(output, "VACUUM", nil, nil, nil) }
     try FileManager.default.setAttributes(
       [.posixPermissions: 0o600], ofItemAtPath: destination.path)
   }
@@ -364,7 +475,7 @@ public final class PortfolioStore {
       let name = sqlite3_column_text(statement, 1)
     else { throw StoreError.invalidData }
     let data = Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, 0)))
-    let document = try decodePortfolioDocument(data)
+    let document = try SnapshotBlocks(db: input).read(data)
     try LedgerCommands.validate(document)
     return (document, String(cString: name))
   }
@@ -386,6 +497,12 @@ public final class PortfolioStore {
   }
   private func bind(_ stmt: OpaquePointer, _ index: Int32, _ value: String) {
     sqlite3_bind_text(stmt, index, value, -1, transient)
+  }
+  private func bind(_ stmt: OpaquePointer, _ index: Int32, _ value: Data) throws {
+    let status = value.withUnsafeBytes {
+      sqlite3_bind_blob(stmt, index, $0.baseAddress, Int32(value.count), transient)
+    }
+    guard status == SQLITE_OK else { throw failure() }
   }
   private func step(_ stmt: OpaquePointer) throws {
     guard sqlite3_step(stmt) == SQLITE_DONE else { throw failure() }

@@ -237,19 +237,16 @@ import PortfolioPersistence
         let downloaded = try await downloadRates()
         try Task.checkCancellation()
         guard session.requireCurrentDocument(expected) else { return }
-        var changed = false
-        let saved = session.updateDocument("Exchange rates updated") { document in
-          var rates: [String: ExchangeRate] = [:]
-          for rate in (document.exchangeRates ?? []) + downloaded {
-            rates["\(rate.baseCurrency)/\(rate.currency)/\(rate.date)"] = rate
+        let additions = missingExchangeRates(downloaded, from: document.exchangeRates)
+        var saved = true
+        if !additions.isEmpty {
+          let message = L10n.text("Exchange rates updated")
+          saved = session.updateDocument(message, statusMessage: message) { document in
+            document.exchangeRates = (document.exchangeRates ?? []) + additions
           }
-          let merged = rates.values.sorted {
-            ($0.date, $0.baseCurrency, $0.currency) < ($1.date, $1.baseCurrency, $1.currency)
-          }
-          changed = document.exchangeRates != merged
-          document.exchangeRates = merged
         }
-        marketDataActivity.exchangeRates.finish(at: Date(), succeeded: saved, changed: saved && changed)
+        marketDataActivity.exchangeRates.finish(
+          at: Date(), succeeded: saved, changed: saved && !additions.isEmpty)
         saveMarketDataActivity()
       } catch {
         guard !Task.isCancelled, stamp.identity == expected.identity else { return }
