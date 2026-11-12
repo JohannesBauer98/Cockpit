@@ -5,8 +5,10 @@ package struct RecentPortfolio: Codable, Identifiable {
   package let url: URL
   package var name: String
   package var lastOpenedAt: Date?
+  package var linkedBookmark: Data?
 
   package var isAvailable: Bool {
+    if linkedBookmark != nil { return true }
     var isDirectory: ObjCBool = false
     return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
       && !isDirectory.boolValue

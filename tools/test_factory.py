@@ -18,7 +18,7 @@ class FactoryTests(unittest.TestCase):
     def test_pdf_is_scoped(self):
         planner=load('affected-checks')
         matrix=planner.plan(['native/Modules/Importers/PDF/NewBank/Parser.swift'])
-        self.assertEqual(matrix, {'include':[{'module':'io','views':True,'package':False}]})
+        self.assertEqual(matrix, {'include':[{'module':'io','views':True,'package':False}], 'iphone': True})
 
     def test_high_risk_expands(self):
         planner=load('affected-checks')
@@ -63,7 +63,7 @@ class FactoryTests(unittest.TestCase):
     def test_feature_checks_share_one_build_and_keep_their_modules(self):
         matrix = load('affected-checks').plan([
             'native/Sources/CockpitApp/Features/Payments/State/PaymentState.swift'])
-        self.assertEqual(matrix, {'include': [dict(module='core,io,persistence', views=True, package=False)]})
+        self.assertEqual(matrix, {'include': [dict(module='core,io,persistence', views=True, package=False)], 'iphone': False})
 
     def test_audited_presentation_keeps_all_views_without_native_rule_execution(self):
         planner = load('affected-checks')
@@ -72,7 +72,7 @@ class FactoryTests(unittest.TestCase):
             'native/Sources/CockpitApp/DesignSystem/ContextPageTitle.swift',
             'native/Modules/App/AppContracts/Resources/de.lproj/Localizable.strings',
             '.github/factory/scene-map.yml', 'README.md']
-        self.assertEqual(planner.plan(paths), {'include': [dict(module='', views=True, package=False)]})
+        self.assertEqual(planner.plan(paths), {'include': [dict(module='', views=True, package=False)], 'iphone': True})
         # Adding State or an unaudited view must promote the entire plan.
         for extra in ['native/Sources/CockpitApp/Features/Payments/State/Draft.swift',
                       'native/Sources/CockpitApp/Features/Payments/Views/PaymentsPage.swift']:
@@ -85,7 +85,7 @@ class FactoryTests(unittest.TestCase):
     def test_docs_only_is_explicit_and_full_mode_overrides_it(self):
         planner = load('affected-checks')
         docs = ['README.md', 'docs/QUICKSTART.md', 'docs/images/overview.png']
-        self.assertEqual(planner.plan(docs), {'include': []})
+        self.assertEqual(planner.plan(docs), {'include': [], 'iphone': False})
         self.assertEqual(planner.plan(docs, full=True)['include'][0]['module'].split(','), planner.ALL)
         # Contributor/policy/evidence changes do not take the prose-only exemption.
         for path in ['docs/DEVELOPMENT.md', 'AGENTS.md', 'reference/cases/example/case.json']:
@@ -119,7 +119,7 @@ class FactoryTests(unittest.TestCase):
             root = Path(temporary)
             (root / 'tools').mkdir()
             (root / 'factory').mkdir()
-            for name in ['affected-checks.py']:
+            for name in ['affected-checks.py', 'ci_scope.py']:
                 shutil.copy2(ROOT / 'tools' / name, root / 'tools' / name)
             shutil.copy2(ROOT / 'factory/ownership.json', root / 'factory/ownership.json')
             def git(*args):
@@ -145,17 +145,46 @@ class FactoryTests(unittest.TestCase):
             result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_platform_scope_keeps_shared_dependencies_and_selects_mac_packaging_only_when_needed(self):
+        planner = load('affected-checks')
+        phone = 'native/Sources/CockpitPhoneUI/PhoneQuoteHistory.swift'
+        mac = 'native/Sources/CockpitApp/DesignSystem/FinancialVisibility.swift'
+        for path in [phone, 'native/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift',
+                     'tools/build-phone.py', '.github/factory/phone-scene-map.json']:
+            self.assertEqual(planner.plan([path]), {'include': [], 'iphone': True})
+        for path in [mac, 'native/UITests/PrivacyChecks.swift', 'tools/build-native.py',
+                     '.github/workflows/pr-screenshots.yml']:
+            result = planner.plan([path])
+            self.assertTrue(result['include'])
+            self.assertFalse(result['iphone'])
+        self.assertTrue(planner.plan(['tools/build-native.py'])['include'][0]['package'])
+        for paths in [[phone, mac], ['native/Modules/App/AppCharts/Chart.swift'],
+                      ['native/Modules/App/FeatureState/Bookings/Booking.swift'],
+                      ['native/Package.swift'], ['reference/synthetic.xml']]:
+            result = planner.plan(paths)
+            self.assertTrue(result['include'])
+            self.assertTrue(result['iphone'])
+        self.assertEqual(planner.plan([mac], full=True, platform='iphone'), {'include': [], 'iphone': True})
+        result = planner.plan([phone], full=True, package=True, platform='macos')
+        self.assertTrue(result['include'][0]['package'])
+        self.assertFalse(result['iphone'])
+
     def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
         successful = load('ci-result').successful
-        self.assertTrue(successful('success', 'success', 'success', 'true'))
-        self.assertTrue(successful('success', 'success', 'skipped', 'false'))
-        for result in ['failure', 'cancelled', 'skipped', '']:
-            self.assertFalse(successful(result, 'success', 'success', 'true'))
-            self.assertFalse(successful('success', result, 'success', 'true'))
-        for result in ['failure', 'cancelled', 'skipped', '']:
-            self.assertFalse(successful('success', 'success', result, 'true'))
-        self.assertFalse(successful('success', 'success', 'failure', 'false'))
-        self.assertFalse(successful('success', 'success', 'success', ''))
+        for mac, phone in [('true', 'true'), ('true', 'false'), ('false', 'true'), ('false', 'false')]:
+            passing = ['success', 'success', 'success' if mac == 'true' else 'skipped',
+                       'success' if phone == 'true' else 'skipped', mac, phone]
+            self.assertTrue(successful(*passing))
+            for index in range(4):
+                for result in ['success', 'failure', 'cancelled', 'skipped', '']:
+                    if result == passing[index]:
+                        continue
+                    with self.subTest(mac=mac, phone=phone, index=index, result=result):
+                        failed = passing.copy()
+                        failed[index] = result
+                        self.assertFalse(successful(*failed))
+        self.assertFalse(successful('success', 'success', 'success', 'success', '', 'true'))
+        self.assertFalse(successful('success', 'success', 'success', 'success', 'true', ''))
 
     def test_cache_identity_tracks_compiler_sdk_image_and_workspace(self):
         import tempfile
@@ -181,6 +210,24 @@ class FactoryTests(unittest.TestCase):
                 self.assertNotEqual(original, fingerprint())
             settings.write_text('{"Version": "27.0"}')
             self.assertNotEqual(original, fingerprint())
+
+    def test_phone_cache_separates_sdks_and_xcode_builds(self):
+        import tempfile
+        import native_toolchain
+        with tempfile.TemporaryDirectory() as temporary:
+            sdk_path = Path(temporary)
+            settings = sdk_path / 'SDKSettings.plist'
+            settings.write_text('iOS SDK A')
+            with patch.object(native_toolchain, 'sdk_path', return_value=sdk_path):
+                def fingerprint(sdk, xcode):
+                    with patch.object(native_toolchain.subprocess, 'check_output',
+                                      side_effect=['Swift 6', 'runner A', xcode]):
+                        return native_toolchain.cache_fingerprint(sdk)
+                simulator = fingerprint('iphonesimulator', 'Xcode A')
+                self.assertNotEqual(simulator, fingerprint('iphoneos', 'Xcode A'))
+                self.assertNotEqual(simulator, fingerprint('iphonesimulator', 'Xcode B'))
+                settings.write_text('iOS SDK B')
+                self.assertNotEqual(simulator, fingerprint('iphonesimulator', 'Xcode A'))
 
     def test_registry_freshness(self):
         load('generate-check-registry').generate(check=True)

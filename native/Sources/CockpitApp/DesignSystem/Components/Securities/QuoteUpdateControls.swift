@@ -1,27 +1,9 @@
 import AppContracts
 import AppInterface
+import MarketDataState
 import PortfolioCore
 import PortfolioMarketData
 import SwiftUI
-
-package let discontinuedPortfolioReportFeed = "PORTFOLIO-REPORT"
-
-package func quoteProviderTitle(_ feed: String) -> String {
-  if feed == discontinuedPortfolioReportFeed {
-    return L10n.text("Portfolio Report (discontinued since 20 November 2025)")
-  }
-  return quoteProviders.first { $0.0 == feed }?.1 ?? L10n.text("Imported source %@", feed)
-}
-
-package func canUpdateHistoricalQuotes(_ security: Security) -> Bool {
-  guard let feed = security.feed, feed != "MANUAL" else { return false }
-  return quoteProviders.contains { $0.0 == feed }
-}
-
-package func canUpdateLatestQuote(_ security: Security) -> Bool {
-  let feed = latestQuoteFeed(for: security)
-  return canRequestLatestQuote(for: security) && latestQuoteProviders.contains { $0.0 == feed }
-}
 
 package struct QuoteUpdateMenu: View {
   package let historical: Bool

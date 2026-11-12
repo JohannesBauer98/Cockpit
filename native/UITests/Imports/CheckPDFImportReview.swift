@@ -1,3 +1,4 @@
+import AppSession
 import ReferenceCases
 @testable import CockpitApp
 import CoreGraphics

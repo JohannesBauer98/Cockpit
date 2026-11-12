@@ -28,14 +28,7 @@ package struct PositionCSVImportPanel: View {
     let content: String
   }
 
-  private let fields = [
-    ("date", "Datum"), ("time", "Uhrzeit"), ("isin", "ISIN"), ("wkn", "WKN"),
-    ("ticker", "Ticker-Symbol"), ("name", "Wertpapiername"), ("value", "Wert"),
-    ("currency", "Währung"), ("shares", "Stück"), ("note", "Notiz"),
-    ("gross", "Bruttobetrag"), ("currencyGross", "Währung Bruttobetrag"),
-    ("exchangeRate", "Wechselkurs"),
-    ("quoteDate", "Kursdatum"), ("quote", "Kurs"), ("account", "Konto"), ("portfolio", "Depot"),
-  ]
+  private var fields: [(String, String)] { positionCSVFields }
 
   private var isCurrent: Bool {
     model.databaseReady && session?.stamp == DocumentStamp(model)

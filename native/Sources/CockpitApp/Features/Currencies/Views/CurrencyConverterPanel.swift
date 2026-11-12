@@ -116,19 +116,7 @@ package struct CurrencyConverterPanel: View {
     amount: Decimal?, rate: String?, message: String?
   ) {
     guard let fx else { return (nil, nil, loadError) }
-    do {
-      let day = WorkbenchFormat.iso(date)
-      let value = try CurrencyConversionInput.amount(amount)
-      let rate = try fx.rate(from: source, to: target, date: day)
-      let converted = try fx.convert(value, from: source, to: target, date: day)
-      return (
-        WorkbenchFormat.decimal(converted), rate,
-        rate == nil
-          ? L10n.text("No rate is saved for this currency pair on or before the selected date.")
-          : nil
-      )
-    } catch {
-      return (nil, nil, error.localizedDescription)
-    }
+    return evaluateCurrencyConversion(amount, from: source, to: target,
+      on: WorkbenchFormat.iso(date), using: fx)
   }
 }

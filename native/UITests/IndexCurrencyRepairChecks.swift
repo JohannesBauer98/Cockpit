@@ -1,3 +1,4 @@
+import MarketDataState
 import AppContracts
 import AppInterface
 @testable import CockpitApp

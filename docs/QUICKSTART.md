@@ -17,6 +17,15 @@ For an isolated test session, run the following command from the directory conta
 open -n --env COCKPIT_DATA_DIR="$PWD/Cockpit-Test-Data" "$PWD/Cockpit.app"
 ```
 
+## Use the same file on Mac and iPhone
+
+Use **Database backup** to save a standalone SQLite file in iCloud Drive,
+then open that file in Cockpit on Mac. On iPhone, choose **Open linked
+portfolio** and select the same file in Files. The Mac status bar shows
+when a change has been saved to the selected file. Let iCloud finish syncing
+before opening it on the other device. See the [file and recovery
+instructions](../native/iOS/README.md) for how to handle a save conflict.
+
 ## Check the data status
 
 The small status button to the left of Search and the privacy toggle shows whether the market data used at the selected valuation date is current. Green requires quotes for held securities and the exchange rates needed for holdings and nonzero cash balances. Historical dates use their trading calendar; today's valuation requires the last completed trading day. Missing or older data and failed retrievals show an amber status. Empty portfolios have a neutral status.

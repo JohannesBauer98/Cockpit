@@ -113,11 +113,7 @@ package struct PriceEditor: View {
 
   private func submit() {
     do {
-      let amount = try WorkbenchFormat.localizedDecimal(amount, label: L10n.text("Quote"))
-      guard (WorkbenchFormat.decimal(amount) ?? 0) > 0 else {
-        throw ViewInputError(L10n.text("The quote must be greater than zero."))
-      }
-      save(Price(date: WorkbenchFormat.iso(date), value: amount))
+      save(try manualPrice(amount: amount, date: date))
     } catch { self.error = error.localizedDescription }
   }
 

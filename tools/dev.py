@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run focused development checks or build and launch an isolated debug app."""
+"""Run development checks and verify the affected Mac and iPhone apps."""
 from __future__ import annotations
 import argparse
 import json
@@ -23,6 +23,24 @@ def modules(value: str) -> str:
     return ','.join(sorted(selected))
 
 
+def affected_plan(base: str | None, paths: list[str] | None = None) -> dict:
+    command = [sys.executable, 'tools/affected-checks.py', '--ci']
+    if base:
+        command += ['--base', base]
+    if paths:
+        command += ['--', *paths]
+    return json.loads(subprocess.check_output(command, cwd=ROOT, text=True))
+
+
+def run_step(name: str, arguments: list[str], environment: dict[str, str]) -> None:
+    print(name + ' …', flush=True)
+    started = time.perf_counter()
+    try:
+        subprocess.run(arguments, cwd=ROOT, env=environment, check=True)
+    finally:
+        print(f'{name}: {time.perf_counter() - started:.2f}s', flush=True)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
@@ -35,8 +53,13 @@ def main(argv: list[str] | None = None) -> None:
     check.add_argument('--tooling', action='store_true', help='Run Python build and release tooling tests')
     actions.add_parser('build', help='Build the debug app without launching it')
     launch = actions.add_parser('open', help='Build and open the debug app with isolated data')
-    verify = actions.add_parser('verify', help='Run all debug checks and build the app once for feature completion')
-    verify.add_argument('--open', action='store_true', help='Also open the app for a visible smoke test')
+    verify = actions.add_parser('verify', help='Test and build the affected Mac and iPhone apps')
+    verify.add_argument('--open', action='store_true', help='Open the isolated Mac app if macOS is selected')
+    scope = verify.add_mutually_exclusive_group()
+    scope.add_argument('--base', help='Detect affected apps from committed changes since this base')
+    scope.add_argument('--platform', choices=('macos', 'iphone', 'both'),
+                       help='Choose apps explicitly instead of detecting them from changed paths')
+    verify.add_argument('paths', nargs='*', help='Limit detection to these repository-relative paths')
     for command in (launch, verify):
         command.add_argument('--data-directory', type=Path,
                              help='Reuse a development data directory under .local (default: a fresh directory)')
@@ -49,6 +72,21 @@ def main(argv: list[str] | None = None) -> None:
             parser.error('--data-directory must be under this checkout\'s .local directory')
         if args.action == 'verify' and not args.open:
             parser.error('--data-directory requires --open')
+    macos = iphone = False
+    if args.action == 'verify':
+        if args.paths and (args.base or args.platform):
+            parser.error('Use paths, --base, or --platform to select verification scope.')
+        if args.platform:
+            macos, iphone = args.platform != 'iphone', args.platform != 'macos'
+        else:
+            plan = affected_plan(args.base, args.paths)
+            macos, iphone = bool(plan['include']), plan['iphone']
+        if args.data_directory is not None and not macos:
+            parser.error('--data-directory requires macOS verification')
+        selected = [name for enabled, name in ((macos, 'macOS'), (iphone, 'iPhone')) if enabled]
+        print('Apps to verify: ' + (', '.join(selected) or '(none)'), flush=True)
+        if args.open and not macos:
+            print('Skipping Mac launch: macOS is outside the verification scope.', flush=True)
     environment = dict(os.environ)
     if args.action == 'verify' or (args.action == 'check' and args.affected):
         for selector in ('PP_CHECK_MODULES', 'PP_CHECK_SUITES', 'PP_VIEW_SUITES'):
@@ -58,25 +96,16 @@ def main(argv: list[str] | None = None) -> None:
         environment['PP_CHECK_MODULES'] = args.modules
 
     def run(name: str, arguments: list[str]) -> None:
-        print(name + ' …', flush=True)
-        started = time.perf_counter()
-        try:
-            subprocess.run(arguments, cwd=ROOT, env=environment, check=True)
-        finally:
-            print(f'{name}: {time.perf_counter() - started:.2f}s', flush=True)
+        run_step(name, arguments, environment)
 
     py = sys.executable
-    native = args.action == 'verify'
-    views = args.action == 'verify'
+    native = views = macos
     tooling = args.action == 'verify'
     if args.action == 'check':
         native = bool(args.modules) or not (args.views or args.tooling or args.affected)
         views, tooling = args.views, args.tooling
         if args.affected:
-            command = [py, 'tools/affected-checks.py', '--matrix']
-            if args.base:
-                command += ['--base', args.base]
-            plan = json.loads(subprocess.check_output(command, cwd=ROOT, text=True))
+            plan = affected_plan(args.base)
             selected = set()
             for item in plan['include']:
                 selected.update(filter(None, item['module'].split(',')))
@@ -91,9 +120,12 @@ def main(argv: list[str] | None = None) -> None:
         run('View checks (debug)', [py, 'native/UITests/check.py'])
     if tooling:
         run('Tooling tests', [py, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'])
-    if args.action in {'build', 'open', 'verify'}:
-        run('App build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
-    if args.action == 'open' or (args.action == 'verify' and args.open):
+    if macos or args.action in {'build', 'open'}:
+        run('Mac app build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
+    if iphone:
+        run('iPhone simulator build and UI tests', [py, 'tools/test-phone.py', '--create'])
+        run('iPhone device build (debug)', [py, 'tools/build-phone.py', '--sdk', 'iphoneos'])
+    if args.action == 'open' or (macos and args.open):
         local = ROOT / '.local'
         local.mkdir(exist_ok=True)
         data = args.data_directory or Path(tempfile.mkdtemp(prefix='smoke.', dir=local))

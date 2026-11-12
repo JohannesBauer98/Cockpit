@@ -1,4 +1,5 @@
 @testable import CockpitApp
+import AppPresentation
 import CoreGraphics
 import CoreText
 import Foundation
@@ -50,6 +51,22 @@ import PortfolioPersistence
       && saved?.accountId == account.id && saved?.transactionIds == []
       && reloaded.transactions.isEmpty,
     "Creating an investment plan writes one plan with security, portfolio, and account references to PP XML")
+
+  var form = InvestmentPlanFormDraft(plan)
+  form.interval = 2
+  form.weekly = true
+  form.fees = "4"
+  form.taxes = "22"
+  let rejected: Void? = try? form.apply(project: project, to: &stored)
+  try require(rejected == nil && stored.plans == [plan],
+    "The shared plan form rejects charges above the plan amount without changing the saved draft")
+  form.taxes = "1"
+  try form.apply(project: project, to: &stored)
+  try require(stored.plans.first?.interval == 102 && stored.plans.first?.fees == "4"
+    && stored.plans.first?.taxes == "1" && stored.plans.first?.id == plan.id,
+    "A two-week plan preserves the original ID and persists validated charges")
+  let staleForm: Void? = try? form.apply(project: project, to: &stored)
+  try require(staleForm == nil, "An older plan draft cannot overwrite changes or generated booking links")
 }
 
 struct CheckSecurityPlanLaunchScenario: ViewCheckSuite {

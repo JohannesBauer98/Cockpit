@@ -26,10 +26,30 @@ let featureNames = (try! FileManager.default.contentsOfDirectory(atPath: sourceR
 let sharedAppDependencies: [Target.Dependency] = [
   "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts", "AppInterface",
 ]
+let portableStores: [String: (target: String, dependencies: [Target.Dependency])] = [
+  "Analysis": ("AnalysisState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
+  "Bookings": ("BookingsState", ["AppContracts", "PortfolioCore"]),
+  "Imports": ("ImportsState", ["AppContracts", "PortfolioCore", "PortfolioIO"]),
+  "MarketData": ("MarketDataState", ["AppContracts", "AppPresentation", "PortfolioCore", "PortfolioMarketData"]),
+  "Payments": ("PaymentsState", ["AppContracts", "AppPresentation"]),
+  "Planning": ("PlanningState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
+]
+let portableStoreTargets = portableStores.keys.sorted().map { name -> Target in
+  let store = portableStores[name]!
+  let path = "Modules/App/FeatureState/\(name)"
+  return .target(name: store.target, dependencies: store.dependencies, path: path,
+                 exclude: recursiveDocumentation(path))
+}
+let portableStoreDependencies: [Target.Dependency] =
+  portableStores.keys.sorted().map { .byName(name: portableStores[$0]!.target) }
 let featureTargets: [Target] = featureNames.map { name in
   let path = "\(featureRoot)/\(name)"
-  return .target(name: "Feature\(name)", dependencies: sharedAppDependencies + ["DesignSystem"],
-                 path: path, exclude: recursiveDocumentation(path))
+  let store = portableStores[name]
+  let portable: [Target.Dependency] = store.map { [.byName(name: $0.target)] } ?? []
+  let imports: [Target.Dependency] = name == "Imports" ? ["AppSession"] : []
+  return .target(
+    name: "Feature\(name)", dependencies: sharedAppDependencies + ["DesignSystem"] + portable + imports,
+    path: path, exclude: recursiveDocumentation(path))
 }
 let featureDependencies: [Target.Dependency] = featureNames.map { .byName(name: "Feature\($0)") }
 // The view checks use @testable imports, which only compile in debug. tools/check-native.py --all-products
@@ -37,18 +57,22 @@ let featureDependencies: [Target.Dependency] = featureNames.map { .byName(name: 
 let optimizedProductsOnly = ProcessInfo.processInfo.environment["COCKPIT_OPTIMIZED_PRODUCTS"] == "1"
 let viewCheckProducts: [Product] = optimizedProductsOnly ? [] : [
   .executable(name: "PortfolioViewChecks", targets: ["PortfolioViewChecks"]),
+  .executable(name: "CockpitPhonePreview", targets: ["CockpitPhonePreview"]),
 ]
 let viewCheckTargets: [Target] = optimizedProductsOnly ? [] : [
   .executableTarget(
+    name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "Support/PhonePreview"),
+  .executableTarget(
     name: "PortfolioViewChecks",
-    dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem"] + sharedAppDependencies + featureDependencies,
+    dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem", "AppSession"] + sharedAppDependencies
+      + featureDependencies + portableStoreDependencies,
     path: "UITests", exclude: recursiveDocumentation("UITests") + ["check.py"]),
 ]
 
 let package = Package(
   name: "Cockpit",
   defaultLocalization: "en",
-  platforms: [.macOS(.v14)],
+  platforms: [.macOS(.v14), .iOS(.v17)],
   products: [
     .executable(name: "Cockpit", targets: ["CockpitLauncher"]),
     .executable(name: "PortfolioChecks", targets: ["PortfolioChecks"]),
@@ -56,10 +80,25 @@ let package = Package(
     .library(name: "PortfolioCore", targets: ["PortfolioCore"]),
     .library(name: "PortfolioIO", targets: ["PortfolioIO"]),
     .library(name: "PortfolioPersistence", targets: ["PortfolioPersistence"]),
+    .library(name: "CockpitPhoneUI", targets: ["CockpitPhoneUI"]),
   ] + viewCheckProducts,
-  targets: featureTargets + viewCheckTargets + [
+  targets: featureTargets + portableStoreTargets + viewCheckTargets + [
+    .target(
+      name: "AppSession", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO", "PortfolioPersistence"],
+      path: "Modules/App/AppSession", exclude: documentation()),
+    .target(
+      name: "AppPresentation", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO"],
+      path: "Modules/App/AppPresentation", exclude: documentation()),
+    .target(
+      name: "AppCharts", dependencies: ["AnalysisState", "AppContracts", "AppPresentation", "PaymentsState", "PortfolioCore"],
+      path: "Modules/App/AppCharts", exclude: documentation()),
+    .target(
+      name: "CockpitPhoneUI",
+      dependencies: ["AnalysisState", "AppCharts", "AppContracts", "AppPresentation", "AppSession", "BookingsState", "ImportsState",
+                     "PlanningState", "PaymentsState", "MarketDataState", "PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"],
+      exclude: documentation()),
     .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "Modules/App/AppInterface", exclude: recursiveDocumentation("Modules/App/AppInterface")),
-    .target(name: "DesignSystem", dependencies: sharedAppDependencies, path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
+    .target(name: "DesignSystem", dependencies: sharedAppDependencies + ["AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
     .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Modules/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
     .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "Modules/Importers/ImportKit", exclude: documentation()),
     .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "Modules/Importers/PDF", exclude: recursiveDocumentation("Modules/Importers/PDF")),
@@ -75,7 +114,7 @@ let package = Package(
     .target(name: "PortfolioMarketData", dependencies: ["PortfolioCore"], exclude: documentation()),
     .target(
       name: "CockpitApp",
-      dependencies: sharedAppDependencies + ["DesignSystem"] + featureDependencies,
+      dependencies: sharedAppDependencies + ["DesignSystem", "AppSession"] + featureDependencies + portableStoreDependencies,
       exclude: recursiveDocumentation("Sources/CockpitApp") + ["Features", "DesignSystem"]),
     .executableTarget(
       name: "CockpitLauncher", dependencies: ["CockpitApp"], exclude: documentation()),

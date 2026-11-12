@@ -34,6 +34,25 @@
       "view_checks": true
     },
     {
+      "id": "app.phone",
+      "paths": [
+        "native/iOS/**",
+        "native/Sources/CockpitPhoneUI/**",
+        "native/Support/PhonePreview/**",
+        "tools/capture-phone.py",
+        "tools/build-phone.py",
+        "tools/test-phone.py",
+        "tools/phone_toolchain.py",
+        ".github/factory/phone-scene-map.json"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "native/iOS/AGENTS.md",
+      "risk": "high",
+      "view_checks": true
+    },
+    {
       "id": "app.shared",
       "paths": [
         "native/Modules/App/**",
@@ -234,6 +253,38 @@
     }
   ],
   "ci": {
+    "platform_paths": {
+      "iphone": [
+        "native/iOS/**",
+        "native/Sources/CockpitPhoneUI/**",
+        "native/Support/PhonePreview/**",
+        "tools/build-phone.py",
+        "tools/test-phone.py",
+        "tools/phone_toolchain.py",
+        "tools/capture-phone.py",
+        ".github/factory/phone-scene-map.json"
+      ],
+      "macos": [
+        "native/Sources/CockpitApp/**",
+        "native/Sources/CockpitLauncher/**",
+        "native/UITests/**",
+        "native/Checks/**",
+        "native/Tests/**",
+        "native/Support/ReferenceCases/**",
+        "native/Resources/**",
+        "tools/build-native.py",
+        "tools/build-dmg.py",
+        "tools/check-native.py",
+        "tools/native_bundle.py",
+        "tools/native_icon.py",
+        "tools/icon.swift",
+        "tools/capture-screenshots.py",
+        ".github/factory/scene-map.yml",
+        ".github/factory/screenshots.*",
+        ".github/workflows/pr-screenshots.yml",
+        ".github/workflows/factory-screenshots-publish.yml"
+      ]
+    },
     "package_paths": [
       ".github/workflows/native.yml",
       "native/Package.swift",

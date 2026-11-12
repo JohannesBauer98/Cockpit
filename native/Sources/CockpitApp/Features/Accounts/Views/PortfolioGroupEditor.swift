@@ -333,28 +333,8 @@ package struct PortfolioGroupEditor: View {
     if model.updateDocument(
       "Kontengruppe gespeichert",
       { document in
-        let name = try WorkbenchFormat.validatedName(name)
-        guard !accounts.isEmpty || !portfolios.isEmpty else {
-          throw ViewInputError(L10n.text("Select at least one account or portfolio."))
-        }
-        let currentAccounts = document.accounts.filter { accounts.contains($0.id) }.map(\.id)
-        let currentPortfolios = document.portfolios.filter { portfolios.contains($0.id) }.map(\.id)
-        guard currentAccounts.count == accounts.count, currentPortfolios.count == portfolios.count
-        else {
-          throw ViewInputError(
-            L10n.text("At least one selected account or portfolio is missing."))
-        }
-        var groups = document.portfolioGroups ?? []
-        if let original, !groups.contains(original) {
-          throw ViewInputError(L10n.text("This account group has changed."))
-        }
-        var row = original ?? PortfolioGroup(id: id, name: name, portfolioIds: [], accountIds: [])
-        row.name = name
-        if Set(row.portfolioIds) != portfolios { row.portfolioIds = currentPortfolios }
-        if Set(row.accountIds) != accounts { row.accountIds = currentAccounts }
-        try weights.apply(to: &row, in: document)
-        upsert(row, in: &groups)
-        document.portfolioGroups = groups
+        try savePortfolioGroup(in: &document, original: original, id: id, name: name,
+          accounts: accounts, portfolios: portfolios, weights: weights)
       })
     {
       onSave(id)
@@ -370,14 +350,7 @@ package struct PortfolioGroupEditor: View {
     if model.updateDocument(
       "Kontengruppe gelöscht",
       { document in
-        guard var groups = document.portfolioGroups,
-          let index = groups.firstIndex(of: original)
-        else {
-          throw ViewInputError(L10n.text("This account group has changed."))
-        }
-        try validatePortfolioGroupRemoval(original.id, from: document)
-        groups.remove(at: index)
-        document.portfolioGroups = groups
+        try removePortfolioGroup(original, from: &document)
       })
     {
       dismiss()

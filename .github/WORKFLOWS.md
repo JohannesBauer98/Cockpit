@@ -1,8 +1,10 @@
 # Continuous integration and releases
 
-[The macOS workflow](workflows/native.yml) checks pull requests targeting `main` before merge, using public fixtures. Merging or pushing directly to `main` does not start another build. GitHub's rules for `main` control whether the `native` status and a review approval are required to merge.
+[The native workflow](workflows/native.yml) plans verification for pull requests targeting `main`. A Mac-only diff runs the Mac checks; an iPhone-only diff runs the unsigned device build and the UI suite on a disposable iPhone simulator. Shared changes run both. The required `native` status verifies the results of the selected jobs and Linux tooling. Local Mac runners need full Xcode and an installed iOS Simulator runtime. Merging or pushing directly to `main` does not start another build.
 
-Version tags start the release build. Packaging runs upload the Apple Silicon disk image and matching source archive as workflow artifacts.
+[PR screenshots](workflows/pr-screenshots.yml) captures Mac before/after images when relevant. The native simulator job publishes affected iPhone views as the `iphone-screenshots` artifact using its existing build. See the [development guide](../docs/DEVELOPMENT.md#factory-checks-and-ownership) for path rules and cache scope.
+
+Version tags start the release build. Packaging runs upload the Apple Silicon disk image and matching source archive as workflow artifacts. The iPhone jobs are verification only; they do not produce a signed iPhone release or submit to TestFlight.
 
 ## Start a release
 
@@ -16,8 +18,8 @@ git push origin refs/tags/v0.4.5
 
 Use an unused version for each release. The tag supplies the app version and triggers the full checks on the local Linux and Apple Silicon runners. After the checks pass, a local Linux runner publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to GitHub Releases.
 
-To build and publish an existing tag using the current workflow, open **Actions → Native macOS quality gate → Run workflow** as the repository owner, select `main`, and enter the tag in `release_tag`. The workflow resolves the tag to its original commit, checks it against `main`, and runs all release checks on the local runners.
+To build and publish an existing tag using the current workflow, open **Actions → Native macOS and iPhone quality gate → Run workflow** as the repository owner, select `main`, and enter the tag in `release_tag`. The workflow resolves the tag to its original commit, checks it against `main`, and runs all release checks on the local runners.
 
-To test packaging without publishing, choose a branch in **Run workflow**, select `mode: package` and `runner: self-hosted`, and leave `release_tag` empty. See the [development guide](../docs/DEVELOPMENT.md) for runner requirements and local verification.
+To test packaging without publishing, choose a branch in **Run workflow**, select `mode: package`, `platform: macos` and `runner: self-hosted`, and leave `release_tag` empty. See the [development guide](../docs/DEVELOPMENT.md) for runner requirements and local verification.
 
 The [software factory guide](../docs/SOFTWARE_FACTORY.md) describes setup, labels, owner authorization, shadow review, deterministic merge/tagging, screenshots on all PRs and monthly upstream analysis. Repository secrets/settings and hosted rollout trials are required before activation.

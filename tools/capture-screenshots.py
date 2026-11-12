@@ -12,7 +12,13 @@ import subprocess
 import tempfile
 import zlib
 
+from ci_scope import path_platforms, platform_policy
+
 ROOT = Path(__file__).resolve().parents[1]
+AUTO_SCENE_LIMIT = 12
+SCENE_PRIORITY = ('launch', 'overview', 'dashboard', 'allocation', 'payments-matrix', 'securities',
+                  'security-detail', 'transactions', 'portfolio-detail', 'group-editor',
+                  'booking-sale', 'pdf-import-review')
 
 
 def select_scenes(body, changed_files, mapping):
@@ -20,10 +26,15 @@ def select_scenes(body, changed_files, mapping):
     blocks = re.findall(r"<!--\s*factory:screenshots\s+(.*?)-->", body, re.S)
     if len(blocks) > 1:
         raise ValueError("Use only one factory:screenshots block")
-    tokens = blocks[0].split() if blocks else [
-        scene for pattern, scenes in mapping.items()
-        if any(fnmatch.fnmatchcase(path, pattern) for path in changed_files) for scene in scenes
-    ]
+    if blocks:
+        tokens = blocks[0].split()
+    else:
+        tokens = {scene for pattern, scenes in mapping.items()
+                  if any(fnmatch.fnmatchcase(path, pattern) for path in changed_files) for scene in scenes}
+        ids = {token.partition('@')[0] for token in tokens} | {'launch'}
+        priority = {scene: index for index, scene in enumerate(SCENE_PRIORITY)}
+        sampled = set(sorted(ids, key=lambda scene: (priority.get(scene, len(priority)), scene))[:AUTO_SCENE_LIMIT])
+        tokens = [token for token in tokens if token.partition('@')[0] in sampled]
     for token in tokens:
         match = re.fullmatch(r"([a-z][a-z-]*)(?:@(de|en))?", token)
         if not match:
@@ -34,7 +45,11 @@ def select_scenes(body, changed_files, mapping):
 
 
 def capture_plan(body, changed_files, mapping):
-    selection = select_scenes(body, changed_files, mapping)
+    policy = platform_policy(ROOT)
+    mac_paths = [path for path in changed_files if 'macos' in path_platforms(path, policy)]
+    if changed_files and not mac_paths:
+        return {'required': False, 'selection': []}
+    selection = select_scenes(body, mac_paths, mapping)
     # Decide before allocating a Mac. Unknown/root paths retain launch coverage.
     visual = ['native/**', 'reference/**', 'tools/capture-screenshots.py',
               'tools/build-native.py', 'tools/native_toolchain.py', 'tools/native_bundle.py', 'tools/native_icon.py',
@@ -42,8 +57,10 @@ def capture_plan(body, changed_files, mapping):
               '.github/workflows/pr-screenshots.yml']
     nonvisual = ['docs/**', 'tools/**', 'factory/**', '.github/**', 'README.md']
     tests = ['native/Checks/**', 'native/Tests/**', 'native/UITests/**']
-    required = bool(re.search(r'<!--\s*factory:screenshots\s+', body)) or not changed_files
-    for path in changed_files:
+    # A Mac request cannot allocate a Mac for an otherwise phone-only diff.
+    explicit = len(mac_paths) == len(changed_files) and re.search(r'<!--\s*factory:screenshots\s+', body)
+    required = bool(explicit) or not changed_files
+    for path in mac_paths:
         if any(fnmatch.fnmatchcase(path, pattern) for pattern in tests):
             continue
         required = required or any(fnmatch.fnmatchcase(path, pattern) for pattern in [*visual, *mapping])
@@ -134,7 +151,8 @@ def main():
     if args.plan:
         print(json.dumps(capture_plan(body, args.changed_files, mapping)))
         return
-    selection = json.loads(args.selection.read_text())["selection"] if args.selection else select_scenes(body, args.changed_files, mapping)
+    selection = (json.loads(args.selection.read_text())["selection"] if args.selection
+                 else capture_plan(body, args.changed_files, mapping)["selection"])
     args.output.mkdir(parents=True, exist_ok=True)
     environment = {**os.environ, "TZ": "UTC", "COCKPIT_DATA_DIR": str(ROOT / ".local/ci/screenshots")}
     project = args.project_root.resolve()

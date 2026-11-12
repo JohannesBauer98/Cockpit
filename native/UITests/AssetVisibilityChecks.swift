@@ -1,4 +1,6 @@
+import PaymentsState
 @testable import CockpitApp
+import AppPresentation
 import PortfolioCore
 
 @MainActor
@@ -46,6 +48,18 @@ func checkAssetVisibility() throws {
     allMembership.all.map(\.id) == [active.id, inactive.id]
       && allMembership.byList["second"]?.map(\.id) == [inactive.id, active.id],
     "All watchlists use the first occurrence of each listed member and preserve individual list order")
+
+  watchlistDocument.watchlists = watchlists
+  let original = watchlists[1]
+  try saveWatchlist(original: original, name: "Renamed", members: [active.id, inactive.id, unlisted.id],
+    in: &watchlistDocument)
+  try require(watchlistDocument.watchlists[1].securityIds == [inactive.id, active.id, unlisted.id]
+    && watchlistDocument.watchlists[1].name == "Renamed",
+    "Editing a watchlist preserves its existing order, including inactive members, and appends new members")
+  let rejected: Void? = try? saveWatchlist(original: original, name: "Old draft", members: [],
+    in: &watchlistDocument)
+  try require(rejected == nil && watchlistDocument.watchlists[1].name == "Renamed",
+    "A stale watchlist form cannot overwrite a newer edit")
 
   let overview = try calculateOverview(document, options: OverviewOptions(date: date))
   let holdings = AssetVisibility.active.visibleHoldings(overview.holdings, in: document)
