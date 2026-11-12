@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve()
-ROOT = next(path for path in HERE.parents if (path / "native" / "Package.swift").is_file())
+ROOT = next(path for path in HERE.parents if (path / "Package.swift").is_file())
 PLUGINS = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
 JAVA_HOME = Path(os.environ.get("JAVA_HOME", str(
     PLUGINS / "name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home"

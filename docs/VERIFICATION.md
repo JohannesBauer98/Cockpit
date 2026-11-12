@@ -23,7 +23,7 @@ scope and commands. A filtered check does not establish release verification.
 | Layer | Command or evidence | Scope |
 | --- | --- | --- |
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
-| Headless views | `python3 native/macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
+| Headless views | `python3 macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
 | Development checks | `python3 tools/dev.py check --affected` | Existing ownership-selected checks and Python tooling tests; no app packaging |
 | Feature completion | `python3 tools/dev.py verify` | Uses CI path ownership to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
 | Mac visible smoke test | `python3 tools/dev.py verify --open` | Runs an isolated Mac smoke session when macOS is in scope; press Enter after exercising the workflows to quit the test instance |
@@ -40,7 +40,7 @@ Use exact decimal or scaled-integer comparisons for money, shares, and quotes. U
 
 ## Reproduce original comparisons
 
-The oracle expects the pinned upstream source at `work/pp-0.90.0`, the installed PP 0.90.0 application, and a pinned ECJ compiler for the Java harness. See the [oracle tools](../tools/oracle/) and the reference files for the input, JAR, compiler, harness hashes, and recorded execution time.
+The oracle expects the pinned upstream source at `work/pp-0.90.0`, the installed PP 0.90.0 application, and a pinned ECJ compiler for the Java harness. See the [oracle tools](../tools/oracle) and the reference files for the input, JAR, compiler, harness hashes, and recorded execution time.
 
 ```sh
 python3 tools/oracle/run.py reference/synthetic.xml 2025-06-30 2024-12-31

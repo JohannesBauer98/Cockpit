@@ -32,3 +32,9 @@ python3 tools/dev.py verify
 - Before removing completed experiments, promote reusable tools to `tools/`, reviewed public fixtures and comparisons to `reference/`, and local evidence to `.local/evidence/`. Preserve referenced bytes, hashes, and historical execution dates. See [workspace storage](docs/DEVELOPMENT.md#workspace-storage).
 - Run portfolio checks and UI smoke tests with `reference/synthetic.xml`, the default for local runs and CI. Use the feature fixtures under `reference/` for specific workflows. Import into a separate database under `.local/` and export to a distinct path. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands.
 - The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.
+
+## Swift package instructions
+
+Use [the folder map](docs/SOURCE_LAYOUT.md) to choose Shared, macOS, or iOS. Keep the dependency direction in [Package.swift](Package.swift). Shared types and calculations belong in PortfolioCore. Import, storage, and provider targets depend on it independently. App and CLI targets compose those modules.
+
+Place new Swift files in the feature or adapter directory that owns the behavior. SwiftPM discovers sources recursively. Feature directories and scoped AGENTS.md/README.md files are discovered automatically. Update the manifest for other new targets or resources; feature targets must never depend on peers. Preserve macOS 14 and iOS 17 deployment targets. Check shared targets on both platforms; keep AppKit and UIKit at their platform edges. Keep the Xcode application iPhone-only.

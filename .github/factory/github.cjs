@@ -88,7 +88,7 @@ async function merge({github, context, core}) {
     const lastGo = (await events(target.number)).filter(x=>x.event==='labeled' && x.label?.name==='factory:go').at(-1);
     if (!lastGo || !policy.canStart(target,lastGo.actor.login,context.repo.owner,process.env.FACTORY_APP_LOGIN,require('../../tools/oracle/upstream.json').autoGo)) continue;
     const changedFiles = await all(github.rest.pulls.listFiles,{pull_number:pr.number});
-    const protectedChange = changedFiles.some(x=>/(^|\/)AGENTS\.md$/.test(x.filename) || /^(\.github\/|factory\/|tools\/oracle\/upstream\.json$|native\/Package\.swift$)/.test(x.filename));
+    const protectedChange = changedFiles.some(x=>/(^|\/)AGENTS\.md$/.test(x.filename) || /^(\.github\/|factory\/|tools\/oracle\/upstream\.json$|Package\.swift$)/.test(x.filename));
     if ((names.has('upstream') || protectedChange) && !approvals.some(x=>x.user.login===context.repo.owner)) continue;
     // SHA precondition prevents merging a commit pushed after the checks above.
     const merged = await github.rest.pulls.merge({...context.repo,pull_number:pr.number,merge_method:'squash',sha:pr.head.sha});
