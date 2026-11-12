@@ -13,7 +13,7 @@ import PortfolioIO
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
     "market-data", "quote-refresh", "index-currency-repair",
     "securities-holdings", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
-    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
+    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "security-new", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
@@ -120,6 +120,7 @@ import PortfolioIO
       case "booking-edit": route = .editBooking(buy.id)
       case "booking-new": route = .editBooking(nil)
       case "security-edit": route = .editEntity(.security, security.id)
+      case "security-new": route = .editEntity(.security, nil)
       case "account-edit": route = .editEntity(.account, account.id)
       case "portfolio-edit": route = .editEntity(.portfolio, portfolio.id)
       case "group-edit": route = .editEntity(.group, group.id)

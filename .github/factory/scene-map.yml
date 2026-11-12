@@ -259,6 +259,7 @@
     "walkthrough-finish"
   ],
   "macOS/CockpitApp/DesignSystem/EntityEditor.swift": [
+    "security-new",
     "index-currency-repair",
     "quote-warnings"
   ],
@@ -266,6 +267,9 @@
     "index-currency-repair",
     "quote-warnings"
   ],
+  "macOS/CockpitApp/DesignSystem/Components/Securities/SecurityDiscoverySheet.swift": ["security-discovery"],
+  "Shared/App/FeatureState/MarketData/SecurityDiscoveryRules.swift": ["security-discovery", "security-new"],
+  "Shared/App/FeatureState/MarketData/SecurityQuoteDraft.swift": ["security-new"],
   "macOS/CockpitApp/AppShell/Views/DataFreshnessControl.swift": [
     "data-check",
     "quote-warnings",
