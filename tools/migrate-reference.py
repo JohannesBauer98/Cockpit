@@ -94,7 +94,7 @@ def verify(plan):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--layout',type=Path,default=ROOT/'factory/reference-layout.json')
+    parser.add_argument('--layout',type=Path,default=Path(__file__).with_name('reference-layout.json'))
     parser.add_argument('--apply',action='store_true')
     parser.add_argument('--verify',action='store_true')
     args=parser.parse_args()

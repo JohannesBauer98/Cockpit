@@ -39,7 +39,7 @@ jobs:
     name: Authorize version tag
     if: >-
       (github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/') &&
-      (github.actor == github.repository_owner || github.actor == vars.FACTORY_APP_LOGIN)) ||
+      github.actor == github.repository_owner) ||
       (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
       github.ref == 'refs/heads/main' && github.actor == github.repository_owner)
     runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
@@ -105,7 +105,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))))
       && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      package: ${{ steps.plan.outputs.package }}
       macos-required: ${{ steps.plan.outputs.macos-required }}
       iphone-required: ${{ steps.plan.outputs.iphone-required }}
     steps:
@@ -123,24 +123,21 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
-          python3 tools/affected-checks.py --validate
           if [ "$EVENT" = pull_request ]; then
-            plan=$(python3 tools/affected-checks.py --ci --base "$BASE_SHA")
+            plan=$(python3 tools/affected-checks.py --base "$BASE_SHA")
           elif [ "$REF_TYPE" = tag ] || [ -n "$RELEASE_TAG" ]; then
-            plan=$(python3 tools/affected-checks.py --ci --full --package)
+            plan=$(python3 tools/affected-checks.py --full --package)
           elif [ "$MODE" = package ]; then
-            plan=$(python3 tools/affected-checks.py --ci --full --package --platform "$PLATFORM")
+            plan=$(python3 tools/affected-checks.py --full --package --platform "$PLATFORM")
           else
-            plan=$(python3 tools/affected-checks.py --ci --full --platform "$PLATFORM")
+            plan=$(python3 tools/affected-checks.py --full --platform "$PLATFORM")
           fi
           PLAN="$plan" python3 - <<'PYCODE'
           import json, os
           plan = json.loads(os.environ['PLAN'])
-          matrix = {'include': plan['include']}
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('matrix=' + json.dumps(matrix, separators=(',', ':')) + '\n')
-              output.write('macos-required=' + str(bool(plan['include'])).lower() + '\n')
-              output.write('iphone-required=' + str(plan['iphone']).lower() + '\n')
+              for key, name in [('macos', 'macos-required'), ('iphone', 'iphone-required'), ('package', 'package')]:
+                  output.write(name + '=' + json.dumps(plan[key]) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('### Selected verification\n```json\n' +
                             json.dumps(plan, indent=2) + '\n```\n')
@@ -157,17 +154,12 @@ jobs:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
       - name: Validate tooling and public reference fixtures
-        run: |
-          python3 -m unittest discover -s tools -p 'test_*.py'
-          node --test .github/factory/*.test.cjs
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
 
   native:
-    name: macOS Checks · ${{ matrix.package && 'DMG' || 'Debug app' }}
+    name: macOS Checks · ${{ needs.plan.outputs.package == 'true' && 'DMG' || 'Debug app' }}
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: &mac-runner >-
       ${{ fromJSON(
       (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
@@ -200,19 +192,17 @@ jobs:
             swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/native_toolchain.py') }}-
       - name: Check native business rules and public reference cases
         # Release runs verify the same checks once against the optimized build below.
-        if: matrix.module != '' && github.ref_type != 'tag' && needs.release-source.result != 'success'
+        if: github.ref_type != 'tag' && needs.release-source.result != 'success'
         env:
-          PP_CHECK_MODULES: ${{ matrix.module }}
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
-        if: matrix.views
         env:
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tests/macOS/ViewChecks/check.py
       - name: Build and verify the debug application
-        if: ${{ !matrix.package }}
+        if: ${{ needs.plan.outputs.package != 'true' }}
         run: python3 tools/build-native.py --debug
       - name: Check optimized native rules for a release tag
         if: github.ref_type == 'tag' || needs.release-source.result == 'success'
@@ -221,7 +211,7 @@ jobs:
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tools/check-native.py --configuration release --all-products
       - name: Build and verify the Apple Silicon disk image
-        if: matrix.package
+        if: needs.plan.outputs.package == 'true'
         shell: bash
         env:
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
@@ -234,14 +224,13 @@ jobs:
           fi
           python3 tools/build-dmg.py "${version_args[@]}"
       - name: Archive the matching application sources
-        if: matrix.package
+        if: needs.plan.outputs.package == 'true'
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            LICENSE NOTICE README.md Package.swift \
-            src tests tools factory docs
+            LICENSE NOTICE README.md Package.swift src tests tools docs
       - uses: actions/upload-artifact@v7
-        if: matrix.package
+        if: needs.plan.outputs.package == 'true'
         with:
           name: cockpit-release
           path: |
@@ -321,7 +310,7 @@ jobs:
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
-      - name: Require the complete selected matrix
+      - name: Require every selected check
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
           TOOLING_RESULT: ${{ needs.tooling.result }}
