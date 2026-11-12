@@ -58,21 +58,22 @@ python3 tools/dev.py check --tooling
 python3 tools/dev.py verify
 ```
 
-`check --affected` selects platforms from unstaged, staged and untracked edits. It runs the full native and view suites when Mac is affected and always runs Python tooling tests. Use `--affected --base origin/main` to plan committed branch changes instead. A failed planner stops the command; an empty diff retains the policy's full gate. Prose-only exemptions and high-risk changes follow the same rules as CI. This check command does not create an app bundle or disk image.
+`check --affected` selects platforms from unstaged, staged and untracked edits. It runs the full native and view suites when Mac is affected or the diff is empty, and always runs Python tooling tests. Use `--affected --base origin/main` to plan committed branch changes instead. A failed planner stops the command. This check command does not create an app bundle or disk image.
 
 `check --modules` accepts comma-separated `core`, `io`, `persistence`, `market`, `authentication`, and `private`. Combine it with `--views` or `--tooling` as needed. Plain `check` runs native checks using any existing selectors.
 
-`verify` uses the CI platform plan for staged, unstaged and untracked files.
+`verify` uses the CI platform and iPhone test plan for staged, unstaged and untracked files.
 Use `verify --base origin/main` for committed branch changes, or pass
 repository-relative paths to check one change in a worktree with unrelated
-edits. An empty diff checks both apps; explicitly exempt prose checks only
-the Python tooling. Use `--platform macos`, `--platform iphone` or
-`--platform both` to select an app or a full run deliberately.
+edits. An empty diff checks both apps with the iPhone smoke tests; explicitly
+exempt prose checks only the Python tooling. Use `--platform iphone` or
+`--platform both` for a deliberate full iPhone run, or `--platform macos` to
+verify only the Mac app.
 
 | Affected code | Local verification |
 | --- | --- |
 | Mac only | Native debug checks, local OAuth, all view language modes and the signed debug Mac build |
-| iPhone only | UI tests across two disposable iPhone simulators and an unsigned device build |
+| iPhone only | Selected UI tests on one disposable iPhone simulator and an unsigned device build |
 | Shared or both app targets | Both sets of checks and builds |
 
 Python tooling tests run in each case. `verify` clears `PP_CHECK_MODULES`,
@@ -103,10 +104,10 @@ python3 tools/build-phone.py --sdk iphoneos
 python3 tools/test-phone.py --create
 ```
 
-The tests build once and run on two disposable iPhone simulators. The real app
-uses a new database directory per test and the bundled public portfolio.
-Use `--workers 1` for a serial run, `--only <method>` for focused tests, or
-`--simulator <UDID>` for an existing dedicated test device.
+The test runner builds once. A full run uses two disposable simulators; a
+focused run uses one. The real app uses a new database directory per test and
+the bundled public portfolio. Use `--only <method>` (repeat as needed) to pick
+tests manually, or `--simulator <UDID>` for an existing dedicated test device.
 CI uses the same runner. The [iPhone workflow inventory](IPHONE_PARITY.md)
 tracks what still needs visible coverage. See the [iPhone guide](../src/iOS/README.md)
 for development signing. `python3 tools/capture-phone.py` can render the debug
@@ -175,7 +176,24 @@ under `docs/images/` can skip both builds; Python tooling tests still run. An
 empty diff selects both apps. An invalid base fails planning. Both paths of a
 rename count so that moving a file between platforms checks both.
 
-The required `native` status always checks the plan and Linux tooling. It requires success for each selected app and an intentional skip for the other. The iPhone scope includes the unsigned device build and the simulator UI suite, which builds the test products once and splits all discovered scenarios across two disposable simulators. Each worker owns its own simulator, test log and XCTest result bundle. On failure CI retains the results and logs for seven days. Manual runs support `platform: both`, `macos` or `iphone`. A package run requires macOS; authorized version tags always verify both apps and package the Mac release. Packaging inputs such as the Swift manifest or Mac bundle resources require a DMG in addition to the Mac checks.
+The iPhone test plan combines the workflows selected by each changed path.
+Keep the path rules and XCTest method names in `tools/affected-checks.py`
+current when adding tests or moving a feature. A detected change to a test
+method runs that method; changes to suite helpers and unmapped iPhone or
+shared paths use smoke coverage. Check `iphone_unmapped` in the plan when a
+path should have its own workflow. Tooling checks catch stale method names,
+and the runner validates selected methods against Xcode's discovery.
+
+The required `native` status checks the plan, Linux tooling and every selected
+app job. The iPhone scope includes the unsigned device build and the planned
+UI tests on one disposable simulator. Release tags and explicit full runs
+run all discovered tests across two simulators. The runner reports test counts,
+build time and time spent booting and testing. On failure CI retains the logs
+and XCTest results for seven days. Manual runs support `platform: both`,
+`macos` or `iphone`. A package run requires macOS; authorized version tags
+always verify both apps and package the Mac release. Packaging inputs such as
+the Swift manifest or Mac bundle resources require a DMG in addition to the
+Mac checks.
 
 CI does not capture or publish screenshots. Capture visual evidence locally when a change needs it. The legacy `screenshots` status runs on Linux without building an app to support existing branch rules.
 
