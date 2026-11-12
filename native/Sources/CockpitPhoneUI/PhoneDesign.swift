@@ -20,10 +20,22 @@ enum PhoneTheme {
 
 struct PhoneCard<Content: View>: View {
   @Environment(\.colorScheme) private var scheme
+  private let lazy: Bool
   let content: Content
-  init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+  init(lazy: Bool = false, @ViewBuilder content: () -> Content) {
+    self.lazy = lazy
+    self.content = content()
+  }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) { content }
+    Group {
+      if lazy {
+        LazyVStack(alignment: .leading, spacing: 0) { content }
+      } else {
+        VStack(alignment: .leading, spacing: 0) { content }
+      }
+    }
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(PhoneTheme.surface(scheme), in: RoundedRectangle(cornerRadius: 18))
       .overlay {
@@ -197,6 +209,80 @@ private struct PhoneButtonStyle: ButtonStyle {
         prominent ? PhoneTheme.ink : Color.primary.opacity(0.06),
         in: RoundedRectangle(cornerRadius: 13))
       .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.72 : 1)
+  }
+}
+
+/// The title viewport stays still while only the overflowing text moves.
+struct PhoneSecurityTitle: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var availableWidth: CGFloat = 0
+  @State private var titleWidth: CGFloat = 0
+  @State private var offset: CGFloat = 0
+  let title: String
+
+  private let edge: CGFloat = 7
+  private var scrolls: Bool { !reduceMotion && availableWidth > 0 && titleWidth > availableWidth + 1 }
+
+  var body: some View {
+    let distance = scrolls && scenePhase == .active ? titleWidth - availableWidth + 2 * edge : 0
+    Text(title)
+      .font(.title2.weight(.bold))
+      .lineLimit(1)
+      .foregroundStyle(scrolls ? Color.clear : Color.primary)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(title)
+      .accessibilityAddTraits([.isStaticText, .isHeader])
+      .accessibilityIdentifier("phone.page.title")
+      .overlay(alignment: .leading) {
+        if !reduceMotion {
+          Color.clear
+            .overlay(alignment: .leading) {
+              Text(title).font(.title2.weight(.bold)).lineLimit(1).fixedSize()
+                .foregroundStyle(.primary)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { titleWidth = $0 }
+                .padding(.horizontal, edge)
+                .offset(x: offset)
+            }
+            .mask {
+              HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                  .frame(width: edge)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                  .frame(width: edge)
+              }
+            }
+            .opacity(scrolls ? 1 : 0)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+        }
+      }
+      .task(id: distance) { await scroll(distance: distance) }
+  }
+
+  private func scroll(distance: CGFloat) async {
+    var reset = Transaction()
+    reset.disablesAnimations = true
+    withTransaction(reset) { offset = 0 }
+    guard distance > 0 else { return }
+    let pause = 1.25
+    let duration = max(1.15, Double(distance) / 30)
+    do {
+      while !Task.isCancelled {
+        try await Task.sleep(for: .seconds(pause))
+        try Task.checkCancellation()
+        withAnimation(.easeInOut(duration: duration)) { offset = -distance }
+        try await Task.sleep(for: .seconds(duration + pause))
+        try Task.checkCancellation()
+        withAnimation(.easeInOut(duration: duration)) { offset = 0 }
+        try await Task.sleep(for: .seconds(duration))
+      }
+    } catch {
+      // The view, available width, or accessibility preference changed.
+    }
   }
 }
 

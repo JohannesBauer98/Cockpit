@@ -37,6 +37,10 @@ import PortfolioPersistence
   @Published package var history: [HistoryEntry] = []
   @Published package var redoAvailable = false
   private var store: PortfolioStore?
+  private var linkedFile: LinkedPortfolioFile?
+  private var linkedWrite: Task<Void, Never>?
+  private var openingLinkedFile = false
+  @Published package private(set) var linkedFileStatus: String?
   private var revision: Int64 = 0
   package var pendingImportDrafts: Set<UUID> = []
   package var documentRevision: Int64 { revision }
@@ -56,7 +60,10 @@ import PortfolioPersistence
     let catalog = PortfolioCatalog(directory: dataDirectory, defaults: catalogDefaults)
     self.catalog = catalog
     self.runBackgroundWork = runBackgroundWork
-    recentPortfolios = catalog.load()
+    LinkedPortfolioFile.removeAbandonedWorkspaces(in: dataDirectory)
+    let saved = catalog.load()
+    let recoveries = LinkedPortfolioFile.recoveries(in: dataDirectory)
+    recentPortfolios = recoveries + saved.filter { entry in !recoveries.contains { $0.url == entry.url } }
   }
   fileprivate struct LoadedPortfolio {
     let document: PortfolioDocument
@@ -107,14 +114,30 @@ import PortfolioPersistence
   }
   package func startPlanClock() { model?.startPlanClock() }
   package func stopPlanClock() { model?.stopPlanClock() }
-  package func confirmLeavingDatabase() -> Bool { model?.confirmLeavingDatabase() ?? false }
+  package func requireLinkedWriteFinished() -> Bool {
+    guard linkedWrite == nil else {
+      error = L10n.text("Wait for the linked file to finish saving before closing or switching portfolios.")
+      return false
+    }
+    return true
+  }
+
+  package func confirmLeavingDatabase() -> Bool {
+    requireLinkedWriteFinished() && (model?.confirmLeavingDatabase() ?? false)
+  }
   package func refresh() { model?.refresh() }
   package func updateExchangeRates() { model?.updateExchangeRates() }
   package func saveMarketDataActivity() { model?.saveMarketDataActivity() }
   package func runDuePlans() { model?.runDuePlans() }
   package func prepareBackup() -> DatabaseBackupRequest? {
     guard databaseReady, let store else { return nil }
-    return DatabaseBackupRequest { try store.backup(to: $0) }
+    let linkedSource = linkedFile?.source
+    return DatabaseBackupRequest { destination in
+      if let linkedSource, PortfolioStore.refersToSameFile(linkedSource, destination) {
+        throw LinkedPortfolioFile.LinkedError.conflict
+      }
+      try store.backup(to: destination)
+    }
   }
   private func cancelDocumentWork() {
     documentIdentity = UUID()
@@ -157,24 +180,122 @@ import PortfolioPersistence
     activate(prepared.store, loaded: prepared.loaded, replacing: entry)
   }
 
+  private nonisolated static func prepareLinkedOpen(
+    _ source: URL, bookmark: Data?, directory: URL
+  ) async throws -> sending (LinkedPortfolioFile, PreparedDatabaseOpen) {
+    try await withCheckedThrowingContinuation { continuation in
+      DispatchQueue.global(qos: .userInitiated).async {
+        do {
+          let link = try LinkedPortfolioFile.open(source, bookmark: bookmark, dataDirectory: directory)
+          do {
+            let store = try PortfolioStore.openExisting(link.workingFile)
+            let loaded = try LoadedPortfolio(store: store)
+            try LedgerCommands.validate(loaded.document)
+            continuation.resume(returning: (link, PreparedDatabaseOpen(store: store, loaded: loaded)))
+          } catch {
+            link.discardIfSynced()
+            throw error
+          }
+        } catch { continuation.resume(throwing: error) }
+      }
+    }
+  }
+
+  package func openLinkedDatabase(_ url: URL, bookmark: Data? = nil,
+                                  replacing entry: RecentPortfolio? = nil) async throws {
+    guard !openingLinkedFile, confirmLeavingDatabase() else { return }
+    openingLinkedFile = true
+    defer { openingLinkedFile = false }
+    let expected = DocumentStamp(self)
+    let (link, prepared) = try await Self.prepareLinkedOpen(url, bookmark: bookmark, directory: dataDirectory)
+    guard expected == DocumentStamp(self), confirmLeavingDatabase() else {
+      link.discardIfSynced()
+      return
+    }
+    activate(prepared.store, loaded: prepared.loaded, replacing: entry, link: link)
+  }
+
+  private func markLinkedWrite() throws { try linkedFile?.markPending() }
+
+  package var canRetryLinkedWrite: Bool {
+    linkedWrite == nil && linkedFile?.hasPendingChanges == true
+  }
+
+  package func retryLinkedWrite() {
+    guard canRetryLinkedWrite else { return }
+    queueLinkedWrite()
+  }
+
+  private func queueLinkedWrite() {
+    guard linkedFile?.hasPendingChanges == true, linkedWrite == nil else { return }
+    linkedFileStatus = L10n.text("Saving to linked file…")
+    linkedWrite = Task {
+      defer { linkedWrite = nil }
+      while let link = linkedFile {
+        let savedRevision = revision
+        do {
+          let updated = try await Task.detached(priority: .utility) { try link.publish() }.value
+          guard linkedFile?.workingFile == link.workingFile else { return }
+          linkedFile = updated
+          if let index = recentPortfolios.firstIndex(where: { $0.url == activeDatabaseURL }) {
+            recentPortfolios[index].linkedBookmark = updated.bookmark
+            saveRecentPortfolios()
+          }
+          if revision == savedRevision {
+            try updated.clearPending()
+            recentPortfolios.removeAll { $0.url == updated.workingFile }
+            saveRecentPortfolios()
+            linkedFileStatus = L10n.text("Saved to linked file")
+            return
+          }
+        } catch {
+          guard linkedFile?.workingFile == link.workingFile else { return }
+          linkedFileStatus = L10n.text("Changes kept on this device")
+          self.error = L10n.text("Could not update the linked file: %@. Your edits are available under Recent portfolios as recovered changes.",
+            error.localizedDescription)
+          addLinkedRecovery(link.recovery)
+          return
+        }
+      }
+    }
+  }
+
+  private func addLinkedRecovery(_ recovery: RecentPortfolio?) {
+    if let recovery, !recentPortfolios.contains(where: { $0.id == recovery.id }) {
+      recentPortfolios.insert(recovery, at: 0)
+    }
+  }
+
+  private func releaseLinkedFile() {
+    let old = linkedFile
+    linkedFile = nil
+    linkedFileStatus = nil
+    old?.discardIfSynced()
+    addLinkedRecovery(old?.recovery)
+  }
+
   private func activate(_ candidate: PortfolioStore, replacing entry: RecentPortfolio?) throws {
     activate(candidate, loaded: try LoadedPortfolio(store: candidate), replacing: entry)
   }
 
-  private func activate(_ candidate: PortfolioStore, loaded: LoadedPortfolio, replacing entry: RecentPortfolio?) {
+  private func activate(_ candidate: PortfolioStore, loaded: LoadedPortfolio, replacing entry: RecentPortfolio?,
+                        link: LinkedPortfolioFile? = nil) {
     databaseReady = false
     cancelDocumentWork()
     stopPlanClock()
     store = candidate
-    activeDatabaseURL = candidate.url
+    releaseLinkedFile()
+    linkedFile = link
+    if link != nil { linkedFileStatus = L10n.text("Linked file") }
+    activeDatabaseURL = link?.source.standardizedFileURL ?? candidate.url
     selectedPortfolioId = nil
     selection = .overview
     overview = nil
     marketDataFreshness = nil
-    marketDataActivity = MarketDataActivity.load(database: candidate.url, directory: dataDirectory)
+    marketDataActivity = MarketDataActivity.load(database: activeDatabaseURL ?? candidate.url, directory: dataDirectory)
     error = nil
     apply(loaded)
-    rememberOpened(candidate.url, replacing: entry)
+    rememberOpened(activeDatabaseURL ?? candidate.url, replacing: entry, bookmark: link?.bookmark)
     status = L10n.text("Opened %@", projectName)
     if runBackgroundWork {
       runDuePlans()
@@ -195,6 +316,7 @@ import PortfolioPersistence
     cancelDocumentWork()
     stopPlanClock()
     store = nil
+    releaseLinkedFile()
     activeDatabaseURL = nil
     document = PortfolioDocument()
     revision = 0
@@ -213,11 +335,12 @@ import PortfolioPersistence
         "Could not save the recent portfolios: %@", error.localizedDescription)
     }
   }
-  private func rememberOpened(_ url: URL, replacing entry: RecentPortfolio?) {
+  private func rememberOpened(_ url: URL, replacing entry: RecentPortfolio?, bookmark: Data? = nil) {
     guard catalog != nil else { return }
     let duplicate = recentPortfolios.first { PortfolioStore.refersToSameFile($0.url, url) }
     var opened = RecentPortfolio(url: url, name: projectName, lastOpenedAt: Date())
     opened.id = entry?.id ?? duplicate?.id ?? opened.id
+    opened.linkedBookmark = bookmark
     recentPortfolios.removeAll {
       $0.id == entry?.id || PortfolioStore.refersToSameFile($0.url, url)
     }
@@ -233,9 +356,19 @@ import PortfolioPersistence
       PortfolioStore.refersToSameFile(activeDatabaseURL, url)
     {
       error = nil
-      rememberOpened(activeDatabaseURL, replacing: entry)
+      rememberOpened(activeDatabaseURL, replacing: entry, bookmark: linkedFile?.bookmark)
       return
     }
+    #if os(macOS)
+    let bookmark = entry == nil ? recentPortfolios.first { $0.url == url.standardizedFileURL }?.linkedBookmark : nil
+    if bookmark != nil || LinkedPortfolioFile.isCloudFile(url) {
+      Task {
+        do { try await openLinkedDatabase(url, bookmark: bookmark, replacing: entry) }
+        catch { self.error = error.localizedDescription }
+      }
+      return
+    }
+    #endif
     guard confirmLeavingDatabase() else { return }
     do { try activate(PortfolioStore.openExisting(url), replacing: entry) } catch {
       self.error = error.localizedDescription
@@ -243,6 +376,12 @@ import PortfolioPersistence
   }
   package func createDatabase(_ url: URL) {
     guard confirmLeavingDatabase() else { return }
+    #if os(macOS)
+    if LinkedPortfolioFile.isCloudFile(url) || LinkedPortfolioFile.isCloudFile(url.deletingLastPathComponent()) {
+      error = L10n.text("Create the portfolio locally, export a backup to iCloud Drive, then open that file.")
+      return
+    }
+    #endif
     do {
       let candidate = try PortfolioStore.createNew(url)
       try candidate.save(
@@ -255,7 +394,7 @@ import PortfolioPersistence
     guard let store else { return false }
     do {
       apply(try LoadedPortfolio(store: store))
-      if let index = recentPortfolios.firstIndex(where: { $0.url == store.url.standardizedFileURL }
+      if let index = recentPortfolios.firstIndex(where: { $0.url == activeDatabaseURL }
       ),
         recentPortfolios[index].name != projectName
       {
@@ -281,6 +420,7 @@ import PortfolioPersistence
       try LedgerCommands.validate(updated)
       try validatePortfolioGroupReferences(updated)
       try validateChartProfileReferences(updated)
+      try markLinkedWrite()
       savedRevision = try store.save(
         updated, name: projectName, description: description, expectedRevision: revision)
     } catch {
@@ -289,6 +429,7 @@ import PortfolioPersistence
     }
     document = updated
     revision = savedRevision
+    queueLinkedWrite()
     error = nil
     status = statusMessage ?? L10n.legacyText(description)
     do {
@@ -337,8 +478,10 @@ import PortfolioPersistence
       return
     }
     do {
+      try markLinkedWrite()
       try store.undo(expectedRevision: revision)
       guard reload() else { return }
+      queueLinkedWrite()
       status = L10n.text("Last change undone")
     } catch { self.error = error.localizedDescription }
   }
@@ -348,8 +491,10 @@ import PortfolioPersistence
       return
     }
     do {
+      try markLinkedWrite()
       try store.redo(expectedRevision: revision)
       guard reload() else { return }
+      queueLinkedWrite()
       status = L10n.text("Change redone")
     } catch { self.error = error.localizedDescription }
   }
@@ -371,6 +516,7 @@ import PortfolioPersistence
       try LedgerCommands.validate(replacement)
       try validatePortfolioGroupReferences(replacement)
       try validateChartProfileReferences(replacement)
+      try markLinkedWrite()
       try store.save(
         replacement, name: name, description: description, expectedRevision: expected.revision)
       cancelDocumentWork()
@@ -378,6 +524,7 @@ import PortfolioPersistence
       saveMarketDataActivity()
       guard reload() else { return false }
       error = nil
+      queueLinkedWrite()
       status = L10n.legacyText(description)
       return true
     } catch {

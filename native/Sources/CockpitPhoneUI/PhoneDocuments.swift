@@ -8,6 +8,7 @@ struct PhoneDocuments: View {
   @EnvironmentObject private var model: PhoneModel
   let push: (PhoneRoute) -> Void
   let openBackup: () -> Void
+  let linkFile: () -> Void
   let locateBackup: (RecentPortfolio) -> Void
 
   var body: some View {
@@ -26,7 +27,8 @@ struct PhoneDocuments: View {
                 if entry.isAvailable { model.openRecent(entry) } else { locateBackup(entry) }
               } label: {
                 PhoneRow(title: entry.name,
-                  detail: entry.isAvailable ? L10n.text("Stored on this iPhone") : L10n.text("File unavailable"),
+                  detail: entry.linkedBookmark != nil ? L10n.text("Linked file")
+                    : entry.isAvailable ? L10n.text("Stored on this iPhone") : L10n.text("File unavailable"),
                   symbol: "folder", next: true)
               }.buttonStyle(.plain).accessibilityIdentifier("phone.portfolio.recent")
               Menu {
@@ -43,6 +45,12 @@ struct PhoneDocuments: View {
       }
     }
     PhoneAction(title: L10n.text("New portfolio"), symbol: "plus") { push(.create) }
+    VStack(alignment: .leading, spacing: 6) {
+      PhoneAction(title: L10n.text("Open linked portfolio"), symbol: "icloud", prominent: false, action: linkFile)
+        .accessibilityIdentifier("phone.portfolio.link")
+      Text(L10n.text("Changes are saved to the selected file in Files."))
+        .font(.footnote).foregroundStyle(.secondary)
+    }
     VStack(alignment: .leading, spacing: 6) {
       PhoneAction(title: L10n.text("Open a backup"), symbol: "externaldrive", prominent: false, action: openBackup)
       Text(L10n.text("Choose Browse in Files to find backups in iCloud Drive or On My iPhone."))
@@ -207,6 +215,7 @@ struct PhoneSettings: View {
           .accessibilityIdentifier("phone.settings.market-data")
         Divider().padding(.leading, 54)
         button(L10n.text("Provider API keys"), "key", .apiKeys)
+          .accessibilityIdentifier("phone.settings.provider-keys")
       }
     }
     PhoneSection(L10n.text("Connected accounts")) {
@@ -233,9 +242,13 @@ struct PhoneSettings: View {
         }
         button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
         button(L10n.text("History"), "clock.arrow.circlepath", .history)
-        button(L10n.text("Import & Export"), "arrow.up.arrow.down", .section(.transfer))
-        button(L10n.text("Switch portfolio"), "folder", .documents)
-          .accessibilityIdentifier("phone.settings.switch-portfolio")
+        if let status = model.session.linkedFileStatus {
+          PhoneRow(title: L10n.text("Linked file"), detail: status, symbol: "icloud")
+          if model.session.canRetryLinkedWrite {
+            Button(L10n.text("Retry saving to linked file")) { model.session.retryLinkedWrite() }
+              .padding(.horizontal, 13).frame(minHeight: 44)
+          }
+        }
       }
     }
     PhoneSection(L10n.text("Data dates")) {

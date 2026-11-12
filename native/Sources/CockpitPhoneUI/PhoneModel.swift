@@ -395,7 +395,7 @@ import PortfolioPersistence
       do {
         let context = try scope.prepare(in: input, options: options)
         let value = try calculateScopedOverview(context)
-        overview = value
+        overview = phoneOverviewWithRankedHoldings(value, document: context.document)
         marketDataFreshness = try? calculateMarketDataFreshness(context.document, overview: value, today: today)
       }
       catch { reportError = error.localizedDescription; overview = nil }
@@ -410,7 +410,8 @@ import PortfolioPersistence
       let worker = Task.detached(priority: .userInitiated) {
         let context = try scope.prepare(in: input, options: options)
         let value = try calculateScopedOverview(context)
-        return (value, try? calculateMarketDataFreshness(context.document, overview: value, today: today))
+        let freshness = try? calculateMarketDataFreshness(context.document, overview: value, today: today)
+        return (phoneOverviewWithRankedHoldings(value, document: context.document), freshness)
       }
       let result = await withTaskCancellationHandler {
         await worker.result
@@ -424,7 +425,26 @@ import PortfolioPersistence
     }
   }
 
+  private var didStart = false
+
+  func start(openExampleIfEmpty: Bool = false) {
+    guard !didStart else { return }
+    didStart = true
+    guard !isPreview, !isReady, fileLoad == nil else { return }
+    // Recovery entries can appear first without ever having been opened.
+    if let latest = session.recentPortfolios.filter({ $0.lastOpenedAt != nil })
+      .max(by: { ($0.lastOpenedAt ?? .distantPast) < ($1.lastOpenedAt ?? .distantPast) }) {
+      openRecent(latest)
+    } else if openExampleIfEmpty {
+      loadSample()
+    }
+  }
+
   func openRecent(_ entry: RecentPortfolio) {
+    if let bookmark = entry.linkedBookmark {
+      if session.activeDatabaseURL != entry.url { openLinkedFile(entry.url, bookmark: bookmark, replacing: entry) }
+      return
+    }
     if let active = session.activeDatabaseURL, PortfolioStore.refersToSameFile(active, entry.url) {
       session.openDatabase(entry.url)
       return
@@ -435,6 +455,12 @@ import PortfolioPersistence
       let prepared = try await DocumentSession.prepareDatabaseOpen(entry.url)
       guard self.canFinishOpening(identity) else { return }
       self.session.activatePreparedDatabase(prepared, replacing: nil)
+    }
+  }
+
+  func openLinkedFile(_ url: URL, bookmark: Data? = nil, replacing entry: RecentPortfolio? = nil) {
+    withFileLoad(.portfolio) {
+      try await self.session.openLinkedDatabase(url, bookmark: bookmark, replacing: entry)
     }
   }
 
@@ -573,6 +599,7 @@ import PortfolioPersistence
   }
 
   private func canReplaceSession() -> Bool {
+    guard session.requireLinkedWriteFinished() else { return false }
     guard confirmLeavingDatabase() else {
       error = L10n.text("Close the import preview before switching portfolios.")
       return false

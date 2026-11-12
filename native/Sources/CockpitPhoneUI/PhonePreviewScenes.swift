@@ -12,12 +12,12 @@ import PortfolioIO
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
     "market-data", "quote-refresh", "index-currency-repair",
-    "securities-holdings", "security-detail", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "securities-holdings", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
@@ -65,8 +65,26 @@ import PortfolioIO
           document.securities.append(index)
         }
         route = .indexCurrencyRepair(id)
+      case "test-securities-directory":
+        let prices = (1...8).flatMap { month in
+          (1...28).map { day in Price(date: String(format: "2024-%02d-%02d", month, day), value: "95") }
+        }
+        _ = model.session.updateDocument("Populate synthetic directory") { document in
+          for number in 1...320 {
+            var item = Security(id: "test-directory-\(number)", name: "Synthetic security \(number)", currency: "EUR")
+            item.ticker = "EX\(number)"
+            item.prices = prices
+            document.securities.append(item)
+          }
+        }
+        route = .home
       case "securities-holdings": route = .section(.securities)
       case "security-detail": route = .security(security.id)
+      case "security-detail-long-name":
+        _ = model.session.updateDocument("Preview long security name") { document in
+          document.securities[0].name = "Berkshire Hathaway Inc. Class B — Synthetic Example"
+        }
+        route = .security(security.id)
       case "security-market":
         _ = model.session.updateDocument("Preview provider configuration", statusMessage: nil) { document in
           document.securities[0].ticker = "TESTX"
@@ -156,6 +174,20 @@ import PortfolioIO
       case "backup-restore": route = .confirmBackup
       case "overview-privacy": model.hidden = true; route = .home
       case "overview-dark": route = .home
+      case "overview-ranked-holdings":
+        guard model.session.updateDocument("Prepare ranked holdings", statusMessage: nil, { document in
+          for (id, name, currency, value) in [
+            ("preview-eur-position", "Euro position", "EUR", "900"),
+            ("preview-usd-position", "US position", "USD", "1050"),
+          ] {
+            document.securities.append(Security(id: id, name: name, currency: currency,
+              prices: [Price(date: "2025-06-30", value: value)]))
+            document.transactions.append(Transaction(id: id + "-delivery", ownerType: "portfolio",
+              ownerId: portfolio.id, type: "DELIVERY_INBOUND", date: "2025-06-30", amount: value,
+              currency: currency, shares: "1", securityId: id))
+          }
+        }) else { throw ViewInputError(model.error ?? "Could not prepare ranked holdings.") }
+        route = .home
       case "overview-ytd": model.period = .yearToDate; route = .home
       case "holdings": route = .holdings
       case "holding-detail":

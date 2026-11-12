@@ -2299,3 +2299,21 @@
 "Quote update scope" = "Wertpapiere für Kursupdate";
 "No configured quote sources" = "Keine Kursquellen eingerichtet";
 "phone.settings.display" = "Anzeige";
+
+"Open linked portfolio" = "Verknüpftes Portfolio öffnen";
+"Changes are saved to the selected file in Files." = "Änderungen werden in der ausgewählten Datei gespeichert.";
+"Linked file" = "Verknüpfte Datei";
+"Saving to linked file…" = "Verknüpfte Datei wird gespeichert …";
+"Saved to linked file" = "In der verknüpften Datei gespeichert";
+"Changes kept on this device" = "Änderungen auf diesem Gerät gesichert";
+"Retry saving to linked file" = "Speichern in der verknüpften Datei wiederholen";
+"Recovered changes: %@" = "Wiederhergestellte Änderungen: %@";
+"The linked file has a newer or conflicting version." = "Die verknüpfte Datei hat einen neueren Stand oder einen Versionskonflikt.";
+"The linked file is unavailable." = "Die verknüpfte Datei ist nicht verfügbar.";
+"Choose a standalone Cockpit file. Close it in other apps before linking it." = "Wähle eine eigenständige Cockpit-Datei. Schließe sie vor dem Verknüpfen in anderen Apps.";
+"Wait for the linked file to finish saving before closing or switching portfolios." = "Warte, bis die verknüpfte Datei gespeichert ist, bevor du das Portfolio schließt oder wechselst.";
+"Could not update the linked file: %@. Your edits are available under Recent portfolios as recovered changes." = "Die verknüpfte Datei konnte nicht aktualisiert werden: %@. Deine Änderungen findest du unter den zuletzt geöffneten Portfolios als Wiederherstellung.";
+"Create the portfolio locally, export a backup to iCloud Drive, then open that file." = "Lege das Portfolio lokal an, exportiere eine Sicherung nach iCloud Drive und öffne anschließend diese Datei.";
+
+"Manage App" = "App verwalten";
+"Loading securities…" = "Wertpapiere werden geladen …";

@@ -360,11 +360,18 @@ struct RootView: View {
           Text(L10n.text("Fetching quotes"))
         } else if model.busy { ProgressView().controlSize(.mini) }
         if model.databaseReady {
-          Text(
-            hidesFinancialValues
-              ? FinancialVisibility.hiddenLabel
-              : (model.status.isEmpty ? L10n.text("Saved locally") : model.status)
-          ).lineLimit(1)
+          if let linkedStatus = model.linkedFileStatus {
+            Label(linkedStatus, systemImage: "icloud").lineLimit(1)
+            if model.canRetryLinkedWrite {
+              Button(L10n.text("Retry saving to linked file")) { model.retryLinkedWrite() }
+                .controlSize(.mini)
+            }
+          }
+          if hidesFinancialValues {
+            Text(FinancialVisibility.hiddenLabel).lineLimit(1)
+          } else if model.linkedFileStatus == nil {
+            Text(model.status.isEmpty ? L10n.text("Saved locally") : model.status).lineLimit(1)
+          }
         }
       }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
     }.background(.bar).guidanceTarget("files")

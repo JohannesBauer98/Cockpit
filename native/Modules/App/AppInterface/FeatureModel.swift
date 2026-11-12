@@ -35,6 +35,12 @@ import PortfolioPersistence
   package var documentIdentity: UUID {
     readDocumentIdentity?() ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
   }
+  package var readLinkedFileStatus: (() -> String?)?
+  package var linkedFileStatus: String? { readLinkedFileStatus?() }
+  package var readCanRetryLinkedWrite: (() -> Bool)?
+  package var canRetryLinkedWrite: Bool { readCanRetryLinkedWrite?() ?? false }
+  package var handleRetryLinkedWrite: (() -> Void)?
+  package func retryLinkedWrite() { handleRetryLinkedWrite?() }
   package var readActiveDatabaseURL: (() -> URL?)?
   package var activeDatabaseURL: URL? {
     readActiveDatabaseURL?()

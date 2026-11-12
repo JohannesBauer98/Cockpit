@@ -4,6 +4,37 @@ import AppPresentation
 import PortfolioCore
 import SwiftUI
 
+func phoneHoldingNamePrecedes(_ lhs: Holding, _ rhs: Holding) -> Bool {
+  let comparison = lhs.name.localizedStandardCompare(rhs.name)
+  if comparison != .orderedSame { return comparison == .orderedAscending }
+  return (lhs.portfolioId ?? "", lhs.securityId) < (rhs.portfolioId ?? "", rhs.securityId)
+}
+
+func phoneOverviewWithRankedHoldings(_ overview: Overview, document: PortfolioDocument) -> Overview {
+  guard overview.holdings.count > 1 else { return overview }
+  let singleCurrency = Set(overview.holdings.map(\.currency)).count == 1
+  let fx = singleCurrency ? nil : try? PortfolioFX(document)
+  let ranked = overview.holdings.map { holding -> (holding: Holding, value: Decimal?) in
+    if singleCurrency || holding.currency == overview.baseCurrency {
+      return (holding, WorkbenchFormat.decimal(holding.value))
+    }
+    guard let amount = holding.value else { return (holding, nil) }
+    if WorkbenchFormat.decimal(amount) == 0 { return (holding, 0) }
+    let converted = try? fx?.convert(amount, from: holding.currency, to: overview.baseCurrency, date: overview.date)
+    return (holding, WorkbenchFormat.decimal(converted))
+  }.sorted { left, right in
+    switch (left.value, right.value) {
+    case (.some(let a), .some(let b)) where a != b: return a > b
+    case (.some, nil): return true
+    case (nil, .some): return false
+    default: return phoneHoldingNamePrecedes(left.holding, right.holding)
+    }
+  }
+  var result = overview
+  result.holdings = ranked.map(\.holding)
+  return result
+}
+
 struct PhoneHoldingKey: Hashable {
   let securityID: String
   let portfolioID: String?

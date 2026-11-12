@@ -125,6 +125,7 @@ private struct PhoneExportRequest: Identifiable {
   #endif
   @State private var importStamp: DocumentStamp?
   @State private var restoresCurrentPortfolio = false
+  @State private var linksPortfolioFile = false
   @State private var backupToRestore: PhoneModel.BackupRestoreRequest?
   @State private var recentToRelocate: RecentPortfolio?
   @State private var isExporting = false
@@ -209,12 +210,13 @@ private struct PhoneExportRequest: Identifiable {
       .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)
     case .booking, .copyBooking, .editBooking, .journal, .newLedgerBooking: .section(.transactions)
     case .benchmark, .riskReturn, .performanceBreakdown, .chartProfiles(.performance): .section(.performance)
-    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings): .menu
+    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings), .section(.transactions): .menu
     default: .home
     }
-    let startsAtRoot = [.home, .documents, .menu, .section(.securities), .section(.transactions),
-      .section(.performance)].contains(route)
-    _path = State(initialValue: startsAtRoot ? [route] : [ancestor, route])
+    let startsAtRoot = [.home, .documents, .menu, .section(.securities), .section(.performance)].contains(route)
+    let initialPath = startsAtRoot ? [route]
+      : ancestor == .section(.transactions) ? [.menu, ancestor, route] : [ancestor, route]
+    _path = State(initialValue: initialPath)
     _importKind = State(initialValue: kind)
     _showsSecuritiesHoldings = State(initialValue: model.showsPreviewHoldings)
     if route == .benchmark, model.isPreview {
@@ -261,12 +263,9 @@ private struct PhoneExportRequest: Identifiable {
     return renderedRoute.title
   }
 
-  private var pageSubtitle: String {
-    if case .security(let id) = renderedRoute, let security = model.security(id) {
-      return [security.ticker, security.isin, security.wkn, security.currency]
-        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-    return model.session.projectName
+  private var isSecurityDetail: Bool {
+    if case .security = renderedRoute { return true }
+    return false
   }
 
   public var body: some View {
@@ -316,17 +315,18 @@ private struct PhoneExportRequest: Identifiable {
     .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environmentObject(model)
-    #if DEBUG && os(iOS)
     .task {
+      #if DEBUG && os(iOS)
       let arguments = ProcessInfo.processInfo.arguments
-      if arguments.contains("--phone-test-session"), arguments.contains("--phone-test-open-example"), !model.isReady {
-        model.loadSample()
-      }
+      model.start(openExampleIfEmpty: arguments.contains("--phone-test-session")
+        && arguments.contains("--phone-test-open-example"))
+      #else
+      model.start()
+      #endif
     }
-    #endif
     #if os(iOS)
     .background {
-      PhoneBackupPicker(isRequested: isChoosingBackup) { urls in
+      PhoneBackupPicker(isRequested: isChoosingBackup, asCopy: !linksPortfolioFile) { urls in
         isChoosingBackup = false
         readFiles(.success(urls))
       }
@@ -403,6 +403,7 @@ private struct PhoneExportRequest: Identifiable {
     Button { hidesFinancialValues.toggle() } label: {
       Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
         .font(.body.weight(.medium)).frame(width: 44, height: 44)
+        .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
     }.buttonStyle(.plain)
       .accessibilityIdentifier("phone.privacy")
       .accessibilityLabel(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
@@ -424,18 +425,23 @@ private struct PhoneExportRequest: Identifiable {
           .background(PhoneTheme.ink, in: RoundedRectangle(cornerRadius: 13))
           .accessibilityHidden(true)
       }
-      VStack(alignment: .leading, spacing: 2) {
-        headerTitle
-        if model.isReady {
-          Text(pageSubtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+      if isSecurityDetail {
+        PhoneSecurityTitle(title: pageTitle).id(pageTitle)
+      } else {
+        VStack(alignment: .leading, spacing: 2) {
+          headerTitle
+          if model.isReady {
+            Text(model.session.projectName).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+          }
         }
+        Spacer(minLength: 2)
       }
-      Spacer(minLength: 2)
       if model.isReady {
         privacyButton
         Button { push(.search) } label: {
           Image(systemName: "magnifyingglass").font(.body.weight(.medium))
             .frame(width: 44, height: 44)
+            .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
       }
     }
@@ -445,7 +451,7 @@ private struct PhoneExportRequest: Identifiable {
     for ancestor in path.reversed() {
       switch ancestor {
       case .home, .section(.overview): return .home
-      case .section(.securities), .section(.transactions), .section(.performance): return ancestor
+      case .section(.securities), .section(.performance): return ancestor
       case .menu, .section: return .menu
       default: continue
       }
@@ -462,10 +468,8 @@ private struct PhoneExportRequest: Identifiable {
       tab(.section(.securities), title: L10n.text("Securities"), icon: "chart.bar.xaxis",
           selected: selectedTab == .section(.securities))
         .accessibilityIdentifier("phone.tab.securities")
-      tab(.section(.transactions), title: L10n.text("Transactions"), icon: "list.bullet.rectangle",
-          selected: selectedTab == .section(.transactions))
-        .accessibilityIdentifier("phone.tab.transactions")
       tab(.menu, title: L10n.text("More"), icon: "square.grid.2x2", selected: selectedTab == .menu)
+        .accessibilityIdentifier("phone.tab.more")
     }.padding(.horizontal, 8).padding(.vertical, 6)
       .background(PhoneTheme.surface(scheme))
       .overlay(alignment: .top) { Divider() }
@@ -477,7 +481,7 @@ private struct PhoneExportRequest: Identifiable {
       clearPendingImport()
       path = [target]
     } label: {
-      VStack(spacing: 5) {
+      VStack(spacing: 1) {
         Image(systemName: icon).font(.system(size: 18, weight: selected ? .semibold : .regular))
           .accessibilityHidden(true)
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
@@ -528,7 +532,8 @@ private struct PhoneExportRequest: Identifiable {
     case .home, .section(.overview): PhoneOverview(push: push)
     case .menu: PhoneMenu(push: push)
     case .documents: PhoneDocuments(push: push, openBackup: { choose(.backup) },
-      locateBackup: { choose(.backup, replacing: $0) })
+      linkFile: { choose(.backup, linkFile: true) },
+      locateBackup: { choose(.backup, replacing: $0, linkFile: $0.linkedBookmark != nil) })
     case .create: PhoneCreate(close: back)
     case .search: PhoneSearch(push: push)
     case .reportSettings: PhoneReportSettings()
@@ -686,8 +691,10 @@ private struct PhoneExportRequest: Identifiable {
     if kind == .xml || kind == .backup { choose(kind) } else { push(.importSetup) }
   }
 
-  private func choose(_ kind: PhoneImportKind, restoreCurrent: Bool = false, replacing entry: RecentPortfolio? = nil) {
+  private func choose(_ kind: PhoneImportKind, restoreCurrent: Bool = false, replacing entry: RecentPortfolio? = nil,
+                      linkFile: Bool = false) {
     importKind = kind
+    linksPortfolioFile = linkFile
     restoresCurrentPortfolio = restoreCurrent
     recentToRelocate = entry
     importStamp = model.isReady ? model.stamp : nil
@@ -727,6 +734,7 @@ private struct PhoneExportRequest: Identifiable {
     importStamp = nil
     recentToRelocate = nil
     restoresCurrentPortfolio = false
+    linksPortfolioFile = false
   }
 
   private func readFiles(_ result: Result<[URL], Error>) {
@@ -743,6 +751,8 @@ private struct PhoneExportRequest: Identifiable {
             backupToRestore = backup
             push(.confirmBackup)
           }
+        } else if linksPortfolioFile {
+          model.openLinkedFile(url, replacing: recentToRelocate)
         } else {
           model.loadBackup(url, replacing: recentToRelocate)
         }

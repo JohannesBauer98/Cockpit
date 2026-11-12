@@ -147,12 +147,16 @@ struct PhoneEntityDetail: View {
   }
 
   @ViewBuilder private func security(_ row: Security) -> some View {
-    PhoneSecurityPositions(securityID: row.id, push: push)
     PhoneSecurityChart(security: row)
+    PhoneSecurityPositions(securityID: row.id, push: push)
     PhoneCard {
       PhoneRowLink(title: L10n.text("Manage Quotes"), symbol: "list.bullet") {
         push(.quoteHistory(row.id))
       }.accessibilityIdentifier("phone.security.quotes")
+      Divider().padding(.leading, 54)
+      PhoneRowLink(title: L10n.text("Security Events"), symbol: "calendar") {
+        push(.securityEvents(row.id))
+      }.accessibilityIdentifier("phone.security.events")
       Divider().padding(.leading, 54)
       DisclosureGroup {
         PhoneBookingRows(rows: securityLedgerBookings(row.id, document: model.document)
@@ -161,11 +165,6 @@ struct PhoneEntityDetail: View {
         Label(L10n.text("Transactions"), systemImage: "list.bullet.rectangle")
           .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
       }.padding(.horizontal, 13).padding(.vertical, 4)
-    }
-    PhoneCard {
-      PhoneRowLink(title: L10n.text("Security Events"), symbol: "calendar") {
-        push(.securityEvents(row.id))
-      }.accessibilityIdentifier("phone.security.events")
       Divider().padding(.leading, 54)
       PhoneRowLink(title: L10n.text("Edit"), symbol: "pencil") { push(.editEntity(.security, row.id)) }
     }
@@ -182,8 +181,12 @@ struct PhoneEntityDetail: View {
         prominent: false) { push(.indexCurrencyRepair(row.id)) }
     }
     PhoneSecurityAttributeSummary(security: row, definitions: model.document.securityAttributeDefinitions ?? [])
-    if row.retired != true {
-      let kinds = securityBookingTypes(in: model.document)
+    if row.retired != true { securityActions(row) }
+  }
+
+  private func securityActions(_ row: Security) -> some View {
+    let kinds = securityBookingTypes(in: model.document)
+    return VStack(spacing: 8) {
       if !kinds.isEmpty {
         Menu {
           ForEach(kinds, id: \.self) { kind in
@@ -193,12 +196,12 @@ struct PhoneEntityDetail: View {
             }
           }
         } label: {
-          Label(L10n.text("Record Transaction"), systemImage: "plus").frame(minHeight: 44)
-        }.buttonStyle(.bordered).accessibilityIdentifier("phone.security.record")
+          PhoneSecurityActionLabel(title: L10n.text("Record Transaction"), symbol: "plus", primary: true)
+        }.buttonStyle(.plain).accessibilityIdentifier("phone.security.record")
       }
-      PhoneAction(title: L10n.text("Add investment plan"), symbol: "calendar.badge.plus", prominent: false) {
-        push(.newSecurityPlan(row.id))
-      }
+      Button { push(.newSecurityPlan(row.id)) } label: {
+        PhoneSecurityActionLabel(title: L10n.text("Add investment plan"), symbol: "calendar.badge.plus", primary: false)
+      }.buttonStyle(.plain).accessibilityIdentifier("phone.security.add-plan")
     }
   }
 
@@ -241,6 +244,28 @@ struct PhoneEntityDetail: View {
       PhoneBookingRows(rows: model.document.transactions.filter { linked.contains($0.id) }
         .sorted { $0.date > $1.date }, push: push)
     }
+  }
+}
+
+private struct PhoneSecurityActionLabel: View {
+  @Environment(\.colorScheme) private var scheme
+  let title: String
+  let symbol: String
+  let primary: Bool
+
+  var body: some View {
+    let accent = PhoneTheme.accent(scheme)
+    let shape = RoundedRectangle(cornerRadius: 13)
+    return Label(title, systemImage: symbol)
+      .font(.subheadline.weight(.semibold))
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .frame(maxWidth: .infinity, minHeight: 44)
+      .foregroundStyle(primary ? .white : accent)
+      .background(primary ? (scheme == .dark ? PhoneTheme.ink : accent) : PhoneTheme.surface(scheme), in: shape)
+      .overlay { shape.strokeBorder(primary ? .clear : accent) }
+      .contentShape(shape)
   }
 }
 
@@ -295,8 +320,7 @@ private struct PhoneSecurityChart: View {
       VStack(alignment: .leading, spacing: 10) {
         PhoneControlGroup {
           VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.text("Price history")).font(.subheadline.weight(.semibold))
-              .foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+            Text(L10n.text("Price history")).font(.headline).accessibilityAddTraits(.isHeader)
             if let shown {
               FinancialValue(WorkbenchFormat.quote(shown.value, security.currency))
                 .font(.title.weight(.semibold)).monospacedDigit()

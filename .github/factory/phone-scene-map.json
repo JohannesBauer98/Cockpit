@@ -1,5 +1,6 @@
 {
-  "native/Sources/CockpitPhoneUI/PhoneRootView.swift": ["launch", "menu", "transactions", "securities"],
+  "native/Sources/CockpitPhoneUI/PhoneRootView.swift": ["launch", "menu", "transactions", "securities", "security-detail-long-name"],
+  "native/Sources/CockpitPhoneUI/PhoneEntities.swift": ["security-detail", "security-detail-long-name"],
   "native/Sources/CockpitPhoneUI/PhoneDocuments.swift": ["launch", "documents", "onboarding", "settings"],
   "native/Sources/CockpitPhoneUI/PhoneDesign.swift": ["overview-dark", "transactions", "security-detail"],
   "native/Sources/CockpitPhoneUI/Phone*Quote*.swift": ["quote-history", "quote-editor"],
@@ -20,7 +21,8 @@
   "native/Sources/CockpitPhoneUI/PhonePlanEditor.swift": ["plans", "plan-detail"],
   "native/Sources/CockpitPhoneUI/PhoneChartProfiles.swift": ["chart-profiles"],
   "native/Sources/CockpitPhoneUI/PhoneTrades.swift": ["trades", "trade-detail"],
-  "native/Sources/CockpitPhoneUI/PhonePages.swift": ["overview", "performance", "payments-matrix"],
+  "native/Sources/CockpitPhoneUI/PhonePages.swift": ["menu", "overview", "performance", "payments-matrix"],
+  "native/Sources/CockpitPhoneUI/PhoneDividendRefresh.swift": ["securities", "security-events", "settings"],
   "native/Modules/App/AppCharts/**": ["dashboards", "allocation", "payments-matrix", "risk-return"],
   "native/Modules/App/FeatureState/Payments/**": ["payments", "payments-matrix"],
   "native/Modules/App/FeatureState/Bookings/**": ["transactions", "booking-new"],

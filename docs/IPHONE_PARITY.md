@@ -14,16 +14,26 @@ Platform controls differ where the system expects them to: macOS uses the
 customizable sidebar, keyboard commands and Finder; iPhone uses persistent
 tabs, the More menu and Files. The app on iPhone checks automatic plans when
 opening a portfolio, when returning to the foreground and while active.
-Opening a backup copies it into the local app container on iPhone. A progress
-screen covers file loading. The iPhone securities directory searches local
-records and supports manual entry; provider listing discovery stays on Mac.
-The iPhone journal exports selected entries, while full transaction export is
+Opening a backup copies it into the local app container on iPhone. Opening a
+linked file uses the same save and recovery workflow as opening a standalone
+iCloud Drive file on Mac. The iPhone simulator test writes a booking to a
+linked file in Files and reads it after relaunch. Mac checks cover write-back,
+undo and redo, and retaining local edits when the source changes. Live
+iCloud transfer between devices still needs a signed device check. A progress
+screen covers iPhone file loading. iPhone reopens the most recently opened
+file at launch and offers Switch portfolio in More → Manage App. The
+iPhone securities directory prepares rows in the background, searches
+local records and supports manual entry; provider listing discovery stays
+on Mac.
+Open the iPhone journal from More → Portfolio → Transactions. It exports
+selected entries, while full transaction export is
 available under Import & Export. The Overview focuses on portfolio value; the
 capital gain breakdown remains in Performance. Language and Data freshness
 are in More → Settings. The Performance tab opens the shared return report.
-Each security has a separate quote window and supports touch inspection.
-Its holdings are shown above the price chart. Manual quote updates live
-under More → Settings, and quote CSV import is in Import & Export.
+Each security shows the touch-enabled price chart first, then holdings by
+portfolio. Long names stay on one header line, and booking and plan actions
+sit at the end of the page. Manual quote updates live under More → Manage
+App → Settings, and quote CSV import is in Import & Export.
 
 | Area | Mac reference | iPhone workflow or remaining work |
 | --- | --- | --- |

@@ -304,13 +304,31 @@ public final class PortfolioStore {
     if Self.refersToSameFile(url, destination) {
       throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
     }
+    try Self.backup(db, to: destination)
+  }
+
+  /// Export a consistent snapshot from a private workspace while another
+  /// connection may be saving a later revision.
+  public static func backupExisting(_ source: URL, to destination: URL) throws {
+    guard !refersToSameFile(source, destination) else { throw StoreError.invalidData }
+    var input: OpaquePointer?
+    guard sqlite3_open_v2(source.path, &input, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
+      sqlite3_close(input)
+      throw StoreError.invalidData
+    }
+    defer { sqlite3_close(input) }
+    sqlite3_busy_timeout(input, 5000)
+    try backup(input, to: destination)
+  }
+
+  private static func backup(_ input: OpaquePointer?, to destination: URL) throws {
     var output: OpaquePointer?
     guard sqlite3_open(destination.path, &output) == SQLITE_OK else {
       sqlite3_close(output)
       throw StoreError.sqlite("Sicherungsdatei konnte nicht geöffnet werden.")
     }
     defer { sqlite3_close(output) }
-    guard let backup = sqlite3_backup_init(output, "main", db, "main") else {
+    guard let backup = sqlite3_backup_init(output, "main", input, "main") else {
       throw StoreError.sqlite("Sicherung konnte nicht gestartet werden.")
     }
     let status = sqlite3_backup_step(backup, -1)

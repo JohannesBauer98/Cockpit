@@ -20,9 +20,7 @@ struct PhoneOverview: View {
         first: PhoneMetric(title: L10n.text("Securities"), value: WorkbenchFormat.money(overview.securitiesValue, overview.baseCurrency)),
         second: PhoneMetric(title: L10n.text("Cash"), value: WorkbenchFormat.money(overview.cashValue, overview.baseCurrency)))
       let visible = visibility.visibleHoldings(overview.holdings, in: model.document)
-      let holdings = hidden ? visible.sorted {
-        $0.name.localizedStandardCompare($1.name) == .orderedAscending
-      } : visible
+      let holdings = hidden ? visible.sorted(by: phoneHoldingNamePrecedes) : visible
       PhoneSection(L10n.text("Holdings", key: "report.balances")) {
         if holdings.isEmpty {
           PhoneEmpty(title: L10n.text(overview.holdings.isEmpty ? "No Open Holdings" : "No visible positions"),
@@ -149,30 +147,32 @@ struct PhoneMenu: View {
   let push: (PhoneRoute) -> Void
 
   var body: some View {
-    shortcut(.transfer)
-    group(L10n.text("Portfolio"), sections: [.accounts, .groups, .watchlists, .plans])
+    group(L10n.text("Portfolio"), sections: [.transactions, .accounts, .groups, .watchlists, .plans])
     group(L10n.text("Analysis"), sections: [.dashboards, .allocation, .payments, .trades, .currencies])
-    group(L10n.text("Manage"), sections: [.settings])
-    PhoneCard {
-      link(L10n.text("Switch portfolio"), symbol: "folder", route: .documents)
-      Divider().padding(.leading, 54)
-      link(L10n.text("Get started"), symbol: "sparkles", route: .onboarding)
+    PhoneSection(L10n.text("Manage App")) {
+      PhoneCard {
+        link(L10n.text("Switch portfolio"), symbol: "folder", route: .documents)
+          .accessibilityIdentifier("phone.manage.switch-portfolio")
+        Divider().padding(.leading, 54)
+        sectionLink(.transfer)
+        Divider().padding(.leading, 54)
+        sectionLink(.settings)
+        Divider().padding(.leading, 54)
+        link(L10n.text("Get started"), symbol: "sparkles", route: .onboarding)
+      }
     }
   }
 
-  private func shortcut(_ section: AppSection) -> some View {
-    Button { push(.section(section)) } label: {
-      PhoneCompactLabel(title: section.phoneTitle, symbol: section.icon)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }.buttonStyle(.plain).accessibilityIdentifier("phone.section.\(section.rawValue)")
+  private func sectionLink(_ section: AppSection) -> some View {
+    link(section.phoneTitle, symbol: section.icon, route: .section(section))
+      .accessibilityIdentifier("phone.section.\(section.rawValue)")
   }
 
   private func group(_ title: String, sections: [AppSection]) -> some View {
     PhoneSection(title) {
       PhoneCard {
         ForEach(sections) { section in
-          link(section.phoneTitle, symbol: section.icon, route: .section(section))
-            .accessibilityIdentifier("phone.section.\(section.rawValue)")
+          sectionLink(section)
           if section != sections.last { Divider().padding(.leading, 54) }
         }
       }
@@ -558,7 +558,7 @@ struct PhonePayments: View {
           ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
         }.pickerStyle(.segmented).labelsHidden().padding(12)
       }
-      PhoneDividendRefresh(securityID: nil, push: push)
+      PhoneDividendRefresh(securityID: nil)
       if completed != query {
         ProgressView(L10n.text("Calculating Series")).padding(13)
       } else if let report {
