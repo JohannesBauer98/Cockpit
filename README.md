@@ -92,7 +92,7 @@ These images show the app running on an iPhone simulator with synthetic data. Cl
 - **Analysis and planning:** performance and trade reports, risk and return, allocation and rebalancing, payments and dividends, configurable dashboards, and scheduled investment plans.
 - **Market data:** security quotes, ECB exchange rates, and DivvyDiary dividends. Provider access can require credentials, which Cockpit stores in the system Keychain.
 - **Import and export:** unencrypted PP XML, statement PDFs, CSV workflows for transactions, holdings, securities and quotes, and selected Interactive Brokers Flex records. Check [supported inputs and gaps](docs/IMPORT_GAPS.md) for format-specific limits.
-- **Linked portfolios:** open a standalone SQLite file in iCloud Drive on Mac and choose **Open linked portfolio** on iPhone to save to the same file. Work on one device at a time and let iCloud finish syncing before switching. [File and recovery instructions](native/iOS/README.md).
+- **Linked portfolios:** open a standalone SQLite file in iCloud Drive on Mac and choose **Open linked portfolio** on iPhone to save to the same file. Work on one device at a time and let iCloud finish syncing before switching. [File and recovery instructions](iOS/README.md).
 - **Privacy:** separate database backups and a toggle to hide financial values. Portfolio files stay where you save them. Optional market data and provider authentication use the network. Cockpit does not require an account or cloud storage.
 
 ## Coming from Portfolio Performance
@@ -103,7 +103,7 @@ Full compatibility with Portfolio Performance has not been established. Some sta
 
 ## Development and verification
 
-Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. Start with the [documentation index](docs/README.md), the [native folder map](native/README.md) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](reference/synthetic.xml).
+Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. Start with the [documentation index](docs/README.md), the [source layout](docs/SOURCE_LAYOUT.md) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](reference/synthetic.xml).
 
 ## License
 

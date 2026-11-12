@@ -1,14 +1,14 @@
 {
-  "*/snapshot/*": "native/Shared/Portfolio/PortfolioCore",
-  "*/math/*": "native/Shared/Portfolio/PortfolioCore",
-  "*/money/*": "native/Shared/Portfolio/PortfolioCore",
+  "*/snapshot/*": "Shared/Portfolio/PortfolioCore",
+  "*/math/*": "Shared/Portfolio/PortfolioCore",
+  "*/money/*": "Shared/Portfolio/PortfolioCore",
   "*/model/*": "PortfolioIO/XML, PortfolioPersistence",
-  "*/datatransfer/pdf/*": "native/Shared/Importers/PDF",
+  "*/datatransfer/pdf/*": "Shared/Importers/PDF",
   "*/datatransfer/csv/*": "PortfolioIO/CSV",
   "*/datatransfer/ibflex/*": "PortfolioIO/Flex",
   "*/online/*": "PortfolioMarketData",
   "name.abuchen.portfolio.tests/*": "reference/cases",
-  "*/messages*.properties": "native/Shared/App/AppContracts/Resources",
+  "*/messages*.properties": "Shared/App/AppContracts/Resources",
   "name.abuchen.portfolio.ui/*": "AppShell/Features: report/dashboard behavior only; Eclipse UI is not applicable",
   "*": "Evaluate explicitly; build, Eclipse and packaging changes are usually not applicable"
 }

@@ -24,7 +24,7 @@ then open that file in Cockpit on Mac. On iPhone, choose **Open linked
 portfolio** and select the same file in Files. The Mac status bar shows
 when a change has been saved to the selected file. Let iCloud finish syncing
 before opening it on the other device. See the [file and recovery
-instructions](https://github.com/JohannesBauer98/Cockpit/blob/main/native/iOS/README.md#open-a-copy-or-link-a-portfolio)
+instructions](https://github.com/JohannesBauer98/Cockpit/blob/main/iOS/README.md#open-a-copy-or-link-a-portfolio)
 for how to handle a save conflict.
 
 ## Check the data status

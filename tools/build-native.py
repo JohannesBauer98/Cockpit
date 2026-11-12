@@ -67,7 +67,7 @@ info = {
     }],
     "NSHumanReadableCopyright": "Cockpit. Includes components derived from Portfolio Performance.",
 }
-third_party = ROOT / "native" / "ThirdParty"
+third_party = ROOT / "ThirdParty"
 if third_party.is_dir():
     files["Resources/ThirdParty"] = third_party
 if args.data_directory:
