@@ -1,13 +1,16 @@
 # Screenshots
 
-Capture screens locally with synthetic data. CI does not capture or publish screenshots.
+Capture screens locally with synthetic data only when you choose to run the
+commands or explicitly request capture from the agent. A feature or PR does
+not require screenshot execution. CI does not capture or publish screenshots.
 
 ## Local screenshot scenes
 
 Update the relevant scene in `ScreenshotScenes.swift` on Mac or
-`PhonePreviewScenes.swift` on iPhone when changing a view. Build the affected
-app and select the scenes explicitly. Both commands capture German and English
-by default with synthetic data. Capture shared UI changes on both platforms.
+`PhonePreviewScenes.swift` on iPhone when changing a view. For requested capture,
+build the affected app and select the scenes explicitly. Both commands capture
+German and English by default with synthetic data. Capture shared UI changes
+on both platforms unless the user narrows the scope.
 
 ```sh
 python3 tools/dev.py build
@@ -31,7 +34,7 @@ It never reads local portfolios and refuses to overwrite its XML output.
 
 ```sh
 python3 tools/prepare-screenshots.py
-python3 tools/build-native.py
+python3 tools/build-mac.py
 open -n --env COCKPIT_DATA_DIR="$PWD/.local/screenshots" "$PWD/dist/Cockpit.app" \
   --args -interfaceLanguage en -AppleInterfaceStyle Light
 ```

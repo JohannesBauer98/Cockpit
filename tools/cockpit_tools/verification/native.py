@@ -12,7 +12,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--configuration', choices=['debug', 'release'], default='debug')
     parser.add_argument('--all-products', action='store_true',
-                        help='Build every package product in one SwiftPM run so build-native.py --prebuilt can reuse it')
+                        help='Build every package product in one SwiftPM run so build-mac.py --prebuilt can reuse it')
     args = parser.parse_args()
     validate_inputs(views=False)
     environment = swift_environment()

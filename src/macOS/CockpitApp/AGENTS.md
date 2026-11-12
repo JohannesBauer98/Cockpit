@@ -4,6 +4,6 @@ AppShell owns window/process composition, document sessions, dialogs and backgro
 
 Keep document writes atomic through the store. Guard asynchronous writes and drafts with document identity and revision, and cancel document work when switching portfolios. Materialized reporting data must never be persisted. Keep financial algorithms in Core. Use English source copy through L10n and German resources under src/Shared/App/AppContracts/Resources. Preserve FinancialValue/FinancialContent privacy rendering.
 
-Run `python3 tools/check-app-boundaries.py`, `python3 tests/macOS/ViewChecks/check.py`, the relevant native suites and an isolated example-portfolio app smoke test.
+Manual verification options include `python3 tools/check-app-boundaries.py`, `python3 tests/macOS/ViewChecks/check.py`, the relevant native suites, and an isolated example-portfolio smoke test. Execute only the scope explicitly requested by the user.
 
-A new or changed view adds/updates ScreenshotScenes.swift. Capture its scenes with tools/capture-screenshots.py; both languages are mandatory. Keep screenshot startup isolated from user portfolios, preferences, credentials and background work.
+A new or changed view adds/updates ScreenshotScenes.swift. When screenshot capture is requested, use tools/capture-screenshots.py in both languages unless the user narrows the scope. Keep screenshot startup isolated from user portfolios, preferences, credentials and background work.

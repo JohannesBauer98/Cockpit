@@ -43,7 +43,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix=".cockpit-dmg-", dir=output_directory) as temporary:
         staging = Path(temporary) / "image"
         app = staging / "Cockpit.app"
-        build_command = [sys.executable, str(ROOT / "tools/build-native.py"), "--output", str(app)]
+        build_command = [sys.executable, str(ROOT / "tools/build-mac.py"), "--output", str(app)]
         if args.version is not None:
             build_command.extend(["--version", args.version])
         if args.prebuilt:
