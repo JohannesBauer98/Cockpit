@@ -71,11 +71,13 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 ## CI runners
 
-All jobs run on GitHub-hosted runners.
+All jobs run on GitHub-hosted runners. GitHub creates a fresh virtual machine
+for each job using one of the two environments below. No local Mac runner or
+Docker container needs to be running.
 
 | Jobs | Runner |
 | --- | --- |
-| Tag authorization, planning, tooling, release gate and publication | `ubuntu-latest` |
+| Tag authorization, planning, tooling, release gate and publication | `ubuntu-24.04` |
 | macOS checks and packaging, iPhone simulator and device builds | `macos-26` (Apple Silicon) |
 
 Release jobs build on fresh runners without restoring build caches.
