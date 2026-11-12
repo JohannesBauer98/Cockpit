@@ -17,11 +17,6 @@ on:
         type: choice
         options: [both, macos, iphone]
         default: both
-      runner:
-        description: Runner infrastructure for this manual run
-        type: choice
-        options: [github-hosted, self-hosted]
-        default: github-hosted
       release_tag:
         description: Existing version tag to build and publish (owner only, run from main)
         type: string
@@ -42,7 +37,7 @@ jobs:
       github.actor == github.repository_owner) ||
       (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
       github.ref == 'refs/heads/main' && github.actor == github.repository_owner)
-    runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
+    runs-on: &linux-runner ubuntu-24.04
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.trigger.outputs.tag }}
@@ -96,14 +91,7 @@ jobs:
       (needs.release-source.result == 'skipped' &&
       !(github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/')) &&
       !(github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))) }}
-    runs-on: &linux-runner >-
-      ${{ fromJSON(
-      (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
-      ((github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))))
-      && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
+    runs-on: *linux-runner
     outputs:
       package: ${{ steps.plan.outputs.package }}
       macos-required: ${{ steps.plan.outputs.macos-required }}
@@ -164,14 +152,7 @@ jobs:
     name: macOS Checks · ${{ needs.plan.outputs.package == 'true' && 'DMG' || 'Debug app' }}
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
-    runs-on: &mac-runner >-
-      ${{ fromJSON(
-      (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
-      ((github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))))
-      && '["self-hosted","macOS","ARM64","cockpit-macos"]' || '["macos-26"]') }}
+    runs-on: &mac-runner macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -335,7 +316,7 @@ jobs:
   release:
     if: needs.release-source.result == 'success'
     needs: [release-source, native-result]
-    runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
+    runs-on: *linux-runner
     timeout-minutes: 10
     permissions:
       contents: write

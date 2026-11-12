@@ -75,11 +75,11 @@ git tag -a v0.4.5 origin/main -m "Cockpit 0.4.5"
 git push origin refs/tags/v0.4.5
 ```
 
-Use an unused version for each release. The tag supplies the app version and triggers the full checks on the local Linux and Apple Silicon runners. After the checks pass, a local Linux runner publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to GitHub Releases.
+Use an unused version for each release. The tag supplies the app version and triggers the full checks on GitHub-hosted Linux and Apple Silicon runners. After the checks pass, a GitHub-hosted Linux runner publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to GitHub Releases.
 
-To build and publish an existing tag using the current workflow, open **Actions → Native macOS and iPhone quality gate → Run workflow** as the repository owner, select `main`, and enter the tag in `release_tag`. The workflow resolves the tag to its original commit, checks it against `main`, and runs all release checks on the local runners.
+To build and publish an existing tag using the current workflow, open **Actions → Native macOS and iPhone quality gate → Run workflow** as the repository owner, select `main`, and enter the tag in `release_tag`. The workflow resolves the tag to its original commit, checks it against `main`, and runs all release checks on GitHub-hosted runners.
 
-To test packaging without publishing, choose a branch in **Run workflow**, select `mode: package`, `platform: macos` and `runner: self-hosted`, and leave `release_tag` empty. See [CI runners](#ci-runners) for host requirements.
+To test packaging without publishing, choose a branch in **Run workflow**, select `mode: package` and `platform: macos`, and leave `release_tag` empty. See [CI runners](#ci-runners) for the hosted environments.
 
 ## Package a local release candidate
 
@@ -107,25 +107,27 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 ## CI runners
 
-Owner-authored pull requests from this repository targeting `main` use local
-runners when the repository owner triggers the run. The native gate also uses
-them for new version tags on `main` created by the owner. Jobs select the following labels:
+All pull requests, manual verification runs and authorized releases use
+GitHub-hosted runners. The workflows use two runner environments:
 
-| Jobs | Required labels |
+| Jobs | Runner label |
 | --- | --- |
-| Release authorization and publication, native planning, tooling, and the final `native` status | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
-| Native tests and Mac and iPhone builds | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos` |
+| Release authorization and publication, native planning, tooling, the final `native` status, and the legacy `screenshots` status | `ubuntu-24.04` |
+| Native tests and Mac and iPhone builds | `macos-26` (Apple Silicon) |
 
-Keep Docker Desktop and at least one `cockpit-linux` container running, and keep
-the Mac signed in with the `cockpit-macos` runner service active. The Linux
-container needs Git, Python, GitHub CLI, `zip`, and `unzip`. A second
-Linux runner can handle independent jobs in parallel. Keep the containers
-dedicated to Cockpit with no host data mounts or Docker socket. The Mac needs
-full Xcode selected via `xcode-select` with iOS and iOS Simulator SDKs, and the supported Swift toolchain. Install a compatible iOS Simulator runtime for the iPhone CI interaction tests. Native
-pull request jobs from forks or other contributors use GitHub-hosted runners.
-The repository owner can select `runner: self-hosted` for a manual verification
-run or enter an existing version tag on `main` to run the full release pipeline
-locally.
+GitHub creates a fresh virtual machine for each job. These are two runner
+types, not two permanently registered machines; independent jobs can run in
+parallel within the account's concurrency limits. No local Mac service or
+Docker container needs to be running.
+
+The macOS image supplies Xcode, the Swift toolchain, iOS SDKs and simulator
+runtimes. Both iPhone SDK jobs use the macOS runner. The Linux image supplies
+the tools needed for planning, Python tests and release publication.
+
+Runner labels are pinned to OS versions instead of `-latest`; GitHub still
+updates the software within each image. For this private repository, hosted
+jobs use the account's included Actions allowance and any configured paid
+usage. See the [GitHub-hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
 ## CI logs and caches
 
