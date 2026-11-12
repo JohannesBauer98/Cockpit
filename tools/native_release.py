@@ -3,6 +3,15 @@ from pathlib import Path
 import hashlib
 import re
 
+PACKAGE_DIRECTORIES = ('Shared', 'macOS', 'iOS', 'Checks', 'Tests', 'CLI', 'Support', 'ThirdParty')
+
+
+def package_files(root: Path) -> list[Path]:
+    paths = [root / 'Package.swift']
+    for directory in PACKAGE_DIRECTORIES:
+        paths.extend((root / directory).rglob('*'))
+    return paths
+
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -10,7 +19,7 @@ def sha256(path: Path) -> str:
 
 def native_source_hash(root: Path) -> str:
     digest = hashlib.sha256()
-    for path in sorted((root / 'native').rglob('*')):
+    for path in sorted(package_files(root)):
         relative = path.relative_to(root)
         if path.is_file() and not any(part.startswith('.') for part in relative.parts) and (
             path.suffix == '.swift'
@@ -23,8 +32,8 @@ def native_source_hash(root: Path) -> str:
 
 def verification_inputs(root: Path) -> dict[str, str]:
     """Track tests and fixtures too, so changing evidence during a run invalidates it."""
-    paths = [root / 'README.md']
-    for directory in ('native', 'reference', 'tools', 'docs', 'factory'):
+    paths = [root / 'README.md', root / 'AGENTS.md', *package_files(root)]
+    for directory in ('reference', 'tools', 'docs', 'factory'):
         paths.extend((root / directory).rglob('*'))
     result = {}
     for path in sorted(paths):

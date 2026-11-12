@@ -12,7 +12,7 @@ The full repository records fixture provenance under reference/.
 
 Cockpit is distributed under the Eclipse Public License 1.0 (see LICENSE),
 unless otherwise noted. For the Apache Commons Math adaptation, see
-native/ThirdParty/ in the source tree or Contents/Resources/ThirdParty/
+ThirdParty/ in the source tree or Contents/Resources/ThirdParty/
 in the application bundle.
 
 The matching application source is available as Cockpit-Quellcode.zip

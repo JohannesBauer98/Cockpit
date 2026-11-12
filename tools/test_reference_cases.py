@@ -101,7 +101,7 @@ class ReferenceTests(unittest.TestCase):
             shutil.copytree(ROOT/'factory/templates/pdf-adapter',creator.ROOT/'factory/templates/pdf-adapter')
             target=creator.create('pdf-adapter','NewBank','io.pdf','io.pdf.newbank')
             self.assertTrue((target/'NewBankAdapter.swift').is_file())
-            self.assertTrue((creator.ROOT/'native/Checks/IO/PDF/Adapters/NewBank/NewBankChecks.swift').is_file())
+            self.assertTrue((creator.ROOT/'Checks/IO/PDF/Adapters/NewBank/NewBankChecks.swift').is_file())
             manifest=creator.ROOT/'reference/cases/pdf/NewBank/case.json'
             self.assertEqual(json.loads(manifest.read_text())['suite'],'io.pdf.newbank')
             self.assertEqual(json.loads(manifest.read_text())['status'],'pending')
