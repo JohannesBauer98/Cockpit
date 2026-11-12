@@ -86,7 +86,11 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(holding.waitForExistence(timeout: 15), app.debugDescription)
     let chart = app.descendants(matching: .any)["chart.price-history.plot"].firstMatch
     XCTAssertTrue(chart.waitForExistence(timeout: 10))
-    XCTAssertLessThan(chart.frame.minY, holding.frame.minY)
+    let ordered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      chart.exists && holding.exists && chart.frame.minY < holding.frame.minY
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [ordered], timeout: 10), .completed,
+      "The price chart must appear above the holdings after layout settles.")
     tap(holding, in: app)
     XCTAssertTrue(app.staticTexts["Cost Basis"].firstMatch.waitForExistence(timeout: 15))
     XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Holdings as of")).firstMatch.exists)
@@ -749,7 +753,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let target = app.textFields["Target amount (CHF)"]
     tap(target, in: app)
     target.typeText("60")
-    tap(app.buttons["phone.booking.save"], in: app)
+    saveBookingAndWait(in: app)
     let outgoing = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Transfer Out", "63,19")).firstMatch
     tap(outgoing, in: app)
@@ -929,7 +933,7 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    app.buttons["More"].tap()
+    tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.section.trades"], in: app)
     tap(app.buttons["Open"], in: app)
     tap(app.buttons["phone.trade.open"].firstMatch, in: app)
@@ -952,18 +956,13 @@ final class CockpitPhoneUITests: XCTestCase {
     let price = app.textFields["Price"]
     tap(price, in: app)
     price.typeText("200")
+    dismissEditorKeyboard(in: app)
     let shares = app.textFields["Shares"]
-    // With the numeric keyboard open, a full swipe can skip the next field.
-    if !shares.isHittable {
-      let form = app.scrollViews.firstMatch
-      form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.68)).press(forDuration: 0.06,
-        thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.38)))
-    }
     tap(shares, in: app)
     shares.typeText("8.5")
-    tap(app.buttons["phone.booking.save"], in: app)
+    saveBookingAndWait(in: app)
 
-    app.buttons["More"].tap()
+    tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.section.trades"], in: app)
     tap(app.buttons["Closed"], in: app)
     let closed = app.buttons["phone.trade.closed"].firstMatch
@@ -1812,11 +1811,11 @@ final class CockpitPhoneUITests: XCTestCase {
     let target = app.textFields["Target Weight in %"]
     tap(target, in: app)
     target.typeText(XCUIKeyboardKey.delete.rawValue + "70")
+    dismissEditorKeyboard(in: app)
 
     app.scrollViews.firstMatch.swipeUp()
     tap(app.buttons["phone.taxonomy.add-assignments"], in: app)
-    let security = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
-    tap(security, in: app)
+    selectTaxonomyAsset("Synthetische Beispielaktie", in: app)
     XCTAssertTrue(app.textFields["Weight for Synthetische Beispielaktie in percent"].exists)
 
     for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
@@ -1826,13 +1825,10 @@ final class CockpitPhoneUITests: XCTestCase {
     app.scrollViews.firstMatch.swipeDown()
     tap(target, in: app)
     target.typeText(XCUIKeyboardKey.delete.rawValue + "30")
+    dismissEditorKeyboard(in: app)
     app.scrollViews.firstMatch.swipeUp()
     tap(app.buttons["phone.taxonomy.add-assignments"], in: app)
-    let assetSearch = app.textFields["Search"]
-    tap(assetSearch, in: app)
-    assetSearch.typeText("Synthetisches Konto\n")
-    let cash = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Konto")).firstMatch
-    tap(cash, in: app)
+    selectTaxonomyAsset("Synthetisches Konto", in: app)
     XCTAssertTrue(app.textFields["Weight for Synthetisches Konto in percent"].exists)
     tap(app.buttons["Save"], in: app)
     XCTAssertTrue(app.staticTexts["Current Distribution"].waitForExistence(timeout: 10))
@@ -1855,15 +1851,18 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount"]
     tap(amount, in: app)
     amount.typeText("20")
-    app.scrollViews.firstMatch.swipeUp()
+    dismissEditorKeyboard(in: app)
     tap(app.buttons["Calculate"], in: app)
     XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15), app.debugDescription)
 
     app.scrollViews.firstMatch.swipeDown()
     tap(app.buttons["phone.rebalance.cash-flow"], in: app)
     tap(app.buttons["Withdrawal"], in: app)
+    let proposal = app.staticTexts["Proposed changes"]
+    XCTAssertTrue(proposal.waitForNonExistence(timeout: 10),
+      "Changing the cash flow must clear the previous rebalancing proposal.")
     tap(app.buttons["Calculate"], in: app)
-    XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(proposal.waitForExistence(timeout: 15), app.debugDescription)
 
     app.buttons["Back"].tap()
     tap(app.buttons["Edit Classification"], in: app)
@@ -2025,6 +2024,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(weight, in: app)
     weight.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue,
       count: (weight.value as? String ?? "").count) + "50")
+    dismissEditorKeyboard(in: app)
     tap(app.buttons["Save"], in: app)
 
     let group = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Weighted savings")).firstMatch
@@ -2133,6 +2133,68 @@ final class CockpitPhoneUITests: XCTestCase {
   private func tap(_ element: XCUIElement, in app: XCUIApplication) {
     reveal(element, in: app)
     element.tap()
+  }
+
+  @MainActor
+  private func dismissEditorKeyboard(in app: XCUIApplication) {
+    let window = app.frame
+    let visibleKeyboard = {
+      app.keyboards.allElementsBoundByIndex.first { !$0.frame.intersection(window).isEmpty }
+    }
+    guard let keyboardFrame = visibleKeyboard()?.frame else { return }
+    // Start inside the visible scroll view: its frame may reach behind the
+    // keyboard, and a fixed editor footer may sit just above the keyboard.
+    let scroll = app.scrollViews.firstMatch.frame
+    let origin = app.coordinate(withNormalizedOffset: .zero)
+    let edge = keyboardFrame.minY - window.minY
+    let x = scroll.minX + scroll.width * 0.75 - window.minX
+    let y = min(scroll.maxY - window.minY, edge) - 24
+    let start = origin.withOffset(CGVector(dx: x, dy: y))
+    let end = origin.withOffset(CGVector(dx: x, dy: min(edge + 160, window.height - 20)))
+    start.press(forDuration: 0.05, thenDragTo: end)
+    // iOS can retain the keyboard in the accessibility tree after moving it offscreen.
+    let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      visibleKeyboard() == nil
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 5), .completed,
+      "The editor keyboard still covers part of the window.")
+  }
+
+  @MainActor
+  private func saveBookingAndWait(in app: XCUIApplication) {
+    dismissEditorKeyboard(in: app)
+    let save = app.buttons["phone.booking.save"]
+    tap(save, in: app)
+    XCTAssertTrue(save.waitForNonExistence(timeout: 15), "The booking editor did not close after saving")
+  }
+
+  @MainActor
+  private func selectTaxonomyAsset(_ name: String, in app: XCUIApplication) {
+    let search = app.textFields["Search"].firstMatch
+    tap(search, in: app)
+    search.typeText(name + "\n")
+    dismissEditorKeyboard(in: app)
+    let asset = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    XCTAssertTrue(asset.waitForExistence(timeout: 10), "No taxonomy search result for \(name)")
+    let scroll = app.scrollViews.firstMatch
+    let label = CGVector(dx: 0.25, dy: 0.5)
+    for _ in 0..<6 {
+      if asset.isHittable {
+        asset.tap()
+        return
+      }
+      let row = asset.frame
+      let viewport = scroll.frame.intersection(app.frame)
+      let point = CGPoint(x: row.minX + row.width * label.dx, y: row.midY)
+      if !row.isEmpty && viewport.contains(point) {
+        // A nested SwiftUI disclosure can report a visible result as not hittable.
+        asset.coordinate(withNormalizedOffset: label).tap()
+        return
+      }
+      if point.y < viewport.minY { scroll.swipeDown() }
+      else { scroll.swipeUp() }
+    }
+    XCTFail("Taxonomy result \(name) is outside the visible form: \(asset.frame); form: \(scroll.frame)")
   }
 
   @MainActor

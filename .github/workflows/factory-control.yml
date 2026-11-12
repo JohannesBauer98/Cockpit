@@ -1,7 +1,7 @@
 name: factory-control
 on:
   workflow_run:
-    workflows: [Native macOS and iPhone quality gate, PR screenshots]
+    workflows: [Native macOS and iPhone quality gate]
     types: [completed]
   pull_request_target:
     types: [labeled, synchronize]

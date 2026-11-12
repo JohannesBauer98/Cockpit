@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def generate(check=False):
-    directory=ROOT/'native/Modules/Importers/PDF'
+    directory=ROOT/'native/Shared/Importers/PDF'
     adapters=[];ids=set();priorities=set()
     for path in sorted(directory.rglob('*.swift')):
         source=path.read_text()

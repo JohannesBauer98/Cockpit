@@ -7,9 +7,7 @@ module.exports = async ({github, context, core}, kind) => {
   if (pr.state !== 'open' || pr.head.repo.full_name !== `${context.repo.owner}/${context.repo.repo}` ||
       pr.user.login !== process.env.FACTORY_APP_LOGIN || !names.has('factory') || names.has('needs-human')) throw Error('Not an active factory PR');
   if (kind === 'review') {
-    if (!names.has('factory:checks-passed') || !await successfulChecks(github,context,pr)) throw Error('Current head lacks successful native and screenshot runs');
-    const runs = await github.paginate(github.rest.actions.listWorkflowRuns,{...context.repo,workflow_id:'pr-screenshots.yml',head_sha:pr.head.sha,event:'pull_request',per_page:100});
-    core.setOutput('screenshot_run',String(runs.sort((a,b)=>b.id-a.id)[0].id));
+    if (!names.has('factory:checks-passed') || !await successfulChecks(github,context,pr)) throw Error('Current head lacks a successful native run');
   } else {
     if (!names.has('factory:fix-ready') || !['factory:attempt-1','factory:attempt-2'].some(x=>names.has(x))) throw Error('No reserved fix round');
     const refs = await linkedIssues(github,context,pr.number);

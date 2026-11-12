@@ -24,7 +24,8 @@ then open that file in Cockpit on Mac. On iPhone, choose **Open linked
 portfolio** and select the same file in Files. The Mac status bar shows
 when a change has been saved to the selected file. Let iCloud finish syncing
 before opening it on the other device. See the [file and recovery
-instructions](../native/iOS/README.md) for how to handle a save conflict.
+instructions](https://github.com/JohannesBauer98/Cockpit/blob/main/native/iOS/README.md#open-a-copy-or-link-a-portfolio)
+for how to handle a save conflict.
 
 ## Check the data status
 
@@ -51,4 +52,5 @@ Correct the displayed validation messages before saving. **Save & New** saves on
 
 Choose **Import & Export** and open the transaction import form. Select a text-based statement PDF and assign the destination account and securities portfolio where required. Inspect the preview and compare dates, amounts, currencies, fees, taxes, and any matched transactions against the document before applying it. Potential duplicates are initially deselected. A failed file shows its error in the preview and can be excluded from a batch.
 
-The matching source archive includes `docs/IMPORT_GAPS.md` with the supported format variants.
+See [import coverage and boundaries](https://github.com/JohannesBauer98/Cockpit/blob/main/docs/IMPORT_GAPS.md)
+in the repository for supported format variants.

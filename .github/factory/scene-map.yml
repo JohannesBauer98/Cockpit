@@ -1,52 +1,52 @@
 {
-  "native/Modules/App/AppCharts/**": [
+  "native/Shared/App/AppCharts/**": [
     "overview",
     "dashboard",
     "allocation",
     "payments-matrix"
   ],
-  "native/Modules/App/FeatureState/Analysis/**": [
+  "native/Shared/App/FeatureState/Analysis/**": [
     "overview",
     "dashboard",
     "allocation"
   ],
-  "native/Modules/App/FeatureState/Payments/**": [
+  "native/Shared/App/FeatureState/Payments/**": [
     "payments",
     "payments-matrix"
   ],
-  "native/Sources/CockpitApp/AppShell/Views/*": [
+  "native/macOS/CockpitApp/AppShell/Views/*": [
     "data-check",
     "overview",
     "watchlist",
     "security-detail"
   ],
-  "native/Sources/CockpitApp/Features/Dashboards/Views/*": [
+  "native/macOS/CockpitApp/Features/Dashboards/Views/*": [
     "dashboard"
   ],
-  "native/Sources/CockpitApp/Features/Payments/Views/*": [
+  "native/macOS/CockpitApp/Features/Payments/Views/*": [
     "payments",
     "payments-matrix",
     "payments-matrix-privacy",
     "payments-matrix-narrow",
     "payments-matrix-short"
   ],
-  "native/Sources/CockpitApp/Features/Securities/Views/*": [
+  "native/macOS/CockpitApp/Features/Securities/Views/*": [
     "securities",
     "security-detail"
   ],
-  "native/Sources/CockpitApp/Features/Accounts/Views/PortfolioGroupEditor.swift": [
+  "native/macOS/CockpitApp/Features/Accounts/Views/PortfolioGroupEditor.swift": [
     "group-editor",
     "group-editor-inactive",
     "group-editor-privacy"
   ],
-  "native/Sources/CockpitApp/Features/Accounts/Views/GroupedAccountsPage.swift": [
+  "native/macOS/CockpitApp/Features/Accounts/Views/GroupedAccountsPage.swift": [
     "groups"
   ],
-  "native/Sources/CockpitApp/Features/Accounts/Views/*": [
+  "native/macOS/CockpitApp/Features/Accounts/Views/*": [
     "accounts",
     "groups"
   ],
-  "native/Sources/CockpitApp/Features/Allocation/Views/*": [
+  "native/macOS/CockpitApp/Features/Allocation/Views/*": [
     "allocation",
     "classification-editor",
     "classification-editor-assignments",
@@ -63,21 +63,21 @@
     "allocation-comparison-open",
     "allocation-comparison-excessive"
   ],
-  "native/Sources/CockpitApp/Features/Allocation/State/TaxonomyAssignmentList.swift": [
+  "native/macOS/CockpitApp/Features/Allocation/State/TaxonomyAssignmentList.swift": [
     "classification-editor-accounts",
     "classification-editor-inactive",
     "classification-editor-all",
     "classification-picker",
     "classification-picker-dark"
   ],
-  "native/Sources/CockpitApp/Features/Analysis/Views/*": [
+  "native/macOS/CockpitApp/Features/Analysis/Views/*": [
     "performance",
     "trades"
   ],
-  "native/Sources/CockpitApp/Features/Currencies/Views/*": [
+  "native/macOS/CockpitApp/Features/Currencies/Views/*": [
     "currencies"
   ],
-  "native/Sources/CockpitApp/Features/Bookings/Views/*": [
+  "native/macOS/CockpitApp/Features/Bookings/Views/*": [
     "transactions",
     "transactions-scope",
     "booking-purchase",
@@ -86,16 +86,16 @@
     "booking-sale",
     "booking-deposit"
   ],
-  "native/Sources/CockpitApp/Features/Planning/Views/*": [
+  "native/macOS/CockpitApp/Features/Planning/Views/*": [
     "plans"
   ],
-  "native/Sources/CockpitApp/Features/Imports/Views/*": [
+  "native/macOS/CockpitApp/Features/Imports/Views/*": [
     "transfer"
   ],
-  "native/Sources/CockpitApp/Features/Settings/Views/*": [
+  "native/macOS/CockpitApp/Features/Settings/Views/*": [
     "settings"
   ],
-  "native/Sources/CockpitApp/DesignSystem/*": [
+  "native/macOS/CockpitApp/DesignSystem/*": [
     "securities",
     "groups",
     "performance",
@@ -112,11 +112,11 @@
     "security-detail",
     "quote-warnings"
   ],
-  "native/Sources/CockpitApp/AppShell/*": [
+  "native/macOS/CockpitApp/AppShell/*": [
     "overview",
     "dashboard"
   ],
-  "native/Sources/CockpitApp/ScreenshotScenes.swift": [
+  "native/macOS/CockpitApp/ScreenshotScenes.swift": [
     "data-check",
     "overview",
     "dashboard",
@@ -158,17 +158,17 @@
     "sidebar-editing-dark",
     "sidebar-settings-dark"
   ],
-  "native/Sources/CockpitApp/Features/Securities/*": [
+  "native/macOS/CockpitApp/Features/Securities/*": [
     "securities",
     "watchlist",
     "security-detail"
   ],
-  "native/Sources/CockpitApp/Features/Analysis/*": [
+  "native/macOS/CockpitApp/Features/Analysis/*": [
     "overview",
     "performance",
     "trades"
   ],
-  "native/Modules/App/AppContracts/Resources/*": [
+  "native/Shared/App/AppContracts/Resources/*": [
     "overview",
     "dashboard",
     "payments",
@@ -196,13 +196,13 @@
     "walkthrough-overview-empty",
     "walkthrough-finish-privacy"
   ],
-  "native/Sources/CockpitApp/AppShell/Services/QuoteRefresh.swift": [
+  "native/macOS/CockpitApp/AppShell/Services/QuoteRefresh.swift": [
     "quote-warnings"
   ],
-  "native/Sources/CockpitApp/AppShell/Services/MarketDataCoordinator.swift": [
+  "native/macOS/CockpitApp/AppShell/Services/MarketDataCoordinator.swift": [
     "quote-warnings"
   ],
-  "native/Sources/CockpitApp/AppShell/Views/RootView.swift": [
+  "native/macOS/CockpitApp/AppShell/Views/RootView.swift": [
     "quote-warnings",
     "payments-matrix",
     "payments-matrix-privacy",
@@ -224,7 +224,7 @@
     "sidebar-manage",
     "sidebar-editing-dark"
   ],
-  "native/Sources/CockpitApp/Features/Walkthrough/*": [
+  "native/macOS/CockpitApp/Features/Walkthrough/*": [
     "walkthrough-welcome",
     "walkthrough-file",
     "walkthrough-overview",
@@ -237,7 +237,7 @@
     "walkthrough-overview-empty",
     "walkthrough-finish-privacy"
   ],
-  "native/Sources/CockpitApp/AppShell/Views/WalkthroughPresentation.swift": [
+  "native/macOS/CockpitApp/AppShell/Views/WalkthroughPresentation.swift": [
     "walkthrough-welcome",
     "walkthrough-file",
     "walkthrough-overview",
@@ -250,28 +250,28 @@
     "walkthrough-overview-narrow",
     "walkthrough-analysis-dark"
   ],
-  "native/Sources/CockpitApp/AppShell/Services/WalkthroughCoordinator.swift": [
+  "native/macOS/CockpitApp/AppShell/Services/WalkthroughCoordinator.swift": [
     "walkthrough-welcome",
     "walkthrough-finish"
   ],
-  "native/Sources/CockpitApp/CockpitApp.swift": [
+  "native/macOS/CockpitApp/CockpitApp.swift": [
     "walkthrough-welcome",
     "walkthrough-finish"
   ],
-  "native/Sources/CockpitApp/DesignSystem/EntityEditor.swift": [
+  "native/macOS/CockpitApp/DesignSystem/EntityEditor.swift": [
     "index-currency-repair",
     "quote-warnings"
   ],
-  "native/Sources/CockpitApp/DesignSystem/Components/Securities/IndexCurrencyRepairSheet.swift": [
+  "native/macOS/CockpitApp/DesignSystem/Components/Securities/IndexCurrencyRepairSheet.swift": [
     "index-currency-repair",
     "quote-warnings"
   ],
-  "native/Sources/CockpitApp/AppShell/Views/DataFreshnessControl.swift": [
+  "native/macOS/CockpitApp/AppShell/Views/DataFreshnessControl.swift": [
     "data-check",
     "quote-warnings",
     "index-currency-repair"
   ],
-  "native/Sources/CockpitApp/DesignSystem/Components/GuidanceHighlight.swift": [
+  "native/macOS/CockpitApp/DesignSystem/Components/GuidanceHighlight.swift": [
     "walkthrough-welcome",
     "walkthrough-file",
     "walkthrough-overview",
@@ -284,7 +284,7 @@
     "walkthrough-overview-narrow",
     "walkthrough-analysis-dark"
   ],
-  "native/Sources/CockpitApp/AppShell/Views/PortfolioSelectionPage.swift": [
+  "native/macOS/CockpitApp/AppShell/Views/PortfolioSelectionPage.swift": [
     "walkthrough-welcome",
     "walkthrough-file",
     "walkthrough-overview",
@@ -297,7 +297,7 @@
     "walkthrough-overview-narrow",
     "walkthrough-analysis-dark"
   ],
-  "native/Sources/CockpitApp/DesignSystem/Components/Analysis/OverviewPage.swift": [
+  "native/macOS/CockpitApp/DesignSystem/Components/Analysis/OverviewPage.swift": [
     "walkthrough-welcome",
     "walkthrough-file",
     "walkthrough-overview",
@@ -310,7 +310,7 @@
     "walkthrough-overview-narrow",
     "walkthrough-analysis-dark"
   ],
-  "native/Sources/CockpitApp/Features/Imports/Views/TransferPage.swift": [
+  "native/macOS/CockpitApp/Features/Imports/Views/TransferPage.swift": [
     "walkthrough-welcome",
     "walkthrough-file",
     "walkthrough-overview",
@@ -323,19 +323,19 @@
     "walkthrough-overview-narrow",
     "walkthrough-analysis-dark"
   ],
-  "native/Sources/CockpitApp/Features/Analysis/Views/OverviewPage.swift": [
+  "native/macOS/CockpitApp/Features/Analysis/Views/OverviewPage.swift": [
     "overview",
     "walkthrough-overview",
     "walkthrough-overview-empty",
     "walkthrough-overview-narrow",
     "walkthrough-finish-privacy"
   ],
-  "native/Sources/CockpitApp/Features/Allocation/Views/AllocationPage.swift": [
+  "native/macOS/CockpitApp/Features/Allocation/Views/AllocationPage.swift": [
     "allocation",
     "walkthrough-analysis",
     "walkthrough-analysis-dark"
   ],
-  "native/Sources/CockpitApp/DesignSystem/TransactionEditor.swift": [
+  "native/macOS/CockpitApp/DesignSystem/TransactionEditor.swift": [
     "transactions",
     "transactions-scope",
     "booking-purchase",
@@ -344,14 +344,14 @@
     "booking-sale",
     "booking-deposit"
   ],
-  "native/Sources/CockpitApp/DesignSystem/Components/Bookings/BookingContext.swift": [
+  "native/macOS/CockpitApp/DesignSystem/Components/Bookings/BookingContext.swift": [
     "booking-purchase",
     "booking-purchase-dark",
     "booking-purchase-privacy",
     "booking-sale",
     "booking-deposit"
   ],
-  "native/Sources/CockpitApp/DesignSystem/BookingEditorLayout.swift": [
+  "native/macOS/CockpitApp/DesignSystem/BookingEditorLayout.swift": [
     "transactions",
     "transactions-scope",
     "booking-purchase",
@@ -360,7 +360,7 @@
     "booking-sale",
     "booking-deposit"
   ],
-  "native/Sources/CockpitApp/DesignSystem/BookingTradeDraft.swift": [
+  "native/macOS/CockpitApp/DesignSystem/BookingTradeDraft.swift": [
     "transactions",
     "transactions-scope",
     "booking-purchase",
@@ -369,7 +369,7 @@
     "booking-sale",
     "booking-deposit"
   ],
-  "native/Sources/CockpitApp/DesignSystem/TransactionMoneyDraft.swift": [
+  "native/macOS/CockpitApp/DesignSystem/TransactionMoneyDraft.swift": [
     "transactions",
     "transactions-scope",
     "booking-purchase",
@@ -378,47 +378,47 @@
     "booking-sale",
     "booking-deposit"
   ],
-  "native/Modules/App/AppPresentation/InvestmentPlanFormDraft.swift": [
+  "native/Shared/App/AppPresentation/InvestmentPlanFormDraft.swift": [
     "plans"
   ],
-  "native/Modules/App/AppPresentation/SecurityNoteOperations.swift": [
+  "native/Shared/App/AppPresentation/SecurityNoteOperations.swift": [
     "security-detail"
   ],
-  "native/Modules/App/AppPresentation/PriceEditOperations.swift": [
+  "native/Shared/App/AppPresentation/PriceEditOperations.swift": [
     "security-detail"
   ],
-  "native/Modules/App/AppPresentation/WatchlistDraft.swift": [
+  "native/Shared/App/AppPresentation/WatchlistDraft.swift": [
     "watchlist"
   ],
-  "native/Modules/App/AppPresentation/LedgerDetailReport.swift": [
+  "native/Shared/App/AppPresentation/LedgerDetailReport.swift": [
     "portfolio-detail",
     "portfolio-positions",
     "portfolio-positions-dark",
     "portfolio-positions-privacy",
     "portfolio-empty"
   ],
-  "native/Sources/CockpitApp/Features/Accounts/Views/LedgerDetailPage.swift": [
+  "native/macOS/CockpitApp/Features/Accounts/Views/LedgerDetailPage.swift": [
     "portfolio-detail",
     "portfolio-positions",
     "portfolio-positions-dark",
     "portfolio-positions-privacy",
     "portfolio-empty"
   ],
-  "native/Sources/CockpitApp/Features/Accounts/Views/PortfolioNotesButton.swift": [
+  "native/macOS/CockpitApp/Features/Accounts/Views/PortfolioNotesButton.swift": [
     "portfolio-detail",
     "portfolio-positions",
     "portfolio-positions-dark",
     "portfolio-positions-privacy",
     "portfolio-empty"
   ],
-  "native/Sources/CockpitApp/Features/Accounts/State/PortfolioDetailPresentation.swift": [
+  "native/macOS/CockpitApp/Features/Accounts/State/PortfolioDetailPresentation.swift": [
     "portfolio-detail",
     "portfolio-positions",
     "portfolio-positions-dark",
     "portfolio-positions-privacy",
     "portfolio-empty"
   ],
-  "native/Sources/CockpitApp/AppShell/Views/Sidebar*.swift": [
+  "native/macOS/CockpitApp/AppShell/Views/Sidebar*.swift": [
     "settings",
     "sidebar-personal",
     "sidebar-editing",
@@ -426,7 +426,7 @@
     "sidebar-editing-dark",
     "sidebar-settings-dark"
   ],
-  "native/Sources/CockpitApp/AppShell/Services/SidebarLayout.swift": [
+  "native/macOS/CockpitApp/AppShell/Services/SidebarLayout.swift": [
     "sidebar-personal",
     "sidebar-editing",
     "sidebar-manage",

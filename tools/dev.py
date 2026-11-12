@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import select
 from pathlib import Path
 import subprocess
 import sys
@@ -41,6 +42,30 @@ def run_step(name: str, arguments: list[str], environment: dict[str, str]) -> No
         print(f'{name}: {time.perf_counter() - started:.2f}s', flush=True)
 
 
+def run_smoke(data: Path, environment: dict[str, str]) -> None:
+    executable = APP / 'Contents/MacOS/Cockpit'
+    command = [str(executable), '--quit-on-stdin-eof']
+    # Only this child reads the private pipe. Closing it also requests a quit
+    # if the runner exits before it can finish the smoke test.
+    app = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, start_new_session=True,
+                           env={**environment, 'COCKPIT_DATA_DIR': str(data)})
+    try:
+        print('Mac smoke test: press Enter here when finished to quit Cockpit.', flush=True)
+        while app.poll() is None:
+            if select.select([sys.stdin], [], [], 0.25)[0]:
+                sys.stdin.readline()
+                break
+    finally:
+        app.stdin.close()
+        try:
+            status = app.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            raise SystemExit('Cockpit did not quit. Resolve any open dialogs in the smoke test window and close it.')
+    if status:
+        raise subprocess.CalledProcessError(status, command)
+    print('Mac smoke test: Cockpit exited.', flush=True)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
@@ -53,14 +78,15 @@ def main(argv: list[str] | None = None) -> None:
     check.add_argument('--tooling', action='store_true', help='Run Python build and release tooling tests')
     actions.add_parser('build', help='Build the debug app without launching it')
     launch = actions.add_parser('open', help='Build and open the debug app with isolated data')
+    smoke = actions.add_parser('smoke', help='Build and run a Mac smoke test, then quit the app')
     verify = actions.add_parser('verify', help='Test and build the affected Mac and iPhone apps')
-    verify.add_argument('--open', action='store_true', help='Open the isolated Mac app if macOS is selected')
+    verify.add_argument('--open', action='store_true', help='Run a Mac smoke test after verification when macOS is selected')
     scope = verify.add_mutually_exclusive_group()
     scope.add_argument('--base', help='Detect affected apps from committed changes since this base')
     scope.add_argument('--platform', choices=('macos', 'iphone', 'both'),
                        help='Choose apps explicitly instead of detecting them from changed paths')
     verify.add_argument('paths', nargs='*', help='Limit detection to these repository-relative paths')
-    for command in (launch, verify):
+    for command in (launch, smoke, verify):
         command.add_argument('--data-directory', type=Path,
                              help='Reuse a development data directory under .local (default: a fresh directory)')
     args = parser.parse_args(argv)
@@ -117,21 +143,24 @@ def main(argv: list[str] | None = None) -> None:
     if native:
         run('Native checks (debug)', [py, 'tools/check-native.py'])
     if views:
-        run('View checks (debug)', [py, 'native/UITests/check.py'])
+        run('View checks (debug)', [py, 'native/macOS/ViewChecks/check.py'])
     if tooling:
         run('Tooling tests', [py, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'])
-    if macos or args.action in {'build', 'open'}:
+    if macos or args.action in {'build', 'open', 'smoke'}:
         run('Mac app build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
     if iphone:
         run('iPhone simulator build and UI tests', [py, 'tools/test-phone.py', '--create'])
         run('iPhone device build (debug)', [py, 'tools/build-phone.py', '--sdk', 'iphoneos'])
-    if args.action == 'open' or (macos and args.open):
+    if args.action in {'open', 'smoke'} or (macos and args.open):
         local = ROOT / '.local'
         local.mkdir(exist_ok=True)
         data = args.data_directory or Path(tempfile.mkdtemp(prefix='smoke.', dir=local))
         data.mkdir(parents=True, exist_ok=True)
         print(f'Development data: {data}', flush=True)
-        run('Open app', ['open', '-n', '--env', f'COCKPIT_DATA_DIR={data}', str(APP)])
+        if args.action == 'open':
+            run('Open app', ['open', '-n', '--env', f'COCKPIT_DATA_DIR={data}', str(APP)])
+        else:
+            run_smoke(data, environment)
 
 
 if __name__ == '__main__':
@@ -139,3 +168,5 @@ if __name__ == '__main__':
         main()
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.returncode)
+    except KeyboardInterrupt:
+        raise SystemExit(130)

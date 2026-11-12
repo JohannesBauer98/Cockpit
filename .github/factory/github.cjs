@@ -18,16 +18,11 @@ async function linkedIssues(github, context, number) {
 }
 async function successfulChecks(github, context, pr) {
   const {all} = await apiContext(github, context);
-  const latest = new Map();
-  for (const path of ['native.yml','pr-screenshots.yml']) {
-    const runs = await all(github.rest.actions.listWorkflowRuns, {workflow_id:path, event:'pull_request', head_sha:pr.head.sha});
-    const run = runs.sort((a,b) => b.id-a.id)[0];
-    if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_repository.full_name !== pr.head.repo.full_name) return false;
-    latest.set(path, run);
-  }
-  // Factory review/control jobs themselves can be running on this SHA. The
-  // two required workflow results are checked above; GitHub's protected merge
-  // endpoint enforces every additional branch/ruleset check without a bypass.
+  const runs = await all(github.rest.actions.listWorkflowRuns, {workflow_id:'native.yml', event:'pull_request', head_sha:pr.head.sha});
+  const run = runs.sort((a,b) => b.id-a.id)[0];
+  if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_repository.full_name !== pr.head.repo.full_name) return false;
+  // The native workflow aggregates the required platform checks. GitHub's
+  // protected merge endpoint still enforces every additional branch rule.
   const status = (await github.rest.repos.getCombinedStatusForRef({...context.repo, ref:pr.head.sha})).data;
   return status.total_count === 0 || status.state === 'success';
 }

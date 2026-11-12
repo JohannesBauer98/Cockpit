@@ -68,7 +68,7 @@ and a concrete comment if a required tool, credential or acceptance decision is 
 Use the reserved factory:attempt-N round. Read review comments, failing logs,
 acceptance criteria and PNG evidence. Check out the triggering PR head locally,
 fix focused causes and run available checks. Linux cannot build SwiftUI: require
-native.yml and screenshots on the pushed commit. Push only to this factory PR.
+native.yml on the pushed commit. Push only to this factory PR.
 Remove factory:approved, factory:checks-passed, factory:changes-requested and
 factory:fix-ready after the push, and add factory:review. Report the changes and
 actual checks. If no safe fix is possible add needs-human and explain the blocker.

@@ -53,10 +53,9 @@ def capture_plan(body, changed_files, mapping):
     # Decide before allocating a Mac. Unknown/root paths retain launch coverage.
     visual = ['native/**', 'reference/**', 'tools/capture-screenshots.py',
               'tools/build-native.py', 'tools/native_toolchain.py', 'tools/native_bundle.py', 'tools/native_icon.py',
-              'tools/icon.swift', '.github/factory/scene-map.yml',
-              '.github/workflows/pr-screenshots.yml']
+              'tools/icon.swift', '.github/factory/scene-map.yml']
     nonvisual = ['docs/**', 'tools/**', 'factory/**', '.github/**', 'README.md']
-    tests = ['native/Checks/**', 'native/Tests/**', 'native/UITests/**']
+    tests = ['native/Checks/**', 'native/Tests/**', 'native/macOS/ViewChecks/**']
     # A Mac request cannot allocate a Mac for an otherwise phone-only diff.
     explicit = len(mac_paths) == len(changed_files) and re.search(r'<!--\s*factory:screenshots\s+', body)
     required = bool(explicit) or not changed_files
@@ -133,6 +132,13 @@ def png_info(data):
     return width, height, pixels.hexdigest()
 
 
+def has_scene_entrypoint(project):
+    # The base of a layout migration can still have the original source path.
+    return any((project / folder / "ScreenshotScenes.swift").is_file() for folder in (
+        "native/macOS/CockpitApp", "native/Sources/CockpitApp",
+    ))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, default=ROOT / "dist/Cockpit.app")
@@ -144,7 +150,10 @@ def main():
     parser.add_argument("--allow-missing-scenes", action="store_true")
     parser.add_argument("--project-root", type=Path, default=ROOT, help="Fixture/workspace of the app being captured")
     parser.add_argument("--plan", action="store_true", help="Print capture requirements without building or launching the app")
+    parser.add_argument("--can-capture", action="store_true", help="Check whether the project has a scene entry point")
     args = parser.parse_args()
+    if args.can_capture:
+        return 0 if has_scene_entrypoint(args.project_root) else 1
     executable = args.app.resolve() / "Contents/MacOS/Cockpit"
     body = args.body_file.read_text() if args.body_file else ""
     mapping = json.loads((ROOT / ".github/factory/scene-map.yml").read_text())
@@ -157,7 +166,7 @@ def main():
     environment = {**os.environ, "TZ": "UTC", "COCKPIT_DATA_DIR": str(ROOT / ".local/ci/screenshots")}
     project = args.project_root.resolve()
     result = subprocess.run([str(executable), "--list-screenshot-scenes"], env=environment,
-                            capture_output=True, text=True, timeout=15, cwd=project) if (project / "native/Sources/CockpitApp/ScreenshotScenes.swift").is_file() else None
+                            capture_output=True, text=True, timeout=15, cwd=project) if has_scene_entrypoint(project) else None
     if result is not None:
         result.check_returncode()
     # Older merge bases have no screenshot entry point. Do not launch their normal app.
@@ -186,4 +195,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

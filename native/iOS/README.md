@@ -17,6 +17,18 @@ Build output stays in `.local/phone-iphonesimulator` or `.local/phone-iphoneos`.
 
 Use **Open example portfolio** for the public synthetic data.
 
+## Open a copy or link a portfolio
+
+```mermaid
+flowchart TD
+    File{"How should this portfolio open?"}
+    File -->|Open a backup| Copy["Copy into Cockpit<br/>Edits stay in the copy"]
+    File -->|Open linked portfolio| Link["Choose the shared<br/>SQLite file in Files"]
+    Link --> Save{"Did the linked save succeed?"}
+    Save -->|Yes| Switch["Wait for iCloud to sync<br/>before switching devices"]
+    Save -->|No| Recover["Retry the save or<br/>open Recovered changes"]
+```
+
 To use one portfolio on Mac and iPhone, put a standalone Cockpit SQLite file
 in iCloud Drive. If your portfolio is outside iCloud Drive, use **Database
 backup** on Mac to save a complete snapshot there. Open the iCloud file on
@@ -132,7 +144,7 @@ the report.
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
 
-`PhonePreviewScenes.swift` lists the debug screenshot states. They use only
+[PhonePreviewScenes.swift](CockpitPhoneUI/Preview/PhonePreviewScenes.swift) lists the debug screenshot states. They use only
 the bundled public synthetic XML and statement text, write to a disposable
 directory, and skip background tasks and credential reads. For a complete
 image gallery, run `python3 tools/capture-phone.py --help`.
@@ -140,11 +152,11 @@ image gallery, run `python3 tools/capture-phone.py --help`.
 Run `python3 tools/dev.py verify` from the repository root for the affected
 apps. An iPhone-only change runs the simulator tests and device build without
 starting the Mac app. Run `python3 tools/test-phone.py --create` to
-exercise the app on a disposable iPhone simulator. Xcode signs the test app
-locally so it can use that simulator's Keychain. The tests use no Apple
-account and save their result bundles under `.local/phone-tests`. Use
-`--only testMappedCSVImport` for a focused run. CI reuses the simulator build
-for affected iPhone screenshots; see the `iphone-screenshots` artifact in
-the native workflow run.
+exercise all discovered UI scenarios on two disposable iPhone simulators.
+Xcode builds and signs the test products once so each simulator can use its
+own Keychain. The tests use no Apple account and save separate XCTest result
+bundles and logs under `.local/phone-tests`. Use `--workers 1` for a serial run
+or `--only testMappedCSVImport` for a focused run. Use the local capture command
+for screenshot evidence.
 The runner prefers a standard iOS runtime when Xcode also has a runtime
 dedicated to a particular device.
