@@ -176,6 +176,4 @@ The comparison does not modify the baseline or enable an importer. Review each c
 - The provider comparisons distinguish parser fixtures and simulated HTTP transport from authenticated live requests. Local OAuth tests exercise loopback, state, refresh, cancellation, and races. Browser login and the interactive Keychain flow require a separate check.
 - GUI evidence should identify the tested build, input, and steps. A screenshot or headless view check covers only the layout or behavior it actually exercises. Record the exact interactions separately from the release check counts.
 
-See the [November 2026 Mac verification record](../../src/reference/history/mac-verification-2026-11.md) for the rename and dated import checks.
-
 Historical comparisons can cite `.local/evidence/historical/work/` for logs moved out of the scratch directory. These are the original bytes from the recorded run, not newly generated evidence. Their hashes and execution dates remain unchanged; the files stay local and are not included in source archives.

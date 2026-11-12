@@ -6,10 +6,6 @@ Public and synthetic verification work packages live under `src/reference/cases/
 
 Cases marked `historical` retain their artifact's recorded scope; they do not assert that a new verification ran. Some cases contain shared inputs or historical evidence without an oracle. Check the manifest and recorded scope before using one as a new work package.
 
-Historical narratives are kept separately from executable cases: [Mac verification](history/mac-verification-2026-11.md)
-and [Mac/iPhone workflow verification](history/iphone-workflow-verification-2026-11.md).
-Their counts, dates and tested scope describe the original runs.
-
 | Case domains | Contents |
 | --- | --- |
 | `performance`, `payments`, `rebalancing`, `scopes`, `fx`, `transfers` | Financial calculations and portfolio scopes |
