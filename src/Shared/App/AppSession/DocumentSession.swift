@@ -420,18 +420,19 @@ import PortfolioPersistence
       try LedgerCommands.validate(updated)
       try validatePortfolioGroupReferences(updated)
       try validateChartProfileReferences(updated)
-      try markLinkedWrite()
       savedRevision = try store.save(
-        updated, name: projectName, description: description, expectedRevision: revision)
+        updated, name: projectName, description: description, expectedRevision: revision,
+        beforeWrite: markLinkedWrite)
     } catch {
       self.error = error.localizedDescription
       return false
     }
+    error = nil
+    status = statusMessage ?? L10n.legacyText(description)
+    guard savedRevision != revision else { return true }
     document = updated
     revision = savedRevision
     queueLinkedWrite()
-    error = nil
-    status = statusMessage ?? L10n.legacyText(description)
     do {
       history = try store.history()
       redoAvailable = try store.canRedo()
@@ -516,9 +517,14 @@ import PortfolioPersistence
       try LedgerCommands.validate(replacement)
       try validatePortfolioGroupReferences(replacement)
       try validateChartProfileReferences(replacement)
-      try markLinkedWrite()
-      try store.save(
-        replacement, name: name, description: description, expectedRevision: expected.revision)
+      let savedRevision = try store.save(
+        replacement, name: name, description: description, expectedRevision: expected.revision,
+        beforeWrite: markLinkedWrite)
+      if savedRevision == expected.revision {
+        error = nil
+        status = L10n.legacyText(description)
+        return true
+      }
       cancelDocumentWork()
       marketDataActivity = MarketDataActivity()
       saveMarketDataActivity()

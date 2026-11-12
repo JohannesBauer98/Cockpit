@@ -9,6 +9,8 @@ import PortfolioPersistence
   var historyCalls: [String] = []
   var latestCalls = 0
   var response = [Price(date: "2026-11-06", value: "12")]
+  var live: LatestQuote?
+  var today = "2026-11-08"
   var providerFailure = false
   var currencyConflict = false
   var providerWarnings = false
@@ -108,7 +110,7 @@ import PortfolioPersistence
     if fixture.providerFailure { throw MarketDataError.invalid("Synthetic latest failure") }
     return fixture.providerWarnings
       ? LatestQuote(price: Price(date: "2026-11-06", value: "12"), source: "Offline fixture",
-          warnings: ["Synthetic latest note"]) : nil
+          warnings: ["Synthetic latest note"]) : fixture.live
   }
   let model = AppModel(dataDirectory: directory, catalogDefaults: nil,
     automaticQuotes: true, quoteDownloads: downloads)
@@ -222,6 +224,50 @@ import PortfolioPersistence
   try expect(!model.quoteUpdating && model.quoteWarnings.count == 1 && model.error == nil,
     "Missing data without a configured source gives useful support information without a failed request")
   model.endDatabaseSession()
+
+  let refreshStore = try PortfolioStore.createNew(directory.appendingPathComponent("backfill.sqlite"))
+  security.feed = "YAHOO"
+  let existing = Price(date: "2026-11-05", value: "15")
+  let missing = Price(date: "2026-11-06", value: "16")
+  let provisional = Price(date: "2026-11-08", value: "18")
+  security.prices = [existing]
+  try refreshStore.save(PortfolioDocument(securities: [security]), name: "Backfill", recordHistory: false)
+  fixture.pauseDownload = false
+  fixture.response = [Price(date: existing.date, value: "100"), missing, provisional]
+  fixture.live = LatestQuote(price: provisional, source: "Offline fixture")
+  downloads.today = { fixture.today }
+  let backfill = AppModel(dataDirectory: directory, catalogDefaults: nil,
+    automaticQuotes: true, quoteDownloads: downloads)
+  backfill.openDatabase(refreshStore.url)
+  try await waitFor { !backfill.quoteUpdating }
+  try expect(backfill.document.securities[0].prices == [existing, missing]
+    && backfill.document.securities[0].latest == provisional,
+    "Opening fills the gap, preserves the saved price and stores today's price only as live data")
+  let revision = backfill.documentRevision
+  backfill.updateAllQuotes()
+  try await waitFor { !backfill.quoteUpdating }
+  try expect(backfill.documentRevision == revision, "An identical repeat writes no revision")
+  fixture.live = LatestQuote(price: Price(date: provisional.date, value: "18.5"), source: "Offline fixture")
+  backfill.updateAllQuotes()
+  try await waitFor { !backfill.quoteUpdating }
+  try expect(backfill.document.securities[0].latest?.value == "18.5"
+    && backfill.document.securities[0].prices == [existing, missing],
+    "A new intraday value replaces only the live quote")
+  let closed = Price(date: provisional.date, value: "19")
+  fixture.today = "2026-11-09"
+  fixture.response = [closed]
+  backfill.updateAllQuotes(mode: .historical)
+  try await waitFor { !backfill.quoteUpdating }
+  try expect(try refreshStore.read().securities[0].prices == [existing, missing, closed]
+    && fixture.historyCalls.last == "2000-01-01", "A full backfill saves a completed day")
+  backfill.endDatabaseSession()
+
+  let rate = ExchangeRate(date: "2026-11-05", baseCurrency: "EUR", currency: "USD", rate: "1.1")
+  let correction = ExchangeRate(date: rate.date, baseCurrency: "EUR", currency: "USD", rate: "1.2")
+  let addition = ExchangeRate(date: "2026-11-06", baseCurrency: "EUR", currency: "USD", rate: "1.3")
+  try expect(missingExchangeRates([correction, addition, addition], from: [rate]) == [addition]
+    && missingExchangeRates([correction, addition], from: [rate, addition]).isEmpty,
+    "A repeated ECB download preserves saved rates and appends each missing pair/date once")
   return checks
 }
 

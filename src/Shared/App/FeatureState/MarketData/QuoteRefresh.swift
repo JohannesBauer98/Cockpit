@@ -42,6 +42,25 @@ package func quoteHistoryStart(for security: Security, asOf today: String) -> St
   return min(last, overlap)
 }
 
+/// Keep the first stored observation for each day and currency pair, including
+/// rates from other sources or dates the provider no longer returns.
+package func missingExchangeRates(_ downloaded: [ExchangeRate], from existing: [ExchangeRate]?)
+  -> [ExchangeRate]
+{
+  struct Key: Hashable {
+    let date: String
+    let base: String
+    let currency: String
+    init(_ rate: ExchangeRate) {
+      date = rate.date
+      base = rate.baseCurrency.uppercased()
+      currency = rate.currency.uppercased()
+    }
+  }
+  var seen = Set((existing ?? []).map(Key.init))
+  return downloaded.filter { seen.insert(Key($0)).inserted }
+}
+
 /// Include the identifiers of the actual listing used for this request. Latest
 /// quotes can use a different ticker from the historical source.
 package func quoteWarningIdentity(_ security: Security, latest: Bool = false) -> String {

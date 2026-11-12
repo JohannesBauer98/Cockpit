@@ -198,7 +198,12 @@ func runPersistenceChecks() throws -> Int {
   try require(
     sqlite3_open(legacyURL.path, &legacyConnection) == SQLITE_OK, "Ältere Testdatenbank öffnen")
   let legacyStatus = sqlite3_exec(
-    legacyConnection, "DROP TABLE redo_history; DELETE FROM schema_migrations WHERE version=2;",
+    legacyConnection, """
+      DROP TABLE redo_history; DROP TABLE snapshot_parts; DROP TABLE snapshot_blocks;
+      DELETE FROM schema_migrations WHERE version>1;
+      UPDATE project SET document=\(try sqlBlob(JSONEncoder().encode(document)));
+      UPDATE history SET document=\(try sqlBlob(JSONEncoder().encode(PortfolioDocument())));
+      """,
     nil, nil, nil)
   sqlite3_close(legacyConnection)
   try require(legacyStatus == SQLITE_OK, "SQLite-Schema der ersten App-Version vorbereiten")

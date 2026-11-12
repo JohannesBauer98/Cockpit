@@ -1299,6 +1299,15 @@ final class CockpitPhoneUITests: XCTestCase {
     let latest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "101,9")).firstMatch
     XCTAssertTrue(historical.waitForExistence(timeout: 15))
     XCTAssertFalse(latest.exists)
+    tap(historical, in: app)
+    let field = app.textFields["Quote in EUR"]
+    tap(field, in: app)
+    let previousValue = field.value as? String ?? ""
+    XCTAssertFalse(previousValue.isEmpty)
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previousValue.count) + "151.25")
+    tap(app.buttons["Save"], in: app)
+    let kept = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "151,25")).firstMatch
+    XCTAssertTrue(kept.waitForExistence(timeout: 10), app.debugDescription)
 
     app.buttons["Overview"].tap()
     openPortfolioSwitcher(app)
@@ -1315,7 +1324,8 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(listing, in: app)
     tap(app.buttons["phone.security.quotes"], in: app)
     XCTAssertTrue(latest.waitForExistence(timeout: 15), app.debugDescription)
-    XCTAssertTrue(historical.exists)
+    XCTAssertTrue(kept.exists)
+    XCTAssertFalse(historical.exists)
   }
 
   @MainActor
