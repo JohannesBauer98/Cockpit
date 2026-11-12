@@ -54,7 +54,7 @@ def main():
             (plugins / path.name).write_bytes(data)
             hashes[path.name] = hashlib.sha256(data).hexdigest()
     pin = json.loads(json.dumps(upstream.PIN))
-    pin.update(version=args.version, sourceCommit=args.commit, autoGo=False)
+    pin.update(version=args.version, sourceCommit=args.commit)
     for key, pattern in [('name.abuchen.portfolio',f'name.abuchen.portfolio_{args.version}.jar'),
                          ('name.abuchen.portfolio.ui',f'name.abuchen.portfolio.ui_{args.version}.jar'),
                          ('swtChart','org.eclipse.swtchart_*.jar'),('swtCocoa','org.eclipse.swt.gtk.linux.x86_64_*.jar')]:

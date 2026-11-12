@@ -143,14 +143,14 @@ class SourceArchiveTests(unittest.TestCase):
                          for name in archive.namelist() if not name.endswith('/')}
                 required = subprocess.check_output([
                     'git', 'ls-tree', '-rz', '--name-only', 'HEAD', '--',
-                    'Package.swift', 'src', 'tests', 'tools', 'factory', 'docs',
+                    'Package.swift', 'src', 'tests', 'tools', 'docs',
                     'LICENSE', 'NOTICE', 'README.md',
                 ], cwd=root, text=True).rstrip('\0').split('\0')
                 self.assertTrue(set(required).issubset(names), sorted(set(required) - names))
                 self.assertEqual(archive.read('Cockpit-Quellcode/Package.swift'),
                                  subprocess.check_output(['git', 'show', 'HEAD:Package.swift'], cwd=root))
                 self.assertFalse({Path(name).parts[0] for name in names}
-                                 & {'.local', 'work', 'dist', '.git'})
+                                 & {'.local', 'work', 'dist', '.git', 'factory'})
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
@@ -242,8 +242,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
             (checkpoint/'case.json').write_text('{}')
             (checkpoint/'native-checkpoint.json').write_text('{}')
             self.assertEqual(before,release.verification_inputs(root))
-            (root/'factory').mkdir()
-            (root/'factory/ownership.json').write_text('{}')
+            (root/'tools').mkdir()
+            (root/'tools/affected-checks.py').write_text('# verification inputs')
             self.assertNotEqual(before,release.verification_inputs(root))
 
     def test_symlinked_verification_input_is_rejected(self):

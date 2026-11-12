@@ -24,6 +24,5 @@
     "version": "3.39.0",
     "sha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "url": "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar"
-  },
-  "autoGo": false
+  }
 }
