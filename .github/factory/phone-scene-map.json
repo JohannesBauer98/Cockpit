@@ -33,7 +33,7 @@
   "Shared/App/FeatureState/Payments/**": ["payments", "payments-matrix"],
   "Shared/App/FeatureState/Bookings/**": ["transactions", "booking-new"],
   "Shared/App/FeatureState/Imports/**": ["transfer", "pdf-preview"],
-  "Shared/App/FeatureState/MarketData/**": ["market-data", "security-detail"],
+  "Shared/App/FeatureState/MarketData/**": ["market-data", "security-detail", "security-new"],
   "Shared/App/FeatureState/Planning/**": ["plans", "plan-detail"],
   "Shared/App/AppPresentation/WatchlistDraft.swift": ["watchlists", "watchlist-detail"],
   "reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt": ["pdf-preview"]
