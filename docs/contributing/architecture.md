@@ -133,7 +133,8 @@ tests/
   macOS/        Mac view and integration checks
   iOS/          iPhone simulator UI tests
   Support/      Reference-case loader shared by verification targets
-tools/          Build, verification, generation and oracle commands
+  Tooling/      Python tests for development, build, and release commands
+tools/          Stable command scripts, their Python implementations, and independent PP oracles
 docs/           Maintained contributor and product documentation
 ```
 

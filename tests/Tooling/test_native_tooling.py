@@ -1,22 +1,30 @@
 """Regression checks for native CI, caches and registry freshness."""
-import importlib.util
+import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
+from tools.cockpit_tools import ROOT, toolchain as native_toolchain
+from tools.cockpit_tools.generation import check_registry, pdf_registry, view_registry
+from tools.cockpit_tools.iphone import test as phone
+from tools.cockpit_tools.verification import affected as planner, app_boundaries as validator, ci_result
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), ROOT / 'tools' / (name + '.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def copy_planner(root):
+    """Run the public entry point against an isolated Git history."""
+    files = (
+        'tools/__init__.py', 'tools/_entry.py', 'tools/affected-checks.py',
+        'tools/cockpit_tools/__init__.py', 'tools/cockpit_tools/verification/__init__.py',
+        'tools/cockpit_tools/verification/affected.py',
+    )
+    for relative in files:
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / relative, path)
 
 
 class NativeToolingTests(unittest.TestCase):
     def test_plan_scopes_platforms_and_packages_mac_release_inputs(self):
-        planner = load('affected-checks')
         cases = [
             ([], (True, True, False)),
             (['src/macOS/CockpitApp/Features/Payments/State/PaymentState.swift'], (True, False, False)),
@@ -41,7 +49,6 @@ class NativeToolingTests(unittest.TestCase):
         self.assertTrue(planner.plan(['Package.swift'])['iphone_tests'])
 
     def test_domain_executable_is_skipped_only_for_known_app_paths(self):
-        planner = load('affected-checks')
         for path in ['src/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift',
                      'src/Shared/App/AppPresentation/FinancialVisibility.swift',
                      'tests/macOS/ViewChecks/Bookings/CheckBookingEditor.swift']:
@@ -58,8 +65,34 @@ class NativeToolingTests(unittest.TestCase):
         self.assertTrue(planner.plan([])['macos_native'])
         self.assertFalse(planner.plan(['README.md'])['macos_native'])
 
+    def test_relocated_tooling_preserves_platform_package_and_smoke_selection(self):
+        pairs = (
+            ('tools/build-phone.py', 'iphone/build.py'),
+            ('tools/test-phone.py', 'iphone/test.py'),
+            ('tools/phone_toolchain.py', 'iphone/toolchain.py'),
+            ('tools/capture-phone.py', 'iphone/capture.py'),
+            ('tools/build-native.py', 'macos/build.py'),
+            ('tools/native_bundle.py', 'macos/bundle.py'),
+            ('tools/native_icon.py', 'macos/icon.py'),
+            ('tools/icon.swift', 'macos/icon.swift'),
+            ('tools/capture-screenshots.py', 'macos/capture.py'),
+            ('tools/build-dmg.py', 'release/dmg.py'),
+            ('tools/native_release.py', 'release/evidence.py'),
+            ('tools/native_toolchain.py', 'toolchain.py'),
+            ('tools/affected-checks.py', 'verification/affected.py'),
+            ('tools/check-native.py', 'verification/native.py'),
+            ('tools/verify-mac.py', 'verification/macos.py'),
+            ('tools/native_checks.py', 'verification/mac_checks.py'),
+        )
+        for previous, moved in pairs:
+            current = f'tools/cockpit_tools/{moved}'
+            with self.subTest(path=current):
+                old_plan, new_plan = planner.plan([previous]), planner.plan([current])
+                for key in ('macos', 'macos_native', 'iphone', 'package', 'iphone_tests'):
+                    self.assertEqual(old_plan[key], new_plan[key])
+                self.assertEqual(bool(old_plan['iphone_unmapped']), bool(new_plan['iphone_unmapped']))
+
     def test_phone_plan_unions_affected_workflows_and_reports_unmapped_paths(self):
-        planner = load('affected-checks')
         holdings = 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'
         pdf = 'src/Shared/Portfolio/PortfolioIO/PDF/PDFImport.swift'
         unmapped = 'src/Shared/NewModule/Unmapped.swift'
@@ -75,7 +108,6 @@ class NativeToolingTests(unittest.TestCase):
         self.assertEqual(combined['iphone_unmapped'], [unmapped])
 
     def test_phone_workflow_mapping_covers_all_current_test_methods(self):
-        planner = load('affected-checks')
         source = (ROOT / planner.PHONE_SUITE).read_text()
         import re
         declared = set(re.findall(r'^  func (test\w+)\(\)', source, flags=re.MULTILINE))
@@ -85,14 +117,12 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_deleted_and_renamed_paths_and_missing_history(self):
         import json
-        import shutil
         import subprocess
         import sys
         import tempfile
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / 'tools').mkdir()
-            shutil.copy2(ROOT / 'tools/affected-checks.py', root / 'tools/affected-checks.py')
+            copy_planner(root)
 
             def git(*args):
                 return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
@@ -127,15 +157,12 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_phone_suite_diff_runs_edited_methods_and_smoke_for_helper_changes(self):
         import json
-        import shutil
         import subprocess
         import sys
         import tempfile
-        planner = load('affected-checks')
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / 'tools').mkdir()
-            shutil.copy2(ROOT / 'tools/affected-checks.py', root / 'tools/affected-checks.py')
+            copy_planner(root)
             suite = root / planner.PHONE_SUITE
             suite.parent.mkdir(parents=True)
             original = 'class Suite {\n  func testChanged() {\n    old()\n  }\n' \
@@ -161,7 +188,6 @@ class NativeToolingTests(unittest.TestCase):
             self.assertEqual(result['iphone_tests'], sorted(planner.PHONE_SMOKE))
 
     def test_phone_discovery_and_sharding_preserve_every_test_once(self):
-        phone = load('test-phone')
         names = ['testBackupRoundTripThroughFiles', 'testLinkedPortfolioSavesBackToSelectedFile',
                  'testAccountExample', 'testExample', 'testOtherExample']
         lines = [phone.SUITE + name + '()' for name in names]
@@ -180,7 +206,6 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_phone_selection_requires_explicit_full_or_nonempty_methods(self):
         import argparse
-        phone = load('test-phone')
         self.assertEqual(phone.parse_selection('null'), [])
         self.assertEqual(phone.parse_selection('["testExample"]'), ['testExample'])
         for value in ('', '[]', '{}', '"null"', '["testExample", "testExample"]', '[{}]', '["--workers"]'):
@@ -188,7 +213,7 @@ class NativeToolingTests(unittest.TestCase):
                 phone.parse_selection(value)
 
     def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
-        successful = load('ci-result').successful
+        successful = ci_result.successful
         for mac, phone in [('true', 'true'), ('true', 'false'), ('false', 'true'), ('false', 'false')]:
             passing = ['success', 'success', 'success' if mac == 'true' else 'skipped',
                        'success' if phone == 'true' else 'skipped', mac, phone]
@@ -206,7 +231,6 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_cache_identity_tracks_compiler_sdk_image_and_workspace(self):
         import tempfile
-        import native_toolchain
         with tempfile.TemporaryDirectory() as temporary:
             sdk = Path(temporary) / 'MacOSX26.5.sdk'
             sdk.mkdir()
@@ -231,7 +255,6 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_phone_cache_separates_sdks_and_xcode_builds(self):
         import tempfile
-        import native_toolchain
         with tempfile.TemporaryDirectory() as temporary:
             sdk_path = Path(temporary)
             settings = sdk_path / 'SDKSettings.plist'
@@ -248,14 +271,13 @@ class NativeToolingTests(unittest.TestCase):
                 self.assertNotEqual(simulator, fingerprint('iphonesimulator', 'Xcode A'))
 
     def test_registry_freshness(self):
-        load('generate-check-registry').generate(check=True)
-        load('generate-view-registry').generate(check=True)
+        check_registry.generate(check=True)
+        view_registry.generate(check=True)
 
     def test_new_suite_is_discovered_without_editing_runner(self):
         import tempfile
-        generator = load('generate-check-registry')
-        with tempfile.TemporaryDirectory() as temporary:
-            generator.ROOT = Path(temporary)
+        generator = check_registry
+        with tempfile.TemporaryDirectory() as temporary, patch.object(generator, 'ROOT', Path(temporary)):
             for module in generator.MODULES:
                 (generator.ROOT / 'tests/Checks' / module).mkdir(parents=True)
             generator.generate()
@@ -268,13 +290,12 @@ class NativeToolingTests(unittest.TestCase):
             generator.generate(check=True)
 
     def test_pdf_registry_is_fresh(self):
-        load('generate-pdf-registry').generate(check=True)
+        pdf_registry.generate(check=True)
 
     def test_pdf_registry_discovers_new_provider_and_rejects_duplicate_priority(self):
         import tempfile
-        generator=load('generate-pdf-registry')
-        with tempfile.TemporaryDirectory() as temporary:
-            generator.ROOT=Path(temporary)
+        generator=pdf_registry
+        with tempfile.TemporaryDirectory() as temporary, patch.object(generator, 'ROOT', Path(temporary)):
             directory=generator.ROOT/'src/Shared/Importers/PDF'
             directory.mkdir(parents=True)
             (directory/'One.swift').write_text('public struct One: PDFAdapter {\n  public static let id = "one"\n  public static let priority = 10\n}\n')
@@ -287,10 +308,9 @@ class NativeToolingTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit,'Duplicate PDF'):generator.generate()
 
     def test_application_boundaries(self):
-        self.assertTrue({'Currencies','Planning','Dashboards'}.issubset(load('check-app-boundaries').validate()))
+        self.assertTrue({'Currencies','Planning','Dashboards'}.issubset(validator.validate()))
 
     def test_target_boundaries_reject_reverse_and_cross_platform_edges(self):
-        validator = load('check-app-boundaries')
 
         def target(name, path, *dependencies):
             return dict(name=name, path=path, dependencies=[{'byName': [dep, None]} for dep in dependencies])
@@ -309,7 +329,6 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_feature_boundary_rejects_peer_and_ui_state(self):
         import tempfile
-        validator=load('check-app-boundaries')
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
             app=root/'src/macOS/CockpitApp'
@@ -332,7 +351,6 @@ class NativeToolingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Shared layer'):validator.validate(root)
 
     def test_domain_check_selection_rejects_indirect_app_dependencies(self):
-        validator = load('check-app-boundaries')
         targets = [
             dict(name='PortfolioChecks', path='tests/Checks', dependencies=[{'byName': ['Support', None]}]),
             dict(name='Support', path='tests/Support', dependencies=[{'target': ['Presentation', None]}]),

@@ -67,7 +67,9 @@ Existing screens use AppInterface's compatibility FeatureModel; its callback bin
   and [workflow coverage](workflow-coverage.md).
 - [Capture screenshots](screenshots.md) with synthetic data.
 - [Regenerate the Mac application icon](../../tools/README.md) after changing
-  its renderer. The build checks the generated assets in `src/macOS/Resources/`.
+  the [renderer](../../tools/cockpit_tools/macos/icon.swift) or its
+  [generator](../../tools/cockpit_tools/macos/icon.py). The build checks the
+  generated assets in `src/macOS/Resources/`.
 - [Build a release candidate](../../.github/WORKFLOWS.md#package-a-local-release-candidate)
   or see the [CI runner setup](../../.github/WORKFLOWS.md#ci-runners).
 - [Find or clean up local files](workspace-storage.md).

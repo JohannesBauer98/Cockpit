@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Optional
 
-ROOT = Path(__file__).resolve().parents[1]
+from .. import ROOT
 DEFAULT_EXAMPLE = ROOT / "src/reference" / "synthetic.xml"
 
 
