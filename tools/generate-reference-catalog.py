@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def generate(check=False, refresh=False):
-    directory=ROOT/'reference/cases'
+    directory=ROOT/'src/reference/cases'
     suites=set()
     for path in (ROOT/'tests/Checks').rglob('*.swift'):
         suites.update(re.findall(r'static let name = "([^"]+)"',path.read_text()))

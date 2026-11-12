@@ -51,7 +51,7 @@ class SoftwareFactoryTests(unittest.TestCase):
         spec=importlib.util.spec_from_file_location('apply_refresh',ROOT/'tools/oracle/apply-refresh.py')
         apply=importlib.util.module_from_spec(spec); spec.loader.exec_module(apply)
         with tempfile.TemporaryDirectory() as temporary:
-            root=Path(temporary).resolve()/'repo'; case=root/'reference/cases/test/example';case.mkdir(parents=True)
+            root=Path(temporary).resolve()/'repo'; case=root/'src/reference/cases/test/example';case.mkdir(parents=True)
             name=f'example.pp-{upstream.VERSION}.json'; old=case/name;old.write_text('{"amount":"100"}')
             source=str(old.relative_to(root));digest=hashlib.sha256(old.read_bytes()).hexdigest()
             artifact=Path(temporary)/'artifact'; target=artifact/source;target.parent.mkdir(parents=True);target.write_text('{"amount":"101"}')

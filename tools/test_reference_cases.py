@@ -23,6 +23,12 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(case.file('input/comdirect-Kauf02'),reference_url('importers/comdirect-Kauf02.txt'))
         self.assertTrue(case.file('input/comdirect-Kauf02').is_file())
 
+    def test_relocated_root_preserves_prefixed_fixture_labels(self):
+        for prefix in ('', 'reference/', 'src/reference/'):
+            self.assertEqual(reference_url(prefix+'synthetic.xml'), ROOT/'src/reference/synthetic.xml')
+            self.assertEqual(reference_url(prefix+'importers/comdirect-Kauf02.txt'),
+                             ReferenceCase('pdf/comdirect').file('input/comdirect-Kauf02'))
+
     def test_glob_preserves_upstream_labels(self):
         files=reference_glob('importers','comdirect-*.txt')
         self.assertGreater(len(files),10)
@@ -102,7 +108,7 @@ class ReferenceTests(unittest.TestCase):
             target=creator.create('pdf-adapter','NewBank','io.pdf','io.pdf.newbank')
             self.assertTrue((target/'NewBankAdapter.swift').is_file())
             self.assertTrue((creator.ROOT/'tests/Checks/IO/PDF/Adapters/NewBank/NewBankChecks.swift').is_file())
-            manifest=creator.ROOT/'reference/cases/pdf/NewBank/case.json'
+            manifest=creator.ROOT/'src/reference/cases/pdf/NewBank/case.json'
             self.assertEqual(json.loads(manifest.read_text())['suite'],'io.pdf.newbank')
             self.assertEqual(json.loads(manifest.read_text())['status'],'pending')
 

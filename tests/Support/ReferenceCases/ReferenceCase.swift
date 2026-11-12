@@ -14,7 +14,7 @@ public struct ReferenceCase: Sendable {
     .deletingLastPathComponent()
     .deletingLastPathComponent()
     .deletingLastPathComponent().deletingLastPathComponent()
-  private static let cases = repository.appendingPathComponent("reference/cases")
+  private static let cases = repository.appendingPathComponent("src/reference/cases")
   private static let catalog: Catalog = decode(cases.appendingPathComponent("catalog.json"))
   private let specification: Specification
   public let directory: URL
@@ -40,9 +40,10 @@ public struct ReferenceCase: Sendable {
   /// New checks should use init(id:) and logical artifact keys directly.
   public static func resolve(_ logicalPath: String) -> URL {
     if logicalPath.hasPrefix("/") { return URL(fileURLWithPath: logicalPath) }
-    let path = logicalPath.hasPrefix("reference/") ? String(logicalPath.dropFirst(10)) : logicalPath
-    if path == "synthetic.xml" { return repository.appendingPathComponent("reference/synthetic.xml") }
-    if !FileManager.default.fileExists(atPath: cases.path) { return repository.appendingPathComponent("reference/" + path) }
+    let label = logicalPath.hasPrefix("src/reference/") ? String(logicalPath.dropFirst(4)) : logicalPath
+    let path = label.hasPrefix("reference/") ? String(label.dropFirst(10)) : label
+    if path == "synthetic.xml" { return repository.appendingPathComponent("src/reference/synthetic.xml") }
+    if !FileManager.default.fileExists(atPath: cases.path) { return repository.appendingPathComponent("src/reference/" + path) }
     if let asset = catalog.legacy[path] {
       return ReferenceCase(id: asset.case).file(asset.key)
     }

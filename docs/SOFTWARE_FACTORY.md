@@ -99,7 +99,7 @@ merging, versioning, tagging or publication.
 
 `ScreenshotScenes.swift` renders the real RootView, navigation targets and
 selected fixture security in a fixed light 1360×900 point window. The app reads
-only `reference/synthetic.xml`, stores it in a newly created isolated SQLite
+only `src/reference/synthetic.xml`, stores it in a newly created isolated SQLite
 file, sets UTC and a fixed valuation/report date, disables animations, fixes the inactive control/window state and exits
 after rendering with AppKit's cacheDisplay. Presentation-only dashboard/watchlist
 fixture state is created without altering financial inputs. Preferences use a

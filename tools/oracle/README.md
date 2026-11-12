@@ -6,7 +6,7 @@ The runners use the installed app's plug-in JARs, its Java 21 runtime, and the c
 
 `run.py` reads portfolio XML. `run-pdf.py` invokes a bank parser on statement text. The feature-specific runners cover CSV, charts, plans, quotes, and other independently checked behavior. Local HTTP fixtures under `http-fixture/` and `yahoo-http-fixture/` let the original providers run against controlled responses.
 
-Keep new reports local until the fixture, provenance, and scope are reviewed. Use the [reference directory](../../reference/README.md) to find tracked comparisons.
+Keep new reports local until the fixture, provenance, and scope are reviewed. Use the [reference directory](../../src/reference/README.md) to find tracked comparisons.
 
 Historical bank-specific Java sources live under `banks/<bank>/`, alongside their specialized runners where available. For the original PP 0.90.0 corpora, run `python3 tools/oracle/banks/degiro/run-degiro-pdf.py` or `python3 tools/oracle/banks/traderepublic-complete/run-oracle.py` from the repository root. These specialized runners retain their recorded version and checksum pins; the general runners use the central current pin. Original notices and historical JSON retain their source-era paths and hashes, with current destinations recorded in `factory/reference-layout.json`.
 

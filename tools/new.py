@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def create(template,name,module,suite):
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*',name):
         raise ValueError('Use a safe logical name without spaces or traversal components.')
-    targets={'case':ROOT/'reference/cases'/name,
+    targets={'case':ROOT/'src/reference/cases'/name,
              'pdf-adapter':ROOT/'src/Shared/Importers/PDF'/name,
              'feature':ROOT/'src/macOS/CockpitApp/Features'/name}
     source=ROOT/'factory/templates'/template
@@ -42,7 +42,7 @@ def create(template,name,module,suite):
     case_target=target if template=='case' else None
     if template=='pdf-adapter':
         checks=ROOT/'tests/Checks/IO/PDF/Adapters'/name
-        case_target=ROOT/'reference/cases/pdf'/name
+        case_target=ROOT/'src/reference/cases/pdf'/name
         if checks.exists() or case_target.exists():
             shutil.rmtree(target)
             raise ValueError('The check or reference work package already exists.')

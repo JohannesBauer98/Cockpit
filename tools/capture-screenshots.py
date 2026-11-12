@@ -52,7 +52,7 @@ def capture_plan(body, changed_files, mapping):
     selection = select_scenes(body, mac_paths, mapping)
     # Decide before allocating a Mac. Unknown/root paths retain launch coverage.
     visual = ['src/Shared/**', 'src/macOS/**', 'src/iOS/**', 'src/CLI/**', 'tests/Support/**', 'ThirdParty/**',
-              'Package.swift', 'reference/**', 'tools/capture-screenshots.py',
+              'Package.swift', 'src/reference/**', 'tools/capture-screenshots.py',
               'tools/build-native.py', 'tools/native_toolchain.py', 'tools/native_bundle.py', 'tools/native_icon.py',
               'tools/icon.swift', '.github/factory/scene-map.yml']
     nonvisual = ['docs/**', 'tools/**', 'factory/**', '.github/**', 'README.md']

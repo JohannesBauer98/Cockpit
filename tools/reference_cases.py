@@ -9,8 +9,8 @@ ROOT=Path(__file__).resolve().parents[1]
 class ReferenceCase:
     def __init__(self,id):
         self.id=id
-        self.directory=ROOT/'reference/cases'/id
-        if self.directory.resolve().parent.parent != (ROOT/'reference/cases').resolve():
+        self.directory=ROOT/'src/reference/cases'/id
+        if self.directory.resolve().parent.parent != (ROOT/'src/reference/cases').resolve():
             raise ValueError(f'Invalid case ID: {id}')
         self.spec=json.loads((self.directory/'case.json').read_text())
         if self.spec['id']!=id:raise ValueError(f'Case ID mismatch: {id}')
@@ -33,14 +33,14 @@ class ReferenceCase:
 
 @lru_cache(maxsize=1)
 def catalog():
-    return json.loads((ROOT/'reference/cases/catalog.json').read_text())
+    return json.loads((ROOT/'src/reference/cases/catalog.json').read_text())
 
 
 def reference_url(logical_path):
-    logical_path=str(logical_path).removeprefix('reference/')
-    if logical_path=='synthetic.xml':return ROOT/'reference/synthetic.xml'
+    logical_path=str(logical_path).removeprefix('src/').removeprefix('reference/')
+    if logical_path=='synthetic.xml':return ROOT/'src/reference/synthetic.xml'
     if Path(logical_path).is_absolute():return Path(logical_path)
-    if not (ROOT/'reference/cases/catalog.json').is_file():return ROOT/'reference'/logical_path
+    if not (ROOT/'src/reference/cases/catalog.json').is_file():return ROOT/'src/reference'/logical_path
     entries=catalog()['legacy']
     if logical_path in entries:
         entry=entries[logical_path]
@@ -58,8 +58,8 @@ def reference_url(logical_path):
 
 def reference_glob(prefix, pattern):
     import fnmatch
-    if not (ROOT/'reference/cases/catalog.json').is_file():
-        return sorted((ROOT/'reference'/prefix).glob(pattern))
+    if not (ROOT/'src/reference/cases/catalog.json').is_file():
+        return sorted((ROOT/'src/reference'/prefix).glob(pattern))
     prefix=prefix.rstrip('/')+'/'
     return sorted(reference_url(path) for path in catalog()['legacy']
                   if path.startswith(prefix) and fnmatch.fnmatchcase(path[len(prefix):],pattern))

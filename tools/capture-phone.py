@@ -29,7 +29,7 @@ def screenshot_plan(changed_files, mapping):
              and not path.endswith('.md')
              and not fnmatchcase(path, 'tests/iOS/CockpitPhoneUITests/**')]
     visual = ('src/Shared/**', 'src/iOS/**', 'Package.swift',
-              'reference/synthetic.xml', 'tools/capture-phone.py', 'tools/phone_toolchain.py',
+              'src/reference/synthetic.xml', 'tools/capture-phone.py', 'tools/phone_toolchain.py',
               '.github/factory/phone-scene-map.json')
     scenes = {scene for pattern, values in mapping.items() for scene in values
               if any(fnmatchcase(path, pattern) for path in paths)}
@@ -188,7 +188,7 @@ def main():
             capture_simulator(device, app, folder, scenes, languages)
     else:
         for language in languages:
-            subprocess.run([binary, ROOT / "reference/synthetic.xml", folder / language, language, *scenes],
+            subprocess.run([binary, ROOT / "src/reference/synthetic.xml", folder / language, language, *scenes],
                            check=True, cwd=ROOT)
     gallery(folder, scenes, languages, simulator)
 
