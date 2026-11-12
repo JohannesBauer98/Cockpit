@@ -14,8 +14,8 @@ def create(template,name,module,suite):
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*',name):
         raise ValueError('Use a safe logical name without spaces or traversal components.')
     targets={'case':ROOT/'reference/cases'/name,
-             'pdf-adapter':ROOT/'Shared/Importers/PDF'/name,
-             'feature':ROOT/'macOS/CockpitApp/Features'/name}
+             'pdf-adapter':ROOT/'src/Shared/Importers/PDF'/name,
+             'feature':ROOT/'src/macOS/CockpitApp/Features'/name}
     source=ROOT/'factory/templates'/template
     if template not in targets or not source.is_dir():raise ValueError(f'Unknown template: {template}')
     target=targets[template]
@@ -33,7 +33,7 @@ def create(template,name,module,suite):
             path.write_text(text)
         if '{{TYPE}}' in path.name:path.rename(path.with_name(path.name.replace('{{TYPE}}',values['{{TYPE}}'])))
     if template=='feature':
-        checks=ROOT/'macOS/ViewChecks'/kind
+        checks=ROOT/'tests/macOS/ViewChecks'/kind
         if checks.exists():
             shutil.rmtree(target)
             raise ValueError('The feature smoke work package already exists.')
@@ -41,7 +41,7 @@ def create(template,name,module,suite):
         shutil.move(target/'Smoke.swift.template', checks/(kind+'Smoke.swift'))
     case_target=target if template=='case' else None
     if template=='pdf-adapter':
-        checks=ROOT/'Checks/IO/PDF/Adapters'/name
+        checks=ROOT/'tests/Checks/IO/PDF/Adapters'/name
         case_target=ROOT/'reference/cases/pdf'/name
         if checks.exists() or case_target.exists():
             shutil.rmtree(target)

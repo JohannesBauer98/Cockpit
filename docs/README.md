@@ -2,7 +2,7 @@
 
 | I want to… | Start here |
 | --- | --- |
-| Try Cockpit or open a portfolio | [Mac quickstart](QUICKSTART.md) · [iPhone and linked files](../iOS/README.md) |
+| Try Cockpit or open a portfolio | [Mac quickstart](QUICKSTART.md) · [iPhone and linked files](../src/iOS/README.md) |
 | Find out what can be imported | [Import formats and limits](IMPORT_GAPS.md) |
 | Find the right place for a code change | [Architecture](ARCHITECTURE.md) · [Source layout](SOURCE_LAYOUT.md) |
 | Build, test or package locally | [Development](DEVELOPMENT.md) · [Command reference](../tools/README.md) |

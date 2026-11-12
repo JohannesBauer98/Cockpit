@@ -19,11 +19,11 @@
     {
       "id": "app.presentation",
       "paths": [
-        "macOS/CockpitApp/Features/Allocation/Views/AllocationCharts.swift",
-        "macOS/CockpitApp/Features/Dashboards/Views/DashboardCharts.swift",
-        "macOS/CockpitApp/DesignSystem/ContextPageTitle.swift",
-        "Shared/App/AppContracts/Resources/en.lproj/Localizable.strings",
-        "Shared/App/AppContracts/Resources/de.lproj/Localizable.strings",
+        "src/macOS/CockpitApp/Features/Allocation/Views/AllocationCharts.swift",
+        "src/macOS/CockpitApp/Features/Dashboards/Views/DashboardCharts.swift",
+        "src/macOS/CockpitApp/DesignSystem/ContextPageTitle.swift",
+        "src/Shared/App/AppContracts/Resources/en.lproj/Localizable.strings",
+        "src/Shared/App/AppContracts/Resources/de.lproj/Localizable.strings",
         ".github/factory/scene-map.yml"
       ],
       "checks": {
@@ -36,7 +36,8 @@
     {
       "id": "app.phone",
       "paths": [
-        "iOS/**",
+        "src/iOS/**",
+        "tests/iOS/**",
         "tools/capture-phone.py",
         "tools/build-phone.py",
         "tools/test-phone.py",
@@ -46,200 +47,200 @@
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "iOS/AGENTS.md",
+      "guide": "src/iOS/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.shared",
       "paths": [
-        "Shared/App/**"
+        "src/Shared/App/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "Shared/AGENTS.md",
+      "guide": "src/Shared/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.mac.interface",
       "paths": [
-        "macOS/AppInterface/**"
+        "src/macOS/AppInterface/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "macOS/AppInterface/AGENTS.md",
+      "guide": "src/macOS/AppInterface/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.mac.design",
       "paths": [
-        "macOS/CockpitApp/DesignSystem/**"
+        "src/macOS/CockpitApp/DesignSystem/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "macOS/CockpitApp/DesignSystem/AGENTS.md",
+      "guide": "src/macOS/CockpitApp/DesignSystem/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.shell",
       "paths": [
-        "macOS/CockpitApp/AppShell/**",
-        "macOS/CockpitApp/Session/**"
+        "src/macOS/CockpitApp/AppShell/**",
+        "src/macOS/CockpitApp/Session/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "macOS/CockpitApp/AppShell/AGENTS.md",
+      "guide": "src/macOS/CockpitApp/AppShell/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.feature",
       "paths": [
-        "macOS/CockpitApp/Features/**"
+        "src/macOS/CockpitApp/Features/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence"
       },
-      "guide": "macOS/CockpitApp/Features/AGENTS.md",
+      "guide": "src/macOS/CockpitApp/Features/AGENTS.md",
       "risk": "normal",
       "view_checks": true
     },
     {
       "id": "importkit",
       "paths": [
-        "Shared/Importers/ImportKit/**"
+        "src/Shared/Importers/ImportKit/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "io,persistence"
       },
-      "guide": "Shared/Importers/ImportKit/AGENTS.md",
+      "guide": "src/Shared/Importers/ImportKit/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "core",
       "paths": [
-        "Shared/Portfolio/PortfolioCore/**",
-        "Checks/Core/**",
-        "Tests/**"
+        "src/Shared/Portfolio/PortfolioCore/**",
+        "tests/Checks/Core/**",
+        "tests/Unit/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core"
       },
-      "guide": "Shared/Portfolio/PortfolioCore/AGENTS.md",
+      "guide": "src/Shared/Portfolio/PortfolioCore/AGENTS.md",
       "risk": "high",
       "view_checks": false
     },
     {
       "id": "interchange.ppxml",
       "paths": [
-        "Shared/Portfolio/PortfolioIO/XML/**",
-        "Checks/IO/XML/**"
+        "src/Shared/Portfolio/PortfolioIO/XML/**",
+        "tests/Checks/IO/XML/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "io,persistence"
       },
-      "guide": "Shared/Portfolio/PortfolioIO/XML/AGENTS.md",
+      "guide": "src/Shared/Portfolio/PortfolioIO/XML/AGENTS.md",
       "risk": "high",
       "view_checks": false
     },
     {
       "id": "io.pdf",
       "paths": [
-        "Shared/Importers/PDF/**",
-        "Shared/Portfolio/PortfolioIO/PDF/**",
-        "Checks/IO/PDF/**",
+        "src/Shared/Importers/PDF/**",
+        "src/Shared/Portfolio/PortfolioIO/PDF/**",
+        "tests/Checks/IO/PDF/**",
         "reference/cases/pdf/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "io"
       },
-      "guide": "Shared/Importers/PDF/AGENTS.md",
+      "guide": "src/Shared/Importers/PDF/AGENTS.md",
       "risk": "normal",
       "view_checks": false
     },
     {
       "id": "io",
       "paths": [
-        "Shared/Portfolio/PortfolioIO/**",
-        "Checks/IO/**"
+        "src/Shared/Portfolio/PortfolioIO/**",
+        "tests/Checks/IO/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "io"
       },
-      "guide": "Shared/Portfolio/PortfolioIO/AGENTS.md",
+      "guide": "src/Shared/Portfolio/PortfolioIO/AGENTS.md",
       "risk": "normal",
       "view_checks": false
     },
     {
       "id": "persistence",
       "paths": [
-        "Shared/Portfolio/PortfolioPersistence/**",
-        "Shared/Portfolio/CSQLite/**",
-        "Checks/Persistence/**"
+        "src/Shared/Portfolio/PortfolioPersistence/**",
+        "src/Shared/Portfolio/CSQLite/**",
+        "tests/Checks/Persistence/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "persistence"
       },
-      "guide": "Shared/Portfolio/PortfolioPersistence/AGENTS.md",
+      "guide": "src/Shared/Portfolio/PortfolioPersistence/AGENTS.md",
       "risk": "high",
       "view_checks": false
     },
     {
       "id": "market",
       "paths": [
-        "Shared/Portfolio/PortfolioMarketData/**",
-        "Checks/MarketData/**"
+        "src/Shared/Portfolio/PortfolioMarketData/**",
+        "tests/Checks/MarketData/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "market,authentication"
       },
-      "guide": "Shared/Portfolio/PortfolioMarketData/AGENTS.md",
+      "guide": "src/Shared/Portfolio/PortfolioMarketData/AGENTS.md",
       "risk": "normal",
       "view_checks": false
     },
     {
       "id": "authentication",
       "paths": [
-        "Checks/Authentication/**"
+        "tests/Checks/Authentication/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "authentication"
       },
-      "guide": "Checks/AGENTS.md",
+      "guide": "tests/Checks/AGENTS.md",
       "risk": "normal",
       "view_checks": false
     },
     {
       "id": "private",
       "paths": [
-        "Checks/Private/**"
+        "tests/Checks/Private/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "private"
       },
-      "guide": "Checks/AGENTS.md",
+      "guide": "tests/Checks/AGENTS.md",
       "risk": "normal",
       "view_checks": false
     },
     {
       "id": "app",
       "paths": [
-        "macOS/CockpitApp/**",
-        "macOS/CockpitLauncher/**",
-        "macOS/ViewChecks/**"
+        "src/macOS/CockpitApp/**",
+        "src/macOS/CockpitLauncher/**",
+        "tests/macOS/ViewChecks/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "macOS/CockpitApp/AGENTS.md",
+      "guide": "src/macOS/CockpitApp/AGENTS.md",
       "risk": "normal",
       "view_checks": true
     },
@@ -258,6 +259,8 @@
     {
       "id": "infrastructure",
       "paths": [
+        "src/**",
+        "tests/**",
         "Shared/**",
         "macOS/**",
         "iOS/**",
@@ -284,7 +287,8 @@
   "ci": {
     "platform_paths": {
       "iphone": [
-        "iOS/**",
+        "src/iOS/**",
+        "tests/iOS/**",
         "tools/build-phone.py",
         "tools/test-phone.py",
         "tools/phone_toolchain.py",
@@ -292,10 +296,11 @@
         ".github/factory/phone-scene-map.json"
       ],
       "macos": [
-        "macOS/**",
-        "Checks/**",
-        "Tests/**",
-        "Support/ReferenceCases/**",
+        "src/macOS/**",
+        "tests/macOS/**",
+        "tests/Checks/**",
+        "tests/Unit/**",
+        "tests/Support/ReferenceCases/**",
         "tools/build-native.py",
         "tools/build-dmg.py",
         "tools/check-native.py",
@@ -310,7 +315,7 @@
     "package_paths": [
       ".github/workflows/native.yml",
       "Package.swift",
-      "macOS/Resources/**",
+      "src/macOS/Resources/**",
       "ThirdParty/**",
       "tools/build-native.py",
       "tools/build-dmg.py",

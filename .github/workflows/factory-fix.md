@@ -44,7 +44,7 @@ safe-outputs:
     repositories: ["${{ github.event.repository.name }}"]
   push-to-pull-request-branch:
     required-labels: [factory, "factory:fix-ready"]
-    allowed-files: ["Shared/**", "macOS/**", "iOS/**", "Checks/**", "Tests/**", "CLI/**", "Support/**", "ThirdParty/**", "Package.swift", "tools/**", "reference/**", "docs/**", "factory/**", "README.md", "NOTICE", "AGENTS.md"]
+    allowed-files: ["src/**", "tests/**", "ThirdParty/**", "Package.swift", "tools/**", "reference/**", "docs/**", "factory/**", "README.md", "NOTICE", "AGENTS.md"]
     excluded-files: [".local/**", "work/**", "dist/**"]
     protected-files: request-review
     github-token-for-extra-empty-commit: app

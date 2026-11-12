@@ -210,7 +210,7 @@ jobs:
         if: matrix.views
         env:
           COCKPIT_EXAMPLE_XML: reference/synthetic.xml
-        run: python3 macOS/ViewChecks/check.py
+        run: python3 tests/macOS/ViewChecks/check.py
       - name: Build and verify the debug application
         if: ${{ !matrix.package }}
         run: python3 tools/build-native.py --debug
@@ -283,9 +283,9 @@ jobs:
             .local/phone-${{ matrix.sdk }}/Build/Intermediates.noindex
             .local/phone-${{ matrix.sdk }}/ModuleCache.noindex
             .local/phone-${{ matrix.sdk }}/SDKStatCaches.noindex
-          key: xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'iOS/**/*.pbxproj', 'iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-${{ github.sha }}
+          key: xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-${{ github.sha }}
           restore-keys: |
-            xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'iOS/**/*.pbxproj', 'iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-
+            xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-
       - name: Build the device app without signing
         if: matrix.sdk == 'iphoneos'
         env:
