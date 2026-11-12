@@ -103,7 +103,7 @@ Full compatibility with Portfolio Performance has not been established. Some sta
 
 ## Development and verification
 
-Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. Start with the [documentation index](docs/README.md), the [source layout](docs/contributing/architecture.md#source-layout) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](src/reference/synthetic.xml).
+Tests and builds are manual: run `python3 tools/dev.py verify` when you want to test and build the affected apps, or explicitly ask the agent to run the desired scope. Feature implementation and PR creation do not require automatic checks or completion verification. See the [manual execution policy](docs/contributing/development.md#manual-execution-policy). Start with the [documentation index](docs/README.md), the [source layout](docs/contributing/architecture.md#source-layout) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](src/reference/synthetic.xml).
 
 ## License
 

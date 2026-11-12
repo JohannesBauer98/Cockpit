@@ -17,6 +17,9 @@ Build output stays in `.local/phone-iphonesimulator` or `.local/phone-iphoneos`.
 
 ## Verify an iPhone change
 
+Verification is manual. Run these commands yourself or explicitly request
+them from the agent; implementing a change does not start tests or builds.
+
 Use **Open example portfolio** for the public synthetic data. The
 [portfolio guide](../../docs/guides/portfolios.md) explains the product workflows.
 

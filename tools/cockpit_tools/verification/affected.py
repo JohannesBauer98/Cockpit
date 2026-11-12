@@ -9,7 +9,7 @@ from .. import ROOT
 
 TOOLING = 'tools/cockpit_tools'
 MAC_BUILD_TOOLS = (
-    'tools/build-native.py', 'tools/native_icon.py', 'tools/native_bundle.py', 'tools/icon.swift',
+    'tools/build-mac.py', 'tools/native_icon.py', 'tools/native_bundle.py', 'tools/icon.swift',
     *(f'{TOOLING}/macos/{name}' for name in ('build.py', 'bundle.py', 'icon.py', 'icon.swift')),
 )
 MAC_DMG_TOOLS = ('tools/build-dmg.py', f'{TOOLING}/release/dmg.py')
@@ -39,7 +39,7 @@ MAC_APP_PATHS = ('src/macOS/**', 'src/Shared/App/**', 'tests/macOS/**')
 PACKAGE_PATHS = (
     '.github/workflows/native.yml', 'Package.swift', 'src/macOS/Resources/**',
     'ThirdParty/**', *MAC_BUILD_TOOLS, *MAC_DMG_TOOLS, *SHARED_ENTRY_TOOLS,
-    'tools/native_toolchain.py', f'{TOOLING}/toolchain.py',
+    f'{TOOLING}/toolchain.py',
     'tools/release-native.py', 'tools/package-native.py', 'tools/native_release.py', f'{TOOLING}/release/**',
     'tools/oracle/upstream.json', 'LICENSE', 'NOTICE',
 )

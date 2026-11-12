@@ -169,10 +169,16 @@ not verify iOS controls or interactions.
 
 Copy these five items into the change report or PR description for a UI change. Mark each **Verified**, **Not applicable**, or **Open**, with a short explanation. For verified items, state what was actually checked; for open items, describe the limitation and follow-up.
 
+The checklist does not authorize tests, builds, app launches, or screenshot
+capture. Apply the [manual execution policy](development.md#manual-execution-policy).
+When execution was not requested, mark runtime-dependent items **Open — not
+run; manual verification pending**. They do not block implementation handoff
+or PR creation.
+
 - **Components and patterns:** Existing shared components and page, table, and dialog patterns used; new shared patterns documented.
 - **Languages and values:** English and German checked, including longer labels and shared financial/date formatting where applicable.
 - **Privacy:** Visible and hidden values checked in the affected views, charts, tooltips, accessibility output, and editors where applicable.
 - **Content states:** Relevant empty, loading, validation, warning, and failure states checked.
 - **Layout and access:** Affected workflows checked in both running apps. Check resizing, keyboard navigation and focus on Mac; check touch, small widths and Dynamic Type on iPhone. Check Light/Dark and accessible labels on both. Record the sizes, device and interactions exercised.
 
-Run the relevant [verification checks](verification.md#check-layers) and build the app. Headless view checks establish app and presentation logic; they do not establish window layout, focus, keyboard, or VoiceOver behavior. Exercise the affected workflow visibly in an isolated portfolio. Follow the [screenshot scene workflow](screenshots.md#local-screenshot-scenes) for changed views and use synthetic data for public images. Screenshots document the captured layout; record interactive checks separately.
+When explicitly requested, run the relevant [verification checks](verification.md#check-layers), build the app, or exercise the affected workflow visibly in an isolated portfolio, within the requested scope. Headless view checks establish app and presentation logic; they do not establish window layout, focus, keyboard, or VoiceOver behavior. Maintain the scenes for changed views; use the [screenshot scene workflow](screenshots.md#local-screenshot-scenes) when capture is requested and synthetic data for public images. Screenshots document the captured layout; record interactive checks separately.
