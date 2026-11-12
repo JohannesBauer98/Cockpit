@@ -1,11 +1,21 @@
 # Documentation
 
+## Use Cockpit
+
 | I want to… | Start here |
 | --- | --- |
-| Try Cockpit or open a portfolio | [Mac quickstart](QUICKSTART.md) · [iPhone and linked files](../src/iOS/README.md) |
-| Find out what can be imported | [Import formats and limits](IMPORT_GAPS.md) |
-| Find the right place for a code change | [Architecture](ARCHITECTURE.md) · [Source layout](SOURCE_LAYOUT.md) |
-| Build, test or package locally | [Development](DEVELOPMENT.md) · [Command reference](../tools/README.md) |
-| Design or check a screen | [UI guidelines](UI_GUIDELINES.md) · [Mac and iPhone workflow coverage](IPHONE_PARITY.md) |
-| Reproduce a test or Portfolio Performance comparison | [Verification](VERIFICATION.md) · [Reference inputs and evidence](../src/reference/README.md) |
-| Understand a PR check or publish a release | [CI and releases](../.github/WORKFLOWS.md) |
+| Install Cockpit and try an example on Mac | [Mac quickstart](QUICKSTART.md) |
+| Open, share, back up or recover a portfolio on Mac or iPhone | [Manage portfolios](guides/portfolios.md) |
+| Check whether my file can be imported | [Import formats and limits](guides/import-formats.md) |
+
+## Contribute to Cockpit
+
+| I want to… | Start here |
+| --- | --- |
+| Build locally and make a change | [Development](contributing/development.md) · [Developer commands](../tools/README.md) |
+| Find the target that owns a change | [Architecture and source layout](contributing/architecture.md#source-layout) |
+| Design or check an interface | [UI guidelines](contributing/ui-guidelines.md) · [Mac and iPhone workflow coverage](contributing/workflow-coverage.md) |
+| Choose a check or reproduce a Portfolio Performance comparison | [Verification](contributing/verification.md) · [Reference cases and evidence](../src/reference/README.md) |
+| Capture screenshots with synthetic data | [Screenshots](contributing/screenshots.md) |
+| Store or clean up local inputs and results | [Workspace storage](contributing/workspace-storage.md) |
+| Understand a PR check or package a release | [CI and releases](../.github/WORKFLOWS.md) |

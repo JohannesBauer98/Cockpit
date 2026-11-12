@@ -26,4 +26,4 @@ Run these commands from the repository root.
 | `python3 tools/package-native.py <new-directory>` | Package a committed checkpoint and its matching app and source |
 | `python3 tools/run-native.py PortfolioCLI <command>` | Run a developer command with the project Swift toolchain |
 
-`build-native.py` defines the default application version and build number. Both build scripts accept `--version MAJOR.MINOR.PATCH` for a version tag. See the [development guide](../docs/DEVELOPMENT.md) for local inputs and release workflows.
+`build-native.py` defines the default application version and build number. Both build scripts accept `--version MAJOR.MINOR.PATCH` for a version tag. See the [development guide](../docs/contributing/development.md) for local setup and [CI and releases](../.github/WORKFLOWS.md#package-a-local-release-candidate) for packaging.

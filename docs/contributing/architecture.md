@@ -2,7 +2,7 @@
 
 Cockpit has separate SwiftUI interfaces for Mac and iPhone with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
 
-The [source layout](SOURCE_LAYOUT.md) locates each target under Shared, macOS, or iOS.
+The [source layout](#source-layout) locates each target under Shared, macOS, or iOS.
 
 ## Dependency boundaries
 
@@ -98,11 +98,7 @@ For PDF batches, share the security context across successful parses and keep ea
 
 CSV preview applies each complete row to a temporary candidate. Failed rows leave the candidate unchanged and errors remain visible at batch level. Trade pairs share a `crossEntryId`. Their account side has zero shares and empty units. Preview confirmation validates identity and revision, duplicates, and XML compatibility where applicable before an atomic SQLite write.
 
-See [Import coverage and boundaries](IMPORT_GAPS.md) for format contracts and [Verification](VERIFICATION.md) for the original comparison workflow.
-
-## Native verification
-
-Local verification and CI select the affected platforms with `tools/affected-checks.py`. Module-local check types implement `CheckSuite`; generated registries compose those types without naming individual suites in the runner. View smoke scenarios use `ViewCheckSuite` and a generated registry. The full gate retains the same summary format required by release tooling.
+See [Import coverage and boundaries](../guides/import-formats.md) for format contracts and [Verification](verification.md) for the original comparison workflow.
 
 ## Import target boundaries
 
@@ -119,3 +115,54 @@ BookingsStore, PlanningStore and ImportStore implement their existing operations
 The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `src/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides, an oversized AppModel and dependencies that cross the platform boundaries. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
 
 DashboardReports was reviewed: it assembles localized widget output, warnings and chart presentation around Core reporting engines. It remains in shared presentation rather than making Core depend on application localization. The existing financial algorithms and PP comparisons are unchanged. Shared dashboard and editor dependencies are extracted by declaration; screens remain owned by their feature.
+
+## Source layout
+
+[Package.swift](../../Package.swift) lives at the repository root and defines the targets for macOS 14 and iOS 17 or later. Application sources and public reference data live under `src/`; verification code lives under `tests/`. Run development commands from the repository root.
+
+```text
+src/
+  Shared/       Portfolio modules, import adapters and shared app behavior
+  macOS/        Mac launcher, interface, features and resources
+  iOS/          iPhone Xcode project, interface, resources and preview host
+  CLI/          Developer command-line executable
+  reference/    Public fixtures, independent expectations and historical evidence
+tests/
+  Unit/         SwiftPM XCTest targets
+  Checks/       Executable module checks
+  macOS/        Mac view and integration checks
+  iOS/          iPhone simulator UI tests
+  Support/      Reference-case loader shared by verification targets
+tools/          Build, verification, generation and oracle commands
+docs/           Maintained contributor and product documentation
+```
+
+| Location | Responsibility |
+| --- | --- |
+| [src/Shared/](../../src/Shared/README.md) | Portfolio rules, storage, import adapters, shared app state, translations and charts. |
+| [src/macOS/](../../src/macOS/CockpitApp/README.md) | Mac launcher, shell, desktop features, design system and resources. |
+| [src/iOS/](../../src/iOS/README.md) | iPhone Xcode project, app resources, [UI features](../../src/iOS/CockpitPhoneUI/README.md) and preview host. |
+| [tests/Checks/](../../tests/Checks/README.md) and [tests/Unit/](../../tests/Unit/README.md) | Executable module checks and XCTest coverage for portfolio behavior. |
+| [tests/macOS/ViewChecks/](../../tests/macOS/ViewChecks/README.md) and [tests/iOS/CockpitPhoneUITests/](../../tests/iOS/CockpitPhoneUITests) | Mac view/integration checks and iPhone simulator UI tests. |
+| [tests/Support/ReferenceCases/](../../tests/Support/ReferenceCases/README.md) | Fixture lookup for verification; never linked into the apps. |
+| [src/reference/](../../src/reference/README.md) | Public verification inputs and historical evidence; outside Swift source targets. |
+| [src/CLI/](../../src/CLI/README.md) | Developer executable. |
+| [NOTICE](../../NOTICE) | Bundled licensing and attribution. |
+
+For an import, put the parser under Shared, its common preview and destination state under
+`src/Shared/App/FeatureState/Imports`, and the two interfaces under their respective
+`Features/Imports` directories. Both apps depend on Shared. Keep app targets independent
+of each other and keep Shared independent of both apps. The Mac discovers feature targets
+automatically. The iPhone feature folders are part of the single `CockpitPhoneUI` target.
+
+Use the [repository build tools](../../tools/README.md) to select the same SDK and caches for the apps and checks.
+
+Keep target names and dependency boundaries in `Package.swift`. Mac feature directories
+remain separate targets; iPhone features remain inside `CockpitPhoneUI`. Localization
+stays with `src/Shared/App/AppContracts/Resources`, and platform resources stay with
+their app. Local `AGENTS.md` and `README.md` files stay beside the code they describe.
+
+Private inputs and development output belong under `.local/`, upstream source and
+experiments under `work/`, and release output under `dist/`. None belongs under `src/`
+or `tests/`. Historical reference artifacts retain the paths recorded by their original
+runs; they are not instructions for the current layout.
