@@ -23,7 +23,7 @@ PLATFORM_PATHS = {
         'src/macOS/**', 'tests/macOS/**', 'tests/Checks/**', 'tests/Unit/**',
         'tests/Support/ReferenceCases/**', *MAC_BUILD_TOOLS, *MAC_DMG_TOOLS,
         'tools/check-native.py', f'{TOOLING}/verification/native.py',
-        'tools/capture-screenshots.py', f'{TOOLING}/macos/capture.py', '.github/workflows/pr-screenshots.yml',
+        'tools/capture-screenshots.py', f'{TOOLING}/macos/capture.py',
         'tools/verify-mac.py', f'{TOOLING}/verification/macos.py',
         'tools/native_checks.py', f'{TOOLING}/verification/mac_checks.py',
         'tools/test_native_builds.py', 'tests/Tooling/test_native_builds.py', 'tests/Support/BuildProducts/**',
