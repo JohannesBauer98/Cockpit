@@ -22,13 +22,13 @@ if it asks before quitting.
 
 ## Application icon and repeated checks
 
-App builds copy the pre-rendered `macOS/Resources/Cockpit.icns` without invoking
+App builds copy the pre-rendered `src/macOS/Resources/Cockpit.icns` without invoking
 Swift for the icon. After changing `tools/icon.swift` or `tools/native_icon.py`, run
 `python3 tools/native_icon.py` and commit both generated files under
-`macOS/Resources/`. The build validates their fingerprints and stops with a
+`src/macOS/Resources/`. The build validates their fingerprints and stops with a
 regeneration command if the asset is missing or stale.
 
-`python3 macOS/ViewChecks/check.py` builds `PortfolioViewChecks` once, then launches
+`python3 tests/macOS/ViewChecks/check.py` builds `PortfolioViewChecks` once, then launches
 that executable separately for the fresh-language, German, and English checks.
 Each launch retains its startup language settings and the shared toolchain environment.
 
@@ -84,7 +84,7 @@ it leaves the Mac app closed.
 
 ```sh
 python3 tools/dev.py verify --open --base origin/main
-python3 tools/dev.py verify iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift
+python3 tools/dev.py verify src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift
 ```
 
 Each development step prints its elapsed time. SwiftPM still evaluates source changes on every build. The packager reuses an app only when input content, bundle content, permissions and code signature match; otherwise it assembles and signs a fresh staging bundle before replacing the old app. Removed resources disappear, and failed signing preserves the previous app. The tracked icon and one-build language runner described above remain in use.
@@ -95,7 +95,7 @@ The executable Swift suite and headless view checks work with the local Command 
 
 ## Build and test the iPhone app
 
-Select full Xcode with iOS support. To run the app interactively, open `iOS/CockpitPhone.xcodeproj` and choose the `CockpitPhone` scheme. From the repository root:
+Select full Xcode with iOS support. To run the app interactively, open `src/iOS/CockpitPhone.xcodeproj` and choose the `CockpitPhone` scheme. From the repository root:
 
 ```sh
 python3 tools/build-phone.py
@@ -108,7 +108,7 @@ uses a new database directory per test and the bundled public portfolio.
 Use `--workers 1` for a serial run, `--only <method>` for focused tests, or
 `--simulator <UDID>` for an existing dedicated test device.
 CI uses the same runner. The [iPhone workflow inventory](IPHONE_PARITY.md)
-tracks what still needs visible coverage. See the [iPhone guide](../iOS/README.md)
+tracks what still needs visible coverage. See the [iPhone guide](../src/iOS/README.md)
 for development signing. `python3 tools/capture-phone.py` can render the debug
 scene catalog at iPhone width on Mac; pass `--simulator <UDID> --app <path>`
 to capture from the dedicated simulator. Both modes use synthetic data.
@@ -172,7 +172,7 @@ locally.
 
 The `app.presentation` entry is an explicit allowlist of audited styling, chart-height, heading, translation and declarative scene-map files. Changes confined to these files run the **complete** headless view suite (including localization, privacy and app-state checks) and build/sign the debug app; they omit separate native business-rule execution. A changed State file, unaudited view, shared financial component or contract promotes the combined plan to its owning checks. Never add a screen to this allowlist merely because it lives in `Views/`; first check its data mutations, report calculations and imports. New behavior must retain owning native regressions. UI scene updates, both launch languages and an isolated visible smoke test remain required for UI changes.
 
-The `docs.prose` entry allows only the listed README, Quickstart and PNG images to omit both app builds. Python/Node tooling tests and ownership validation still run on Linux. Contributor instructions, reference cases and unknown paths do not get this exemption. An empty diff selects full verification; an invalid/missing base or unowned path fails planning. Renames are considered as deletion plus addition, so neither side can hide required checks. The legacy `native/**` ownership fallback remains high-risk so comparisons against revisions before the root layout migration still select both app gates.
+The `docs.prose` entry allows only the listed README, Quickstart and PNG images to omit both app builds. Python/Node tooling tests and ownership validation still run on Linux. Contributor instructions, reference cases and unknown paths do not get this exemption. An empty diff selects full verification; an invalid/missing base or unowned path fails planning. Renames are considered as deletion plus addition, so neither side can hide required checks. Legacy root paths (`Shared/**`, `macOS/**`, `iOS/**`, `Checks/**`, `Tests/**`, `CLI/**`, `Support/**` and `native/**`) retain high-risk ownership so deletion sides of layout migrations still select both app gates. Current code lives under `src/` and `tests/`.
 
 Core changes select the full native gate because every adapter depends on its model and numeric contracts. Market-data changes select authentication checks as well as provider checks. Both also run the app integration suite; runtime selection must cover consumers, not just the directory that changed.
 
@@ -191,7 +191,7 @@ python3 tools/affected-checks.py --full --platform iphone --ci
 python3 tools/affected-checks.py --full --matrix
 python3 tools/affected-checks.py --package --matrix
 PP_CHECK_SUITES=io.pdf.comdirect python3 tools/check-native.py
-PP_VIEW_SUITES=imports.pdfimportreview python3 macOS/ViewChecks/check.py
+PP_VIEW_SUITES=imports.pdfimportreview python3 tests/macOS/ViewChecks/check.py
 python3 -m unittest discover -s tools -p 'test_factory.py'
 ```
 
@@ -199,7 +199,7 @@ Native suites implement `CheckSuite` in their owning check file. Add a unique do
 
 Reference work packages live under `reference/cases/`. Run `python3 tools/generate-reference-catalog.py --check` to validate manifest ownership, checksums and registered suites. `tools/new.py case <domain>/<id> --module <module> --suite <suite>` creates a pending case from the template. Existing PP source labels resolve through generated aliases; new checks should use logical case IDs and artifact keys.
 
-PDF adapters live in `Shared/Importers/PDF`. Start one with `python3 tools/new.py pdf-adapter NewBank --module io.pdf --suite io.pdf.newbank`; it creates the adapter, its check and its pending reference case in their owning folders. Choose an unused dispatch priority before the fallback. Regenerate `tools/generate-pdf-registry.py`, the check registry and the reference catalog before running the focused suite. `PP_CHECK_SUITES=io.pdf.dispatch python3 tools/check-native.py` checks frozen routing, allowed overlaps and input hashes.
+PDF adapters live in `src/Shared/Importers/PDF`. Start one with `python3 tools/new.py pdf-adapter NewBank --module io.pdf --suite io.pdf.newbank`; it creates the adapter, its check and its pending reference case in their owning folders. Choose an unused dispatch priority before the fallback. Regenerate `tools/generate-pdf-registry.py`, the check registry and the reference catalog before running the focused suite. `PP_CHECK_SUITES=io.pdf.dispatch python3 tools/check-native.py` checks frozen routing, allowed overlaps and input hashes.
 
 ## Create a feature work package
 
@@ -207,10 +207,10 @@ PDF adapters live in `Shared/Importers/PDF`. Start one with `python3 tools/new.p
 python3 tools/new.py feature ExampleFeature
 python3 tools/generate-view-registry.py
 python3 tools/check-app-boundaries.py
-PP_VIEW_SUITES=view.examplefeature python3 macOS/ViewChecks/check.py
+PP_VIEW_SUITES=view.examplefeature python3 tests/macOS/ViewChecks/check.py
 ```
 
-The template creates State, Views, a local guide and a smoke suite under `macOS/ViewChecks/ExampleFeature`. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the Mac screen in AppShell and add its iPhone workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Put shared workflow state under FeatureState, value formatting and editor rules in AppPresentation, and shared Swift Charts views in AppCharts. Keep Mac layout components in DesignSystem and financial rules in Core. Localization resources live under Shared/App/AppContracts/Resources.
+The template creates State, Views, a local guide and a smoke suite under `tests/macOS/ViewChecks/ExampleFeature`. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the Mac screen in AppShell and add its iPhone workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Put shared workflow state under FeatureState, value formatting and editor rules in AppPresentation, and shared Swift Charts views in AppCharts. Keep Mac layout components in DesignSystem and financial rules in Core. Localization resources live under src/Shared/App/AppContracts/Resources.
 
 Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
 
@@ -230,7 +230,7 @@ Historical reference evidence and upstream financial labels retain their recorde
 
 ## Software factory and screenshot scenes
 
-See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `macOS/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. For an explicit local scene selection, pass a file containing `<!-- factory:screenshots dashboard payments@de -->` with `--body-file`; launch renders in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `src/macOS/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `src/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. For an explicit local scene selection, pass a file containing `<!-- factory:screenshots dashboard payments@de -->` with `--body-file`; launch renders in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
 
 ## README screenshots
 
@@ -264,7 +264,7 @@ content images omit the 52-point title bar and 23-point status bar and use
 its shadow; window IDs vary by session. Save PNGs under `docs/images/`, resize to
 a common width, and optimize losslessly or with a visually checked palette,
 aiming below 500 KB per image. Extract `app-icon.png` from the 256-pixel PNG
-representation in `macOS/Resources/Cockpit.icns`; do not redraw the icon.
+representation in `src/macOS/Resources/Cockpit.icns`; do not redraw the icon.
 Inspect every final image and the README rendering before committing.
 
 ## Workspace storage

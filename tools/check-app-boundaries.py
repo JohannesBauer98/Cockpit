@@ -20,7 +20,15 @@ def imports(source: Path) -> set[str]:
 
 def validate_target_boundaries(targets):
     """Reject platform edges even if no source file imports the dependency yet."""
-    scopes = {target['name']: (target.get('path') or '').partition('/')[0] for target in targets}
+    def scope(target):
+        parts = Path(target.get('path') or '').parts
+        if len(parts) >= 2 and parts[0] == 'src':
+            return parts[1]
+        if len(parts) >= 2 and parts[:2] == ('tests', 'macOS'):
+            return 'macOS'
+        return parts[0] if parts else ''
+
+    scopes = {target['name']: scope(target) for target in targets}
     allowed = {'Shared': {'Shared'}, 'macOS': {'Shared', 'macOS'}, 'iOS': {'Shared', 'iOS'}}
     for target in targets:
         name = target['name']
@@ -36,12 +44,12 @@ def validate_target_boundaries(targets):
 
 
 def validate(root=ROOT):
-    app = root / 'macOS/CockpitApp'
+    app = root / 'src/macOS/CockpitApp'
     features = app / 'Features'
-    portable = root / 'Shared/App/FeatureState'
-    presentation = root / 'Shared/App/AppPresentation'
-    shared = root / 'Shared'
-    phone = root / 'iOS/CockpitPhoneUI'
+    portable = root / 'src/Shared/App/FeatureState'
+    presentation = root / 'src/Shared/App/AppPresentation'
+    shared = root / 'src/Shared'
+    phone = root / 'src/iOS/CockpitPhoneUI'
     names = []
     for feature in sorted(features.iterdir()):
         if not feature.is_dir() or not list(feature.rglob('*.swift')):
@@ -69,7 +77,7 @@ def validate(root=ROOT):
     for directory, forbidden, reject_features in [
         (shared, mac_modules | phone_modules, True),
         (phone, mac_modules, True),
-        (root / 'macOS', phone_modules, False),
+        (root / 'src/macOS', phone_modules, False),
     ]:
         for source in directory.rglob('*.swift'):
             modules = imports(source)

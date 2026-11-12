@@ -51,12 +51,12 @@ def capture_plan(body, changed_files, mapping):
         return {'required': False, 'selection': []}
     selection = select_scenes(body, mac_paths, mapping)
     # Decide before allocating a Mac. Unknown/root paths retain launch coverage.
-    visual = ['Shared/**', 'macOS/**', 'iOS/**', 'CLI/**', 'Support/**', 'ThirdParty/**',
+    visual = ['src/Shared/**', 'src/macOS/**', 'src/iOS/**', 'src/CLI/**', 'tests/Support/**', 'ThirdParty/**',
               'Package.swift', 'reference/**', 'tools/capture-screenshots.py',
               'tools/build-native.py', 'tools/native_toolchain.py', 'tools/native_bundle.py', 'tools/native_icon.py',
               'tools/icon.swift', '.github/factory/scene-map.yml']
     nonvisual = ['docs/**', 'tools/**', 'factory/**', '.github/**', 'README.md']
-    tests = ['Checks/**', 'Tests/**', 'macOS/ViewChecks/**']
+    tests = ['tests/Checks/**', 'tests/Unit/**', 'tests/macOS/ViewChecks/**']
     # A Mac request cannot allocate a Mac for an otherwise phone-only diff.
     explicit = len(mac_paths) == len(changed_files) and re.search(r'<!--\s*factory:screenshots\s+', body)
     required = bool(explicit) or not changed_files
@@ -136,7 +136,7 @@ def png_info(data):
 def has_scene_entrypoint(project):
     # The base of a layout migration can still have the original source path.
     return any((project / folder / "ScreenshotScenes.swift").is_file() for folder in (
-        "macOS/CockpitApp", "native/macOS/CockpitApp", "native/Sources/CockpitApp",
+        "src/macOS/CockpitApp", "macOS/CockpitApp", "native/macOS/CockpitApp", "native/Sources/CockpitApp",
     ))
 
 

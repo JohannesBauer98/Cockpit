@@ -11,7 +11,7 @@ MODULES = ('Core', 'IO', 'Persistence', 'MarketData', 'Authentication', 'Private
 def generate(check: bool = False) -> None:
     stale, names = [], set()
     for module in MODULES:
-        directory = ROOT / 'Checks' / module
+        directory = ROOT / 'tests/Checks' / module
         suites = []
         for path in sorted(directory.rglob('*.swift')):
             source = path.read_text()

@@ -150,11 +150,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_fixture_and_source_changes_invalidate_run_but_private_work_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('Shared', 'reference', 'tools', '.local', 'work', 'dist'):
-                (root / name).mkdir()
-            swift = root / 'Shared/App.swift'
+            for name in ('src/Shared', 'reference', 'tools', '.local', 'work', 'dist'):
+                (root / name).mkdir(parents=True)
+            swift = root / 'src/Shared/App.swift'
             fixture = root / 'reference/test.json'
-            localization = root / 'macOS/Resources/en.lproj/Localizable.strings'
+            localization = root / 'src/macOS/Resources/en.lproj/Localizable.strings'
             localization.parent.mkdir(parents=True)
             swift.write_text('old')
             fixture.write_text('{}')
@@ -178,7 +178,15 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_root_package_and_each_source_tree_invalidate_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            paths = ['Package.swift', *(f'{name}/Example.swift' for name in release.PACKAGE_DIRECTORIES)]
+            paths = [
+                'Package.swift', 'src/Shared/Portfolio/PortfolioCore/Example.swift',
+                'src/macOS/CockpitApp/Example.swift', 'src/iOS/CockpitPhoneUI/Example.swift',
+                'src/CLI/main.swift', 'tests/Checks/Core/Example.swift',
+                'tests/Unit/PortfolioCoreTests/Example.swift',
+                'tests/macOS/ViewChecks/Example.swift',
+                'tests/iOS/CockpitPhoneUITests/Example.swift',
+                'tests/Support/ReferenceCases/Example.swift', 'ThirdParty/Example.swift',
+            ]
             for name in paths:
                 with self.subTest(path=name):
                     path = root / name

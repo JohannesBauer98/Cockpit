@@ -27,8 +27,8 @@ def screenshot_plan(changed_files, mapping):
     policy = platform_policy(ROOT)
     paths = [path for path in changed_files if 'iphone' in path_platforms(path, policy)
              and not path.endswith('.md')
-             and not fnmatchcase(path, 'iOS/CockpitPhoneUITests/**')]
-    visual = ('Shared/**', 'iOS/**', 'Package.swift',
+             and not fnmatchcase(path, 'tests/iOS/CockpitPhoneUITests/**')]
+    visual = ('src/Shared/**', 'src/iOS/**', 'Package.swift',
               'reference/synthetic.xml', 'tools/capture-phone.py', 'tools/phone_toolchain.py',
               '.github/factory/phone-scene-map.json')
     scenes = {scene for pattern, values in mapping.items() for scene in values
