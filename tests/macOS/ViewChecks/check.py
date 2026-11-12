@@ -4,9 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
-from native_checks import validate_inputs, run_view_checks
-from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools.cockpit_tools.verification.mac_checks import validate_inputs, run_view_checks
+from tools.cockpit_tools import ROOT
+from tools.cockpit_tools.toolchain import macos_sdk, swift_environment, swiftpm_command
 
 
 def main():

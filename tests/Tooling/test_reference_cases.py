@@ -1,19 +1,12 @@
 """Check manifest lookup, and preserved migration bytes."""
 import hashlib
-import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-from reference_cases import ReferenceCase, reference_url, reference_glob
-
-ROOT=Path(__file__).resolve().parents[1]
-
-
-def load(name):
-    spec=importlib.util.spec_from_file_location(name, ROOT/'tools'/(name+'.py'))
-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-    return module
+from tools.cockpit_tools import ROOT
+from tools.cockpit_tools.reference import catalog, migration
+from tools.cockpit_tools.reference.cases import ReferenceCase, reference_url, reference_glob
 
 
 class ReferenceTests(unittest.TestCase):
@@ -52,7 +45,6 @@ class ReferenceTests(unittest.TestCase):
         import io
         import tarfile
         from unittest.mock import patch
-        migration=load('migrate-reference')
         original=b'original runner'
         revised=b'relocated runner'
         archive=io.BytesIO()
@@ -60,8 +52,7 @@ class ReferenceTests(unittest.TestCase):
             member=tarfile.TarInfo('reference/runner.py')
             member.size=len(original)
             tar.addfile(member,io.BytesIO(original))
-        with tempfile.TemporaryDirectory() as temporary:
-            migration.ROOT=Path(temporary)
+        with tempfile.TemporaryDirectory() as temporary, patch.object(migration, 'ROOT', Path(temporary)):
             (migration.ROOT/'runner.py').write_bytes(revised)
             plan={'source_commit':'snapshot','moves':{'reference/runner.py':'runner.py'}}
             with patch.object(migration.subprocess,'check_output',return_value=archive.getvalue()):
@@ -81,7 +72,7 @@ class ReferenceTests(unittest.TestCase):
         with self.assertRaises(KeyError):reference_url('unknown-input.txt')
 
     def test_catalog_consistency(self):
-        load('generate-reference-catalog').generate(check=True)
+        catalog.generate(check=True)
 
 
 if __name__=='__main__':unittest.main()
