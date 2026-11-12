@@ -7,6 +7,6 @@
 | Find the right place for a code change | [Architecture](ARCHITECTURE.md) · [Source layout](SOURCE_LAYOUT.md) |
 | Build, test or package locally | [Development](DEVELOPMENT.md) · [Command reference](../tools/README.md) |
 | Design or check a screen | [UI guidelines](UI_GUIDELINES.md) · [Mac and iPhone workflow coverage](IPHONE_PARITY.md) |
-| Reproduce a test or Portfolio Performance comparison | [Verification](VERIFICATION.md) · [Reference inputs and evidence](../reference/README.md) |
+| Reproduce a test or Portfolio Performance comparison | [Verification](VERIFICATION.md) · [Reference inputs and evidence](../src/reference/README.md) |
 | Understand a PR check or publish a release | [CI and releases](../.github/WORKFLOWS.md) |
 | Configure or operate the Factory | [Software Factory](SOFTWARE_FACTORY.md) |

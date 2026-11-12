@@ -33,15 +33,15 @@ def native_source_hash(root: Path) -> str:
 def verification_inputs(root: Path) -> dict[str, str]:
     """Track tests and fixtures too, so changing evidence during a run invalidates it."""
     paths = [root / 'README.md', root / 'AGENTS.md', *package_files(root)]
-    for directory in ('reference', 'tools', 'docs', 'factory'):
+    for directory in ('tools', 'docs', 'factory'):
         paths.extend((root / directory).rglob('*'))
     result = {}
     for path in sorted(paths):
         relative = path.relative_to(root)
         if not path.is_file() or any(part.startswith('.') or part == '__pycache__' for part in relative.parts):
             continue
-        if (relative.as_posix() == 'reference/native-checkpoint.json'
-            or relative.as_posix().startswith('reference/cases/evidence/checkpoint/')
+        if (relative.as_posix() == 'src/reference/native-checkpoint.json'
+            or relative.as_posix().startswith('src/reference/cases/evidence/checkpoint/')
             or path.suffix == '.pyc'):
             continue
         if path.is_symlink():

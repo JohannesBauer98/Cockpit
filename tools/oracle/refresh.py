@@ -73,7 +73,7 @@ def differences(before, after, path=""):
 class Refresh:
     def __init__(self):
         self.by_hash = defaultdict(list)
-        tracked = subprocess.check_output(["git", "ls-files", "-z", "reference"], cwd=ROOT).decode().split("\0")
+        tracked = subprocess.check_output(["git", "ls-files", "-z", "src/reference"], cwd=ROOT).decode().split("\0")
         for name in filter(None, tracked):
             path = ROOT / name
             if path.is_file() and ".pp-" not in path.name:
@@ -185,7 +185,7 @@ def main():
     refresher = Refresh()
     args.output.mkdir(parents=True, exist_ok=True)
     baseline = json.loads((ROOT / "tools/oracle/upstream.json").read_text())["version"]
-    files = sorted((ROOT / "reference/cases").rglob(f"*.pp-{baseline}.json"))
+    files = sorted((ROOT / "src/reference/cases").rglob(f"*.pp-{baseline}.json"))
     results = []
     for source in files:
         stem = source.name.split(".pp-")[0]
