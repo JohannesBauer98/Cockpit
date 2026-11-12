@@ -104,13 +104,18 @@ import UniformTypeIdentifiers
       defer { if identity == documentIdentity { exchangeRatesUpdating = false } }
       do {
         let rates = try await downloadECBRates()
+        if quoteUpdating { await quoteTask?.value }
         guard !Task.isCancelled, identity == documentIdentity else { return }
-        let changed = document.exchangeRates != rates
-        let saved = updateDocument("EZB-Wechselkurse aktualisiert") { document in
-          document.exchangeRates = rates
+        let additions = missingExchangeRates(rates, from: document.exchangeRates)
+        var saved = true
+        if !additions.isEmpty {
+          let message = L10n.text("Exchange rates updated")
+          saved = updateDocument(message, statusMessage: message) { document in
+            document.exchangeRates = (document.exchangeRates ?? []) + additions
+          }
         }
         marketDataActivity.exchangeRates.finish(
-          at: Date(), succeeded: saved, changed: saved && changed)
+          at: Date(), succeeded: saved, changed: saved && !additions.isEmpty)
         saveMarketDataActivity()
       } catch {
         guard !Task.isCancelled, identity == documentIdentity else { return }

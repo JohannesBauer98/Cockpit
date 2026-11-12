@@ -42,8 +42,11 @@ package struct QuoteUpdateBatch {
         do {
           try Task.checkCancellation()
           let (token, key) = try await access(for: security)
+          let start = mode == .historical
+            ? min("2000-01-01", security.prices.map(\.date).min() ?? "2000-01-01")
+            : quoteHistoryStart(for: security, asOf: today)
           let result = try await quoteDownloads.historical(
-            security, quoteHistoryStart(for: security, asOf: today), token, key)
+            security, start, token, key)
           histories.append((security, result))
           messages += result.warnings.map {
             L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), $0)
@@ -99,13 +102,15 @@ package struct QuoteUpdateBatch {
     var accepted: Set<String> = []
     var historyCount = 0
     var latestCount = 0
-    // Merge latest first: an index-history basis migration can change its own
-    // source identity. Neither path overwrites the other price collection.
+    // Live data can change intraday, but never replaces a stored daily point.
     for (security, result) in latestQuotes {
       do {
         guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
           throw MarketDataError.invalid(L10n.text("The security has been removed."))
         }
+        let date = result.price.date
+        guard date <= today, updated.securities[index].latest.map({ date >= $0.date }) != false
+        else { continue }
         if try mergeDownloadedLatestQuote(
           result, snapshot: security, into: &updated.securities[index])
         {
@@ -122,12 +127,18 @@ package struct QuoteUpdateBatch {
         guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
           throw MarketDataError.invalid(L10n.text("The security has been removed."))
         }
-        let previous = updated.securities[index]
-        try mergeDownloadedQuotes(result, snapshot: security, into: &updated.securities[index], today: today)
-        if previous != updated.securities[index] {
+        let before = updated.securities[index].prices.count
+        try mergeDownloadedQuotes(
+          result, snapshot: security, into: &updated.securities[index], today: today,
+          missingCompletedDaysOnly: true)
+        let added = updated.securities[index].prices.count - before
+        if added > 0 {
           accepted.insert(security.id)
-          historyCount += result.prices.count
+          historyCount += added
         }
+      } catch is QuoteHistoryBasisConflict {
+        messages.append(L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security),
+          L10n.text("The provider changed the basis of its historical quotes. Existing quotes were kept; review the series before adding quotes.")))
       } catch {
         messages.append(L10n.text(
           "%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
