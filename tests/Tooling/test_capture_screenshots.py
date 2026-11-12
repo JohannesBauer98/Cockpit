@@ -1,13 +1,9 @@
 """Corrupt and blank screenshot regressions, without AppKit."""
-import importlib.util
-from pathlib import Path
 import struct
 import unittest
 import zlib
 
-spec = importlib.util.spec_from_file_location('capture', Path(__file__).with_name('capture-screenshots.py'))
-capture = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(capture)
+from tools.cockpit_tools.macos import capture
 
 def png(uniform=False, compression=6, blue=120):
     def chunk(kind, data):

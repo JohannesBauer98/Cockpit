@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from native_bundle import package_bundle
+from tools.cockpit_tools.macos import bundle
+from tools.cockpit_tools.macos.bundle import package_bundle
 
 
 class BundleCacheTests(unittest.TestCase):
@@ -34,7 +35,7 @@ class BundleCacheTests(unittest.TestCase):
         return package_bundle(self.bundle, self.files, info or self.info, self.cache)
 
     def test_unchanged_signed_bundle_is_verified_without_resigning(self):
-        with patch('native_bundle.subprocess.run', side_effect=self.sign) as run:
+        with patch.object(bundle.subprocess, 'run', side_effect=self.sign) as run:
             self.assertTrue(self.package())
             run.reset_mock()
             self.assertFalse(self.package())
@@ -42,7 +43,7 @@ class BundleCacheTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
 
     def test_binary_metadata_resource_and_permission_changes_invalidate_cache(self):
-        with patch('native_bundle.subprocess.run', side_effect=self.sign):
+        with patch.object(bundle.subprocess, 'run', side_effect=self.sign):
             self.package()
             self.binary.write_bytes(b'new binary')
             self.assertTrue(self.package())
@@ -56,7 +57,7 @@ class BundleCacheTests(unittest.TestCase):
             self.assertTrue(self.package())
 
     def test_damaged_output_and_missing_stamp_rebuild(self):
-        with patch('native_bundle.subprocess.run', side_effect=self.sign):
+        with patch.object(bundle.subprocess, 'run', side_effect=self.sign):
             self.package()
             output = self.bundle / 'Contents/MacOS/Cockpit'
             output.write_bytes(b'damaged')
@@ -68,21 +69,21 @@ class BundleCacheTests(unittest.TestCase):
             self.assertTrue(self.package())
 
     def test_failed_signing_keeps_previous_app_and_does_not_cache_new_inputs(self):
-        with patch('native_bundle.subprocess.run', side_effect=self.sign):
+        with patch.object(bundle.subprocess, 'run', side_effect=self.sign):
             self.package()
         original = (self.bundle / 'Contents/MacOS/Cockpit').read_bytes()
         self.binary.write_bytes(b'new binary')
-        with patch('native_bundle.subprocess.run', side_effect=subprocess.CalledProcessError(1, 'codesign')):
+        with patch.object(bundle.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, 'codesign')):
             with self.assertRaises(subprocess.CalledProcessError):
                 self.package()
         self.assertEqual((self.bundle / 'Contents/MacOS/Cockpit').read_bytes(), original)
-        with patch('native_bundle.subprocess.run', side_effect=self.sign):
+        with patch.object(bundle.subprocess, 'run', side_effect=self.sign):
             self.assertTrue(self.package())
 
     def test_failed_cached_signature_is_rebuilt(self):
-        with patch('native_bundle.subprocess.run', side_effect=self.sign):
+        with patch.object(bundle.subprocess, 'run', side_effect=self.sign):
             self.package()
-        with patch('native_bundle.subprocess.run', side_effect=[
+        with patch.object(bundle.subprocess, 'run', side_effect=[
                 subprocess.CalledProcessError(1, 'codesign'), None, None]) as run:
             self.assertTrue(self.package())
         self.assertEqual(run.call_count, 3)

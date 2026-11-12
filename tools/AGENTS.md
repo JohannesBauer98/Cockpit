@@ -1,7 +1,7 @@
 # Build and verification tooling
 
 - Keep command paths stable for contributors, release packaging, and GitHub Actions.
-- Use `native_toolchain.py` for the Swift SDK and caches. Keep transient build products under `.local/`, `work/`, or `dist/`.
+- Use `cockpit_tools/toolchain.py` for the Swift SDK and caches. Keep transient build products under `.local/`, `work/`, or `dist/`.
 - Keep check summaries synchronized across Swift and Python when changing their text. The release parsers require a single successful summary with consistent counts.
 - For development/build tooling changes, run `python3 tools/dev.py check --tooling` and exercise the affected command path.
 - For changes to release handling, run the release tooling unit tests and exercise the affected build or packaging path. Check the version and signature of the emitted app.

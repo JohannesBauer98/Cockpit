@@ -1,6 +1,5 @@
 from pathlib import Path
 from contextlib import redirect_stderr, redirect_stdout
-import importlib.util
 import io
 import plistlib
 import re
@@ -13,12 +12,9 @@ import unittest
 import zipfile
 from unittest.mock import patch
 
-import native_icon
-import native_release as release
-
-spec = importlib.util.spec_from_file_location('build_dmg', Path(__file__).with_name('build-dmg.py'))
-build_dmg = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(build_dmg)
+from tools.cockpit_tools import ROOT
+from tools.cockpit_tools.macos import icon as native_icon
+from tools.cockpit_tools.release import dmg as build_dmg, evidence as release
 
 
 class DiskImageTests(unittest.TestCase):
@@ -30,7 +26,7 @@ class DiskImageTests(unittest.TestCase):
         self.script.parent.mkdir()
         self.first_launch = self.root / 'docs/macos-first-launch.txt'
         self.first_launch.parent.mkdir()
-        shutil.copy2(Path(__file__).resolve().parents[1] / 'docs/macos-first-launch.txt',
+        shutil.copy2(ROOT / 'docs/macos-first-launch.txt',
                      self.first_launch)
         self.staged_text = {}
         self.commands = []
@@ -53,7 +49,7 @@ class DiskImageTests(unittest.TestCase):
             elif command[:2] == ['hdiutil', 'verify'] and fail_verify:
                 raise subprocess.CalledProcessError(1, command)
 
-        with patch.object(build_dmg, '__file__', str(self.script)), \
+        with patch.object(build_dmg, 'ROOT', self.root), \
                 patch.object(sys, 'argv', [str(self.script), *map(str, arguments)]), \
                 patch.object(build_dmg.subprocess, 'run', side_effect=run), \
                 patch.object(build_dmg.subprocess, 'check_output', return_value=architectures), \
@@ -128,7 +124,7 @@ class DiskImageTests(unittest.TestCase):
 
 class SourceArchiveTests(unittest.TestCase):
     def test_workflow_archives_current_layout_and_build_dependencies(self):
-        root = Path(__file__).resolve().parents[1]
+        root = ROOT
         workflow = (root / '.github/workflows/native.yml').read_text()
         match = re.search(r'git archive\b(?:[^\n]*\\\n)*[^\n]*', workflow)
         self.assertIsNotNone(match)
@@ -258,11 +254,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
 class IconArtifactTests(unittest.TestCase):
     def test_tracked_icon_matches_its_renderer_and_generator(self):
-        root = Path(__file__).resolve().parents[1]
+        root = ROOT
         self.assertEqual(native_icon.verified_app_icon(root), root / native_icon.ICON_PATH)
 
     def test_stale_or_missing_icon_requires_explicit_regeneration(self):
-        source = Path(__file__).resolve().parents[1]
+        source = ROOT
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for relative in [*native_icon.INPUTS.values(), native_icon.METADATA_PATH]:

@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import dev
+from tools.cockpit_tools import development as dev
 
 
 class DevelopmentTests(unittest.TestCase):
@@ -19,24 +19,24 @@ class DevelopmentTests(unittest.TestCase):
             self.addCleanup(capture.stop)
 
     def test_check_scope_does_not_build_the_app(self):
-        with patch('dev.subprocess.run') as run:
-            dev.main(['check', '--modules', 'io,persistence', '--views'])
+        with patch.object(dev.subprocess, 'run') as run:
+            dev.run(['check', '--modules', 'io,persistence', '--views'])
         self.assertEqual([call.args[0][1] for call in run.call_args_list],
                          ['tools/check-native.py', 'tests/macOS/ViewChecks/check.py'])
         self.assertEqual(run.call_args_list[0].kwargs['env']['PP_CHECK_MODULES'], 'io,persistence')
 
     def test_tooling_only_and_default_native_checks(self):
-        with patch('dev.subprocess.run') as run:
-            dev.main(['check', '--tooling'])
+        with patch.object(dev.subprocess, 'run') as run:
+            dev.run(['check', '--tooling'])
         self.assertEqual(run.call_count, 1)
         self.assertIn('test_*.py', run.call_args.args[0])
-        with patch('dev.subprocess.run') as run:
-            dev.main(['check'])
+        with patch.object(dev.subprocess, 'run') as run:
+            dev.run(['check'])
         self.assertEqual(run.call_args.args[0][1:], ['tools/check-native.py'])
 
     def test_verify_cannot_inherit_a_partial_suite_and_uses_debug(self):
-        with patch.dict(os.environ, {'PP_CHECK_MODULES': 'core', 'PP_CHECK_SUITES': 'core.small', 'PP_VIEW_SUITES': 'view.small'}), patch('dev.subprocess.run') as run:
-            dev.main(['verify', '--platform', 'macos'])
+        with patch.dict(os.environ, {'PP_CHECK_MODULES': 'core', 'PP_CHECK_SUITES': 'core.small', 'PP_VIEW_SUITES': 'view.small'}), patch.object(dev.subprocess, 'run') as run:
+            dev.run(['verify', '--platform', 'macos'])
         self.assertEqual(run.call_count, 2)
         for call in run.call_args_list:
             for selector in ('PP_CHECK_MODULES', 'PP_CHECK_SUITES', 'PP_VIEW_SUITES'):
@@ -48,14 +48,14 @@ class DevelopmentTests(unittest.TestCase):
         self.assertNotIn('dist', dev.APP.parts)
 
     def test_failure_stops_verification_before_app_build(self):
-        with patch('dev.subprocess.run', side_effect=subprocess.CalledProcessError(7, 'checks')) as run:
+        with patch.object(dev.subprocess, 'run', side_effect=subprocess.CalledProcessError(7, 'checks')) as run:
             with self.assertRaises(subprocess.CalledProcessError):
-                dev.main(['verify', '--platform', 'macos'])
+                dev.run(['verify', '--platform', 'macos'])
         self.assertEqual(run.call_count, 1)
 
     def test_iphone_only_does_not_build_or_launch_mac_even_with_open(self):
-        with patch('dev.run_step') as step:
-            dev.main(['verify', '--open', 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'])
+        with patch.object(dev, 'run_step') as step:
+            dev.run(['verify', '--open', 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'])
         commands = [call.args[1][1:] for call in step.call_args_list]
         self.assertEqual([command[0] for command in commands], ['-m', 'tools/test-phone.py', 'tools/build-phone.py'])
         self.assertEqual(commands[1][:-1], ['tools/test-phone.py', '--create', '--selection-json'])
@@ -63,14 +63,14 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual(commands[2], ['tools/build-phone.py', '--sdk', 'iphoneos'])
 
     def test_explicit_iphone_verification_runs_the_full_suite(self):
-        with patch('dev.run_step') as step:
-            dev.main(['verify', '--platform', 'iphone'])
+        with patch.object(dev, 'run_step') as step:
+            dev.run(['verify', '--platform', 'iphone'])
         simulator = step.call_args_list[1].args[1][1:]
         self.assertEqual(simulator, ['tools/test-phone.py', '--create', '--selection-json', 'null'])
 
     def test_mac_only_does_not_verify_iphone_or_launch_by_default(self):
-        with patch('dev.run_step') as step:
-            dev.main(['verify', 'src/macOS/CockpitApp/AppShell/AppShell.swift'])
+        with patch.object(dev, 'run_step') as step:
+            dev.run(['verify', 'src/macOS/CockpitApp/AppShell/AppShell.swift'])
         self.assertEqual([call.args[1][1] for call in step.call_args_list],
                          ['-m', 'tools/verify-mac.py'])
         self.assertEqual(step.call_args_list[-1].args[1][2:4], ['--native-checks', 'false'])
@@ -80,9 +80,9 @@ class DevelopmentTests(unittest.TestCase):
         plan = dev.affected_plan(None, [path])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            with patch('dev.ROOT', root), patch('dev.affected_plan', return_value=plan), \
-                    patch('dev.run_step') as step, patch('dev.run_smoke') as smoke:
-                dev.main(['verify', '--open', path])
+            with patch.object(dev, 'ROOT', root), patch.object(dev, 'affected_plan', return_value=plan), \
+                    patch.object(dev, 'run_step') as step, patch.object(dev, 'run_smoke') as smoke:
+                dev.run(['verify', '--open', path])
             commands = [call.args[1] for call in step.call_args_list]
             self.assertEqual([cmd[1] for cmd in commands], [
                 '-m', 'tools/verify-mac.py', 'tools/test-phone.py', 'tools/build-phone.py'])
@@ -93,8 +93,8 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_managed_smoke_requests_quit_even_on_interrupt(self):
         for interrupted in (False, True):
-            with self.subTest(interrupted=interrupted), patch('dev.subprocess.Popen') as popen, \
-                    patch('dev.sys.stdin', io.StringIO('\n')), patch('dev.select.select') as ready:
+            with self.subTest(interrupted=interrupted), patch.object(dev.subprocess, 'Popen') as popen, \
+                    patch.object(dev.sys, 'stdin', io.StringIO('\n')), patch.object(dev.select, 'select') as ready:
                 app = popen.return_value
                 app.poll.return_value = None
                 app.wait.return_value = 0
@@ -113,34 +113,34 @@ class DevelopmentTests(unittest.TestCase):
     def test_launch_creates_fresh_local_directories_and_can_reuse_one(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            with patch('dev.ROOT', root), patch('dev.APP', root / '.local/dev/Cockpit.app'), \
-                    patch('dev.subprocess.run') as run:
-                dev.main(['open'])
+            with patch.object(dev, 'ROOT', root), patch.object(dev, 'APP', root / '.local/dev/Cockpit.app'), \
+                    patch.object(dev.subprocess, 'run') as run:
+                dev.run(['open'])
                 first = run.call_args.args[0]
-                dev.main(['open'])
+                dev.run(['open'])
                 second = run.call_args.args[0]
                 self.assertNotEqual(first[3], second[3])
                 data = Path(first[3].split('=', 1)[1])
                 self.assertTrue(data.is_dir())
                 self.assertEqual(data.parent, root / '.local')
-                dev.main(['open', '--data-directory', str(data)])
+                dev.run(['open', '--data-directory', str(data)])
                 self.assertEqual(run.call_args.args[0], first)
                 with self.assertRaises(SystemExit):
-                    dev.main(['open', '--data-directory', str(root / 'live')])
+                    dev.run(['open', '--data-directory', str(root / 'live')])
 
     def test_invalid_modules_are_rejected_before_execution(self):
         for value in ('', 'io,', 'unknown'):
-            with patch('dev.subprocess.run') as run, self.assertRaises(SystemExit):
-                dev.main(['check', '--modules', value])
+            with patch.object(dev.subprocess, 'run') as run, self.assertRaises(SystemExit):
+                dev.run(['check', '--modules', value])
             run.assert_not_called()
 
     def test_affected_check_runs_full_mac_suites_when_in_scope(self):
         for mac in (True, False):
             with self.subTest(mac=mac), \
                     patch.dict(os.environ, {'PP_CHECK_MODULES': 'core', 'PP_VIEW_SUITES': 'view.small'}), \
-                    patch('dev.subprocess.check_output', return_value=json.dumps({'macos': mac, 'macos_native': mac})) as plan, \
-                    patch('dev.subprocess.run') as run:
-                dev.main(['check', '--affected', '--base', 'origin/main'])
+                    patch.object(dev.subprocess, 'check_output', return_value=json.dumps({'macos': mac, 'macos_native': mac})) as plan, \
+                    patch.object(dev.subprocess, 'run') as run:
+                dev.run(['check', '--affected', '--base', 'origin/main'])
                 self.assertEqual(plan.call_args.args[0][-2:], ['--base', 'origin/main'])
                 expected = ['tools/check-native.py', 'tests/macOS/ViewChecks/check.py', '-m'] if mac else ['-m']
                 self.assertEqual([call.args[0][1] for call in run.call_args_list], expected)
@@ -149,10 +149,10 @@ class DevelopmentTests(unittest.TestCase):
                     self.assertNotIn('PP_CHECK_MODULES', call.kwargs['env'])
 
     def test_failed_affected_planning_cannot_silently_skip_verification(self):
-        with patch('dev.subprocess.check_output', side_effect=subprocess.CalledProcessError(1, 'planner')), \
-                patch('dev.subprocess.run') as run:
+        with patch.object(dev.subprocess, 'check_output', side_effect=subprocess.CalledProcessError(1, 'planner')), \
+                patch.object(dev.subprocess, 'run') as run:
             with self.assertRaises(subprocess.CalledProcessError):
-                dev.main(['check', '--affected'])
+                dev.run(['check', '--affected'])
         run.assert_not_called()
 
 
