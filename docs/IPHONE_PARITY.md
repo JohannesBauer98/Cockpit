@@ -10,7 +10,7 @@ on iPhone. Open items identify variants that still need verification. A
 release requires device signing and checks beyond the unsigned build and
 simulator evidence.
 
-See the [iPhone guide](../iOS/README.md) for navigation, file options
+See the [iPhone guide](../src/iOS/README.md) for navigation, file options
 and recovery. The simulator verifies writing a booking to a linked file and
 reading it after relaunch. Mac checks cover write-back, undo and redo, and
 retaining local edits when the source changes. Live iCloud transfer between

@@ -65,7 +65,7 @@ safe-outputs:
     draft: false
     base-branch: main
     allowed-base-branches: [main]
-    allowed-files: ["Shared/**", "macOS/**", "iOS/**", "Checks/**", "Tests/**", "CLI/**", "Support/**", "ThirdParty/**", "Package.swift", "tools/**", "reference/**", "docs/**", "factory/**", "README.md", "NOTICE", "AGENTS.md"]
+    allowed-files: ["src/**", "tests/**", "ThirdParty/**", "Package.swift", "tools/**", "reference/**", "docs/**", "factory/**", "README.md", "NOTICE", "AGENTS.md"]
     excluded-files: [".local/**", "work/**", "dist/**"]
     max-patch-size: 10240
     max-patch-files: 1000

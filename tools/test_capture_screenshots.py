@@ -30,8 +30,8 @@ def png(uniform=False, compression=6, blue=120):
 class ScreenshotTests(unittest.TestCase):
     def test_preflight_skips_nonvisual_changes_but_preserves_explicit_and_unknown_coverage(self):
         self.assertFalse(capture.capture_plan('', ['docs/QUICKSTART.md', 'tools/test_factory.py',
-                                                   'macOS/ViewChecks/PrivacyChecks.swift', 'Checks/main.swift'], {})['required'])
-        for paths in [[], ['Shared/Portfolio/PortfolioCore/Models.swift'], ['reference/synthetic.xml'],
+                                                   'tests/macOS/ViewChecks/PrivacyChecks.swift', 'tests/Checks/main.swift'], {})['required'])
+        for paths in [[], ['src/Shared/Portfolio/PortfolioCore/Models.swift'], ['reference/synthetic.xml'],
                       ['tools/build-native.py'], ['tools/native_bundle.py'], ['.github/factory/scene-map.yml'], ['unknown.file']]:
             self.assertTrue(capture.capture_plan('', paths, {})['required'])
         plan = capture.capture_plan('<!-- factory:screenshots payments -->', ['README.md'], {})
@@ -45,7 +45,7 @@ class ScreenshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             project = Path(temporary)
             self.assertFalse(capture.has_scene_entrypoint(project))
-            for folder in ['macOS/CockpitApp', 'native/macOS/CockpitApp', 'native/Sources/CockpitApp']:
+            for folder in ['src/macOS/CockpitApp', 'macOS/CockpitApp', 'native/macOS/CockpitApp', 'native/Sources/CockpitApp']:
                 entrypoint = project / folder / 'ScreenshotScenes.swift'
                 entrypoint.parent.mkdir(parents=True)
                 entrypoint.touch()
@@ -56,10 +56,10 @@ class ScreenshotTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         mac_map = json.loads((root / '.github/factory/scene-map.yml').read_text())
         phone_map = json.loads((root / '.github/factory/phone-scene-map.json').read_text())
-        mac_path = 'macOS/CockpitApp/Features/Dashboards/Views/DashboardCharts.swift'
-        phone_path = 'iOS/CockpitPhoneUI/Features/Bookings/PhoneBookings.swift'
-        shared_path = 'Shared/App/AppCharts/Chart.swift'
-        phone_tests = 'iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'
+        mac_path = 'src/macOS/CockpitApp/Features/Dashboards/Views/DashboardCharts.swift'
+        phone_path = 'src/iOS/CockpitPhoneUI/Features/Bookings/PhoneBookings.swift'
+        shared_path = 'src/Shared/App/AppCharts/Chart.swift'
+        phone_tests = 'tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'
         self.assertTrue(capture.capture_plan('', [mac_path], mac_map)['required'])
         self.assertEqual(phone.screenshot_plan([mac_path], phone_map), [])
         explicit = '<!-- factory:screenshots dashboard -->'
@@ -75,7 +75,7 @@ class ScreenshotTests(unittest.TestCase):
             self.assertEqual(phone.screenshot_plan([path], phone_map), [])
 
     def test_broad_automatic_capture_is_bounded_and_keeps_chart_scenes(self):
-        path = 'Shared/App/AppCharts/Chart.swift'
+        path = 'src/Shared/App/AppCharts/Chart.swift'
         others = ['extra-' + suffix for suffix in ascii_lowercase]
         mac = capture.capture_plan('', [path], {path: others + ['dashboard']})
         self.assertEqual(len(mac['selection']), capture.AUTO_SCENE_LIMIT * 2)

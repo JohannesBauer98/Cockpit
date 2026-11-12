@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import re
 
-PACKAGE_DIRECTORIES = ('Shared', 'macOS', 'iOS', 'Checks', 'Tests', 'CLI', 'Support', 'ThirdParty')
+PACKAGE_DIRECTORIES = ('src', 'tests', 'ThirdParty')
 
 
 def package_files(root: Path) -> list[Path]:
