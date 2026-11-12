@@ -72,16 +72,36 @@ class DevelopmentTests(unittest.TestCase):
         plan = dev.affected_plan(None, [path])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            with patch('dev.ROOT', root), patch('dev.affected_plan', return_value=plan), patch('dev.run_step') as step:
+            with patch('dev.ROOT', root), patch('dev.affected_plan', return_value=plan), \
+                    patch('dev.run_step') as step, patch('dev.run_smoke') as smoke:
                 dev.main(['verify', '--open', path])
             commands = [call.args[1] for call in step.call_args_list]
-            self.assertEqual([cmd[1] for cmd in commands[:-1]], [
+            self.assertEqual([cmd[1] for cmd in commands], [
                 'tools/check-native.py', 'native/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py',
                 'tools/test-phone.py', 'tools/build-phone.py'])
-            self.assertEqual(commands[-1][:3], ['open', '-n', '--env'])
-            data = Path(commands[-1][3].removeprefix('COCKPIT_DATA_DIR='))
+            smoke.assert_called_once()
+            data = smoke.call_args.args[0]
             self.assertTrue(data.is_dir())
             self.assertEqual(data.parent, root / '.local')
+
+    def test_managed_smoke_requests_quit_even_on_interrupt(self):
+        for interrupted in (False, True):
+            with self.subTest(interrupted=interrupted), patch('dev.subprocess.Popen') as popen, \
+                    patch('dev.sys.stdin', io.StringIO('\n')), patch('dev.select.select') as ready:
+                app = popen.return_value
+                app.poll.return_value = None
+                app.wait.return_value = 0
+                ready.return_value = ([dev.sys.stdin], [], [])
+                if interrupted:
+                    ready.side_effect = KeyboardInterrupt
+                    with self.assertRaises(KeyboardInterrupt):
+                        dev.run_smoke(Path('/isolated'), {})
+                else:
+                    dev.run_smoke(Path('/isolated'), {})
+                self.assertEqual(popen.call_args.kwargs['env']['COCKPIT_DATA_DIR'], '/isolated')
+                app.stdin.close.assert_called_once()
+                app.wait.assert_called_once()
+                app.terminate.assert_not_called()
 
     def test_launch_creates_fresh_local_directories_and_can_reuse_one(self):
         with tempfile.TemporaryDirectory() as temporary:

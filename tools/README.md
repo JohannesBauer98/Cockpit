@@ -11,7 +11,8 @@ Run these commands from the repository root.
 | `python3 tools/dev.py build` | Build or reuse `.local/dev/Cockpit.app` in debug |
 | `python3 tools/dev.py open` | Build and launch the debug app with fresh isolated data |
 | `python3 tools/dev.py verify` | Test and build the apps selected by changed paths using the CI ownership policy |
-| `python3 tools/dev.py verify --open` | Also launch an isolated Mac app for a manual smoke test when macOS is in scope |
+| `python3 tools/dev.py smoke` | Build and open an isolated Mac smoke session; press Enter to quit the test app |
+| `python3 tools/dev.py verify --open` | Run the same smoke session after verification when macOS is in scope |
 | `python3 tools/dev.py verify --platform iphone` | Run the simulator suite and the unsigned iPhone device build explicitly |
 | `python3 tools/check-native.py` | Run the Swift check suite; `--configuration release --all-products` builds every optimized product in one SwiftPM run |
 | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Test release verification tooling |

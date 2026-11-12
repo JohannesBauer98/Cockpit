@@ -112,6 +112,20 @@ private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
+  #if DEBUG
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    guard CommandLine.arguments.contains("--quit-on-stdin-eof"),
+      ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] != nil
+    else { return }
+    // The development runner owns the other end of stdin. Quit through the
+    // normal AppKit lifecycle when it closes, including if the runner exits.
+    DispatchQueue.global(qos: .utility).async {
+      _ = FileHandle.standardInput.readDataToEndOfFile()
+      DispatchQueue.main.async { NSApp.terminate(nil) }
+    }
+  }
+  #endif
+
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

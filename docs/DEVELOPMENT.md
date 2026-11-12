@@ -14,6 +14,12 @@ python3 tools/dev.py open
 
 Import `reference/synthetic.xml` or another fixture under `reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
 
+For a standalone Mac smoke test, use `python3 tools/dev.py smoke`. It builds
+and opens an isolated session. When you finish checking the app, press Enter
+in the terminal to quit that instance. You can also close the window or
+interrupt the runner with Ctrl-C. Resolve any pending confirmation in Cockpit
+if it asks before quitting.
+
 ## Application icon and repeated checks
 
 App builds copy the pre-rendered `native/macOS/Resources/Cockpit.icns` without invoking
@@ -62,9 +68,10 @@ the Python tooling. Use `--platform macos`, `--platform iphone` or
 
 Python tooling tests run in each case. `verify` clears `PP_CHECK_MODULES`,
 `PP_CHECK_SUITES` and `PP_VIEW_SUITES` so inherited filters cannot narrow
-coverage. `--open` starts the Mac debug bundle with isolated data only when
-the verification scope includes macOS. Use it for manual Mac verification;
-for iPhone-only changes, it leaves the Mac app closed.
+coverage. `--open` starts the same managed smoke session as `dev.py smoke`
+after the checks pass when macOS is in scope. Press Enter in the terminal to
+end the smoke test and quit its Cockpit instance. For iPhone-only changes,
+it leaves the Mac app closed.
 
 ```sh
 python3 tools/dev.py verify --open --base origin/main

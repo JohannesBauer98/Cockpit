@@ -44,7 +44,7 @@ gate, and version tags also run optimized native assertions without restored cac
 | Headless views | `python3 native/macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
 | Development checks | `python3 tools/dev.py check --affected` | Existing ownership-selected checks and Python tooling tests; no app packaging |
 | Feature completion | `python3 tools/dev.py verify` | Uses CI path ownership to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
-| Mac visible smoke test | `python3 tools/dev.py verify --open` | Launches an isolated Mac debug app only when macOS is in scope; manually exercise and record the affected workflows |
+| Mac visible smoke test | `python3 tools/dev.py verify --open` | Runs an isolated Mac smoke session when macOS is in scope; press Enter after exercising the workflows to quit the test instance |
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
 | iPhone UI suite | `python3 tools/test-phone.py --create` | Run real interactions against an isolated simulator and the bundled public XML; executed scenarios are listed in the XCTest result |
 | iPhone visible smoke test | Run the shared `CockpitPhone` scheme on a dedicated iPhone simulator | Touch flows, layout, and platform integration actually exercised using a separate synthetic database |
