@@ -158,7 +158,7 @@ jobs:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
       - name: Validate tooling and public reference fixtures
-        run: python3 -m unittest discover -s tools -p 'test_*.py'
+        run: python3 tools/dev.py check --tooling
 
   native:
     name: macOS Checks · ${{ needs.plan.outputs.package == 'true' && 'DMG' || 'Debug app' }}
@@ -191,9 +191,9 @@ jobs:
             .local/swift/clang
             .local/swift/modules
             .local/swift/cache
-          key: swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/native_toolchain.py') }}-${{ github.sha }}
+          key: swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/cockpit_tools/toolchain.py') }}-${{ github.sha }}
           restore-keys: |
-            swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/native_toolchain.py') }}-
+            swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/cockpit_tools/toolchain.py') }}-
       - name: Build Mac products once and verify the debug application
         if: needs.plan.outputs.package != 'true'
         env:
@@ -280,9 +280,9 @@ jobs:
             .local/phone-${{ matrix.sdk }}/ModuleCache.noindex
             .local/phone-${{ matrix.sdk }}/SDKStatCaches.noindex
             .local/phone-${{ matrix.sdk }}/SDKExplicitPrecompiledModules
-          key: xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-${{ github.sha }}
+          key: xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/cockpit_tools/toolchain.py', 'tools/cockpit_tools/iphone/build.py', 'tools/cockpit_tools/iphone/test.py', 'tools/cockpit_tools/iphone/toolchain.py') }}-${{ github.sha }}
           restore-keys: |
-            xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-
+            xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/cockpit_tools/toolchain.py', 'tools/cockpit_tools/iphone/build.py', 'tools/cockpit_tools/iphone/test.py', 'tools/cockpit_tools/iphone/toolchain.py') }}-
       - name: Build the device app without signing
         if: matrix.sdk == 'iphoneos'
         env:

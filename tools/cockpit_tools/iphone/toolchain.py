@@ -5,7 +5,7 @@ import plistlib
 import subprocess
 from uuid import UUID, uuid4
 
-from native_toolchain import ROOT
+from .. import ROOT
 
 
 def derived_data(sdk):

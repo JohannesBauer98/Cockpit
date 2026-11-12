@@ -8,9 +8,7 @@ import unittest
 from unittest.mock import patch
 
 
-spec = importlib.util.spec_from_file_location('verify_mac', Path(__file__).with_name('verify-mac.py'))
-verify = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(verify)
+from tools.cockpit_tools.verification import macos as verify
 
 
 class CombinedBuildTests(unittest.TestCase):
@@ -38,7 +36,7 @@ class CombinedBuildTests(unittest.TestCase):
         self.addCleanup(output.stop)
 
     def test_app_scope_never_builds_or_executes_domain_checks(self):
-        verify.main(['--native-checks', 'false'])
+        verify.run(['--native-checks', 'false'])
         self.assertEqual([call[0] for call in self.calls], ['validate', 'command', 'views', 'command'])
         self.assertFalse(self.calls[0][1]['native'])
         self.assertEqual(self.calls[1][1][-2:], ['--target', 'MacAppBuild'])
@@ -49,7 +47,7 @@ class CombinedBuildTests(unittest.TestCase):
         inherited = {key: 'unexpected' for key in (
             'PP_CHECK_MODULES', 'PP_CHECK_SUITES', 'PP_VIEW_SUITES', 'COCKPIT_OPTIMIZED_PRODUCTS')}
         with patch.dict(os.environ, inherited):
-            verify.main([])
+            verify.run([])
         self.assertEqual([call[0] for call in self.calls],
                          ['validate', 'command', 'native', 'views', 'command'])
         self.assertEqual(self.calls[1][1][-2:], ['--target', 'MacVerificationBuild'])
@@ -63,7 +61,7 @@ class CombinedBuildTests(unittest.TestCase):
     def test_failed_build_does_not_execute_cached_binaries(self):
         with patch.object(verify.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, 'build')):
             with self.assertRaises(subprocess.CalledProcessError):
-                verify.main([])
+                verify.run([])
         self.assertEqual([call[0] for call in self.calls], ['validate'])
 
     def test_failed_checks_do_not_package_the_app(self):
@@ -72,14 +70,14 @@ class CombinedBuildTests(unittest.TestCase):
             with self.subTest(method=method), patch.object(verify, method,
                     side_effect=subprocess.CalledProcessError(1, 'checks')):
                 with self.assertRaises(subprocess.CalledProcessError):
-                    verify.main([])
+                    verify.run([])
             commands = [call[1] for call in self.calls if call[0] == 'command']
             self.assertEqual(len(commands), 1)
             self.assertNotIn('--prebuilt', commands[0])
 
     def test_invalid_scope_cannot_turn_missing_plan_output_into_a_skip(self):
         with patch('sys.stderr', new_callable=io.StringIO), self.assertRaises(SystemExit):
-            verify.main(['--native-checks', ''])
+            verify.run(['--native-checks', ''])
         self.assertEqual(self.calls, [])
 
 

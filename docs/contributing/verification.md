@@ -28,7 +28,7 @@ A filtered check does not establish release verification.
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
 | iPhone UI suite | `python3 tools/test-phone.py --create` | Run real interactions across two disposable simulators with the bundled public XML; per-simulator XCTest results record executed scenarios |
 | iPhone visible smoke test | Run the shared `CockpitPhone` scheme on a dedicated iPhone simulator | Touch flows, layout, and platform integration actually exercised using a separate synthetic database |
-| Release tooling | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Check summary validation, verification inputs, and PDF corpus counts |
+| Release tooling | `python3 -m unittest discover -s tests/Tooling -p 'test_native_release.py'` | Check summary validation, verification inputs, and PDF corpus counts |
 | Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
 | Original comparison | `tools/oracle/` and `src/reference/` | The exact inputs, fields, and behaviors recorded per case |
 

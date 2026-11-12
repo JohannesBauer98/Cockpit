@@ -8,7 +8,7 @@ The runners use the installed app's plug-in JARs, its Java 21 runtime, and the c
 
 Keep new reports local until the fixture, provenance, and scope are reviewed. Use the [reference directory](../../src/reference/README.md) to find tracked comparisons.
 
-Historical bank-specific Java sources live under `banks/<bank>/`, alongside their specialized runners where available. For the original PP 0.90.0 corpora, run `python3 tools/oracle/banks/degiro/run-degiro-pdf.py` or `python3 tools/oracle/banks/traderepublic-complete/run-oracle.py` from the repository root. These specialized runners retain their recorded version and checksum pins; the general runners use the central current pin. Original notices and historical JSON retain their source-era paths and hashes, with current destinations recorded in `tools/reference-layout.json`.
+Historical bank-specific Java sources live under `banks/<bank>/`, alongside their specialized runners where available. For the original PP 0.90.0 corpora, run `python3 tools/oracle/banks/degiro/run-degiro-pdf.py` or `python3 tools/oracle/banks/traderepublic-complete/run-oracle.py` from the repository root. These specialized runners retain their recorded version and checksum pins; the general runners use the central current pin. Original notices and historical JSON retain their source-era paths and hashes, with current destinations recorded in `tools/cockpit_tools/reference/reference-layout.json`.
 
 `regenerate-fixtures.py` resolves the small regression corpus through manifest aliases. Shared Trade Republic inputs come from the complete corpus, while regenerated case and provenance labels retain the legacy names expected by the recorded comparisons. Do not recreate duplicate fixture files to preserve a label.
 

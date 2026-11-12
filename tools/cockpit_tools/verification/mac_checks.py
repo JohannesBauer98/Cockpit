@@ -3,8 +3,8 @@ import re
 import subprocess
 import sys
 
-from native_toolchain import ROOT
-from oracle.upstream import VERSION as PP_VERSION
+from .. import ROOT
+from ...oracle.upstream import VERSION as PP_VERSION
 
 
 def check_upstream_dashboard_catalog() -> None:
