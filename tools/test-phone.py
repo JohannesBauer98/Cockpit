@@ -14,7 +14,7 @@ from native_toolchain import ROOT
 from phone_toolchain import derived_data, disposable_simulator, verify_app
 
 SUITE = 'CockpitPhoneUITests/CockpitPhoneUITests/'
-PROJECT = 'iOS/CockpitPhone.xcodeproj'
+PROJECT = 'src/iOS/CockpitPhone.xcodeproj'
 # Approximate seconds for long flows, from a serial suite. Other tests start at 30 s.
 DURATIONS = {
     'testBackupRoundTripThroughFiles': 125,

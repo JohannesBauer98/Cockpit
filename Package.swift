@@ -15,9 +15,9 @@ func recursiveDocumentation(_ directory: String) -> [String] {
   return paths.filter { ["AGENTS.md", "README.md"].contains(URL(fileURLWithPath: $0).lastPathComponent) }.sorted()
 }
 
-let featureRoot = "macOS/CockpitApp/Features"
-let portfolioRoot = "Shared/Portfolio"
-let phoneUIRoot = "iOS/CockpitPhoneUI"
+let featureRoot = "src/macOS/CockpitApp/Features"
+let portfolioRoot = "src/Shared/Portfolio"
+let phoneUIRoot = "src/iOS/CockpitPhoneUI"
 let sourceRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 let featureNames = (try! FileManager.default.contentsOfDirectory(atPath: sourceRoot.appendingPathComponent(featureRoot).path))
   .filter { name in
@@ -38,7 +38,7 @@ let portableStores: [String: (target: String, dependencies: [Target.Dependency])
 ]
 let portableStoreTargets = portableStores.keys.sorted().map { name -> Target in
   let store = portableStores[name]!
-  let path = "Shared/App/FeatureState/\(name)"
+  let path = "src/Shared/App/FeatureState/\(name)"
   return .target(name: store.target, dependencies: store.dependencies, path: path,
                  exclude: recursiveDocumentation(path))
 }
@@ -63,12 +63,12 @@ let viewCheckProducts: [Product] = optimizedProductsOnly ? [] : [
 ]
 let viewCheckTargets: [Target] = optimizedProductsOnly ? [] : [
   .executableTarget(
-    name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "iOS/PreviewHost"),
+    name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "src/iOS/PreviewHost"),
   .executableTarget(
     name: "PortfolioViewChecks",
     dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem", "AppSession"] + macAppDependencies
       + featureDependencies + portableStoreDependencies,
-    path: "macOS/ViewChecks", exclude: recursiveDocumentation("macOS/ViewChecks") + ["check.py"]),
+    path: "tests/macOS/ViewChecks", exclude: recursiveDocumentation("tests/macOS/ViewChecks") + ["check.py"]),
 ]
 
 let package = Package(
@@ -87,24 +87,24 @@ let package = Package(
   targets: featureTargets + portableStoreTargets + viewCheckTargets + [
     .target(
       name: "AppSession", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO", "PortfolioPersistence"],
-      path: "Shared/App/AppSession", exclude: documentation()),
+      path: "src/Shared/App/AppSession", exclude: documentation()),
     .target(
       name: "AppPresentation", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO"],
-      path: "Shared/App/AppPresentation", exclude: documentation()),
+      path: "src/Shared/App/AppPresentation", exclude: documentation()),
     .target(
       name: "AppCharts", dependencies: ["AnalysisState", "AppContracts", "AppPresentation", "PaymentsState", "PortfolioCore"],
-      path: "Shared/App/AppCharts", exclude: documentation()),
+      path: "src/Shared/App/AppCharts", exclude: documentation()),
     .target(
       name: "CockpitPhoneUI",
       dependencies: ["AnalysisState", "AppCharts", "AppContracts", "AppPresentation", "AppSession", "BookingsState", "ImportsState",
                      "PlanningState", "PaymentsState", "MarketDataState", "PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"],
       path: phoneUIRoot, exclude: recursiveDocumentation(phoneUIRoot)),
-    .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "macOS/AppInterface", exclude: recursiveDocumentation("macOS/AppInterface")),
-    .target(name: "DesignSystem", dependencies: macAppDependencies + ["AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "macOS/CockpitApp/DesignSystem", exclude: recursiveDocumentation("macOS/CockpitApp/DesignSystem")),
-    .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Shared/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
-    .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "Shared/Importers/ImportKit", exclude: documentation()),
-    .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "Shared/Importers/PDF", exclude: recursiveDocumentation("Shared/Importers/PDF")),
-    .target(name: "ReferenceCases", path: "Support/ReferenceCases", exclude: documentation()),
+    .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "src/macOS/AppInterface", exclude: recursiveDocumentation("src/macOS/AppInterface")),
+    .target(name: "DesignSystem", dependencies: macAppDependencies + ["AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "src/macOS/CockpitApp/DesignSystem", exclude: recursiveDocumentation("src/macOS/CockpitApp/DesignSystem")),
+    .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "src/Shared/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
+    .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "src/Shared/Importers/ImportKit", exclude: documentation()),
+    .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "src/Shared/Importers/PDF", exclude: recursiveDocumentation("src/Shared/Importers/PDF")),
+    .target(name: "ReferenceCases", path: "tests/Support/ReferenceCases", exclude: documentation()),
     .systemLibrary(name: "CSQLite", path: "\(portfolioRoot)/CSQLite"),
     .target(name: "PortfolioCore", path: "\(portfolioRoot)/PortfolioCore", exclude: documentation()),
     .target(
@@ -119,21 +119,21 @@ let package = Package(
     .target(
       name: "CockpitApp",
       dependencies: macAppDependencies + ["DesignSystem", "AppSession"] + featureDependencies + portableStoreDependencies,
-      path: "macOS/CockpitApp", exclude: recursiveDocumentation("macOS/CockpitApp") + ["Features", "DesignSystem"]),
+      path: "src/macOS/CockpitApp", exclude: recursiveDocumentation("src/macOS/CockpitApp") + ["Features", "DesignSystem"]),
     .executableTarget(
-      name: "CockpitLauncher", dependencies: ["CockpitApp"], path: "macOS/CockpitLauncher", exclude: documentation()),
+      name: "CockpitLauncher", dependencies: ["CockpitApp"], path: "src/macOS/CockpitLauncher", exclude: documentation()),
     .executableTarget(
       name: "PortfolioChecks",
       dependencies: [
         "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "CSQLite", "ReferenceCases",
-      ], path: "Checks", exclude: recursiveDocumentation("Checks"),
+      ], path: "tests/Checks", exclude: recursiveDocumentation("tests/Checks"),
       // Release checks exercise the optimized libraries; optimizing the harness itself only costs build time.
       swiftSettings: [.unsafeFlags(["-Onone"], .when(configuration: .release))]),
     .executableTarget(
       name: "PortfolioCLI",
       dependencies: [
         "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData",
-      ], path: "CLI", exclude: documentation()),
-    .testTarget(name: "PortfolioCoreTests", dependencies: ["PortfolioCore"], exclude: documentation()),
+      ], path: "src/CLI", exclude: documentation()),
+    .testTarget(name: "PortfolioCoreTests", dependencies: ["PortfolioCore"], path: "tests/Unit/PortfolioCoreTests", exclude: documentation()),
   ]
 )

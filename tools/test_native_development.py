@@ -22,7 +22,7 @@ class DevelopmentTests(unittest.TestCase):
         with patch('dev.subprocess.run') as run:
             dev.main(['check', '--modules', 'io,persistence', '--views'])
         self.assertEqual([call.args[0][1] for call in run.call_args_list],
-                         ['tools/check-native.py', 'macOS/ViewChecks/check.py'])
+                         ['tools/check-native.py', 'tests/macOS/ViewChecks/check.py'])
         self.assertEqual(run.call_args_list[0].kwargs['env']['PP_CHECK_MODULES'], 'io,persistence')
 
     def test_tooling_only_and_default_native_checks(self):
@@ -55,7 +55,7 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_iphone_only_does_not_build_or_launch_mac_even_with_open(self):
         with patch('dev.run_step') as step:
-            dev.main(['verify', '--open', 'iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'])
+            dev.main(['verify', '--open', 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'])
         commands = [call.args[1][1:] for call in step.call_args_list]
         self.assertEqual([command[0] for command in commands], ['-m', 'tools/test-phone.py', 'tools/build-phone.py'])
         self.assertEqual(commands[1:], [
@@ -63,12 +63,12 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_mac_only_does_not_verify_iphone_or_launch_by_default(self):
         with patch('dev.run_step') as step:
-            dev.main(['verify', 'macOS/CockpitApp/AppShell/AppShell.swift'])
+            dev.main(['verify', 'src/macOS/CockpitApp/AppShell/AppShell.swift'])
         self.assertEqual([call.args[1][1] for call in step.call_args_list],
-                         ['tools/check-native.py', 'macOS/ViewChecks/check.py', '-m', 'tools/build-native.py'])
+                         ['tools/check-native.py', 'tests/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py'])
 
     def test_shared_change_verifies_both_with_an_optional_isolated_mac_launch(self):
-        path = 'Shared/App/AppSession/DocumentSession.swift'
+        path = 'src/Shared/App/AppSession/DocumentSession.swift'
         plan = dev.affected_plan(None, [path])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -77,7 +77,7 @@ class DevelopmentTests(unittest.TestCase):
                 dev.main(['verify', '--open', path])
             commands = [call.args[1] for call in step.call_args_list]
             self.assertEqual([cmd[1] for cmd in commands], [
-                'tools/check-native.py', 'macOS/ViewChecks/check.py', '-m', 'tools/build-native.py',
+                'tools/check-native.py', 'tests/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py',
                 'tools/test-phone.py', 'tools/build-phone.py'])
             smoke.assert_called_once()
             data = smoke.call_args.args[0]

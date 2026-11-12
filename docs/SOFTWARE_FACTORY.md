@@ -109,7 +109,7 @@ permission is unnecessary.
 ```sh
 python3 tools/build-native.py --debug
 python3 tools/capture-screenshots.py --changed-files \
-  macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift
+  src/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift
 ```
 
 CI does not render or publish screenshots. Use local captures to support review

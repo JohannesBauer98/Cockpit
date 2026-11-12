@@ -17,13 +17,13 @@ def load(name):
 class FactoryTests(unittest.TestCase):
     def test_pdf_is_scoped(self):
         planner=load('affected-checks')
-        matrix=planner.plan(['Shared/Importers/PDF/NewBank/Parser.swift'])
+        matrix=planner.plan(['src/Shared/Importers/PDF/NewBank/Parser.swift'])
         self.assertEqual(matrix, {'include':[{'module':'io','views':True,'package':False}], 'iphone': True})
 
     def test_high_risk_expands(self):
         planner=load('affected-checks')
-        for path in ['Shared/Portfolio/PortfolioIO/XML/XMLImport.swift',
-                     'Shared/Portfolio/PortfolioPersistence/Migration.swift']:
+        for path in ['src/Shared/Portfolio/PortfolioIO/XML/XMLImport.swift',
+                     'src/Shared/Portfolio/PortfolioPersistence/Migration.swift']:
             item=planner.plan([path])['include'][0]
             self.assertEqual(item['module'].split(','),planner.ALL)
             self.assertFalse(item['package'])
@@ -60,26 +60,35 @@ class FactoryTests(unittest.TestCase):
         planner = load('affected-checks')
         self.assertEqual(planner.plan([])['include'][0]['module'].split(','), planner.ALL)
 
+    def test_old_layout_deletions_keep_both_platform_gates(self):
+        planner = load('affected-checks')
+        for root in ['Shared', 'macOS', 'iOS', 'Checks', 'Tests', 'CLI', 'Support', 'native']:
+            with self.subTest(root=root):
+                plan = planner.plan([f'{root}/Deleted.swift'])
+                self.assertTrue(plan['iphone'])
+                self.assertEqual(plan['include'][0]['module'].split(','), planner.ALL)
+                self.assertTrue(plan['include'][0]['views'])
+
     def test_feature_checks_share_one_build_and_keep_their_modules(self):
         matrix = load('affected-checks').plan([
-            'macOS/CockpitApp/Features/Payments/State/PaymentState.swift'])
+            'src/macOS/CockpitApp/Features/Payments/State/PaymentState.swift'])
         self.assertEqual(matrix, {'include': [dict(module='core,io,persistence', views=True, package=False)], 'iphone': False})
 
     def test_audited_presentation_keeps_all_views_without_native_rule_execution(self):
         planner = load('affected-checks')
         paths = [
-            'macOS/CockpitApp/Features/Allocation/Views/AllocationCharts.swift',
-            'macOS/CockpitApp/DesignSystem/ContextPageTitle.swift',
-            'Shared/App/AppContracts/Resources/de.lproj/Localizable.strings',
+            'src/macOS/CockpitApp/Features/Allocation/Views/AllocationCharts.swift',
+            'src/macOS/CockpitApp/DesignSystem/ContextPageTitle.swift',
+            'src/Shared/App/AppContracts/Resources/de.lproj/Localizable.strings',
             '.github/factory/scene-map.yml', 'README.md']
         self.assertEqual(planner.plan(paths), {'include': [dict(module='', views=True, package=False)], 'iphone': True})
         # Adding State or an unaudited view must promote the entire plan.
-        for extra in ['macOS/CockpitApp/Features/Payments/State/Draft.swift',
-                      'macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift']:
+        for extra in ['src/macOS/CockpitApp/Features/Payments/State/Draft.swift',
+                      'src/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift']:
             self.assertEqual(planner.plan(paths + [extra])['include'][0]['module'], 'core,io,persistence')
-        for extra in ['macOS/CockpitApp/DesignSystem/FinancialVisibility.swift',
-                      'Shared/App/AppContracts/Document.swift',
-                      'macOS/CockpitApp/AppShell/AppModel.swift']:
+        for extra in ['src/macOS/CockpitApp/DesignSystem/FinancialVisibility.swift',
+                      'src/Shared/App/AppContracts/Document.swift',
+                      'src/macOS/CockpitApp/AppShell/AppModel.swift']:
             self.assertEqual(planner.plan(paths + [extra])['include'][0]['module'].split(','), planner.ALL)
 
     def test_docs_only_is_explicit_and_full_mode_overrides_it(self):
@@ -93,7 +102,7 @@ class FactoryTests(unittest.TestCase):
 
     def test_packaging_is_independent_of_risk_and_mandatory_for_release_inputs(self):
         planner = load('affected-checks')
-        for path in ['Package.swift', 'macOS/Resources/Cockpit.icns',
+        for path in ['Package.swift', 'src/macOS/Resources/Cockpit.icns',
                      'tools/build-native.py', 'tools/native_bundle.py', 'tools/oracle/upstream.json', 'LICENSE']:
             item = planner.plan([path])['include'][0]
             self.assertTrue(item['package'])
@@ -104,8 +113,8 @@ class FactoryTests(unittest.TestCase):
 
     def test_native_changes_cover_app_consumers(self):
         planner = load('affected-checks')
-        for path, expected in [('Shared/Portfolio/PortfolioCore/Models.swift', planner.ALL),
-                               ('Shared/Portfolio/PortfolioMarketData/Quotes.swift', ['market', 'authentication'])]:
+        for path, expected in [('src/Shared/Portfolio/PortfolioCore/Models.swift', planner.ALL),
+                               ('src/Shared/Portfolio/PortfolioMarketData/Quotes.swift', ['market', 'authentication'])]:
             item = planner.plan([path])['include'][0]
             self.assertTrue(item['views'])
             self.assertEqual(item['module'].split(','), expected)
@@ -147,20 +156,20 @@ class FactoryTests(unittest.TestCase):
 
     def test_platform_scope_keeps_shared_dependencies_and_selects_mac_packaging_only_when_needed(self):
         planner = load('affected-checks')
-        phone = 'iOS/CockpitPhoneUI/Features/Securities/PhoneQuoteHistory.swift'
-        mac = 'macOS/CockpitApp/DesignSystem/FinancialVisibility.swift'
-        for path in [phone, 'iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift',
+        phone = 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneQuoteHistory.swift'
+        mac = 'src/macOS/CockpitApp/DesignSystem/FinancialVisibility.swift'
+        for path in [phone, 'tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift',
                      'tools/build-phone.py', '.github/factory/phone-scene-map.json']:
             self.assertEqual(planner.plan([path]), {'include': [], 'iphone': True})
-        for path in [mac, 'macOS/AppInterface/FeatureModel.swift',
-                     'macOS/ViewChecks/PrivacyChecks.swift', 'tools/build-native.py',
+        for path in [mac, 'src/macOS/AppInterface/FeatureModel.swift',
+                     'tests/macOS/ViewChecks/PrivacyChecks.swift', 'tools/build-native.py',
                      '.github/workflows/pr-screenshots.yml']:
             result = planner.plan([path])
             self.assertTrue(result['include'])
             self.assertFalse(result['iphone'])
         self.assertTrue(planner.plan(['tools/build-native.py'])['include'][0]['package'])
-        for paths in [[phone, mac], ['Shared/App/AppCharts/Chart.swift'],
-                      ['Shared/App/FeatureState/Bookings/Booking.swift'],
+        for paths in [[phone, mac], ['src/Shared/App/AppCharts/Chart.swift'],
+                      ['src/Shared/App/FeatureState/Bookings/Booking.swift'],
                       ['Package.swift'], ['reference/synthetic.xml']]:
             result = planner.plan(paths)
             self.assertTrue(result['include'])
@@ -258,9 +267,9 @@ class FactoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             generator.ROOT = Path(temporary)
             for module in generator.MODULES:
-                (generator.ROOT / 'Checks' / module).mkdir(parents=True)
+                (generator.ROOT / 'tests/Checks' / module).mkdir(parents=True)
             generator.generate()
-            path = generator.ROOT / 'Checks/IO/NewBankChecks.swift'
+            path = generator.ROOT / 'tests/Checks/IO/NewBankChecks.swift'
             path.write_text('struct NewBankSuite: CheckSuite {\n  static let name = "io.pdf.newbank"\n}\n')
             with self.assertRaisesRegex(SystemExit, 'Stale registries'):
                 generator.generate(check=True)
@@ -276,7 +285,7 @@ class FactoryTests(unittest.TestCase):
         generator=load('generate-pdf-registry')
         with tempfile.TemporaryDirectory() as temporary:
             generator.ROOT=Path(temporary)
-            directory=generator.ROOT/'Shared/Importers/PDF'
+            directory=generator.ROOT/'src/Shared/Importers/PDF'
             directory.mkdir(parents=True)
             (directory/'One.swift').write_text('public struct One: PDFAdapter {\n  public static let id = "one"\n  public static let priority = 10\n}\n')
             generator.generate()
@@ -301,7 +310,7 @@ class FactoryTests(unittest.TestCase):
             self.assertTrue((target/'State/ExampleFeatureState.swift').is_file())
             self.assertTrue((target/'Views/ExampleFeatureView.swift').is_file())
             self.assertFalse((target/'Smoke.swift.template').exists())
-            smoke=generator.ROOT/'macOS/ViewChecks/ExampleFeature/ExampleFeatureSmoke.swift'
+            smoke=generator.ROOT/'tests/macOS/ViewChecks/ExampleFeature/ExampleFeatureSmoke.swift'
             self.assertIn('import FeatureExampleFeature',smoke.read_text())
             self.assertIn('"view.example"',smoke.read_text())
             self.assertNotIn('{{',smoke.read_text())
@@ -316,10 +325,10 @@ class FactoryTests(unittest.TestCase):
         def target(name, path, *dependencies):
             return dict(name=name, path=path, dependencies=[{'byName': [dep, None]} for dep in dependencies])
 
-        shared = target('AppSession', 'Shared/App/AppSession')
-        mac = target('Mac', 'macOS/App', 'AppSession')
-        phone = target('PhoneUI', 'iOS/PhoneUI', 'AppSession')
-        preview = target('Preview', 'iOS/PreviewHost', 'PhoneUI')
+        shared = target('AppSession', 'src/Shared/App/AppSession')
+        mac = target('Mac', 'src/macOS/App', 'AppSession')
+        phone = target('PhoneUI', 'src/iOS/PhoneUI', 'AppSession')
+        preview = target('Preview', 'src/iOS/PreviewHost', 'PhoneUI')
         validator.validate_target_boundaries([shared, mac, phone, preview])
         for consumer, dependency in [(shared, mac), (shared, phone), (mac, phone), (phone, mac)]:
             with self.subTest(consumer=consumer['name'], dependency=dependency['name']):
@@ -333,7 +342,7 @@ class FactoryTests(unittest.TestCase):
         validator=load('check-app-boundaries')
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
-            app=root/'macOS/CockpitApp'
+            app=root/'src/macOS/CockpitApp'
             feature=app/'Features/Example'
             for name in ['State','Views']:(feature/name).mkdir(parents=True)
             (feature/'AGENTS.md').write_text('Feature guide')
