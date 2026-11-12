@@ -108,7 +108,6 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       macos-required: ${{ steps.plan.outputs.macos-required }}
       iphone-required: ${{ steps.plan.outputs.iphone-required }}
-      phone-scenes: ${{ steps.plan.outputs.phone-scenes }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -125,10 +124,8 @@ jobs:
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           python3 tools/affected-checks.py --validate
-          scenes='[]'
           if [ "$EVENT" = pull_request ]; then
             plan=$(python3 tools/affected-checks.py --ci --base "$BASE_SHA")
-            scenes=$(python3 tools/capture-phone.py --plan --base "$BASE_SHA")
           elif [ "$REF_TYPE" = tag ] || [ -n "$RELEASE_TAG" ]; then
             plan=$(python3 tools/affected-checks.py --ci --full --package)
           elif [ "$MODE" = package ]; then
@@ -136,21 +133,17 @@ jobs:
           else
             plan=$(python3 tools/affected-checks.py --ci --full --platform "$PLATFORM")
           fi
-          PLAN="$plan" PHONE_SCENES="$scenes" python3 - <<'PYCODE'
+          PLAN="$plan" python3 - <<'PYCODE'
           import json, os
           plan = json.loads(os.environ['PLAN'])
-          scenes = json.loads(os.environ['PHONE_SCENES'])
-          if scenes and not plan['iphone']:
-              raise SystemExit('iPhone screenshots require an iPhone build.')
           matrix = {'include': plan['include']}
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('matrix=' + json.dumps(matrix, separators=(',', ':')) + '\n')
               output.write('macos-required=' + str(bool(plan['include'])).lower() + '\n')
               output.write('iphone-required=' + str(plan['iphone']).lower() + '\n')
-              output.write('phone-scenes=' + json.dumps(scenes, separators=(',', ':')) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('### Selected verification\n```json\n' +
-                            json.dumps({**plan, 'phone_screenshots': scenes}, indent=2) + '\n```\n')
+                            json.dumps(plan, indent=2) + '\n```\n')
           PYCODE
 
   tooling:
@@ -163,13 +156,13 @@ jobs:
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
-      - name: Check release, ownership, reference and screenshot tooling
+      - name: Validate tooling and public reference fixtures
         run: |
           python3 -m unittest discover -s tools -p 'test_*.py'
           node --test .github/factory/*.test.cjs
 
   native:
-    name: Native checks (${{ matrix.module || 'presentation' }})
+    name: macOS Checks · ${{ matrix.package && 'DMG' || 'Debug app' }}
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
     strategy:
@@ -217,7 +210,7 @@ jobs:
         if: matrix.views
         env:
           COCKPIT_EXAMPLE_XML: reference/synthetic.xml
-        run: python3 native/UITests/check.py
+        run: python3 native/macOS/ViewChecks/check.py
       - name: Build and verify the debug application
         if: ${{ !matrix.package }}
         run: python3 tools/build-native.py --debug
@@ -261,7 +254,7 @@ jobs:
           compression-level: 0
 
   iphone:
-    name: iPhone build (${{ matrix.sdk }})
+    name: iPhone Builds · ${{ matrix.sdk == 'iphonesimulator' && 'Simulator + UI tests' || 'Unsigned device' }}
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.iphone-required == 'true' }}
     runs-on: *mac-runner
@@ -304,48 +297,18 @@ jobs:
             options=(--configuration Release --version "${RELEASE_TAG#v}")
           fi
           python3 tools/build-phone.py --sdk iphoneos "${options[@]}"
-      - name: Build and test on a disposable iPhone simulator
-        id: phone-tests
+      - name: Build once and run UI tests on two disposable iPhone simulators
         if: matrix.sdk == 'iphonesimulator'
-        run: python3 tools/test-phone.py --create
-      - name: Capture the affected iPhone screens from the test build
-        id: phone-screenshots
-        if: ${{ !cancelled() && matrix.sdk == 'iphonesimulator' && needs.plan.outputs.phone-scenes != '[]' && (steps.phone-tests.outcome == 'success' || steps.phone-tests.outcome == 'failure') }}
-        env:
-          PHONE_SCENES: ${{ needs.plan.outputs.phone-scenes }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          python3 - <<'PYCODE'
-          import json, os, pathlib, subprocess, sys
-          app = pathlib.Path('.local/phone-iphonesimulator/Build/Products/Debug-iphonesimulator/Cockpit.app')
-          if not (app / 'Info.plist').is_file():
-              print('::notice::No simulator app was built; no screenshots to capture.')
-              sys.exit(0)
-          scenes = json.loads(os.environ['PHONE_SCENES'])
-          output = pathlib.Path('dist/iphone-screenshots')
-          subprocess.run([sys.executable, 'tools/capture-phone.py', '--create',
-                          '--app', str(app), '--output', str(output),
-                          *(arg for scene in scenes for arg in ('--scene', scene))], check=True)
-          (output / 'context.json').write_text(json.dumps({
-              'head': os.environ['PR_HEAD'], 'built_commit': os.environ['GITHUB_SHA'],
-              'platform': 'iphone', 'scenes': scenes,
-          }))
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as outputs:
-              outputs.write('captured=true\n')
-          PYCODE
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.phone-screenshots.outputs.captured == 'true' }}
-        with:
-          name: iphone-screenshots
-          path: dist/iphone-screenshots/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 14
+        run: python3 tools/test-phone.py --create --workers 2
       - uses: actions/upload-artifact@v7
         if: failure() && matrix.sdk == 'iphonesimulator'
         with:
           name: cockpit-iphone-simulator-failure
-          path: .local/phone-tests/*.xcresult
+          path: |
+            .local/phone-tests/**/*.xcresult
+            .local/phone-tests/**/shard-*.log
+            .local/phone-tests/**/build.log
+            .local/phone-tests/**/tests.txt
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

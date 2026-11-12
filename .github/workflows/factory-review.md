@@ -39,12 +39,6 @@ steps:
     uses: actions/github-script@v9
     with:
       script: await require('./.github/factory/agent-context.cjs')({github, context, core}, 'review')
-  - uses: actions/download-artifact@v8
-    with:
-      name: pr-screenshots
-      path: .local/factory-review
-      run-id: ${{ steps.evidence.outputs.screenshot_run }}
-      github-token: ${{ secrets.GITHUB_TOKEN }}
 safe-outputs:
   github-app:
     app-id: ${{ secrets.FACTORY_APP_ID }}
@@ -74,14 +68,14 @@ unless that specific output is explicitly allowed below. Stop with needs-human
 and a concrete comment if a required tool, credential or acceptance decision is missing.
 
 Review the PR against its linked issue and .github/factory/review-checklist.md.
-Read the diff through GitHub; do not execute PR code. If the downloaded
-.local/factory-review/context.json records capture as false, verify that the diff
-does not need visual evidence. Otherwise inspect the downloaded PNGs and compare
-every scene/language. Re-read the live PR head
+Read the diff through GitHub; do not execute PR code. CI does not capture screenshots.
+For visual changes, inspect any attached manual evidence bound to the exact head.
+If visual verification is still required, record the gap for owner verification.
+Re-read the live PR head
 before giving a verdict; if it differs from the triggering head, stop as stale.
 In shadow mode (FACTORY_REVIEW_MODE is not active), post the verdict and findings
 as one comment; do not approve or request changes. In active mode submit APPROVE
-and add factory:approved only when every criterion and visual check passes;
+and add factory:approved only when every applicable criterion is verified;
 otherwise REQUEST_CHANGES and add factory:changes-requested. Never self-approve:
 the review identity is github-actions[bot], different from the factory App author.
 Apply upstream-checklist.md to upstream changes; owner review remains required.

@@ -154,7 +154,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 (root / name).mkdir()
             swift = root / 'native/App.swift'
             fixture = root / 'reference/test.json'
-            localization = root / 'native/Resources/en.lproj/Localizable.strings'
+            localization = root / 'native/macOS/Resources/en.lproj/Localizable.strings'
             localization.parent.mkdir(parents=True)
             swift.write_text('old')
             fixture.write_text('{}')

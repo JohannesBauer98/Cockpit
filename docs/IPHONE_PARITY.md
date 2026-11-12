@@ -10,30 +10,14 @@ on iPhone. Open items identify variants that still need verification. A
 release requires device signing and checks beyond the unsigned build and
 simulator evidence.
 
-Platform controls differ where the system expects them to: macOS uses the
-customizable sidebar, keyboard commands and Finder; iPhone uses persistent
-tabs, the More menu and Files. The app on iPhone checks automatic plans when
-opening a portfolio, when returning to the foreground and while active.
-Opening a backup copies it into the local app container on iPhone. Opening a
-linked file uses the same save and recovery workflow as opening a standalone
-iCloud Drive file on Mac. The iPhone simulator test writes a booking to a
-linked file in Files and reads it after relaunch. Mac checks cover write-back,
-undo and redo, and retaining local edits when the source changes. Live
-iCloud transfer between devices still needs a signed device check. A progress
-screen covers iPhone file loading. iPhone reopens the most recently opened
-file at launch and offers Switch portfolio in More → Manage App. The
-iPhone securities directory prepares rows in the background, searches
-local records and supports manual entry; provider listing discovery stays
-on Mac.
-Open the iPhone journal from More → Portfolio → Transactions. It exports
-selected entries, while full transaction export is
-available under Import & Export. The Overview focuses on portfolio value; the
-capital gain breakdown remains in Performance. Language and Data freshness
-are in More → Settings. The Performance tab opens the shared return report.
-Each security shows the touch-enabled price chart first, then holdings by
-portfolio. Long names stay on one header line, and booking and plan actions
-sit at the end of the page. Manual quote updates live under More → Manage
-App → Settings, and quote CSV import is in Import & Export.
+See the [iPhone guide](../native/iOS/README.md) for navigation, file options
+and recovery. The simulator verifies writing a booking to a linked file and
+reading it after relaunch. Mac checks cover write-back, undo and redo, and
+retaining local edits when the source changes. Live iCloud transfer between
+devices still needs a signed device check. Automatic plans are checked when
+opening a portfolio, returning to the foreground and while the app is active.
+
+## Workflow coverage
 
 | Area | Mac reference | iPhone workflow or remaining work |
 | --- | --- | --- |
@@ -54,86 +38,12 @@ App → Settings, and quote CSV import is in Import & Export.
 | Import & export | Transfer pages and contextual import panels | The iPhone UI suite verifies custom CSV headers and a Flex file with two source accounts, rejecting a reused destination and checking the booked destination. A CSV opened from a cash account keeps that destination locked and records a 24.78 EUR deposit in its journal. A generated Nordax PDF uses PDFKit and the shared statement parser to create a linked transfer of 28.37 EUR to the selected counter account. These tests inject synthetic files at the Files picker boundary. The shared native suite checks Flex against the pinned PP oracle. The iPhone backup and PP XML tests use the actual Files save and open dialogs. The XML test exports a 73.21 EUR deposit, cancels replacement of a nonempty portfolio, then confirms replacement and finds the deposit. The simulator also verifies that a named CSV transfer routes to the two accounts in the file and that reimporting it disables the duplicate commit. Still exercise the remaining formats through Files, securities account launches, CSV presets and stale commits end to end. |
 | Settings | Settings, authentication and provider services | Simulator tests verify German launch and privacy masking and preserve a change to German after relaunching with English system language. A local Safari callback with a synthetic token endpoint exercises PP ID sign-in and sign-out, and Cockpit cancels a pending local callback without writing to Keychain. The simulator verifies the inactive asset setting and saves, reopens and removes a synthetic Nasdaq Data Link key in its Keychain using a locally signed test build. Quotes and exchange rates record retrieval times per portfolio. Verify Safari dismissal and real PP ID access on an iPhone, plus portfolio settings and update/error states. |
 
+## Verify a shared workflow
+
 Verify shared components on the Mac and iPhone with equivalent data and period
 settings. Check chart selection, axes, legends, missing-value behavior and
 privacy. Verify the iPhone in English and German, Light and Dark appearance,
 and at a narrow width and larger text size. Record visible interaction evidence
 separately from headless assertions and screenshot captures.
 
-Review captures on iPhone SE at Accessibility Medium confirmed the full
-German benchmark name and the active tab contrast in Dark appearance.
-The comparison chart was also exercised with a touch selection on iPhone.
-
-On November 10, 2026, all 40 simulator scenarios were verified on iPhone 17e
-with iOS 27.2: 37 passed in the complete run, and the price limit, trade and
-weighted group scenarios passed separately after their test gestures were
-adjusted. The application code was the same in those runs. The unsigned
-iPhone device build and the macOS verification gate passed.
-
-The November 10 follow-up compared actions, report scopes and file flows in the
-15 sections. The table below records the workflows and results from that run.
-The current iPhone behavior is described above.
-
-| Workflow | Follow-up and evidence |
-| --- | --- |
-| Global search | Both apps use the same search index. The Mac opened the 12.34 EUR test dividend from search after importing nine entries into an isolated database. On iPhone, a test opens a securities account and a transaction from search and verifies that the hidden amount cannot be used to find the transaction. |
-| Journal | Sort and reset filters, export the current view or a selection, and review a multi-row deletion before applying it. An iPhone test saved both exports through Files and deleted only the selected rows. The CSV files were read back: the full view contained nine rows, and the selection contained only the 1.23 EUR fee and the 12.34 EUR dividend. |
-| Securities and ledger details | Browse holdings or the security directory, filter by watchlist or status, and apply quote, dividend, watchlist or status actions to selected securities. Security details show positions and offer context-specific transactions. Quote history includes sorting, high, low and volume when present. The simulator exercised holdings, an editor with its security preselected, deactivation, the quote action staying unavailable with an empty selection, independent ledger and journal scopes, and separate latest and historical quotes. |
-| Account groups and allocation | Group details show weighted member values, positions and the shared wealth and return chart independently of the main scope. Allocation shows the actual and target figures and their difference at the valuation date. Rebalancing takes the selected taxonomy and requires the entire portfolio scope. Simulator tests exercise the weighted group and journal, verify that the holding's quantity is masked in its accessibility label, and exercise the classification and rebalancing flow. |
-| Overview and market data | The overview shows the shared capital gain and offers manual recalculation from report settings. Review quote and ECB rate dates, expected dates, warnings and retrieval times. A simulator test recalculates the overview and verifies the June 30, 2025 quote used in valuation. Another test reviews and corrects the currency of a recognized, unbooked Yahoo index using its stored USD values. That flow uses the same repair rule as Mac and makes a local backup before applying. |
-| Portfolios and PDF imports | Close a portfolio, reopen it from recents, locate a missing backup in Files, or remove an entry from recents. Choose the language before opening a portfolio. A simulator test closes and reopens the example, then removes the entry from recents while keeping the portfolio open. The account PDF test removes an invalid second file from the selection before importing the valid statement. |
-
-The follow-up passed the Mac verification gate, an unsigned iPhone device
-build, and all 46 iPhone UI scenarios across two simulator batches and focused
-reruns on iOS 27.2. The focused runs cover the final changes to overview
-recalculation, quote selection and group privacy. The open variants in the
-inventory still apply unless covered by the follow-up. Simulator evidence does
-not verify physical-device signing, live PP ID, VoiceOver, or every provider
-and import format.
-
-Follow-up UI review:
-
-- **Components and patterns — Verified:** Shared search, report rules, chart
-  components, formatters and file services were reused. The UI guide now
-  records bulk selection, market data dates and correction previews.
-- **Languages and values — Verified:** Reviewed changed screen captures in
-  English and German, confirmed the localized valuation date, and read the
-  exported journal amounts back from both CSV files.
-- **Privacy — Verified for selected workflows:** The simulator checks hidden
-  amounts in search and hidden quantities in account group accessibility
-  labels. The German privacy test also passes. This is not a VoiceOver audit.
-- **Content states — Verified for selected workflows:** Checked an empty
-  selection, a correction preview, and removing an invalid PDF while keeping
-  the valid statement ready to import.
-- **Layout and access — Verified for selected workflows:** Exercised search
-  and opening a transaction with Return on Mac and the affected tap and Files
-  flows on iPhone. Reviewed five German scenes on iPhone SE at Accessibility
-  Medium and the overview in Dark appearance. Mac resizing and a complete
-  VoiceOver walkthrough remain open.
-
-On November 11, 2026, the iPhone layout refinement covered the overview,
-securities directory, journal, performance, allocation, security details,
-More, transaction editor, and import review. The Mac verification gate, the
-iPhone device build, and 20 targeted iPhone UI scenarios passed across
-separate runs. The Mac UI and shared chart rendering stayed unchanged.
-
-- **Components and patterns — Verified:** The iPhone layouts use the shared
-  charts, formatters, booking and import services. The UI guide documents
-  compact controls, accessible row layout and the fixed task footer.
-- **Languages and values — Verified for selected workflows:** Captured the
-  nine changed screens in English and German. Read back the two journal
-  exports: nine rows in the current view, and only the fee and dividend in
-  the selection.
-- **Privacy — Verified for selected workflows:** The German privacy scenario
-  passed. Captures show masked overview amounts and a chart without amount
-  labels. A complete VoiceOver audit remains open.
-- **Content states — Verified for selected workflows:** Exercised the empty
-  portfolio, booking validation, PDF selection with an invalid file, and CSV
-  duplicate protection. Confirmed that sorting the journal by amount removes
-  month headings and resetting the sort restores them.
-- **Layout and access — Verified on iPhone Simulator:** Reviewed Light and
-  Dark appearance. Captured seven German scenes on iPhone SE at Accessibility
-  Medium and inspected the journal and import preview at that size. Tested
-  touch, keyboard entry, fixed Save and Import actions, and the Files picker.
-  Physical-device layout and Mac-specific layout checks were outside this
-  iPhone UI change.
+See the [November 2026 workflow verification record](../reference/history/iphone-workflow-verification-2026-11.md) for the dated simulator runs and UI checklists. Simulator coverage does not establish signing, live iCloud transfer, or physical-device accessibility.

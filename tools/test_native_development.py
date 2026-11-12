@@ -22,7 +22,7 @@ class DevelopmentTests(unittest.TestCase):
         with patch('dev.subprocess.run') as run:
             dev.main(['check', '--modules', 'io,persistence', '--views'])
         self.assertEqual([call.args[0][1] for call in run.call_args_list],
-                         ['tools/check-native.py', 'native/UITests/check.py'])
+                         ['tools/check-native.py', 'native/macOS/ViewChecks/check.py'])
         self.assertEqual(run.call_args_list[0].kwargs['env']['PP_CHECK_MODULES'], 'io,persistence')
 
     def test_tooling_only_and_default_native_checks(self):
@@ -55,7 +55,7 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_iphone_only_does_not_build_or_launch_mac_even_with_open(self):
         with patch('dev.run_step') as step:
-            dev.main(['verify', '--open', 'native/Sources/CockpitPhoneUI/PhoneHoldings.swift'])
+            dev.main(['verify', '--open', 'native/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'])
         commands = [call.args[1][1:] for call in step.call_args_list]
         self.assertEqual([command[0] for command in commands], ['-m', 'tools/test-phone.py', 'tools/build-phone.py'])
         self.assertEqual(commands[1:], [
@@ -63,25 +63,45 @@ class DevelopmentTests(unittest.TestCase):
 
     def test_mac_only_does_not_verify_iphone_or_launch_by_default(self):
         with patch('dev.run_step') as step:
-            dev.main(['verify', 'native/Sources/CockpitApp/AppShell/AppShell.swift'])
+            dev.main(['verify', 'native/macOS/CockpitApp/AppShell/AppShell.swift'])
         self.assertEqual([call.args[1][1] for call in step.call_args_list],
-                         ['tools/check-native.py', 'native/UITests/check.py', '-m', 'tools/build-native.py'])
+                         ['tools/check-native.py', 'native/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py'])
 
     def test_shared_change_verifies_both_with_an_optional_isolated_mac_launch(self):
-        path = 'native/Modules/App/AppSession/DocumentSession.swift'
+        path = 'native/Shared/App/AppSession/DocumentSession.swift'
         plan = dev.affected_plan(None, [path])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            with patch('dev.ROOT', root), patch('dev.affected_plan', return_value=plan), patch('dev.run_step') as step:
+            with patch('dev.ROOT', root), patch('dev.affected_plan', return_value=plan), \
+                    patch('dev.run_step') as step, patch('dev.run_smoke') as smoke:
                 dev.main(['verify', '--open', path])
             commands = [call.args[1] for call in step.call_args_list]
-            self.assertEqual([cmd[1] for cmd in commands[:-1]], [
-                'tools/check-native.py', 'native/UITests/check.py', '-m', 'tools/build-native.py',
+            self.assertEqual([cmd[1] for cmd in commands], [
+                'tools/check-native.py', 'native/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py',
                 'tools/test-phone.py', 'tools/build-phone.py'])
-            self.assertEqual(commands[-1][:3], ['open', '-n', '--env'])
-            data = Path(commands[-1][3].removeprefix('COCKPIT_DATA_DIR='))
+            smoke.assert_called_once()
+            data = smoke.call_args.args[0]
             self.assertTrue(data.is_dir())
             self.assertEqual(data.parent, root / '.local')
+
+    def test_managed_smoke_requests_quit_even_on_interrupt(self):
+        for interrupted in (False, True):
+            with self.subTest(interrupted=interrupted), patch('dev.subprocess.Popen') as popen, \
+                    patch('dev.sys.stdin', io.StringIO('\n')), patch('dev.select.select') as ready:
+                app = popen.return_value
+                app.poll.return_value = None
+                app.wait.return_value = 0
+                ready.return_value = ([dev.sys.stdin], [], [])
+                if interrupted:
+                    ready.side_effect = KeyboardInterrupt
+                    with self.assertRaises(KeyboardInterrupt):
+                        dev.run_smoke(Path('/isolated'), {})
+                else:
+                    dev.run_smoke(Path('/isolated'), {})
+                self.assertEqual(popen.call_args.kwargs['env']['COCKPIT_DATA_DIR'], '/isolated')
+                app.stdin.close.assert_called_once()
+                app.wait.assert_called_once()
+                app.terminate.assert_not_called()
 
     def test_launch_creates_fresh_local_directories_and_can_reuse_one(self):
         with tempfile.TemporaryDirectory() as temporary:

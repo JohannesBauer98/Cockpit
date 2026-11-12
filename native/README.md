@@ -1,13 +1,20 @@
 # Native Swift package
 
-[Package.swift](Package.swift) defines the Swift targets and their dependencies. The package supports macOS 14 and iOS 17 or later. Shared targets build for both platforms.
+[Package.swift](Package.swift) defines the targets for macOS 14 and iOS 17 or later.
 
-- [iOS](iOS/README.md) contains the iPhone-only Xcode target and app resources.
-- [Sources](Sources/README.md) contains the app and reusable portfolio modules.
-- [CLI](CLI/README.md) contains the developer executable.
-- [Checks](Checks/README.md) contains executable module checks.
-- [UITests](UITests/README.md) checks app and view-model logic against the production app module.
-- [Tests](Tests/README.md) contains XCTest coverage for full Xcode.
-- [ThirdParty](ThirdParty/README.md) holds bundled licensing and attribution.
+| Location | Responsibility |
+| --- | --- |
+| [Shared/](Shared/README.md) | Portfolio rules, storage, import adapters, shared app state, translations and charts. |
+| [macOS/](macOS/CockpitApp/README.md) | Mac launcher, shell, desktop features, design system, resources and [view checks](macOS/ViewChecks/README.md). |
+| [iOS/](iOS/README.md) | iPhone Xcode project, app resources, [UI features](iOS/CockpitPhoneUI/README.md), preview host and simulator tests. |
+| [Checks/](Checks/README.md) and [Tests/](Tests/README.md) | Executable module checks and XCTest coverage for portfolio behavior. |
+| [CLI/](CLI/README.md) and [Support/ReferenceCases/](Support/ReferenceCases/README.md) | Developer executable and reference check support. |
+| [ThirdParty/](ThirdParty/README.md) | Bundled licensing and attribution. |
 
-Use the [repository build tools](../tools/README.md) to select the same SDK and caches for the app and checks.
+For an import, put the parser under Shared, its common preview and destination state under
+`Shared/App/FeatureState/Imports`, and the two interfaces under their respective
+`Features/Imports` directories. Both apps depend on Shared. Keep app targets independent
+of each other and keep Shared independent of both apps. The Mac discovers feature targets
+automatically. The iPhone feature folders are part of the single `CockpitPhoneUI` target.
+
+Use the [repository build tools](../tools/README.md) to select the same SDK and caches for the apps and checks.

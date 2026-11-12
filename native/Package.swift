@@ -15,7 +15,9 @@ func recursiveDocumentation(_ directory: String) -> [String] {
   return paths.filter { ["AGENTS.md", "README.md"].contains(URL(fileURLWithPath: $0).lastPathComponent) }.sorted()
 }
 
-let featureRoot = "Sources/CockpitApp/Features"
+let featureRoot = "macOS/CockpitApp/Features"
+let portfolioRoot = "Shared/Portfolio"
+let phoneUIRoot = "iOS/CockpitPhoneUI"
 let sourceRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 let featureNames = (try! FileManager.default.contentsOfDirectory(atPath: sourceRoot.appendingPathComponent(featureRoot).path))
   .filter { name in
@@ -23,7 +25,7 @@ let featureNames = (try! FileManager.default.contentsOfDirectory(atPath: sourceR
     return (FileManager.default.enumerator(atPath: directory.path)?.allObjects as? [String] ?? [])
       .contains { $0.hasSuffix(".swift") }
   }.sorted()
-let sharedAppDependencies: [Target.Dependency] = [
+let macAppDependencies: [Target.Dependency] = [
   "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts", "AppInterface",
 ]
 let portableStores: [String: (target: String, dependencies: [Target.Dependency])] = [
@@ -36,7 +38,7 @@ let portableStores: [String: (target: String, dependencies: [Target.Dependency])
 ]
 let portableStoreTargets = portableStores.keys.sorted().map { name -> Target in
   let store = portableStores[name]!
-  let path = "Modules/App/FeatureState/\(name)"
+  let path = "Shared/App/FeatureState/\(name)"
   return .target(name: store.target, dependencies: store.dependencies, path: path,
                  exclude: recursiveDocumentation(path))
 }
@@ -48,7 +50,7 @@ let featureTargets: [Target] = featureNames.map { name in
   let portable: [Target.Dependency] = store.map { [.byName(name: $0.target)] } ?? []
   let imports: [Target.Dependency] = name == "Imports" ? ["AppSession"] : []
   return .target(
-    name: "Feature\(name)", dependencies: sharedAppDependencies + ["DesignSystem"] + portable + imports,
+    name: "Feature\(name)", dependencies: macAppDependencies + ["DesignSystem"] + portable + imports,
     path: path, exclude: recursiveDocumentation(path))
 }
 let featureDependencies: [Target.Dependency] = featureNames.map { .byName(name: "Feature\($0)") }
@@ -61,12 +63,12 @@ let viewCheckProducts: [Product] = optimizedProductsOnly ? [] : [
 ]
 let viewCheckTargets: [Target] = optimizedProductsOnly ? [] : [
   .executableTarget(
-    name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "Support/PhonePreview"),
+    name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "iOS/PreviewHost"),
   .executableTarget(
     name: "PortfolioViewChecks",
-    dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem", "AppSession"] + sharedAppDependencies
+    dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem", "AppSession"] + macAppDependencies
       + featureDependencies + portableStoreDependencies,
-    path: "UITests", exclude: recursiveDocumentation("UITests") + ["check.py"]),
+    path: "macOS/ViewChecks", exclude: recursiveDocumentation("macOS/ViewChecks") + ["check.py"]),
 ]
 
 let package = Package(
@@ -85,39 +87,41 @@ let package = Package(
   targets: featureTargets + portableStoreTargets + viewCheckTargets + [
     .target(
       name: "AppSession", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO", "PortfolioPersistence"],
-      path: "Modules/App/AppSession", exclude: documentation()),
+      path: "Shared/App/AppSession", exclude: documentation()),
     .target(
       name: "AppPresentation", dependencies: ["AppContracts", "PortfolioCore", "PortfolioIO"],
-      path: "Modules/App/AppPresentation", exclude: documentation()),
+      path: "Shared/App/AppPresentation", exclude: documentation()),
     .target(
       name: "AppCharts", dependencies: ["AnalysisState", "AppContracts", "AppPresentation", "PaymentsState", "PortfolioCore"],
-      path: "Modules/App/AppCharts", exclude: documentation()),
+      path: "Shared/App/AppCharts", exclude: documentation()),
     .target(
       name: "CockpitPhoneUI",
       dependencies: ["AnalysisState", "AppCharts", "AppContracts", "AppPresentation", "AppSession", "BookingsState", "ImportsState",
                      "PlanningState", "PaymentsState", "MarketDataState", "PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"],
-      exclude: documentation()),
-    .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "Modules/App/AppInterface", exclude: recursiveDocumentation("Modules/App/AppInterface")),
-    .target(name: "DesignSystem", dependencies: sharedAppDependencies + ["AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
-    .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Modules/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
-    .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "Modules/Importers/ImportKit", exclude: documentation()),
-    .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "Modules/Importers/PDF", exclude: recursiveDocumentation("Modules/Importers/PDF")),
+      path: phoneUIRoot, exclude: recursiveDocumentation(phoneUIRoot)),
+    .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "macOS/AppInterface", exclude: recursiveDocumentation("macOS/AppInterface")),
+    .target(name: "DesignSystem", dependencies: macAppDependencies + ["AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "macOS/CockpitApp/DesignSystem", exclude: recursiveDocumentation("macOS/CockpitApp/DesignSystem")),
+    .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Shared/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
+    .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "Shared/Importers/ImportKit", exclude: documentation()),
+    .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "Shared/Importers/PDF", exclude: recursiveDocumentation("Shared/Importers/PDF")),
     .target(name: "ReferenceCases", path: "Support/ReferenceCases", exclude: documentation()),
-    .systemLibrary(name: "CSQLite"),
-    .target(name: "PortfolioCore", exclude: documentation()),
+    .systemLibrary(name: "CSQLite", path: "\(portfolioRoot)/CSQLite"),
+    .target(name: "PortfolioCore", path: "\(portfolioRoot)/PortfolioCore", exclude: documentation()),
     .target(
       name: "PortfolioIO", dependencies: ["PortfolioCore", "ImportKit", "PDFAdapters"],
+      path: "\(portfolioRoot)/PortfolioIO",
       exclude: documentation(["CSV", "Flex", "Import", "PDF", "XML"])),
     .target(
       name: "PortfolioPersistence", dependencies: ["PortfolioCore", "CSQLite"],
+      path: "\(portfolioRoot)/PortfolioPersistence",
       exclude: documentation()),
-    .target(name: "PortfolioMarketData", dependencies: ["PortfolioCore"], exclude: documentation()),
+    .target(name: "PortfolioMarketData", dependencies: ["PortfolioCore"], path: "\(portfolioRoot)/PortfolioMarketData", exclude: documentation()),
     .target(
       name: "CockpitApp",
-      dependencies: sharedAppDependencies + ["DesignSystem", "AppSession"] + featureDependencies + portableStoreDependencies,
-      exclude: recursiveDocumentation("Sources/CockpitApp") + ["Features", "DesignSystem"]),
+      dependencies: macAppDependencies + ["DesignSystem", "AppSession"] + featureDependencies + portableStoreDependencies,
+      path: "macOS/CockpitApp", exclude: recursiveDocumentation("macOS/CockpitApp") + ["Features", "DesignSystem"]),
     .executableTarget(
-      name: "CockpitLauncher", dependencies: ["CockpitApp"], exclude: documentation()),
+      name: "CockpitLauncher", dependencies: ["CockpitApp"], path: "macOS/CockpitLauncher", exclude: documentation()),
     .executableTarget(
       name: "PortfolioChecks",
       dependencies: [

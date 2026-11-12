@@ -2,39 +2,29 @@
 
 Cockpit has separate SwiftUI interfaces for Mac and iPhone with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
 
+The [native folder map](../native/README.md) locates each target under Shared, macOS, or iOS.
+
 ## Dependency boundaries
 
 ```mermaid
-flowchart LR
-    Launcher[CockpitLauncher] --> Shell[CockpitApp / AppShell]
-    Phone[PhoneRootView] --> Session[AppSession]
-    Shell --> Session
-    Phone --> Presentation[AppPresentation]
-    Phone --> AppCharts
-    Phone --> MarketState[MarketDataState]
-    Design --> AppCharts
-    AppCharts --> Presentation
-    Design --> Presentation
-    Session --> Store
-    Session --> IO
-    Shell --> Features[Feature targets: State + Views]
-    Shell --> Services[Document / Reports / Market / Account / Dialogs]
-    Features --> Design[DesignSystem]
-    Features --> Contracts[AppContracts / AppInterface]
-    Design --> Contracts
-    Services --> Contracts
-    Contracts --> Core[PortfolioCore]
-    Services --> IO[PortfolioIO]
-    IO --> PDF[PDFAdapters]
-    PDF --> Kit[ImportKit]
-    Kit --> Core
-    Services --> Store[PortfolioPersistence]
-    Services --> MarketState
-    MarketState --> Market[PortfolioMarketData]
-    Store --> Core
-    Market --> Core
-    Store --> SQLite[(Local SQLite)]
+flowchart TD
+    Mac["macOS<br/>CockpitLauncher and AppShell<br/>Desktop features and DesignSystem"]
+    Phone["iPhone<br/>CockpitPhone Xcode app<br/>CockpitPhoneUI and touch workflows"]
+    subgraph Shared["Shared Swift package"]
+        App["AppSession and AppContracts<br/>FeatureState, AppPresentation<br/>and AppCharts"]
+        Domain["PortfolioCore, imports<br/>and market data"]
+        Store["PortfolioPersistence"]
+        App --> Domain
+        App --> Store
+    end
+    Mac --> App
+    Phone --> App
+    Store --> SQLite[("Local SQLite")]
 ```
+
+Arrows show the main relationships between groups. `Package.swift` defines
+the exact dependencies. Neither app depends on the other, and the shared
+targets do not depend on either app.
 
 | Swift target | Owns |
 | --- | --- |
@@ -53,7 +43,7 @@ flowchart LR
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
 | `CockpitPhoneUI` | iPhone navigation, pages, file pickers and lifecycle hooks; used by the Xcode app target |
 | `DesignSystem` | macOS components, desktop layout and split editors |
-| `Feature*` (11 existing targets) | Feature-local State and Views; shared layers only, no peer imports |
+| `Feature*` (Mac feature targets) | Feature-local State and Views; shared layers only, no peer imports |
 | `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
 | `CockpitLauncher` | Thin executable app entry point |
 | `ReferenceCases` | Manifest-backed reference resolver used only by check executables |
@@ -91,6 +81,17 @@ Treat unknown FX rates or valuation gaps as missing values. A cumulative chart m
 
 ## Preview and commit
 
+```mermaid
+flowchart TD
+    File["Selected import file or batch"] --> Parse["Parse into a preview without writing to SQLite"]
+    Parse --> Review["Review targets, warnings and selected items"]
+    Review -->|Cancel| Keep["Active portfolio stays unchanged"]
+    Review -->|Confirm selection| Check{"Targets and document revision still valid?"}
+    Check -->|No| Keep
+    Check -->|Yes| Save["Apply the validated selection as one SQLite change"]
+    Save --> Undo["Undo restores the previous state"]
+```
+
 Parse each input into a preview. Validate selected accounts, portfolios, and securities by type and ID. The preview can show warnings, protected variants, explicit skips, and source-file IDs. A preview error blocks the selected commit.
 
 For PDF batches, share the security context across successful parses and keep each individual preview immutable. Assemble the selected files afresh when selection changes. Selected bookings may still refer to a security introduced by a deselected file. Perform bank-specific reconciliation after selection and preserve both file IDs for merged results. Reject ambiguous matches before applying duplicate detection and committing one undoable change.
@@ -115,6 +116,6 @@ The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable 
 
 BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel; it contains forwarding callbacks, not session implementations. New features should not expand this compatibility interface. Services hold a weak interface reference, composition retains services, and observation forwarding uses weak subscriptions.
 
-The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `native/Modules/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides and an oversized AppModel. UI-private helpers that became shared are named uniquely and retain the same bodies.
+The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `native/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides, an oversized AppModel and dependencies that cross the platform boundaries. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
 
 DashboardReports was reviewed: it assembles localized widget output, warnings and chart presentation around Core reporting engines. It remains in shared presentation rather than making Core depend on application localization. The existing financial algorithms and PP comparisons are unchanged. Shared dashboard and editor dependencies are extracted by declaration; screens remain owned by their feature.

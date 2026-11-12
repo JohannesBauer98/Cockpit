@@ -1,16 +1,47 @@
 #!/usr/bin/env python3
 """Check independently discoverable feature targets and shared application boundaries."""
+import json
 import re
+import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
+
+SWIFT_IMPORT = re.compile(
+    r'^[ 	]*(?:@\w+\s+)*import\s+'
+    r'(?:(?:typealias|struct|class|enum|protocol|var|let|func)\s+)?(\w+)',
+    re.M,
+)
+
+
+def imports(source: Path) -> set[str]:
+    return set(SWIFT_IMPORT.findall(source.read_text()))
+
+
+def validate_target_boundaries(targets):
+    """Reject platform edges even if no source file imports the dependency yet."""
+    scopes = {target['name']: (target.get('path') or '').partition('/')[0] for target in targets}
+    allowed = {'Shared': {'Shared'}, 'macOS': {'Shared', 'macOS'}, 'iOS': {'Shared', 'iOS'}}
+    for target in targets:
+        name = target['name']
+        scope = scopes[name]
+        for dependency in target['dependencies']:
+            module = (dependency.get('byName') or dependency.get('target') or [None])[0]
+            if module not in scopes or scope not in allowed:
+                continue
+            if name == 'PortfolioViewChecks' and module == 'ReferenceCases':
+                continue
+            if scopes[module] not in allowed[scope]:
+                raise ValueError(f'Invalid platform dependency: {name} ({scope}) -> {module} ({scopes[module]})')
 
 
 def validate(root=ROOT):
-    app = root / 'native/Sources/CockpitApp'
+    app = root / 'native/macOS/CockpitApp'
     features = app / 'Features'
-    portable = root / 'native/Modules/App/FeatureState'
-    presentation = root / 'native/Modules/App/AppPresentation'
+    portable = root / 'native/Shared/App/FeatureState'
+    presentation = root / 'native/Shared/App/AppPresentation'
+    shared = root / 'native/Shared'
+    phone = root / 'native/iOS/CockpitPhoneUI'
     names = []
     for feature in sorted(features.iterdir()):
         if not feature.is_dir() or not list(feature.rglob('*.swift')):
@@ -26,27 +57,34 @@ def validate(root=ROOT):
         if not (feature / 'AGENTS.md').is_file():
             raise ValueError(f'{feature.name} lacks an ownership guide')
         for source in feature.rglob('*.swift'):
-            imports = re.findall(r'^import (\w+)', source.read_text(), re.M)
-            if any(name.startswith('Feature') or name == 'CockpitApp' for name in imports):
+            modules = imports(source)
+            if any(name.startswith('Feature') or name == 'CockpitApp' for name in modules):
                 raise ValueError(f'Feature imports a peer or shell: {source.relative_to(root)}')
-            if 'State' in source.relative_to(feature).parts and any(name in ['SwiftUI', 'AppKit', 'UIKit'] for name in imports):
+            if 'State' in source.relative_to(feature).parts and modules.intersection({'SwiftUI', 'AppKit', 'UIKit'}):
                 raise ValueError(f'Feature state imports UI: {source.relative_to(root)}')
     if not names or len({name.lower() for name in names}) != len(names):
         raise ValueError('Feature names must be nonempty and case-insensitively unique')
-    for directory in [app / 'DesignSystem', root / 'native/Modules/App']:
-        for source in directory.rglob('*.swift'):
-            if re.search(r'^import (?:Feature\w+|CockpitApp)\b', source.read_text(), re.M):
-                raise ValueError(f'Shared layer imports a feature or shell: {source.relative_to(root)}')
-    shared = root / 'native/Modules/App'
-    phone = root / 'native/Sources/CockpitPhoneUI'
-    for directory, forbidden in [
-        (portable, r'AppKit|UIKit|SwiftUI|AppInterface|DesignSystem|CockpitApp|CockpitPhoneUI'),
-        (shared / 'AppSession', r'AppKit|UIKit|SwiftUI|AppInterface|DesignSystem|CockpitApp|CockpitPhoneUI'),
-        (shared / 'AppPresentation', r'AppKit|UIKit|AppInterface|DesignSystem|CockpitApp|CockpitPhoneUI'),
-        (phone, r'AppInterface|DesignSystem|CockpitApp|Feature\w+'),
+    mac_modules = {'AppInterface', 'DesignSystem', 'CockpitApp', 'CockpitLauncher', 'PortfolioViewChecks'}
+    phone_modules = {'CockpitPhoneUI', 'CockpitPhonePreview'}
+    for directory, forbidden, reject_features in [
+        (shared, mac_modules | phone_modules, True),
+        (phone, mac_modules, True),
+        (root / 'native/macOS', phone_modules, False),
     ]:
         for source in directory.rglob('*.swift'):
-            if re.search(r'^import (?:' + forbidden + r')\b', source.read_text(), re.M):
+            modules = imports(source)
+            if modules & forbidden or (reject_features and any(name.startswith('Feature') for name in modules)):
+                raise ValueError(f'Invalid platform dependency: {source.relative_to(root)}')
+    for source in (app / 'DesignSystem').rglob('*.swift'):
+        if any(name.startswith('Feature') or name == 'CockpitApp' for name in imports(source)):
+            raise ValueError(f'Shared layer imports a feature or shell: {source.relative_to(root)}')
+    for directory, forbidden in [
+        (portable, {'AppKit', 'UIKit', 'SwiftUI'}),
+        (shared / 'App/AppSession', {'AppKit', 'UIKit', 'SwiftUI'}),
+        (presentation, {'AppKit', 'UIKit'}),
+    ]:
+        for source in directory.rglob('*.swift'):
+            if imports(source) & forbidden:
                 raise ValueError(f'Invalid platform dependency: {source.relative_to(root)}')
     if len((app / 'AppShell/AppModel.swift').read_text().splitlines()) >= 200:
         raise ValueError('AppModel must remain a small composition root below 200 lines')
@@ -55,6 +93,11 @@ def validate(root=ROOT):
 
 if __name__ == '__main__':
     try:
-        print(f'Validated {len(validate())} independent application features.')
+        names = validate()
+        manifest = json.loads(subprocess.check_output(
+            swiftpm_command('package', macos_sdk()) + ['dump-package'], env=swift_environment(), cwd=ROOT,
+        ))
+        validate_target_boundaries(manifest['targets'])
+        print(f'Validated {len(names)} Mac features and SwiftPM platform boundaries.')
     except ValueError as error:
         raise SystemExit(str(error))
