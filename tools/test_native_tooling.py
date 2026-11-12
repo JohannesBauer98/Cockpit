@@ -29,11 +29,41 @@ class NativeToolingTests(unittest.TestCase):
         ]
         for paths, (mac, phone, package) in cases:
             with self.subTest(paths=paths):
-                self.assertEqual(planner.plan(paths), dict(macos=mac, iphone=phone, package=package))
+                result = planner.plan(paths)
+                self.assertEqual((result['macos'], result['iphone'], result['package']), (mac, phone, package))
+                self.assertEqual(bool(result['iphone_tests']), phone)
         self.assertEqual(planner.plan([], full=True, platform='iphone'),
-                         dict(macos=False, iphone=True, package=False))
+                         dict(macos=False, iphone=True, package=False, iphone_tests=None, iphone_unmapped=[]))
+        self.assertEqual(planner.plan([], full=True, platform='macos')['iphone_tests'], [])
         self.assertEqual(planner.plan([], full=True, package=True),
-                         dict(macos=True, iphone=True, package=True))
+                         dict(macos=True, iphone=True, package=True, iphone_tests=None, iphone_unmapped=[]))
+        # A PR changing packaging inputs is still focused; a release explicitly asks for all.
+        self.assertTrue(planner.plan(['Package.swift'])['iphone_tests'])
+
+    def test_phone_plan_unions_affected_workflows_and_reports_unmapped_paths(self):
+        planner = load('affected-checks')
+        holdings = 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'
+        pdf = 'src/Shared/Portfolio/PortfolioIO/PDF/PDFImport.swift'
+        unmapped = 'src/Shared/NewModule/Unmapped.swift'
+        focused = planner.plan([holdings])
+        self.assertIn('testHoldingsSearchAndReportSettings', focused['iphone_tests'])
+        self.assertNotIn('testBackupRoundTripThroughFiles', focused['iphone_tests'])
+        self.assertEqual(focused['iphone_unmapped'], [])
+        self.assertEqual(planner.plan([pdf])['iphone_tests'],
+                         ['testAccountPDFImportRoutesBothLegsToTheChosenAccounts'])
+        combined = planner.plan([pdf, holdings, unmapped, pdf])
+        self.assertEqual(combined['iphone_tests'], sorted(set(
+            focused['iphone_tests'] + planner.plan([pdf])['iphone_tests'] + list(planner.PHONE_SMOKE))))
+        self.assertEqual(combined['iphone_unmapped'], [unmapped])
+
+    def test_phone_workflow_mapping_covers_all_current_test_methods(self):
+        planner = load('affected-checks')
+        source = (ROOT / planner.PHONE_SUITE).read_text()
+        import re
+        declared = set(re.findall(r'^  func (test\w+)\(\)', source, flags=re.MULTILINE))
+        self.assertTrue(declared)
+        self.assertEqual(set(planner.phone_methods(source)), declared)
+        self.assertEqual({test for _, names in planner.PHONE_RULES for test in names}, declared)
 
     def test_deleted_and_renamed_paths_and_missing_history(self):
         import json
@@ -64,13 +94,53 @@ class NativeToolingTests(unittest.TestCase):
             git('commit', '-qm', 'rename')
             command = [sys.executable, 'tools/affected-checks.py', '--base']
             result = json.loads(subprocess.check_output(command + [base], cwd=root))
-            self.assertEqual(result, dict(macos=True, iphone=True, package=False))
+            self.assertTrue(result['macos'])
+            self.assertTrue(result['iphone'])
+            self.assertFalse(result['package'])
+            self.assertEqual(result['iphone_unmapped'], ['src/iOS/Move.swift'])
             git('rm', str(phone))
             git('commit', '-qm', 'delete')
             result = json.loads(subprocess.check_output(command + ['HEAD^'], cwd=root))
-            self.assertEqual(result, dict(macos=False, iphone=True, package=False))
+            self.assertFalse(result['macos'])
+            self.assertTrue(result['iphone'])
+            self.assertFalse(result['package'])
             result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_phone_suite_diff_runs_edited_methods_and_smoke_for_helper_changes(self):
+        import json
+        import shutil
+        import subprocess
+        import sys
+        import tempfile
+        planner = load('affected-checks')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'tools').mkdir()
+            shutil.copy2(ROOT / 'tools/affected-checks.py', root / 'tools/affected-checks.py')
+            suite = root / planner.PHONE_SUITE
+            suite.parent.mkdir(parents=True)
+            original = 'class Suite {\n  func testChanged() {\n    old()\n  }\n' \
+                       '  func testUnchanged() {\n    stable()\n  }\n  private func helper() {}\n}\n'
+            suite.write_text(original)
+
+            def git(*args):
+                subprocess.run(['git', *args], cwd=root, check=True, capture_output=True)
+
+            git('init', '-q')
+            git('add', '.')
+            git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'base')
+            command = [sys.executable, 'tools/affected-checks.py']
+            suite.write_text(original.replace('old()', 'new()'))
+            result = json.loads(subprocess.check_output(command, cwd=root))
+            self.assertEqual(result['iphone_tests'], ['testChanged'])
+            git('add', planner.PHONE_SUITE)
+            git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'edit')
+            suite.write_text(suite.read_text().replace('helper()', 'updatedHelper()'))
+            result = json.loads(subprocess.check_output(command + ['--base', 'HEAD^'], cwd=root))
+            self.assertEqual(result['iphone_tests'], ['testChanged'])
+            result = json.loads(subprocess.check_output(command, cwd=root))
+            self.assertEqual(result['iphone_tests'], sorted(planner.PHONE_SMOKE))
 
     def test_phone_discovery_and_sharding_preserve_every_test_once(self):
         phone = load('test-phone')
@@ -89,6 +159,15 @@ class NativeToolingTests(unittest.TestCase):
             phone.parse_tests('Plan CockpitPhone\n')
         with self.assertRaises(ValueError):
             phone.parse_tests(lines[0] + '\nUnexpectedOtherSuite/Test/testExample()')
+
+    def test_phone_selection_requires_explicit_full_or_nonempty_methods(self):
+        import argparse
+        phone = load('test-phone')
+        self.assertEqual(phone.parse_selection('null'), [])
+        self.assertEqual(phone.parse_selection('["testExample"]'), ['testExample'])
+        for value in ('', '[]', '{}', '"null"', '["testExample", "testExample"]', '[{}]', '["--workers"]'):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                phone.parse_selection(value)
 
     def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
         successful = load('ci-result').successful

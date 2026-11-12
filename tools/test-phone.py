@@ -7,7 +7,9 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
+import re
 import subprocess
+from time import perf_counter
 from uuid import UUID, uuid4
 
 from native_toolchain import ROOT
@@ -76,6 +78,20 @@ def parse_tests(text):
     return tests
 
 
+def parse_selection(value):
+    try:
+        methods = json.loads(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError('Expected JSON null or a nonempty list of XCTest methods') from error
+    if methods is None:
+        return []
+    if (not isinstance(methods, list) or not methods
+            or any(not isinstance(name, str) or not re.fullmatch(r'test\w+', name) for name in methods)
+            or len(methods) != len(set(methods))):
+        raise argparse.ArgumentTypeError('Expected JSON null or a nonempty list of distinct XCTest methods')
+    return methods
+
+
 def enumerate_tests(specification, device, run_dir):
     path = run_dir / 'tests.txt'
     subprocess.run([
@@ -125,9 +141,14 @@ def main() -> None:
     devices.add_argument('--simulator', type=UUID, help='UDID of a dedicated iPhone simulator')
     devices.add_argument('--create', action='store_true', help='Create and remove disposable iPhone simulators')
     parser.add_argument('--workers', type=int, choices=(1, 2), help='Simulator count (default: 2 for the full disposable suite)')
-    parser.add_argument('--only', action='append', default=[], metavar='TEST', help='Run one test method; repeat for several')
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--only', action='append', default=[], metavar='TEST',
+                           help='Run one test method; repeat for several')
+    selection.add_argument('--selection-json', type=parse_selection, metavar='JSON',
+                           help='Planned test methods (nonempty JSON list), or null for the full suite')
     args = parser.parse_args()
-    workers = args.workers or (1 if args.simulator or args.only else 2)
+    only = args.selection_json if args.selection_json is not None else args.only
+    workers = args.workers or (1 if args.simulator or only else 2)
     if args.simulator and workers != 1:
         parser.error('Use --create for multiple workers.')
     run_dir = ROOT / '.local' / 'phone-tests' / str(uuid4())
@@ -135,24 +156,30 @@ def main() -> None:
     print(f'iPhone test evidence: {run_dir}', flush=True)
     with ExitStack() as stack:
         first = stack.enter_context(disposable_simulator(args.simulator))
+        build_started = perf_counter()
         specification = build(derived_data('iphonesimulator'), first, run_dir)
+        print(f'iPhone simulator test build: {perf_counter() - build_started:.2f}s', flush=True)
         verify_app('iphonesimulator')
         tests = enumerate_tests(specification, first, run_dir)
-        if args.only:
-            selected = {SUITE + name for name in args.only}
+        discovered = len(tests)
+        if only:
+            selected = {SUITE + name for name in only}
             if selected - set(tests):
                 parser.error('Unknown iPhone tests: ' + ', '.join(sorted(selected - set(tests))))
             tests = [test for test in tests if test in selected]
         groups = shards(tests, workers)
         simulators = [first] + [stack.enter_context(disposable_simulator()) for _ in groups[1:]]
         assignments = list(enumerate(zip(simulators, groups), 1))
+        print(f'iPhone UI tests: {len(tests)}/{discovered} selected across {len(groups)} simulator(s)', flush=True)
         for index, (device, group) in assignments:
             print(f'iPhone shard {index}: {len(group)} selected on {device}. Log: {run_dir / f"shard-{index}.log"}',
                   flush=True)
+        tests_started = perf_counter()
         with ThreadPoolExecutor(max_workers=len(groups)) as pool:
             results = [pool.submit(run_shard, specification, device, group, run_dir, index)
                        for index, (device, group) in assignments]
             statuses = [result.result() for result in results]
+        print(f'iPhone simulator boot and UI tests: {perf_counter() - tests_started:.2f}s', flush=True)
     raise SystemExit(next((status for status in statuses if status), 0))
 
 
