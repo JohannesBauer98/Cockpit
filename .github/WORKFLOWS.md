@@ -11,7 +11,7 @@ flowchart TD
     PR -->|Targets main| Plan["Linux planning<br/>and tooling tests"]
     PR -->|Targets main| Legacy["screenshots<br/>Compatibility status"]
     Plan -->|Mac selected| Mac["macOS Checks<br/>Debug app or DMG"]
-    Plan -->|iPhone selected| Sim["iPhone Builds<br/>Simulator + UI tests"]
+    Plan -->|iPhone selected| Sim["iPhone Builds<br/>Selected UI tests on one simulator"]
     Plan -->|iPhone selected| Device["iPhone Builds<br/>Unsigned device"]
     Plan -->|No app selected| Gate["Required status: native"]
     Mac --> Gate
@@ -23,8 +23,10 @@ Planning and tooling can run in parallel. Mac-only and iPhone-only changes
 select their respective jobs; shared changes select both. Only the explicit
 prose and image allowlist can skip both app builds. Package inputs select the
 DMG job. The `native` status requires a successful plan, tooling and every
-selected job. The simulator job builds once and runs the tests across two
-disposable simulators. On failure it retains the per-simulator results and logs.
+selected job. The simulator job builds once and runs the workflows selected
+by the changed paths on one disposable simulator. The job summary shows the
+selected test methods and any paths using fallback smoke coverage. On failure
+CI retains the simulator results and logs.
 
 CI does not capture or publish screenshots. The [legacy status workflow](workflows/pr-screenshots.yml)
 also responds to PR edits and retains the `screenshots` check without a build
@@ -46,7 +48,7 @@ flowchart TD
     Manual --> Auth
     Auth --> Plan["Linux planning and tooling<br/>Full verification selected"]
     Plan --> Mac["macOS Checks<br/>Optimized checks, DMG and source ZIP"]
-    Plan --> Sim["iPhone Builds<br/>Simulator + UI tests"]
+    Plan --> Sim["iPhone Builds<br/>Full UI suite on two simulators"]
     Plan --> Phone["iPhone Builds<br/>Unsigned Release build"]
     Mac --> Gate["Required status: native"]
     Sim --> Gate

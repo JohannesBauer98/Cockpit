@@ -99,6 +99,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.action == 'verify' and not args.open:
             parser.error('--data-directory requires --open')
     macos = iphone = False
+    iphone_tests = None
     if args.action == 'verify':
         if args.paths and (args.base or args.platform):
             parser.error('Use paths, --base, or --platform to select verification scope.')
@@ -107,6 +108,10 @@ def main(argv: list[str] | None = None) -> None:
         else:
             plan = affected_plan(args.base, args.paths)
             macos, iphone = plan['macos'], plan['iphone']
+            iphone_tests = plan['iphone_tests']
+            if plan['iphone_unmapped']:
+                print('iPhone smoke coverage for paths without a workflow mapping: '
+                      + json.dumps(plan['iphone_unmapped']), flush=True)
         if args.data_directory is not None and not macos:
             parser.error('--data-directory requires macOS verification')
         selected = [name for enabled, name in ((macos, 'macOS'), (iphone, 'iPhone')) if enabled]
@@ -143,7 +148,8 @@ def main(argv: list[str] | None = None) -> None:
     if macos or args.action in {'build', 'open', 'smoke'}:
         run('Mac app build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
     if iphone:
-        run('iPhone simulator build and UI tests', [py, 'tools/test-phone.py', '--create'])
+        run('iPhone simulator build and UI tests',
+            [py, 'tools/test-phone.py', '--create', '--selection-json', json.dumps(iphone_tests)])
         run('iPhone device build (debug)', [py, 'tools/build-phone.py', '--sdk', 'iphoneos'])
     if args.action in {'open', 'smoke'} or (macos and args.open):
         local = ROOT / '.local'
