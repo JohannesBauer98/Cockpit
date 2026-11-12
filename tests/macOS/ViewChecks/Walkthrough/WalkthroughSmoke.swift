@@ -128,7 +128,7 @@ struct WalkthroughSmokeSuite: ViewCheckSuite {
       "An installation without a portfolio contains no generated sample data")
     let database = root.appendingPathComponent("own.sqlite")
     let store = try PortfolioStore.createNew(database)
-    let document = try parsePortfolioXML(String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+    let document = try parsePortfolioXML(String(contentsOfFile: "src/reference/synthetic.xml", encoding: .utf8))
     try store.save(document, name: "Own portfolio", description: "Isolated tour check")
     let model = AppModel(store: store)
     let identity = model.documentIdentity

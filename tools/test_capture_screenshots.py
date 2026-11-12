@@ -31,7 +31,7 @@ class ScreenshotTests(unittest.TestCase):
     def test_preflight_skips_nonvisual_changes_but_preserves_explicit_and_unknown_coverage(self):
         self.assertFalse(capture.capture_plan('', ['docs/QUICKSTART.md', 'tools/test_factory.py',
                                                    'tests/macOS/ViewChecks/PrivacyChecks.swift', 'tests/Checks/main.swift'], {})['required'])
-        for paths in [[], ['src/Shared/Portfolio/PortfolioCore/Models.swift'], ['reference/synthetic.xml'],
+        for paths in [[], ['src/Shared/Portfolio/PortfolioCore/Models.swift'], ['src/reference/synthetic.xml'],
                       ['tools/build-native.py'], ['tools/native_bundle.py'], ['.github/factory/scene-map.yml'], ['unknown.file']]:
             self.assertTrue(capture.capture_plan('', paths, {})['required'])
         plan = capture.capture_plan('<!-- factory:screenshots payments -->', ['README.md'], {})

@@ -97,7 +97,8 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(planner.plan(docs), {'include': [], 'iphone': False})
         self.assertEqual(planner.plan(docs, full=True)['include'][0]['module'].split(','), planner.ALL)
         # Contributor/policy/evidence changes do not take the prose-only exemption.
-        for path in ['docs/DEVELOPMENT.md', 'AGENTS.md', 'reference/cases/example/case.json']:
+        for path in ['docs/DEVELOPMENT.md', 'AGENTS.md', 'src/reference/cases/example/case.json',
+                     'reference/AGENTS.md']:  # Deleted paths in relocation diffs still need an owner.
             self.assertEqual(planner.plan([path])['include'][0]['module'].split(','), planner.ALL)
 
     def test_packaging_is_independent_of_risk_and_mandatory_for_release_inputs(self):
@@ -170,7 +171,7 @@ class FactoryTests(unittest.TestCase):
         self.assertTrue(planner.plan(['tools/build-native.py'])['include'][0]['package'])
         for paths in [[phone, mac], ['src/Shared/App/AppCharts/Chart.swift'],
                       ['src/Shared/App/FeatureState/Bookings/Booking.swift'],
-                      ['Package.swift'], ['reference/synthetic.xml']]:
+                      ['Package.swift'], ['src/reference/synthetic.xml']]:
             result = planner.plan(paths)
             self.assertTrue(result['include'])
             self.assertTrue(result['iphone'])

@@ -30,19 +30,19 @@ def apply(plan, move=False):
         if not source_path.exists():
             if target_path.is_file():continue
             raise SystemExit(f'Missing migration source: {source}')
-        if not target.startswith('reference/cases/'):
+        if not target.startswith('src/reference/cases/'):
             if move:
                 target_path.parent.mkdir(parents=True,exist_ok=True)
                 subprocess.run(['git','mv',source,target],cwd=ROOT,check=True)
             continue
-        relative=Path(target).relative_to('reference/cases')
+        relative=Path(target).relative_to('src/reference/cases')
         case='/'.join(relative.parts[:2]);file='/'.join(relative.parts[2:])
         groups[case].append((source,target,file,digest(source_path)))
     if not move:
         print(f"Reviewed layout: {len(plan['moves'])} moves, {len(groups)} cases.")
         return
     for case,items in sorted(groups.items()):
-        directory=ROOT/'reference/cases'/case
+        directory=ROOT/'src/reference/cases'/case
         inputs=[];oracles=[];comparisons=[];files={};legacy={};hashes={}
         for source,target,file,sha in items:
             target_path=ROOT/target;target_path.parent.mkdir(parents=True,exist_ok=True)

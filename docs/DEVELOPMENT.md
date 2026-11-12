@@ -12,7 +12,7 @@ python3 tools/dev.py open
 
 `dev.py open` builds a debug app at `.local/dev/Cockpit.app` and opens a new instance with a fresh `.local/smoke.*` data directory, printed on launch. Use `--data-directory "$PWD/.local/<directory>"` to reuse a development session. `dev.py build` only builds. Development output stays separate from release bundles in `dist/`.
 
-Import `reference/synthetic.xml` or another fixture under `reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
+Import `src/reference/synthetic.xml` or another fixture under `src/reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
 
 For a standalone Mac smoke test, use `python3 tools/dev.py smoke`. It builds
 and opens an isolated session. When you finish checking the app, press Enter
@@ -197,7 +197,7 @@ python3 -m unittest discover -s tools -p 'test_factory.py'
 
 Native suites implement `CheckSuite` in their owning check file. Add a unique dotted name and run `python3 tools/generate-check-registry.py`. View scenarios implement `ViewCheckSuite`; regenerate them with `python3 tools/generate-view-registry.py`. The runners reject stale registries and unknown or empty suite selections. Module registry filenames are unique because the Apple Swift build system emits localization sidecars by basename.
 
-Reference work packages live under `reference/cases/`. Run `python3 tools/generate-reference-catalog.py --check` to validate manifest ownership, checksums and registered suites. `tools/new.py case <domain>/<id> --module <module> --suite <suite>` creates a pending case from the template. Existing PP source labels resolve through generated aliases; new checks should use logical case IDs and artifact keys.
+Reference work packages live under `src/reference/cases/`. Run `python3 tools/generate-reference-catalog.py --check` to validate manifest ownership, checksums and registered suites. `tools/new.py case <domain>/<id> --module <module> --suite <suite>` creates a pending case from the template. Existing PP source labels resolve through generated aliases; new checks should use logical case IDs and artifact keys.
 
 PDF adapters live in `src/Shared/Importers/PDF`. Start one with `python3 tools/new.py pdf-adapter NewBank --module io.pdf --suite io.pdf.newbank`; it creates the adapter, its check and its pending reference case in their owning folders. Choose an unused dispatch priority before the fallback. Regenerate `tools/generate-pdf-registry.py`, the check registry and the reference catalog before running the focused suite. `PP_CHECK_SUITES=io.pdf.dispatch python3 tools/check-native.py` checks frozen routing, allowed overlaps and input hashes.
 
@@ -235,7 +235,7 @@ See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation
 ## README screenshots
 
 Use only synthetic data for public images. `tools/prepare-screenshots.py` derives a
-fixed demonstration from the public `reference/synthetic.xml` skeleton, with
+fixed demonstration from the public `src/reference/synthetic.xml` skeleton, with
 invented fund names, prices, cash flows, allocation targets and dashboard widgets.
 It never reads local portfolios and refuses to overwrite its XML output.
 
@@ -253,7 +253,7 @@ and Payments uses **All Time → Matrix**. Dashboard widgets retain their defaul
 periods. For Allocation, choose **Classifications** and calculate rebalancing. The six README views are Overview, Dashboards, Allocation, Payments,
 statement import preview, and a security's price chart. The PDF preview uses a
 temporary text-based PDF rendered from the public synthetic fixture
-`reference/cases/pdf/genobroker/synthetic-kauf-abgestimmt.txt`; no original bank
+`src/reference/cases/pdf/genobroker/synthetic-kauf-abgestimmt.txt`; no original bank
 PDF or private data is used. This verifies that generated document's preview,
 not the extraction layout of real bank PDFs.
 
@@ -282,7 +282,7 @@ Inspect every final image and the README rendering before committing.
 | `.local/plans/` | Local proposals retained for review; maintained contributor documentation belongs in `docs/`. |
 | `.local/cleanup/<date>/` | Verified compressed backup and file manifest from a cleanup. By default, retain for at least 30 days and review unique drafts before removing; the owner may explicitly request earlier removal. |
 
-Use descriptive topic names and dated run directories instead of accumulating `final`, `repeat`, and numbered copies in the root of `work/`. Refer to maintained sources and fixtures rather than copying entire source trees into experiments. Put reusable runners in `tools/` and reviewed public fixtures and comparisons in `reference/`, retaining provenance and license notices. Keep private inputs and results in `.local/`.
+Use descriptive topic names and dated run directories instead of accumulating `final`, `repeat`, and numbered copies in the root of `work/`. Refer to maintained sources and fixtures rather than copying entire source trees into experiments. Put reusable runners in `tools/` and reviewed public fixtures and comparisons in `src/reference/`, retaining provenance and license notices. Keep private inputs and results in `.local/`.
 
 Before moving cited evidence, verify its hash, update the storage path in the comparison, and preserve the original execution date and all input, source, and binary hashes. A storage migration is not a new verification run. Historical local evidence is not expected to be present in a fresh checkout.
 

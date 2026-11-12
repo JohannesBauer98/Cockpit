@@ -7,7 +7,7 @@
   "*/datatransfer/csv/*": "PortfolioIO/CSV",
   "*/datatransfer/ibflex/*": "PortfolioIO/Flex",
   "*/online/*": "PortfolioMarketData",
-  "name.abuchen.portfolio.tests/*": "reference/cases",
+  "name.abuchen.portfolio.tests/*": "src/reference/cases",
   "*/messages*.properties": "src/Shared/App/AppContracts/Resources",
   "name.abuchen.portfolio.ui/*": "AppShell/Features: report/dashboard behavior only; Eclipse UI is not applicable",
   "*": "Evaluate explicitly; build, Eclipse and packaging changes are usually not applicable"

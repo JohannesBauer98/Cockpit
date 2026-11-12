@@ -157,7 +157,7 @@
         "src/Shared/Importers/PDF/**",
         "src/Shared/Portfolio/PortfolioIO/PDF/**",
         "tests/Checks/IO/PDF/**",
-        "reference/cases/pdf/**"
+        "src/reference/cases/pdf/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "io"
@@ -247,12 +247,13 @@
     {
       "id": "reference",
       "paths": [
+        "src/reference/**",
         "reference/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "reference/AGENTS.md",
+      "guide": "src/reference/AGENTS.md",
       "risk": "high",
       "view_checks": false
     },

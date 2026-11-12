@@ -8,7 +8,7 @@ Portfolio Performance material remains copyright Andreas Buchen and the
 respective upstream contributors. Cockpit includes Swift ports of parts of
 Portfolio Performance and public test fixtures from the upstream repository.
 Existing copyright, license and provenance notices apply to that material.
-The full repository records fixture provenance under reference/.
+The full repository records fixture provenance under src/reference/.
 
 Cockpit is distributed under the Eclipse Public License 1.0 (see LICENSE),
 unless otherwise noted. For the Apache Commons Math adaptation, see
