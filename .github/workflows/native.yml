@@ -238,10 +238,8 @@ jobs:
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            LICENSE NOTICE \
-            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift \
-            tools/build-phone.py tools/test-phone.py tools/phone_toolchain.py src/reference/synthetic.xml \
-            src/reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt
+            LICENSE NOTICE README.md Package.swift \
+            src tests tools factory docs
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
