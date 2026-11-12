@@ -1,6 +1,6 @@
 # Historical Mac verification — November 2026
 
-These results describe the builds and inputs recorded below. For current commands and coverage, see the [verification guide](../../docs/VERIFICATION.md).
+These results describe the builds and inputs recorded below. For current commands and coverage, see the [verification guide](../../../docs/contributing/verification.md).
 
 ## Cockpit rename validation (7 November 2026)
 

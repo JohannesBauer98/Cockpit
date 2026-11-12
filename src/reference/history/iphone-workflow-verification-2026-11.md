@@ -1,6 +1,6 @@
 # Historical Mac and iPhone workflow verification — November 2026
 
-For maintained workflow coverage, see the [Mac and iPhone workflow inventory](../../docs/IPHONE_PARITY.md). These records describe only the dated runs and devices noted below.
+For maintained workflow coverage, see the [Mac and iPhone workflow inventory](../../../docs/contributing/workflow-coverage.md). These records describe only the dated runs and devices noted below.
 
 Review captures on iPhone SE at Accessibility Medium confirmed the full
 German benchmark name and the active tab contrast in Dark appearance.
