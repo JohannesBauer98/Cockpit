@@ -1,0 +1,73 @@
+# Development
+
+Run commands from the repository root. Use macOS with Swift 6.1 or newer,
+Apple Command Line Tools or Xcode, and Python 3. The scripts use the SDK of
+the active developer tools. Use `DEVELOPER_DIR` to select another installed
+toolchain for one command. The Mac app targets macOS 14 or later. Use full
+Xcode with iOS support for the [iPhone app](../../src/iOS/README.md).
+
+## Build and open an isolated session
+
+```sh
+python3 tools/dev.py open
+```
+
+`dev.py open` builds a debug app at `.local/dev/Cockpit.app` and opens a new instance with a fresh `.local/smoke.*` data directory, printed on launch. Use `--data-directory "$PWD/.local/<directory>"` to reuse a development session. `dev.py build` only builds. Development output stays separate from release bundles in `dist/`.
+
+Import `src/reference/synthetic.xml` or another fixture under `src/reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
+
+For a standalone Mac smoke test, use `python3 tools/dev.py smoke`. It builds
+and opens an isolated session. When you finish checking the app, press Enter
+in the terminal to quit that instance. You can also close the window or
+interrupt the runner with Ctrl-C. Resolve any pending confirmation in Cockpit
+if it asks before quitting.
+
+## Implement a change
+
+1. Check `git status --short` and read the closest `AGENTS.md`. Use the
+   [source layout](architecture.md#source-layout) to find the owning target.
+2. For changes to financial or format behavior, establish expected results
+   with the [pinned original PP release](verification.md#reproduce-original-comparisons).
+3. Put common state, commands and presentation data in shared targets. Give
+   Mac and iPhone equivalent workflows or document the platform limitation.
+4. Run focused checks during development, then verify the affected apps:
+
+   ```sh
+   python3 tools/dev.py check --affected
+   python3 tools/dev.py verify
+   ```
+
+5. Exercise the changed workflows with separate databases and the public
+   fixture. Record the paths, actions and results. Use `verify --open` for a
+   visible Mac check when macOS is in scope.
+
+Build caches live under `.local/swift` per checkout. Reuse the worktree and
+its caches; keep writable SwiftPM scratch directories separate between
+worktrees. Use `dev.py build` for development builds; `build-native.py`
+defaults to an optimized release build for packaging. See [Verification](verification.md)
+for selectors and what each check establishes, and [Developer commands](../../tools/README.md)
+for individual commands.
+
+## Add a feature
+
+Create a PascalCase feature directory under `src/macOS/CockpitApp/Features/`
+with State, Views and a local guide. Add a smoke suite under
+`tests/macOS/ViewChecks/`. SwiftPM discovers the feature target and test
+dependency. Compose the Mac screen in AppShell and add the equivalent iPhone
+workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing to new state
+and use a test double for focused checks. Put shared workflow state in
+FeatureState, value formatting and editor rules in AppPresentation, and shared
+charts in AppCharts. Keep Mac layout in DesignSystem and financial rules in Core.
+
+Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
+
+## Related tasks
+
+- Design and review an interface using the [UI guidelines](ui-guidelines.md)
+  and [workflow coverage](workflow-coverage.md).
+- [Capture screenshots](screenshots.md) with synthetic data.
+- [Regenerate the Mac application icon](../../tools/README.md) after changing
+  its renderer. The build checks the generated assets in `src/macOS/Resources/`.
+- [Build a release candidate](../../.github/WORKFLOWS.md#package-a-local-release-candidate)
+  or see the [CI runner setup](../../.github/WORKFLOWS.md#ci-runners).
+- [Find or clean up local files](workspace-storage.md).

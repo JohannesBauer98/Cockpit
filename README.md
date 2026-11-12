@@ -22,7 +22,7 @@
 
 Cockpit is an independently maintained, unofficial fork of [Portfolio Performance](https://github.com/portfolio-performance/portfolio), based on version 0.90.0. It ports or reimplements the application logic in Swift and adds SQLite storage, transaction history with undo and redo, and statement import previews. The Mac and iPhone apps have their own SwiftUI interfaces and share the portfolio rules, reports, chart components, import services and storage. Both apps support English and German.
 
-Financial calculations and import rules are checked against the original PP 0.90.0 implementation within the [documented verification scope](docs/VERIFICATION.md). Cockpit is not affiliated with the upstream project.
+Financial calculations and import rules are checked against the original PP 0.90.0 implementation within the [documented verification scope](docs/contributing/verification.md). Cockpit is not affiliated with the upstream project.
 
 ## macOS
 
@@ -91,19 +91,19 @@ These images show the app running on an iPhone simulator with synthetic data. Cl
 - **Portfolio and ledger:** securities, cash accounts, securities portfolios, weighted account groups, watchlists, transaction history and undo/redo.
 - **Analysis and planning:** performance and trade reports, risk and return, allocation and rebalancing, payments and dividends, configurable dashboards, and scheduled investment plans.
 - **Market data:** security quotes, ECB exchange rates, and DivvyDiary dividends. Provider access can require credentials, which Cockpit stores in the system Keychain.
-- **Import and export:** unencrypted PP XML, statement PDFs, CSV workflows for transactions, holdings, securities and quotes, and selected Interactive Brokers Flex records. Check [supported inputs and gaps](docs/IMPORT_GAPS.md) for format-specific limits.
-- **Linked portfolios:** open a standalone SQLite file in iCloud Drive on Mac and choose **Open linked portfolio** on iPhone to save to the same file. Work on one device at a time and let iCloud finish syncing before switching. [File and recovery instructions](src/iOS/README.md).
+- **Import and export:** unencrypted PP XML, statement PDFs, CSV workflows for transactions, holdings, securities and quotes, and selected Interactive Brokers Flex records. Check [supported inputs and gaps](docs/guides/import-formats.md) for format-specific limits.
+- **Linked portfolios:** open a standalone SQLite file in iCloud Drive on Mac and choose **Open linked portfolio** on iPhone to save to the same file. Work on one device at a time and let iCloud finish syncing before switching. [File and recovery instructions](docs/guides/portfolios.md).
 - **Privacy:** separate database backups and a toggle to hide financial values. Portfolio files stay where you save them. Optional market data and provider authentication use the network. Cockpit does not require an account or cloud storage.
 
 ## Coming from Portfolio Performance
 
-Cockpit exchanges unencrypted Portfolio Performance 0.90.0 XML (format 70). It preserves modeled securities, accounts, portfolios, bookings and references, along with supported settings and otherwise unknown XML metadata. An unchanged imported XML file can be exported byte for byte. Edits rebuild references and are checked against the [XML preservation rules](docs/ARCHITECTURE.md#xml-and-legacy-data).
+Cockpit exchanges unencrypted Portfolio Performance 0.90.0 XML (format 70). It preserves modeled securities, accounts, portfolios, bookings and references, along with supported settings and otherwise unknown XML metadata. An unchanged imported XML file can be exported byte for byte. Edits rebuild references and are checked against the [XML preservation rules](docs/contributing/architecture.md#xml-and-legacy-data).
 
 Full compatibility with Portfolio Performance has not been established. Some statement layouts, CSV fields, Flex records and XML edits remain unsupported or protected. Save an unencrypted copy before importing and keep your original file and a separate backup.
 
 ## Development and verification
 
-Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. Start with the [documentation index](docs/README.md), the [source layout](docs/SOURCE_LAYOUT.md) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](src/reference/synthetic.xml).
+Run `python3 tools/dev.py verify` to test and build the apps affected by your changes. Start with the [documentation index](docs/README.md), the [source layout](docs/contributing/architecture.md#source-layout) or the [PR and release guide](.github/WORKFLOWS.md). Tests use the public [synthetic portfolio](src/reference/synthetic.xml).
 
 ## License
 
