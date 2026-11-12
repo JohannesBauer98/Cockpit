@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def generate(check=False, refresh=False):
     directory=ROOT/'reference/cases'
     suites=set()
-    for path in (ROOT/'native/Checks').rglob('*.swift'):
+    for path in (ROOT/'Checks').rglob('*.swift'):
         suites.update(re.findall(r'static let name = "([^"]+)"',path.read_text()))
     legacy={};ids=[];owned=set()
     for manifest in sorted(directory.glob('*/*/case.json')):

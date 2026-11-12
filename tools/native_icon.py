@@ -9,7 +9,7 @@ import tempfile
 
 from native_toolchain import CACHE, ROOT, macos_sdk, swift_environment
 
-ICON_PATH = Path("native/macOS/Resources/Cockpit.icns")
+ICON_PATH = Path("macOS/Resources/Cockpit.icns")
 METADATA_PATH = ICON_PATH.with_suffix(".icns.json")
 INPUTS = {
     "renderer": Path("tools/icon.swift"),
@@ -38,7 +38,7 @@ def verified_app_icon(root: Path) -> Path:
         pass
     raise SystemExit(
         "The application icon is missing or stale. Run python3 tools/native_icon.py "
-        "and commit the updated files under native/macOS/Resources/."
+        "and commit the updated files under macOS/Resources/."
     )
 
 

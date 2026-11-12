@@ -150,11 +150,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_fixture_and_source_changes_invalidate_run_but_private_work_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('native', 'reference', 'tools', '.local'):
+            for name in ('Shared', 'reference', 'tools', '.local', 'work', 'dist'):
                 (root / name).mkdir()
-            swift = root / 'native/App.swift'
+            swift = root / 'Shared/App.swift'
             fixture = root / 'reference/test.json'
-            localization = root / 'native/macOS/Resources/en.lproj/Localizable.strings'
+            localization = root / 'macOS/Resources/en.lproj/Localizable.strings'
             localization.parent.mkdir(parents=True)
             swift.write_text('old')
             fixture.write_text('{}')
@@ -162,6 +162,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
             before = release.verification_inputs(root)
             source_before = release.native_source_hash(root)
             (root / '.local/private.xml').write_text('private')
+            (root / 'work/Probe.swift').write_text('temporary experiment')
+            (root / 'dist/Generated.swift').write_text('build output')
             (root / 'reference/native-checkpoint.json').write_text('{}')
             self.assertEqual(before, release.verification_inputs(root))
             fixture.write_text('{"changed":true}')
@@ -172,6 +174,20 @@ class ReleaseEvidenceTests(unittest.TestCase):
             source_after = release.native_source_hash(root)
             localization.write_text('"File" = "Portfolio File";')
             self.assertNotEqual(source_after, release.native_source_hash(root))
+
+    def test_root_package_and_each_source_tree_invalidate_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = ['Package.swift', *(f'{name}/Example.swift' for name in release.PACKAGE_DIRECTORIES)]
+            for name in paths:
+                with self.subTest(path=name):
+                    path = root / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    before = release.verification_inputs(root)
+                    source_before = release.native_source_hash(root)
+                    path.write_text('// source')
+                    self.assertNotEqual(before, release.verification_inputs(root))
+                    self.assertNotEqual(source_before, release.native_source_hash(root))
 
     def test_filtered_suites_cannot_be_release_evidence(self):
         with self.assertRaises(ValueError):

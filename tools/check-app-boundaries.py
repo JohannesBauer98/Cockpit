@@ -36,12 +36,12 @@ def validate_target_boundaries(targets):
 
 
 def validate(root=ROOT):
-    app = root / 'native/macOS/CockpitApp'
+    app = root / 'macOS/CockpitApp'
     features = app / 'Features'
-    portable = root / 'native/Shared/App/FeatureState'
-    presentation = root / 'native/Shared/App/AppPresentation'
-    shared = root / 'native/Shared'
-    phone = root / 'native/iOS/CockpitPhoneUI'
+    portable = root / 'Shared/App/FeatureState'
+    presentation = root / 'Shared/App/AppPresentation'
+    shared = root / 'Shared'
+    phone = root / 'iOS/CockpitPhoneUI'
     names = []
     for feature in sorted(features.iterdir()):
         if not feature.is_dir() or not list(feature.rglob('*.swift')):
@@ -69,7 +69,7 @@ def validate(root=ROOT):
     for directory, forbidden, reject_features in [
         (shared, mac_modules | phone_modules, True),
         (phone, mac_modules, True),
-        (root / 'native/macOS', phone_modules, False),
+        (root / 'macOS', phone_modules, False),
     ]:
         for source in directory.rglob('*.swift'):
             modules = imports(source)

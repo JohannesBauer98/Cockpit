@@ -20,7 +20,7 @@ def macos_sdk() -> Path:
 def swiftpm_command(action: str, sdk: Path) -> list[str]:
     return [
         "swift", action, "--disable-sandbox", "--sdk", str(sdk),
-        "--package-path", str(ROOT / "native"),
+        "--package-path", str(ROOT),
         "--scratch-path", str(CACHE / "build"),
         "--cache-path", str(CACHE / "cache"),
         "--config-path", str(CACHE / "config"),

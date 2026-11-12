@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reference_cases import ReferenceCase, reference_url, reference_glob
 
 HERE = Path(__file__).resolve()
-ROOT = next(path for path in HERE.parents if (path / "native" / "Package.swift").is_file())
+ROOT = next(path for path in HERE.parents if (path / "Package.swift").is_file())
 PLUGINS = upstream.PLUGINS
 JAVA_HOME = upstream.JAVA_HOME
 CORE = PLUGINS / upstream.PIN["jars"]['name.abuchen.portfolio']["file"]

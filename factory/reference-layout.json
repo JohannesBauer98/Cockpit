@@ -4733,13 +4733,17 @@
   "revisions": {
     "reference/degiro/oracle/run-degiro-pdf.py": {
       "sourceSha256": "cf1af3c64ac6303bd9e54f4c704421ab9616f9df8474d997ed573ebb95e5f633",
-      "targetSha256": "3d11140830da553ea5fd8a0de3878d0b28e4cf8ec795141331ce1a0347732247",
-      "reason": "Update repository and public fixture roots after moving the runner into tools/oracle/banks; original harness and fixture bytes are unchanged."
+      "targetSha256": "9f0b74d67d496545b786842d79c80af25ff85ac3e7b83a89dafbb116b373a98e",
+      "reason": "Update repository and public fixture roots after moving the runner into tools/oracle/banks; original harness and fixture bytes are unchanged.",
+      "previousTargetSha256": "3d11140830da553ea5fd8a0de3878d0b28e4cf8ec795141331ce1a0347732247",
+      "rootLayoutNote": "Updated executable repository paths after moving the Swift package to the repository root; previous target hash retained. No reference outputs regenerated."
     },
     "reference/traderepublic-complete/oracle/run-oracle.py": {
       "sourceSha256": "7256be0fff9a80053cf99e71c3b2d8925d3485ba6e1991ab359a5ec50a67dc72",
-      "targetSha256": "161b12f2c076a26dbdecf5640e6ebdc2f6e66f52f1d4a031682a086df96ac7bc",
-      "reason": "Update repository and public fixture roots after moving the runner into tools/oracle/banks; original harness and fixture bytes are unchanged."
+      "targetSha256": "8caec542ae2c743692aa44356ecfb77f12ef1459e51edd0904de321b7bc24b70",
+      "reason": "Update repository and public fixture roots after moving the runner into tools/oracle/banks; original harness and fixture bytes are unchanged.",
+      "previousTargetSha256": "161b12f2c076a26dbdecf5640e6ebdc2f6e66f52f1d4a031682a086df96ac7bc",
+      "rootLayoutNote": "Updated executable repository paths after moving the Swift package to the repository root; previous target hash retained. No reference outputs regenerated."
     },
     "reference/native-testable-workflows.comparison.json": {
       "sourceSha256": "b728c6ebfbf95116933df0e0f8b89c268809e6287736420edd49c4e0114b2a16",
