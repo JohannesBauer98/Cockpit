@@ -1762,6 +1762,8 @@
 "Review quote sources" = "Kursquellen prüfen";
 "Retry quote update" = "Kursabruf wiederholen";
 "The portfolio changed during quote retrieval. Please retry the update." = "Das Portfolio wurde während des Kursabrufs geändert. Bitte wiederhole die Aktualisierung.";
+"The provider changed the basis of its historical quotes. Existing quotes were kept; review the series before adding quotes." = "Der Anbieter hat die Berechnungsgrundlage seiner historischen Kurse geändert. Die gespeicherten Kurse wurden beibehalten. Prüfe die Kursreihe, bevor du weitere Kurse ergänzt.";
+"Exchange rates updated" = "Wechselkurse aktualisiert";
 "The downloaded quotes could not be saved. Please retry the update." = "Die geladenen Kurse konnten nicht gespeichert werden. Bitte wiederhole die Aktualisierung.";
 "%@: quote data contains an invalid date or value. Please review the quote source." = "%@: Die Kursdaten enthalten ein ungültiges Datum oder einen ungültigen Wert. Bitte prüfe die Kursquelle.";
 "%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes." = "%@: Der letzte Kurs stammt vom %@ und ist mehr als drei Tage alt. Bitte prüfe die Kursquelle oder ergänze fehlende Kurse.";
