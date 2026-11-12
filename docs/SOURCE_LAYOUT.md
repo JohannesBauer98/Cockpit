@@ -17,7 +17,6 @@ tests/
   Support/      Reference-case loader shared by verification targets
 tools/          Build, verification, generation and oracle commands
 docs/           Maintained contributor and product documentation
-factory/        Ownership policy and work-package templates
 ThirdParty/     Licensing and attribution
 ```
 

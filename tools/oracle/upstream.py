@@ -24,8 +24,6 @@ def read_pin(path):
             raise ValueError("Invalid toolchain SHA-256")
         if "file" in record and (Path(record["file"]).name != record["file"] or not record["file"].endswith(".jar")):
             raise ValueError("Invalid pinned JAR filename")
-    if type(pin["autoGo"]) is not bool:
-        raise ValueError("autoGo must be boolean")
     for key in ['name.abuchen.portfolio', 'name.abuchen.portfolio.ui']:
         if pin['jars'][key]['file'] != f'{key}_{pin["version"]}.jar':
             raise ValueError('Pinned core/UI JAR version differs from the release')

@@ -4,13 +4,13 @@ Run these commands from the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `python3 tools/dev.py check --affected` | Run ownership-selected native/view checks and Python tooling tests for local edits |
+| `python3 tools/dev.py check --affected` | Run full native and view checks if Mac is affected, plus Python tooling tests |
 | `python3 tools/dev.py check --modules io,persistence` | Run focused debug module checks |
 | `python3 tools/dev.py check --views` | Run all view-check language modes |
 | `python3 tools/dev.py check --tooling` | Run all Python tooling tests |
 | `python3 tools/dev.py build` | Build or reuse `.local/dev/Cockpit.app` in debug |
 | `python3 tools/dev.py open` | Build and launch the debug app with fresh isolated data |
-| `python3 tools/dev.py verify` | Test and build the apps selected by changed paths using the CI ownership policy |
+| `python3 tools/dev.py verify` | Test and build the apps selected by changed paths using the CI platform plan |
 | `python3 tools/dev.py smoke` | Build and open an isolated Mac smoke session; press Enter to quit the test app |
 | `python3 tools/dev.py verify --open` | Run the same smoke session after verification when macOS is in scope |
 | `python3 tools/dev.py verify --platform iphone` | Run the simulator suite and the unsigned iPhone device build explicitly |

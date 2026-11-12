@@ -6,6 +6,4 @@
 - For development/build tooling changes, run `python3 tools/dev.py check --tooling` and exercise the affected command path.
 - For changes to release handling, run the release tooling unit tests and exercise the affected build or packaging path. Check the version and signature of the emitted app.
 - See [the Oracle guide](oracle/AGENTS.md) for independent Portfolio Performance comparisons.
-
-- Factory policy/screenshot changes require test_software_factory.py, test_capture_screenshots.py and .github/factory/policy.test.cjs. Preserve fail-closed authorization and artifact validation.
 - Oracle toolchain configuration lives in oracle/upstream.json. Candidate/Linux runs use PP_UPSTREAM_PIN, PP_PLUGINS, PP_ECJ and JAVA_HOME; never weaken checksum checks or use private inputs for hosted refreshes.

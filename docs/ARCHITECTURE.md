@@ -100,9 +100,9 @@ CSV preview applies each complete row to a temporary candidate. Failed rows leav
 
 See [Import coverage and boundaries](IMPORT_GAPS.md) for format contracts and [Verification](VERIFICATION.md) for the original comparison workflow.
 
-## Factory verification boundary
+## Native verification
 
-`factory/ownership.json` is the path-to-module contract used by `tools/affected-checks.py` and the CI plan job. Module-local check types implement `CheckSuite`; generated registries compose those types without naming individual suites in the runner. View smoke scenarios use `ViewCheckSuite` and a generated registry. The full gate retains the same summary format required by release tooling.
+Local verification and CI select the affected platforms with `tools/affected-checks.py`. Module-local check types implement `CheckSuite`; generated registries compose those types without naming individual suites in the runner. View smoke scenarios use `ViewCheckSuite` and a generated registry. The full gate retains the same summary format required by release tooling.
 
 ## Import target boundaries
 

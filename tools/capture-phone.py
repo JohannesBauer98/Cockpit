@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Render the iPhone screen catalog in English and German and write an offline gallery."""
 import argparse
-from fnmatch import fnmatchcase
 from hashlib import sha256
 from html import escape
-import json
 from pathlib import Path
 import re
 import struct
@@ -12,32 +10,10 @@ import subprocess
 import time
 from uuid import UUID, uuid4
 
-from ci_scope import path_platforms, platform_policy
 from phone_toolchain import disposable_simulator, verify_app
 from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
 BUNDLE_ID = "de.johannes.cockpit.ios"
-AUTO_SCENE_LIMIT = 12
-SCENE_PRIORITY = ('overview', 'performance', 'dashboards', 'allocation', 'payments-matrix',
-                  'securities', 'security-detail', 'settings', 'transactions', 'booking-detail', 'pdf-preview',
-                  'quote-history', 'market-data', 'launch')
-
-
-def screenshot_plan(changed_files, mapping):
-    policy = platform_policy(ROOT)
-    paths = [path for path in changed_files if 'iphone' in path_platforms(path, policy)
-             and not path.endswith('.md')
-             and not fnmatchcase(path, 'tests/iOS/CockpitPhoneUITests/**')]
-    visual = ('src/Shared/**', 'src/iOS/**', 'Package.swift',
-              'src/reference/synthetic.xml', 'tools/capture-phone.py', 'tools/phone_toolchain.py',
-              '.github/factory/phone-scene-map.json')
-    scenes = {scene for pattern, values in mapping.items() for scene in values
-              if any(fnmatchcase(path, pattern) for path in paths)}
-    if not changed_files or scenes or any(fnmatchcase(path, pattern) for path in paths for pattern in visual):
-        scenes.update(('overview', 'performance'))
-    priority = {scene: index for index, scene in enumerate(SCENE_PRIORITY)}
-    sampled = sorted(scenes, key=lambda scene: (priority.get(scene, len(priority)), scene))[:AUTO_SCENE_LIMIT]
-    return sorted(sampled)
 
 
 def mac_renderer():
@@ -150,24 +126,10 @@ def main():
     devices.add_argument("--simulator", type=UUID, help="UDID of a dedicated iPhone simulator")
     devices.add_argument("--create", action="store_true", help="Create and remove a disposable iPhone simulator")
     parser.add_argument("--app", type=Path, help="Path to the simulator .app; defaults to the debug build")
-    parser.add_argument("--plan", action="store_true", help="Print selected iPhone scenes as JSON without building")
-    paths = parser.add_mutually_exclusive_group()
-    paths.add_argument("--base", help="Git base commit for --plan")
-    paths.add_argument("--changed-files", nargs="*", default=[], help="Changed paths for --plan")
     parser.add_argument("--language", action="append", choices=["de", "en"])
     parser.add_argument("--scene", action="append", help="Capture only the selected screen")
     parser.add_argument("--renderer", type=Path, help="Reuse an already built CockpitPhonePreview")
     args = parser.parse_args()
-    if args.plan:
-        changed = args.changed_files
-        if args.base:
-            changed = subprocess.check_output(
-                ["git", "diff", "--no-renames", "--name-only", "-z", f"{args.base}...HEAD"],
-                cwd=ROOT).decode().split("\0")
-            changed = list(filter(None, changed))
-        mapping = json.loads((ROOT / ".github/factory/phone-scene-map.json").read_text())
-        print(json.dumps(screenshot_plan(changed, mapping)))
-        return
     simulator = bool(args.simulator or args.create)
     scenes = args.scene
     if scenes and (len(scenes) != len(set(scenes)) or not all(re.fullmatch(r"[a-z][a-z-]*", s) for s in scenes)):
