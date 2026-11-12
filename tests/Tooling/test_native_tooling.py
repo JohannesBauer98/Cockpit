@@ -13,7 +13,7 @@ from tools.cockpit_tools.verification import affected as planner, app_boundaries
 def copy_planner(root):
     """Run the public entry point against an isolated Git history."""
     files = (
-        'tools/__init__.py', 'tools/_entry.py', 'tools/affected-checks.py',
+        '.gitignore', 'tools/__init__.py', 'tools/_entry.py', 'tools/affected-checks.py',
         'tools/cockpit_tools/__init__.py', 'tools/cockpit_tools/verification/__init__.py',
         'tools/cockpit_tools/verification/affected.py',
     )
