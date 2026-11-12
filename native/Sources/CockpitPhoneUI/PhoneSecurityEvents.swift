@@ -19,7 +19,7 @@ struct PhoneSecurityEvents: View {
       PhoneAction(title: L10n.text("Record stock split"), symbol: "arrow.branch", prominent: false) {
         push(.stockSplit(securityID))
       }
-      PhoneDividendRefresh(securityID: securityID, push: push)
+      PhoneDividendRefresh(securityID: securityID)
       let distributions = DividendEventRow.rows(security.events ?? [])
       let events = (security.events ?? []).enumerated().filter { $0.element.type != "DIVIDEND_PAYMENT" }
         .sorted { $0.element.date == $1.element.date ? $0.offset < $1.offset : $0.element.date > $1.element.date }

@@ -39,7 +39,7 @@ struct PhonePlanEditor: View {
             ForEach(visibility.securities(in: model.document, retaining: [draft.security])) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
             }
-          }.padding(13)
+          }.padding(13).accessibilityIdentifier("phone.plan.security")
           Picker(L10n.text("Portfolio"), selection: $draft.portfolio) {
             Text(L10n.text("Please select")).tag("")
             ForEach(visibility.portfolios(in: model.document, retaining: [draft.portfolio])) {

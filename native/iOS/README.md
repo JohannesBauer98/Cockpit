@@ -15,21 +15,39 @@ python3 tools/build-phone.py --sdk iphoneos
 
 Build output stays in `.local/phone-iphonesimulator` or `.local/phone-iphoneos`. The device build validates compilation and metadata; running it on a physical iPhone requires signing through Xcode.
 
-Use **Open example portfolio** for the public synthetic data. To bring a real
-portfolio over, export a standalone database backup in Cockpit on Mac, then
-open the backup through Files on iPhone. The app copies it into its own
-container. To move edits back, choose **More → Import & Export → Database
-backup**, choose a location in Files and wait for Cockpit to show the saved
-filename. Open that copy on the Mac. Both apps use SQLite rollback journals
-for active portfolios. On Mac, open an older WAL portfolio with its original
-sidecars before sharing it so SQLite can merge pending changes. Copy files
-only after closing the portfolio cleanly, or use the backup command to
-share a consistent snapshot. The apps do not synchronize live databases.
+Use **Open example portfolio** for the public synthetic data.
 
-Use **More → Settings → Switch portfolio** to close a portfolio, find a moved backup in
-Files or remove a recent entry. Use the search button to open a screen, security,
-account, securities account or transaction by name, identifier or booking
-details. When values are hidden, search excludes amounts and notes.
+To use one portfolio on Mac and iPhone, put a standalone Cockpit SQLite file
+in iCloud Drive. If your portfolio is outside iCloud Drive, use **Database
+backup** on Mac to save a complete snapshot there. Open the iCloud file on
+Mac and choose **Open linked portfolio → Browse → iCloud Drive** on iPhone.
+Choose the same file on both devices. Edits save back to that file. On iPhone,
+the linked file status is in **More → Manage App → Settings**; on Mac it is
+in the status bar. After saving, allow time for iCloud to upload before opening the file
+on the other device. Close and reopen the portfolio to read the latest
+available version.
+
+Use one device at a time for edits. If the source changed or saving fails,
+Cockpit keeps your edits under **Recent portfolios → Recovered changes**.
+It does not merge edits from multiple devices. Retry a temporary save
+failure from the linked file status or open the recovered changes and export
+them as a separate file. Cockpit uses a private working file for SQLite and
+removes it when a synced portfolio closes normally.
+
+For an independent copy, use **Open a backup**. Older SQLite files in WAL
+mode must first be opened with their original sidecars on the Mac, outside
+iCloud Drive, and exported through **Database backup**.
+
+At launch, Cockpit reopens the most recently opened portfolio, including a
+linked file. If it cannot open the file, it shows the portfolio chooser so
+you can locate it or choose another one. Use **More → Manage App → Switch
+portfolio** to change or close a portfolio, locate a moved file, or remove a
+recent entry. Closing keeps the chooser open for the current session.
+
+Use the search button to open a screen, security, account, securities account
+or transaction by name, identifier or booking details. When values are hidden,
+search excludes amounts and notes. Manage provider credentials under
+**More → Manage App → Settings → Quotes & providers → Provider API keys**.
 
 Choose **Get started** from the portfolio screen or Settings to open the
 same six topics as the Mac walkthrough. With a portfolio open, the iPhone
@@ -44,9 +62,9 @@ and opens an independent local copy. The source backup remains unchanged. To rep
 **Settings → History** to undo or redo the replacement.
 
 The development target has all 15 main sections, shared reports, and local
-backup and restore. Under **Import & Export**, choose an import format. CSV
-supports custom column headers, separators and saved transaction mapping
-presets. For a Flex file containing multiple statements, choose a separate
+backup and restore. Under **More → Manage App → Import & Export**, choose an
+import format. CSV supports custom column headers, separators and saved
+transaction mapping presets. For a Flex file containing multiple statements, choose a separate
 cash destination for each source account and currency before opening the
 preview. For statements with multiple currencies, map the alternate cash
 accounts as needed. Review the destinations, warnings and duplicate rows
@@ -61,7 +79,8 @@ dashboard widget or a return profile under **Performance**.
 Under **More → Accounts & Portfolios**, tap an account for its balance
 history or a securities account for its positions and separate reference
 account. These details keep their own scope when the overview is filtered.
-Open **Transactions** from a detail to start with that account selected.
+Open the journal through **More → Portfolio → Transactions**, or open
+**Transactions** from a detail to start with that account selected.
 In the journal, the current scope is always visible. Open **Filters** for
 transaction type, date and sort order. The journal groups entries by month
 when sorted by date. Enter **Select transactions** to export or delete specific
@@ -93,10 +112,12 @@ and quotes before confirming a stock split.
 In **Securities**, switch between the directory and current holdings. Search
 the local directory by name or identifier, or add a security manually. In
 **Holdings**, the filters beside search open sorting and report settings. The
-valuation date and scope are visible below the search row. In a security
-detail, expand a portfolio row for cost and gain. Tap or drag across the
-price chart to inspect a quote. The chart period is independent of the
-portfolio valuation date.
+valuation date and scope are visible below the search row. A security detail
+starts with the price chart, followed by holdings by portfolio. Tap or drag
+across the chart to inspect a quote, or expand a portfolio row for cost and
+gain. The chart period is independent of the portfolio valuation date.
+Record a transaction or add an investment plan at the end of the page. Long
+security names move within a single header line unless Reduce Motion is on.
 
 Under **More → Settings → Quotes & providers**, update prices for the
 portfolio, a watchlist or one security. **Data freshness** shows when quotes

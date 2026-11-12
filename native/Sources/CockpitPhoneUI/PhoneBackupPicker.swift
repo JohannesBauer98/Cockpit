@@ -5,12 +5,14 @@ import UniformTypeIdentifiers
 
 struct PhoneBackupPicker: UIViewControllerRepresentable {
   let isRequested: Bool
+  let asCopy: Bool
   let onSelection: ([URL]) -> Void
 
   func makeUIViewController(context: Context) -> Presenter { Presenter() }
 
   func updateUIViewController(_ presenter: Presenter, context: Context) {
     presenter.isRequested = isRequested
+    presenter.asCopy = asCopy
     presenter.onSelection = onSelection
     guard isRequested else { return }
     Task { @MainActor [weak presenter] in presenter?.presentIfNeeded() }
@@ -19,6 +21,7 @@ struct PhoneBackupPicker: UIViewControllerRepresentable {
   // Keep the delegate alive when Files dismisses its own controller.
   final class Presenter: UIViewController, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     var isRequested = false
+    var asCopy = true
     var onSelection: (([URL]) -> Void)?
     private var picker: UIDocumentPickerViewController?
 
@@ -29,9 +32,9 @@ struct PhoneBackupPicker: UIViewControllerRepresentable {
 
     func presentIfNeeded() {
       guard isRequested, picker == nil, viewIfLoaded?.window != nil, presentedViewController == nil else { return }
-      // Providers can identify backups as generic data. Validate the format
-      // after Files has downloaded and copied the selection.
-      let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
+      // Providers can identify Cockpit files as generic data. The session
+      // validates the file before it becomes the active portfolio.
+      let controller = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: asCopy)
       controller.delegate = self
       controller.presentationController?.delegate = self
       picker = controller

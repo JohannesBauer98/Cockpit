@@ -33,10 +33,14 @@ Before implementation, identify the applicable patterns and the expected user-vi
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
 
+- **Linked portfolio files:** Keep opening a linked file distinct from importing a backup. Show when saving is in progress, when the file has been written, and when edits stay on the device. Use the existing Mac status bar and the iPhone Portfolio section in Settings. Offer retry on failure and give the recovery entry a clear name in Recent portfolios.
+
 ## iPhone patterns
 
-Keep Overview, Performance, Securities, Transactions and More in the bottom
-navigation. The Performance tab opens the existing return report. Put its
+Keep Overview, Performance, Securities and More in the bottom navigation.
+Keep tab captions close to their icons and preserve full button hit targets.
+Put Transactions in the Portfolio group under More. The Performance tab
+opens the existing return report. Put its
 period control in the chart card, alongside chart profiles, and show the
 return metrics below the chart. Use compact rows with a title, secondary context
 and at most one trailing figure, then open a dedicated detail page. Group
@@ -54,16 +58,26 @@ surfaces for selected navigation and icon labels.
 Keep the iPhone overview focused on the portfolio value. Use an abbreviated
 period button with the full period available to accessibility, remember the
 last period, and put scope selection in Report settings. Show a non-default
-scope as text. Keep Language and Data freshness under More → Settings, and
-use Switch portfolio there to manage portfolio files.
+scope as text. Rank the overview's visible holdings by market value in a
+common currency at the report date. Put positions that cannot be valued
+or converted last. Use alphabetical order while financial values are hidden.
+Keep Language and Data freshness under More → Manage App → Settings. Put
+Switch portfolio and Import & Export directly in Manage App. Reopen the most
+recently opened file at launch and leave the chooser available if it cannot be
+opened.
 
 Keep the iPhone securities directory focused on securities in the portfolio.
 Use its search field for local records and keep manual entry available.
-Place a security's holdings by portfolio above its price chart. Show the
-portfolio, quantity and value in each compact, expandable row. The chart's
-own time window leaves the report date and holdings unchanged. Use the
-directional chart overlay to inspect prices by touch, and keep the selected
-date and quote above the plot. Hide chart values and quantities in privacy mode.
+Prepare directory rows off the main thread and render them as needed while
+scrolling. Keep provider credentials in Quotes & providers in Settings.
+Put the price chart first on a security detail, followed by compact,
+expandable holdings rows with portfolio, quantity and value. Put booking and
+investment plan actions at the end of the scrollable content. The header shows
+only the name on one line. If it overflows, move the text slowly back and
+forth without moving the controls. With Reduce Motion on, keep it static and
+truncated. Announce the full name to VoiceOver in either mode. The chart's own
+time window leaves the report date and holdings unchanged. Keep the selected
+date and quote above the plot and hide financial values in privacy mode.
 
 Put manual security quote refresh under More → Settings → Quotes & providers.
 Allow the entire active portfolio, a watchlist or one security as the scope.

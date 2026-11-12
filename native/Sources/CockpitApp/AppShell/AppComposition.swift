@@ -62,6 +62,9 @@ import PortfolioPersistence
     readProjectName = { [documentSession] in documentSession.projectName }
     readDocumentIdentity = { [documentSession] in documentSession.documentIdentity }
     readActiveDatabaseURL = { [documentSession] in documentSession.activeDatabaseURL }
+    readLinkedFileStatus = { [documentSession] in documentSession.linkedFileStatus }
+    readCanRetryLinkedWrite = { [documentSession] in documentSession.canRetryLinkedWrite }
+    handleRetryLinkedWrite = { [documentSession] in documentSession.retryLinkedWrite() }
     readDatabaseReady = { [documentSession] in documentSession.databaseReady }
     readRecentPortfolios = { [documentSession] in documentSession.recentPortfolios }
     readHistory = { [documentSession] in documentSession.history }
@@ -137,7 +140,9 @@ import PortfolioPersistence
     handleSetPendingImportDraft = { [documentSession] pending, source, identity in
       documentSession.setPendingImportDraft(pending, source: source, for: identity)
     }
-    handleConfirmLeavingDatabase = { [fileDialogs] in fileDialogs.confirmLeavingDatabase() }
+    handleConfirmLeavingDatabase = { [documentSession, fileDialogs] in
+      documentSession.requireLinkedWriteFinished() && fileDialogs.confirmLeavingDatabase()
+    }
     handleCloseDatabase = { [documentSession] in documentSession.closeDatabase() }
     handleEndDatabaseSession = { [documentSession] in documentSession.endDatabaseSession() }
     handleRemoveRecentPortfolio = { [documentSession] entry in

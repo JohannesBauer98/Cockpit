@@ -7,7 +7,7 @@ struct PhoneDividendRefresh: View {
   @EnvironmentObject private var model: PhoneModel
   let securityID: String?
   var selection: Set<String>? = nil
-  let push: (PhoneRoute) -> Void
+  @State private var hasKey = false
 
   private var canFetch: Bool {
     if let securityID {
@@ -19,31 +19,32 @@ struct PhoneDividendRefresh: View {
   }
 
   var body: some View {
-    if model.dividendUpdating {
-      PhoneCard {
-        ProgressView(L10n.text("Fetch dividends"), value: Double(model.dividendProgress),
-          total: Double(model.dividendTotal)).padding(13)
-        Button(L10n.text("Cancel"), role: .cancel) { model.cancelDividendUpdate() }
-          .padding([.horizontal, .bottom], 13)
-      }
-    } else if canFetch {
-      if model.dividendDownloads.hasKey() {
-        PhoneAction(title: L10n.text("Fetch dividends"), symbol: "arrow.clockwise", prominent: false) {
-          model.updateDividends(securityIDs: securityID.map { Set([$0]) } ?? selection)
-        }.accessibilityIdentifier("phone.dividends.update")
-      } else {
-        PhoneAction(title: L10n.text("Add DivvyDiary key …"), symbol: "key", prominent: false) {
-          push(.apiKeys)
+    let eligible = canFetch
+    if eligible || model.dividendUpdating {
+      VStack(alignment: .leading, spacing: 8) {
+        if model.dividendUpdating {
+          PhoneCard {
+            ProgressView(L10n.text("Fetch dividends"), value: Double(model.dividendProgress),
+              total: Double(model.dividendTotal)).padding(13)
+            Button(L10n.text("Cancel"), role: .cancel) { model.cancelDividendUpdate() }
+              .padding([.horizontal, .bottom], 13)
+          }
+        } else if eligible && hasKey {
+          PhoneAction(title: L10n.text("Fetch dividends"), symbol: "arrow.clockwise", prominent: false) {
+            model.updateDividends(securityIDs: securityID.map { Set([$0]) } ?? selection)
+          }.accessibilityIdentifier("phone.dividends.update")
+          if let status = model.dividendStatus {
+            Text(status).font(.footnote).foregroundStyle(.secondary)
+          }
+          if !model.dividendWarnings.isEmpty {
+            FinancialContent(minHeight: 32) {
+              PhoneMessages(title: L10n.text("Warnings"), messages: model.dividendWarnings,
+                symbol: "exclamationmark.triangle")
+            }
+          }
         }
-      }
-      if let status = model.dividendStatus {
-        Text(status).font(.footnote).foregroundStyle(.secondary)
-      }
-      if !model.dividendWarnings.isEmpty {
-        FinancialContent(minHeight: 32) {
-          PhoneMessages(title: L10n.text("Warnings"), messages: model.dividendWarnings,
-            symbol: "exclamationmark.triangle")
-        }
+      }.task(id: eligible) {
+        hasKey = eligible && model.dividendDownloads.hasKey()
       }
     }
   }

@@ -20,6 +20,29 @@ struct PhoneSecuritiesDirectory: View {
   @State private var selecting = false
   @State private var selection = Set<String>()
   @State private var statusChange: StatusChange?
+  @State private var result: Result?
+
+  private struct Query: Equatable, Sendable {
+    let stamp: DocumentStamp
+    let search: String
+    let visibility: AssetVisibility
+    let watchlist: String
+    let sort: DirectorySort
+    let ascending: Bool
+    let hidden: Bool
+  }
+
+  private struct Row: Identifiable, Sendable {
+    let security: Security
+    let quote: String?
+    let sortQuote: Decimal?
+    var id: String { security.id }
+  }
+
+  private struct Result {
+    let query: Query
+    let rows: [Row]
+  }
 
   private struct StatusChange {
     let ids: Set<String>
@@ -27,17 +50,21 @@ struct PhoneSecuritiesDirectory: View {
     let stamp: DocumentStamp
   }
 
-  private enum DirectorySort: String, CaseIterable, Identifiable {
+  private enum DirectorySort: String, CaseIterable, Identifiable, Sendable {
     case name = "Security", ticker = "Ticker", currency = "Currency", quote = "Latest Quote", status = "Status"
     var id: Self { self }
 
-    var comparator: TableColumnSort<Security> {
+    var comparator: TableColumnSort<Row> {
       switch self {
-      case .name: .text("name", { $0.name })
-      case .ticker: .text("ticker", { $0.ticker })
-      case .currency: .text("currency", { $0.currency })
-      case .quote: .decimal("quote", { lastPrice($0)?.value })
-      case .status: .text("status", { $0.retired == true ? L10n.text("Inactive") : L10n.text("Active") })
+      case .name: .text("name", { $0.security.name })
+      case .ticker: .text("ticker", { $0.security.ticker })
+      case .currency: .text("currency", { $0.security.currency })
+      case .quote: TableColumnSort(id: "quote", financial: true) {
+        compareOptional($0.sortQuote, $1.sortQuote) {
+          $0 < $1 ? .orderedAscending : $0 > $1 ? .orderedDescending : .orderedSame
+        }
+      }
+      case .status: .text("status", { $0.security.retired == true ? L10n.text("Inactive") : L10n.text("Active") })
       }
     }
   }
@@ -45,15 +72,12 @@ struct PhoneSecuritiesDirectory: View {
   var body: some View {
     let document = model.document
     let list = document.watchlists.first { $0.id == watchlist }
-    let filter = SecurityFilter(search: search,
+    let query = showingHoldings ? nil : Query(stamp: model.stamp, search: search,
       visibility: visibility == .all && onlyInactive ? .inactive : visibility,
-      members: list.map { Set($0.securityIds) })
-    let column = (hidden && sort == .quote ? DirectorySort.name : sort).comparator
-    let rows = sortedTableRows(document.securities.filter(filter.includes),
-      using: [ascending ? column : column.reversedOrder], hidingFinancialValues: hidden)
-    let selected = selectedSecurities(selection, visible: rows)
-    let watchlistIDs = list.map { Set($0.securityIds) }
-    let dividendTargets = selecting ? Set(selected.map(\.id)) : watchlistIDs
+      watchlist: watchlist, sort: hidden && sort == .quote ? .name : sort, ascending: ascending, hidden: hidden)
+    let rows = result?.query == query ? result?.rows : nil
+    let selected = selection.isEmpty ? [] : (rows ?? []).compactMap { selection.contains($0.id) ? $0.security : nil }
+    let dividendTargets = selecting ? Set(selected.map(\.id)) : list.map { Set($0.securityIds) }
 
     VStack(alignment: .leading, spacing: 10) {
       Picker(L10n.text("View"), selection: $showingHoldings) {
@@ -94,41 +118,44 @@ struct PhoneSecuritiesDirectory: View {
           Text(L10n.text("Inactive only")).font(.caption).foregroundStyle(.secondary)
         }
         if model.dividendUpdating {
-          PhoneDividendRefresh(securityID: nil, selection: dividendTargets, push: push)
+          PhoneDividendRefresh(securityID: nil, selection: dividendTargets)
         }
         VStack(alignment: .leading, spacing: 6) {
-          if selecting || !rows.isEmpty {
-            directorySelection(rows, selected: selected)
-          }
-          if rows.isEmpty {
-            PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass")
-          } else {
-            PhoneCard {
-              ForEach(rows) { security in
-                let checked = selection.contains(security.id)
-                Button {
-                  if selecting {
-                    if checked { selection.remove(security.id) } else { selection.insert(security.id) }
-                  } else { push(.security(security.id)) }
-                } label: {
-                  PhoneRow(title: security.name,
-                    detail: [security.ticker, security.isin, security.wkn, security.currency,
-                      security.retired == true ? L10n.text("Inactive") : nil].compactMap { $0 }.joined(separator: " · "),
-                    symbol: selecting ? (checked ? "checkmark.circle.fill" : "circle") : "chart.line.uptrend.xyaxis",
-                    value: WorkbenchFormat.quote(lastPrice(security)?.value, security.currency), next: !selecting)
-                }.buttonStyle(.plain).accessibilityAddTraits(checked ? .isSelected : [])
-                if security.id != rows.last?.id { Divider().padding(.leading, 54) }
+          if let rows {
+            if selecting || !rows.isEmpty { directorySelection(count: rows.count, selected: selected) }
+            if rows.isEmpty {
+              PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass")
+            } else {
+              PhoneCard(lazy: true) {
+                ForEach(rows) { row in
+                  directoryRow(row, last: row.id == rows.last?.id)
+                }
               }
             }
+          } else {
+            ProgressView(L10n.text("Loading securities…")).padding(13)
+              .accessibilityIdentifier("phone.securities.loading")
           }
         }
         if !model.dividendUpdating {
-          PhoneDividendRefresh(securityID: nil, selection: dividendTargets, push: push)
+          PhoneDividendRefresh(securityID: nil, selection: dividendTargets)
         }
       }
     }
     .onChange(of: document.watchlists.map(\.id)) { _, ids in if !ids.contains(watchlist) { watchlist = "" } }
-    .onChange(of: rows.map(\.id)) { _, ids in selection.formIntersection(ids) }
+    .task(id: query) {
+      guard let query, result?.query != query else { return }
+      let members = list.map { Set($0.securityIds) }
+      let worker = Task.detached(priority: .userInitiated) {
+        Self.prepareRows(document.securities, query: query, members: members)
+      }
+      let rows = await withTaskCancellationHandler {
+        await worker.value
+      } onCancel: { worker.cancel() }
+      guard !Task.isCancelled, let rows else { return }
+      if !selection.isEmpty { selection.formIntersection(rows.map(\.id)) }
+      result = Result(query: query, rows: rows)
+    }
     .onChange(of: visibility) { if visibility != .all { onlyInactive = false } }
     .onChange(of: hidden) { if hidden && sort == .quote { sort = .name } }
     .confirmationDialog(L10n.text("Change security status?"),
@@ -144,10 +171,44 @@ struct PhoneSecuritiesDirectory: View {
       }
   }
 
-  private func directorySelection(_ rows: [Security], selected: [Security]) -> some View {
+  private nonisolated static func prepareRows(_ securities: [Security], query: Query,
+                                                members: Set<String>?) -> [Row]? {
+    let filter = SecurityFilter(search: query.search, visibility: query.visibility, members: members)
+    var rows: [Row] = []
+    for security in securities {
+      guard !Task.isCancelled else { return nil }
+      guard filter.includes(security) else { continue }
+      let quote = query.hidden ? nil : lastPrice(security)?.value
+      rows.append(Row(security: security, quote: quote,
+        sortQuote: query.sort == .quote ? WorkbenchFormat.decimal(quote) : nil))
+    }
+    let column = query.sort.comparator
+    return sortedTableRows(rows, using: [query.ascending ? column : column.reversedOrder])
+  }
+
+  private func directoryRow(_ row: Row, last: Bool) -> some View {
+    let security = row.security
+    let checked = selection.contains(row.id)
+    return VStack(alignment: .leading, spacing: 0) {
+      Button {
+        if selecting {
+          if checked { selection.remove(row.id) } else { selection.insert(row.id) }
+        } else { push(.security(row.id)) }
+      } label: {
+        PhoneRow(title: security.name,
+          detail: [security.ticker, security.isin, security.wkn, security.currency,
+            security.retired == true ? L10n.text("Inactive") : nil].compactMap { $0 }.joined(separator: " · "),
+          symbol: selecting ? (checked ? "checkmark.circle.fill" : "circle") : "chart.line.uptrend.xyaxis",
+          value: WorkbenchFormat.quote(row.quote, security.currency), next: !selecting)
+      }.buttonStyle(.plain).accessibilityAddTraits(checked ? .isSelected : [])
+      if !last { Divider().padding(.leading, 54) }
+    }
+  }
+
+  private func directorySelection(count: Int, selected: [Security]) -> some View {
     PhoneControlGroup {
       if selected.isEmpty {
-        Text(rows.count == 1 ? L10n.text("1 security") : L10n.text("%@ securities", String(rows.count)))
+        Text(count == 1 ? L10n.text("1 security") : L10n.text("%@ securities", String(count)))
           .font(.footnote).foregroundStyle(.secondary)
       } else {
         selectionActions(selected)

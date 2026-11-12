@@ -379,7 +379,9 @@ struct PhoneSecurityPositions: View {
   private func holdingRow(_ holding: Holding, positions: SecurityLedgerPositions) -> some View {
     let portfolio = model.document.portfolios.first { $0.id == holding.portfolioId }
     let title = portfolio.map { assetStatusLabel($0.name, retired: $0.retired) } ?? L10n.text("Portfolio")
-    let shares = hidden ? L10n.text("Value hidden") : L10n.text("%@ shares", WorkbenchFormat.number(holding.shares))
+    let detail = hidden ? L10n.text("Value hidden") :
+      [L10n.text("%@ shares", WorkbenchFormat.number(holding.shares)),
+        WorkbenchFormat.money(holding.value, holding.currency)].joined(separator: " · ")
     return DisclosureGroup {
       PhoneRow(title: L10n.text("Cost Basis"), value: WorkbenchFormat.money(holding.costBasis, holding.currency))
       if holding.currency != positions.reportCurrency {
@@ -392,8 +394,7 @@ struct PhoneSecurityPositions: View {
         PhoneRowLink(title: L10n.text("Open portfolio"), symbol: "briefcase") { push(.portfolio(portfolio.id)) }
       }
     } label: {
-      PhoneRow(title: title, detail: shares, symbol: "briefcase",
-        value: WorkbenchFormat.money(holding.value, holding.currency))
+      PhoneRow(title: title, detail: detail, symbol: "briefcase")
     }.padding(.trailing, 13)
   }
 }
