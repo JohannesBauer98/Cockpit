@@ -91,7 +91,7 @@ permission is unnecessary.
 ```sh
 python3 tools/build-native.py --debug
 python3 tools/capture-screenshots.py --changed-files \
-  native/Sources/CockpitApp/Features/Payments/Views/PaymentsPage.swift
+  native/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift
 ```
 
 A PR body can select Mac scenes explicitly:

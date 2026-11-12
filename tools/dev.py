@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> None:
     if native:
         run('Native checks (debug)', [py, 'tools/check-native.py'])
     if views:
-        run('View checks (debug)', [py, 'native/UITests/check.py'])
+        run('View checks (debug)', [py, 'native/macOS/ViewChecks/check.py'])
     if tooling:
         run('Tooling tests', [py, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'])
     if macos or args.action in {'build', 'open'}:

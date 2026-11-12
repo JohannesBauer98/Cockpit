@@ -71,7 +71,7 @@ def main() -> None:
     optimized = parse_native_checks(run('optimized-native-checks', [py, 'tools/check-native.py', '--configuration', 'release']))
     if optimized != checks:
         raise RuntimeError('Debug and optimized runs covered different checks.')
-    views = parse_view_checks(run('view-checks', [py, 'native/UITests/check.py']))
+    views = parse_view_checks(run('view-checks', [py, 'native/macOS/ViewChecks/check.py']))
     run('release-build', [py, 'tools/build-native.py'])
     run('signature', ['codesign', '--verify', '--strict', 'dist/Cockpit.app'])
     bundle_contents = ROOT / 'dist/Cockpit.app/Contents'

@@ -128,7 +128,7 @@ jobs:
           git worktree prune --expire now
           git worktree add --detach .local/ci/base "$base"
           echo "sha=$base" >> "$GITHUB_OUTPUT"
-          if [[ -f .local/ci/base/native/Sources/CockpitApp/ScreenshotScenes.swift ]]; then
+          if python3 tools/capture-screenshots.py --can-capture --project-root .local/ci/base; then
             echo 'can-capture=true' >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/cache@v5
@@ -142,7 +142,7 @@ jobs:
           key: swift-base-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ steps.base.outputs.sha }}
       - name: Build and capture merge base
         run: |
-          if [[ -f .local/ci/base/native/Sources/CockpitApp/ScreenshotScenes.swift ]]; then
+          if python3 tools/capture-screenshots.py --can-capture --project-root .local/ci/base; then
             (cd .local/ci/base && python3 tools/build-native.py --debug)
           fi
           python3 tools/capture-screenshots.py --phase before --allow-missing-scenes \

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def generate(check=False):
-    directory = ROOT / 'native/UITests'
+    directory = ROOT / 'native/macOS/ViewChecks'
     types=[]
     names=set()
     for path in sorted(directory.rglob('*.swift')):

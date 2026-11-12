@@ -217,7 +217,7 @@ jobs:
         if: matrix.views
         env:
           COCKPIT_EXAMPLE_XML: reference/synthetic.xml
-        run: python3 native/UITests/check.py
+        run: python3 native/macOS/ViewChecks/check.py
       - name: Build and verify the debug application
         if: ${{ !matrix.package }}
         run: python3 tools/build-native.py --debug

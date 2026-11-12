@@ -2,6 +2,8 @@
 
 Cockpit has separate SwiftUI interfaces for Mac and iPhone with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
 
+The [native folder map](../native/README.md) locates each target under Shared, macOS, or iOS.
+
 ## Dependency boundaries
 
 ```mermaid
@@ -17,10 +19,12 @@ flowchart LR
     Design --> Presentation
     Session --> Store
     Session --> IO
-    Shell --> Features[Feature targets: State + Views]
+    Shell --> Features[Mac feature targets: State + Views]
     Shell --> Services[Document / Reports / Market / Account / Dialogs]
     Features --> Design[DesignSystem]
-    Features --> Contracts[AppContracts / AppInterface]
+    Features --> Contracts[AppContracts]
+    Features --> Interface[AppInterface: Mac only]
+    Interface --> Contracts
     Design --> Contracts
     Services --> Contracts
     Contracts --> Core[PortfolioCore]
@@ -53,7 +57,7 @@ flowchart LR
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
 | `CockpitPhoneUI` | iPhone navigation, pages, file pickers and lifecycle hooks; used by the Xcode app target |
 | `DesignSystem` | macOS components, desktop layout and split editors |
-| `Feature*` (11 existing targets) | Feature-local State and Views; shared layers only, no peer imports |
+| `Feature*` (Mac feature targets) | Feature-local State and Views; shared layers only, no peer imports |
 | `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
 | `CockpitLauncher` | Thin executable app entry point |
 | `ReferenceCases` | Manifest-backed reference resolver used only by check executables |
@@ -115,6 +119,6 @@ The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable 
 
 BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel; it contains forwarding callbacks, not session implementations. New features should not expand this compatibility interface. Services hold a weak interface reference, composition retains services, and observation forwarding uses weak subscriptions.
 
-The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `native/Modules/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides and an oversized AppModel. UI-private helpers that became shared are named uniquely and retain the same bodies.
+The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `native/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides, an oversized AppModel and dependencies that cross the platform boundaries. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
 
 DashboardReports was reviewed: it assembles localized widget output, warnings and chart presentation around Core reporting engines. It remains in shared presentation rather than making Core depend on application localization. The existing financial algorithms and PP comparisons are unchanged. Shared dashboard and editor dependencies are extracted by declaration; screens remain owned by their feature.

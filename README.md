@@ -107,9 +107,9 @@ Run `python3 tools/dev.py verify` to test and build the apps affected by your ch
 
 | Path | Responsibility |
 | --- | --- |
-| [native/Modules/App](native/Modules/App) | Shared state, presentation, chart components and sessions |
-| [native/Sources/CockpitApp](native/Sources/CockpitApp/README.md) | macOS app shell, navigation and feature views |
-| [native/Sources/CockpitPhoneUI](native/Sources/CockpitPhoneUI/README.md) | iPhone interface and touch workflows |
+| [native/Shared/App](native/Shared/App) | Shared state, presentation, chart components and sessions |
+| [native/macOS/CockpitApp](native/macOS/CockpitApp/README.md) | macOS app shell, navigation and feature views |
+| [native/iOS/CockpitPhoneUI](native/iOS/CockpitPhoneUI/README.md) | iPhone interface and touch workflows |
 | [native/iOS](native/iOS/README.md) | iPhone Xcode target, resources and UI tests |
 | [native](native/README.md) | Swift package, portfolio libraries, CLI and executable checks |
 | [tools](tools/README.md) · [reference](reference/README.md) | Build tooling, synthetic fixtures and independent comparisons |

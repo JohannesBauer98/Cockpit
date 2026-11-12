@@ -1,0 +1,193 @@
+import AppCharts
+import AppContracts
+import AppPresentation
+import PaymentsState
+import PortfolioCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct PhonePayments: View {
+  @EnvironmentObject private var model: PhoneModel
+  @Environment(\.assetVisibility) private var visibility
+  let push: (PhoneRoute) -> Void
+  @State private var mode: PaymentMode = .earnings
+  @State private var gross = true
+  @State private var view: Presentation
+  @State private var grouping: PaymentGrouping = .month
+  @State private var cumulative = false
+  @State private var consolidateRetired = false
+  @State private var year: Int?
+
+  @State private var completed: Query?
+  @State private var report: Result?
+  @State private var reportError: String?
+
+  private struct Query: Equatable, Sendable {
+    let stamp: DocumentStamp
+    let scope: ReportScopeSelection
+    let options: OverviewOptions
+    let mode: PaymentMode
+    let gross: Bool
+  }
+
+  private struct Result: Sendable {
+    let payments: PaymentReport
+    let from: String
+    let to: String
+  }
+
+  private enum Presentation: String, CaseIterable, Identifiable {
+    case chart = "Verlauf"
+    case matrix = "Matrix"
+    case calendar = "Kalender"
+    case bookings = "Buchungen"
+    var id: Self { self }
+  }
+
+  init(push: @escaping (PhoneRoute) -> Void, showsMatrix: Bool = false) {
+    self.push = push
+    _view = State(initialValue: showsMatrix ? .matrix : .chart)
+  }
+
+  var body: some View {
+    let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
+      mode: mode, gross: gross)
+    VStack(alignment: .leading, spacing: 15) {
+      PhoneCard {
+        ViewThatFits(in: .horizontal) {
+          HStack { paymentControls }
+          VStack(alignment: .leading) { paymentControls }
+        }.padding([.horizontal, .top], 12)
+        Picker(L10n.text("Payment View"), selection: $view) {
+          ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+        }.pickerStyle(.segmented).labelsHidden().padding(12)
+      }
+      PhoneDividendRefresh(securityID: nil)
+      if completed != query {
+        ProgressView(L10n.text("Calculating Series")).padding(13)
+      } else if let report {
+        results(report.payments, matrix: makeMatrix(report.payments, from: report.from, to: report.to))
+        if !report.payments.warnings.isEmpty {
+          PhoneMessages(title: L10n.text("Payment Notes"), messages: report.payments.warnings,
+            symbol: "exclamationmark.triangle")
+        }
+      } else {
+        PhoneMessages(title: L10n.text("Could Not Calculate Payments"),
+          messages: reportError.map { [$0] } ?? [], symbol: "exclamationmark.triangle")
+      }
+    }
+    .task(id: query) {
+      let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
+      do {
+        let result = try await calculateReport {
+          let context = try request.prepare()
+          let options = reportOptionsWithStart(context)
+          guard let from = options.from else {
+            throw ViewInputError(L10n.text("The start of the reporting period is unknown."))
+          }
+          let payments = try calculatePayments(context.document, options: options, mode: query.mode, gross: query.gross)
+          return Result(payments: payments, from: from, to: options.date)
+        }
+        guard !Task.isCancelled else { return }
+        report = result
+        reportError = nil
+      } catch {
+        guard !Task.isCancelled else { return }
+        report = nil
+        reportError = error.localizedDescription
+      }
+      completed = query
+    }
+  }
+
+  @ViewBuilder private var paymentControls: some View {
+    Picker(L10n.text("Payment Type"), selection: $mode) {
+      ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
+    }
+    Button { push(.reportSettings) } label: {
+      Label(model.period.title, systemImage: "calendar")
+    }.buttonStyle(.bordered)
+    if view != .bookings || mode.usesGross {
+      Menu {
+        if mode.usesGross { Toggle(L10n.text("Gross"), isOn: $gross) }
+        if view == .chart || view == .matrix {
+          Picker(L10n.text("Grouping"), selection: $grouping) {
+            ForEach(PaymentGrouping.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+          }
+        }
+        if view == .chart && grouping != .year {
+          Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
+        }
+        if view == .matrix {
+          Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired)
+        }
+      } label: {
+        Image(systemName: "slider.horizontal.3")
+          .frame(minWidth: 44, minHeight: 44)
+      }.accessibilityLabel(L10n.text("More actions for %@", L10n.text("Payments")))
+    }
+  }
+
+  private func makeMatrix(_ report: PaymentReport, from: String, to: String) -> PaymentMatrix {
+    let document = model.document
+    let retired = view == .matrix && consolidateRetired
+      ? Set(document.securities.filter { $0.retired == true }.map(\.id) +
+            document.accounts.filter { $0.retired == true }.map(\.id)) : []
+    return PaymentMatrix(report.entries.map {
+      PaymentSample(vehicleId: $0.vehicleId, date: $0.date, amount: $0.amount, transactionId: $0.transactionId)
+    }, from: from, to: to, grouping: view == .calendar ? .month : grouping,
+       names: ledgerNames(document), retired: retired, hidden: visibility.hiddenSecurityIDs(in: document))
+  }
+
+  @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
+    if matrix.totals.isEmpty {
+      PhoneEmpty(title: L10n.text("No Payments in This Period"), symbol: "banknote")
+    } else {
+      switch view {
+      case .chart:
+        PhoneSection(mode.title) {
+          PhoneCard {
+            PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
+            PaymentsChart(matrix: matrix, grouping: grouping, currency: report.currency,
+              cumulative: cumulative && grouping != .year).padding(14)
+          }
+        }
+      case .matrix:
+        PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
+        PhoneCSVExport(title: L10n.text("Export CSV"), filename: "Cockpit-Payments.csv") {
+          matrix.csv(report.currency)
+        }
+        ForEach(matrix.rows) { row in
+          PhoneSection(row.displayName) {
+            PhoneCard {
+              ForEach(matrix.periods.filter { row.cells[$0.id] != nil }) { period in
+                PhoneRow(title: period.label, value: row.cells[period.id]?.formatted(report.currency))
+              }
+              PhoneRow(title: L10n.text("Total"), value: row.total.formatted(report.currency))
+            }
+          }
+        }
+      case .calendar:
+        let calendar = WorkbenchFormat.calendar
+        let years = Set(matrix.periods.map { calendar.component(.year, from: $0.start) }).sorted(by: >)
+        let selected = year.flatMap { years.contains($0) ? $0 : nil } ?? years.first
+        if let selected {
+          PhoneCard {
+            Picker(L10n.text("Year"), selection: Binding(get: { selected }, set: { year = $0 })) {
+              ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+            }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.payments.year")
+            PaymentCalendarGrid(matrix: matrix,
+              months: matrix.periods.filter { calendar.component(.year, from: $0.start) == selected },
+              currency: report.currency, minimumCellWidth: 106)
+              .padding([.horizontal, .bottom], 13)
+          }
+        }
+      case .bookings:
+        PhoneSection(L10n.text("Related Transactions")) {
+          PhoneBookingRows(rows: model.document.transactions.filter { matrix.transactionIds.contains($0.id) }
+            .sorted { $0.date > $1.date }, push: push)
+        }
+      }
+    }
+  }
+}

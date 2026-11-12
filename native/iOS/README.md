@@ -132,7 +132,7 @@ the report.
 The [workflow inventory](../../docs/IPHONE_PARITY.md) records the remaining
 differences and what has been verified.
 
-`PhonePreviewScenes.swift` lists the debug screenshot states. They use only
+[PhonePreviewScenes.swift](CockpitPhoneUI/Preview/PhonePreviewScenes.swift) lists the debug screenshot states. They use only
 the bundled public synthetic XML and statement text, write to a disposable
 directory, and skip background tasks and credential reads. For a complete
 image gallery, run `python3 tools/capture-phone.py --help`.

@@ -2,6 +2,8 @@
 
 Run these commands from the repository root. Use macOS with Swift 6.1 or newer, Apple Command Line Tools or Xcode, and Python 3. The scripts use the macOS SDK of the active developer tools, as reported by `xcrun --sdk macosx`. Set `DEVELOPER_DIR` for a single command to use a different installed Xcode or the Command Line Tools. The app targets macOS 14 and later. Java and ECJ are needed for independent Portfolio Performance comparisons.
 
+Use the [native folder map](../native/README.md) to find the target that owns your change.
+
 ## Build and open an isolated session
 
 ```sh
@@ -14,13 +16,13 @@ Import `reference/synthetic.xml` or another fixture under `reference/`. From **N
 
 ## Application icon and repeated checks
 
-App builds copy the pre-rendered `native/Resources/Cockpit.icns` without invoking
+App builds copy the pre-rendered `native/macOS/Resources/Cockpit.icns` without invoking
 Swift for the icon. After changing `tools/icon.swift` or `tools/native_icon.py`, run
 `python3 tools/native_icon.py` and commit both generated files under
-`native/Resources/`. The build validates their fingerprints and stops with a
+`native/macOS/Resources/`. The build validates their fingerprints and stops with a
 regeneration command if the asset is missing or stale.
 
-`python3 native/UITests/check.py` builds `PortfolioViewChecks` once, then launches
+`python3 native/macOS/ViewChecks/check.py` builds `PortfolioViewChecks` once, then launches
 that executable separately for the fresh-language, German, and English checks.
 Each launch retains its startup language settings and the shared toolchain environment.
 
@@ -66,7 +68,7 @@ for iPhone-only changes, it leaves the Mac app closed.
 
 ```sh
 python3 tools/dev.py verify --open --base origin/main
-python3 tools/dev.py verify native/Sources/CockpitPhoneUI/PhoneHoldings.swift
+python3 tools/dev.py verify native/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift
 ```
 
 Each development step prints its elapsed time. SwiftPM still evaluates source changes on every build. The packager reuses an app only when input content, bundle content, permissions and code signature match; otherwise it assembles and signs a fresh staging bundle before replacing the old app. Removed resources disappear, and failed signing preserves the previous app. The tracked icon and one-build language runner described above remain in use.
@@ -172,7 +174,7 @@ python3 tools/affected-checks.py --full --platform iphone --ci
 python3 tools/affected-checks.py --full --matrix
 python3 tools/affected-checks.py --package --matrix
 PP_CHECK_SUITES=io.pdf.comdirect python3 tools/check-native.py
-PP_VIEW_SUITES=imports.pdfimportreview python3 native/UITests/check.py
+PP_VIEW_SUITES=imports.pdfimportreview python3 native/macOS/ViewChecks/check.py
 python3 -m unittest discover -s tools -p 'test_factory.py'
 ```
 
@@ -180,7 +182,7 @@ Native suites implement `CheckSuite` in their owning check file. Add a unique do
 
 Reference work packages live under `reference/cases/`. Run `python3 tools/generate-reference-catalog.py --check` to validate manifest ownership, checksums and registered suites. `tools/new.py case <domain>/<id> --module <module> --suite <suite>` creates a pending case from the template. Existing PP source labels resolve through generated aliases; new checks should use logical case IDs and artifact keys.
 
-PDF adapters live in `native/Modules/Importers/PDF`. Start one with `python3 tools/new.py pdf-adapter NewBank --module io.pdf --suite io.pdf.newbank`; it creates the adapter, its check and its pending reference case in their owning folders. Choose an unused dispatch priority before the fallback. Regenerate `tools/generate-pdf-registry.py`, the check registry and the reference catalog before running the focused suite. `PP_CHECK_SUITES=io.pdf.dispatch python3 tools/check-native.py` checks frozen routing, allowed overlaps and input hashes.
+PDF adapters live in `native/Shared/Importers/PDF`. Start one with `python3 tools/new.py pdf-adapter NewBank --module io.pdf --suite io.pdf.newbank`; it creates the adapter, its check and its pending reference case in their owning folders. Choose an unused dispatch priority before the fallback. Regenerate `tools/generate-pdf-registry.py`, the check registry and the reference catalog before running the focused suite. `PP_CHECK_SUITES=io.pdf.dispatch python3 tools/check-native.py` checks frozen routing, allowed overlaps and input hashes.
 
 ## Create a feature work package
 
@@ -188,10 +190,10 @@ PDF adapters live in `native/Modules/Importers/PDF`. Start one with `python3 too
 python3 tools/new.py feature ExampleFeature
 python3 tools/generate-view-registry.py
 python3 tools/check-app-boundaries.py
-PP_VIEW_SUITES=view.examplefeature python3 native/UITests/check.py
+PP_VIEW_SUITES=view.examplefeature python3 native/macOS/ViewChecks/check.py
 ```
 
-The template creates State, Views, a local guide and a smoke suite under UITests/ExampleFeature. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the Mac screen in AppShell and add its iPhone workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Put shared workflow state under FeatureState, value formatting and editor rules in AppPresentation, and shared Swift Charts views in AppCharts. Keep Mac layout components in DesignSystem and financial rules in Core. Localization resources live under native/Modules/App/AppContracts/Resources.
+The template creates State, Views, a local guide and a smoke suite under `native/macOS/ViewChecks/ExampleFeature`. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the Mac screen in AppShell and add its iPhone workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Put shared workflow state under FeatureState, value formatting and editor rules in AppPresentation, and shared Swift Charts views in AppCharts. Keep Mac layout components in DesignSystem and financial rules in Core. Localization resources live under native/Shared/App/AppContracts/Resources.
 
 Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
 
@@ -211,7 +213,7 @@ Historical reference evidence and upstream financial labels retain their recorde
 
 ## Software factory and screenshot scenes
 
-See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/Sources/CockpitPhoneUI/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/macOS/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
 
 ## README screenshots
 
@@ -245,7 +247,7 @@ content images omit the 52-point title bar and 23-point status bar and use
 its shadow; window IDs vary by session. Save PNGs under `docs/images/`, resize to
 a common width, and optimize losslessly or with a visually checked palette,
 aiming below 500 KB per image. Extract `app-icon.png` from the 256-pixel PNG
-representation in `native/Resources/Cockpit.icns`; do not redraw the icon.
+representation in `native/macOS/Resources/Cockpit.icns`; do not redraw the icon.
 Inspect every final image and the README rendering before committing.
 
 ## Workspace storage
