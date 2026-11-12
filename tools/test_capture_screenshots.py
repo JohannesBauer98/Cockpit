@@ -32,7 +32,7 @@ class ScreenshotTests(unittest.TestCase):
         self.assertFalse(capture.capture_plan('', ['docs/QUICKSTART.md', 'tools/test_factory.py',
                                                    'native/macOS/ViewChecks/PrivacyChecks.swift', 'native/Checks/main.swift'], {})['required'])
         for paths in [[], ['native/Shared/Portfolio/PortfolioCore/Models.swift'], ['reference/synthetic.xml'],
-                      ['tools/build-native.py'], ['tools/native_bundle.py'], ['.github/workflows/pr-screenshots.yml'], ['unknown.file']]:
+                      ['tools/build-native.py'], ['tools/native_bundle.py'], ['.github/factory/scene-map.yml'], ['unknown.file']]:
             self.assertTrue(capture.capture_plan('', paths, {})['required'])
         plan = capture.capture_plan('<!-- factory:screenshots payments -->', ['README.md'], {})
         self.assertTrue(plan['required'])

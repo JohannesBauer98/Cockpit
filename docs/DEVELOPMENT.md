@@ -94,10 +94,11 @@ python3 tools/build-phone.py --sdk iphoneos
 python3 tools/test-phone.py --create
 ```
 
-The tests create a disposable iPhone simulator, launch the real app with
-a new database directory per test, and use the bundled public portfolio.
-Use `--simulator <UDID>` to keep using an existing dedicated test device.
-CI runs the same command. The [iPhone workflow inventory](IPHONE_PARITY.md)
+The tests build once and run on two disposable iPhone simulators. The real app
+uses a new database directory per test and the bundled public portfolio.
+Use `--workers 1` for a serial run, `--only <method>` for focused tests, or
+`--simulator <UDID>` for an existing dedicated test device.
+CI uses the same runner. The [iPhone workflow inventory](IPHONE_PARITY.md)
 tracks what still needs visible coverage. See the [iPhone guide](../native/iOS/README.md)
 for development signing. `python3 tools/capture-phone.py` can render the debug
 scene catalog at iPhone width on Mac; pass `--simulator <UDID> --app <path>`
@@ -142,15 +143,15 @@ Factory App. Jobs select the following labels:
 
 | Jobs | Required labels |
 | --- | --- |
-| Release authorization and publication, native planning, tooling, and the final `native` status, screenshot planning, and factory configuration | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
-| Native tests, Mac and iPhone builds, and screenshot capture | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos` |
+| Release authorization and publication, native planning, tooling, and the final `native` status, and factory configuration | `self-hosted`, `Linux`, `ARM64`, `cockpit-linux` |
+| Native tests and Mac and iPhone builds | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos` |
 
 Keep Docker Desktop and at least one `cockpit-linux` container running, and keep
 the Mac signed in with the `cockpit-macos` runner service active. The Linux
 container needs Git, Python, Node.js, GitHub CLI, `zip`, and `unzip`. A second
 Linux runner can handle independent jobs in parallel. Keep the containers
 dedicated to Cockpit with no host data mounts or Docker socket. The Mac needs
-full Xcode selected via `xcode-select` with iOS and iOS Simulator SDKs, the supported Swift toolchain, and a graphical session for screenshots. Install a compatible iOS Simulator runtime for the iPhone CI interaction tests. Native
+full Xcode selected via `xcode-select` with iOS and iOS Simulator SDKs, and the supported Swift toolchain. Install a compatible iOS Simulator runtime for the iPhone CI interaction tests. Native
 pull request jobs from forks or other contributors use GitHub-hosted runners.
 The repository owner can select `runner: self-hosted` for a manual verification
 run or enter an existing version tag on `main` to run the full release pipeline
@@ -168,9 +169,9 @@ Core changes select the full native gate because every adapter depends on its mo
 
 Platform routing and test scope are separate. The `ci.platform_paths` section of `factory/ownership.json` lists paths exclusive to macOS or iPhone. For example, Mac views and `DesignSystem` are macOS-only; `CockpitPhoneUI` and the Xcode target are iPhone-only. `AppCharts`, shared feature state, persistence and the package manifest exercise both apps. Unclassified paths keep both gates. Register new platform-specific tooling here and verify its plan before relying on a skip.
 
-The required `native` status always checks the plan and Linux tooling. It requires success for each selected app and an intentional skip for the other. The iPhone scope includes the unsigned device build and the simulator UI suite, which builds the app once on a disposable device. It saves a failing XCTest result bundle for seven days. Manual runs support `platform: both`, `macos` or `iphone`. A package run requires macOS; authorized version tags always verify both apps and package the Mac release. `ci.package_paths` lists inputs that require a DMG in addition to the checks when macOS is affected.
+The required `native` status always checks the plan and Linux tooling. It requires success for each selected app and an intentional skip for the other. The iPhone scope includes the unsigned device build and the simulator UI suite, which builds the test products once and splits all discovered scenarios across two disposable simulators. Each worker owns its own simulator, test log and XCTest result bundle. On failure CI retains the results and logs for seven days. Manual runs support `platform: both`, `macos` or `iphone`. A package run requires macOS; authorized version tags always verify both apps and package the Mac release. `ci.package_paths` lists inputs that require a DMG in addition to the checks when macOS is affected.
 
-The macOS screenshot planner runs on Linux and skips a pure iPhone change. It captures selected scenes from the PR head and merge base on the same Mac, or uploads a small context file for a deliberate skip. The iPhone simulator job reuses its own built app to capture the affected scenes in German and English. Open the `iphone-screenshots` artifact from the native run and open `index.html`. It records the PR head and the revision actually built. The iPhone artifact shows the new state; shared visual changes produce evidence on both platforms. Automatic plans capture up to 12 affected scenes per app in both languages. Use an explicit Mac scene block or a local iPhone gallery to inspect additional views.
+CI does not capture or publish screenshots. Capture visual evidence locally when a change needs it. The legacy `screenshots` status runs on Linux without building an app to support existing branch rules.
 
 The macOS jobs cache `.local/swift/{build,clang,modules,cache}`. The iPhone jobs cache Xcode intermediates, module and SDK stat caches separately for `iphonesimulator` and `iphoneos`. Keys include runner architecture, active SDK and compiler, OS build, workspace and build inputs, with a fallback across revisions that share those inputs. Each job still invokes its build tool to validate inputs. The caches exclude app bundles, simulator data, portfolios, credentials and results. Release tags skip cache restoration. Use step durations and cache-hit output from successive CI runs to measure savings.
 
@@ -220,7 +221,7 @@ Historical reference evidence and upstream financial labels retain their recorde
 
 ## Software factory and screenshot scenes
 
-See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/macOS/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. For changed Mac views, update `native/macOS/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. For changed iPhone views, update `native/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift` and `.github/factory/phone-scene-map.json`. Use `tools/capture-phone.py --create --scene overview` after an iPhone simulator build for a local capture without building the Mac preview. Capture shared chart changes on both platforms. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. For an explicit local scene selection, pass a file containing `<!-- factory:screenshots dashboard payments@de -->` with `--body-file`; launch renders in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
 
 ## README screenshots
 

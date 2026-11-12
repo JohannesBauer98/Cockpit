@@ -58,7 +58,7 @@ test('CI gate uses latest runs at the exact head and rejects a failed rerun',asy
   const runs=[{id:2,status:'completed',conclusion:'success',head_repository:{full_name:'owner/repo'}},{id:1,status:'completed',conclusion:'failure',head_repository:{full_name:'owner/repo'}}];
   const methods={listWorkflowRuns:()=>{},listForRef:()=>{},getCombinedStatusForRef:async()=>({data:{total_count:0}})};
   const github={rest:{actions:methods,checks:methods,repos:methods},paginate:async(method,args)=>{
-    if(method===methods.listWorkflowRuns) { assert.equal(args.head_sha,'head'); return runs; }
+    if(method===methods.listWorkflowRuns) { assert.equal(args.head_sha,'head'); assert.equal(args.workflow_id,'native.yml'); return runs; }
     return [{status:'completed',conclusion:'success'}];
   }};
   assert.equal(await successfulChecks(github,context,pr),true);

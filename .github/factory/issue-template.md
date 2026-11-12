@@ -15,11 +15,10 @@ List observable, testable outcomes and the closest registered regression suite.
 Copy the relevant root/scoped AGENTS.md commands. Financial/import changes require
 the source and original JAR recorded in `tools/oracle/upstream.json`.
 
-## Screenshot evidence
+## Visual verification
 
-List registered scenes, fixture selections and the expected visible behavior.
-Use `<!-- factory:screenshots dashboard payments@de security-detail -->`.
-Launch always runs in English and German.
+List affected scenes, fixture selections and expected behavior. Attach any
+manual evidence for the current head and record what still needs verification.
 
 ## Risks and open questions
 

@@ -296,9 +296,7 @@
         "tools/icon.swift",
         "tools/capture-screenshots.py",
         ".github/factory/scene-map.yml",
-        ".github/factory/screenshots.*",
-        ".github/workflows/pr-screenshots.yml",
-        ".github/workflows/factory-screenshots-publish.yml"
+        ".github/workflows/pr-screenshots.yml"
       ]
     },
     "package_paths": [

@@ -19,7 +19,7 @@ Never copy historical reports and call them regenerated evidence. Add public
 upstream fixtures with source revision and EPL attribution in the case notices.
 Keep the affected case notices current; import corresponding translations only for implemented copy.
 
-Run all root/scoped checks and request affected screenshot scenes in the PR body.
+Run all root/scoped checks and record any manual visual verification still needed.
 The Linux agent cannot claim macOS verification. The PR includes every analysis
 item with status, the reference diff summary, XML model/version notes and links
 to evaluation issues. Default release:none; only the owner authorizes a release.

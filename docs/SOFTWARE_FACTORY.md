@@ -1,7 +1,7 @@
 # Software factory
 
 The repository contains a bounded issue-to-PR pipeline, deterministic merge/tag
-controllers, public-fixture screenshots and a monthly Portfolio Performance
+controllers, local public-fixture screenshot tools and a monthly Portfolio Performance
 watcher. Activation and the rollout evidence below are separate from installing
 these files. Defaults are shadow review, manual merge, release:none and
 `tools/oracle/upstream.json` `autoGo: false`.
@@ -21,11 +21,12 @@ these files. Defaults are shadow review, manual merge, release:none and
    the factory App. If that repository setting is unavailable, keep shadow mode
    until a separate review identity is configured.
 4. Run `factory-setup` manually as the owner to reconcile the versioned labels.
-5. Protect main: require `native` and `screenshots`, an approving review, stale
+5. Protect main: require `native`, an approving review, stale
    approval dismissal, and branches to be up to date. Require PRs for every push;
    disallow force pushes/deletions and bypasses. Enable squash merge only. The
    native matrix retains its existing checks/order and now has a stable `native`
-   aggregation check for this protection rule.
+   aggregation check for this protection rule. Remove the retired `screenshots`
+   requirement before deleting its compatibility workflow.
 6. Set `FACTORY_ENABLED=true`. Leave `FACTORY_REVIEW_MODE=shadow` and
    `FACTORY_AUTO_MERGE=false` while collecting owner/agent comparison evidence.
    Once those comparisons pass, set review mode to `active`; enable automatic
@@ -50,10 +51,10 @@ Do not report macOS results from a Linux agent. Code-writing outputs exclude
 workflow files, private data, work/ and dist/; sensitive-file changes require owner
 review before deterministic merging.
 
-`factory-control` waits for successful native and screenshot workflow runs for
-the exact live PR head. It applies `factory:checks-passed` with the App token to
-trigger `factory-review`. The review reads the diff and downloaded PNGs without
-executing PR code. Shadow verdicts are comments; review/label mutations are
+`factory-control` waits for the successful native workflow run for the exact
+live PR head. It applies `factory:checks-passed` with the App token to trigger
+`factory-review`. The review reads the diff and any attached manual evidence
+without executing PR code. Shadow verdicts are comments; review/label mutations are
 staged until active mode. Active review submits an approval or requests changes.
 
 The controller reserves `factory:attempt-1` and then `factory:attempt-2` before
@@ -64,8 +65,8 @@ Workflow time, turns and AI credits are bounded in each source. `factory-metrics
 reports PR lead time, needs-human rate and reserved fix rounds in its job summary.
 
 The merge controller rechecks live labels, issue authorization, head-specific
-approval by an independent trusted identity, all statuses/checks and both named
-workflow results. Its squash request includes the head SHA. GitHub branch rules
+approval by an independent trusted identity, all statuses/checks and the native
+workflow result. Its squash request includes the head SHA. GitHub branch rules
 remain authoritative. Newly pushed commits invalidate old approvals. Merge
 requires exactly one same-repository closing issue and an App-authored branch.
 
@@ -94,43 +95,11 @@ python3 tools/capture-screenshots.py --changed-files \
   native/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift
 ```
 
-A PR body can select Mac scenes explicitly:
-
-```html
-<!-- factory:screenshots dashboard payments@de security-detail -->
-```
-
-No language suffix means both languages; launch always runs in English and
-German. Without a block, `.github/factory/scene-map.yml` maps changed paths to
-scenes and samples up to 12 for broad changes. An explicit block selects the Mac scenes you want to review. Invalid/unknown head scenes fail. Contributors changing a view must keep
-the registry and map current. The head selection is reused on the merge base.
-New scenes have no before image; a merge base predating screenshot mode is
-explicitly reported as unavailable rather than represented by a fabricated PNG.
-
-`pr-screenshots` builds/captures the head and merge base with read-only
-credentials for relevant macOS changes, verifies PNG dimensions, checksums, decoded pixels and a timeout,
-then uploads the manifest/images. A deliberately skipped capture uploads only
-its context, so factory review can still run. Empty, uniform, corrupted or
-crashed scenes fail the `screenshots` check. Scale can differ between machines;
-compare captures from the same runner/OS.
-
-The separate default-branch publisher validates the run/head/PR association and
-artifact member names, sizes and hashes. It never extracts or executes PR code.
-It stores changed image pairs and new scenes on the `factory-screenshots`
-branch and embeds their immutable URLs in one managed **UI screenshots** section
-in the PR description. A successful run with no visible changes removes the
-section. Closing a PR removes its directory from the tip of the image branch.
-Fork publication requires owner approval of that exact head; otherwise evidence
-stays in the read-only artifact. Re-run screenshots after approval to publish.
-Private repository image URLs require repository access. The publisher follows
-the version on the default branch, so changes to publication take effect after merge.
-
-The native workflow captures iPhone screens only for relevant diffs. Update
-`.github/factory/phone-scene-map.json` when adding or changing an iPhone scene.
-The `iphone-screenshots` artifact samples up to 12 scenes and contains German and English simulator images
-and a local `index.html` for the build under test. It stays in the read-only
-workflow run; the default-branch publisher continues managing only the Mac
-before/after section.
+CI does not render or publish screenshots. Use local captures to support review
+of visual changes, and attach them to the exact PR head. For iPhone, build the
+simulator app and use `python3 tools/capture-phone.py --create --scene overview`
+with a disposable simulator. The Mac and iPhone scene maps remain available
+for local selection. Record visual checks that still need an owner review.
 
 ## Upstream releases and independent references
 

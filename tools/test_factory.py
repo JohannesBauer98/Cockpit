@@ -170,6 +170,24 @@ class FactoryTests(unittest.TestCase):
         self.assertTrue(result['include'][0]['package'])
         self.assertFalse(result['iphone'])
 
+    def test_phone_discovery_and_sharding_preserve_every_test_once(self):
+        phone = load('test-phone')
+        names = ['testBackupRoundTripThroughFiles', 'testLinkedPortfolioSavesBackToSelectedFile',
+                 'testAccountExample', 'testExample', 'testOtherExample']
+        lines = [phone.SUITE + name + '()' for name in names]
+        tests = phone.parse_tests('Plan CockpitPhone\n\t' + '\n\t'.join(lines))
+        groups = phone.shards(tests, 2)
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(sorted(test for group in groups for test in group), sorted(tests))
+        self.assertEqual(groups, phone.shards(list(reversed(tests)), 2))
+        self.assertNotIn(tests[1], next(group for group in groups if tests[0] in group))
+        with self.assertRaises(ValueError):
+            phone.parse_tests('\n'.join([lines[0], lines[0]]))
+        with self.assertRaises(ValueError):
+            phone.parse_tests('Plan CockpitPhone\n')
+        with self.assertRaises(ValueError):
+            phone.parse_tests(lines[0] + '\nUnexpectedOtherSuite/Test/testExample()')
+
     def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
         successful = load('ci-result').successful
         for mac, phone in [('true', 'true'), ('true', 'false'), ('false', 'true'), ('false', 'false')]:

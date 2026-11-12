@@ -89,12 +89,11 @@ Implement the triggering issue. First check for an existing open PR closing it;
 if one exists, report its link and stop without creating a duplicate.
 Follow the root/scoped guides; extend the nearest registered regression suite.
 Add/update ScreenshotScenes.swift for changed views. The sandbox is Linux:
-do not claim macOS checks ran here. native.yml and pr-screenshots.yml verify them.
+do not claim macOS checks ran here. native.yml runs the platform checks.
 Run the Python/policy/catalog checks available on Linux. Use only tracked public
 fixtures. For an upstream tracking issue (excluding upstream:evaluate) follow .github/factory/upstream-instructions.md
 and download the successful upstream-oracle artifact for this issue and target commit.
 Create one PR with Closes #N, changed areas, actual checks/results, verified scope
-and open findings. Use a <!-- factory:screenshots ... --> block only when the
-default changed-path mapping needs an explicit scene selection. Include the upstream
+and open findings. Describe any manual visual verification still needed. Include the upstream
 analysis/status table and reference diff when applicable; add upstream to the PR
 only for an upstream issue. Comment the PR link on the issue.
