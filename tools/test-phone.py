@@ -58,11 +58,14 @@ def build(data, device, run_dir):
         result = subprocess.run([
             'xcodebuild', '-project', PROJECT, '-scheme', 'CockpitPhone', *destination(device),
             '-derivedDataPath', str(data), 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-',
-            'DEVELOPMENT_TEAM=', 'build-for-testing',
+            'DEVELOPMENT_TEAM=', '-showBuildTimingSummary', 'build-for-testing',
         ], cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
     if result.returncode:
         print('\n'.join(log.read_text(errors='replace').splitlines()[-50:]), flush=True)
         result.check_returncode()
+    _, heading, timing = log.read_text(errors='replace').rpartition('Build Timing Summary')
+    if heading:
+        print(heading + timing, flush=True)
     specifications = list(products.glob(pattern))
     if len(specifications) != 1:
         raise SystemExit(f'Xcode did not emit exactly one test run specification. See {log}.')

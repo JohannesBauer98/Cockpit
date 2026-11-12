@@ -29,6 +29,21 @@ def validate_target_boundaries(targets):
         return parts[0] if parts else ''
 
     scopes = {target['name']: scope(target) for target in targets}
+    # The affected-check planner omits PortfolioChecks for app-only changes.
+    # Keep that optimization sound if a future target adds an indirect edge.
+    by_name = {target['name']: target for target in targets}
+    pending, visited = ['PortfolioChecks'], set()
+    while pending:
+        name = pending.pop()
+        if name in visited or name not in by_name:
+            continue
+        visited.add(name)
+        target = by_name[name]
+        path = target.get('path') or ''
+        if path.startswith(('src/macOS/', 'src/iOS/', 'src/Shared/App/', 'tests/macOS/')):
+            raise ValueError(f'Domain checks depend on app code: PortfolioChecks -> {name}')
+        pending.extend((dependency.get('byName') or dependency.get('target') or [None])[0]
+                       for dependency in target['dependencies'])
     allowed = {'Shared': {'Shared'}, 'macOS': {'Shared', 'macOS'}, 'iOS': {'Shared', 'iOS'}}
     for target in targets:
         name = target['name']

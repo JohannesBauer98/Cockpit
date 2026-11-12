@@ -30,7 +30,8 @@ def main() -> None:
     subprocess.run([
         'xcodebuild', '-project', 'src/iOS/CockpitPhone.xcodeproj', '-scheme', 'CockpitPhone',
         '-destination', DESTINATIONS[args.sdk], '-derivedDataPath', str(derived_data(args.sdk)),
-        '-configuration', args.configuration, 'CODE_SIGNING_ALLOWED=NO', *version_settings, 'build',
+        '-configuration', args.configuration, '-showBuildTimingSummary',
+        'CODE_SIGNING_ALLOWED=NO', *version_settings, 'build',
     ], cwd=ROOT, check=True)
     verify_app(args.sdk, args.configuration, args.version)
 

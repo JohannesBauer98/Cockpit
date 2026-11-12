@@ -33,12 +33,30 @@ class NativeToolingTests(unittest.TestCase):
                 self.assertEqual((result['macos'], result['iphone'], result['package']), (mac, phone, package))
                 self.assertEqual(bool(result['iphone_tests']), phone)
         self.assertEqual(planner.plan([], full=True, platform='iphone'),
-                         dict(macos=False, iphone=True, package=False, iphone_tests=None, iphone_unmapped=[]))
+                         dict(macos=False, iphone=True, macos_native=False, package=False, iphone_tests=None, iphone_unmapped=[]))
         self.assertEqual(planner.plan([], full=True, platform='macos')['iphone_tests'], [])
         self.assertEqual(planner.plan([], full=True, package=True),
-                         dict(macos=True, iphone=True, package=True, iphone_tests=None, iphone_unmapped=[]))
+                         dict(macos=True, iphone=True, macos_native=True, package=True, iphone_tests=None, iphone_unmapped=[]))
         # A PR changing packaging inputs is still focused; a release explicitly asks for all.
         self.assertTrue(planner.plan(['Package.swift'])['iphone_tests'])
+
+    def test_domain_executable_is_skipped_only_for_known_app_paths(self):
+        planner = load('affected-checks')
+        for path in ['src/macOS/CockpitApp/Features/Payments/Views/PaymentsPage.swift',
+                     'src/Shared/App/AppPresentation/FinancialVisibility.swift',
+                     'tests/macOS/ViewChecks/Bookings/CheckBookingEditor.swift']:
+            with self.subTest(path=path):
+                plan = planner.plan([path])
+                self.assertTrue(plan['macos'])
+                self.assertFalse(plan['macos_native'])
+                for shared in ['src/Shared/Portfolio/PortfolioCore/Valuation/DecimalMath.swift',
+                               'src/Shared/Importers/PDF/NewBank/Adapter.swift', 'Package.swift',
+                               'tests/Checks/Core/Check.swift', 'src/reference/synthetic.xml',
+                               'tools/native_checks.py', 'unknown/file']:
+                    self.assertTrue(planner.plan([path, shared])['macos_native'])
+                self.assertTrue(planner.plan([path], full=True)['macos_native'])
+        self.assertTrue(planner.plan([])['macos_native'])
+        self.assertFalse(planner.plan(['README.md'])['macos_native'])
 
     def test_phone_plan_unions_affected_workflows_and_reports_unmapped_paths(self):
         planner = load('affected-checks')
@@ -312,6 +330,18 @@ class NativeToolingTests(unittest.TestCase):
             shared=app/'DesignSystem';shared.mkdir()
             (shared/'Invalid.swift').write_text('import FeatureExample\n')
             with self.assertRaisesRegex(ValueError,'Shared layer'):validator.validate(root)
+
+    def test_domain_check_selection_rejects_indirect_app_dependencies(self):
+        validator = load('check-app-boundaries')
+        targets = [
+            dict(name='PortfolioChecks', path='tests/Checks', dependencies=[{'byName': ['Support', None]}]),
+            dict(name='Support', path='tests/Support', dependencies=[{'target': ['Presentation', None]}]),
+            dict(name='Presentation', path='src/Shared/App/AppPresentation', dependencies=[]),
+        ]
+        with self.assertRaisesRegex(ValueError, 'Domain checks depend on app code'):
+            validator.validate_target_boundaries(targets)
+        targets[1]['dependencies'] = []
+        validator.validate_target_boundaries(targets)
 
 
 if __name__=='__main__':

@@ -14,6 +14,8 @@ PLATFORM_PATHS = {
         'tests/Support/ReferenceCases/**', 'tools/build-native.py', 'tools/build-dmg.py',
         'tools/check-native.py', 'tools/native_bundle.py', 'tools/native_icon.py',
         'tools/icon.swift', 'tools/capture-screenshots.py', '.github/workflows/pr-screenshots.yml',
+        'tools/verify-mac.py', 'tools/native_checks.py', 'tools/test_native_builds.py',
+        'tests/Support/BuildProducts/**',
     ),
     'iphone': (
         'src/iOS/**', 'tests/iOS/**', 'tools/build-phone.py', 'tools/test-phone.py',
@@ -21,6 +23,9 @@ PLATFORM_PATHS = {
     ),
 }
 PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
+# PortfolioChecks has no dependencies on the app targets. UI-only edits still
+# build the Mac app and run every view suite, but need not build this executable.
+MAC_APP_PATHS = ('src/macOS/**', 'src/Shared/App/**', 'tests/macOS/**')
 PACKAGE_PATHS = (
     '.github/workflows/native.yml', 'Package.swift', 'src/macOS/Resources/**',
     'ThirdParty/**', 'tools/build-native.py', 'tools/build-dmg.py', 'tools/native_toolchain.py',
@@ -185,9 +190,11 @@ def plan(paths, *, full=False, package=False, platform='both', changed_tests=Non
     if full or package:
         iphone = platform != 'macos'
         return {'macos': platform != 'iphone', 'iphone': iphone, 'package': package,
+                'macos_native': platform != 'iphone',
                 'iphone_tests': None if iphone else [], 'iphone_unmapped': []}
     if not paths:
         return {'macos': True, 'iphone': True, 'package': False,
+                'macos_native': True,
                 'iphone_tests': sorted(PHONE_SMOKE), 'iphone_unmapped': []}
     relevant = [path for path in paths if not matches(path, PROSE_PATHS)]
     # Shared and unclassified paths exercise both apps.
@@ -206,6 +213,8 @@ def plan(paths, *, full=False, package=False, platform='both', changed_tests=Non
             unmapped.append(path)
             tests.update(PHONE_SMOKE)
     return {'macos': macos, 'iphone': bool(phone_paths),
+            'macos_native': macos and any(not matches(path, MAC_APP_PATHS + PLATFORM_PATHS['iphone'])
+                                         for path in relevant),
             'package': macos and any(matches(path, PACKAGE_PATHS) for path in relevant),
             'iphone_tests': sorted(tests), 'iphone_unmapped': unmapped}
 
