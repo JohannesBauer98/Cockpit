@@ -3,33 +3,9 @@ name: Native macOS and iPhone quality gate
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: Verification scope
-        type: choice
-        options: [checks, package]
-        default: checks
-      platform:
-        description: App to verify in a manual run without a release tag
-        type: choice
-        options: [both, macos, iphone]
-        default: both
-      runner:
-        description: Runner infrastructure for this manual run
-        type: choice
-        options: [github-hosted, self-hosted]
-        default: github-hosted
-      release_tag:
-        description: Existing version tag to build and publish (owner only, run from main)
-        type: string
-        required: false
 
 concurrency:
-  group: native-${{ github.event.pull_request.number || (inputs.release_tag != '' && format('refs/tags/{0}', inputs.release_tag)) || github.ref }}
-  cancel-in-progress: ${{ github.ref_type != 'tag' && inputs.release_tag == '' }}
+  group: native-${{ github.ref }}
 
 permissions:
   contents: read
@@ -37,33 +13,19 @@ permissions:
 jobs:
   release-source:
     name: Authorize version tag
-    if: >-
-      (github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/') &&
-      github.actor == github.repository_owner) ||
-      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
-      github.ref == 'refs/heads/main' && github.actor == github.repository_owner)
-    runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
+    if: github.event.created && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.trigger.outputs.tag }}
       commit: ${{ steps.tag.outputs.commit }}
       tag-object: ${{ steps.tag.outputs.tag-object }}
     steps:
-      - name: Resolve the requested version tag
+      - name: Validate the version tag
         id: trigger
         shell: bash
-        env:
-          CREATED: ${{ github.event.created }}
-          REQUESTED_TAG: ${{ inputs.release_tag }}
         run: |
-          tag="$REQUESTED_TAG"
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            if [[ "$CREATED" != true || "$GITHUB_REF_TYPE" != tag ]]; then
-              echo '::error::Push a new version tag to start a release.'
-              exit 1
-            fi
-            tag="$GITHUB_REF_NAME"
-          fi
+          tag="$GITHUB_REF_NAME"
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo '::error::Use a vMAJOR.MINOR.PATCH version tag.'
             exit 1
@@ -82,7 +44,7 @@ jobs:
         run: |
           tag_object=$(git rev-parse --verify "refs/tags/$TAG")
           commit=$(git rev-parse --verify "${tag_object}^{commit}")
-          if [[ "$GITHUB_EVENT_NAME" == push && "$(git rev-parse --verify "${GITHUB_SHA}^{commit}")" != "$commit" ]] ||
+          if [[ "$(git rev-parse --verify "${GITHUB_SHA}^{commit}")" != "$commit" ]] ||
             ! git merge-base --is-ancestor "$commit" HEAD; then
             echo '::error::The release tag must still point to a commit on main.'
             exit 1
@@ -91,23 +53,9 @@ jobs:
 
   plan:
     needs: release-source
-    if: &build-allowed >-
-      ${{ !cancelled() && (needs.release-source.result == 'success' ||
-      (needs.release-source.result == 'skipped' &&
-      !(github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags/')) &&
-      !(github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))) }}
-    runs-on: &linux-runner >-
-      ${{ fromJSON(
-      (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
-      ((github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))))
-      && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
+    runs-on: ubuntu-latest
     outputs:
-      package: ${{ steps.plan.outputs.package }}
       macos-required: ${{ steps.plan.outputs.macos-required }}
-      macos-native: ${{ steps.plan.outputs.macos-native }}
       iphone-required: ${{ steps.plan.outputs.iphone-required }}
       iphone-tests: ${{ steps.plan.outputs.iphone-tests }}
     steps:
@@ -117,30 +65,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: plan
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          MODE: ${{ inputs.mode }}
-          PLATFORM: ${{ inputs.platform || 'both' }}
-          REF_TYPE: ${{ github.ref_type }}
-          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            plan=$(python3 tools/affected-checks.py --base "$BASE_SHA")
-          elif [ "$REF_TYPE" = tag ] || [ -n "$RELEASE_TAG" ]; then
-            plan=$(python3 tools/affected-checks.py --full --package)
-          elif [ "$MODE" = package ]; then
-            plan=$(python3 tools/affected-checks.py --full --package --platform "$PLATFORM")
-          else
-            plan=$(python3 tools/affected-checks.py --full --platform "$PLATFORM")
-          fi
+          plan=$(python3 tools/affected-checks.py --full --package)
           PLAN="$plan" python3 - <<'PYCODE'
           import json, os
           plan = json.loads(os.environ['PLAN'])
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, name in [('macos', 'macos-required'), ('iphone', 'iphone-required'),
-                                ('package', 'package'), ('iphone_tests', 'iphone-tests'),
-                                ('macos_native', 'macos-native')]:
+                                ('iphone_tests', 'iphone-tests')]:
                   output.write(name + '=' + json.dumps(plan[key]) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('### Selected verification\n```json\n' +
@@ -149,8 +81,7 @@ jobs:
 
   tooling:
     needs: release-source
-    if: *build-allowed
-    runs-on: *linux-runner
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -161,84 +92,39 @@ jobs:
         run: python3 tools/dev.py check --tooling
 
   native:
-    name: macOS Checks · ${{ needs.plan.outputs.package == 'true' && 'DMG' || 'Debug app' }}
+    name: macOS Checks · DMG
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
-    runs-on: &mac-runner >-
-      ${{ fromJSON(
-      (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
-      ((github.event_name == 'pull_request' &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted'))))
-      && '["self-hosted","macOS","ARM64","cockpit-macos"]' || '["macos-26"]') }}
-    timeout-minutes: 25
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
-      - name: Identify Swift cache compatibility
-        id: swift
-        run: |
-          fingerprint=$(python3 tools/native_toolchain.py)
-          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v5
-        if: github.ref_type != 'tag' && needs.release-source.result != 'success'
-        with:
-          path: |
-            .local/swift/build
-            .local/swift/clang
-            .local/swift/modules
-            .local/swift/cache
-          key: swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/cockpit_tools/toolchain.py') }}-${{ github.sha }}
-          restore-keys: |
-            swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/cockpit_tools/toolchain.py') }}-
-      - name: Build Mac products once and verify the debug application
-        if: needs.plan.outputs.package != 'true'
-        env:
-          MACOS_NATIVE: ${{ needs.plan.outputs.macos-native }}
-          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
-        run: python3 tools/verify-mac.py --native-checks "$MACOS_NATIVE"
-      - name: Check native business rules and public reference cases
-        # Release runs verify the same checks once against the optimized build below.
-        if: needs.plan.outputs.package == 'true' && needs.plan.outputs.macos-native == 'true' && github.ref_type != 'tag' && needs.release-source.result != 'success'
-        env:
-          PP_LOCAL_OAUTH_CHECK: '1'
-          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
-        run: python3 tools/check-native.py
       - name: Check native report and import view models
-        if: needs.plan.outputs.package == 'true'
         env:
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tests/macOS/ViewChecks/check.py
       - name: Check optimized native rules for a release tag
-        if: github.ref_type == 'tag' || needs.release-source.result == 'success'
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tools/check-native.py --configuration release --all-products
       - name: Build and verify the Apple Silicon disk image
-        if: needs.plan.outputs.package == 'true'
         shell: bash
         env:
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           test "$(uname -m)" = arm64
-          version_args=()
-          if [[ -n "$RELEASE_TAG" ]]; then
-            # The optimized check step already built the app in this job.
-            version_args=(--version "${RELEASE_TAG#v}" --prebuilt)
-          fi
-          python3 tools/build-dmg.py "${version_args[@]}"
+          # The optimized checks already built the app in this job.
+          python3 tools/build-dmg.py --version "${RELEASE_TAG#v}" --prebuilt
       - name: Archive the matching application sources
-        if: needs.plan.outputs.package == 'true'
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
             LICENSE NOTICE README.md Package.swift src tests tools docs
       - uses: actions/upload-artifact@v7
-        if: needs.plan.outputs.package == 'true'
         with:
           name: cockpit-release
           path: |
@@ -252,8 +138,8 @@ jobs:
     name: iPhone Builds · ${{ matrix.sdk == 'iphonesimulator' && 'Simulator + UI tests' || 'Unsigned device' }}
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.iphone-required == 'true' }}
-    runs-on: *mac-runner
-    timeout-minutes: 45
+    runs-on: macos-26
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -263,37 +149,13 @@ jobs:
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
-      - name: Identify compatible Xcode build intermediates
-        if: github.ref_type != 'tag' && needs.release-source.result != 'success'
-        id: phone-cache
-        env:
-          PHONE_SDK: ${{ matrix.sdk }}
-        run: |
-          fingerprint=$(python3 tools/native_toolchain.py --sdk "$PHONE_SDK")
-          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v5
-        if: steps.phone-cache.outcome == 'success'
-        with:
-          path: |
-            .local/phone-${{ matrix.sdk }}/Build/Intermediates.noindex
-            .local/phone-${{ matrix.sdk }}/Build/Products
-            .local/phone-${{ matrix.sdk }}/ModuleCache.noindex
-            .local/phone-${{ matrix.sdk }}/SDKStatCaches.noindex
-            .local/phone-${{ matrix.sdk }}/SDKExplicitPrecompiledModules
-          key: xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/cockpit_tools/toolchain.py', 'tools/cockpit_tools/iphone/build.py', 'tools/cockpit_tools/iphone/test.py', 'tools/cockpit_tools/iphone/toolchain.py') }}-${{ github.sha }}
-          restore-keys: |
-            xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/cockpit_tools/toolchain.py', 'tools/cockpit_tools/iphone/build.py', 'tools/cockpit_tools/iphone/test.py', 'tools/cockpit_tools/iphone/toolchain.py') }}-
       - name: Build the device app without signing
         if: matrix.sdk == 'iphoneos'
         env:
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         shell: bash
         run: |
-          options=()
-          if [[ -n "$RELEASE_TAG" ]]; then
-            options=(--configuration Release --version "${RELEASE_TAG#v}")
-          fi
-          python3 tools/build-phone.py --sdk iphoneos "${options[@]}"
+          python3 tools/build-phone.py --sdk iphoneos --configuration Release --version "${RELEASE_TAG#v}"
       - name: Build once and run the planned iPhone UI tests
         if: matrix.sdk == 'iphonesimulator'
         env:
@@ -315,8 +177,8 @@ jobs:
   native-result:
     name: native
     needs: [release-source, plan, tooling, native, iphone]
-    if: *build-allowed
-    runs-on: *linux-runner
+    if: ${{ !cancelled() && needs.release-source.result == 'success' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
@@ -333,14 +195,11 @@ jobs:
         run: python3 tools/ci-result.py
 
   release:
-    if: needs.release-source.result == 'success'
     needs: [release-source, native-result]
-    runs-on: [self-hosted, Linux, ARM64, cockpit-linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
-    concurrency:
-      group: release-${{ needs.release-source.outputs.tag }}
     steps:
       - uses: actions/download-artifact@v8
         with:
