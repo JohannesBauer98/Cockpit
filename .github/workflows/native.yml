@@ -107,6 +107,7 @@ jobs:
     outputs:
       package: ${{ steps.plan.outputs.package }}
       macos-required: ${{ steps.plan.outputs.macos-required }}
+      macos-native: ${{ steps.plan.outputs.macos-native }}
       iphone-required: ${{ steps.plan.outputs.iphone-required }}
       iphone-tests: ${{ steps.plan.outputs.iphone-tests }}
     steps:
@@ -138,7 +139,8 @@ jobs:
           plan = json.loads(os.environ['PLAN'])
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               for key, name in [('macos', 'macos-required'), ('iphone', 'iphone-required'),
-                                ('package', 'package'), ('iphone_tests', 'iphone-tests')]:
+                                ('package', 'package'), ('iphone_tests', 'iphone-tests'),
+                                ('macos_native', 'macos-native')]:
                   output.write(name + '=' + json.dumps(plan[key]) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('### Selected verification\n```json\n' +
@@ -192,20 +194,24 @@ jobs:
           key: swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/native_toolchain.py') }}-${{ github.sha }}
           restore-keys: |
             swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'tools/native_toolchain.py') }}-
+      - name: Build Mac products once and verify the debug application
+        if: needs.plan.outputs.package != 'true'
+        env:
+          MACOS_NATIVE: ${{ needs.plan.outputs.macos-native }}
+          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
+        run: python3 tools/verify-mac.py --native-checks "$MACOS_NATIVE"
       - name: Check native business rules and public reference cases
         # Release runs verify the same checks once against the optimized build below.
-        if: github.ref_type != 'tag' && needs.release-source.result != 'success'
+        if: needs.plan.outputs.package == 'true' && needs.plan.outputs.macos-native == 'true' && github.ref_type != 'tag' && needs.release-source.result != 'success'
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
+        if: needs.plan.outputs.package == 'true'
         env:
           COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
         run: python3 tests/macOS/ViewChecks/check.py
-      - name: Build and verify the debug application
-        if: ${{ needs.plan.outputs.package != 'true' }}
-        run: python3 tools/build-native.py --debug
       - name: Check optimized native rules for a release tag
         if: github.ref_type == 'tag' || needs.release-source.result == 'success'
         env:
@@ -270,11 +276,13 @@ jobs:
         with:
           path: |
             .local/phone-${{ matrix.sdk }}/Build/Intermediates.noindex
+            .local/phone-${{ matrix.sdk }}/Build/Products
             .local/phone-${{ matrix.sdk }}/ModuleCache.noindex
             .local/phone-${{ matrix.sdk }}/SDKStatCaches.noindex
-          key: xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-${{ github.sha }}
+            .local/phone-${{ matrix.sdk }}/SDKExplicitPrecompiledModules
+          key: xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-${{ github.sha }}
           restore-keys: |
-            xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-
+            xcode-phone-v2-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('Package.swift', 'src/iOS/**/*.pbxproj', 'src/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-
       - name: Build the device app without signing
         if: matrix.sdk == 'iphoneos'
         env:

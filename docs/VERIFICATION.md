@@ -24,7 +24,7 @@ scope and commands. A filtered check does not establish release verification.
 | --- | --- | --- |
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 tests/macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
-| Development checks | `python3 tools/dev.py check --affected` | Full native and view checks if Mac is affected, plus Python tooling tests; no app packaging |
+| Development checks | `python3 tools/dev.py check --affected` | All native domain suites when affected and all Mac view suites when Mac is affected, plus Python tooling tests; no app packaging |
 | Feature completion | `python3 tools/dev.py verify` | Uses the CI platform plan to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
 | Mac visible smoke test | `python3 tools/dev.py verify --open` | Runs an isolated Mac smoke session when macOS is in scope; press Enter after exercising the workflows to quit the test instance |
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
