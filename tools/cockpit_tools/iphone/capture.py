@@ -150,6 +150,6 @@ def main():
             capture_simulator(device, app, folder, scenes, languages)
     else:
         for language in languages:
-            subprocess.run([binary, ROOT / "src/reference/synthetic.xml", folder / language, language, *scenes],
+            subprocess.run([binary, ROOT / "src/reference/fixtures/synthetic.xml", folder / language, language, *scenes],
                            check=True, cwd=ROOT)
     gallery(folder, scenes, languages, simulator)

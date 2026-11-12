@@ -38,7 +38,7 @@ def catalog():
 
 def reference_url(logical_path):
     logical_path=str(logical_path).removeprefix('src/').removeprefix('reference/')
-    if logical_path=='synthetic.xml':return ROOT/'src/reference/synthetic.xml'
+    if logical_path in ('synthetic.xml', 'fixtures/synthetic.xml'):return ROOT/'src/reference/fixtures/synthetic.xml'
     if Path(logical_path).is_absolute():return Path(logical_path)
     if not (ROOT/'src/reference/cases/catalog.json').is_file():return ROOT/'src/reference'/logical_path
     entries=catalog()['legacy']

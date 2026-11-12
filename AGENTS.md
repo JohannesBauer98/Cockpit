@@ -24,7 +24,7 @@ python3 tools/dev.py verify
 - Represent financial values as decimal strings or scaled integers. Preserve PP metadata and references during XML interchange. Surface transformations the destination format cannot represent reliably.
 - Keep private XML, databases, and test inputs under `.local/`. Keep temporary analysis in `work/experiments/<topic>/` and run output in `work/runs/<date>-<topic>/`. The pinned `work/pp-<version>` source is a retained reference dependency. Never put `.local/` or `work/` in a release archive or commit.
 - Before removing completed experiments, promote reusable tools to `tools/`, reviewed public fixtures and comparisons to `src/reference/`, and local evidence to `.local/evidence/`. Preserve referenced bytes, hashes, and historical execution dates. See [workspace storage](docs/contributing/workspace-storage.md).
-- Run portfolio checks and UI smoke tests with `src/reference/synthetic.xml`, the default for local runs and CI. Use the feature fixtures under `src/reference/` for specific workflows. Import into a separate database under `.local/` and export to a distinct path. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands.
+- Run portfolio checks and UI smoke tests with `src/reference/fixtures/synthetic.xml`, the default for local runs and CI. Use the feature fixtures under `src/reference/` for specific workflows. Import into a separate database under `.local/` and export to a distinct path. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands.
 - The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.
 
 ## Swift package instructions
