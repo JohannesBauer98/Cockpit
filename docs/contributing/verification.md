@@ -23,7 +23,7 @@ A filtered check does not establish release verification.
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 tests/macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
 | Development checks | `python3 tools/dev.py check --affected` | All native domain suites when affected and all Mac view suites when Mac is affected, plus Python tooling tests; no app packaging |
-| Feature completion | `python3 tools/dev.py verify` | Uses the CI platform plan to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
+| Feature completion | `python3 tools/dev.py verify` | Uses the local platform plan to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
 | Mac visible smoke test | `python3 tools/dev.py verify --open` | Runs an isolated Mac smoke session when macOS is in scope; press Enter after exercising the workflows to quit the test instance |
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
 | iPhone UI suite | `python3 tools/test-phone.py --create` | Run real interactions across two disposable simulators with the bundled public XML; per-simulator XCTest results record executed scenarios |
@@ -42,7 +42,7 @@ Use exact decimal or scaled-integer comparisons for money, shares, and quotes. U
 
 `check --modules` accepts comma-separated `core`, `io`, `persistence`, `market`, `authentication`, and `private`. Combine it with `--views` or `--tooling` as needed. Plain `check` runs native checks using any existing selectors.
 
-`verify` uses the CI platform and iPhone test plan for staged, unstaged and untracked files.
+`verify` plans local platform checks and iPhone tests from staged, unstaged and untracked files.
 Use `verify --base origin/main` for committed branch changes, or pass
 repository-relative paths to check one change in a worktree with unrelated
 edits. An empty diff checks both apps with the iPhone smoke tests; explicitly
@@ -68,7 +68,7 @@ python3 tools/dev.py verify --open --base origin/main
 python3 tools/dev.py verify src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift
 ```
 
-`tools/affected-checks.py` selects the apps for native CI and `dev.py`. Changes
+`tools/affected-checks.py` selects the apps for local `dev.py` checks. Changes
 under `src/macOS/` or `src/iOS/`, their tests and their dedicated tools select
 the respective platform. Shared and unclassified files select both. Mac checks
 include every view suite. Known app-only changes (`src/macOS/`,
@@ -76,7 +76,8 @@ include every view suite. Known app-only changes (`src/macOS/`,
 executable, which has no dependency on those app targets. Domain code, fixtures,
 shared test support, build configuration, and unknown paths retain all native
 suites. Mixed changes take the union. Explicit full runs and releases retain
-both suites. Only the README, Quickstart and PNGs
+both suites. The [release workflow](../../.github/WORKFLOWS.md#start-a-release)
+uses the full plan for new version tags. Only the README, Quickstart and PNGs
 under `docs/images/` can skip both builds; Python tooling tests still run. An
 empty diff selects both apps. An invalid base fails planning. Both paths of a
 rename count so that moving a file between platforms checks both.
