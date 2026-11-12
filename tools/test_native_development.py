@@ -37,13 +37,13 @@ class DevelopmentTests(unittest.TestCase):
     def test_verify_cannot_inherit_a_partial_suite_and_uses_debug(self):
         with patch.dict(os.environ, {'PP_CHECK_MODULES': 'core', 'PP_CHECK_SUITES': 'core.small', 'PP_VIEW_SUITES': 'view.small'}), patch('dev.subprocess.run') as run:
             dev.main(['verify', '--platform', 'macos'])
-        self.assertEqual(run.call_count, 4)
+        self.assertEqual(run.call_count, 2)
         for call in run.call_args_list:
             for selector in ('PP_CHECK_MODULES', 'PP_CHECK_SUITES', 'PP_VIEW_SUITES'):
                 self.assertNotIn(selector, call.kwargs['env'])
             self.assertEqual(call.kwargs['env']['PP_LOCAL_OAUTH_CHECK'], '1')
         build = run.call_args_list[-1].args[0]
-        self.assertIn('--debug', build)
+        self.assertEqual(build[1:4], ['tools/verify-mac.py', '--native-checks', 'true'])
         self.assertEqual(Path(build[-1]), dev.APP)
         self.assertNotIn('dist', dev.APP.parts)
 
@@ -72,7 +72,8 @@ class DevelopmentTests(unittest.TestCase):
         with patch('dev.run_step') as step:
             dev.main(['verify', 'src/macOS/CockpitApp/AppShell/AppShell.swift'])
         self.assertEqual([call.args[1][1] for call in step.call_args_list],
-                         ['tools/check-native.py', 'tests/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py'])
+                         ['-m', 'tools/verify-mac.py'])
+        self.assertEqual(step.call_args_list[-1].args[1][2:4], ['--native-checks', 'false'])
 
     def test_shared_change_verifies_both_with_an_optional_isolated_mac_launch(self):
         path = 'src/Shared/App/AppSession/DocumentSession.swift'
@@ -84,8 +85,7 @@ class DevelopmentTests(unittest.TestCase):
                 dev.main(['verify', '--open', path])
             commands = [call.args[1] for call in step.call_args_list]
             self.assertEqual([cmd[1] for cmd in commands], [
-                'tools/check-native.py', 'tests/macOS/ViewChecks/check.py', '-m', 'tools/build-native.py',
-                'tools/test-phone.py', 'tools/build-phone.py'])
+                '-m', 'tools/verify-mac.py', 'tools/test-phone.py', 'tools/build-phone.py'])
             smoke.assert_called_once()
             data = smoke.call_args.args[0]
             self.assertTrue(data.is_dir())
@@ -138,7 +138,7 @@ class DevelopmentTests(unittest.TestCase):
         for mac in (True, False):
             with self.subTest(mac=mac), \
                     patch.dict(os.environ, {'PP_CHECK_MODULES': 'core', 'PP_VIEW_SUITES': 'view.small'}), \
-                    patch('dev.subprocess.check_output', return_value=json.dumps({'macos': mac})) as plan, \
+                    patch('dev.subprocess.check_output', return_value=json.dumps({'macos': mac, 'macos_native': mac})) as plan, \
                     patch('dev.subprocess.run') as run:
                 dev.main(['check', '--affected', '--base', 'origin/main'])
                 self.assertEqual(plan.call_args.args[0][-2:], ['--base', 'origin/main'])

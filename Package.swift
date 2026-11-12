@@ -62,6 +62,12 @@ let viewCheckProducts: [Product] = optimizedProductsOnly ? [] : [
   .executable(name: "CockpitPhonePreview", targets: ["CockpitPhonePreview"]),
 ]
 let viewCheckTargets: [Target] = optimizedProductsOnly ? [] : [
+  // Build only the Mac verification products in one SwiftPM invocation. These
+  // aggregation targets are never dependencies of a shipping app or library.
+  .target(name: "MacAppBuild", dependencies: ["CockpitLauncher", "PortfolioViewChecks"],
+          path: "tests/Support/BuildProducts/MacApp"),
+  .target(name: "MacVerificationBuild", dependencies: ["MacAppBuild", "PortfolioChecks"],
+          path: "tests/Support/BuildProducts/MacVerification"),
   .executableTarget(
     name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "src/iOS/PreviewHost"),
   .executableTarget(

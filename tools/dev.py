@@ -99,6 +99,7 @@ def main(argv: list[str] | None = None) -> None:
         if args.action == 'verify' and not args.open:
             parser.error('--data-directory requires --open')
     macos = iphone = False
+    macos_native = True
     iphone_tests = None
     if args.action == 'verify':
         if args.paths and (args.base or args.platform):
@@ -108,6 +109,7 @@ def main(argv: list[str] | None = None) -> None:
         else:
             plan = affected_plan(args.base, args.paths)
             macos, iphone = plan['macos'], plan['iphone']
+            macos_native = plan['macos_native']
             iphone_tests = plan['iphone_tests']
             if plan['iphone_unmapped']:
                 print('iPhone smoke coverage for paths without a workflow mapping: '
@@ -130,22 +132,25 @@ def main(argv: list[str] | None = None) -> None:
         run_step(name, arguments, environment)
 
     py = sys.executable
-    native = views = macos
+    native = views = False
     tooling = args.action == 'verify'
     if args.action == 'check':
         native = bool(args.modules) or not (args.views or args.tooling or args.affected)
         views, tooling = args.views, args.tooling
         if args.affected:
             plan = affected_plan(args.base)
-            native, tooling = plan['macos'], True
-            views = views or native
+            native, tooling = plan['macos_native'], True
+            views = views or plan['macos']
     if native:
         run('Native checks (debug)', [py, 'tools/check-native.py'])
     if views:
         run('View checks (debug)', [py, 'tests/macOS/ViewChecks/check.py'])
     if tooling:
         run('Tooling tests', [py, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'])
-    if macos or args.action in {'build', 'open', 'smoke'}:
+    if macos:
+        run('Mac verification (debug)', [py, 'tools/verify-mac.py', '--native-checks',
+            str(macos_native).lower(), '--output', str(APP)])
+    elif args.action in {'build', 'open', 'smoke'}:
         run('Mac app build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
     if iphone:
         run('iPhone simulator build and UI tests',

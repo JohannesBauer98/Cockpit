@@ -28,6 +28,14 @@ by the changed paths on one disposable simulator. The job summary shows the
 selected test methods and any paths using fallback smoke coverage. On failure
 CI retains the simulator results and logs.
 
+Normal Mac verification builds its selected products together before executing
+checks. App-only changes omit the independent domain-check executable; shared,
+unclassified and explicit full scopes retain it. All selected Mac scopes run
+all view language modes. Release jobs retain the full optimized domain checks
+and all view checks. iPhone caches retain build products and intermediates;
+Xcode still validates inputs and regenerates the simulator test specification.
+Both iPhone build paths emit build timing summaries for comparisons.
+
 CI does not capture or publish screenshots. The [legacy status workflow](workflows/pr-screenshots.yml)
 also responds to PR edits and retains the `screenshots` check without a build
 so existing branch rules do not block merges.
