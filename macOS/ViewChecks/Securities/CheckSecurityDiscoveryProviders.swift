@@ -8,6 +8,40 @@ import PortfolioMarketData
 import PortfolioPersistence
 
 @MainActor func checkSecurityDiscoveryProviders() throws {
+  let newDraft = SecurityQuoteDraft()
+  var newSecurity = Security(id: "new-yahoo", name: "New listing", currency: "EUR", ticker: "TEST.DE")
+  try newDraft.apply(to: &newSecurity, original: nil)
+  try require(
+    SecurityDiscoveryProvider.defaultProvider == .yahoo && newSecurity.feed == "YAHOO"
+      && newSecurity.latestFeed == nil && newDraft.latestEffectiveFeed == "YAHOO",
+    "New securities default to unadjusted Yahoo history and inherit that source for latest quotes")
+  for feed in [nil, "MANUAL", "PP", "YAHOO", "YAHOO-ADJUSTEDCLOSE", "IMPORTED-PROVIDER"] as [String?] {
+    let original = Security(
+      id: "existing", name: "Existing listing", currency: "EUR", ticker: "EXISTING",
+      feed: feed, latestFeed: "PP", feedProperties: ["preserved-provider-metadata": "original"],
+      prices: [Price(date: "2025-06-01", value: "123.45")],
+      latest: Price(date: "2025-06-02", value: "124.56"))
+    var edited = original
+    let draft = SecurityQuoteDraft(original)
+    try draft.apply(to: &edited, original: original)
+    try require(edited == original && draft.latestEffectiveFeed == "PP",
+      "Editing an existing source preserves its identifiers, metadata and both quote collections")
+    var switched = draft
+    switched.feed = "YAHOO"
+    try switched.apply(to: &edited, original: original)
+    var expected = original
+    expected.feed = "YAHOO"
+    try require(edited == expected,
+      "An explicit historical-source switch preserves identity, prices and the separate latest source")
+  }
+  for provider in [SecurityDiscoveryProvider.yahoo, .portfolioPerformance] {
+    let suggested = discoveredSecurity(SecuritySearchResult(
+      provider: provider.rawValue, symbol: "TEST", name: "Selected listing", currency: "EUR"))
+    var selected = suggested
+    try SecurityQuoteDraft(suggested).apply(to: &selected, original: nil)
+    try require(selected.feed == provider.rawValue,
+      "An explicit discovery selection takes precedence over the new-security default")
+  }
   try require(
     SecurityDiscoveryProvider.allCases.map(\.rawValue) == [
       "PP", "YAHOO", "TWELVEDATA", "FINNHUB-CANDLE", "EODHISTORICALDATA", "LEEWAY", "COINGECKO",

@@ -37,6 +37,8 @@ import SwiftUI
        Scene(id: "walkthrough-analysis-dark", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
+       Scene(id: "security-discovery", section: .securities),
+       Scene(id: "security-new", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview),
        Scene(id: "index-currency-repair", section: .securities)]
@@ -285,6 +287,20 @@ import SwiftUI
         screenshotLedgerDetail: scene.id.hasPrefix("portfolio-")
           ? document.portfolios.first.map { .portfolio($0.id) } : nil)
         .overlay {
+          if scene.id == "security-discovery" || scene.id == "security-new" {
+            Color.black.opacity(0.18)
+            Group {
+              if scene.id == "security-discovery" {
+                SecurityDiscoverySheet(model: model, openExisting: { _ in })
+              } else {
+                EntityEditor(editor: .security(nil),
+                  session: EditorSession(document: DocumentStamp(model)), model: model)
+              }
+            }
+            .background(.background)
+            .clipShape(RoundedRectangle(cornerRadius: 18))
+            .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
           if scene.id == "sidebar-manage" {
             Color.black.opacity(0.18)
             SidebarEntryManager(layout: .constant(sidebar.layout), close: {})

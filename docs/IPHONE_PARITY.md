@@ -19,6 +19,16 @@ opening a portfolio, returning to the foreground and while the app is active.
 
 ## Workflow coverage
 
+New security forms on both platforms default to Yahoo Finance. The Mac online
+security search also starts with Yahoo; selecting another provider keeps that
+result's source. Existing and imported securities retain their historical and
+latest sources, including manual, missing and unknown provider identifiers.
+PP remains selectable and its XML interchange is unchanged. No migration is needed.
+The iPhone directory currently searches local securities only; online provider
+discovery remains Mac-only because the iPhone has no discovery screen yet.
+On iPhone, enter the provider symbol in the new security form and select PP or
+another source in Quote Source when needed.
+
 | Area | Mac reference | iPhone workflow or remaining work |
 | --- | --- | --- |
 | Portfolio lifecycle | AppShell document session, file panels, first-launch guide | Simulator tests cover the bundled synthetic XML, reopening its SQLite database after relaunch, exporting to a local Files folder, switching to an empty portfolio and restoring the saved copy with a new booking intact. The Mac SQLite reader opened that exact export. A separate simulator run also opens a Mac-generated backup in Files and verifies its 59.36 EUR test deposit. The same test cancels an in-place restore preview, then confirms restoration and uses Undo and Redo to switch between the old and restored states. The iPhone guide shares the Mac's six topics. A simulator test opens it before loading a portfolio, skips it, replays it in Settings, visits Allocation and returns to the same step. Still exercise interrupted non-backup imports. |

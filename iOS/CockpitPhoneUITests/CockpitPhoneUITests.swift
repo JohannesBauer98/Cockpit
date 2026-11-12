@@ -284,6 +284,10 @@ final class CockpitPhoneUITests: XCTestCase {
     let ticker = app.textFields["Ticker"]
     tap(ticker, in: app)
     ticker.typeText("^GSPC\n")
+    // Start with a manual EUR index to exercise the legacy currency-repair workflow.
+    tap(app.buttons["Quote Source"], in: app)
+    tap(app.buttons["phone.security.historical-provider"], in: app)
+    tap(app.buttons["Manual"], in: app)
     tap(app.buttons["Save"], in: app)
     let index = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetic Yahoo index")).firstMatch
     tap(index, in: app)
@@ -1328,8 +1332,9 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(isin, in: app)
     isin.typeText("DE000A0X9AA8\n")
     tap(app.buttons["Quote Source"], in: app)
-    tap(app.buttons["phone.security.historical-provider"], in: app)
-    tap(app.buttons["Yahoo Finance"], in: app)
+    let provider = app.buttons["phone.security.historical-provider"]
+    XCTAssertTrue(provider.label.contains("Yahoo Finance") || provider.value as? String == "Yahoo Finance",
+      app.debugDescription)
     tap(app.buttons["Save"], in: app)
     XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetic listing"))
       .firstMatch.waitForExistence(timeout: 10), app.debugDescription)
