@@ -36,20 +36,7 @@ package struct SecurityCSVImportPanel: View {
   @State private var mappingEdited = false
   @State private var preview: SecurityCSVPreview?
   @State private var message: String?
-  private let baseFields = [
-    ("isin", "ISIN"), ("wkn", "WKN"), ("ticker", "Ticker"), ("name", "Name"),
-    ("currency", "Währung"), ("note", "Notiz"), ("date", "Kursdatum"), ("quote", "Kurs"),
-  ]
-
-  private var fields: [(String, String)] {
-    baseFields
-      + (model.document.securityAttributeDefinitions ?? [])
-      .filter {
-        $0.target == "name.abuchen.portfolio.model.Security"
-          && ($0.kind == "date" || $0.kind == "limit")
-      }
-      .map { ("attribute:" + $0.id, $0.name) }
-  }
+  private var fields: [(String, String)] { securityCSVFields(in: model.document) }
   private func column(_ key: String) -> String {
     if let explicit = columnNames[key] { return explicit }
     return fields.first { $0.0 == key }?.1 ?? ""
@@ -238,7 +225,7 @@ package struct SecurityCSVImportPanel: View {
           L10n.text("The portfolio has changed. Choose the file again."))
       }
       let validKeys = Set(
-        baseFields.map(\.0)
+        securityCSVBaseFields.map(\.0)
           + (captured.document.securityAttributeDefinitions ?? [])
           .filter { $0.target == "name.abuchen.portfolio.model.Security" }
           .map { "attribute:" + $0.id })

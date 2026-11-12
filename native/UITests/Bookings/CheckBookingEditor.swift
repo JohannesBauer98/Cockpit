@@ -56,6 +56,25 @@ import ReferenceCases
     portfolioGroups: [
       PortfolioGroup(id: "g", name: "Together", portfolioIds: ["p"], accountIds: ["a"])
     ])
+  let booking = BookingSettlementDraft(
+    ownerType: "portfolio", ownerId: "p", type: "BUY", date: WorkbenchFormat.day("2025-01-02")!,
+    time: "10:00", amount: "", currency: "EUR", shares: "10", securityId: "s",
+    note: "Shared settlement", peer: "a", target: "", targetAmount: "", fee: "1,00", tax: "",
+    foreignGross: ForeignGrossDraft(), exDate: DividendExDateDraft(), trade: draft)
+  let prepared = try booking.prepare(in: document, original: nil)
+  var booked = document
+  try LedgerCommands.upsert(prepared.transaction, in: &booked, peerAccountId: booking.peer)
+  try expect(
+    booked.transactions.count == 2
+      && booked.transactions.allSatisfy { $0.amount == "180.52" && $0.crossEntryId != nil }
+      && WorkbenchFormat.decimal(booked.transactions.first {
+        $0.ownerType == "portfolio"
+      }?.units.first?.amount) == Decimal(1),
+    "A shared quote-based draft commits both linked legs with cent precision")
+  var invalidReference = booking
+  invalidReference.peer = ""
+  try expect((try? invalidReference.prepare(in: document, original: nil)) == nil,
+    "An unpaired portfolio trade cannot be submitted by either editor")
   let choices = BookingScopeChoice.choices(
     in: document, visibility: .active, retaining: .owner(.portfolio("retired")))
   try expect(

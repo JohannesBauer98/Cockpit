@@ -1,4 +1,5 @@
 @testable import CockpitApp
+import MarketDataState
 import Foundation
 import PortfolioCore
 import PortfolioMarketData

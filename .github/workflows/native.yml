@@ -1,4 +1,4 @@
-name: Native macOS quality gate
+name: Native macOS and iPhone quality gate
 
 on:
   push:
@@ -12,6 +12,11 @@ on:
         type: choice
         options: [checks, package]
         default: checks
+      platform:
+        description: App to verify in a manual run without a release tag
+        type: choice
+        options: [both, macos, iphone]
+        default: both
       runner:
         description: Runner infrastructure for this manual run
         type: choice
@@ -101,7 +106,9 @@ jobs:
       && '["self-hosted","Linux","ARM64","cockpit-linux"]' || '["ubuntu-latest"]') }}
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
-      native-required: ${{ steps.plan.outputs.native-required }}
+      macos-required: ${{ steps.plan.outputs.macos-required }}
+      iphone-required: ${{ steps.plan.outputs.iphone-required }}
+      phone-scenes: ${{ steps.plan.outputs.phone-scenes }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -113,26 +120,38 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           MODE: ${{ inputs.mode }}
+          PLATFORM: ${{ inputs.platform || 'both' }}
           REF_TYPE: ${{ github.ref_type }}
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           python3 tools/affected-checks.py --validate
+          scenes='[]'
           if [ "$EVENT" = pull_request ]; then
-            matrix=$(python3 tools/affected-checks.py --matrix --base "$BASE_SHA")
-          elif [ "$MODE" = package ] || [ "$REF_TYPE" = tag ] || [ -n "$RELEASE_TAG" ]; then
-            matrix=$(python3 tools/affected-checks.py --matrix --full --package)
+            plan=$(python3 tools/affected-checks.py --ci --base "$BASE_SHA")
+            scenes=$(python3 tools/capture-phone.py --plan --base "$BASE_SHA")
+          elif [ "$REF_TYPE" = tag ] || [ -n "$RELEASE_TAG" ]; then
+            plan=$(python3 tools/affected-checks.py --ci --full --package)
+          elif [ "$MODE" = package ]; then
+            plan=$(python3 tools/affected-checks.py --ci --full --package --platform "$PLATFORM")
           else
-            matrix=$(python3 tools/affected-checks.py --matrix --full)
+            plan=$(python3 tools/affected-checks.py --ci --full --platform "$PLATFORM")
           fi
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-          MATRIX="$matrix" python3 - <<'PY'
+          PLAN="$plan" PHONE_SCENES="$scenes" python3 - <<'PYCODE'
           import json, os
-          matrix = json.loads(os.environ['MATRIX'])
+          plan = json.loads(os.environ['PLAN'])
+          scenes = json.loads(os.environ['PHONE_SCENES'])
+          if scenes and not plan['iphone']:
+              raise SystemExit('iPhone screenshots require an iPhone build.')
+          matrix = {'include': plan['include']}
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('native-required=' + str(bool(matrix['include'])).lower() + '\n')
+              output.write('matrix=' + json.dumps(matrix, separators=(',', ':')) + '\n')
+              output.write('macos-required=' + str(bool(plan['include'])).lower() + '\n')
+              output.write('iphone-required=' + str(plan['iphone']).lower() + '\n')
+              output.write('phone-scenes=' + json.dumps(scenes, separators=(',', ':')) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write('### Selected verification\n```json\n' + json.dumps(matrix, indent=2) + '\n```\n')
-          PY
+              summary.write('### Selected verification\n```json\n' +
+                            json.dumps({**plan, 'phone_screenshots': scenes}, indent=2) + '\n```\n')
+          PYCODE
 
   tooling:
     needs: release-source
@@ -152,11 +171,11 @@ jobs:
   native:
     name: Native checks (${{ matrix.module || 'presentation' }})
     needs: [release-source, plan, tooling]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.native-required == 'true' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: >-
+    runs-on: &mac-runner >-
       ${{ fromJSON(
       (needs.release-source.result == 'success' || (github.actor == github.repository_owner &&
       ((github.event_name == 'pull_request' &&
@@ -183,9 +202,9 @@ jobs:
             .local/swift/clang
             .local/swift/modules
             .local/swift/cache
-          key: swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-${{ github.sha }}
+          key: swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-${{ github.sha }}
           restore-keys: |
-            swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-
+            swift-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-
       - name: Check native business rules and public reference cases
         # Release runs verify the same checks once against the optimized build below.
         if: matrix.module != '' && github.ref_type != 'tag' && needs.release-source.result != 'success'
@@ -227,7 +246,9 @@ jobs:
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
             LICENSE NOTICE \
-            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
+            native tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_bundle.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift \
+            tools/build-phone.py tools/test-phone.py tools/phone_toolchain.py reference/synthetic.xml \
+            reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
@@ -239,9 +260,99 @@ jobs:
           overwrite: true
           compression-level: 0
 
+  iphone:
+    name: iPhone build (${{ matrix.sdk }})
+    needs: [release-source, plan, tooling]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.iphone-required == 'true' }}
+    runs-on: *mac-runner
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphonesimulator, iphoneos]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-source.outputs.commit }}
+          persist-credentials: false
+      - name: Identify compatible Xcode build intermediates
+        if: github.ref_type != 'tag' && needs.release-source.result != 'success'
+        id: phone-cache
+        env:
+          PHONE_SDK: ${{ matrix.sdk }}
+        run: |
+          fingerprint=$(python3 tools/native_toolchain.py --sdk "$PHONE_SDK")
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        if: steps.phone-cache.outcome == 'success'
+        with:
+          path: |
+            .local/phone-${{ matrix.sdk }}/Build/Intermediates.noindex
+            .local/phone-${{ matrix.sdk }}/ModuleCache.noindex
+            .local/phone-${{ matrix.sdk }}/SDKStatCaches.noindex
+          key: xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'native/iOS/**/*.pbxproj', 'native/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-${{ github.sha }}
+          restore-keys: |
+            xcode-phone-v1-${{ matrix.sdk }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.phone-cache.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'native/iOS/**/*.pbxproj', 'native/iOS/**/*.xcscheme', 'tools/native_toolchain.py', 'tools/phone_toolchain.py', 'tools/build-phone.py', 'tools/test-phone.py') }}-
+      - name: Build the device app without signing
+        if: matrix.sdk == 'iphoneos'
+        env:
+          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
+        shell: bash
+        run: |
+          options=()
+          if [[ -n "$RELEASE_TAG" ]]; then
+            options=(--configuration Release --version "${RELEASE_TAG#v}")
+          fi
+          python3 tools/build-phone.py --sdk iphoneos "${options[@]}"
+      - name: Build and test on a disposable iPhone simulator
+        id: phone-tests
+        if: matrix.sdk == 'iphonesimulator'
+        run: python3 tools/test-phone.py --create
+      - name: Capture the affected iPhone screens from the test build
+        id: phone-screenshots
+        if: ${{ !cancelled() && matrix.sdk == 'iphonesimulator' && needs.plan.outputs.phone-scenes != '[]' && (steps.phone-tests.outcome == 'success' || steps.phone-tests.outcome == 'failure') }}
+        env:
+          PHONE_SCENES: ${{ needs.plan.outputs.phone-scenes }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PYCODE'
+          import json, os, pathlib, subprocess, sys
+          app = pathlib.Path('.local/phone-iphonesimulator/Build/Products/Debug-iphonesimulator/Cockpit.app')
+          if not (app / 'Info.plist').is_file():
+              print('::notice::No simulator app was built; no screenshots to capture.')
+              sys.exit(0)
+          scenes = json.loads(os.environ['PHONE_SCENES'])
+          output = pathlib.Path('dist/iphone-screenshots')
+          subprocess.run([sys.executable, 'tools/capture-phone.py', '--create',
+                          '--app', str(app), '--output', str(output),
+                          *(arg for scene in scenes for arg in ('--scene', scene))], check=True)
+          (output / 'context.json').write_text(json.dumps({
+              'head': os.environ['PR_HEAD'], 'built_commit': os.environ['GITHUB_SHA'],
+              'platform': 'iphone', 'scenes': scenes,
+          }))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as outputs:
+              outputs.write('captured=true\n')
+          PYCODE
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.phone-screenshots.outputs.captured == 'true' }}
+        with:
+          name: iphone-screenshots
+          path: dist/iphone-screenshots/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: failure() && matrix.sdk == 'iphonesimulator'
+        with:
+          name: cockpit-iphone-simulator-failure
+          path: .local/phone-tests/*.xcresult
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
   native-result:
     name: native
-    needs: [release-source, plan, tooling, native]
+    needs: [release-source, plan, tooling, native, iphone]
     if: *build-allowed
     runs-on: *linux-runner
     steps:
@@ -254,7 +365,9 @@ jobs:
           PLAN_RESULT: ${{ needs.plan.result }}
           TOOLING_RESULT: ${{ needs.tooling.result }}
           NATIVE_RESULT: ${{ needs.native.result }}
-          NATIVE_REQUIRED: ${{ needs.plan.outputs.native-required }}
+          IPHONE_RESULT: ${{ needs.iphone.result }}
+          MACOS_REQUIRED: ${{ needs.plan.outputs.macos-required }}
+          IPHONE_REQUIRED: ${{ needs.plan.outputs.iphone-required }}
         run: python3 tools/ci-result.py
 
   release:

@@ -1,0 +1,154 @@
+import AnalysisState
+import AppCharts
+import AppContracts
+import AppPresentation
+import PortfolioCore
+import SwiftUI
+
+struct PhoneRiskReport: View {
+  @EnvironmentObject private var model: PhoneModel
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidden
+  @State private var returns = RiskReturnMetric.twr
+  @State private var measure = RiskMeasure.volatility
+  @State private var includeSecurities = true
+  @State private var benchmarkID = ""
+  @State private var showUnitLine = false
+  @State private var selection = ChartSelection<String>()
+  @State private var completed: Query?
+  @State private var comparison = RiskReturnComparisons()
+  let push: (PhoneRoute) -> Void
+
+  private struct Query: Equatable {
+    let stamp: DocumentStamp
+    let scope: ReportScopeSelection
+    let options: OverviewOptions
+    let includeSecurities: Bool
+    let benchmarkID: String?
+    let securityIDs: Set<String>
+  }
+
+  var body: some View {
+    let benchmarks = visibility.securities(in: model.document).filter { !$0.prices.isEmpty }
+    let current = benchmarks.contains { $0.id == benchmarkID } ? benchmarkID : ""
+    let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
+      includeSecurities: includeSecurities, benchmarkID: current.isEmpty ? nil : current,
+      securityIDs: visibility.visibleSecurityIDs(in: model.document))
+    VStack(alignment: .leading, spacing: 15) {
+      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      if let overview = model.overview {
+        let risk = calculateRisk(overview.timeline)
+        let portfolio = RiskReturnSeries.portfolio(overview, name: query.scope.title(in: model.document), risk: risk)
+        let series = [portfolio] + comparison.series
+        let points = series.compactMap { $0.point(returns: returns, measure: measure) }
+        PhoneCard { controls(benchmarks, current: current).padding(13) }
+        if completed != query {
+          ProgressView(L10n.text("Calculating Series")).padding(13)
+        } else if points.isEmpty {
+          PhoneEmpty(title: L10n.text("No Comparison Data"), symbol: "chart.dots.scatter",
+            detail: L10n.text("Select a period with quotes and holdings or add a benchmark."))
+        } else {
+          PhoneCard {
+            FinancialContent(minHeight: 258) {
+              RiskReturnChart(points: points, measure: measure, returns: returns,
+                showUnitLine: showUnitLine, selection: $selection).padding(13)
+            }
+          }
+          PhoneSection(L10n.text("Data Series")) {
+            PhoneCard {
+              ForEach(points) { point in
+                if let id = point.series.securityId {
+                  Button { push(.security(id)) } label: { pointRow(point, next: true) }
+                    .buttonStyle(.plain)
+                } else { pointRow(point, next: false) }
+                Divider().padding(.leading, 54)
+              }
+            }
+          }
+          let unavailable = series.count - points.count
+          if unavailable > 0 {
+            Text(L10n.text("%@ series with incomplete return or risk data.", String(unavailable)))
+              .font(.footnote).foregroundStyle(.secondary)
+          }
+        }
+        if completed == query, !comparison.warnings.isEmpty {
+          PhoneMessages(title: L10n.text("Comparison Series Notes"), messages: comparison.warnings,
+            symbol: "exclamationmark.triangle")
+        }
+        metrics(risk)
+      } else { PhoneReportState() }
+    }
+    .task(id: query) {
+      let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
+      do {
+        let result = try await calculateReport {
+          let context = try request.prepare()
+          return loadRiskReturnComparisons(context.document, options: reportOptionsWithStart(context),
+            includeSecurities: query.includeSecurities, benchmarkId: query.benchmarkID, securityIDs: query.securityIDs)
+        }
+        guard !Task.isCancelled else { return }
+        comparison = result
+      } catch {
+        guard !Task.isCancelled else { return }
+        comparison = RiskReturnComparisons(warnings: [error.localizedDescription])
+      }
+      completed = query
+    }
+    .onChange(of: query) { selection.reset() }
+    .onChange(of: measure) { selection.reset() }
+    .onChange(of: returns) { selection.reset() }
+    .onChange(of: hidden) { selection.reset() }
+  }
+
+  private func controls(_ benchmarks: [Security], current: String) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Picker(L10n.text("Return"), selection: $returns) {
+        ForEach(RiskReturnMetric.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+      }.pickerStyle(.segmented)
+      Picker(L10n.text("Risk Measure"), selection: $measure) {
+        ForEach(RiskMeasure.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+      }.pickerStyle(.menu).accessibilityIdentifier("phone.risk.measure")
+      Toggle(L10n.text("Compare Securities"), isOn: $includeSecurities)
+      Picker(L10n.text("Benchmark"), selection: Binding(get: { current }, set: { benchmarkID = $0 })) {
+        Text(L10n.text("None")).tag("")
+        ForEach(benchmarks) { Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id) }
+      }.pickerStyle(.menu).accessibilityIdentifier("phone.risk.benchmark")
+      Toggle(L10n.text("Unit Risk Line"), isOn: $showUnitLine)
+    }
+  }
+
+  private func pointRow(_ point: RiskReturnPoint, next: Bool) -> some View {
+    PhoneRow(title: point.series.name, detail: L10n.legacyText(point.series.kind.rawValue),
+      symbol: "chart.dots.scatter",
+      value: L10n.text("%@ risk, %@ return", WorkbenchFormat.percent(point.volatility),
+        WorkbenchFormat.percent(point.performance, signed: true)), next: next)
+  }
+
+  private func metrics(_ risk: RiskMetrics) -> some View {
+    PhoneSection(L10n.text("Risk Metrics")) {
+      PhoneCard {
+        PhoneRow(title: L10n.text("Volatility (Annualised)"),
+          value: WorkbenchFormat.percent(risk.annualizedVolatilityPercent))
+        PhoneRow(title: L10n.text("Volatility in Period"),
+          value: WorkbenchFormat.percent(risk.periodVolatilityPercent))
+        PhoneRow(title: L10n.text("Downside Deviation"),
+          value: WorkbenchFormat.percent(risk.downsideDeviationPercent))
+        PhoneRow(title: L10n.text("Maximum Drawdown"),
+          value: WorkbenchFormat.percent(risk.maxDrawdownPercent))
+        PhoneRow(title: L10n.text("Drawdown Start / End"),
+          value: "\(WorkbenchFormat.dayLabel(risk.maxDrawdownStart)) – \(WorkbenchFormat.dayLabel(risk.maxDrawdownEnd))")
+        PhoneRow(title: L10n.text("Longest Drawdown"), value: duration(risk.longestDrawdownDays))
+        PhoneRow(title: L10n.text("Longest Recovery Time"), value: duration(risk.longestRecoveryDays))
+        PhoneRow(title: L10n.text("Trading Days Observed"), value: String(risk.observations))
+      }
+      if !risk.warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Risk Assessment Notes"), messages: risk.warnings,
+          symbol: "exclamationmark.triangle")
+      }
+    }
+  }
+
+  private func duration(_ days: Int?) -> String {
+    days.map { L10n.text("%@ days", String($0)) } ?? "—"
+  }
+}

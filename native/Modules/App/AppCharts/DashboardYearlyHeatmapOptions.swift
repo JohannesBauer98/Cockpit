@@ -1,0 +1,125 @@
+import AppContracts
+import AppPresentation
+import Foundation
+import PortfolioCore
+import SwiftUI
+
+package struct DashboardYearlyHeatmapOptions: View {
+  @Binding package var widget: DashboardWidget
+  package let document: PortfolioDocument
+  @Environment(\.assetVisibility) private var visibility
+  @State private var adding = ""
+  private typealias Config = DashboardYearlyHeatmapConfiguration
+
+  package var body: some View {
+    let rows = Config.series(widget.configuration[Config.seriesKey])
+    let choices = Config.options(document)
+    let names = Dictionary(uniqueKeysWithValues: choices.map { ($0.id, $0.title) })
+    let editable = Config.editable(rows, in: document)
+    DisclosureGroup(L10n.text("Annual Data Series")) {
+      Text(
+        L10n.text(
+          "The series appear side by side. Each row shows a full calendar year.")
+      )
+      .font(.caption).foregroundStyle(.secondary)
+      ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+        let title = names[row.id] ?? row.id
+        HStack {
+          Text(title).lineLimit(2)
+          Spacer(minLength: 0)
+          if editable {
+            move(index, offset: -1, count: rows.count)
+            move(index, offset: 1, count: rows.count)
+            Button {
+              Config.remove(index, from: &widget, document: document)
+            } label: {
+              Image(systemName: "minus.circle")
+            }
+            .disabled(rows.count <= 1)
+            .accessibilityLabel(L10n.text("Remove Series %@", title))
+          }
+        }.buttonStyle(.borderless)
+      }
+      if editable {
+        let chosen = Set(rows.map(\.id))
+        let available = visibleDashboardHeatmapOptions(document, visibility: visibility)
+          .filter { !chosen.contains($0.id) }
+        Picker(L10n.text("Add Series"), selection: $adding) {
+          Text(L10n.text("Please select")).tag("")
+          if !adding.isEmpty && !available.contains(where: { $0.id == adding }) {
+            Text(L10n.text("Selection Unavailable")).tag(adding)
+          }
+          ForEach(available) { Text($0.title).tag($0.id) }
+        }
+        Button(L10n.text("Add Series")) {
+          Config.add(adding, to: &widget, document: document)
+          adding = ""
+        }
+        .disabled(rows.count >= 24 || !available.contains(where: { $0.id == adding }))
+        Button(L10n.text("Restore Default Series", key: "dashboard.restoreDefaultSeries")) {
+          widget.configuration[Config.seriesKey] = nil
+        }
+        .disabled(widget.configuration[Config.seriesKey] == nil)
+      } else {
+        Text(L10n.text("The imported selection contains protected series and is preserved."))
+          .font(.caption).foregroundStyle(.secondary)
+      }
+    }
+    ornamentOptions
+    schemaPicker
+  }
+
+  private var ornamentOptions: some View {
+    let layout = Config.ornaments(widget.configuration[Config.layoutKey])
+    return DisclosureGroup(L10n.text("Annual Summary Options")) {
+      ForEach(Config.Ornament.allCases, id: \.self) { ornament in
+        Toggle(
+          ornament.title,
+          isOn: Binding(
+            get: { layout.values.contains(ornament) },
+            set: { Config.set(ornament, enabled: $0, in: &widget) }))
+      }.disabled(!layout.valid)
+      if !layout.valid {
+        Text(L10n.text("An unknown imported summary option is preserved."))
+          .font(.caption).foregroundStyle(.secondary)
+      }
+    }
+  }
+
+  private var schemaPicker: some View {
+    let raw = widget.configuration[Config.schemaKey] ?? ""
+    let unknown = !raw.isEmpty && Config.ColorSchema(rawValue: raw) == nil
+    return Picker(
+      L10n.text("Colour Scheme for Portfolio Performance"),
+      selection: Binding(
+        get: { widget.configuration[Config.schemaKey] ?? "" },
+        set: { widget.configuration[Config.schemaKey] = $0.isEmpty ? nil : $0 }
+      )
+    ) {
+      Text(L10n.text("Default")).tag("")
+      if unknown { Text(L10n.text("Imported Colour Scheme")).tag(raw) }
+      ForEach(Config.ColorSchema.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
+    }.disabled(unknown)
+      .help(
+        L10n.text(
+          "This setting is used for PP XML exchange. Cockpit displays shades of green."))
+  }
+
+  private func move(_ index: Int, offset: Int, count: Int) -> some View {
+    let title =
+      offset < 0
+      ? L10n.text("Move Series Left") : L10n.text("Move Series Right")
+    return Button {
+      Config.move(index, offset: offset, in: &widget, document: document)
+    } label: {
+      Image(systemName: offset < 0 ? "arrow.left" : "arrow.right")
+    }
+    .disabled(!(0..<count).contains(index + offset))
+    .help(title).accessibilityLabel(title)
+  }
+
+  package init(widget: Binding<DashboardWidget>, document: PortfolioDocument) {
+    self._widget = widget
+    self.document = document
+  }
+}

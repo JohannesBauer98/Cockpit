@@ -16,12 +16,12 @@ private enum HTMLQuoteField: Int, CaseIterable {
   }
 }
 
-private func htmlHeader(_ nodes: [XMLNode]) throws -> ([HTMLQuoteField: Int], Int) {
+private func htmlHeader(_ nodes: [QuoteHTMLNode]) throws -> ([HTMLQuoteField: Int], Int) {
   var fields: [HTMLQuoteField: Int] = [:]
   var offset = 0
   for node in nodes {
     let text = (node.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-    let colspan = (node as? XMLElement)?.attribute(forName: "colspan")?.stringValue
+    let colspan = quoteHTMLAttribute(node, "colspan")
     let width = colspan.flatMap(Int.init) ?? (colspan == nil ? 1 : 0)
     guard width > 0, width <= 512, offset <= 512 - width else {
       throw MarketDataError.invalid("Die HTML-Kurstabelle enthält eine ungültige Spaltenbreite.")
@@ -37,7 +37,7 @@ private func htmlHeader(_ nodes: [XMLNode]) throws -> ([HTMLQuoteField: Int], In
   return (fields, offset)
 }
 
-private func htmlHeaderSpec(_ table: XMLNode, rows: [XMLNode]) throws
+private func htmlHeaderSpec(_ table: QuoteHTMLNode, rows: [QuoteHTMLNode]) throws
   -> (fields: [HTMLQuoteField: Int], width: Int, start: Int)
 {
   for path in ["./thead/tr/th", "./thead/tr/td", "./tbody/tr/th|./tr/th"] {
@@ -166,7 +166,7 @@ private struct HTMLExtractedQuote {
 
 /// nil means no original-style header was recognized; the caller may use its
 /// documented native custom-column/legacy fallback. Recognized but bad tables fail.
-func parseOriginalHTMLTable(_ document: XMLDocument, now: Date) throws -> QuoteResult? {
+func parseOriginalHTMLTable(_ document: QuoteHTMLDocument, now: Date) throws -> QuoteResult? {
   let language = (try document.nodes(forXPath: "//html/@lang").first?.stringValue) ?? ""
   let tables = try document.nodes(forXPath: "//table")
   guard tables.count <= 1000 else { throw MarketDataError.invalid("Zu viele HTML-Tabellen.") }

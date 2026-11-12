@@ -1,4 +1,19 @@
 {
+  "native/Modules/App/AppCharts/**": [
+    "overview",
+    "dashboard",
+    "allocation",
+    "payments-matrix"
+  ],
+  "native/Modules/App/FeatureState/Analysis/**": [
+    "overview",
+    "dashboard",
+    "allocation"
+  ],
+  "native/Modules/App/FeatureState/Payments/**": [
+    "payments",
+    "payments-matrix"
+  ],
   "native/Sources/CockpitApp/AppShell/Views/*": [
     "data-check",
     "overview",
@@ -362,6 +377,25 @@
     "booking-purchase-privacy",
     "booking-sale",
     "booking-deposit"
+  ],
+  "native/Modules/App/AppPresentation/InvestmentPlanFormDraft.swift": [
+    "plans"
+  ],
+  "native/Modules/App/AppPresentation/SecurityNoteOperations.swift": [
+    "security-detail"
+  ],
+  "native/Modules/App/AppPresentation/PriceEditOperations.swift": [
+    "security-detail"
+  ],
+  "native/Modules/App/AppPresentation/WatchlistDraft.swift": [
+    "watchlist"
+  ],
+  "native/Modules/App/AppPresentation/LedgerDetailReport.swift": [
+    "portfolio-detail",
+    "portfolio-positions",
+    "portfolio-positions-dark",
+    "portfolio-positions-privacy",
+    "portfolio-empty"
   ],
   "native/Sources/CockpitApp/Features/Accounts/Views/LedgerDetailPage.swift": [
     "portfolio-detail",

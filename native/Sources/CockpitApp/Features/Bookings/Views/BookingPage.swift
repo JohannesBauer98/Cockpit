@@ -296,12 +296,3 @@ package struct BookingPage: View {
     self.onImport = onImport
   }
 }
-
-extension LedgerDetailOwner {
-  package var detailLabel: String {
-    switch self {
-    case .account: L10n.text("Account details")
-    case .portfolio: L10n.text("Portfolio details")
-    }
-  }
-}

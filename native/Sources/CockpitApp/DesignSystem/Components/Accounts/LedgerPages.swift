@@ -161,20 +161,3 @@ package struct BookingTable: View {
     self.edit = edit
   }
 }
-
-package func currentBookingSortOrder(
-  _ order: [TableColumnSort<PortfolioCore.Transaction>],
-  document: PortfolioDocument
-) -> [TableColumnSort<PortfolioCore.Transaction>] {
-  let owners = LedgerOwnerNames(document)
-  let securities = Dictionary(
-    document.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-  let catalog = TableSortCatalog<PortfolioCore.Transaction>()
-  _ = catalog.text("date", { $0.date })
-  _ = catalog.text("type", { bookingLabel($0.type) })
-  _ = catalog.text("owner", { owners[$0] })
-  _ = catalog.text("security", { $0.securityId.flatMap { securities[$0] } })
-  _ = catalog.decimal("shares", financial: false, { $0.shares })
-  _ = catalog.decimal("amount", { $0.amount })
-  return catalog.resolve(order)
-}

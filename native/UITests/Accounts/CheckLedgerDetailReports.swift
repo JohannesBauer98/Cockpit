@@ -1,5 +1,6 @@
 @testable import CockpitApp
 import FeatureAccounts
+import AppPresentation
 import CoreGraphics
 import CoreText
 import Foundation
@@ -121,6 +122,26 @@ import PortfolioPersistence
       && unavailable.positions.first?.metrics.gain == nil
       && unavailable.referenceBalance?.balance == "860",
     "Missing FX leaves the portfolio total unavailable and preserves values in their original currencies")
+
+  var edits = document
+  try saveLedgerAccount(id: nil, name: "Temporary account", currency: "CHF", note: "Example",
+    retired: false, in: &edits)
+  try require(edits.accounts.count == document.accounts.count + 1, "The new account is available to the editor")
+  let unused = edits.accounts[document.accounts.count]
+  try saveLedgerAccount(id: unused.id, name: "Reserve", currency: "GBP", note: nil,
+    retired: true, in: &edits)
+  try require(edits.accounts.last?.name == "Reserve" && edits.accounts.last?.currency == "GBP"
+    && edits.accounts.last?.retired == true && edits.accounts.last?.note == nil,
+    "The shared editor can change an unused account and mark it inactive")
+  let beforeRejectedEdit = edits
+  let usedCurrencyEdit: Void? = try? saveLedgerAccount(id: usd.id, name: usd.name, currency: "CHF",
+    note: nil, retired: false, in: &edits)
+  let usedDeletion: Void? = try? removeLedgerOwner(.account(usd.id), from: &edits)
+  try require(usedCurrencyEdit == nil && usedDeletion == nil && beforeRejectedEdit == edits,
+    "A booked account cannot change its currency or be removed")
+  try removeLedgerOwner(.account(unused.id), from: &edits)
+  try require(edits.accounts == document.accounts && edits.transactions == document.transactions,
+    "Removing an unused account preserves the existing accounts and bookings")
 
   document.portfolios.removeFirst()
   let stale = try? calculateLedgerDetail(.portfolio(first.id), document: document, options: options)

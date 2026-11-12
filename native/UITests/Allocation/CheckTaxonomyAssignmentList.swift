@@ -81,6 +81,25 @@ struct CheckTaxonomyAssignmentListScenario: ViewCheckSuite {
         && edited.assignments[0] == assignments[0] && edited.assignments[1].weight == "6000"
         && original.assignments == assignments,
       "Editing an active row and removing an inactive row preserves hidden assignments, weights and ranks")
+    let root = Classification(id: "root", name: "Root", weight: "10000", children: [
+      Classification(id: "growth", name: "Growth", weight: "7000",
+        assignments: [.init(vehicleId: "security", weight: "7000", rank: 4)]),
+      Classification(id: "reserve", name: "Reserve", weight: "3000",
+        assignments: [.init(vehicleId: "security", weight: "3000", rank: 7)]),
+    ])
+    let growth = TaxonomyWeights.key(category: "growth", vehicle: "security")
+    let reserve = TaxonomyWeights.key(category: "reserve", vehicle: "security")
+    var weights = TaxonomyWeights(drafts: [growth: "70,5", reserve: "29.50"])
+    let saved = try weights.validatedTaxonomy(id: "test", name: "Classification", root: root)
+    try require(
+      saved.root.children.map { $0.assignments[0].weight } == ["7050", "2950"]
+        && saved.root.children.map { $0.assignments[0].rank } == [4, 7]
+        && root.children[0].assignments[0].weight == "7000",
+      "Shared editor preserves ranks and the source draft while saving both decimal formats exactly")
+    weights.drafts[reserve] = "30.01"
+    try require((try? weights.validatedTaxonomy(id: "test", name: "Classification", root: root)) == nil,
+      "The two editors must reject an asset assigned to more than 100% across subgroups")
+
     let empty = TaxonomyAssignmentList(document: document, assignments: [])
     try require(empty.entries.isEmpty && empty.totalCount == 0 && empty.hiddenCount == 0,
       "An empty category is distinct from a category whose assignments are hidden")

@@ -14,7 +14,7 @@ public struct HistoryEntry: Identifiable, Sendable {
 }
 public enum StoreError: Error, LocalizedError {
   case sqlite(String)
-  case invalidData, conflict, noHistory, noRedo, newerVersion
+  case invalidData, conflict, noHistory, noRedo, newerVersion, journalModeUnavailable
   public var errorDescription: String? {
     switch self {
     case .sqlite(let message): return "Datenbankfehler: \(message)"
@@ -22,6 +22,8 @@ public enum StoreError: Error, LocalizedError {
     case .conflict: return "Das Portfolio wurde inzwischen geändert. Bitte neu laden."
     case .noHistory: return "Es ist keine Änderung zum Rückgängigmachen vorhanden."
     case .noRedo: return "Es ist keine Änderung zum Wiederholen vorhanden."
+    case .journalModeUnavailable:
+      return "Could not change the database journal mode. Close this portfolio in other apps and try again."
     case .newerVersion:
       return
         "Diese Datenbank wurde mit einer neueren App-Version erstellt. Bitte eine aktuelle Version verwenden."
@@ -108,7 +110,7 @@ public final class PortfolioStore {
         guard version > 0 else { throw StoreError.invalidData }
         try validateExistingSchema(version: version)
       }
-      try enableWAL()
+      try enableRollbackJournal()
       try execute("PRAGMA foreign_keys=ON")
       if !openingExisting || version < PortfolioSchema.currentVersion {
         try execute(PortfolioSchema.installSQL)
@@ -147,13 +149,17 @@ public final class PortfolioStore {
     }
   }
 
-  private func enableWAL() throws {
-    let statement = try prepare("PRAGMA journal_mode=WAL")
+  private func enableRollbackJournal() throws {
+    // SQLite merges the committed WAL before switching modes. Do not delete
+    // sidecars or proceed if another connection prevents the conversion.
+    let statement = try prepare("PRAGMA journal_mode=DELETE")
     defer { sqlite3_finalize(statement) }
-    guard sqlite3_step(statement) == SQLITE_ROW else { throw failure() }
-    guard string(statement, 0) == "wal" else {
-      throw StoreError.sqlite("SQLite kann im gewählten Ordner keine WAL-Datei führen.")
+    let status = sqlite3_step(statement)
+    if status == SQLITE_BUSY || status == SQLITE_LOCKED {
+      throw StoreError.journalModeUnavailable
     }
+    guard status == SQLITE_ROW else { throw failure() }
+    guard string(statement, 0) == "delete" else { throw StoreError.journalModeUnavailable }
   }
 
   public func info() throws -> StoreInfo {
@@ -298,13 +304,31 @@ public final class PortfolioStore {
     if Self.refersToSameFile(url, destination) {
       throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
     }
+    try Self.backup(db, to: destination)
+  }
+
+  /// Export a consistent snapshot from a private workspace while another
+  /// connection may be saving a later revision.
+  public static func backupExisting(_ source: URL, to destination: URL) throws {
+    guard !refersToSameFile(source, destination) else { throw StoreError.invalidData }
+    var input: OpaquePointer?
+    guard sqlite3_open_v2(source.path, &input, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
+      sqlite3_close(input)
+      throw StoreError.invalidData
+    }
+    defer { sqlite3_close(input) }
+    sqlite3_busy_timeout(input, 5000)
+    try backup(input, to: destination)
+  }
+
+  private static func backup(_ input: OpaquePointer?, to destination: URL) throws {
     var output: OpaquePointer?
     guard sqlite3_open(destination.path, &output) == SQLITE_OK else {
       sqlite3_close(output)
       throw StoreError.sqlite("Sicherungsdatei konnte nicht geöffnet werden.")
     }
     defer { sqlite3_close(output) }
-    guard let backup = sqlite3_backup_init(output, "main", db, "main") else {
+    guard let backup = sqlite3_backup_init(output, "main", input, "main") else {
       throw StoreError.sqlite("Sicherung konnte nicht gestartet werden.")
     }
     let status = sqlite3_backup_step(backup, -1)

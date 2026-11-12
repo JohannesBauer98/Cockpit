@@ -1,3 +1,4 @@
+import AppSession
 import AppContracts
 import AppInterface
 import AppKit
@@ -182,15 +183,6 @@ package enum ImportKind: String, CaseIterable, Identifiable, Sendable {
     }
   }
 }
-
-package let csvColumns: [(String, String)] = [
-  ("date", "Datum"), ("type", "Typ"), ("amount", "Betrag"), ("currency", "Währung"),
-  ("security", "Wertpapier"), ("isin", "ISIN"), ("ticker", "Ticker"), ("shares", "Stück"),
-  ("fee", "Gebühren"), ("tax", "Steuern"), ("owner", "Konto/Depot"), ("note", "Notiz"),
-  ("gross", "Bruttobetrag"), ("currencyGross", "Bruttowährung"), ("exchangeRate", "Wechselkurs"),
-  ("account", "Konto"), ("account2nd", "Gegenkonto"),
-  ("portfolio", "Depot"), ("portfolio2nd", "Gegendepot"),
-]
 
 package struct BookingPreview: Identifiable {
   package let id = UUID()
@@ -866,18 +858,6 @@ package struct PDFImportRequest: Identifiable, Sendable {
     self.urls = urls
     self.context = context
     self.document = document
-  }
-}
-
-package struct BookingCSVColumnPreset: Codable {
-  package let columns: [String: String]
-  package let delimiter: String
-  package let decimal: String
-
-  package init(columns: [String: String], delimiter: String, decimal: String) {
-    self.columns = columns
-    self.delimiter = delimiter
-    self.decimal = decimal
   }
 }
 

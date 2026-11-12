@@ -1,6 +1,8 @@
 """Screenshot selection and corrupt/blank render regressions, without AppKit."""
 import importlib.util
+import json
 from pathlib import Path
+from string import ascii_lowercase
 import struct
 import subprocess
 import tempfile
@@ -11,6 +13,10 @@ import zlib
 spec = importlib.util.spec_from_file_location('capture', Path(__file__).with_name('capture-screenshots.py'))
 capture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(capture)
+
+phone_spec = importlib.util.spec_from_file_location('capture_phone', Path(__file__).with_name('capture-phone.py'))
+phone = importlib.util.module_from_spec(phone_spec)
+phone_spec.loader.exec_module(phone)
 
 
 def png(uniform=False, compression=6, blue=120):
@@ -34,6 +40,42 @@ class ScreenshotTests(unittest.TestCase):
         self.assertIn(('launch', 'en'), plan['selection'])
         self.assertIn(('payments', 'en'), plan['selection'])
         self.assertTrue(capture.capture_plan('', ['custom/Scene.swift'], {'custom/*':['payments']})['required'])
+
+    def test_visual_plans_route_each_app_and_cover_shared_charts(self):
+        root = Path(__file__).resolve().parents[1]
+        mac_map = json.loads((root / '.github/factory/scene-map.yml').read_text())
+        phone_map = json.loads((root / '.github/factory/phone-scene-map.json').read_text())
+        mac_path = 'native/Sources/CockpitApp/Features/Dashboards/Views/DashboardCharts.swift'
+        phone_path = 'native/Sources/CockpitPhoneUI/PhoneBookings.swift'
+        shared_path = 'native/Modules/App/AppCharts/Chart.swift'
+        phone_tests = 'native/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'
+        self.assertTrue(capture.capture_plan('', [mac_path], mac_map)['required'])
+        self.assertEqual(phone.screenshot_plan([mac_path], phone_map), [])
+        explicit = '<!-- factory:screenshots dashboard -->'
+        for paths in [[phone_path], [phone_path, 'README.md']]:
+            self.assertFalse(capture.capture_plan(explicit, paths, mac_map)['required'])
+        self.assertIn('booking-detail', phone.screenshot_plan([phone_path], phone_map))
+        mac_shared = capture.capture_plan('', [shared_path], mac_map)
+        self.assertTrue(mac_shared['required'])
+        self.assertIn(('dashboard', 'en'), mac_shared['selection'])
+        self.assertIn('dashboards', phone.screenshot_plan([shared_path], phone_map))
+        for path in ['README.md', phone_tests]:
+            self.assertFalse(capture.capture_plan('', [path], mac_map)['required'])
+            self.assertEqual(phone.screenshot_plan([path], phone_map), [])
+
+    def test_broad_automatic_capture_is_bounded_and_keeps_chart_scenes(self):
+        path = 'native/Modules/App/AppCharts/Chart.swift'
+        others = ['extra-' + suffix for suffix in ascii_lowercase]
+        mac = capture.capture_plan('', [path], {path: others + ['dashboard']})
+        self.assertEqual(len(mac['selection']), capture.AUTO_SCENE_LIMIT * 2)
+        self.assertIn(('launch', 'en'), mac['selection'])
+        self.assertIn(('dashboard', 'de'), mac['selection'])
+        explicit = capture.capture_plan('<!-- factory:screenshots extra-z@de -->', [path], {path: others})
+        self.assertEqual(explicit['selection'], [('extra-z', 'de'), ('launch', 'de'), ('launch', 'en')])
+        iphone = phone.screenshot_plan([path], {path: others + ['dashboards']})
+        self.assertEqual(len(iphone), phone.AUTO_SCENE_LIMIT)
+        self.assertIn('dashboards', iphone)
+        self.assertIn('performance', iphone)
 
     def test_explicit_languages_and_launches(self):
         self.assertEqual(capture.select_scenes('<!-- factory:screenshots payments@de dashboard -->',[],{}),

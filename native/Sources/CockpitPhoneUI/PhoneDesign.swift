@@ -1,0 +1,417 @@
+import AppContracts
+import AppPresentation
+import SwiftUI
+
+enum PhoneTheme {
+  static let ink = Color(red: 0.06, green: 0.23, blue: 0.21)
+  static let mint = Color(red: 0.65, green: 0.87, blue: 0.77)
+
+  static func accent(_ scheme: ColorScheme) -> Color {
+    scheme == .dark ? mint : Color(red: 0.13, green: 0.45, blue: 0.40)
+  }
+
+  static func surface(_ scheme: ColorScheme) -> Color {
+    scheme == .dark ? Color(white: 0.15) : .white
+  }
+  static func canvas(_ scheme: ColorScheme) -> Color {
+    scheme == .dark ? Color(white: 0.09) : Color(red: 0.95, green: 0.96, blue: 0.94)
+  }
+}
+
+struct PhoneCard<Content: View>: View {
+  @Environment(\.colorScheme) private var scheme
+  private let lazy: Bool
+  let content: Content
+
+  init(lazy: Bool = false, @ViewBuilder content: () -> Content) {
+    self.lazy = lazy
+    self.content = content()
+  }
+
+  var body: some View {
+    Group {
+      if lazy {
+        LazyVStack(alignment: .leading, spacing: 0) { content }
+      } else {
+        VStack(alignment: .leading, spacing: 0) { content }
+      }
+    }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(PhoneTheme.surface(scheme), in: RoundedRectangle(cornerRadius: 18))
+      .overlay {
+        RoundedRectangle(cornerRadius: 18).strokeBorder(Color.primary.opacity(0.075))
+      }
+  }
+}
+
+struct PhoneSection<Content: View>: View {
+  let title: String
+  let content: Content
+  init(_ title: String, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+      content
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+struct PhoneRow: View {
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let title: String
+  var detail: String? = nil
+  var symbol: String? = nil
+  var value: String? = nil
+  var sensitive = true
+  var next = false
+
+  var body: some View {
+    HStack(spacing: 10) {
+      if let symbol {
+        Image(systemName: symbol)
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(PhoneTheme.accent(scheme))
+          .frame(width: 34, height: 34)
+          .background(PhoneTheme.accent(scheme).opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+          .accessibilityHidden(true)
+      }
+      if typeSize.isAccessibilitySize, let value {
+        VStack(alignment: .leading, spacing: 4) {
+          rowText
+          rowValue(value)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        rowText
+        Spacer(minLength: 5)
+        if let value { rowValue(value) }
+      }
+      if next {
+        Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+          .foregroundStyle(.secondary).accessibilityHidden(true)
+      }
+    }
+    .padding(.horizontal, 13)
+    .padding(.vertical, 10)
+    .frame(minHeight: 48)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
+  }
+
+  private var rowText: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title).font(.subheadline.weight(.semibold))
+      if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+    }
+  }
+
+  private func rowValue(_ value: String) -> some View {
+    Group {
+      if sensitive { FinancialValue(value) }
+      else { Text(value) }
+    }.font(.subheadline.weight(.medium)).monospacedDigit()
+  }
+}
+
+struct PhoneEmpty: View {
+  @Environment(\.colorScheme) private var scheme
+  let title: String
+  let symbol: String
+  var detail: String? = nil
+
+  var body: some View {
+    PhoneCard {
+      VStack(spacing: 9) {
+        Image(systemName: symbol).font(.title2).foregroundStyle(PhoneTheme.accent(scheme))
+          .accessibilityHidden(true)
+        Text(title).font(.subheadline.weight(.semibold))
+        if let detail {
+          Text(detail).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+      }.frame(maxWidth: .infinity).padding(22)
+    }
+  }
+}
+
+struct PhoneSelectionMenu<Options: View>: View {
+  let title: String
+  let selection: String
+  @ViewBuilder let options: () -> Options
+
+  var body: some View {
+    Menu(content: options) {
+      HStack(spacing: 12) {
+        Text(selection).fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 0)
+        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+          .accessibilityHidden(true)
+      }
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .accessibilityLabel(title)
+    .accessibilityValue(selection)
+  }
+}
+
+struct PhoneMetric: View {
+  let title: String
+  let value: String
+  var sensitive = true
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(title).font(.caption).foregroundStyle(.secondary)
+      Group {
+        if sensitive { FinancialValue(value) }
+        else { Text(value) }
+      }.font(.title3.weight(.semibold)).monospacedDigit()
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+struct PhoneMetricPair: View {
+  let first: PhoneMetric
+  let second: PhoneMetric
+  var body: some View {
+    PhoneCard {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) { first; Divider(); second }.fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 12) { first; Divider(); second }
+      }.padding(14)
+    }
+  }
+}
+
+struct PhoneAction: View {
+  let title: String
+  let symbol: String
+  var prominent = true
+  let action: () -> Void
+  var body: some View {
+    Button(action: action) {
+      Label(title, systemImage: symbol)
+        .font(.subheadline.weight(.semibold))
+        .frame(maxWidth: .infinity, minHeight: 33)
+    }
+    .buttonStyle(PhoneButtonStyle(prominent: prominent))
+  }
+}
+
+private struct PhoneButtonStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var enabled
+  let prominent: Bool
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.padding(.horizontal, 12).padding(.vertical, 8)
+      .foregroundStyle(prominent ? Color.white : Color.primary)
+      .background(
+        prominent ? PhoneTheme.ink : Color.primary.opacity(0.06),
+        in: RoundedRectangle(cornerRadius: 13))
+      .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.72 : 1)
+  }
+}
+
+/// The title viewport stays still while only the overflowing text moves.
+struct PhoneSecurityTitle: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var availableWidth: CGFloat = 0
+  @State private var titleWidth: CGFloat = 0
+  @State private var offset: CGFloat = 0
+  let title: String
+
+  private let edge: CGFloat = 7
+  private var scrolls: Bool { !reduceMotion && availableWidth > 0 && titleWidth > availableWidth + 1 }
+
+  var body: some View {
+    let distance = scrolls && scenePhase == .active ? titleWidth - availableWidth + 2 * edge : 0
+    Text(title)
+      .font(.title2.weight(.bold))
+      .lineLimit(1)
+      .foregroundStyle(scrolls ? Color.clear : Color.primary)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(title)
+      .accessibilityAddTraits([.isStaticText, .isHeader])
+      .accessibilityIdentifier("phone.page.title")
+      .overlay(alignment: .leading) {
+        if !reduceMotion {
+          Color.clear
+            .overlay(alignment: .leading) {
+              Text(title).font(.title2.weight(.bold)).lineLimit(1).fixedSize()
+                .foregroundStyle(.primary)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { titleWidth = $0 }
+                .padding(.horizontal, edge)
+                .offset(x: offset)
+            }
+            .mask {
+              HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                  .frame(width: edge)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                  .frame(width: edge)
+              }
+            }
+            .opacity(scrolls ? 1 : 0)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+        }
+      }
+      .task(id: distance) { await scroll(distance: distance) }
+  }
+
+  private func scroll(distance: CGFloat) async {
+    var reset = Transaction()
+    reset.disablesAnimations = true
+    withTransaction(reset) { offset = 0 }
+    guard distance > 0 else { return }
+    let pause = 1.25
+    let duration = max(1.15, Double(distance) / 30)
+    do {
+      while !Task.isCancelled {
+        try await Task.sleep(for: .seconds(pause))
+        try Task.checkCancellation()
+        withAnimation(.easeInOut(duration: duration)) { offset = -distance }
+        try await Task.sleep(for: .seconds(duration + pause))
+        try Task.checkCancellation()
+        withAnimation(.easeInOut(duration: duration)) { offset = 0 }
+        try await Task.sleep(for: .seconds(duration))
+      }
+    } catch {
+      // The view, available width, or accessibility preference changed.
+    }
+  }
+}
+
+struct PhoneField: View {
+  let label: String
+  @Binding var value: String
+  var decimal = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+      TextField(label, text: $value)
+        .textFieldStyle(.plain)
+        #if os(iOS)
+        .keyboardType(decimal ? .decimalPad : .default)
+        #endif
+        .padding(10)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
+    }
+  }
+}
+
+struct PhoneSearchField: View {
+  let title: String
+  let prompt: String
+  @Binding var text: String
+
+  var body: some View {
+    HStack(spacing: 9) {
+      Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+      TextField(title, text: $text, prompt: Text(prompt).foregroundColor(.secondary))
+        .textFieldStyle(.plain).accessibilityLabel(title)
+      if !text.isEmpty {
+        Button { text = "" } label: {
+          Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+            .frame(width: 44, height: 44)
+        }.buttonStyle(.plain).accessibilityLabel(L10n.text("Clear search"))
+      }
+    }
+    .padding(.leading, 12).padding(.trailing, text.isEmpty ? 12 : 0)
+    .frame(minHeight: 44)
+    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+  }
+}
+
+struct PhoneCompactLabel: View {
+  @Environment(\.colorScheme) private var scheme
+  let title: String
+  let symbol: String
+  var strong = false
+  var iconOnly = false
+  var compact = false
+  var menuChevron = false
+
+  var body: some View {
+    Group {
+      if iconOnly { Image(systemName: symbol) }
+      else if menuChevron {
+        HStack(spacing: 5) {
+          Label(title, systemImage: symbol)
+          Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+        }
+      } else { Label(title, systemImage: symbol) }
+    }
+      .font((compact ? Font.caption : .subheadline).weight(.semibold))
+      .foregroundStyle(strong ? Color.white : PhoneTheme.accent(scheme))
+      .padding(.horizontal, iconOnly ? 0 : compact ? 8 : 12).padding(.vertical, 6)
+      .frame(minWidth: 44, minHeight: 44)
+      .background(strong ? PhoneTheme.ink : PhoneTheme.accent(scheme).opacity(0.11),
+                  in: RoundedRectangle(cornerRadius: 12))
+      .contentShape(Rectangle())
+      .accessibilityLabel(title)
+  }
+}
+
+struct PhoneControlGroup<Content: View>: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    let layout = typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+      : AnyLayout(HStackLayout(spacing: 8))
+    layout { content() }
+  }
+}
+
+struct PhoneRowLink: View {
+  let title: String
+  let symbol: String
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      PhoneRow(title: title, symbol: symbol, next: true)
+    }.buttonStyle(.plain)
+  }
+}
+
+/// A dedicated editing or review screen owns the scroll view so its footer stays reachable.
+struct PhoneTaskLayout<Content: View, Footer: View>: View {
+  @Environment(\.colorScheme) private var scheme
+  @ViewBuilder let content: () -> Content
+  @ViewBuilder let footer: () -> Footer
+
+  var body: some View {
+    VStack(spacing: 0) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 14) { content() }
+          .padding(16).frame(maxWidth: 580).frame(maxWidth: .infinity)
+      }
+      #if os(iOS)
+      .scrollDismissesKeyboard(.interactively)
+      #endif
+      VStack(spacing: 8) { footer() }
+        .padding(.horizontal, 16).padding(.vertical, 9)
+        .frame(maxWidth: 580).frame(maxWidth: .infinity)
+        .background(PhoneTheme.surface(scheme))
+        .overlay(alignment: .top) { Divider() }
+    }
+  }
+}
+
+extension AppSection {
+  var phoneTitle: String {
+    switch self {
+    case .performance: L10n.text("Performance")
+    case .dashboards: L10n.text("Dashboards")
+    case .transfer: L10n.text("Import & Export")
+    default: title
+    }
+  }
+}

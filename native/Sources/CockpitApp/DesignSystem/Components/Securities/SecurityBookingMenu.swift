@@ -1,5 +1,6 @@
 import AppContracts
 import AppInterface
+import AppPresentation
 import PortfolioCore
 import SwiftUI
 
@@ -8,13 +9,8 @@ package struct SecurityBookingMenu: View {
   @ObservedObject package var model: FeatureModel
   package let edit: (NativeEditor) -> Void
 
-  private var types: [String] {
-    let depot = model.document.portfolios.isEmpty ? [] : ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"]
-    guard !model.document.accounts.isEmpty else { return depot }
-    return (depot.isEmpty ? [] : ["BUY", "SELL"]) + ["DIVIDENDS"] + depot
-  }
-
   package var body: some View {
+    let types = securityBookingTypes(in: model.document)
     if !types.isEmpty {
       Menu {
         ForEach(types, id: \.self) { type in
