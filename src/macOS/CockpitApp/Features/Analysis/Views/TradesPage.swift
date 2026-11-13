@@ -14,6 +14,7 @@ package struct TradesPage: View {
   @State private var status: TradeStatusFilter = .all
   @State private var outcome: TradeOutcomeFilter = .all
   @State private var search = ""
+  @State private var selectedId: String?
   @State private var completed: AnalysisKey?
   @State private var error: String?
 
@@ -35,10 +36,11 @@ package struct TradesPage: View {
     }
     PageTitle(
       title: "Trades", subtitle: L10n.text("Open positions and completed trades by portfolio.")
-    ) { ReportScopePicker(model: model) }
-    HStack(alignment: .top) {
-      Spacer(minLength: 12)
-      PeriodPicker(model: model)
+    ) {
+      ViewThatFits(in: .horizontal) {
+        HStack { ReportScopePicker(model: model); PeriodPicker(model: model) }
+        VStack(alignment: .trailing) { ReportScopePicker(model: model); PeriodPicker(model: model) }
+      }
     }
     if !pending {
       if let error {
@@ -62,7 +64,15 @@ package struct TradesPage: View {
         if pending {
           ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if !rows.isEmpty {
-          table(rows, names: names)
+          WorkbenchColumns(
+            minimumPrimaryWidth: 650, secondaryWidth: selectedId == nil ? 0 : 290,
+            spacing: selectedId == nil ? 0 : 14
+          ) {
+            table(rows, names: names)
+            if let trade = rows.first(where: { $0.id == selectedId }) {
+              inspector(trade, names: names)
+            } else { Color.clear.frame(width: 0, height: 0) }
+          }
         } else {
           EmptyPanel(
             L10n.text("No Matching Trades"),
@@ -72,7 +82,44 @@ package struct TradesPage: View {
         }
       }
       .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
-    }.task(id: key) { await load() }
+    }.task(id: key) { selectedId = nil; await load() }
+    .onChange(of: rows.map(\.id)) { _, ids in
+      if let selectedId, !ids.contains(selectedId) { self.selectedId = nil }
+    }
+  }
+
+  private func inspector(_ trade: TradeReportRow, names: [String: String]) -> some View {
+    let bookings = model.document.transactions.filter { trade.transactionIDs.contains($0.id) }
+    return Panel {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 12) {
+          PanelTitle(names[trade.securityId] ?? L10n.text("Security"), names[trade.portfolioId])
+          Text(L10n.text("Result")).font(.caption).foregroundStyle(.secondary)
+          FinancialValue(WorkbenchFormat.money(trade.profitLoss, trade.currency))
+            .font(.title2.weight(.semibold)).monospacedDigit()
+          LabeledContent(L10n.text("Entry")) {
+            FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency))
+          }
+          LabeledContent(L10n.text("Current / Exit")) {
+            FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency))
+          }
+          LabeledContent(L10n.text("Shares")) {
+            FinancialValue(WorkbenchFormat.number(trade.shares))
+          }
+          Text(L10n.text("%@ days", String(trade.holdingDays))).foregroundStyle(.secondary)
+          Button(L10n.text("Open details")) { onSecurity(trade.securityId) }
+          Divider()
+          Text(L10n.text("Original transactions")).font(.headline)
+          ForEach(bookings) { row in
+            VStack(alignment: .leading, spacing: 3) {
+              Text(WorkbenchFormat.dayLabel(row.date) + " · " + bookingLabel(row.type))
+                .font(.caption).foregroundStyle(.secondary)
+              FinancialValue(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()
+            }
+          }
+        }.padding(WorkbenchStyle.panelInset)
+      }.frame(minHeight: 260, maxHeight: 460)
+    }.accessibilityIdentifier("trade-selection-inspector")
   }
 
   private var filters: some View {
@@ -111,7 +158,7 @@ package struct TradesPage: View {
   }
 
   private func table(_ rows: [TradeReportRow], names: [String: String]) -> some View {
-    SortableTable(rows) { sort in
+    SortableTable(rows, selection: $selectedId) { sort in
       TableColumn(
         L10n.text("Security / Portfolio"),
         sortUsing: sort.text(
@@ -148,20 +195,6 @@ package struct TradesPage: View {
             .background(WorkbenchStyle.teal.opacity(0.12), in: Capsule())
         }
       }.width(min: 70, ideal: 80, max: 90)
-      TableColumn(
-        L10n.text("Shares"), sortUsing: sort.decimal("shares", financial: false, { $0.shares })
-      ) { trade in
-        let shares = WorkbenchFormat.number(trade.shares)
-        Text(shares).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).help(shares)
-      }.width(min: 64, ideal: 96).alignment(.trailing)
-      TableColumn(L10n.text("Entry"), sortUsing: sort.decimal("entry", { $0.entry })) { trade in
-        FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
-      }.width(min: 70, ideal: 90).alignment(.trailing)
-      TableColumn(
-        L10n.text("Current / Exit"), sortUsing: sort.decimal("exit", { $0.currentOrExit })
-      ) { trade in
-        FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
-      }.width(min: 86, ideal: 114).alignment(.trailing)
       TableColumn(L10n.text("Result"), sortUsing: sort.decimal("result", { $0.profitLoss })) {
         trade in
         let result = WorkbenchFormat.decimal(trade.profitLoss)
@@ -194,7 +227,7 @@ package struct TradesPage: View {
     }
     .tableStyle(.bordered)
     .alternatingRowBackgrounds(.disabled)
-    .frame(maxHeight: .infinity)
+    .frame(minHeight: 280, maxHeight: .infinity)
   }
 
   package init(model: FeatureModel, onSecurity: @escaping (String) -> Void) {

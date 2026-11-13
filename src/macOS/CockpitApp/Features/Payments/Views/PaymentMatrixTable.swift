@@ -126,7 +126,7 @@ struct PaymentMatrixTable: View {
   {
     TableColumn(L10n.text("Asset"), sortUsing: sort) { row in
       asset(row)
-    }.width(min: 250, ideal: 300)
+    }.width(min: 180, ideal: 220)
   }
 
   private func totalColumn(sort: TableColumnSort<Row>)

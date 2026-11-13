@@ -5,6 +5,7 @@ import DesignSystem
 import FeatureBookings
 import FeatureAccounts
 import FeatureAllocation
+import FeatureImports
 import FeatureWalkthrough
 import PortfolioIO
 import PortfolioMarketData
@@ -19,7 +20,11 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
-      let narrow = ["walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
+      let narrow = [
+        "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
+        "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
+        "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
+      ].contains(id)
       return NSSize(
         width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
         height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
@@ -28,7 +33,8 @@ import SwiftUI
     }
   }
 
-  static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
+  static let scenes: [Scene] = [Scene(id: "launch", section: nil),
+    Scene(id: "portfolio-list", section: nil)]
     + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
     + [Scene(id: "walkthrough-overview-month", section: nil),
        Scene(id: "walkthrough-overview-narrow", section: nil),
@@ -68,6 +74,33 @@ import SwiftUI
     + ["classification-picker", "classification-picker-dark"].map {
       Scene(id: $0, section: .allocation)
     }
+    // The latest quote appears in the read-only summary. The plot uses only
+    // historical quotes, including when a newer or same-day quote exists.
+    + ["security-chart-latest", "security-chart-latest-only", "security-chart-same-date",
+       "security-chart-older-latest", "security-chart-history-only", "security-chart-empty",
+       "security-chart-dark", "security-chart-privacy", "security-chart-narrow",
+       "security-chart-month", "security-chart-quarter", "security-chart-ytd",
+       "security-chart-all", "security-chart-custom", "security-chart-custom-narrow"]
+      .map { Scene(id: $0, section: .securities) }
+    + ["security-selection", "security-selection-dark", "security-selection-privacy",
+       "security-selection-narrow"].map { Scene(id: $0, section: .securities) }
+    + ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
+      .map { Scene(id: $0, section: .transactions) }
+    + [Scene(id: "readme-overview", section: .overview),
+       Scene(id: "readme-dashboard", section: .dashboards),
+       Scene(id: "readme-allocation", section: .allocation),
+       Scene(id: "readme-payments", section: .payments),
+       Scene(id: "readme-security", section: .securities),
+       Scene(id: "readme-securities", section: .securities),
+       Scene(id: "readme-accounts", section: .accounts),
+       Scene(id: "readme-journal", section: .transactions),
+       Scene(id: "readme-pdf-import", section: .transfer)]
+    + [Scene(id: "watchlist-long-names", section: .watchlists),
+       Scene(id: "watchlist-narrow", section: .watchlists)]
+    + [Scene(id: "plan-inline", section: .plans),
+       Scene(id: "plan-inline-privacy", section: .plans),
+       Scene(id: "settings-narrow", section: .settings),
+       Scene(id: "import-tasks-narrow", section: .transfer)]
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
@@ -119,8 +152,14 @@ import SwiftUI
       let database = URL(fileURLWithPath: databasePath)
       let store = try PortfolioStore.createNew(database)
       let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        .appendingPathComponent("src/reference/fixtures/synthetic.xml")
+        .appendingPathComponent(scene.id.hasPrefix("readme-")
+          ? ".local/screenshots/Cockpit-Demo.xml" : "src/reference/fixtures/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      if scene.id.hasPrefix("plan-inline"), let account = document.accounts.first {
+        document.plans = [InvestmentPlan(
+          id: "screenshot-inline-plan", name: "Cockpit Example Savings",
+          accountId: account.id, start: "2025-01-01", amount: "100", type: "DEPOSIT")]
+      }
       if scene.id.hasPrefix("booking-") {
         // Archived entries precede active ones to exercise transaction-entry defaults.
         document.accounts.insert(
@@ -172,10 +211,26 @@ import SwiftUI
             shares: "10", securityId: security.id))
         }
       }
+      if scene.id == "readme-dashboard" {
+        document.dashboards = [Dashboard(id: "readme-dashboard", name: L10n.text("Overview"), columns: [
+          DashboardColumn(widgets: [newDashboardWidget(.totalSum), newDashboardWidget(.assetChart),
+            newDashboardWidget(.earnings)]),
+          DashboardColumn(widgets: [newDashboardWidget(.ttwr), newDashboardWidget(.returnChart),
+            newDashboardWidget(.topContributors)]),
+        ])]
+      }
       // Presentation-only fixture state: preserve all original financial inputs.
       if document.watchlists.isEmpty {
         document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
           securityIds: document.securities.map(\.id).sorted())]
+      }
+      if scene.id == "watchlist-long-names" || scene.id == "watchlist-narrow" {
+        document.watchlists = [
+          Watchlist(id: "screenshot-long-watchlist", name: L10n.text("Cryptocurrencies"),
+            securityIds: document.securities.map(\.id).sorted()),
+          Watchlist(id: "screenshot-second-watchlist", name: "Cockpit Example Watchlist",
+            securityIds: []),
+        ]
       }
       if document.dashboards.isEmpty {
         document.dashboards = [Dashboard(id: "screenshot-dashboard", name: "Cockpit Example", columns: [
@@ -243,10 +298,36 @@ import SwiftUI
             feed: "YAHOO", prices: [Price(date: "2025-12-30", value: "21000")]),
         ]
       }
+      if scene.id.hasPrefix("security-chart-"),
+        let first = document.securities.sorted(by: { $0.id < $1.id }).first,
+        let index = document.securities.firstIndex(where: { $0.id == first.id }) {
+        document.securities[index].latest = Price(date: "2025-12-31", value: "130.25")
+        document.securities[index].latestDetails = LatestQuoteDetails(high: "131", low: "129", volume: "2223")
+        if scene.id == "security-chart-latest" {
+          document.securities[index].prices = first.prices.filter { $0.date < "2025-12-31" }
+        }
+        if scene.id == "security-chart-same-date", let date = first.prices.map(\.date).max() {
+          document.securities[index].latest?.date = date
+        }
+        if scene.id == "security-chart-older-latest" {
+          document.securities[index].latest?.date = "2025-01-02"
+        }
+        if scene.id == "security-chart-latest-only" || scene.id == "security-chart-empty" {
+          document.securities[index].prices = []
+        }
+        if scene.id == "security-chart-history-only" || scene.id == "security-chart-empty" {
+          document.securities[index].latest = nil
+          document.securities[index].latestDetails = nil
+        }
+      }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
       let model = ["launch", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
         : AppModel(store: store)
+      if scene.id == "portfolio-list" {
+        model.documentSession.openDatabase(database)
+        model.documentSession.closeDatabase()
+      }
       let formatter = ISO8601DateFormatter()
       model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
@@ -255,6 +336,10 @@ import SwiftUI
       }
       if scene.id == "payments-matrix-short" {
         model.period = .quarter
+      }
+      if scene.id.hasPrefix("readme-") {
+        model.valuationDate = formatter.date(from: "2026-11-06T12:00:00Z")!
+        model.period = scene.id == "readme-payments" ? .all : .year
       }
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
@@ -267,26 +352,46 @@ import SwiftUI
         }
         model.quoteWarnings = issues.messages
       }
-      let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
+      let security = (["security-detail", "readme-security"].contains(scene.id) || scene.id.hasPrefix("security-chart-")) ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
       let walkthroughStep = scene.id.hasPrefix("walkthrough-")
         ? WalkthroughStep(rawValue: String(scene.id.split(separator: "-")[1])) : nil
       let walkthroughState = WalkthroughState(step: walkthroughStep ?? .welcome)
       if let section = walkthroughStep?.section { model.selection = section }
       if walkthroughStep == .finish { model.selection = .overview }
+      let pdfPreview = scene.id == "readme-pdf-import" ? try pdfPreview(model: model) : nil
       let sidebar = SidebarPreferences(initial: sidebarLayout(for: scene.id))
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
-        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
+        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison") || scene.id == "readme-allocation",
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
-        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
+        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix") || scene.id == "readme-payments",
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish,
         sidebarPreferences: sidebar,
         startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage",
-        screenshotLedgerDetail: scene.id.hasPrefix("portfolio-")
-          ? document.portfolios.first.map { .portfolio($0.id) } : nil)
+        screenshotLedgerDetail: scene.id.hasPrefix("portfolio-") || scene.id == "readme-accounts"
+          ? document.portfolios.first.map { .portfolio($0.id) } : nil,
+        screenshotInspectorSelection: scene.id.hasPrefix("security-selection") || scene.id == "readme-securities"
+          ? document.securities.first?.id
+          : scene.id.hasPrefix("journal-inspector") || scene.id == "readme-journal"
+            ? document.transactions.max { $0.date < $1.date }?.id
+            : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil,
+        screenshotQuotePeriod: scene.id.hasPrefix("security-chart-custom") ? .custom
+          : scene.id == "security-chart-month" ? .month
+          : scene.id == "security-chart-quarter" ? .quarter
+          : scene.id == "security-chart-ytd" ? .yearToDate
+          : scene.id == "security-chart-all" ? .all : .year)
         .overlay {
+          if let pdfPreview {
+            Color.black.opacity(0.18)
+            PDFImportPreviewSheet(item: pdfPreview, model: model, onCommit: {},
+              initialSelection: pdfPreview.initialReview.selection.preview.transactions.first?.id)
+              .environment(\.hidesFinancialValues, hidesValues)
+              .background(WorkbenchStyle.background)
+              .clipShape(RoundedRectangle(cornerRadius: 14))
+              .shadow(color: .black.opacity(0.15), radius: 16, y: 8)
+          }
           if scene.id == "security-discovery" || scene.id == "security-new" {
             Color.black.opacity(0.18)
             Group {
@@ -448,6 +553,22 @@ import SwiftUI
       exit(1)
     }
     return true
+  }
+
+  private static func pdfPreview(model: FeatureModel) throws -> PDFImportSheetItem {
+    let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+      .appendingPathComponent("src/reference/cases/pdf/genobroker/synthetic-kauf-abgestimmt.txt")
+    guard let account = model.document.accounts.first, let portfolio = model.document.portfolios.first
+    else { throw CaptureError.invalidArguments }
+    let text = try String(contentsOf: fixture, encoding: .utf8)
+    let batch = parsePDFBatch([
+      PDFImportInput(id: "example-purchase", filename: "Example-purchase.pdf", text: text),
+      PDFImportInput(id: "example-copy", filename: "Example-copy.pdf", text: text),
+    ], context: ImportContext(accountId: account.id, portfolioId: portfolio.id,
+      accountCurrency: account.currency))
+    let review = PDFImportReview(batch, including: Set(batch.files.map(\.id)),
+      findDuplicates: model.duplicateImportIds)
+    return PDFImportSheetItem(batch: batch, document: DocumentStamp(model), initialReview: review)
   }
 
   private enum CaptureError: Error {

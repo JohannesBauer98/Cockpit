@@ -115,12 +115,23 @@ package struct BookingPage: View {
             }
           }
         } else {
-          BookingTable(
-            rows: rows, document: document, selection: $selection, order: $order,
-            counterpartNames: journal.counterpartNames(for: rows),
-            duplicate: { duplicate($0, stamp) }, edit: edit
-          )
-          .accessibilityHint(L10n.text("Use Shift or Command to select multiple transactions."))
+          WorkbenchColumns(
+            minimumPrimaryWidth: 650, secondaryWidth: selected.count == 1 ? 290 : 0,
+            spacing: selected.count == 1 ? 14 : 0
+          ) {
+            BookingTable(
+              rows: rows, document: document, selection: $selection, order: $order,
+              counterpartNames: journal.counterpartNames(for: rows),
+              duplicate: { duplicate($0, stamp) }, edit: edit, compact: selected.count == 1
+            )
+            .accessibilityHint(L10n.text("Use Shift or Command to select multiple transactions."))
+            if selected.count == 1, let row = selected.first {
+              TransactionInspector(transaction: row, document: document, edit: edit)
+            } else {
+              Color.clear.frame(width: 0, height: 0)
+            }
+          }
+
         }
       }
     }
@@ -158,7 +169,7 @@ package struct BookingPage: View {
   }
 
   @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 8) {
       SearchField(
         placeholder: hidesFinancialValues
           ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
@@ -193,7 +204,7 @@ package struct BookingPage: View {
       Picker(L10n.text("Period"), selection: $filterDates) {
         Text(L10n.text("Entire period")).tag(false)
         Text(L10n.text("Custom period")).tag(true)
-      }.labelsHidden().controlSize(.large).frame(height: 48)
+      }.labelsHidden().controlSize(.regular).frame(height: 32)
     }
   }
 
@@ -214,7 +225,7 @@ package struct BookingPage: View {
           }
           ForEach(kinds, id: \.self) { Text(bookingLabel($0)).tag($0) }
         }
-      }.labelsHidden().controlSize(.large).frame(height: 48)
+      }.labelsHidden().controlSize(.regular).frame(height: 32)
     }
   }
 
@@ -283,7 +294,7 @@ package struct BookingPage: View {
     create: @escaping (BookingContext) -> Void, edit: @escaping (PortfolioCore.Transaction) -> Void,
     openDetail: @escaping (LedgerDetailTarget) -> Void,
     duplicate: @escaping (String, DocumentStamp) -> Void, onFirstBooking: @escaping () -> Void,
-    onImport: @escaping () -> Void
+    onImport: @escaping () -> Void, initialSelection: Set<String> = []
   ) {
     self.model = model
     self._scope = scope
@@ -294,5 +305,6 @@ package struct BookingPage: View {
     self.duplicate = duplicate
     self.onFirstBooking = onFirstBooking
     self.onImport = onImport
+    _selection = State(initialValue: initialSelection)
   }
 }

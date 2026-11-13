@@ -64,14 +64,14 @@ struct BookingEditorLayout<Content: View>: View {
           Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
         }
         Spacer()
-      }.padding(24)
+      }.padding(18)
       if hidesFinancialValues {
         FinancialPrivacyNotice(minHeight: 220)
       } else {
         ScrollView {
           content().padding(.horizontal, 24).padding(.bottom, 18)
         }
-        .textFieldStyle(.roundedBorder).controlSize(.large)
+        .textFieldStyle(.roundedBorder).controlSize(.regular)
         .frame(height: contentHeight)
         if let message = error ?? validation {
           Label(message, systemImage: error == nil ? "info.circle" : "exclamationmark.circle")
@@ -87,16 +87,16 @@ struct BookingEditorLayout<Content: View>: View {
       }
       Divider()
       HStack(spacing: 12) {
+        Spacer()
+        Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         if let submitAndNew {
           Button(L10n.text("Save & New"), action: submitAndNew)
             .disabled(validation != nil || hidesFinancialValues)
         }
-        Spacer()
-        Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction)
           .buttonStyle(.borderedProminent).tint(WorkbenchStyle.accent)
           .disabled(validation != nil || hidesFinancialValues)
-      }.controlSize(.large).padding(20)
+      }.controlSize(.regular).padding(20)
     }
     .frame(width: width)
     .background(WorkbenchStyle.panel)
