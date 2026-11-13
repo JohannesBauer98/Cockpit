@@ -1,74 +1,87 @@
 # Continuous integration and releases
 
-## Pull requests
+The [native workflow](workflows/native.yml) builds a release when the
+repository owner pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
+Pull requests and branch pushes do not start Actions jobs. Local tests,
+builds, verification, and [visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
+are manual operations. Run `python3 tools/dev.py verify` when you choose to
+verify, or explicitly request the desired scope from the agent. Implementation
+and PR creation do not require these operations; record what was not run.
 
-Opening or reopening a PR, or pushing commits to its branch, starts the
-[native workflow](workflows/native.yml) if the PR targets `main`.
-
-```mermaid
-flowchart TD
-    PR["Open, update or reopen a PR"]
-    PR -->|Targets main| Plan["Linux planning<br/>and tooling tests"]
-    PR -->|Targets main| Legacy["screenshots<br/>Compatibility status"]
-    Plan -->|Mac selected| Mac["macOS Checks<br/>Debug app or DMG"]
-    Plan -->|iPhone selected| Sim["iPhone Builds<br/>Selected UI tests on one simulator"]
-    Plan -->|iPhone selected| Device["iPhone Builds<br/>Unsigned device"]
-    Plan -->|No app selected| Gate["Required status: native"]
-    Mac --> Gate
-    Sim --> Gate
-    Device --> Gate
-```
-
-Planning and tooling can run in parallel. Mac-only and iPhone-only changes
-select their respective jobs; shared changes select both. Only the explicit
-prose and image allowlist can skip both app builds. Package inputs select the
-DMG job. The `native` status requires a successful plan, tooling and every
-selected job. The simulator job builds once and runs the workflows selected
-by the changed paths on one disposable simulator. The job summary shows the
-selected test methods and any paths using fallback smoke coverage. On failure
-CI retains the simulator results and logs.
-
-CI does not capture or publish screenshots. The [legacy status workflow](workflows/pr-screenshots.yml)
-also responds to PR edits and retains the `screenshots` check without a build
-so existing branch rules do not block merges.
-After the owner retires that status requirement, the compatibility workflow can be deleted.
-Use the [local visual verification guide](../docs/DEVELOPMENT.md#local-screenshot-scenes)
-for UI evidence.
+If a branch protection rule or ruleset for `main` requires the old `native`
+or `screenshots` pull request checks, remove those requirements before
+merging this change. The release gate still requires both platforms to pass.
 
 ## Start a release
 
-Merging or pushing directly to `main` does not start a native build. A new
-version tag pushed by the repository owner does.
+As repository owner, push an unused version tag on a commit from `main`
+that includes the release workflow. For example, from the repository root:
+
+```sh
+git fetch origin main
+git tag -a v0.5.0 origin/main -m "Cockpit 0.5.0"
+git push origin refs/tags/v0.5.0
+```
 
 ```mermaid
 flowchart TD
-    Tag["New vMAJOR.MINOR.PATCH tag<br/>by the owner"]
-    Manual["Owner runs on main<br/>with an existing release_tag"]
+    Tag["New vMAJOR.MINOR.PATCH tag<br/>pushed by the owner"]
     Tag --> Auth["Authorize the tag and resolve its commit on main"]
-    Manual --> Auth
-    Auth --> Plan["Linux planning and tooling<br/>Full verification selected"]
-    Plan --> Mac["macOS Checks<br/>Optimized checks, DMG and source ZIP"]
-    Plan --> Sim["iPhone Builds<br/>Full UI suite on two simulators"]
-    Plan --> Phone["iPhone Builds<br/>Unsigned Release build"]
-    Mac --> Gate["Required status: native"]
+    Auth --> Plan["Linux planning and tooling<br/>Full verification"]
+    Plan --> Mac["macOS checks<br/>Optimized checks, DMG and source ZIP"]
+    Plan --> Sim["iPhone simulator<br/>Full UI suite on two simulators"]
+    Plan --> Phone["iPhone device<br/>Unsigned Release build"]
+    Mac --> Gate["Release gate: native"]
     Sim --> Gate
     Phone --> Gate
     Gate -->|Success| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
 ```
 
-The iPhone jobs are verification only. They do not sign or distribute an
-iPhone build, or upload anything to TestFlight or the App Store.
+The tag sets the Mac and iPhone device build versions. After all checks
+pass, CI publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and
+`Cockpit-Quellcode.zip` to GitHub Releases. The iPhone jobs verify the app
+without signing or distributing it.
 
-As repository owner, push a new `vMAJOR.MINOR.PATCH` tag on a commit from `main` that includes the release workflow. For example, from a checkout with the latest `origin/main`:
+To retry a failed release, re-run the original tag workflow in GitHub
+Actions. For a packaging check without publication, use the local commands
+below.
+
+## Package a local release candidate
 
 ```sh
-git fetch origin main
-git tag -a v0.4.5 origin/main -m "Cockpit 0.4.5"
-git push origin refs/tags/v0.4.5
+python3 tools/release-native.py
 ```
 
-Use an unused version for each release. The tag supplies the app version and triggers the full checks on the local Linux and Apple Silicon runners. After the checks pass, a local Linux runner publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to GitHub Releases.
+Keep the source tree and verification inputs stable while the command runs. The release script executes the native checks in debug and optimized configurations, the local OAuth protocol checks, headless view checks, release tooling tests, and an ad hoc signed app build. Logs stay in `.local/releases/`. The checkpoint records the verified inputs and binary hash. Add `--with-optional-checks` to include explicitly set `PP_*` verification options.
 
-To build and publish an existing tag using the current workflow, open **Actions → Native macOS and iPhone quality gate → Run workflow** as the repository owner, select `main`, and enter the tag in `release_tag`. The workflow resolves the tag to its original commit, checks it against `main`, and runs all release checks on the local runners.
+Commit the checked tree before packaging the app and tracked sources.
 
-To test packaging without publishing, choose a branch in **Run workflow**, select `mode: package`, `platform: macos` and `runner: self-hosted`, and leave `release_tag` empty. See the [development guide](../docs/DEVELOPMENT.md) for runner requirements and local verification.
+```sh
+python3 tools/package-native.py dist/Cockpit-0.3.0
+```
+
+Packaging requires a clean checkout and verifies the checkpoint and code signature. Build a local Apple Silicon disk image with the following command.
+
+```sh
+python3 tools/build-dmg.py --version 0.4.4
+```
+
+Disk images use `Cockpit-<MAJOR.MINOR.PATCH>-macOS-<architecture>.dmg`, for example `dist/Cockpit-0.4.4-macOS-arm64.dmg`. The script derives the version from the built app and the architecture from its executable: `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` for both. The app currently builds for the host architecture. Omit `--version` to use the default in `build-mac.py`. An optional destination path must use the same canonical filename; existing files are never replaced.
+
+The local signature is ad hoc. Both the disk image and the directory created by `package-native.py` include `macOS First Launch.txt`, copied from `docs/macos-first-launch.txt`, explaining the missing Apple notarization and the **Open Anyway** steps. Keep this text synchronized with the README installation instructions.
+
+## CI runners
+
+All jobs run on GitHub-hosted runners. GitHub creates a fresh virtual machine
+for each job using one of the two environments below. No local Mac runner or
+Docker container needs to be running.
+
+| Jobs | Runner |
+| --- | --- |
+| Tag authorization, planning, tooling, release gate and publication | `ubuntu-24.04` |
+| macOS checks and packaging, iPhone simulator and device builds | `macos-26` (Apple Silicon) |
+
+Release jobs build on fresh runners without restoring build caches.
+The iPhone simulator job builds once, runs the full suite across two
+disposable simulators, and retains logs and XCTest results for seven days
+on failure.

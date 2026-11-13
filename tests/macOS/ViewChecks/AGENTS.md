@@ -1,5 +1,5 @@
 # Application check instructions
 
-Run `python3 tests/macOS/ViewChecks/check.py`. Add checks to the closest existing feature file. Use deterministic inputs and isolated SQLite paths. Keep both language launches because the interface language is set on startup. Use the running app for window, menu, and keyboard verification.
+Run `python3 tests/macOS/ViewChecks/check.py` only when explicitly requested. Add checks to the closest existing feature file. Use deterministic inputs and isolated SQLite paths. Keep both language launches because the interface language is set on startup. Requested window, menu, and keyboard verification uses the running app.
 
-PR visual evidence uses the real-app registry and tools/capture-screenshots.py. Keep launch in English and German even for non-UI PRs. A changed view must update its scene/map; headless assertions alone do not verify appearance.
+Requested visual evidence uses the real-app registry and tools/capture-screenshots.py in English and German unless the user narrows the scope. PR creation does not require app launches or screenshot capture. A changed view must update its scene/map; headless assertions alone do not verify appearance.
