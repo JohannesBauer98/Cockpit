@@ -201,12 +201,20 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(period, in: app)
     tap(app.buttons["1 month"], in: app)
     XCTAssertEqual(period.value as? String, "1 month")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.datePickers["chart.period.to"].firstMatch.exists)
+    tap(app.buttons["chart.period.apply"], in: app)
+    XCTAssertTrue((period.value as? String)?.hasPrefix("Custom period:") == true)
+    tap(period, in: app)
+    tap(app.buttons["1 month"], in: app)
     tap(app.buttons["phone.privacy"], in: app)
     XCTAssertFalse(plot.exists)
     XCTAssertEqual(app.staticTexts["phone.security.chart-value"].label, "Value hidden")
     tap(app.buttons["phone.privacy"], in: app)
     tap(app.buttons["Overview"], in: app)
-    XCTAssertEqual(app.buttons["phone.report.settings"].value as? String, "All Time")
+    XCTAssertEqual(app.buttons["phone.overview.period"].value as? String, "All Time")
   }
 
   @MainActor
@@ -893,6 +901,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(chartBeforeMetrics.waitForExistence(timeout: 15))
     XCTAssertTrue(app.buttons["phone.tab.performance"].isSelected)
     XCTAssertFalse(app.buttons["Back"].exists)
+    XCTAssertTrue(app.buttons["chart.profiles.open"].isHittable)
     XCTAssertLessThan(period.frame.maxY, chartBeforeMetrics.frame.minY)
     XCTAssertLessThan(chartBeforeMetrics.frame.maxY, metrics.frame.minY)
     tap(app.buttons["phone.performance.benchmark"], in: app)
@@ -1126,7 +1135,7 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    let period = app.buttons["phone.report.settings"]
+    let period = app.buttons["phone.overview.period"]
     XCTAssertTrue(period.waitForExistence(timeout: 15))
     XCTAssertEqual(period.value as? String, "All Time")
     XCTAssertFalse(app.buttons["Portfolios"].exists)
@@ -1163,13 +1172,18 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    tap(app.buttons["phone.report.settings"], in: app)
-    tap(app.buttons["phone.report.period"], in: app)
+    let period = app.buttons["phone.overview.period"]
+    tap(period, in: app)
     tap(app.buttons["Year to date"], in: app)
-    tap(app.buttons["Overview"], in: app)
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.datePickers["chart.period.to"].firstMatch.exists)
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertEqual(period.value as? String, "Year to date")
 
     let selectedPeriod = app.buttons.matching(NSPredicate(format: "identifier == %@ AND value == %@",
-      "phone.report.settings", "Year to date")).firstMatch
+      "phone.overview.period", "Year to date")).firstMatch
     XCTAssertTrue(selectedPeriod.waitForExistence(timeout: 15), app.debugDescription)
     app.terminate()
     app.launch()
@@ -1936,7 +1950,7 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.dashboards"], in: app)
-    tap(app.buttons["Chart Profiles"], in: app)
+    tap(app.buttons["chart.profiles.open"], in: app)
     tap(app.buttons["New Profile"], in: app)
     let profile = app.textFields["Profile Name"]
     tap(profile, in: app)

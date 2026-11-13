@@ -104,9 +104,7 @@ struct PhonePayments: View {
     Picker(L10n.text("Payment Type"), selection: $mode) {
       ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
     }
-    Button { push(.reportSettings) } label: {
-      Label(model.period.title, systemImage: "calendar")
-    }.buttonStyle(.bordered)
+    PhoneReportChartControls(push: push)
     if view != .bookings || mode.usesGross {
       Menu {
         if mode.usesGross { Toggle(L10n.text("Gross"), isOn: $gross) }

@@ -18,6 +18,7 @@ struct SidebarNavigation: View {
   let layout: SidebarLayout
   let expand: (String, Bool) -> Void
   let customize: () -> Void
+  @FocusState private var focusedSection: AppSection?
 
   var body: some View {
     VStack(spacing: 0) {
@@ -27,30 +28,54 @@ struct SidebarNavigation: View {
   }
 
   private var navigationList: some View {
-    List(selection: Binding<AppSection?>(
-      get: { selection },
-      set: { if let section = $0 { selection = section } }
-    )) {
-      ForEach(layout.groups) { group in
-        let visible = group.sections.filter(layout.isVisible)
-        if !visible.isEmpty {
-          Section(isExpanded: Binding(
-            get: { !layout.collapsed.contains(group.id) },
-            set: { expand(group.id, $0) }
-          )) {
-            ForEach(visible) { section in
-              Label(section.title, systemImage: section.icon)
-                .tag(section)
-                .guidanceTarget("section-" + section.rawValue)
+    ScrollViewReader { scroll in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 13) {
+          ForEach(layout.groups) { group in
+            let visible = group.sections.filter(layout.isVisible)
+            if !visible.isEmpty {
+              DisclosureGroup(isExpanded: Binding(
+                get: { !layout.collapsed.contains(group.id) },
+                set: { expand(group.id, $0) }
+              )) {
+                VStack(spacing: 2) {
+                  ForEach(visible) { section in
+                    SidebarActionRow(title: section.title, symbol: section.icon,
+                      isSelected: selection == section) { selection = section }
+                      .focusable()
+                      .focused($focusedSection, equals: section)
+                      .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
+                      .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
+                      .onKeyPress(.return) { selection = section; return .handled }
+                      .onKeyPress(.space) { selection = section; return .handled }
+                      .guidanceTarget("section-" + section.rawValue)
+                      .id(section)
+                  }
+                }.padding(.top, 3)
+              } label: {
+                Text(group.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                  .accessibilityAddTraits(.isHeader)
+              }
             }
-          } header: {
-            Text(group.title)
           }
         }
+        .padding(.horizontal, 10).padding(.vertical, 6)
+      }
+      .onChange(of: focusedSection) { _, section in
+        if let section { scroll.scrollTo(section) }
       }
     }
-    .listStyle(.sidebar)
     .guidanceTarget("navigation")
+  }
+
+  private func moveFocus(by offset: Int) {
+    let visible = layout.groups.filter { !layout.collapsed.contains($0.id) }
+      .flatMap { $0.sections.filter(layout.isVisible) }
+    let next = visible.firstIndex(of: focusedSection ?? selection).map { $0 + offset }
+      ?? (offset > 0 ? 0 : visible.count - 1)
+    guard visible.indices.contains(next) else { return }
+    focusedSection = visible[next]
+    selection = visible[next]
   }
 
   private var footer: some View {
@@ -58,14 +83,14 @@ struct SidebarNavigation: View {
       Divider()
         .padding(.horizontal, 5)
         .padding(.bottom, 3)
-      SidebarFooterRow(
+      SidebarActionRow(
         title: AppSection.settings.title, symbol: AppSection.settings.icon,
         isSelected: selection == .settings
       ) {
         selection = .settings
       }
         .guidanceTarget("section-settings")
-      SidebarFooterRow(
+      SidebarActionRow(
         title: L10n.text("Customize Sidebar"), symbol: "rectangle.leftthird.inset.filled",
         isSecondary: true, action: customize)
         .accessibilityIdentifier("sidebar-customize")
@@ -75,7 +100,7 @@ struct SidebarNavigation: View {
   }
 }
 
-struct SidebarFooterRow: View {
+struct SidebarActionRow: View {
   let title: String
   let symbol: String
   var isSelected = false

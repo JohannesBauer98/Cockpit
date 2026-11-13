@@ -23,7 +23,7 @@ import SwiftUI
       let narrow = [
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
-        "transactions-date-filter-narrow",
+        "transactions-date-filter-narrow", "overview-custom-narrow", "performance-chart-controls-dark",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
       return NSSize(
@@ -49,6 +49,8 @@ import SwiftUI
     scenes.append(contentsOf: AppSection.allCases.map {
       Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0)
     })
+    scenes.append(Scene(id: "overview-custom-narrow", section: .overview))
+    scenes.append(Scene(id: "performance-chart-controls-dark", section: .performance))
     scenes.append(contentsOf: [Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
@@ -354,6 +356,7 @@ import SwiftUI
       let formatter = ISO8601DateFormatter()
       model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
+      if scene.id == "overview-custom-narrow" { model.period = .custom }
       if scene.id.hasPrefix("payments-matrix") {
         model.valuationDate = formatter.date(from: "2025-06-30T12:00:00Z")!
       }

@@ -75,23 +75,13 @@ package struct PeriodPicker: View {
   @ObservedObject package var model: FeatureModel
 
   package var body: some View {
-    VStack(alignment: .trailing, spacing: 5) {
-      Picker(L10n.text("Period"), selection: $model.period) {
-        Text(L10n.text("1M")).tag(ReportPeriod.month)
-        Text(L10n.text("3M")).tag(ReportPeriod.quarter)
-        Text(L10n.text("YTD")).tag(ReportPeriod.yearToDate)
-        Text(L10n.text("1Y")).tag(ReportPeriod.year)
-        Text(ReportPeriod.all.title).tag(ReportPeriod.all)
-        Text(L10n.text("Custom")).tag(ReportPeriod.custom)
-      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 333)
-      if model.period == .custom {
-        DatePicker(
-          L10n.text("From"), selection: $model.customStartDate, in: ...model.valuationDate,
-          displayedComponents: .date
-        )
-        .help(L10n.text("The first day of the custom reporting period"))
-      }
+    ChartPeriodControl(
+      period: $model.period, dates: min(model.customStartDate, model.valuationDate)...model.valuationDate
+    ) { dates in
+      model.valuationDate = dates.upperBound
+      model.customStartDate = dates.lowerBound
     }
+    .accessibilityIdentifier("report.period")
     .guidanceTarget("period")
   }
 

@@ -73,7 +73,11 @@ import PortfolioPersistence
     }
   }
   @Published var valuationDate: Date {
-    didSet { saveCustomPeriod(); refresh() }
+    didSet {
+      if customStartDate > valuationDate { customStartDate = valuationDate }
+      saveCustomPeriod()
+      refresh()
+    }
   }
   @Published var customStartDate: Date {
     didSet {
@@ -154,7 +158,10 @@ import PortfolioPersistence
   var document: PortfolioDocument { session.document }
   var stamp: DocumentStamp { DocumentStamp(session) }
   var options: OverviewOptions {
-    let start = period == .custom ? customStartDate : period.startDate(ending: valuationDate)
+    // Report calculations use the preceding close as the baseline.
+    let start = period == .custom
+      ? WorkbenchFormat.calendar.date(byAdding: .day, value: -1, to: customStartDate)
+      : period.startDate(ending: valuationDate)
     return OverviewOptions(
       date: WorkbenchFormat.iso(valuationDate), from: start.map(WorkbenchFormat.iso),
       costMethod: costMethod)

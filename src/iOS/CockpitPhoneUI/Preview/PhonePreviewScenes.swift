@@ -17,7 +17,7 @@ import PortfolioIO
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-custom", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
@@ -190,6 +190,11 @@ import PortfolioIO
         }) else { throw ViewInputError(model.error ?? "Could not prepare ranked holdings.") }
         route = .home
       case "overview-ytd": model.period = .yearToDate; route = .home
+      case "overview-custom":
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        model.customStartDate = WorkbenchFormat.day("2025-01-01")!
+        model.period = .custom
+        route = .home
       case "holdings": route = .holdings
       case "holding-detail":
         guard let holding = model.overview?.holdings.first

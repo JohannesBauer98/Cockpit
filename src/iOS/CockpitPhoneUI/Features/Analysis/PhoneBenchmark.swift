@@ -27,7 +27,7 @@ struct PhoneBenchmark: View {
     let selectedName = selected.map { assetStatusLabel($0.name, retired: $0.retired) } ?? L10n.text("Select Benchmark")
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options, id: current)
     VStack(alignment: .leading, spacing: 15) {
-      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportChartControls(push: push)
       PhoneCard {
         PhoneSelectionMenu(title: L10n.text("Security"), selection: selectedName) {
           Picker(L10n.text("Security"), selection: Binding(get: { current }, set: { selection = $0 })) {

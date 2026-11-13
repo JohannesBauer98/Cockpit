@@ -365,9 +365,7 @@ package struct SecurityDetail: View {
   @ObservedObject package var model: FeatureModel
   package let back: () -> Void
   package let edit: (NativeEditor) -> Void
-  @State private var interval: ReportPeriod
-  @State private var customStartDate: Date
-  @State private var customEndDate: Date
+  @State private var chartWindow: QuoteChartWindow
 
   private struct Quote: Identifiable {
     var id: String { price.date }
@@ -418,9 +416,6 @@ package struct SecurityDetail: View {
             latestQuoteSummary
             quotePeriodPicker
           }
-        }
-        if interval == .custom {
-          customQuoteDates
         }
         Text(security.prices.isEmpty ? L10n.text("No historical quotes")
           : L10n.text("Historical quotes in %@", security.currency))
@@ -520,60 +515,20 @@ package struct SecurityDetail: View {
   }
 
   private var quotePeriodPicker: some View {
-    Picker(L10n.text("Quote period"), selection: $interval) {
-      Text(L10n.text("1M")).tag(ReportPeriod.month)
-      Text(L10n.text("3M")).tag(ReportPeriod.quarter)
-      Text(L10n.text("YTD")).tag(ReportPeriod.yearToDate)
-      Text(L10n.text("Year")).tag(ReportPeriod.year)
-      Text(L10n.text("All Time", key: "period.all")).tag(ReportPeriod.all)
-      Text(L10n.text("Custom")).tag(ReportPeriod.custom)
-    }.pickerStyle(.segmented).labelsHidden().frame(width: 380)
-      .accessibilityIdentifier("security.chart-period")
-  }
-
-  private var customQuoteDates: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 16) { customStartPicker; customEndPicker }
-      VStack(alignment: .leading, spacing: 8) { customStartPicker; customEndPicker }
-    }
-  }
-
-  private var customStartPicker: some View {
-    DatePicker(L10n.text("From"), selection: $customStartDate,
-      in: ...customEndDate, displayedComponents: .date)
-      .fixedSize()
-      .accessibilityIdentifier("security.chart-from")
-  }
-
-  private var customEndPicker: some View {
-    DatePicker(L10n.text("To"), selection: $customEndDate,
-      in: customStartDate..., displayedComponents: .date)
-      .fixedSize()
-      .accessibilityIdentifier("security.chart-to")
+    ChartPeriodControl(
+      title: L10n.text("Quote period"), periods: ReportPeriod.quoteChoices,
+      period: $chartWindow.period, dates: chartWindow.customDates
+    ) { chartWindow.customDates = $0 }
+    .accessibilityIdentifier("security.chart-period")
   }
 
   private var quoteDateRange: ClosedRange<Date>? {
-    let calendar = WorkbenchFormat.calendar
-    let end = (security.prices + [security.latest].compactMap { $0 })
-      .compactMap { WorkbenchFormat.day($0.date) }.max() ?? calendar.startOfDay(for: Date())
-    let start: Date
-    switch interval {
-    case .month:
-      start = calendar.date(byAdding: .month, value: -1, to: end) ?? end
-    case .quarter:
-      start = calendar.date(byAdding: .month, value: -3, to: end) ?? end
-    case .yearToDate:
-      start = calendar.date(from: calendar.dateComponents([.year], from: end)) ?? end
-    case .year:
-      start = calendar.date(byAdding: .year, value: -1, to: end) ?? end
-    case .all:
-      return nil
-    case .custom:
-      let from = calendar.startOfDay(for: customStartDate)
-      let to = calendar.startOfDay(for: customEndDate)
-      return min(from, to)...max(from, to)
-    }
-    return start...end
+    chartWindow.range(ending: Self.latestChartDate(security))
+  }
+
+  private static func latestChartDate(_ security: Security) -> Date? {
+    (security.prices + [security.latest].compactMap { $0 })
+      .compactMap { WorkbenchFormat.day($0.date) }.max()
   }
 
   @ViewBuilder private var latestQuoteDetails: some View {
@@ -625,7 +580,7 @@ package struct SecurityDetail: View {
       chartLabel: L10n.text("Quote History"), height: 250
     )
     .id(security.id)
-    .id(interval)
+    .id(chartWindow.period)
     .id(range)
   }
 
@@ -637,12 +592,7 @@ package struct SecurityDetail: View {
     self.model = model
     self.back = back
     self.edit = edit
-    _interval = State(initialValue: initialPeriod)
-    let end = (security.prices + [security.latest].compactMap { $0 })
-      .compactMap { WorkbenchFormat.day($0.date) }.max()
-      ?? WorkbenchFormat.calendar.startOfDay(for: Date())
-    _customEndDate = State(initialValue: end)
-    _customStartDate = State(initialValue:
-      WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end) ?? end)
+    let end = Self.latestChartDate(security) ?? WorkbenchFormat.calendar.startOfDay(for: Date())
+    _chartWindow = State(initialValue: QuoteChartWindow(period: initialPeriod, ending: end))
   }
 }

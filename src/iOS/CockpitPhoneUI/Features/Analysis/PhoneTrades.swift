@@ -55,7 +55,7 @@ struct PhoneTrades: View {
         search: WorkbenchFormat.trimmed(filters.search), names: names)
     }
     VStack(alignment: .leading, spacing: 15) {
-      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportChartControls(push: push)
       controls
       if completed != query {
         ProgressView(L10n.text("Calculating Series")).padding(13)

@@ -189,15 +189,15 @@ package struct OverviewHistoryPanel: View {
   }
 
   private var chartControls: some View {
-    VStack(alignment: .trailing, spacing: 7) {
-      Picker(L10n.text("Chart Metric"), selection: $showsReturn) {
-        Text(L10n.text("Portfolio Value")).tag(false)
-        Text(L10n.text("Return")).tag(true)
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        OverviewChartMetricPicker(showsReturn: $showsReturn).fixedSize()
+        PeriodPicker(model: model)
       }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      .frame(width: 166)
-      PeriodPicker(model: model)
+      VStack(alignment: .leading, spacing: 8) {
+        OverviewChartMetricPicker(showsReturn: $showsReturn)
+        PeriodPicker(model: model)
+      }
     }
   }
 

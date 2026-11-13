@@ -27,6 +27,7 @@ struct RootView: View {
   @State private var bookingScope = BookingJournalScope.all
   @State private var bookingType = ""
   @State private var searching = false
+  @State private var editingValuationDate = false
   @State private var searchDestination: WorkbenchSearchDestination?
   @ObservedObject private var sidebarPreferences: SidebarPreferences
   @State private var sidebarDraft: SidebarLayout?
@@ -92,6 +93,7 @@ struct RootView: View {
       bookingType = ""
       searchDestination = nil
       searching = false
+      editingValuationDate = false
       sidebarDraft = nil
     }
     .onChange(of: model.databaseReady) { _, ready in
@@ -300,30 +302,52 @@ struct RootView: View {
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
     if model.databaseReady || showsEmptyWorkbench {
-      ToolbarItemGroup(placement: .automatic) {
+      ToolbarItem(id: "data-freshness") {
         DataFreshnessControl(model: model)
           .id(model.documentIdentity)
-        Button {
-          searching = true
-        } label: {
+      }
+      ToolbarItem(id: "search") {
+        Button { searching = true } label: {
           Label(L10n.text("Search Cockpit"), systemImage: "magnifyingglass")
         }
         .keyboardShortcut("k", modifiers: [.command])
         .help(L10n.text("Search Cockpit (⌘K)"))
-        Button {
-          hidesFinancialValues.toggle()
-        } label: {
-          Label(
-            financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye"
-          )
-          .labelStyle(.iconOnly)
+      }
+      ToolbarItem(id: "privacy") {
+        Button { hidesFinancialValues.toggle() } label: {
+          Label(financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye")
         }
         .help(financialVisibilityAction)
         .accessibilityIdentifier("financial-visibility-toggle")
         .guidanceTarget("privacy")
         .accessibilityValue(
           hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Values visible"))
-        sectionToolbar
+      }
+      if showsValuationDate {
+        ToolbarItem(id: "valuation-date") {
+          Button { editingValuationDate.toggle() } label: {
+            Label(L10n.text("Valuation Date"), systemImage: "calendar")
+          }
+          .help(L10n.text("Valuation date: %@", valuationDateLabel))
+          .accessibilityValue(valuationDateLabel)
+          .accessibilityIdentifier("toolbar.valuation-date")
+          .popover(isPresented: $editingValuationDate, arrowEdge: .bottom) {
+            DatePicker(
+              L10n.text("Valuation Date"), selection: $model.valuationDate, displayedComponents: .date
+            )
+            .padding(16)
+            .fixedSize()
+          }
+        }
+      }
+      if model.selection == .overview {
+        ToolbarItem(id: "record-transaction") {
+          Button { createBooking(BookingContext()) } label: {
+            Label(L10n.text("Record Transaction"), systemImage: "plus")
+          }
+          .help(L10n.text("Record Transaction"))
+          .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+        }
       }
     }
   }
@@ -332,27 +356,13 @@ struct RootView: View {
     hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values")
   }
 
-  @ViewBuilder private var sectionToolbar: some View {
-    if [
-      .overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
-      .dashboards,
-    ]
-    .contains(model.selection) {
-      DatePicker(
-        L10n.text("Valuation Date"), selection: $model.valuationDate, displayedComponents: .date
-      )
-      .labelsHidden()
-      .help(L10n.text("Valuation Date"))
-    }
-    if model.selection == .overview {
-      Button {
-        createBooking(BookingContext())
-      } label: {
-        Label(L10n.text("Record Transaction"), systemImage: "plus")
-      }
-      .help(L10n.text("Record Transaction"))
-      .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
-    }
+  private var showsValuationDate: Bool {
+    [.overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
+      .dashboards].contains(model.selection)
+  }
+
+  private var valuationDateLabel: String {
+    WorkbenchFormat.dayLabel(FeatureModel.day(model.valuationDate))
   }
 
   private var statusBar: some View {
