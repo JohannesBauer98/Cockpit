@@ -1,4 +1,4 @@
-name: Native macOS and iPhone quality gate
+name: Native macOS release
 
 on:
   push:
@@ -56,8 +56,6 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       macos-required: ${{ steps.plan.outputs.macos-required }}
-      iphone-required: ${{ steps.plan.outputs.iphone-required }}
-      iphone-tests: ${{ steps.plan.outputs.iphone-tests }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,9 +69,7 @@ jobs:
           import json, os
           plan = json.loads(os.environ['PLAN'])
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              for key, name in [('macos', 'macos-required'), ('iphone', 'iphone-required'),
-                                ('iphone_tests', 'iphone-tests')]:
-                  output.write(name + '=' + json.dumps(plan[key]) + '\n')
+              output.write('macos-required=' + json.dumps(plan['macos']) + '\n')
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('### Selected verification\n```json\n' +
                             json.dumps(plan, indent=2) + '\n```\n')
@@ -134,49 +130,9 @@ jobs:
           overwrite: true
           compression-level: 0
 
-  iphone:
-    name: iPhone Builds · ${{ matrix.sdk == 'iphonesimulator' && 'Simulator + UI tests' || 'Unsigned device' }}
-    needs: [release-source, plan, tooling]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.iphone-required == 'true' }}
-    runs-on: macos-26
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        sdk: [iphonesimulator, iphoneos]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.release-source.outputs.commit }}
-          persist-credentials: false
-      - name: Build the device app without signing
-        if: matrix.sdk == 'iphoneos'
-        env:
-          RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
-        shell: bash
-        run: |
-          python3 tools/build-phone.py --sdk iphoneos --configuration Release --version "${RELEASE_TAG#v}"
-      - name: Build once and run the planned iPhone UI tests
-        if: matrix.sdk == 'iphonesimulator'
-        env:
-          IPHONE_TESTS: ${{ needs.plan.outputs.iphone-tests }}
-        run: python3 tools/test-phone.py --create --selection-json "$IPHONE_TESTS"
-      - uses: actions/upload-artifact@v7
-        if: failure() && matrix.sdk == 'iphonesimulator'
-        with:
-          name: cockpit-iphone-simulator-failure
-          path: |
-            .local/phone-tests/**/*.xcresult
-            .local/phone-tests/**/shard-*.log
-            .local/phone-tests/**/build.log
-            .local/phone-tests/**/tests.txt
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 7
-
   native-result:
     name: native
-    needs: [release-source, plan, tooling, native, iphone]
+    needs: [release-source, plan, tooling, native]
     if: ${{ !cancelled() && needs.release-source.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
@@ -189,9 +145,7 @@ jobs:
           PLAN_RESULT: ${{ needs.plan.result }}
           TOOLING_RESULT: ${{ needs.tooling.result }}
           NATIVE_RESULT: ${{ needs.native.result }}
-          IPHONE_RESULT: ${{ needs.iphone.result }}
           MACOS_REQUIRED: ${{ needs.plan.outputs.macos-required }}
-          IPHONE_REQUIRED: ${{ needs.plan.outputs.iphone-required }}
         run: python3 tools/ci-result.py
 
   release:

@@ -27,9 +27,10 @@ PLATFORM_PATHS = {
         'tools/verify-mac.py', f'{TOOLING}/verification/macos.py',
         'tools/native_checks.py', f'{TOOLING}/verification/mac_checks.py',
         'tools/test_native_builds.py', 'tests/Tooling/test_native_builds.py', 'tests/Support/BuildProducts/**',
+        '.github/workflows/macOS.yml',
     ),
     'iphone': (
-        'src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS,
+        'src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS, '.github/workflows/iOS-iPhone.yml',
     ),
 }
 PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
@@ -37,7 +38,7 @@ PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
 # build the Mac app and run every view suite, but need not build this executable.
 MAC_APP_PATHS = ('src/macOS/**', 'src/Shared/App/**', 'tests/macOS/**')
 PACKAGE_PATHS = (
-    '.github/workflows/native.yml', 'Package.swift', 'src/macOS/Resources/**',
+    '.github/workflows/macOS.yml', 'Package.swift', 'src/macOS/Resources/**',
     'ThirdParty/**', *MAC_BUILD_TOOLS, *MAC_DMG_TOOLS, *SHARED_ENTRY_TOOLS,
     'tools/native_toolchain.py', f'{TOOLING}/toolchain.py',
     'tools/release-native.py', 'tools/package-native.py', 'tools/native_release.py', f'{TOOLING}/release/**',
@@ -189,7 +190,7 @@ PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/**', f'{PHONE_UI}/DesignSystem/**', 'src/iOS/CockpitPhone/**',
       'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
       *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
-      'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/native.yml',
+      'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/iOS-iPhone.yml',
       'Package.swift'), PHONE_SMOKE),
 )
 
