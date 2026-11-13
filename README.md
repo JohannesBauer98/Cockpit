@@ -10,7 +10,7 @@
   <a href="https://github.com/JohannesBauer98/Cockpit/releases/latest"><img alt="Download the latest macOS release" src="https://img.shields.io/badge/macOS_release-Download-214f43"></a>
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple">
   <img alt="iPhone with iOS 17 or later" src="https://img.shields.io/badge/iPhone-iOS_17%2B-222222">
-  <a href="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml"><img alt="Native macOS and iPhone quality gate" src="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml/badge.svg"></a>
+  <a href="https://github.com/JohannesBauer98/Cockpit/actions/workflows/macOS.yml"><img alt="Native macOS release" src="https://github.com/JohannesBauer98/Cockpit/actions/workflows/macOS.yml/badge.svg"></a>
 </p>
 
 <p align="center">
