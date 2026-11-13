@@ -62,6 +62,12 @@ let viewCheckProducts: [Product] = optimizedProductsOnly ? [] : [
   .executable(name: "CockpitPhonePreview", targets: ["CockpitPhonePreview"]),
 ]
 let viewCheckTargets: [Target] = optimizedProductsOnly ? [] : [
+  // Build only the Mac verification products in one SwiftPM invocation. These
+  // aggregation targets are never dependencies of a shipping app or library.
+  .target(name: "MacAppBuild", dependencies: ["CockpitLauncher", "PortfolioViewChecks"],
+          path: "tests/Support/BuildProducts/MacApp"),
+  .target(name: "MacVerificationBuild", dependencies: ["MacAppBuild", "PortfolioChecks"],
+          path: "tests/Support/BuildProducts/MacVerification"),
   .executableTarget(
     name: "CockpitPhonePreview", dependencies: ["CockpitPhoneUI"], path: "src/iOS/PreviewHost"),
   .executableTarget(
@@ -78,7 +84,6 @@ let package = Package(
   products: [
     .executable(name: "Cockpit", targets: ["CockpitLauncher"]),
     .executable(name: "PortfolioChecks", targets: ["PortfolioChecks"]),
-    .executable(name: "PortfolioCLI", targets: ["PortfolioCLI"]),
     .library(name: "PortfolioCore", targets: ["PortfolioCore"]),
     .library(name: "PortfolioIO", targets: ["PortfolioIO"]),
     .library(name: "PortfolioPersistence", targets: ["PortfolioPersistence"]),
@@ -129,11 +134,6 @@ let package = Package(
       ], path: "tests/Checks", exclude: recursiveDocumentation("tests/Checks"),
       // Release checks exercise the optimized libraries; optimizing the harness itself only costs build time.
       swiftSettings: [.unsafeFlags(["-Onone"], .when(configuration: .release))]),
-    .executableTarget(
-      name: "PortfolioCLI",
-      dependencies: [
-        "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData",
-      ], path: "src/CLI", exclude: documentation()),
     .testTarget(name: "PortfolioCoreTests", dependencies: ["PortfolioCore"], path: "tests/Unit/PortfolioCoreTests", exclude: documentation()),
   ]
 )

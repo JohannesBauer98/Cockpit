@@ -10,7 +10,7 @@ struct ExamplePortfolioFixture {
 
   static func load() throws -> Self {
     let root = CheckPaths.repository
-    let defaultPath = "src/reference/synthetic.xml"
+    let defaultPath = "src/reference/fixtures/synthetic.xml"
     let pathOverride = ["COCKPIT_EXAMPLE_XML", "VERMOEGEN_EXAMPLE_XML"]
       .compactMap { ProcessInfo.processInfo.environment[$0] }
       .first { !$0.isEmpty }

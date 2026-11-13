@@ -12,4 +12,4 @@ Mac and iPhone both use these targets. Shared code must not depend on either app
 | [Importers/](Importers/PDF/AGENTS.md) | Shared import context and bank-specific PDF adapters. |
 | [App/](App/AppContracts/AGENTS.md) | Document contracts and session, workflow state, presentation models, localization and charts. |
 
-See the [architecture guide](../../docs/ARCHITECTURE.md#dependency-boundaries) for target ownership.
+See the [architecture guide](../../docs/contributing/architecture.md#dependency-boundaries) for target ownership.
