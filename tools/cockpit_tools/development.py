@@ -150,7 +150,7 @@ def run(argv: list[str] | None = None) -> None:
         run('Mac verification (debug)', [py, 'tools/verify-mac.py', '--native-checks',
             str(macos_native).lower(), '--output', str(APP)])
     elif args.action in {'build', 'open', 'smoke'}:
-        run('Mac app build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
+        run('Mac app build (debug)', [py, 'tools/build-mac.py', '--debug', '--output', str(APP)])
     if iphone:
         run('iPhone simulator build and UI tests',
             [py, 'tools/test-phone.py', '--create', '--selection-json', json.dumps(iphone_tests)])

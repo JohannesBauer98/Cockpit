@@ -6,4 +6,4 @@ targets compose these modules. Shared app code owns the document session, portab
 workflow state, formatting, localization and shared charts. Keep platform navigation,
 system dialogs and layout in the respective app. Keep state independent of UI frameworks.
 
-Verify shared changes on both platforms. The [target map](README.md) lists the shared modules.
+For explicitly requested verification of shared changes, include both platforms unless the user narrows the scope. The [target map](README.md) lists the shared modules.
