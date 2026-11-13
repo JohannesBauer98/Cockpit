@@ -125,7 +125,7 @@ class DiskImageTests(unittest.TestCase):
 class SourceArchiveTests(unittest.TestCase):
     def test_workflow_archives_current_layout_and_build_dependencies(self):
         root = ROOT
-        workflow = (root / '.github/workflows/native.yml').read_text()
+        workflow = (root / '.github/workflows/macOS.yml').read_text()
         match = re.search(r'git archive\b(?:[^\n]*\\\n)*[^\n]*', workflow)
         self.assertIsNotNone(match)
         command = shlex.split(match.group().replace('\\\n', ''))

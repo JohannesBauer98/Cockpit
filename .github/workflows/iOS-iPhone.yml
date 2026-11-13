@@ -1,0 +1,74 @@
+name: Manual iPhone checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to check (a vMAJOR.MINOR.PATCH tag also sets the device app version)
+        type: string
+        default: main
+        required: true
+      checks:
+        description: Which iPhone checks to run
+        type: choice
+        options: [both, simulator, device]
+        default: both
+      configuration:
+        description: Xcode configuration for the device build
+        type: choice
+        options: [Release, Debug]
+        default: Release
+
+concurrency:
+  group: iphone-${{ inputs.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    name: iPhone Simulator · Full UI suite
+    if: github.actor == github.repository_owner && inputs.checks != 'device'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Build once and run the full iPhone UI suite
+        run: python3 tools/test-phone.py --create --selection-json null
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: cockpit-iphone-simulator-failure
+          path: |
+            .local/phone-tests/**/*.xcresult
+            .local/phone-tests/**/shard-*.log
+            .local/phone-tests/**/build.log
+            .local/phone-tests/**/tests.txt
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+  device:
+    name: iPhone Device · Unsigned ${{ inputs.configuration }}
+    if: github.actor == github.repository_owner && inputs.checks != 'simulator'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Build the device app without signing
+        shell: bash
+        env:
+          BUILD_REF: ${{ inputs.ref }}
+          CONFIGURATION: ${{ inputs.configuration }}
+        run: |
+          options=(--sdk iphoneos --configuration "$CONFIGURATION")
+          if [[ "$BUILD_REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            options+=(--version "${BASH_REMATCH[1]}")
+          fi
+          python3 tools/build-phone.py "${options[@]}"
