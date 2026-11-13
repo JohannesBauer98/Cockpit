@@ -393,15 +393,6 @@ package struct SecurityDetail: View {
       HStack {
         SecurityBookingMenu(security: security, model: model, edit: edit)
         SecurityPlanButton(securityId: security.id, model: model, edit: edit)
-        let historical = canUpdateHistoricalQuotes(security)
-        let latest = canUpdateLatestQuote(security)
-        if historical || latest {
-          QuoteUpdateMenu(
-            historical: historical, latest: latest, disabled: model.busy || model.quoteUpdating
-          ) {
-            model.updateQuotes(securityId: security.id, mode: $0)
-          }
-        }
         Button {
           edit(.security(security))
         } label: {

@@ -23,6 +23,13 @@ python3 tools/capture-phone.py --create --scene overview
 Use an isolated database to exercise workflows and record interactive checks
 separately from screenshot results.
 
+Use `security-detail` for the Mac detail header and `security-edit`,
+`security-edit-dark`, `security-edit-privacy`, and `security-new` for the
+security editor.
+
+Use `transactions-date-filter` and `transactions-date-filter-narrow` for the
+Mac journal with an active custom range at standard and reduced widths.
+
 The [iPhone preview catalog](../../src/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift) uses the bundled public XML and statement text in a disposable directory and skips background tasks and credential reads.
 
 ## README screenshots

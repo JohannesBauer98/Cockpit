@@ -23,6 +23,7 @@ import SwiftUI
       let narrow = [
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
+        "transactions-date-filter-narrow",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
       return NSSize(
@@ -45,6 +46,9 @@ import SwiftUI
     + [Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
+       Scene(id: "security-edit", section: .securities),
+       Scene(id: "security-edit-dark", section: .securities),
+       Scene(id: "security-edit-privacy", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview),
        Scene(id: "index-currency-repair", section: .securities)]
@@ -85,6 +89,8 @@ import SwiftUI
     + ["security-selection", "security-selection-dark", "security-selection-privacy",
        "security-selection-narrow"].map { Scene(id: $0, section: .securities) }
     + ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
+      .map { Scene(id: $0, section: .transactions) }
+    + ["transactions-date-filter", "transactions-date-filter-narrow"]
       .map { Scene(id: $0, section: .transactions) }
     + [Scene(id: "readme-overview", section: .overview),
        Scene(id: "readme-dashboard", section: .dashboards),
@@ -155,6 +161,15 @@ import SwiftUI
         .appendingPathComponent(scene.id.hasPrefix("readme-")
           ? ".local/screenshots/Cockpit-Demo.xml" : "src/reference/fixtures/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      if scene.section == .currencies {
+        // Exercise the full-width chart and history table with invented rates.
+        document.exchangeRates = [
+          ExchangeRate(date: "2025-01-03", baseCurrency: "EUR", currency: "USD", rate: "1.08"),
+          ExchangeRate(date: "2025-04-01", baseCurrency: "EUR", currency: "USD", rate: "1.11"),
+          ExchangeRate(date: "2025-08-01", baseCurrency: "EUR", currency: "USD", rate: "1.09"),
+          ExchangeRate(date: "2025-12-30", baseCurrency: "EUR", currency: "USD", rate: "1.15"),
+        ]
+      }
       if scene.id.hasPrefix("plan-inline"), let account = document.accounts.first {
         document.plans = [InvestmentPlan(
           id: "screenshot-inline-plan", name: "Cockpit Example Savings",
@@ -352,7 +367,10 @@ import SwiftUI
         }
         model.quoteWarnings = issues.messages
       }
-      let security = (["security-detail", "readme-security"].contains(scene.id) || scene.id.hasPrefix("security-chart-")) ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
+      let editsSecurity = scene.id.hasPrefix("security-edit")
+      let opensSecurity = editsSecurity || ["security-detail", "readme-security"].contains(scene.id)
+        || scene.id.hasPrefix("security-chart-")
+      let focusedSecurity = opensSecurity ? document.securities.min { $0.id < $1.id } : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
       let walkthroughStep = scene.id.hasPrefix("walkthrough-")
         ? WalkthroughStep(rawValue: String(scene.id.split(separator: "-")[1])) : nil
@@ -361,9 +379,11 @@ import SwiftUI
       if walkthroughStep == .finish { model.selection = .overview }
       let pdfPreview = scene.id == "readme-pdf-import" ? try pdfPreview(model: model) : nil
       let sidebar = SidebarPreferences(initial: sidebarLayout(for: scene.id))
+      let bookingDateRange: ClosedRange<Date>? = scene.id.hasPrefix("transactions-date-filter")
+        ? WorkbenchFormat.day("2025-01-01")!...WorkbenchFormat.day("2025-12-31")! : nil
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
-        screenshotSecurity: security,
+        screenshotSecurity: focusedSecurity?.id,
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison") || scene.id == "readme-allocation",
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix") || scene.id == "readme-payments",
@@ -381,7 +401,8 @@ import SwiftUI
           : scene.id == "security-chart-month" ? .month
           : scene.id == "security-chart-quarter" ? .quarter
           : scene.id == "security-chart-ytd" ? .yearToDate
-          : scene.id == "security-chart-all" ? .all : .year)
+          : scene.id == "security-chart-all" ? .all : .year,
+        screenshotBookingDateRange: bookingDateRange)
         .overlay {
           if let pdfPreview {
             Color.black.opacity(0.18)
@@ -392,14 +413,15 @@ import SwiftUI
               .clipShape(RoundedRectangle(cornerRadius: 14))
               .shadow(color: .black.opacity(0.15), radius: 16, y: 8)
           }
-          if scene.id == "security-discovery" || scene.id == "security-new" {
+          if scene.id == "security-discovery" || scene.id == "security-new" || editsSecurity {
             Color.black.opacity(0.18)
             Group {
               if scene.id == "security-discovery" {
                 SecurityDiscoverySheet(model: model, openExisting: { _ in })
               } else {
-                EntityEditor(editor: .security(nil),
+                EntityEditor(editor: .security(editsSecurity ? focusedSecurity : nil),
                   session: EditorSession(document: DocumentStamp(model)), model: model)
+                  .environment(\.hidesFinancialValues, hidesValues)
               }
             }
             .background(.background)
@@ -442,7 +464,7 @@ import SwiftUI
                 Spacer()
               }
               Spacer()
-            }.padding(.leading, 280).padding(.top, 290)
+            }.padding(.leading, 570).padding(.top, 122)
           }
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)

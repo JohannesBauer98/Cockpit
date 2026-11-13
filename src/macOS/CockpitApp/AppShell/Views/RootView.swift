@@ -39,6 +39,7 @@ struct RootView: View {
   private let screenshotPaymentsMatrix: Bool
   private let screenshotInspectorSelection: String?
   private let screenshotQuotePeriod: ReportPeriod
+  private let screenshotBookingDateRange: ClosedRange<Date>?
 
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
@@ -46,13 +47,15 @@ struct RootView: View {
     screenshotPaymentsMatrix: Bool = false, showsEmptyWorkbench: Bool = false,
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
-    screenshotQuotePeriod: ReportPeriod = .year
+    screenshotQuotePeriod: ReportPeriod = .year,
+    screenshotBookingDateRange: ClosedRange<Date>? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
     self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
     self.screenshotInspectorSelection = screenshotInspectorSelection
     self.screenshotQuotePeriod = screenshotQuotePeriod
+    self.screenshotBookingDateRange = screenshotBookingDateRange
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
@@ -416,7 +419,8 @@ struct RootView: View {
         model: model, scope: $bookingScope, type: $bookingType,
         create: createBooking, edit: editBooking, openDetail: openLedgerDetail,
         duplicate: openBookingCopy, onFirstBooking: openFirstBooking, onImport: openGeneralImport,
-        initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []))
+        initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []),
+        initialDateRange: screenshotBookingDateRange)
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
