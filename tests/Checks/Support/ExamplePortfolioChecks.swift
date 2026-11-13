@@ -59,6 +59,8 @@ struct ExamplePortfolioFixture {
     try require(
       try reopened.read() == document,
       "The example portfolio survives saving and reopening without data loss")
-    return 1
+    try require(try Data(exportPortfolioXML(reopened.read()).utf8) == xml,
+      "The persisted example retains the exact PP XML interchange source")
+    return 2
   }
 }
