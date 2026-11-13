@@ -14,6 +14,7 @@ package struct CurrenciesPage: View {
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
   @State private var tab: CurrencyTab = .history
+  @State private var showsConverter = false
 
   package var body: some View {
     let rates = model.document.exchangeRates ?? []
@@ -24,11 +25,9 @@ package struct CurrenciesPage: View {
       if model.exchangeRatesUpdating {
         ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Loading ECB rates"))
       }
-      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Currencies"))) {
-        Button(action: model.updateExchangeRates) {
-          Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
-        }.disabled(model.exchangeRatesUpdating)
-      }
+      Button(action: model.updateExchangeRates) {
+        Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
+      }.disabled(model.exchangeRatesUpdating)
     }
     Picker(L10n.text("Currency view"), selection: $tab) {
       ForEach(CurrencyTab.allCases) { item in
@@ -46,7 +45,19 @@ package struct CurrenciesPage: View {
             currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
             rates: rates)
         } else if let selected {
-          history(selected, series: series)
+          Toggle(L10n.text("Show converter beside history"), isOn: $showsConverter)
+            .toggleStyle(.checkbox)
+          WorkbenchColumns(minimumPrimaryWidth: 560, secondaryWidth: showsConverter ? 320 : 0,
+            spacing: showsConverter ? 14 : 0) {
+            VStack(alignment: .leading, spacing: 14) { history(selected, series: series) }
+            if showsConverter {
+              CurrencyConverterPanel(
+                initialPair: selected.id,
+                currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
+                rates: rates)
+                .id(selected.id)
+            } else { Color.clear.frame(width: 0, height: 0) }
+          }
         } else {
           Panel {
             EmptyPanel(

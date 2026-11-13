@@ -37,17 +37,22 @@ struct RootView: View {
 
   private let screenshotAllocationComparison: Bool
   private let screenshotPaymentsMatrix: Bool
+  private let screenshotInspectorSelection: String?
+  private let screenshotQuotePeriod: ReportPeriod
 
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
     screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
     screenshotPaymentsMatrix: Bool = false, showsEmptyWorkbench: Bool = false,
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
-    screenshotLedgerDetail: LedgerDetailTarget? = nil
+    screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
+    screenshotQuotePeriod: ReportPeriod = .year
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
     self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
+    self.screenshotInspectorSelection = screenshotInspectorSelection
+    self.screenshotQuotePeriod = screenshotQuotePeriod
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
@@ -68,6 +73,7 @@ struct RootView: View {
       }
     }
     .tint(WorkbenchStyle.accent)
+    .accentColor(WorkbenchStyle.accent)
     .environment(\.locale, AppLanguage.current.locale)
     .background {
       PortfolioUndoShortcuts(model: model)
@@ -389,7 +395,9 @@ struct RootView: View {
         },
         onAllocation: { model.selection = .allocation })
     case .securities:
-      SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor)
+      SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor,
+        initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []),
+        initialQuotePeriod: screenshotQuotePeriod)
     case .accounts:
       if let owner = ledgerDetail?.resolve(in: model.document) {
         LedgerDetailPage(
@@ -407,7 +415,8 @@ struct RootView: View {
       BookingPage(
         model: model, scope: $bookingScope, type: $bookingType,
         create: createBooking, edit: editBooking, openDetail: openLedgerDetail,
-        duplicate: openBookingCopy, onFirstBooking: openFirstBooking, onImport: openGeneralImport)
+        duplicate: openBookingCopy, onFirstBooking: openFirstBooking, onImport: openGeneralImport,
+        initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []))
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
@@ -415,7 +424,7 @@ struct RootView: View {
         model: model, onSecurity: openSecurity,
         showsClassifications: screenshotAllocationComparison)
     case .plans:
-      PlansPage(model: model)
+      PlansPage(model: model, initialSelection: screenshotInspectorSelection)
     case .dashboards:
       DashboardsPage(model: model, onSecurity: openSecurity)
     case .watchlists:

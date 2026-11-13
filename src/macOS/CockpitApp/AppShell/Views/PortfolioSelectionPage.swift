@@ -61,7 +61,7 @@ struct PortfolioSelectionPage: View {
           }.padding(WorkbenchStyle.panelInset)
         }
       }
-      .frame(maxWidth: 860)
+      .frame(maxWidth: 1080)
       .padding(.horizontal, 26)
       .padding(.vertical, 42)
       .frame(maxWidth: .infinity)
@@ -118,6 +118,7 @@ struct PortfolioSelectionPage: View {
           Button(L10n.text("Locate File …")) { model.chooseOpenDatabase(replacing: entry) }
         }
         Button(L10n.text("Remove from List")) { model.removeRecentPortfolio(entry) }
+          .help(L10n.text("Removing this entry keeps the portfolio file on disk."))
       } label: {
         Label(L10n.text("More actions for %@", entry.name), systemImage: "ellipsis.circle")
           .labelStyle(.iconOnly)

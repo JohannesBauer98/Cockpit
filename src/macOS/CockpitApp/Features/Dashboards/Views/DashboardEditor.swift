@@ -63,7 +63,14 @@ package struct DashboardEditor: View {
     _columns = State(
       initialValue: row?.columns ?? [
         DashboardColumn(widgets: [
-          newDashboardWidget(.assetChart)
+          newDashboardWidget(.totalSum),
+          newDashboardWidget(.assetChart),
+          newDashboardWidget(.earnings)
+        ]),
+        DashboardColumn(widgets: [
+          newDashboardWidget(.ttwr),
+          newDashboardWidget(.returnChart),
+          newDashboardWidget(.topContributors)
         ])
       ])
   }
@@ -103,7 +110,7 @@ package struct DashboardEditor: View {
           title: L10n.text("Action Failed"),
           messages: [hidesFinancialValues ? FinancialVisibility.hiddenLabel : error])
       }
-      HStack(alignment: .top, spacing: 16) {
+      WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 274, spacing: 16) {
         VStack(alignment: .leading, spacing: 12) {
           canvasToolbar
           if let failure = currentPreview?.error {
@@ -113,8 +120,10 @@ package struct DashboardEditor: View {
           }
           canvas
         }
-        Divider()
-        inspectorPane.frame(width: 254)
+        inspectorPane
+          .padding(10)
+          .background(WorkbenchStyle.background,
+            in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
       }
       .frame(maxHeight: .infinity, alignment: .top)
     }
@@ -347,9 +356,10 @@ package struct DashboardEditor: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-    .padding(8)
+    .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 9))
+    .background(selected ? WorkbenchStyle.accent.opacity(0.06) : WorkbenchStyle.panel,
+      in: RoundedRectangle(cornerRadius: 9))
     .overlay {
       RoundedRectangle(cornerRadius: 9)
         .strokeBorder(
