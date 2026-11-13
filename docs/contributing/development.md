@@ -6,6 +6,22 @@ the active developer tools. Use `DEVELOPER_DIR` to select another installed
 toolchain for one command. The Mac app targets macOS 14 or later. Use full
 Xcode with iOS support for the [iPhone app](../../src/iOS/README.md).
 
+## Manual execution policy
+
+Tests, builds, verification, simulator sessions, screenshots, and PP oracle
+runs are opt-in. Run a command yourself or explicitly ask the agent to run
+the operation you want. Implementing a feature, fixing a bug, committing, or
+creating a PR does not start checks during the work or at completion. Agents
+should report unexecuted checks without stopping to ask for routine approval.
+This policy also applies to the command examples in scoped guides.
+
+An explicit test request includes compiling its test products; a build
+request includes the build's registry, architecture, and bundle checks.
+It does not include unrelated suites. Keep test code and screenshot scenes
+current during implementation. Source generators may update tracked source
+when needed for the change, but must not trigger builds or verification.
+Release CI still runs after the owner pushes a new version tag.
+
 ## Build and open an isolated session
 
 ```sh
@@ -45,24 +61,31 @@ reference evidence can still name the removed executable used in its original ru
 
 1. Check `git status --short` and read the closest `AGENTS.md`. Use the
    [source layout](architecture.md#source-layout) to find the owning target.
-2. For changes to financial or format behavior, establish expected results
-   with the [pinned original PP release](verification.md#reproduce-original-comparisons).
+2. For changes to financial or format behavior, consult the pinned PP source
+   and existing [independent results](verification.md#reproduce-original-comparisons).
+   Record any missing oracle comparison as pending; run it only on request.
 3. Put common state, commands and presentation data in shared targets. Give
    Mac and iPhone equivalent workflows or document the platform limitation.
-4. Run focused checks during development, then verify the affected apps:
+4. Maintain the relevant test cases and review the diff. Do not execute tests,
+   builds, app launches, or verification unless explicitly requested.
+5. Hand over the implementation with the changed areas, outstanding findings,
+   and the scope actually checked. State when tests and builds were not run;
+   verification is not a prerequisite for completion or PR creation.
 
-   ```sh
-   python3 tools/dev.py check --affected
-   python3 tools/dev.py verify
-   ```
+When you choose to test or verify, these commands remain available:
 
-5. Exercise the changed workflows with separate databases and the public
-   fixture. Record the paths, actions and results. Use `verify --open` for a
-   visible Mac check when macOS is in scope.
+```sh
+python3 tools/dev.py check --affected
+python3 tools/dev.py verify
+```
+
+For a requested visible workflow check, use separate databases and the public
+fixture. Record the paths, actions, and results. `verify --open` includes a
+visible Mac check when macOS is in scope.
 
 Build caches live under `.local/swift` per checkout. Reuse the worktree and
 its caches; keep writable SwiftPM scratch directories separate between
-worktrees. Use `dev.py build` for development builds; `build-native.py`
+worktrees. Use `dev.py build` for development builds; `build-mac.py`
 defaults to an optimized release build for packaging. See [Verification](verification.md)
 for selectors and what each check establishes, and [Developer commands](../../tools/README.md)
 for individual commands.
