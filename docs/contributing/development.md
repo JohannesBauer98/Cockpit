@@ -22,6 +22,25 @@ in the terminal to quit that instance. You can also close the window or
 interrupt the runner with Ctrl-C. Resolve any pending confirmation in Cockpit
 if it asks before quitting.
 
+## Portfolio operations and diagnostics
+
+Use the apps for portfolio operations and the native check suite for repeatable
+diagnostics. The former `PortfolioCLI` executable has been removed; there is no
+standalone terminal interface for XML conversion or live provider queries.
+
+| Task | Entry point |
+| --- | --- |
+| Import or export PP XML | Mac File menu or iPhone transfer workflows, using a separate database and export destination |
+| Validate XML parsing, round trips and SQLite storage | `python3 tools/dev.py check --modules io,persistence`, using `src/reference/fixtures/synthetic.xml` by default |
+| Verify provider parsing, search and quote behavior | `python3 tools/dev.py check --modules market` |
+| Fetch live historical or latest quotes | The security quote workflows in either app |
+| Search an online security provider | The Mac security search; iPhone currently searches local securities only |
+
+The native checks exercise shared libraries directly. Provider fixtures and simulated
+transport do not establish live service availability. Use an isolated app session
+for live checks and record the provider and actions actually exercised. Historical
+reference evidence can still name the removed executable used in its original run.
+
 ## Implement a change
 
 1. Check `git status --short` and read the closest `AGENTS.md`. Use the
