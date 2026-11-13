@@ -84,6 +84,7 @@ func runDocumentCodecChecks() throws -> Int {
     try require(rejected, "Beschädigte oder übergroße komprimierte Snapshots werden abgewiesen")
   }
   return 12 + (try checkCompactHistory(in: directory)) + (try checkRowStorage(in: directory))
+    + (try checkRowStorageTransitions(in: directory)) + (try checkRowStorageIdentity(in: directory))
 }
 
 private func checkCompactHistory(in directory: URL) throws -> Int {

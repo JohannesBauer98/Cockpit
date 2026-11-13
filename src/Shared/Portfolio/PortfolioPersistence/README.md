@@ -50,3 +50,7 @@ and explicit backups can shrink the file without removing history. A relational
 time series can initially occupy more space than compressed JSON: the improvement
 is bounded incremental storage for small changes, not a guaranteed smaller initial
 file. Reads verify the complete canonical document hash before returning it.
+They also validate collection identities, metadata positions, duplicate-observation
+ordinals and canonical FX owner keys. These internal keys are not part of the
+document hash; checking them prevents a malformed key from passing a read and
+breaking a later incremental write. The same validation applies to read-only backups.
