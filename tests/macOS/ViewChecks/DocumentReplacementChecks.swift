@@ -69,7 +69,7 @@ import PortfolioPersistence
   }
 
   try expect(!FileManager.default.fileExists(atPath: abandoned.path), "An abandoned synced workspace is removed")
-  model.openDatabase(source)
+  await model.openDatabase(source)
   try await waitForStatus("Linked file")
   let concurrent = AppModel(dataDirectory: directory, catalogDefaults: nil)
   try expect(try !FileManager.default.contentsOfDirectory(atPath: workspaces.path).isEmpty

@@ -88,6 +88,31 @@ package func renderPerformanceChartProfile(_ id: String, request: ReportAnalysis
   return DashboardReportResult(report: .chart(chart, isReturn: true), warnings: overview.warnings)
 }
 
+/// Render an unsaved profile against the active report without changing the stored document.
+package func renderChartProfilePreview(_ profile: ChartProfile, request: ReportAnalysisRequest)
+  throws -> DashboardReportResult
+{
+  var source = request.document
+  source.chartProfiles = [profile]
+  let draft = ReportAnalysisRequest(document: source, scope: request.scope, options: request.options)
+  if profile.set.isReturn {
+    return try renderPerformanceChartProfile(profile.id, request: draft)
+  }
+  let context = try draft.prepare()
+  let options = reportOptionsWithStart(context)
+  guard let from = options.from else {
+    throw ViewInputError(L10n.text("The start of the reporting period is unknown."))
+  }
+  let scope = try draft.scope.resolve(in: source)
+  let document = try materializePortfolioReport(source, scope: scope)
+  var cache = DashboardReportCache(
+    document: document, costMethod: options.costMethod, original: source, reportScope: scope)
+  let widget = DashboardWidget(
+    type: DashboardWidgetKind.assetChart.rawValue, configuration: ["CONFIG_UUID": profile.id])
+  return cache.evaluate(
+    widget, kind: .assetChart, interval: DashboardInterval(start: from, end: options.date))
+}
+
 package func valuationWarnings(_ overview: Overview?) -> [String] {
   (overview?.warnings ?? [])
     + (overview?.holdings.flatMap { holding in holding.warnings.map { "\(holding.name): \($0)" } }

@@ -173,37 +173,13 @@ struct PhoneBookingList: View {
   }
 
   private func scopeControl(in document: PortfolioDocument) -> some View {
-    let name: String = switch scope {
-    case .all: L10n.text("Entire Portfolio")
-    case .owner(.account(let id)): document.accounts.first { $0.id == id }?.name ?? L10n.text("Entire Portfolio")
-    case .owner(.portfolio(let id)): document.portfolios.first { $0.id == id }?.name ?? L10n.text("Entire Portfolio")
-    case .group(let id): document.portfolioGroups?.first { $0.id == id }?.name ?? L10n.text("Entire Portfolio")
-    }
-    return Menu {
-      scopeChoice(L10n.text("Entire Portfolio"), .all)
-      Section(L10n.text("Accounts")) {
-        ForEach(document.accounts.filter {
-          visibility.includes(retired: $0.retired) || scope == .owner(.account($0.id))
-        }) { scopeChoice($0.name, .owner(.account($0.id))) }
-      }
-      Section(L10n.text("Portfolios")) {
-        ForEach(document.portfolios.filter {
-          visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id))
-        }) { scopeChoice($0.name, .owner(.portfolio($0.id))) }
-      }
-      Section(L10n.text("Account Groups")) {
-        ForEach(document.portfolioGroups ?? []) { scopeChoice($0.name, .group($0.id)) }
-      }
-    } label: {
-      PhoneCompactLabel(title: name, symbol: "chevron.down")
-    }.accessibilityIdentifier("phone.journal.scope")
-  }
-
-  private func scopeChoice(_ title: String, _ option: BookingJournalScope) -> some View {
-    Button { scope = option } label: {
-      if scope == option { Label(title, systemImage: "checkmark") }
-      else { Text(title) }
-    }
+    PhoneScopeMenu(document: document, all: BookingJournalScope.all,
+      allTitle: L10n.text("Entire Portfolio"), selection: scope,
+      account: { .owner(.account($0)) }, portfolio: { .owner(.portfolio($0)) }, group: { .group($0) },
+      includesAccount: { visibility.includes(retired: $0.retired) || scope == .owner(.account($0.id)) },
+      includesPortfolio: { visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id)) },
+      select: { scope = $0 })
+      .accessibilityIdentifier("phone.journal.scope")
   }
 
   private func filters(in document: PortfolioDocument) -> some View {

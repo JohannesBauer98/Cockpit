@@ -1,10 +1,11 @@
 @testable import CockpitApp
+import Combine
 import Foundation
 import PortfolioCore
 import PortfolioIO
 import PortfolioPersistence
 
-@MainActor func runAppModelPortfolioLifecycleChecks() throws -> Int {
+@MainActor func runAppModelPortfolioLifecycleChecks() async throws -> Int {
   var checks = 0
   func expect(_ condition: @autoclosure () throws -> Bool, _ message: String) throws {
     guard try condition() else { throw CheckFailure(description: message) }
@@ -90,7 +91,11 @@ import PortfolioPersistence
     && !files.fileExists(atPath: missing.path),
     "A missing legacy entry stays discoverable without creating a replacement file")
 
-  model.openDatabase(a)
+  var openStates: [Bool] = []
+  let opening = model.documentSession.$isOpeningDatabase.sink { openStates.append($0) }
+  await model.openDatabase(a)
+  try expect(openStates == [false, true, false] && !model.isOpeningDatabase,
+    "A successful background open publishes and clears the loading state")
   try expect(model.databaseReady && model.projectName == "Vermögen A"
     && model.recentPortfolios.first?.url == a && model.recentPortfolios.first?.name == "Vermögen A"
     && model.recentPortfolios.first?.lastOpenedAt != nil,
@@ -99,11 +104,11 @@ import PortfolioPersistence
   let stampA = DocumentStamp(model)
   let alias = custom.appendingPathComponent("Alias A.sqlite")
   try files.createSymbolicLink(at: alias, withDestinationURL: a)
-  model.openDatabase(alias)
+  await model.openDatabase(alias)
   try expect(DocumentStamp(model) == stampA && model.recentPortfolios.count == 2,
     "An alias to the active file leaves the current project and catalog unchanged")
 
-  model.openDatabase(b)
+  await model.openDatabase(b)
   try expect(model.activeDatabaseURL == b && model.projectName == "Vermögen B"
     && !model.document.transactions.contains(where: { $0.id == bookingA.id }),
     "Switching to B leaves A's transactions in A")
@@ -120,16 +125,19 @@ import PortfolioPersistence
   try unrelatedContents.write(to: unrelated)
   for invalidURL in [missing, unrelated] {
     model.error = nil
-    model.openDatabase(invalidURL)
-    try expect(model.error != nil && model.databaseReady && model.activeDatabaseURL == b
+    openStates.removeAll()
+    await model.openDatabase(invalidURL)
+    try expect(openStates == [true, false] && !model.isOpeningDatabase
+      && model.error != nil && model.databaseReady && model.activeDatabaseURL == b
       && DocumentStamp(model) == stampB && model.recentPortfolios.count == 2,
-      "A failed switch preserves the active file, revision, and catalog")
+      "A failed switch clears the loading state and preserves the active file, revision, and catalog")
   }
+  opening.cancel()
   try expect(try Data(contentsOf: unrelated) == unrelatedContents
     && !files.fileExists(atPath: missing.path),
     "A failed open leaves databases unchanged")
 
-  model.openDatabase(a)
+  await model.openDatabase(a)
   try expect(model.activeDatabaseURL == a && model.documentRevision == stampA.revision
     && model.document.transactions.contains(where: { $0.id == bookingA.id })
     && !model.document.transactions.contains(where: { $0.id == bookingB.id }),
@@ -148,12 +156,12 @@ import PortfolioPersistence
     try active.backup(to: backup)
   }
   try files.copyItem(at: backup, to: copiedBackup)
-  model.openDatabase(copiedBackup)
+  await model.openDatabase(copiedBackup)
   try expect(model.activeDatabaseURL == copiedBackup
     && model.document.transactions.contains(where: { $0.id == bookingA.id }),
     "The standalone backup contains the last saved revision")
   try expect(model.saveTransaction(bookingCopy), "Die geteilte Kopie kann separat bearbeitet werden")
-  model.openDatabase(a)
+  await model.openDatabase(a)
   try expect(!model.document.transactions.contains(where: { $0.id == bookingCopy.id }),
     "Editing the shared copy leaves the original intact")
   model.closeDatabase()
@@ -166,10 +174,10 @@ import PortfolioPersistence
   }
   try expect(!restarted.databaseReady && !oldB.isAvailable,
     "Restart shows the picker and marks the moved entry")
-  restarted.openDatabase(unrelated, replacing: oldB)
+  await restarted.openDatabase(unrelated, replacing: oldB)
   try expect(restarted.error != nil && restarted.recentPortfolios.contains(where: { $0.url == b }),
     "An invalid replacement leaves the missing entry unchanged")
-  restarted.openDatabase(moved, replacing: oldB)
+  await restarted.openDatabase(moved, replacing: oldB)
   try expect(restarted.activeDatabaseURL == moved && restarted.recentPortfolios.first?.url == moved
     && !restarted.recentPortfolios.contains(where: { $0.url == b })
     && restarted.document.transactions.contains(where: { $0.id == bookingB.id })
@@ -190,5 +198,5 @@ import PortfolioPersistence
 
 struct AppModelPortfolioLifecycleChecksScenario: ViewCheckSuite {
   static let name = "session.appmodelportfoliolifecyclechecks"
-  static func run() throws { count += try runAppModelPortfolioLifecycleChecks() }
+  static func run() async throws { count += try await runAppModelPortfolioLifecycleChecks() }
 }

@@ -53,6 +53,30 @@ package struct ChartProfilesButton: View {
   }
 }
 
+/// A secondary menu in the card header; the current setting stays visible.
+package struct ChartSettingsMenu<Options: View>: View {
+  private let selection: String
+  @ViewBuilder private let options: () -> Options
+
+  package init(selection: String, @ViewBuilder options: @escaping () -> Options) {
+    self.selection = selection
+    self.options = options
+  }
+
+  package var body: some View {
+    Menu {
+      options()
+    } label: {
+      ChartControlLabel(selection, symbol: "slider.horizontal.3", menu: true)
+    }
+    #if os(macOS)
+    .menuStyle(.borderlessButton).menuIndicator(.hidden)
+    #endif
+    .accessibilityLabel(L10n.text("Chart Settings"))
+    .accessibilityValue(selection)
+  }
+}
+
 package struct OverviewChartMetricPicker: View {
   @Binding var showsReturn: Bool
 

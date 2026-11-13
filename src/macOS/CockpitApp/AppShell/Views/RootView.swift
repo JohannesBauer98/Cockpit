@@ -38,6 +38,7 @@ struct RootView: View {
 
   private let screenshotAllocationComparison: Bool
   private let screenshotPaymentsMatrix: Bool
+  private let screenshotPerformanceTab: AnalysisTab
   private let screenshotInspectorSelection: String?
   private let screenshotQuotePeriod: ReportPeriod
   private let screenshotBookingDateRange: ClosedRange<Date>?
@@ -45,7 +46,8 @@ struct RootView: View {
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
     screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
-    screenshotPaymentsMatrix: Bool = false, showsEmptyWorkbench: Bool = false,
+    screenshotPaymentsMatrix: Bool = false, screenshotPerformanceTab: AnalysisTab = .returns,
+    showsEmptyWorkbench: Bool = false,
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
@@ -54,6 +56,7 @@ struct RootView: View {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
     self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
+    self.screenshotPerformanceTab = screenshotPerformanceTab
     self.screenshotInspectorSelection = screenshotInspectorSelection
     self.screenshotQuotePeriod = screenshotQuotePeriod
     self.screenshotBookingDateRange = screenshotBookingDateRange
@@ -169,7 +172,9 @@ struct RootView: View {
 
   private var navigation: some View {
     NavigationSplitView(columnVisibility: $sidebarVisibility) {
-      Group {
+      VStack(spacing: 0) {
+        sidebarBrand
+          .fixedSize(horizontal: false, vertical: true)
         if sidebarDraft != nil {
           SidebarEditor(
             layout: Binding(
@@ -184,10 +189,12 @@ struct RootView: View {
             expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
         }
       }
-      .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
+      .frame(maxHeight: .infinity, alignment: .top)
       .background {
         SidebarSplitWidth(width: sidebarWidth, resized: setSidebarWidth)
           .frame(width: 0, height: 0)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
       }
       .navigationSplitViewColumnWidth(
         min: SidebarLayout.minimumWidth, ideal: sidebarWidth, max: SidebarLayout.maximumWidth)
@@ -432,7 +439,8 @@ struct RootView: View {
         initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []),
         initialDateRange: screenshotBookingDateRange)
     case .performance:
-      PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
+      PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking,
+        initialTab: screenshotPerformanceTab)
     case .allocation:
       AllocationPage(
         model: model, onSecurity: openSecurity,

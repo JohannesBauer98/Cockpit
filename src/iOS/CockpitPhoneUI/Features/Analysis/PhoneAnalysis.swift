@@ -175,12 +175,8 @@ struct PhoneReportSettings: View {
     if showsScope {
       PhoneSection(L10n.text("Report scope")) {
         PhoneCard {
-          Picker(L10n.text("Scope"), selection: $model.reportScopeSelection) {
-            Text(L10n.text("Entire Portfolio")).tag(ReportScopeSelection.client)
-            ForEach(model.document.accounts) { Text($0.name).tag(ReportScopeSelection.account($0.id)) }
-            ForEach(model.document.portfolios) { Text($0.name).tag(ReportScopeSelection.portfolio($0.id)) }
-            ForEach(model.document.portfolioGroups ?? []) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
-          }.padding(13).accessibilityIdentifier("phone.report.scope")
+          PhoneReportScopeMenu(document: model.document, selection: $model.reportScopeSelection)
+            .padding(13).accessibilityIdentifier("phone.report.scope")
           costBasis
         }
       }

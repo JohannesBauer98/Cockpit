@@ -933,16 +933,19 @@ final class CockpitPhoneUITests: XCTestCase {
     let drawdown = app.descendants(matching: .any).matching(NSPredicate(
       format: "label BEGINSWITH %@", "Maximum Drawdown")).firstMatch
     XCTAssertTrue(drawdown.exists)
-    let measure = app.buttons["phone.risk.measure"]
-    tap(measure, in: app)
+    let settings = app.buttons["phone.risk.chart-settings"]
+    tap(settings, in: app)
+    tap(app.buttons["Risk Measure"], in: app)
     tap(app.buttons["Semivolatility"], in: app)
-    XCTAssertTrue(measure.label.contains("Semivolatility"))
+    XCTAssertTrue((settings.value as? String)?.contains("Semivolatility") == true)
     XCTAssertTrue(chart.waitForExistence(timeout: 10))
-    tap(app.buttons["phone.risk.benchmark"], in: app)
+    tap(settings, in: app)
+    tap(app.buttons["Benchmark"], in: app)
     tap(app.buttons["Synthetische Beispielaktie"], in: app)
     XCTAssertTrue(chart.waitForExistence(timeout: 15))
-    XCTAssertTrue(app.buttons["phone.risk.benchmark"].label.contains("Synthetische Beispielaktie"))
-    tap(app.switches["Unit Risk Line"], in: app)
+    XCTAssertTrue((settings.value as? String)?.contains("Synthetische Beispielaktie") == true)
+    tap(settings, in: app)
+    tap(app.buttons["Unit Risk Line"], in: app)
     let screenshot = XCTAttachment(screenshot: app.screenshot())
     screenshot.name = "iPhone risk and return chart"
     screenshot.lifetime = .keepAlways
@@ -1032,7 +1035,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let chart = app.descendants(matching: .any).matching(NSPredicate(
       format: "label == %@", "Payment History")).firstMatch
     XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
-    tap(app.buttons["More actions for Payments"], in: app)
+    tap(app.buttons["phone.payments.chart-settings"], in: app)
     tap(app.buttons["Cumulative by Year"], in: app)
     let cumulative = app.descendants(matching: .any).matching(NSPredicate(
       format: "label == %@", "Cumulative Payments by Year")).firstMatch
@@ -1865,6 +1868,12 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.allocation"], in: app)
+    let scope = app.buttons["phone.allocation.scope"]
+    tap(scope, in: app)
+    tap(app.buttons["Synthetisches Konto"], in: app)
+    XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
+    tap(scope, in: app)
+    tap(app.buttons["Entire Portfolio"], in: app)
     app.buttons["Classifications"].tap()
     tap(app.buttons["New Classification"], in: app)
     let taxonomy = app.textFields["Classification Name"]
@@ -1952,13 +1961,17 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.section.dashboards"], in: app)
     tap(app.buttons["chart.profiles.open"], in: app)
     tap(app.buttons["New Profile"], in: app)
+    XCTAssertTrue(app.staticTexts["Preview"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["phone.task.cancel"].isHittable)
     let profile = app.textFields["Profile Name"]
     tap(profile, in: app)
     profile.typeText(" Mobile")
     let profileName = profile.value as? String ?? ""
     XCTAssertTrue(profileName.contains("Mobile"))
+    dismissEditorKeyboard(in: app)
     tap(app.buttons["Actions for Net Inflows"], in: app)
     app.buttons["Move series up"].tap()
+    XCTAssertTrue(app.buttons["phone.profiles.save"].isHittable)
     tap(app.buttons["phone.profiles.save"], in: app)
 
     tap(app.buttons["Add Dashboard"], in: app)

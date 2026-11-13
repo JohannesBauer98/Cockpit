@@ -49,7 +49,7 @@ import PortfolioIO
 
 struct FeatureBoundarySuite: ViewCheckSuite {
   static let name = "view.feature.boundaries"
-  @MainActor static func run() throws {
+  @MainActor static func run() async throws {
     let document = FeatureDocument(
       PortfolioDocument(accounts: [Account(id: "cash", name: "Cash", currency: "EUR")]))
     let bookings = BookingsStore()
@@ -147,7 +147,7 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       return true
     }
     model.importXML(input)
-    model.openDatabase(database)
+    await model.openDatabase(database)
     try require(
       model.document.accounts == saved.accounts,
       "A document invalidated during confirmation cannot commit the imported replacement")

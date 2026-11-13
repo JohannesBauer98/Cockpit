@@ -30,6 +30,10 @@ security editor.
 Use `transactions-date-filter` and `transactions-date-filter-narrow` for the
 Mac journal with an active custom range at standard and reduced widths.
 
+Use `chart-profiles` on Mac and iPhone to see the profile editor with a
+synthetic benchmark comparison. On Mac, `chart-profiles-dark` shows the same
+editor in Dark appearance.
+
 The [iPhone preview catalog](../../src/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift) uses the bundled public XML and statement text in a disposable directory and skips background tasks and credential reads.
 
 ## README screenshots

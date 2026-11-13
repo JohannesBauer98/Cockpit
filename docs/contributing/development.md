@@ -105,7 +105,8 @@ Existing screens use AppInterface's compatibility FeatureModel; its callback bin
 
 ## Related tasks
 
-- Design and review an interface using the [UI guidelines](ui-guidelines.md)
+- Design and review an interface using the [UI guidelines](ui-guidelines.md),
+  [component catalog](ui-components.md)
   and [workflow coverage](workflow-coverage.md).
 - [Capture screenshots](screenshots.md) with synthetic data.
 - [Regenerate the Mac application icon](../../tools/README.md) after changing

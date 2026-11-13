@@ -60,7 +60,9 @@ struct SidebarNavigation: View {
           }
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
       }
+      .defaultScrollAnchor(.top)
       .onChange(of: focusedSection) { _, section in
         if let section { scroll.scrollTo(section) }
       }

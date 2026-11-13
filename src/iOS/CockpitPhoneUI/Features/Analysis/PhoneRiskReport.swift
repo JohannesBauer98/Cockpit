@@ -41,19 +41,21 @@ struct PhoneRiskReport: View {
         let portfolio = RiskReturnSeries.portfolio(overview, name: query.scope.title(in: model.document), risk: risk)
         let series = [portfolio] + comparison.series
         let points = series.compactMap { $0.point(returns: returns, measure: measure) }
-        PhoneCard { controls(benchmarks, current: current).padding(13) }
-        if completed != query {
-          ProgressView(L10n.text("Calculating Series")).padding(13)
-        } else if points.isEmpty {
-          PhoneEmpty(title: L10n.text("No Comparison Data"), symbol: "chart.dots.scatter",
-            detail: L10n.text("Select a period with quotes and holdings or add a benchmark."))
-        } else {
-          PhoneCard {
+        PhoneCard {
+          controls(benchmarks, current: current).padding(13)
+          if completed != query {
+            ProgressView(L10n.text("Calculating Series")).padding(13)
+          } else if points.isEmpty {
+            PhoneEmpty(title: L10n.text("No Comparison Data"), symbol: "chart.dots.scatter",
+              detail: L10n.text("Select a period with quotes and holdings or add a benchmark."))
+          } else {
             FinancialContent(minHeight: 258) {
               RiskReturnChart(points: points, measure: measure, returns: returns,
                 showUnitLine: showUnitLine, selection: $selection).padding(13)
             }
           }
+        }
+        if completed == query, !points.isEmpty {
           PhoneSection(L10n.text("Data Series")) {
             PhoneCard {
               ForEach(points) { point in
@@ -101,19 +103,40 @@ struct PhoneRiskReport: View {
   }
 
   private func controls(_ benchmarks: [Security], current: String) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
+    let selectedBenchmark = benchmarks.first { $0.id == current }.map {
+      assetStatusLabel($0.name, retired: $0.retired)
+    }
+    let riskMeasure = L10n.legacyText(measure.rawValue)
+    return VStack(alignment: .leading, spacing: 10) {
       Picker(L10n.text("Return"), selection: $returns) {
         ForEach(RiskReturnMetric.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented)
-      Picker(L10n.text("Risk Measure"), selection: $measure) {
-        ForEach(RiskMeasure.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-      }.pickerStyle(.menu).accessibilityIdentifier("phone.risk.measure")
-      Toggle(L10n.text("Compare Securities"), isOn: $includeSecurities)
-      Picker(L10n.text("Benchmark"), selection: Binding(get: { current }, set: { benchmarkID = $0 })) {
-        Text(L10n.text("None")).tag("")
-        ForEach(benchmarks) { Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id) }
-      }.pickerStyle(.menu).accessibilityIdentifier("phone.risk.benchmark")
-      Toggle(L10n.text("Unit Risk Line"), isOn: $showUnitLine)
+      ChartSettingsMenu(selection: [riskMeasure, selectedBenchmark].compactMap { $0 }.joined(separator: " · ")) {
+        Menu(L10n.text("Risk Measure")) {
+          ForEach(RiskMeasure.allCases) { option in
+            Button { measure = option } label: {
+              if measure == option { Label(L10n.legacyText(option.rawValue), systemImage: "checkmark") }
+              else { Text(L10n.legacyText(option.rawValue)) }
+            }
+          }
+        }
+        .accessibilityIdentifier("phone.risk.measure")
+        Toggle(L10n.text("Compare Securities"), isOn: $includeSecurities)
+        Menu(L10n.text("Benchmark")) {
+          Button(L10n.text("None")) { benchmarkID = "" }
+          ForEach(benchmarks) { security in
+            let title = assetStatusLabel(security.name, retired: security.retired)
+            Button { benchmarkID = security.id } label: {
+              if current == security.id { Label(title, systemImage: "checkmark") }
+              else { Text(title) }
+            }
+          }
+        }
+        .accessibilityIdentifier("phone.risk.benchmark")
+        Toggle(L10n.text("Unit Risk Line"), isOn: $showUnitLine)
+      }
+      .frame(maxWidth: .infinity, alignment: .trailing)
+      .accessibilityIdentifier("phone.risk.chart-settings")
     }
   }
 

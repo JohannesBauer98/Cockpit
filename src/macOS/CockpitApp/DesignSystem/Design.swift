@@ -51,14 +51,14 @@ package struct Panel<Content: View>: View {
   @ViewBuilder package var content: () -> Content
 
   package var body: some View {
+    let shape = RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
     content()
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(
-        WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
-      )
+      .background(WorkbenchStyle.panel, in: shape)
+      // Native tables draw a rectangular scroll surface of their own.
+      .clipShape(shape)
       .overlay {
-        RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
-          .strokeBorder(WorkbenchStyle.panelBorder)
+        shape.strokeBorder(WorkbenchStyle.panelBorder)
           .allowsHitTesting(false)
           .accessibilityHidden(true)
       }
