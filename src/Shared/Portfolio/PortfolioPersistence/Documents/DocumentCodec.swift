@@ -15,8 +15,8 @@ func encodeSnapshotJSON(_ document: PortfolioDocument) throws -> Data {
   return json
 }
 
-func packSnapshotBlock(_ json: Data) -> Data {
-  guard json.count >= 1024 else { return Data([0]) + json }
+func packSnapshotBlock(_ json: Data, minimumBytes: Int = 1024) -> Data {
+  guard json.count >= minimumBytes else { return Data([0]) + json }
   var output = [UInt8](repeating: 0, count: json.count + json.count / 8 + 1024)
   let compressed = json.withUnsafeBytes { input in
     output.withUnsafeMutableBufferPointer { buffer in
