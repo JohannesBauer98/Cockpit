@@ -50,6 +50,20 @@ struct RowStorage {
     let owner: String
   }
 
+  private func itemIdentity(_ element: Any, position: Int, occurrences: inout [String: Int]) throws -> String {
+    let identity = (element as? [String: Any])?["id"] as? String
+    let key = identity.map { "id:" + $0 } ?? "index:\(position)"
+    let occurrence = occurrences[key, default: 0]
+    occurrences[key] = occurrence + 1
+    let data = try JSONSerialization.data(withJSONObject: [key, String(occurrence)], options: [.sortedKeys])
+    return String(decoding: data, as: UTF8.self)
+  }
+
+  private func requireOccurrence(_ day: String, _ occurrence: Int, seen: inout [String: Int]) throws {
+    guard occurrence == seen[day, default: 0] else { throw StoreError.invalidData }
+    seen[day] = occurrence + 1
+  }
+
   // Encode small metadata independently. Large time series never enter these
   // payloads. The original XML is one compressed field shared by all revisions.
   private func fields(_ document: PortfolioDocument) throws -> [FieldKey: Field] {
@@ -71,11 +85,7 @@ struct RowStorage {
         result[FieldKey(field: field, item: "")] = Field(position: -1, data: Data("[]".utf8))
         var occurrences: [String: Int] = [:]
         for (position, element) in array.enumerated() {
-          let identity = (element as? [String: Any])?["id"] as? String
-          let key = identity.map { "id:" + $0 } ?? "index:\(position)"
-          let occurrence = occurrences[key, default: 0]
-          occurrences[key] = occurrence + 1
-          let item = String(decoding: try encode([key, String(occurrence)]), as: UTF8.self)
+          let item = try itemIdentity(element, position: position, occurrences: &occurrences)
           result[FieldKey(field: field, item: item)] = Field(position: position, data: try encode(element))
         }
       } else {
@@ -202,25 +212,26 @@ struct RowStorage {
     guard let state = try sql.integer("SELECT id FROM row_states WHERE reference=?", [.blob(reference)])
     else { throw StoreError.invalidData }
     var root: [String: Any] = [:]
-    var arrays: [String: [(Int, Any)]] = [:]
+    var arrays: [String: [(Int, Any, String)]] = [:]
     var latest: [String: Latest] = [:]
     var totalBytes = 0
     try sql.rows("SELECT field,item,position,payload FROM document_fields WHERE since<=? AND (until IS NULL OR until>?)",
       [.integer(state), .integer(state)]) { statement in
       let field = RowSQL.text(statement, 0), item = RowSQL.text(statement, 1)
+      let position = Int(sqlite3_column_int64(statement, 2))
       let data = try unpackSnapshotBlock(RowSQL.blob(statement, 3), limit: maximumDocumentBytes)
       totalBytes += data.count
       guard totalBytes <= maximumDocumentBytes else { throw StoreError.invalidData }
       if field == "$latest" {
-        guard latest[item] == nil else { throw StoreError.invalidData }
+        guard position == -1, latest[item] == nil else { throw StoreError.invalidData }
         latest[item] = try JSONDecoder().decode(Latest.self, from: data)
       } else {
         let value = try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
         if item.isEmpty {
-          guard root[field] == nil else { throw StoreError.invalidData }
+          guard position == -1, root[field] == nil else { throw StoreError.invalidData }
           root[field] = value
         } else {
-          arrays[field, default: []].append((Int(sqlite3_column_int64(statement, 2)), value))
+          arrays[field, default: []].append((position, value, item))
         }
       }
     }
@@ -228,6 +239,14 @@ struct RowStorage {
       guard let header = root[field] as? [Any], header.isEmpty else { throw StoreError.invalidData }
       let sorted = values.sorted { $0.0 < $1.0 }
       guard sorted.enumerated().allSatisfy({ $0.offset == $0.element.0 }) else { throw StoreError.invalidData }
+      // The document hash authenticates values and order, but not SQL keys.
+      // A malformed key would otherwise be read successfully and missed by the
+      // next diff's UPDATE, leaving duplicate or stale versions behind.
+      var occurrences: [String: Int] = [:]
+      for (position, value, item) in sorted {
+        guard try item == itemIdentity(value, position: position, occurrences: &occurrences)
+        else { throw StoreError.invalidData }
+      }
       root[field] = sorted.map(\.1)
     }
     let json = try JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
@@ -241,17 +260,21 @@ struct RowStorage {
       document.securities[index].latestDetails = quote.details
     }
     guard latest.isEmpty else { throw StoreError.invalidData }
-    var prices: [String: [(Int, Price)]] = [:]
-    var rates: [(Int, ExchangeRate)] = []
+    var prices: [String: [(Int, Price, Int)]] = [:]
+    var rates: [(Int, ExchangeRate, Int, Int64)] = []
     var owners: [Int64: (String, String, [String]?)] = [:]
     try sql.rows("SELECT id,kind,owner FROM quote_series") { statement in
       let kind = RowSQL.text(statement, 1), owner = RowSQL.text(statement, 2)
       guard kind == "security" || kind == "fx" else { throw StoreError.invalidData }
       let pair = kind == "fx" ? try JSONDecoder().decode([String].self, from: Data(owner.utf8)) : nil
-      if let pair, pair.count != 2 { throw StoreError.invalidData }
+      if let pair {
+        guard pair.count == 2,
+          owner == String(decoding: try JSONEncoder().encode(pair), as: UTF8.self)
+        else { throw StoreError.invalidData }
+      }
       owners[sqlite3_column_int64(statement, 0)] = (kind, owner, pair)
     }
-    try sql.rows("SELECT series,quote_days.day,position,value FROM quote_values JOIN quote_days ON quote_days.id=quote_values.day WHERE since<=? AND (until IS NULL OR until>?)",
+    try sql.rows("SELECT series,quote_days.day,position,value,occurrence FROM quote_values JOIN quote_days ON quote_days.id=quote_values.day WHERE since<=? AND (until IS NULL OR until>?)",
       [.integer(state), .integer(state)]) { statement in
       guard let (kind, owner, pair) = owners[sqlite3_column_int64(statement, 0)] else { throw StoreError.invalidData }
       let day = RowSQL.text(statement, 1), value = RowSQL.text(statement, 3)
@@ -260,22 +283,32 @@ struct RowStorage {
       totalBytes += day.utf8.count + value.utf8.count + 1
       guard totalBytes <= maximumDocumentBytes else { throw StoreError.invalidData }
       let position = Int(sqlite3_column_int64(statement, 2))
+      let occurrence = Int(sqlite3_column_int64(statement, 4))
       if kind == "security" {
         guard securities[owner] != nil else { throw StoreError.invalidData }
-        prices[owner, default: []].append((position, Price(date: day, value: value)))
+        prices[owner, default: []].append((position, Price(date: day, value: value), occurrence))
       } else if let pair {
-        rates.append((position, ExchangeRate(date: day, baseCurrency: pair[0], currency: pair[1], rate: value)))
+        rates.append((position, ExchangeRate(date: day, baseCurrency: pair[0], currency: pair[1], rate: value),
+          occurrence, sqlite3_column_int64(statement, 0)))
       }
     }
     for (owner, values) in prices {
       let sorted = values.sorted { $0.0 < $1.0 }
       guard sorted.enumerated().allSatisfy({ $0.offset == $0.element.0 }), let index = securities[owner]
       else { throw StoreError.invalidData }
+      var occurrences: [String: Int] = [:]
+      for (_, price, occurrence) in sorted {
+        try requireOccurrence(price.date, occurrence, seen: &occurrences)
+      }
       document.securities[index].prices = sorted.map(\.1)
     }
     if document.exchangeRates != nil {
       rates.sort { $0.0 < $1.0 }
       guard rates.enumerated().allSatisfy({ $0.offset == $0.element.0 }) else { throw StoreError.invalidData }
+      var occurrences: [Int64: [String: Int]] = [:]
+      for (_, rate, occurrence, series) in rates {
+        try requireOccurrence(rate.date, occurrence, seen: &occurrences[series, default: [:]])
+      }
       document.exchangeRates = rates.map(\.1)
     } else if !rates.isEmpty { throw StoreError.invalidData }
     guard Self.reference(to: try encodeSnapshotJSON(document)) == reference else { throw StoreError.invalidData }
