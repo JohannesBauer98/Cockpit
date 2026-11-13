@@ -84,7 +84,6 @@ let package = Package(
   products: [
     .executable(name: "Cockpit", targets: ["CockpitLauncher"]),
     .executable(name: "PortfolioChecks", targets: ["PortfolioChecks"]),
-    .executable(name: "PortfolioCLI", targets: ["PortfolioCLI"]),
     .library(name: "PortfolioCore", targets: ["PortfolioCore"]),
     .library(name: "PortfolioIO", targets: ["PortfolioIO"]),
     .library(name: "PortfolioPersistence", targets: ["PortfolioPersistence"]),
@@ -135,11 +134,6 @@ let package = Package(
       ], path: "tests/Checks", exclude: recursiveDocumentation("tests/Checks"),
       // Release checks exercise the optimized libraries; optimizing the harness itself only costs build time.
       swiftSettings: [.unsafeFlags(["-Onone"], .when(configuration: .release))]),
-    .executableTarget(
-      name: "PortfolioCLI",
-      dependencies: [
-        "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData",
-      ], path: "src/CLI", exclude: documentation()),
     .testTarget(name: "PortfolioCoreTests", dependencies: ["PortfolioCore"], path: "tests/Unit/PortfolioCoreTests", exclude: documentation()),
   ]
 )

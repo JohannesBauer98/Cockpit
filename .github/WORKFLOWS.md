@@ -2,10 +2,11 @@
 
 The [macOS release workflow](workflows/macOS.yml) builds a release when the
 repository owner pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
-Pull requests and branch pushes do not start Actions jobs. Run
-`python3 tools/dev.py verify` locally before merging and capture
-[visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
-when a change needs it.
+Pull requests and branch pushes do not start Actions jobs. Local tests,
+builds, verification, and [visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
+are manual operations. Run `python3 tools/dev.py verify` when you choose to
+verify, or explicitly request the desired scope from the agent. Implementation
+and PR creation do not require these operations; record what was not run.
 
 If a branch protection rule or ruleset for `main` requires the old `native`
 or `screenshots` pull request checks, remove those requirements before
@@ -36,8 +37,9 @@ flowchart TD
 The tag sets the Mac app version. After all checks pass, CI publishes
 `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to
 GitHub Releases. The release runs no iPhone checks; a failing iPhone test
-cannot block a Mac release. Local `python3 tools/dev.py verify` still runs the
-affected iPhone tests before a change merges.
+cannot block a Mac release. For iPhone coverage, run
+`python3 tools/dev.py verify --platform iphone` locally or start the manual
+workflow below.
 
 ## Run the iPhone checks on demand
 
@@ -80,7 +82,7 @@ Packaging requires a clean checkout and verifies the checkpoint and code signatu
 python3 tools/build-dmg.py --version 0.4.4
 ```
 
-Disk images use `Cockpit-<MAJOR.MINOR.PATCH>-macOS-<architecture>.dmg`, for example `dist/Cockpit-0.4.4-macOS-arm64.dmg`. The script derives the version from the built app and the architecture from its executable: `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` for both. The app currently builds for the host architecture. Omit `--version` to use the default in `build-native.py`. An optional destination path must use the same canonical filename; existing files are never replaced.
+Disk images use `Cockpit-<MAJOR.MINOR.PATCH>-macOS-<architecture>.dmg`, for example `dist/Cockpit-0.4.4-macOS-arm64.dmg`. The script derives the version from the built app and the architecture from its executable: `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` for both. The app currently builds for the host architecture. Omit `--version` to use the default in `build-mac.py`. An optional destination path must use the same canonical filename; existing files are never replaced.
 
 The local signature is ad hoc. Both the disk image and the directory created by `package-native.py` include `macOS First Launch.txt`, copied from `docs/macos-first-launch.txt`, explaining the missing Apple notarization and the **Open Anyway** steps. Keep this text synchronized with the README installation instructions.
 

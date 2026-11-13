@@ -472,6 +472,42 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testPortfolioExportCanBeCancelledAndRetried() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openTransfer(app)
+    // Exercise a first export immediately after opening a portfolio, then
+    // cancellation and a different format on the same presentation host.
+    for title in ["Database backup", "Export PP XML", "Database backup"] {
+      let export = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+      tap(export, in: app)
+      let picker = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].firstMatch
+      XCTAssertTrue(picker.waitForExistence(timeout: 20), app.debugDescription)
+      // Compact system pickers put Cancel in the overflow menu. The host's
+      // non-button Cancel element at the same position only opens that menu.
+      let cancel = app.buttons["Cancel"].firstMatch
+      if !cancel.isHittable {
+        let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
+          ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
+        XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
+        overflow.tap()
+      }
+      XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
+      cancel.tap()
+      XCTAssertTrue(picker.waitForNonExistence(timeout: 15), app.debugDescription)
+      XCTAssertTrue(app.buttons["phone.tab.more"].waitForExistence(timeout: 10))
+      XCTAssertTrue(app.buttons["phone.tab.more"].isHittable, app.debugDescription)
+      XCTAssertFalse(app.descendants(matching: .any)["phone.export.saved"].exists,
+        "Cancelling must not report that a file was saved")
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Import & Export")
+      XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.exists)
+    }
+    openJournal(app)
+    assertJournalAmount("12,34", in: app)
+  }
+
+  @MainActor
   private func saveExportInLocalFiles(_ app: XCUIApplication, prefix: String) -> String {
     openLocalFiles(app)
     let folder = prefix + "-" + UUID().uuidString.prefix(8)

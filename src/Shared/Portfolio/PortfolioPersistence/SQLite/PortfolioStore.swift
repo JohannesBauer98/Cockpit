@@ -34,6 +34,9 @@ public enum StoreError: Error, LocalizedError {
 /// The local SQLite database is authoritative. Each revision is committed atomically.
 public final class PortfolioStore {
   private var db: OpaquePointer?
+  // A hash-checked cache avoids reconstructing the physical tip on every save.
+  // RowStorage verifies it against SQLite inside the write transaction.
+  private var cachedRowState: (reference: Data, document: PortfolioDocument)?
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
   public let url: URL
 
@@ -138,16 +141,24 @@ public final class PortfolioStore {
       let version = try PortfolioSchema.readVersion(db)
       if version < PortfolioSchema.currentVersion {
         try execute(PortfolioSchema.legacyTablesSQL)
-        try execute(PortfolioSchema.snapshotTablesSQL)
+        try execute(RowStorage.schema)
         if try scalar("SELECT count(*) FROM project") != 0 {
           let current = try SnapshotBlocks(db: db).read(projectBlob())
+          try LedgerCommands.validate(current)
+          if version < 4 {
+            try materializeHistory(.history, from: current)
+            try materializeHistory(.redo, from: current)
+          }
+          // Build intervals chronologically. With no redo the physical tip
+          // must be the current document, not the oldest undo target.
+          try migrateHistory(.history, ascending: true)
           let stmt = try prepare("UPDATE project SET document=? WHERE id=1")
           defer { sqlite3_finalize(stmt) }
           try bind(stmt, 1, storeSnapshot(current))
           try step(stmt)
-          try migrateHistory(.history, from: current)
-          try migrateHistory(.redo, from: current)
+          try migrateHistory(.redo, ascending: false)
         }
+        try execute("DROP TABLE IF EXISTS snapshot_parts; DROP TABLE IF EXISTS snapshot_blocks;")
         for version in 1...PortfolioSchema.currentVersion {
           try execute("INSERT OR IGNORE INTO schema_migrations VALUES(\(version),datetime('now'))")
         }
@@ -170,12 +181,20 @@ public final class PortfolioStore {
 
   private func storeSnapshot(_ document: PortfolioDocument) throws -> Data {
     let json = try encodeSnapshotJSON(document)
-    let reference = SnapshotBlocks.reference(to: json)
-    try SnapshotBlocks(db: db).store(json, reference: reference)
+    let reference = RowStorage.reference(to: json)
+    try storeRows(document, reference: reference)
     return reference
   }
 
-  private func migrateHistory(_ table: HistoryTable, from current: PortfolioDocument) throws {
+  private func storeRows(_ document: PortfolioDocument, reference: Data) throws {
+    try RowStorage(db: db).store(document, reference: reference, cached: cachedRowState)
+    cachedRowState = (reference, document)
+  }
+
+  // Legacy v3 deltas depend on the adjacent newer state. Materialize them
+  // transactionally before replaying history in chronological order, keeping
+  // only one full document in memory at a time.
+  private func materializeHistory(_ table: HistoryTable, from current: PortfolioDocument) throws {
     let rows = try prepare("SELECT id FROM \(table.rawValue) ORDER BY id DESC")
     defer { sqlite3_finalize(rows) }
     var ids: [Int64] = []
@@ -204,16 +223,36 @@ public final class PortfolioStore {
       try LedgerCommands.validate(adjacent)
       let update = try prepare("UPDATE \(table.rawValue) SET document=? WHERE id=?")
       defer { sqlite3_finalize(update) }
-      try bind(update, 1, storeSnapshot(adjacent))
+      let packed = packSnapshotBlock(try encodeSnapshotJSON(adjacent))
+      try bind(update, 1, packed.first == 0 ? Data(packed.dropFirst()) : packed)
       sqlite3_bind_int64(update, 2, id)
       try step(update)
+    }
+  }
+
+  private func migrateHistory(_ table: HistoryTable, ascending: Bool) throws {
+    let sql = RowSQL(db)
+    var ids: [Int64] = []
+    try sql.rows("SELECT id FROM \(table.rawValue) ORDER BY id \(ascending ? "ASC" : "DESC")") {
+      ids.append(sqlite3_column_int64($0, 0))
+    }
+    for id in ids {
+      var document: PortfolioDocument?
+      try sql.rows("SELECT document FROM \(table.rawValue) WHERE id=?", [.integer(id)]) {
+        document = try SnapshotBlocks(db: db).read(RowSQL.blob($0, 0))
+      }
+      guard let document else { throw StoreError.invalidData }
+      try LedgerCommands.validate(document)
+      let reference = try storeSnapshot(document)
+      try sql.run("UPDATE \(table.rawValue) SET document=? WHERE id=?", [.blob(reference), .integer(id)])
     }
   }
 
   private func validateExistingSchema(version: Int64) throws {
     var tables = ["'project'", "'history'"]
     if version >= 2 { tables.append("'redo_history'") }
-    if version >= 4 { tables += ["'snapshot_blocks'", "'snapshot_parts'"] }
+    if version == 4 { tables += ["'snapshot_blocks'", "'snapshot_parts'"] }
+    if version >= 5 { tables += ["'row_states'", "'document_fields'", "'quote_series'", "'quote_days'", "'quote_values'"] }
     let count = try scalar(
       "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (\(tables.joined(separator: ",")))")
     guard count == tables.count else { throw StoreError.invalidData }
@@ -265,8 +304,11 @@ public final class PortfolioStore {
     let stmt = try prepare("SELECT document,name,revision FROM project WHERE id=1")
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
+    let reference = data(stmt, 0)
+    let document = try SnapshotBlocks(db: db).read(reference)
+    if reference.starts(with: RowStorage.magic) { cachedRowState = (reference, document) }
     return (
-      try SnapshotBlocks(db: db).read(data(stmt, 0)),
+      document,
       StoreInfo(name: string(stmt, 1), revision: sqlite3_column_int64(stmt, 2))
     )
   }
@@ -285,7 +327,7 @@ public final class PortfolioStore {
   ) throws -> Int64 {
     try LedgerCommands.validate(document)
     let json = try encodeSnapshotJSON(document)
-    let reference = SnapshotBlocks.reference(to: json)
+    let reference = RowStorage.reference(to: json)
     try execute("BEGIN IMMEDIATE")
     do {
       let exists = try scalar("SELECT count(*) FROM project") != 0
@@ -300,7 +342,7 @@ public final class PortfolioStore {
       if let previous, recordHistory {
         try record(.history, description: description, name: old.name, reference: previous)
       }
-      try SnapshotBlocks(db: db).store(json, reference: reference)
+      try storeRows(document, reference: reference)
       let revision = try writeProject(reference, name: name, previousRevision: old.revision)
       try pruneHistory()
       try execute("DELETE FROM redo_history")
@@ -347,14 +389,7 @@ public final class PortfolioStore {
   }
 
   private func collectUnreferencedSnapshots() throws {
-    try execute("""
-      DELETE FROM snapshot_parts WHERE snapshot NOT IN (
-        SELECT document FROM project UNION SELECT document FROM history
-        UNION SELECT document FROM redo_history
-      );
-      DELETE FROM snapshot_blocks
-        WHERE NOT EXISTS (SELECT 1 FROM snapshot_parts WHERE digest=snapshot_blocks.digest);
-      """)
+    try RowStorage(db: db).collect()
   }
   public func history() throws -> [HistoryEntry] {
     let stmt = try prepare("SELECT id,description,created_at FROM history ORDER BY id DESC")
