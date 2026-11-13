@@ -22,6 +22,8 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 
 - **Charts:** Use [AppCharts](../../src/Shared/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. The iPhone overview also follows a horizontal drag and keeps the last selected point when the finger lifts. Use the directional chart overlay so vertical swipes continue to scroll the page. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
 
+- **Chart controls:** Use [ChartControls.swift](../../src/Shared/App/AppCharts/ChartControls.swift) on both platforms. Keep the period menu next to its chart and show the selected period. Custom periods open the same From/To editor with Cancel and Done; apply valid dates together. Report dates apply to the reporting context, while a security's quote window affects only its chart. Use a visible Chart Profiles button where saved profiles apply, including loading and empty states. Give secondary chart actions a light green fill and reserve solid green for the selected chart metric and primary confirmation. Stack controls when their labels do not fit.
+
 - **Pages:** Use `PageTitle` for a fixed heading and `ContextPageTitle` when the heading also selects the current context. Use their action areas for page commands and `MoreActionsMenu` for secondary commands at the scope they affect. Use shared style values for panel insets and page spacing.
 - **Tables:** Use the existing `SortableTable`, `TableColumnSort`, and `TableSortHeader` helpers from [TableSorting.swift](../../src/Shared/App/AppCharts/TableSorting.swift) where sorting is needed. Keep selection and row actions consistent with the owning feature. Format financial columns through the shared formatters and privacy components; verify sort behavior with values hidden.
 - **Dialogs:** Use `SheetLayout` for the shared title, validation message, content, and action footer where it fits the workflow. Keep Cancel and the primary action in that footer, with Escape and Return behavior provided by the shared layout. Reuse the existing [editor host](../../src/macOS/CockpitApp/DesignSystem/NativeEditor.swift) for supported entity editors; new features follow the boundaries in [Add a feature](development.md#add-a-feature).
@@ -115,9 +117,9 @@ let the selected name wrap at large text sizes and announce it as the
 control's accessibility value. Use the brighter phone accent on dark
 surfaces for selected navigation and icon labels.
 
-Keep the iPhone overview focused on the portfolio value. Use an abbreviated
-period button with the full period available to accessibility, remember the
-last period, and put scope selection in Report settings. Show a non-default
+Keep the iPhone overview focused on the portfolio value. Use the shared abbreviated
+period menu with the full period available to accessibility, remember the
+last period, and put scope selection behind the adjacent Report settings button. Show a non-default
 scope as text. Rank the overview's visible holdings by market value in a
 common currency at the report date. Put positions that cannot be valued
 or converted last. Use alphabetical order while financial values are hidden.

@@ -47,8 +47,8 @@ package struct PerformancePage: View {
       subtitle: L10n.text("Performance, returns and income in the selected period.")
     ) {
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 12) { ReportScopePicker(model: model); PeriodPicker(model: model) }
-        VStack(alignment: .trailing, spacing: 8) { ReportScopePicker(model: model); PeriodPicker(model: model) }
+        HStack(spacing: 12) { ReportScopePicker(model: model); if tab != .returns { PeriodPicker(model: model) } }
+        VStack(alignment: .trailing, spacing: 8) { ReportScopePicker(model: model); if tab != .returns { PeriodPicker(model: model) } }
       }
     }
     HStack {
@@ -413,21 +413,13 @@ package struct PerformanceProfilePanel: View {
   package var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
-        PanelTitle(
-          title: L10n.text("Return over Time"),
-          subtitle: L10n.text("Time-weighted return and selected comparisons")
-        ) {
-          HStack(spacing: 8) {
-            if !profiles.isEmpty {
-              ChartProfilePicker(profiles: profiles, selection: $selection)
-                .labelsHidden().frame(maxWidth: 250)
-            }
-            MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Return over Time"))) {
-              Button { showingProfiles = true } label: {
-                Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-              }
-            }
-          }
+        PanelTitle(L10n.text("Return over Time"), L10n.text("Time-weighted return and selected comparisons"))
+        HStack(spacing: 8) {
+          ChartProfilesButton { showingProfiles = true }
+          PeriodPicker(model: model)
+        }
+        if !profiles.isEmpty {
+          ChartProfilePicker(profiles: profiles, selection: $selection).frame(maxWidth: 340)
         }
         if profiles.isEmpty {
           WealthChart(

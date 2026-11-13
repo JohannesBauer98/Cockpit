@@ -64,12 +64,9 @@ package struct DashboardsPage: View {
           Label(L10n.text("Add Dashboard"), systemImage: "plus")
         }
       } options: {
-        MoreActionsMenu(L10n.text("More actions for %@", dashboard.name)) {
-          Button { showingProfiles = true } label: {
-            Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-          }
-        }
+        EmptyView()
       } actions: {
+        ChartProfilesButton { showingProfiles = true }
         Button { editor = EditableItem(row: dashboard) } label: {
           Label(L10n.text("Edit Dashboard"), systemImage: "pencil")
         }
@@ -91,11 +88,7 @@ package struct DashboardsPage: View {
       }
     } else {
       PageTitle(title: "Dashboards", subtitle: L10n.text("Custom views for metrics and charts.")) {
-        MoreActionsMenu(L10n.text("More actions for %@", "Dashboards")) {
-          Button { showingProfiles = true } label: {
-            Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-          }
-        }
+        ChartProfilesButton { showingProfiles = true }
         Button { editor = EditableItem(row: nil) } label: {
           Label(L10n.text("Add Dashboard"), systemImage: "plus")
         }.buttonStyle(.borderedProminent)

@@ -32,11 +32,7 @@ struct PhoneDashboards: View {
           PhoneRow(title: L10n.text("Edit Dashboard"), symbol: "pencil", next: true)
         }.buttonStyle(.plain)
       }
-      Button {
-        push(.chartProfiles(.assets))
-      } label: {
-        PhoneRow(title: L10n.text("Chart Profiles"), symbol: "slider.horizontal.3", next: true)
-      }.buttonStyle(.plain)
+      ChartProfilesButton { push(.chartProfiles(.assets)) }.padding(.horizontal, 13)
       Button {
         push(.dashboardEditor(nil))
       } label: {

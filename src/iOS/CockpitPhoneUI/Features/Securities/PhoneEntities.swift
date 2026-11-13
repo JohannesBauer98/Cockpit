@@ -272,41 +272,23 @@ private struct PhoneSecurityActionLabel: View {
 private struct PhoneSecurityChart: View {
   @Environment(\.hidesFinancialValues) private var hidden
   let security: Security
-  @State private var window: Window = .halfYear
+  @State private var window: QuoteChartWindow
   @State private var inspectedDate: Date?
 
-  private enum Window: Int, CaseIterable, Identifiable {
-    case month = 1, quarter = 3, halfYear = 6, year = 12, all = 0
-
-    var id: Self { self }
-    var title: String {
-      switch self {
-      case .month: L10n.text("1 month")
-      case .quarter: L10n.text("3 months")
-      case .halfYear: L10n.text("6 months")
-      case .year: L10n.text("1 year")
-      case .all: L10n.text("All Time", key: "period.all")
-      }
-    }
-    var compactTitle: String {
-      switch self {
-      case .month: L10n.text("1 mo.")
-      case .quarter: L10n.text("3 mo.")
-      case .halfYear: L10n.text("6 mo.")
-      case .year, .all: title
-      }
-    }
+  init(security: Security) {
+    self.security = security
+    let end = security.prices.compactMap { WorkbenchFormat.day($0.date) }.max()
+      ?? WorkbenchFormat.calendar.startOfDay(for: Date())
+    _window = State(initialValue: QuoteChartWindow(period: .halfYear, ending: end))
   }
 
   var body: some View {
     let history = Dictionary(security.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
     let end = history.keys.max().flatMap { WorkbenchFormat.day($0) }
-    let start = window == .all ? nil : end.flatMap {
-      WorkbenchFormat.calendar.date(byAdding: .month, value: -window.rawValue, to: $0)
-    }.map(WorkbenchFormat.iso)
+    let range = window.range(ending: end)
     let points = history.keys.sorted().compactMap { key -> PriceHistoryChart.Point? in
-      guard start.map({ key >= $0 }) ?? true,
-        let price = history[key], let day = WorkbenchFormat.day(key),
+      guard let price = history[key], let day = WorkbenchFormat.day(key),
+        range?.contains(day) ?? true,
         let decimal = WorkbenchFormat.decimal(price.value) else { return nil }
       let value = NSDecimalNumber(decimal: decimal).doubleValue
       guard value.isFinite else { return nil }
@@ -339,26 +321,22 @@ private struct PhoneSecurityChart: View {
             PriceHistoryChart(points: points, valueLabel: L10n.text("Quote"),
               chartLabel: L10n.text("Historical Quote Chart"), height: 215,
               allowsTouchScrubbing: true, inspectedDate: $inspectedDate)
-              .id(window)
+              .id(window.period)
+              .id(range)
           }
         }
       }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
     }
     .onChange(of: hidden) { inspectedDate = nil }
-    .onChange(of: window) { inspectedDate = nil }
+    .onChange(of: range) { inspectedDate = nil }
   }
 
   private var windowMenu: some View {
-    Menu {
-      Picker(L10n.text("Quote period"), selection: $window) {
-        ForEach(Window.allCases) { Text($0.title).tag($0) }
-      }
-    } label: {
-      PhoneCompactLabel(title: window.compactTitle, symbol: "calendar", compact: true, menuChevron: true)
-    }
-    .accessibilityLabel(L10n.text("Quote period")).accessibilityValue(window.title)
+    ChartPeriodControl(
+      title: L10n.text("Quote period"), periods: ReportPeriod.quoteChoices,
+      period: $window.period, dates: window.customDates
+    ) { window.customDates = $0 }
     .accessibilityIdentifier("phone.security.quote-period")
-    .fixedSize(horizontal: true, vertical: false)
   }
 }
 

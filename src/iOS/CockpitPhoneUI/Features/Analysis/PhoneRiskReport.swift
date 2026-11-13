@@ -35,7 +35,7 @@ struct PhoneRiskReport: View {
       includeSecurities: includeSecurities, benchmarkID: current.isEmpty ? nil : current,
       securityIDs: visibility.visibleSecurityIDs(in: model.document))
     VStack(alignment: .leading, spacing: 15) {
-      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportChartControls(push: push)
       if let overview = model.overview {
         let risk = calculateRisk(overview.timeline)
         let portfolio = RiskReturnSeries.portfolio(overview, name: query.scope.title(in: model.document), risk: risk)

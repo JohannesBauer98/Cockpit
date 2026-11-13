@@ -2351,3 +2351,5 @@
 "No original transactions in this period." = "In diesem Zeitraum gibt es keine Originalbuchungen.";
 
 "Last historical quote" = "Letzter historischer Kurs";
+
+"The start date must be on or before the end date." = "Das Startdatum darf nicht nach dem Enddatum liegen.";
