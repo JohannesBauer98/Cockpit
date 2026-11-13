@@ -104,12 +104,12 @@ jobs:
           persist-credentials: false
       - name: Check native report and import view models
         env:
-          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
         run: python3 tests/macOS/ViewChecks/check.py
       - name: Check optimized native rules for a release tag
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
-          COCKPIT_EXAMPLE_XML: src/reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
         run: python3 tools/check-native.py --configuration release --all-products
       - name: Build and verify the Apple Silicon disk image
         shell: bash

@@ -56,4 +56,4 @@ privacy. Verify the iPhone in English and German, Light and Dark appearance,
 and at a narrow width and larger text size. Record visible interaction evidence
 separately from headless assertions and screenshot captures.
 
-See the [November 2026 workflow verification record](../../src/reference/history/iphone-workflow-verification-2026-11.md) for the dated simulator runs and UI checklists. Simulator coverage does not establish signing, live iCloud transfer, or physical-device accessibility.
+Simulator coverage does not establish signing, live iCloud transfer, or physical-device accessibility.
