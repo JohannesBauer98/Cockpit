@@ -16,8 +16,13 @@ class ReferenceTests(unittest.TestCase):
         self.assertTrue(case.file('input/comdirect-Kauf02').is_file())
 
     def test_relocated_root_preserves_prefixed_fixture_labels(self):
+        from tools.cockpit_tools.reference.example import example_xml_path
+        example = ROOT/'src/reference/fixtures/synthetic.xml'
+        self.assertTrue(example.is_file())
+        self.assertEqual(example_xml_path(None), example)
         for prefix in ('', 'reference/', 'src/reference/'):
-            self.assertEqual(reference_url(prefix+'synthetic.xml'), ROOT/'src/reference/synthetic.xml')
+            for label in ('synthetic.xml', 'fixtures/synthetic.xml'):
+                self.assertEqual(reference_url(prefix+label), example)
             self.assertEqual(reference_url(prefix+'importers/comdirect-Kauf02.txt'),
                              ReferenceCase('pdf/comdirect').file('input/comdirect-Kauf02'))
 

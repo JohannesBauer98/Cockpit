@@ -58,7 +58,7 @@ class NativeToolingTests(unittest.TestCase):
                 self.assertFalse(plan['macos_native'])
                 for shared in ['src/Shared/Portfolio/PortfolioCore/Valuation/DecimalMath.swift',
                                'src/Shared/Importers/PDF/NewBank/Adapter.swift', 'Package.swift',
-                               'tests/Checks/Core/Check.swift', 'src/reference/synthetic.xml',
+                               'tests/Checks/Core/Check.swift', 'src/reference/fixtures/synthetic.xml',
                                'tools/native_checks.py', 'unknown/file']:
                     self.assertTrue(planner.plan([path, shared])['macos_native'])
                 self.assertTrue(planner.plan([path], full=True)['macos_native'])
@@ -92,6 +92,10 @@ class NativeToolingTests(unittest.TestCase):
                 self.assertEqual(bool(old_plan['iphone_unmapped']), bool(new_plan['iphone_unmapped']))
 
     def test_phone_plan_unions_affected_workflows_and_reports_unmapped_paths(self):
+        example = planner.plan(['src/reference/fixtures/synthetic.xml'])
+        self.assertEqual(example['iphone_unmapped'], [])
+        self.assertEqual(example['iphone_tests'], sorted(set(
+            planner.PHONE_SMOKE + planner.PHONE_XML + planner.PHONE_HOLDINGS)))
         holdings = 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'
         pdf = 'src/Shared/Portfolio/PortfolioIO/PDF/PDFImport.swift'
         unmapped = 'src/Shared/NewModule/Unmapped.swift'

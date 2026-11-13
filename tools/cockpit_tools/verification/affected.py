@@ -185,7 +185,7 @@ PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/PhoneBackupPicker.swift', f'{PHONE_UI}/AppShell/PhoneDocuments.swift',
       f'{SHARED_APP}/AppSession/**', f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
      PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_PDF),
-    (('src/reference/synthetic.xml',), PHONE_SMOKE + PHONE_XML + PHONE_HOLDINGS),
+    (('src/reference/fixtures/synthetic.xml',), PHONE_SMOKE + PHONE_XML + PHONE_HOLDINGS),
     ((f'{PHONE_UI}/AppShell/**', f'{PHONE_UI}/DesignSystem/**', 'src/iOS/CockpitPhone/**',
       'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
       *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',

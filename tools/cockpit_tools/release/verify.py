@@ -35,7 +35,7 @@ def run() -> None:
     if not example_path.is_file():
         if example_override:
             raise SystemExit('The selected example XML is missing (COCKPIT_EXAMPLE_XML or VERMOEGEN_EXAMPLE_XML).')
-        raise SystemExit('Example XML is missing: src/reference/synthetic.xml.')
+        raise SystemExit('Example XML is missing: src/reference/fixtures/synthetic.xml.')
     example_hash = sha256(example_path)
     started = datetime.datetime.now(datetime.timezone.utc)
     run_id = started.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]
