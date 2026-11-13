@@ -25,7 +25,7 @@ The [iPhone preview catalog](../../src/iOS/CockpitPhoneUI/Preview/PhonePreviewSc
 ## README screenshots
 
 Use only synthetic data for public images. `tools/prepare-screenshots.py` derives a
-fixed demonstration from the public `src/reference/synthetic.xml` skeleton, with
+fixed demonstration from the public `src/reference/fixtures/synthetic.xml` skeleton, with
 invented fund names, prices, cash flows, allocation targets and dashboard widgets.
 It never reads local portfolios and refuses to overwrite its XML output.
 
