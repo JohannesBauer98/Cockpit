@@ -41,6 +41,6 @@ planner and cache inputs for its implementation path.
 | `python3 tools/build-dmg.py` | Build and verify `dist/Cockpit-<version>-macOS-<architecture>.dmg` from the built app's metadata; `--prebuilt` packages the release build from `check-native.py --all-products` |
 | `python3 tools/release-native.py` | Verify both Swift configurations, build the app, and record a release checkpoint |
 | `python3 tools/package-native.py <new-directory>` | Package a committed checkpoint and its matching app and source |
-| `python3 tools/run-native.py PortfolioCLI <command>` | Run a developer command with the project Swift toolchain |
+| `python3 tools/run-native.py PortfolioChecks` | Run the native check executable directly with the project Swift toolchain; prefer `dev.py check` for registry validation |
 
 `cockpit_tools/macos/build.py` defines the default application version and build number. Both build scripts accept `--version MAJOR.MINOR.PATCH` for a version tag. See the [development guide](../docs/contributing/development.md) for local setup and [CI and releases](../.github/WORKFLOWS.md#package-a-local-release-candidate) for packaging.

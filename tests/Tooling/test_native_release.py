@@ -207,7 +207,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             paths = [
                 'Package.swift', 'src/Shared/Portfolio/PortfolioCore/Example.swift',
                 'src/macOS/CockpitApp/Example.swift', 'src/iOS/CockpitPhoneUI/Example.swift',
-                'src/CLI/main.swift', 'tests/Checks/Core/Example.swift',
+                'tests/Checks/Core/Example.swift',
                 'tests/Unit/PortfolioCoreTests/Example.swift',
                 'tests/macOS/ViewChecks/Example.swift',
                 'tests/iOS/CockpitPhoneUITests/Example.swift',
