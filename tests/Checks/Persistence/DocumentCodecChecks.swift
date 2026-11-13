@@ -23,7 +23,7 @@ func runDocumentCodecChecks() throws -> Int {
     VPPD1{"securityChanges":[],"transactions":{"sourceCount":0,"removed":[],"added":[]},"exchangeRates":{"sourceCount":0,"removed":[],"added":[{"index":0,"value":{"date":"2025-01-02","baseCurrency":"EUR","currency":"USD","rate":"1.02"}}]},"hasExchangeRates":true}
     """.utf8)
   try codecSQL(url, """
-    DROP TABLE snapshot_parts; DROP TABLE snapshot_blocks;
+    DROP TABLE quote_values; DROP TABLE quote_series; DROP TABLE quote_days; DROP TABLE document_fields; DROP TABLE row_states;
     DELETE FROM schema_migrations WHERE version>3;
     UPDATE project SET document=\(try sqlBlob(JSONEncoder().encode(legacy))), revision=7;
     INSERT INTO history(description,created_at,document,name)
@@ -53,11 +53,11 @@ func runDocumentCodecChecks() throws -> Int {
   try store.undo()
   try store.save(updated, name: "Komprimiert")
   let blob = try storedBlob(url, sql: """
-    SELECT payload FROM snapshot_blocks WHERE substr(payload,1,5)=X'5650505A31' ORDER BY length(payload) DESC LIMIT 1
+    SELECT payload FROM document_fields WHERE substr(payload,1,5)=X'5650505A31' ORDER BY length(payload) DESC LIMIT 1
     """)
   try require(
-    try storedBlob(url).starts(with: Data("VPPS1".utf8)) && blob.count < 10_000
-      && store.read() == updated, "Large snapshots are references to losslessly compressed blocks")
+    try storedBlob(url).starts(with: Data("VPPR1".utf8)) && blob.count < 10_000
+      && store.read() == updated, "Large metadata fields are shared losslessly compressed rows")
   try store.undo()
   try require(try store.read() == legacy, "Rückgängig liest alte unkomprimierte Historieneinträge")
   try store.redo()
@@ -77,14 +77,13 @@ func runDocumentCodecChecks() throws -> Int {
   excessiveLength.replaceSubrange(5..<13, with: [UInt8](repeating: 255, count: 8))
   for damaged in [incorrectLength, excessiveLength, Data(blob.prefix(15))] {
     try codecSQL(url, """
-      UPDATE snapshot_blocks SET payload=\(sqlBlob(damaged)) WHERE digest=(
-        SELECT digest FROM snapshot_parts WHERE snapshot=(SELECT document FROM project) LIMIT 1);
+      UPDATE document_fields SET payload=\(sqlBlob(damaged)) WHERE field='properties' AND until IS NULL;
       """)
     var rejected = false
     do { _ = try store.read() } catch StoreError.invalidData { rejected = true }
     try require(rejected, "Beschädigte oder übergroße komprimierte Snapshots werden abgewiesen")
   }
-  return 12 + (try checkCompactHistory(in: directory))
+  return 12 + (try checkCompactHistory(in: directory)) + (try checkRowStorage(in: directory))
 }
 
 private func checkCompactHistory(in directory: URL) throws -> Int {
@@ -103,7 +102,7 @@ private func checkCompactHistory(in directory: URL) throws -> Int {
   })
   seed.properties = ["fixture": payload.base64EncodedString()]
   try store.save(seed, name: "Seed", description: "First snapshot")
-  let initialBytes = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+  let initialBytes = try storedFileBytes(url)
   var augmented = seed
   augmented.securities[0].prices.insert(Price(date: "2025-01-02", value: "2"), at: 1)
   augmented.securities[0].latest = Price(date: "2025-01-06", value: "6")
@@ -122,7 +121,7 @@ private func checkCompactHistory(in directory: URL) throws -> Int {
     latest.securities[0].latest?.value = String(value)
     try store.save(latest, name: "Seed", description: "Live quote")
   }
-  let bytes = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+  let bytes = try storedFileBytes(url)
   try require(
     bytes < initialBytes * 3 && (try store.history().count) == 9,
     "Small quote and booking changes do not each grow SQLite by one full snapshot")
@@ -174,17 +173,24 @@ private func checkCompactHistory(in directory: URL) throws -> Int {
     && reopened.read() == edited, "Mixed edits retain the history limit and discard obsolete redo")
   let compacted = directory.appendingPathComponent("compacted.sqlite")
   try reopened.backup(to: compacted)
-  let compactedBytes = try compacted.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+  let compactedBytes = try storedFileBytes(compacted)
   try require(compactedBytes < initialBytes * 3,
     "Thirty mixed edits share unchanged data after pruning and compact backup")
   try require(try storedBlob(compacted, sql: """
-    SELECT CAST(count(*) AS BLOB) FROM snapshot_blocks
-    WHERE NOT EXISTS (SELECT 1 FROM snapshot_parts WHERE digest=snapshot_blocks.digest)
+    SELECT CAST(count(*) AS BLOB) FROM document_fields
+    WHERE NOT EXISTS (SELECT 1 FROM row_states WHERE id>=since AND (until IS NULL OR id<until))
     """) == Data("0".utf8), "Pruned and replaced revisions leave no unreferenced blocks")
   return 13
 }
 
-private func storedBlob(_ url: URL, sql: String = "SELECT document FROM project WHERE id=1") throws -> Data {
+// URL resource values can be cached across a save; query the filesystem anew.
+private func storedFileBytes(_ url: URL) throws -> Int {
+  let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+  guard let size = attributes[.size] as? NSNumber else { throw StoreError.invalidData }
+  return size.intValue
+}
+
+func storedBlob(_ url: URL, sql: String = "SELECT document FROM project WHERE id=1") throws -> Data {
   var db: OpaquePointer?
   guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
     sqlite3_close(db)
@@ -206,7 +212,7 @@ func sqlBlob(_ data: Data) -> String {
   "X'" + data.map { String(format: "%02x", $0) }.joined() + "'"
 }
 
-private func codecSQL(_ url: URL, _ sql: String) throws {
+func codecSQL(_ url: URL, _ sql: String) throws {
   var db: OpaquePointer?
   guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK else {
     sqlite3_close(db)
