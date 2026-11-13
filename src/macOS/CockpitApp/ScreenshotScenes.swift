@@ -34,16 +34,22 @@ import SwiftUI
     }
   }
 
-  static let scenes: [Scene] = [Scene(id: "launch", section: nil),
-    Scene(id: "portfolio-list", section: nil)]
-    + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
-    + [Scene(id: "walkthrough-overview-month", section: nil),
+  static let scenes: [Scene] = {
+    // Build each group separately to keep Swift's type checking bounded.
+    var scenes: [Scene] = [Scene(id: "launch", section: nil),
+      Scene(id: "portfolio-list", section: nil)]
+    scenes.append(contentsOf: WalkthroughStep.allCases.map {
+      Scene(id: "walkthrough-" + $0.rawValue, section: nil)
+    })
+    scenes.append(contentsOf: [Scene(id: "walkthrough-overview-month", section: nil),
        Scene(id: "walkthrough-overview-narrow", section: nil),
        Scene(id: "walkthrough-overview-empty", section: nil),
        Scene(id: "walkthrough-finish-privacy", section: nil),
-       Scene(id: "walkthrough-analysis-dark", section: nil)]
-    + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
-    + [Scene(id: "security-detail", section: .securities),
+       Scene(id: "walkthrough-analysis-dark", section: nil)])
+    scenes.append(contentsOf: AppSection.allCases.map {
+      Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0)
+    })
+    scenes.append(contentsOf: [Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
        Scene(id: "security-edit", section: .securities),
@@ -51,48 +57,48 @@ import SwiftUI
        Scene(id: "security-edit-privacy", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview),
-       Scene(id: "index-currency-repair", section: .securities)]
-    + ["booking-purchase", "booking-purchase-dark", "booking-purchase-privacy", "booking-sale", "booking-deposit", "transactions-scope"].map {
+       Scene(id: "index-currency-repair", section: .securities)])
+    scenes.append(contentsOf: ["booking-purchase", "booking-purchase-dark", "booking-purchase-privacy", "booking-sale", "booking-deposit", "transactions-scope"].map {
       Scene(id: $0, section: .transactions)
-    }
-    + ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
+    })
+    scenes.append(contentsOf: ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
       Scene(id: $0, section: .groups)
-    }
-    + ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark",
+    })
+    scenes.append(contentsOf: ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark",
        "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive"].map {
       Scene(id: $0, section: .allocation)
-    }
-    + ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
-       "portfolio-empty"].map { Scene(id: $0, section: .accounts) }
-    + ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
+    })
+    scenes.append(contentsOf: ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
+       "portfolio-empty"].map { Scene(id: $0, section: .accounts) })
+    scenes.append(contentsOf: ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
       Scene(id: $0, section: .overview)
-    }
-    + [Scene(id: "sidebar-settings-dark", section: .settings)]
-    + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
+    })
+    scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
+    scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
       Scene(id: $0, section: .payments)
-    }
-    + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
+    })
+    scenes.append(contentsOf: ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
        "classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].map {
       Scene(id: $0, section: .allocation)
-    }
-    + ["classification-picker", "classification-picker-dark"].map {
+    })
+    scenes.append(contentsOf: ["classification-picker", "classification-picker-dark"].map {
       Scene(id: $0, section: .allocation)
-    }
+    })
     // The latest quote appears in the read-only summary. The plot uses only
     // historical quotes, including when a newer or same-day quote exists.
-    + ["security-chart-latest", "security-chart-latest-only", "security-chart-same-date",
+    scenes.append(contentsOf: ["security-chart-latest", "security-chart-latest-only", "security-chart-same-date",
        "security-chart-older-latest", "security-chart-history-only", "security-chart-empty",
        "security-chart-dark", "security-chart-privacy", "security-chart-narrow",
        "security-chart-month", "security-chart-quarter", "security-chart-ytd",
        "security-chart-all", "security-chart-custom", "security-chart-custom-narrow"]
-      .map { Scene(id: $0, section: .securities) }
-    + ["security-selection", "security-selection-dark", "security-selection-privacy",
-       "security-selection-narrow"].map { Scene(id: $0, section: .securities) }
-    + ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
-      .map { Scene(id: $0, section: .transactions) }
-    + ["transactions-date-filter", "transactions-date-filter-narrow"]
-      .map { Scene(id: $0, section: .transactions) }
-    + [Scene(id: "readme-overview", section: .overview),
+      .map { Scene(id: $0, section: .securities) })
+    scenes.append(contentsOf: ["security-selection", "security-selection-dark", "security-selection-privacy",
+       "security-selection-narrow"].map { Scene(id: $0, section: .securities) })
+    scenes.append(contentsOf: ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
+      .map { Scene(id: $0, section: .transactions) })
+    scenes.append(contentsOf: ["transactions-date-filter", "transactions-date-filter-narrow"]
+      .map { Scene(id: $0, section: .transactions) })
+    scenes.append(contentsOf: [Scene(id: "readme-overview", section: .overview),
        Scene(id: "readme-dashboard", section: .dashboards),
        Scene(id: "readme-allocation", section: .allocation),
        Scene(id: "readme-payments", section: .payments),
@@ -100,13 +106,15 @@ import SwiftUI
        Scene(id: "readme-securities", section: .securities),
        Scene(id: "readme-accounts", section: .accounts),
        Scene(id: "readme-journal", section: .transactions),
-       Scene(id: "readme-pdf-import", section: .transfer)]
-    + [Scene(id: "watchlist-long-names", section: .watchlists),
-       Scene(id: "watchlist-narrow", section: .watchlists)]
-    + [Scene(id: "plan-inline", section: .plans),
+       Scene(id: "readme-pdf-import", section: .transfer)])
+    scenes.append(contentsOf: [Scene(id: "watchlist-long-names", section: .watchlists),
+       Scene(id: "watchlist-narrow", section: .watchlists)])
+    scenes.append(contentsOf: [Scene(id: "plan-inline", section: .plans),
        Scene(id: "plan-inline-privacy", section: .plans),
        Scene(id: "settings-narrow", section: .settings),
-       Scene(id: "import-tasks-narrow", section: .transfer)]
+       Scene(id: "import-tasks-narrow", section: .transfer)])
+    return scenes
+  }()
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
