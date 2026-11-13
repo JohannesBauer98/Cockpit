@@ -1,5 +1,11 @@
 # Verification
 
+This is a reference for manual verification. Run these commands yourself or
+explicitly ask the agent to execute the desired scope. Implementation and PR
+creation do not require test runs, builds, screenshots, or an end-of-task
+verification. See the [manual execution policy](development.md#manual-execution-policy).
+Report checks that were not run as pending, without implying they passed.
+
 The [upstream pin](../../tools/oracle/upstream.json) identifies the Portfolio Performance version, source revision and JAR used as the baseline. The independent oracle executes the installed original JAR. The [reference directory](../../src/reference/README.md) contains recorded comparisons and their scope.
 
 ## Check layers
@@ -23,7 +29,7 @@ A filtered check does not establish release verification.
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 tests/macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
 | Development checks | `python3 tools/dev.py check --affected` | All native domain suites when affected and all Mac view suites when Mac is affected, plus Python tooling tests; no app packaging |
-| Feature completion | `python3 tools/dev.py verify` | Uses the local platform plan to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
+| Manual app verification | `python3 tools/dev.py verify` | Uses the local platform plan to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
 | Mac visible smoke test | `python3 tools/dev.py verify --open` | Runs an isolated Mac smoke session when macOS is in scope; press Enter after exercising the workflows to quit the test instance |
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
 | iPhone UI suite | `python3 tools/test-phone.py --create` | Run real interactions across two disposable simulators with the bundled public XML; per-simulator XCTest results record executed scenarios |

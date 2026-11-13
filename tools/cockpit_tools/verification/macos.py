@@ -33,7 +33,7 @@ def run(argv=None):
     run_view_checks(directory, environment)
     # This is deliberately not a cache-only path: the successful build above
     # validated current inputs and produced Cockpit in this same invocation.
-    subprocess.run([sys.executable, 'tools/build-native.py', '--debug', '--prebuilt',
+    subprocess.run([sys.executable, 'tools/build-mac.py', '--debug', '--prebuilt',
                     '--output', str(args.output)], check=True, cwd=ROOT, env=environment)
 
 

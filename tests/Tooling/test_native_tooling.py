@@ -73,14 +73,13 @@ class NativeToolingTests(unittest.TestCase):
             ('tools/test-phone.py', 'iphone/test.py'),
             ('tools/phone_toolchain.py', 'iphone/toolchain.py'),
             ('tools/capture-phone.py', 'iphone/capture.py'),
-            ('tools/build-native.py', 'macos/build.py'),
+            ('tools/build-mac.py', 'macos/build.py'),
             ('tools/native_bundle.py', 'macos/bundle.py'),
             ('tools/native_icon.py', 'macos/icon.py'),
             ('tools/icon.swift', 'macos/icon.swift'),
             ('tools/capture-screenshots.py', 'macos/capture.py'),
             ('tools/build-dmg.py', 'release/dmg.py'),
             ('tools/native_release.py', 'release/evidence.py'),
-            ('tools/native_toolchain.py', 'toolchain.py'),
             ('tools/affected-checks.py', 'verification/affected.py'),
             ('tools/check-native.py', 'verification/native.py'),
             ('tools/verify-mac.py', 'verification/macos.py'),
@@ -120,6 +119,15 @@ class NativeToolingTests(unittest.TestCase):
         self.assertTrue(declared)
         self.assertEqual(set(planner.phone_methods(source)), declared)
         self.assertEqual({test for _, names in planner.PHONE_RULES for test in names}, declared)
+
+    def test_phone_export_presentation_selects_file_workflows(self):
+        selected = planner.plan(['src/iOS/CockpitPhoneUI/AppShell/PhoneRootView.swift'])
+        self.assertFalse(selected['macos'])
+        self.assertTrue(selected['iphone'])
+        for method in ('testLinkedPortfolioSavesBackToSelectedFile', 'testBackupRoundTripThroughFiles',
+                       'testPPXMLRoundTripThroughFilesAndCancelReplacement',
+                       'testPortfolioExportCanBeCancelledAndRetried'):
+            self.assertIn(method, selected['iphone_tests'])
 
     def test_deleted_and_renamed_paths_and_missing_history(self):
         import json
