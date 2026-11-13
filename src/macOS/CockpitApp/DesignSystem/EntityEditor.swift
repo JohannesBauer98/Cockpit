@@ -24,6 +24,7 @@ package struct EntityEditor: View {
   @State private var error: String?
   @State private var deleting = false
   @State private var correctingCurrency = false
+  @State private var showsLatestTickerOverride = false
 
   package init(editor: NativeEditor, session: EditorSession, model: FeatureModel) {
     self.editor = editor
@@ -32,13 +33,15 @@ package struct EntityEditor: View {
     switch editor {
     case .security(let existing, let suggested):
       let row = existing ?? suggested
+      let sources = SecurityQuoteDraft(row)
       _name = State(initialValue: row?.name ?? "")
       _currency = State(initialValue: row?.currency ?? model.document.baseCurrency)
       _note = State(initialValue: row?.note ?? "")
       _isin = State(initialValue: row?.isin ?? "")
       _wkn = State(initialValue: row?.wkn ?? "")
       _ticker = State(initialValue: row?.ticker ?? "")
-      _quoteSource = State(initialValue: SecurityQuoteDraft(row))
+      _quoteSource = State(initialValue: sources)
+      _showsLatestTickerOverride = State(initialValue: !sources.latestQuote.ticker.isEmpty)
       _securityAttributes = State(
         initialValue: SecurityAttributeDraft(
           definitions: model.document.securityAttributeDefinitions ?? [],
@@ -77,8 +80,10 @@ package struct EntityEditor: View {
           name: $name, currency: $currency, note: $note, retired: $retired,
           isEditing: entity.1 != nil, currencies: currencyChoices, error: error,
           cancel: { dismiss() }, submit: save, delete: { deleting = true })
+      } else if case .security(let existing, let suggested) = editor {
+        securityEditor(existing: existing, suggested: suggested)
       } else {
-        standardEditor
+        portfolioEditor
       }
     }
     .sheet(isPresented: $correctingCurrency) {
@@ -95,7 +100,7 @@ package struct EntityEditor: View {
     }
   }
 
-  private var standardEditor: some View {
+  private var portfolioEditor: some View {
     let entityTitle = L10n.legacyText(entity.0)
     return SheetLayout(
       title: L10n.legacyText(entity.1 == nil ? "%@ hinzufügen" : "%@ bearbeiten", entityTitle),
@@ -103,167 +108,255 @@ package struct EntityEditor: View {
       error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: save
     ) {
       TextField("Name", text: $name)
-      if case .portfolio = editor {
-        Picker(L10n.text("Reference Account"), selection: $account) {
-          Text(L10n.text("No Account")).tag("")
-          ForEach(model.document.accounts) { row in
-            Text("\(row.name) · \(row.currency)").tag(row.id)
-          }
-        }
-      } else {
-        TextField(L10n.text("Currency"), text: $currency)
-        if case .security(let existing?, _) = editor,
-          canRepairYahooIndexCurrency(existing, in: model.document) {
-          Button(L10n.text("Correct index currency …")) { correctingCurrency = true }
-          Text(L10n.text("Review existing values before changing the index quote currency."))
-            .font(.caption).foregroundStyle(.secondary)
-        }
-        if case .security(nil, let suggested?) = editor, suggested.currency.isEmpty {
-          Menu(L10n.text("Choose Currency")) {
-            if let base = discoveryCurrency(model.document.baseCurrency) {
-              Button(L10n.text("Use Base Currency %@", base)) { currency = base }
-              Divider()
-            }
-            ForEach(currencyChoices, id: \.self) { code in
-              Button(code) { currency = code }
-            }
-          }
-          Text(L10n.text("Choose the quote currency for this listing or enter a currency code."))
-            .font(.caption).foregroundStyle(.secondary)
-        }
-        if case .security(nil, let suggested?) = editor, let price = suggested.latest {
-          if WorkbenchFormat.trimmed(currency).uppercased() == suggested.currency {
-            LabeledContent(L10n.text("Provided Latest Quote")) {
-              Text(
-                "\(WorkbenchFormat.quote(price.value, suggested.currency)) · \(WorkbenchFormat.dayLabel(price.date))"
-              )
-              .monospacedDigit()
-            }
-          } else {
-            Text(
-              L10n.text(
-                "The provided quote is in %@. Select that currency to use the quote.",
-                suggested.currency)
-            )
-            .font(.caption).foregroundStyle(.secondary)
-          }
+      Picker(L10n.text("Reference Account"), selection: $account) {
+        Text(L10n.text("No Account")).tag("")
+        ForEach(model.document.accounts) { row in
+          Text("\(row.name) · \(row.currency)").tag(row.id)
         }
       }
-      if case .security = editor {
-        TextField("ISIN", text: $isin)
-        TextField("WKN", text: $wkn)
-        if quoteSource.feed == "ECBSDW" {
-          Picker(L10n.text("ECB Data Series"), selection: $ticker) {
-            Text(L10n.text("Please select")).tag("")
-            if !ticker.isEmpty && !ecbQuoteSeries.contains(where: { $0.id == ticker }) {
-              Text(ticker).tag(ticker)
+      TextField(L10n.text("Note"), text: $note, axis: .vertical).lineLimit(2...4)
+      Toggle(L10n.text("Inactive"), isOn: $retired)
+      if entity.1 != nil {
+        Button(L10n.text("Delete %@ …", entityTitle), role: .destructive) { deleting = true }
+      }
+    }
+  }
+
+  private func securityEditor(existing: Security?, suggested: Security?) -> some View {
+    let subtitle = existing.map { security in
+      [security.name, security.ticker].compactMap { $0 }.filter { !$0.isEmpty }
+        .joined(separator: " · ")
+    }
+    return SecurityEditorLayout(
+      title: existing == nil ? L10n.text("Add Security") : L10n.text("Edit security"),
+      subtitle: subtitle, error: error, cancel: { dismiss() }, submit: save
+    ) {
+      VStack(alignment: .leading, spacing: 14) {
+        securitySectionTitle(L10n.text("Security Details"))
+        HStack(alignment: .top, spacing: 12) {
+          securityField(L10n.text("Name"), $name)
+          securityCurrencyField(offerBaseCurrency: existing == nil && suggested?.currency == "")
+            .frame(width: 120)
+        }
+        HStack(alignment: .top, spacing: 12) {
+          securityField("ISIN", $isin)
+          securityField("WKN", $wkn)
+          VStack(alignment: .leading, spacing: 8) { tickerFields }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        currencyContext(existing: existing, suggested: suggested)
+        Divider()
+        securitySectionTitle(L10n.text("Quote sources"))
+        HStack(alignment: .top, spacing: 12) {
+          historicalFeedPicker
+          VStack(alignment: .leading, spacing: 6) {
+            latestFeedPicker
+            if quoteSource.latestQuote.feed.isEmpty {
+              Text(L10n.text("Uses the same source as the price history."))
+                .font(.caption).foregroundStyle(.secondary)
             }
-            ForEach(ecbQuoteSeries) { series in Text(series.title).tag(series.id) }
           }
-          TextField(L10n.text("Data Series ID"), text: $ticker)
-        } else if let pair = quotePairExamples[quoteSource.feed] {
-          TextField(L10n.text("Trading Pair"), text: $ticker, prompt: Text(pair))
-        } else if quoteSource.feed == "TWELVEDATA" {
-          TextField("Ticker", text: $ticker, prompt: Text("AAPL.XNAS"))
-        } else if quoteSource.feed == "LEEWAY" {
-          TextField("Ticker", text: $ticker, prompt: Text("SYMBOL.EXCHANGE"))
-        } else if quoteSource.feed == "EUROSTATHICP" {
-          TextField(
-            L10n.text("Region Code"), text: $ticker, prompt: Text(L10n.text("DE, EA or AT")))
-        } else {
-          TextField("Ticker", text: $ticker)
+          .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        Picker(L10n.text("Quote Provider"), selection: $quoteSource.feed) {
-          if !quoteProviders.contains(where: { $0.0 == quoteSource.feed }) {
-            Text(quoteProviderTitle(quoteSource.feed)).tag(quoteSource.feed)
+        historicalFeedSettings
+        latestFeedSettings
+        Divider()
+        securityAdditionalDetails
+      }
+    }
+  }
+
+  private func securitySectionTitle(_ title: String) -> some View {
+    Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+  }
+
+  private func securityField(_ title: String, _ value: Binding<String>, prompt: Text? = nil) -> some View {
+    BookingField(title) {
+      TextField(title, text: value, prompt: prompt)
+    }
+  }
+
+  private func securityCurrencyField(offerBaseCurrency: Bool) -> some View {
+    BookingField(L10n.text("Currency")) {
+      HStack(spacing: 4) {
+        TextField(L10n.text("Currency"), text: $currency, prompt: Text("EUR"))
+        Menu {
+          if offerBaseCurrency, let base = discoveryCurrency(model.document.baseCurrency) {
+            Button(L10n.text("Use Base Currency %@", base)) { currency = base }
+            Divider()
           }
-          ForEach(quoteProviders, id: \.0) { Text($0.1).tag($0.0) }
+          ForEach(currencyChoices, id: \.self) { code in
+            Button(code) { currency = code }
+          }
+        } label: {
+          Label(L10n.text("Choose Currency"), systemImage: "chevron.down")
+            .labelStyle(.iconOnly)
         }
-        if requiredQuoteKeys.contains(quoteSource.feed),
-          !model.configuredQuoteProviders.contains(quoteSource.feed)
-        {
-          Text(L10n.text("Add the API key for quote updates in Settings."))
-            .font(.caption).foregroundStyle(.secondary)
-        }
-        if usesFeed("COINGECKO") { TextField(L10n.text("CoinGecko Coin ID"), text: $quoteSource.coinID) }
-        if usesFeed("MFAPI") {
-          TextField(L10n.text("MFAPI Scheme Code"), text: $quoteSource.schemeCode)
-          Text(L10n.text("MFAPI quotes are published in Indian rupees (INR)."))
-            .font(.caption).foregroundStyle(.secondary)
-        }
-        if usesFeed("AMFIINDIA") {
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+      }
+    }
+  }
+
+  @ViewBuilder private func currencyContext(existing: Security?, suggested: Security?) -> some View {
+    if let existing,
+      canRepairYahooIndexCurrency(existing, in: model.document) {
+      Button(L10n.text("Correct index currency …")) { correctingCurrency = true }
+      Text(L10n.text("Review existing values before changing the index quote currency."))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if existing == nil, suggested?.currency == "" {
+      Text(L10n.text("Choose the quote currency for this listing or enter a currency code."))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if existing == nil, let suggested, let price = suggested.latest {
+      if WorkbenchFormat.trimmed(currency).uppercased() == suggested.currency {
+        LabeledContent(L10n.text("Provided Latest Quote")) {
           Text(
-            L10n.text(
-              "AMFI provides the latest published fund price in INR for the ISIN. Repeated updates build a quote history."
-            )
+            "\(WorkbenchFormat.quote(price.value, suggested.currency)) · \(WorkbenchFormat.dayLabel(price.date))"
           )
-          .font(.caption).foregroundStyle(.secondary)
+          .monospacedDigit()
         }
-        if usesFeed("SIFTING") {
-          Picker(L10n.text("Sifting Asset Class"), selection: $quoteSource.siftingAssetClass) {
-            if !siftingAssetClasses.contains(where: { $0.0 == quoteSource.siftingAssetClass }) {
-              Text(L10n.text("Imported: %@", quoteSource.siftingAssetClass)).tag(quoteSource.siftingAssetClass)
-            }
-            ForEach(siftingAssetClasses, id: \.0) { Text($0.1).tag($0.0) }
+      } else {
+        Text(
+          L10n.text(
+            "The provided quote is in %@. Select that currency to use the quote.",
+            suggested.currency)
+        )
+        .font(.caption).foregroundStyle(.secondary)
+      }
+    }
+  }
+
+  @ViewBuilder private var tickerFields: some View {
+    if quoteSource.feed == "ECBSDW" {
+      BookingField(L10n.text("ECB Data Series")) {
+        Picker(L10n.text("ECB Data Series"), selection: $ticker) {
+          Text(L10n.text("Please select")).tag("")
+          if !ticker.isEmpty && !ecbQuoteSeries.contains(where: { $0.id == ticker }) {
+            Text(ticker).tag(ticker)
           }
-          Text(
-            L10n.text(
-              "The asset class applies to both historical quotes and the latest quote from Sifting."
-            )
-          )
-          .font(.caption).foregroundStyle(.secondary)
+          ForEach(ecbQuoteSeries) { series in Text(series.title).tag(series.id) }
         }
-        if usesFeed(QuandlQuoteDraft.feed) {
-          TextField(L10n.text("Dataset Code"), text: $quoteSource.quandl.code, prompt: Text("DATABASE/DATASET"))
-          TextField(
-            L10n.text("Optional Closing Price Column"), text: $quoteSource.quandl.close, prompt: Text("Close"))
-          Text(
-            L10n.text(
-              "The dataset code and column name apply to both historical quotes and the latest quote from Nasdaq Data Link."
-            )
-          )
-          .font(.caption).foregroundStyle(.secondary)
+      }
+      securityField(L10n.text("Data Series ID"), $ticker)
+    } else if let pair = quotePairExamples[quoteSource.feed] {
+      securityField(L10n.text("Trading Pair"), $ticker, prompt: Text(pair))
+    } else if quoteSource.feed == "TWELVEDATA" {
+      securityField("Ticker", $ticker, prompt: Text("AAPL.XNAS"))
+    } else if quoteSource.feed == "LEEWAY" {
+      securityField("Ticker", $ticker, prompt: Text("SYMBOL.EXCHANGE"))
+    } else if quoteSource.feed == "EUROSTATHICP" {
+      securityField(
+        L10n.text("Region Code"), $ticker, prompt: Text(L10n.text("DE, EA or AT")))
+    } else {
+      securityField("Ticker", $ticker)
+    }
+  }
+
+  private var historicalFeedPicker: some View {
+    BookingField(L10n.text("Historical Quotes")) {
+      Picker(L10n.text("Historical Quotes"), selection: $quoteSource.feed) {
+        if !quoteProviders.contains(where: { $0.0 == quoteSource.feed }) {
+          Text(quoteProviderTitle(quoteSource.feed)).tag(quoteSource.feed)
         }
-        if quoteURLFeeds.contains(quoteSource.feed) {
-          TextField(L10n.text("HTTPS URL"), text: $quoteSource.feedURL)
-        }
-        if usesFeed("GENERIC_HTML_TABLE") {
-          Section(L10n.text("Optional Table Settings")) {
-            TextField(L10n.text("Date Column (Starting at 1)"), text: $quoteSource.dateColumn)
-            TextField(L10n.text("Price Column (Starting at 1)"), text: $quoteSource.priceColumn)
-            TextField(L10n.text("Date Format"), text: $quoteSource.dateFormat, prompt: Text("dd.MM.yyyy"))
+        ForEach(quoteProviders, id: \.0) { Text($0.1).tag($0.0) }
+      }
+      .frame(maxWidth: .infinity)
+    }
+  }
+
+  @ViewBuilder private var historicalFeedSettings: some View {
+    if requiredQuoteKeys.contains(quoteSource.feed),
+      !model.configuredQuoteProviders.contains(quoteSource.feed)
+    {
+      Text(L10n.text("Add the API key for quote updates in Settings."))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if usesFeed("COINGECKO") { securityField(L10n.text("CoinGecko Coin ID"), $quoteSource.coinID) }
+    if usesFeed("MFAPI") {
+      securityField(L10n.text("MFAPI Scheme Code"), $quoteSource.schemeCode)
+      Text(L10n.text("MFAPI quotes are published in Indian rupees (INR)."))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if usesFeed("AMFIINDIA") {
+      Text(
+        L10n.text(
+          "AMFI provides the latest published fund price in INR for the ISIN. Repeated updates build a quote history."
+        )
+      )
+      .font(.caption).foregroundStyle(.secondary)
+    }
+    if usesFeed("SIFTING") {
+      BookingField(L10n.text("Sifting Asset Class")) {
+        Picker(L10n.text("Sifting Asset Class"), selection: $quoteSource.siftingAssetClass) {
+          if !siftingAssetClasses.contains(where: { $0.0 == quoteSource.siftingAssetClass }) {
+            Text(L10n.text("Imported: %@", quoteSource.siftingAssetClass)).tag(quoteSource.siftingAssetClass)
           }
+          ForEach(siftingAssetClasses, id: \.0) { Text($0.1).tag($0.0) }
         }
-        if quoteSource.feed == "GENERIC-JSON" {
-          TextField(
-            L10n.text("JSON Path to Date"), text: jsonSetting("GENERIC-JSON-DATE"),
-            prompt: Text("$.data[*].date"))
-          TextField(
-            L10n.text("JSON Path to Closing Price"), text: jsonSetting("GENERIC-JSON-CLOSE"),
-            prompt: Text("$.data[*].close"))
-          Text(
-            L10n.text(
-              "JSON paths support fields, array indices, wildcards and basic filters. Quote updates report unsupported expressions."
-            )
-          )
-          .font(.caption).foregroundStyle(.secondary)
-          Section(L10n.text("Optional JSON Settings")) {
-            TextField(
-              L10n.text("Date Format"), text: jsonSetting("GENERIC-JSON-DATE-FORMAT"),
-              prompt: Text("yyyy-MM-dd"))
-            TextField(
-              L10n.text("Time Zone"), text: jsonSetting("GENERIC-JSON-DATE-TIMEZONE"),
-              prompt: Text("Europe/Berlin"))
-            TextField(
-              L10n.text("Locale"), text: jsonSetting("GENERIC-JSON-DATE-LOCALE"),
-              prompt: Text("de_DE"))
-            TextField(
-              L10n.text("Price Factor"), text: jsonSetting("GENERIC-JSON-FACTOR"), prompt: Text("1")
-            )
-            jsonFactorHint
-          }
-        }
-        latestFeedFields
+      }
+      Text(
+        L10n.text(
+          "The asset class applies to both historical quotes and the latest quote from Sifting."
+        )
+      )
+      .font(.caption).foregroundStyle(.secondary)
+    }
+    if usesFeed(QuandlQuoteDraft.feed) {
+      securityField(L10n.text("Dataset Code"), $quoteSource.quandl.code, prompt: Text("DATABASE/DATASET"))
+      securityField(
+        L10n.text("Optional Closing Price Column"), $quoteSource.quandl.close, prompt: Text("Close"))
+      Text(
+        L10n.text(
+          "The dataset code and column name apply to both historical quotes and the latest quote from Nasdaq Data Link."
+        )
+      )
+      .font(.caption).foregroundStyle(.secondary)
+    }
+    if quoteURLFeeds.contains(quoteSource.feed) {
+      securityField(L10n.text("HTTPS URL"), $quoteSource.feedURL)
+    }
+    if usesFeed("GENERIC_HTML_TABLE") {
+      DisclosureGroup(L10n.text("Optional Table Settings")) {
+        securityField(L10n.text("Date Column (Starting at 1)"), $quoteSource.dateColumn)
+        securityField(L10n.text("Price Column (Starting at 1)"), $quoteSource.priceColumn)
+        securityField(L10n.text("Date Format"), $quoteSource.dateFormat, prompt: Text("dd.MM.yyyy"))
+      }
+    }
+    if quoteSource.feed == "GENERIC-JSON" {
+      securityField(
+        L10n.text("JSON Path to Date"), jsonSetting("GENERIC-JSON-DATE"),
+        prompt: Text("$.data[*].date"))
+      securityField(
+        L10n.text("JSON Path to Closing Price"), jsonSetting("GENERIC-JSON-CLOSE"),
+        prompt: Text("$.data[*].close"))
+      Text(
+        L10n.text(
+          "JSON paths support fields, array indices, wildcards and basic filters. Quote updates report unsupported expressions."
+        )
+      )
+      .font(.caption).foregroundStyle(.secondary)
+      DisclosureGroup(L10n.text("Optional JSON Settings")) {
+        securityField(
+          L10n.text("Date Format"), jsonSetting("GENERIC-JSON-DATE-FORMAT"),
+          prompt: Text("yyyy-MM-dd"))
+        securityField(
+          L10n.text("Time Zone"), jsonSetting("GENERIC-JSON-DATE-TIMEZONE"),
+          prompt: Text("Europe/Berlin"))
+        securityField(
+          L10n.text("Locale"), jsonSetting("GENERIC-JSON-DATE-LOCALE"),
+          prompt: Text("de_DE"))
+        securityField(
+          L10n.text("Price Factor"), jsonSetting("GENERIC-JSON-FACTOR"), prompt: Text("1")
+        )
+        jsonFactorHint
+      }
+    }
+  }
+
+  private var securityAdditionalDetails: some View {
+    DisclosureGroup(L10n.text("Additional details")) {
+      VStack(alignment: .leading, spacing: 12) {
         Picker(L10n.text("Trading Calendar"), selection: $quoteSource.calendar) {
           if !marketCalendars.contains(where: { $0.0 == quoteSource.calendar }) {
             Text(L10n.text("Imported: %@", quoteSource.calendar)).tag(quoteSource.calendar)
@@ -271,12 +364,17 @@ package struct EntityEditor: View {
           ForEach(marketCalendars, id: \.0) { Text($0.1).tag($0.0) }
         }
         SecurityAttributeEditor(draft: $securityAttributes, currency: currency)
+        BookingField(L10n.text("Note")) {
+          TextField(L10n.text("Note"), text: $note, axis: .vertical).lineLimit(2...4)
+        }
+        Toggle(L10n.text("Inactive"), isOn: $retired)
+        if entity.1 != nil {
+          Button(L10n.text("Delete %@ …", L10n.text("Security")), role: .destructive) {
+            deleting = true
+          }
+        }
       }
-      TextField(L10n.text("Note"), text: $note, axis: .vertical).lineLimit(2...4)
-      Toggle(L10n.text("Inactive"), isOn: $retired)
-      if entity.1 != nil {
-        Button(L10n.text("Delete %@ …", entityTitle), role: .destructive) { deleting = true }
-      }
+      .padding(.top, 10)
     }
   }
 
@@ -292,9 +390,9 @@ package struct EntityEditor: View {
     ).sorted()
   }
 
-  private var latestFeedFields: some View {
-    Section(L10n.text("Latest Quote")) {
-      Picker(L10n.text("Quote Source"), selection: $quoteSource.latestQuote.feed) {
+  private var latestFeedPicker: some View {
+    BookingField(L10n.text("Latest Quote")) {
+      Picker(L10n.text("Latest Quote"), selection: $quoteSource.latestQuote.feed) {
         Text(L10n.text("Same as Historical Quotes")).tag("")
         if !quoteSource.latestQuote.feed.isEmpty
           && !latestQuoteProviders.contains(where: { $0.0 == quoteSource.latestQuote.feed })
@@ -303,25 +401,42 @@ package struct EntityEditor: View {
         }
         ForEach(latestQuoteProviders, id: \.0) { Text($0.1).tag($0.0) }
       }
-      if latestEffectiveFeed != "MANUAL" {
-        if let pair = quotePairExamples[latestEffectiveFeed] {
-          TextField(
-            L10n.text("Alternate Trading Pair"), text: $quoteSource.latestQuote.ticker, prompt: Text(pair))
-        } else {
-          TextField(L10n.text("Alternate Ticker Symbol"), text: $quoteSource.latestQuote.ticker)
-        }
-        if requiredQuoteKeys.contains(latestEffectiveFeed),
-          !model.configuredQuoteProviders.contains(latestEffectiveFeed)
-        {
-          Text(L10n.text("Add an API key for this source in Settings."))
-            .font(.caption).foregroundStyle(.secondary)
-        }
-      }
-      if quoteURLFeeds.contains(quoteSource.latestQuote.feed) {
-        TextField(L10n.text("HTTPS URL for Latest Quote"), text: $quoteSource.latestQuote.url)
-      }
-      if quoteSource.latestQuote.feed == "GENERIC-JSON" { latestJSONFields }
+      .frame(maxWidth: .infinity)
     }
+  }
+
+  @ViewBuilder private var latestFeedSettings: some View {
+    if latestEffectiveFeed != "MANUAL" {
+      if requiredQuoteKeys.contains(latestEffectiveFeed),
+        !model.configuredQuoteProviders.contains(latestEffectiveFeed)
+      {
+        Text(L10n.text("Add an API key for this source in Settings."))
+          .font(.caption).foregroundStyle(.secondary)
+      }
+    }
+    if quoteURLFeeds.contains(quoteSource.latestQuote.feed) {
+      securityField(L10n.text("HTTPS URL for Latest Quote"), $quoteSource.latestQuote.url)
+    }
+    if quoteSource.latestQuote.feed == "GENERIC-JSON" { latestJSONFields }
+    if latestEffectiveFeed != "MANUAL" {
+      if !quoteSource.latestQuote.feed.isEmpty {
+        latestTickerField
+      } else {
+        DisclosureGroup(
+          L10n.text("Optional ticker override"), isExpanded: $showsLatestTickerOverride
+        ) {
+          latestTickerField.padding(.top, 8)
+        }
+      }
+    }
+  }
+
+  private var latestTickerField: some View {
+    if let pair = quotePairExamples[latestEffectiveFeed] {
+      return securityField(
+        L10n.text("Alternate Trading Pair"), $quoteSource.latestQuote.ticker, prompt: Text(pair))
+    }
+    return securityField(L10n.text("Alternate Ticker Symbol"), $quoteSource.latestQuote.ticker)
   }
 
   @ViewBuilder private var latestJSONFields: some View {
@@ -341,9 +456,9 @@ package struct EntityEditor: View {
   }
 
   private func latestJSONField(_ field: String, label: String) -> some View {
-    TextField(
+    securityField(
       label,
-      text: Binding(
+      Binding(
         get: { quoteSource.latestQuote.json[field, default: ""] },
         set: { quoteSource.latestQuote.json[field] = $0 }))
   }

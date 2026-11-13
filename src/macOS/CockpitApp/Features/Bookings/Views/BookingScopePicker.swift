@@ -76,27 +76,12 @@ struct BookingScopePicker: View {
     Button {
       presented = true
     } label: {
-      HStack(spacing: 10) {
-        Image(systemName: selected.symbol).font(.title3).foregroundStyle(WorkbenchStyle.teal)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(selected.name).font(.body.weight(.medium)).lineLimit(2)
-          Text(selected.detail).font(.caption).foregroundStyle(.secondary)
-        }
-        Spacer(minLength: 4)
-        Image(systemName: "chevron.down").font(.caption).foregroundStyle(.secondary)
-      }
-      .padding(.horizontal, 12).padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 10))
-      .overlay {
-        RoundedRectangle(cornerRadius: 10)
-          .strokeBorder(presented ? WorkbenchStyle.teal : WorkbenchStyle.panelBorder)
-      }
-      .contentShape(Rectangle())
+      BookingFilterLabel(title: selected.name, symbol: selected.symbol, active: scope != .all)
     }
     .buttonStyle(.plain)
     .accessibilityLabel(L10n.text("Accounts & Portfolios"))
     .accessibilityValue(selected.name + ", " + selected.detail)
+    .help(selected.name)
     .popover(isPresented: $presented, arrowEdge: .bottom) {
       BookingScopeMenu(document: document, scope: $scope, onSelect: { presented = false })
     }
