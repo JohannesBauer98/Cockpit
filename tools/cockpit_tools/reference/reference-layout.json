@@ -1,6 +1,7 @@
 {
   "source_commit": "eb38fb89abaa8d2ea92fd1803f2bfde5ac02701b",
   "moves": {
+    "reference/HTML-NOTICE.md": "src/reference/notices/HTML-NOTICE.md",
     "reference/abnamrogroup/.gitattributes": "src/reference/cases/pdf/abnamrogroup/.gitattributes",
     "reference/abnamrogroup/Kontoauszug01.txt": "src/reference/cases/pdf/abnamrogroup/Kontoauszug01.txt",
     "reference/abnamrogroup/Kontoauszug02.txt": "src/reference/cases/pdf/abnamrogroup/Kontoauszug02.txt",
@@ -1396,7 +1397,7 @@
     "reference/import-rejections/traderepublic-Dividende25.txt": "src/reference/cases/pdf/traderepublic-complete/fixtures/Dividende25.txt",
     "reference/import-rejections/traderepublic-Verkauf11.txt": "src/reference/cases/pdf/traderepublic-complete/fixtures/Verkauf11.txt",
     "reference/importers/LICENSE-PP.txt": "src/reference/cases/pdf/LICENSE/LICENSE-PP.txt",
-    "reference/importers/NOTICE.md": "src/reference/IMPORTERS-NOTICE.md",
+    "reference/importers/NOTICE.md": "src/reference/notices/IMPORTERS-NOTICE.md",
     "reference/importers/baaderbank-Dividende01.txt": "src/reference/cases/pdf/baaderbank/baaderbank-Dividende01.txt",
     "reference/importers/baaderbank-Dividende02.txt": "src/reference/cases/pdf/baaderbank/baaderbank-Dividende02.txt",
     "reference/importers/baaderbank-Dividende03.txt": "src/reference/cases/pdf/baaderbank/baaderbank-Dividende03.txt",
@@ -2680,6 +2681,7 @@
     "reference/synthetic.comparison.json": "src/reference/cases/pdf/synthetic/synthetic.comparison.json",
     "reference/synthetic.native.comparison.json": "src/reference/cases/pdf/synthetic/synthetic.native.comparison.json",
     "reference/synthetic.pp-0.90.0.json": "src/reference/cases/pdf/synthetic/synthetic.pp-0.90.0.json",
+    "reference/synthetic.xml": "src/reference/fixtures/synthetic.xml",
     "reference/targobank/.gitattributes": "src/reference/cases/pdf/targobank/.gitattributes",
     "reference/targobank/Ausbuchung01.txt": "src/reference/cases/pdf/targobank/Ausbuchung01.txt",
     "reference/targobank/Dividende01.txt": "src/reference/cases/pdf/targobank/Dividende01.txt",
@@ -4778,6 +4780,16 @@
       "sourceSha256": "60d69ff827d927364a88a62c14f69efbd955bc536ba02e050d56525892bccb34",
       "targetSha256": "70ff990ff63b7875526fc21870ca1cb86e011a7ae3cfbd00286bee128634c353",
       "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
+    },
+    "reference/HTML-NOTICE.md": {
+      "sourceSha256": "0eac64e13742b2eead51c678a0b9790efd954a19a31e6dae286aa604f618862e",
+      "targetSha256": "3d9e86effaa72ec1da88a8535585486de3bcd85f9fc846a998c0a2a6f37077fd",
+      "reason": "Update relative links for the relocated provenance notice; retain attribution, source revisions and historical scope."
+    },
+    "reference/importers/NOTICE.md": {
+      "sourceSha256": "8ac1030974cb95326a4c2bf6411057ef985745fe3c872877c4045526b047d280",
+      "targetSha256": "03242cf61dd087877910a0b114b787c361405a88db233ae9555b4f406870c6b6",
+      "reason": "Update relative links for the relocated provenance notice; retain attribution, source revisions and historical scope."
     }
   }
 }

@@ -32,7 +32,7 @@ A filtered check does not establish release verification.
 | Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
 | Original comparison | `tools/oracle/` and `src/reference/` | The exact inputs, fields, and behaviors recorded per case |
 
-The checks use `src/reference/synthetic.xml` locally and in CI. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.
+The checks use `src/reference/fixtures/synthetic.xml` locally and in CI. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.
 
 Use exact decimal or scaled-integer comparisons for money, shares, and quotes. Use the tolerances documented in each check for IRR, TWR, and other derived values. For a new finance rule, generate the expected result independently with the original PP behavior before comparing native output.
 
@@ -140,7 +140,7 @@ before claiming support.
 The oracle expects the pinned upstream source at `work/pp-0.90.0`, the installed PP 0.90.0 application, and a pinned ECJ compiler for the Java harness. See the [oracle tools](../../tools/oracle) and the reference files for the input, JAR, compiler, harness hashes, and recorded execution time.
 
 ```sh
-python3 tools/oracle/run.py src/reference/synthetic.xml 2025-06-30 2024-12-31
+python3 tools/oracle/run.py src/reference/fixtures/synthetic.xml 2025-06-30 2024-12-31
 python3 tools/oracle/run-pdf.py comdirect src/reference/cases/pdf/comdirect/comdirect-Dividende11.txt
 python3 tools/oracle/run-quotes.py --provider PROVIDER_LATEST src/reference/cases/market/latest-provider-fixtures/latest-provider-fixtures.json
 ```
@@ -175,7 +175,5 @@ The comparison does not modify the baseline or enable an importer. Review each c
 - The [PDF comparison](../../src/reference/cases/evidence/pdf-corpus/native-pdf-corpus.comparison.json) records each accepted, skipped, or protected statement. CSV comparisons exercise the original extractor stage and selected native preview and commit paths. The original CSV file dialog and tokenizer are outside that coverage.
 - The provider comparisons distinguish parser fixtures and simulated HTTP transport from authenticated live requests. Local OAuth tests exercise loopback, state, refresh, cancellation, and races. Browser login and the interactive Keychain flow require a separate check.
 - GUI evidence should identify the tested build, input, and steps. A screenshot or headless view check covers only the layout or behavior it actually exercises. Record the exact interactions separately from the release check counts.
-
-See the [November 2026 Mac verification record](../../src/reference/history/mac-verification-2026-11.md) for the rename and dated import checks.
 
 Historical comparisons can cite `.local/evidence/historical/work/` for logs moved out of the scratch directory. These are the original bytes from the recorded run, not newly generated evidence. Their hashes and execution dates remain unchanged; the files stay local and are not included in source archives.

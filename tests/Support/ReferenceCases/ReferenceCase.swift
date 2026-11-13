@@ -42,7 +42,7 @@ public struct ReferenceCase: Sendable {
     if logicalPath.hasPrefix("/") { return URL(fileURLWithPath: logicalPath) }
     let label = logicalPath.hasPrefix("src/reference/") ? String(logicalPath.dropFirst(4)) : logicalPath
     let path = label.hasPrefix("reference/") ? String(label.dropFirst(10)) : label
-    if path == "synthetic.xml" { return repository.appendingPathComponent("src/reference/synthetic.xml") }
+    if path == "synthetic.xml" || path == "fixtures/synthetic.xml" { return repository.appendingPathComponent("src/reference/fixtures/synthetic.xml") }
     if !FileManager.default.fileExists(atPath: cases.path) { return repository.appendingPathComponent("src/reference/" + path) }
     if let asset = catalog.legacy[path] {
       return ReferenceCase(id: asset.case).file(asset.key)

@@ -23,7 +23,7 @@ def main():
     if DESTINATION.exists():
         raise SystemExit('Demo XML already exists. Choose a fresh screenshot directory before regenerating.')
     # Reuse the public format skeleton, never local portfolio data.
-    root = ET.parse(ROOT / 'src/reference/synthetic.xml').getroot()
+    root = ET.parse(ROOT / 'src/reference/fixtures/synthetic.xml').getroot()
     for name in ('securities', 'accounts', 'portfolios', 'watchlists', 'taxonomies', 'plans', 'dashboards'):
         root.find(name).clear()
     specifications = [('Global Equity Fund', 100, 60), ('European Equity Fund', 80, 40), ('Bond Fund', 50, 70)]

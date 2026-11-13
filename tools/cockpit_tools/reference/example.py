@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Optional
 
 from .. import ROOT
-DEFAULT_EXAMPLE = ROOT / "src/reference" / "synthetic.xml"
+DEFAULT_EXAMPLE = ROOT / "src/reference/fixtures/synthetic.xml"
 
 
 def example_xml_path(override: Optional[str]) -> Path:
