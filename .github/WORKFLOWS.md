@@ -1,6 +1,6 @@
 # Continuous integration and releases
 
-The [native workflow](workflows/native.yml) builds a release when the
+The [macOS release workflow](workflows/macOS.yml) builds a release when the
 repository owner pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
 Pull requests and branch pushes do not start Actions jobs. Run
 `python3 tools/dev.py verify` locally before merging and capture
@@ -9,7 +9,8 @@ when a change needs it.
 
 If a branch protection rule or ruleset for `main` requires the old `native`
 or `screenshots` pull request checks, remove those requirements before
-merging this change. The release gate still requires both platforms to pass.
+merging this change. The release gate requires only the macOS checks; iPhone
+checks run in a separate [manual workflow](#run-the-iphone-checks-on-demand).
 
 ## Start a release
 
@@ -28,18 +29,32 @@ flowchart TD
     Tag --> Auth["Authorize the tag and resolve its commit on main"]
     Auth --> Plan["Linux planning and tooling<br/>Full verification"]
     Plan --> Mac["macOS checks<br/>Optimized checks, DMG and source ZIP"]
-    Plan --> Sim["iPhone simulator<br/>Full UI suite on two simulators"]
-    Plan --> Phone["iPhone device<br/>Unsigned Release build"]
     Mac --> Gate["Release gate: native"]
-    Sim --> Gate
-    Phone --> Gate
     Gate -->|Success| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
 ```
 
-The tag sets the Mac and iPhone device build versions. After all checks
-pass, CI publishes `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and
-`Cockpit-Quellcode.zip` to GitHub Releases. The iPhone jobs verify the app
-without signing or distributing it.
+The tag sets the Mac app version. After all checks pass, CI publishes
+`Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to
+GitHub Releases. The release runs no iPhone checks; a failing iPhone test
+cannot block a Mac release. Local `python3 tools/dev.py verify` still runs the
+affected iPhone tests before a change merges.
+
+## Run the iPhone checks on demand
+
+The [manual iPhone workflow](workflows/iOS-iPhone.yml) runs only when the
+repository owner starts it. It is not part of the release gate, signs nothing
+and produces no installable artifact. Choose:
+
+- `ref`: the branch, tag or commit to check. A `vMAJOR.MINOR.PATCH` tag also
+  sets the device app version.
+- `checks`: `both` (default), `simulator` for the full UI suite on two
+  disposable simulators, or `device` for the unsigned device build.
+- `configuration`: `Release` (default) or `Debug` for the device build.
+
+```sh
+gh workflow run iOS-iPhone.yml -f ref=v0.5.0
+gh workflow run iOS-iPhone.yml -f ref=main -f checks=simulator
+```
 
 To retry a failed release, re-run the original tag workflow in GitHub
 Actions. For a packaging check without publication, use the local commands
@@ -78,9 +93,9 @@ Docker container needs to be running.
 | Jobs | Runner |
 | --- | --- |
 | Tag authorization, planning, tooling, release gate and publication | `ubuntu-24.04` |
-| macOS checks and packaging, iPhone simulator and device builds | `macos-26` (Apple Silicon) |
+| macOS checks and packaging, manual iPhone simulator and device checks | `macos-26` (Apple Silicon) |
 
 Release jobs build on fresh runners without restoring build caches.
-The iPhone simulator job builds once, runs the full suite across two
+The manual iPhone simulator job builds once, runs the full suite across two
 disposable simulators, and retains logs and XCTest results for seven days
 on failure.

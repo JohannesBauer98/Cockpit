@@ -30,6 +30,8 @@ class NativeToolingTests(unittest.TestCase):
             (['src/macOS/CockpitApp/Features/Payments/State/PaymentState.swift'], (True, False, False)),
             (['tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'], (False, True, False)),
             (['src/macOS/Resources/Cockpit.icns'], (True, False, True)),
+            (['.github/workflows/macOS.yml'], (True, False, True)),
+            (['.github/workflows/iOS-iPhone.yml'], (False, True, False)),
             (['src/Shared/App/AppCharts/Chart.swift'], (True, True, False)),
             (['Package.swift'], (True, True, True)),
             (['unknown/new.file'], (True, True, False)),
@@ -218,20 +220,19 @@ class NativeToolingTests(unittest.TestCase):
 
     def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
         successful = ci_result.successful
-        for mac, phone in [('true', 'true'), ('true', 'false'), ('false', 'true'), ('false', 'false')]:
-            passing = ['success', 'success', 'success' if mac == 'true' else 'skipped',
-                       'success' if phone == 'true' else 'skipped', mac, phone]
+        for mac in ['true', 'false']:
+            passing = ['success', 'success', 'success' if mac == 'true' else 'skipped', mac]
             self.assertTrue(successful(*passing))
-            for index in range(4):
+            for index in range(3):
                 for result in ['success', 'failure', 'cancelled', 'skipped', '']:
                     if result == passing[index]:
                         continue
-                    with self.subTest(mac=mac, phone=phone, index=index, result=result):
+                    with self.subTest(mac=mac, index=index, result=result):
                         failed = passing.copy()
                         failed[index] = result
                         self.assertFalse(successful(*failed))
-        self.assertFalse(successful('success', 'success', 'success', 'success', '', 'true'))
-        self.assertFalse(successful('success', 'success', 'success', 'success', 'true', ''))
+        self.assertFalse(successful('success', 'success', 'success', ''))
+        self.assertFalse(successful('success', 'success', 'skipped', ''))
 
     def test_cache_identity_tracks_compiler_sdk_image_and_workspace(self):
         import tempfile
