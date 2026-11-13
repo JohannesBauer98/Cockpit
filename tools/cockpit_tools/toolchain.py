@@ -1,4 +1,4 @@
-"""Shared Swift toolchain for the app, checks, and CLI."""
+"""Shared Swift toolchain for the app and checks."""
 import argparse
 from pathlib import Path
 import hashlib
