@@ -76,6 +76,7 @@ PHONE_DOCUMENTS = (
     'testCloseAndReopenPortfolioFromTheRecentList',
     'testBackupRoundTripThroughFiles',
     'testLinkedPortfolioSavesBackToSelectedFile',
+    'testPortfolioExportCanBeCancelledAndRetried',
 )
 PHONE_OVERVIEW = (
     'testOverviewChartFollowsHorizontalDragAndAllowsVerticalScrolling',
@@ -182,6 +183,7 @@ PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/PhoneSearch.swift', f'{SHARED_APP}/AppPresentation/WorkbenchSearchIndex.swift'),
      ('testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts',)),
     ((f'{PHONE_UI}/AppShell/PhoneCSVExport.swift',), ('testJournalExportsSelectionAndDeletesSelectedRows',)),
+    ((f'{PHONE_UI}/AppShell/PhoneRootView.swift',), PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML),
     ((f'{PHONE_UI}/AppShell/PhoneBackupPicker.swift', f'{PHONE_UI}/AppShell/PhoneDocuments.swift',
       f'{SHARED_APP}/AppSession/**', f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
      PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_PDF),
