@@ -21,6 +21,8 @@ struct SidebarSplitWidth: NSViewRepresentable {
     private var pending = true
     private var applying = false
 
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
       if let split {

@@ -246,7 +246,7 @@ package struct BookingPage: View {
         }
       }
     } label: {
-      BookingFilterLabel(title: title, active: !type.isEmpty)
+      SelectionFieldLabel(title: title, active: !type.isEmpty)
     }
     .menuStyle(.borderlessButton)
     .menuIndicator(.hidden)

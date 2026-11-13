@@ -11,7 +11,7 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
-    "market-data", "quote-refresh", "index-currency-repair",
+    "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "securities-holdings", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "security-new", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
@@ -202,16 +202,31 @@ import PortfolioIO
         route = .holding(PhoneHoldingKey(holding))
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
       case "chart-profiles":
-        _ = model.session.updateDocument("Preview chart profile", statusMessage: nil) {
-          $0.chartProfiles = [ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"))]
+        let document = model.document
+        var comparison = ChartProfileDraft.create(
+          .performance, name: "Benchmark", id: "preview-chart-profile")
+        for security in document.securities.filter({ !$0.prices.isEmpty }).prefix(2) {
+          try ChartProfileDraft.add("[b]Security" + security.id, to: &comparison, in: document)
         }
-        route = .chartProfiles(.assets)
+        _ = model.session.updateDocument("Preview chart profile", statusMessage: nil) {
+          $0.chartProfiles = [comparison,
+            ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
+              id: "preview-asset-profile")]
+        }
+        route = .chartProfiles(.performance)
       case "benchmark": route = .benchmark
       case "risk-return": route = .riskReturn
       case "performance-contributions": route = .performanceBreakdown(.contributions)
       case "performance-income": route = .performanceBreakdown(.income)
       case "performance-securities": route = .performanceBreakdown(.securities)
       case "payments-matrix": route = .paymentsMatrix
+      case "payments-chart-controls":
+        model.valuationDate = WorkbenchFormat.day("2025-12-31")!
+        model.period = .year
+        route = .section(.payments)
+      case "allocation-scope":
+        model.reportScopeSelection = .account(account.id)
+        route = .section(.allocation)
       case "trade-detail":
         let trades = try collectClosedTrades(model.document, options: model.options)
         guard let trade = TradeReportRow.rows(trades).first

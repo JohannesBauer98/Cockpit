@@ -5,6 +5,7 @@ import DesignSystem
 import FeatureBookings
 import FeatureAccounts
 import FeatureAllocation
+import FeatureAnalysis
 import FeatureImports
 import FeatureWalkthrough
 import PortfolioIO
@@ -23,12 +24,13 @@ import SwiftUI
       let narrow = [
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
-        "transactions-date-filter-narrow", "overview-custom-narrow", "performance-chart-controls-dark",
+        "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
+        "performance-chart-controls-dark", "risk-chart-controls-dark",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
       return NSSize(
         width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
-        height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+        height: id == "overview-table-narrow" ? 1150 : narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
           : id.hasPrefix("portfolio-positions") ? 1200
           : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
@@ -37,7 +39,7 @@ import SwiftUI
   static let scenes: [Scene] = {
     // Build each group separately to keep Swift's type checking bounded.
     var scenes: [Scene] = [Scene(id: "launch", section: nil),
-      Scene(id: "portfolio-list", section: nil)]
+      Scene(id: "portfolio-list", section: nil), Scene(id: "portfolio-opening", section: nil)]
     scenes.append(contentsOf: WalkthroughStep.allCases.map {
       Scene(id: "walkthrough-" + $0.rawValue, section: nil)
     })
@@ -50,7 +52,14 @@ import SwiftUI
       Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0)
     })
     scenes.append(Scene(id: "overview-custom-narrow", section: .overview))
+    scenes.append(Scene(id: "overview-table-narrow", section: .overview))
     scenes.append(Scene(id: "performance-chart-controls-dark", section: .performance))
+    scenes.append(Scene(id: "risk-chart-controls-dark", section: .performance))
+    scenes.append(Scene(id: "benchmark-chart-controls", section: .performance))
+    scenes.append(Scene(id: "payments-chart-controls-dark", section: .payments))
+    scenes.append(Scene(id: "allocation-scope", section: .allocation))
+    scenes.append(Scene(id: "chart-profiles", section: .performance))
+    scenes.append(Scene(id: "chart-profiles-dark", section: .performance))
     scenes.append(contentsOf: [Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
@@ -218,7 +227,8 @@ import SwiftUI
         interest.amount = "1.23"
         document.transactions.append(interest)
       }
-      if scene.id.hasPrefix("portfolio-"), let original = document.securities.first,
+      if scene.id.hasPrefix("portfolio-") || scene.id == "overview-table-narrow",
+        let original = document.securities.first,
         let portfolio = document.portfolios.first
       {
         let count = scene.id == "portfolio-empty" ? 0 : scene.id == "portfolio-detail" ? 2 : 23
@@ -243,6 +253,22 @@ import SwiftUI
           DashboardColumn(widgets: [newDashboardWidget(.ttwr), newDashboardWidget(.returnChart),
             newDashboardWidget(.topContributors)]),
         ])]
+      }
+      if scene.id == "performance-chart-controls-dark" {
+        document.chartProfiles = [ChartProfileDraft.create(
+          .performance, name: "Benchmark", id: "screenshot-performance-profile")]
+      }
+      if scene.id.hasPrefix("chart-profiles") {
+        var comparison = ChartProfileDraft.create(
+          .performance, name: "Benchmark", id: "screenshot-chart-profile")
+        for security in document.securities.filter({ !$0.prices.isEmpty }).prefix(3) {
+          try ChartProfileDraft.add("[b]Security" + security.id, to: &comparison, in: document)
+        }
+        document.chartProfiles = [comparison,
+          ChartProfileDraft.create(.performance, name: L10n.text("Portfolio review"),
+            id: "screenshot-portfolio-return"),
+          ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
+            id: "screenshot-portfolio-assets")]
       }
       // Presentation-only fixture state: preserve all original financial inputs.
       if document.watchlists.isEmpty {
@@ -326,6 +352,7 @@ import SwiftUI
       if scene.id.hasPrefix("security-chart-"),
         let first = document.securities.sorted(by: { $0.id < $1.id }).first,
         let index = document.securities.firstIndex(where: { $0.id == first.id }) {
+        // The latest quote labels the visible chart header; the plot still has its own accessible title.
         document.securities[index].latest = Price(date: "2025-12-31", value: "130.25")
         document.securities[index].latestDetails = LatestQuoteDetails(high: "131", low: "129", volume: "2223")
         if scene.id == "security-chart-latest" {
@@ -346,11 +373,11 @@ import SwiftUI
         }
       }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
-      let model = ["launch", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
+      let model = ["launch", "portfolio-opening", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
         : AppModel(store: store)
       if scene.id == "portfolio-list" {
-        model.documentSession.openDatabase(database)
+        model.documentSession.openPreviewDatabase(database)
         model.documentSession.closeDatabase()
       }
       let formatter = ISO8601DateFormatter()
@@ -398,6 +425,8 @@ import SwiftUI
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison") || scene.id == "readme-allocation",
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix") || scene.id == "readme-payments",
+        screenshotPerformanceTab: scene.id == "risk-chart-controls-dark" ? .risk
+          : scene.id == "benchmark-chart-controls" ? .benchmark : .returns,
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish,
         sidebarPreferences: sidebar,
         startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage",
@@ -415,6 +444,17 @@ import SwiftUI
           : scene.id == "security-chart-all" ? .all : .year,
         screenshotBookingDateRange: bookingDateRange)
         .overlay {
+          if scene.id.hasPrefix("chart-profiles") {
+            Color.black.opacity(0.18)
+            ChartProfilesSheet(model: model, initialSet: .performance,
+              initialProfileId: "screenshot-chart-profile", onSave: { _ in })
+              .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
+              .overlay {
+                RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+                  .strokeBorder(WorkbenchStyle.panelBorder)
+              }
+              .shadow(color: .black.opacity(0.20), radius: 16, y: 8)
+          }
           if let pdfPreview {
             Color.black.opacity(0.18)
             PDFImportPreviewSheet(item: pdfPreview, model: model, onCommit: {},
@@ -477,6 +517,17 @@ import SwiftUI
               Spacer()
             }.padding(.leading, 570).padding(.top, 122)
           }
+          if scene.id == "allocation-scope" {
+            VStack {
+              HStack {
+                Spacer()
+                ReportScopeMenu(document: document, scope: .constant(.client))
+                  .clipShape(RoundedRectangle(cornerRadius: 14))
+                  .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+              }
+              Spacer()
+            }.padding(.trailing, 30).padding(.top, 130)
+          }
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)
             IndexCurrencyRepairSheet(model: model)
@@ -526,6 +577,7 @@ import SwiftUI
         }
         .walkthroughGuide(state: walkthroughState, isPresented: walkthroughStep != nil,
           hasOpenDocument: model.databaseReady)
+        .portfolioOpening(scene.id == "portfolio-opening")
         .onChange(of: model.period) { _, _ in
           if walkthroughStep != nil { walkthroughState.recordInteraction("period") }
         }

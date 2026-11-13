@@ -29,21 +29,12 @@ package struct AllocationPage: View {
 
   package var body: some View {
     PageTitle(
-      L10n.text("Allocation"),
-      L10n.text("Market value allocation and classifications of your assets.")
-    )
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 16) {
-        modePicker
-        Spacer(minLength: 12)
-        ReportScopePicker(model: model)
-      }
-      VStack(alignment: .leading, spacing: 10) {
-        modePicker
-        ReportScopePicker(model: model)
-      }
+      title: L10n.text("Allocation"),
+      subtitle: L10n.text("Market value allocation and classifications of your assets.")
+    ) {
+      ReportScopePicker(model: model)
     }
-    .tint(AllocationStyle.accent)
+    modePicker.tint(AllocationStyle.accent)
     if mode == "market" { marketPanel } else { taxonomyPanel }
   }
 

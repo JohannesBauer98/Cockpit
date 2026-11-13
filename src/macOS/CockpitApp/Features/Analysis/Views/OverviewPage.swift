@@ -138,16 +138,10 @@ package struct OverviewHistoryPanel: View {
   package var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 13) {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .top, spacing: 20) {
-            headline
-            Spacer(minLength: 8)
-            chartControls
-          }
-          VStack(alignment: .leading, spacing: 12) {
-            headline
-            chartControls
-          }
+        ChartPanelHeader {
+          headline
+        } controls: {
+          chartControls
         }
         Divider()
         if model.busy && overview == nil {

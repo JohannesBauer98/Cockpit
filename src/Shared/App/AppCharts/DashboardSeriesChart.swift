@@ -12,6 +12,7 @@ package struct DashboardSeriesChart: View {
   package let showYAxis: Bool
   package let height: CGFloat
   package let showsMonetaryTrend: Bool
+  private let isPreview: Bool
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
@@ -26,7 +27,7 @@ package struct DashboardSeriesChart: View {
 
   package init(
     output: DashboardChartOutput, isReturn: Bool, currency: String, showYAxis: Bool = true,
-    height: CGFloat = 190, showsMonetaryTrend: Bool = false
+    height: CGFloat = 190, showsMonetaryTrend: Bool = false, isPreview: Bool = false
   ) {
     self.output = output
     self.isReturn = isReturn
@@ -34,16 +35,22 @@ package struct DashboardSeriesChart: View {
     self.showsMonetaryTrend = showsMonetaryTrend
     self.showYAxis = showYAxis
     self.height = height
+    self.isPreview = isPreview
     let layers = output.plotLayers
     self.layers = layers
-    let values = layers.sorted { $0.paletteIndex < $1.paletteIndex }.flatMap { layer in
-      layer.series.drawsMarks
-        ? layer.series.points.map { SelectedValue(point: $0, layer: layer) }
-        : []
+    if isPreview {
+      pointsByDate = [:]
+      dates = Set(output.series.filter(\.drawsMarks).flatMap { $0.points.map(\.date) }).sorted()
+    } else {
+      let values = layers.sorted { $0.paletteIndex < $1.paletteIndex }.flatMap { layer in
+        layer.series.drawsMarks
+          ? layer.series.points.map { SelectedValue(point: $0, layer: layer) }
+          : []
+      }
+      let grouped = Dictionary(grouping: values, by: { $0.point.date })
+      pointsByDate = grouped
+      dates = grouped.keys.sorted()
     }
-    let grouped = Dictionary(grouping: values, by: { $0.point.date })
-    pointsByDate = grouped
-    dates = grouped.keys.sorted()
   }
 
   private var masksAmounts: Bool { hidesFinancialValues && !isReturn }
@@ -76,7 +83,7 @@ package struct DashboardSeriesChart: View {
         masksAmounts
         ? chartTrendScale(layers.lazy.flatMap { $0.series.points.lazy.map(\.value) })
         : 1
-      let chart = Chart {
+      let marks = Chart {
         ForEach(layers) { layer in
           let series = layer.series
           let stroke =
@@ -131,39 +138,16 @@ package struct DashboardSeriesChart: View {
           ChartSelectionRule(date: date)
         }
       }
-      .chartPointerSelection($selection) { proxy, location, _ in
-        nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
-      }
-      .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
-      .workbenchValueAxis(showLabels: showYAxis && !masksAmounts, format: axisLabel)
-      .frame(height: height)
-      .accessibilityLabel(
-        isReturn ? L10n.text("Return over Time") : L10n.text("Portfolio Value Over Time"))
-      if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
-        chart.chartXScale(range: .plotDimension(padding: 8))
+      if isPreview {
+        plot(marks)
       } else {
-        chart
+        plot(marks.chartPointerSelection($selection) { proxy, location, _ in
+          nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
+        })
+        detailStrip(date: date, selected: selected)
       }
-      ChartDetailStrip(
-        title: selected.isEmpty
-          ? nil : date.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0)) },
-        values: masksAmounts
-          ? []
-          : selected.map { entry in
-            let value = entry.point.value
-            return ChartDetailValue(
-              label: entry.layer.series.label,
-              value: detailValue(value),
-              color: color(entry.layer.series, index: entry.layer.paletteIndex, value: value))
-          }
-      )
-      .onChange(of: dates.first) { _, _ in selection.reset() }
-      .onChange(of: dates.last) { _, _ in selection.reset() }
-      .onChange(of: masksAmounts) { _, _ in selection.reset() }
-      .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
-      .onChange(of: currency) { _, _ in selection.reset() }
     }
-    if output.series.contains(where: { !$0.points.isEmpty }) {
+    if !isPreview && output.series.contains(where: { !$0.points.isEmpty }) {
       LazyVGrid(
         columns: [GridItem(.adaptive(minimum: 112), spacing: 6)], alignment: .leading, spacing: 3
       ) {
@@ -173,6 +157,41 @@ package struct DashboardSeriesChart: View {
       }.font(.caption2)
     }
     DataWarnings(title: L10n.text("Chart Notes"), messages: output.warnings)
+  }
+
+  @ViewBuilder private func plot(_ marks: some View) -> some View {
+    let chart = marks
+      .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
+      .workbenchValueAxis(showLabels: showYAxis && !masksAmounts, format: axisLabel)
+      .frame(height: height)
+      .accessibilityLabel(
+        isReturn ? L10n.text("Return over Time") : L10n.text("Portfolio Value Over Time"))
+    if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
+      chart.chartXScale(range: .plotDimension(padding: 8))
+    } else {
+      chart
+    }
+  }
+
+  private func detailStrip(date: Date?, selected: [SelectedValue]) -> some View {
+    ChartDetailStrip(
+      title: selected.isEmpty
+        ? nil : date.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0)) },
+      values: masksAmounts
+        ? []
+        : selected.map { entry in
+          let value = entry.point.value
+          return ChartDetailValue(
+            label: entry.layer.series.label,
+            value: detailValue(value),
+            color: color(entry.layer.series, index: entry.layer.paletteIndex, value: value))
+        }
+    )
+      .onChange(of: dates.first) { _, _ in selection.reset() }
+      .onChange(of: dates.last) { _, _ in selection.reset() }
+      .onChange(of: masksAmounts) { _, _ in selection.reset() }
+      .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
+      .onChange(of: currency) { _, _ in selection.reset() }
   }
 
   private func axisLabel(_ value: Double) -> String {

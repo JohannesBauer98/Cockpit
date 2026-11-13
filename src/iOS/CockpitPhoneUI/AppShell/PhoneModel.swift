@@ -450,7 +450,7 @@ import PortfolioPersistence
       return
     }
     if let active = session.activeDatabaseURL, PortfolioStore.refersToSameFile(active, entry.url) {
-      session.openDatabase(entry.url)
+      Task { await session.openDatabase(entry.url) }
       return
     }
     guard canReplaceSession() else { return }
@@ -554,7 +554,7 @@ import PortfolioPersistence
       if session.activeDatabaseURL != url.standardizedFileURL { try? FileManager.default.removeItem(at: folder) }
     }
     try Self.copyStandaloneBackup(from: source, to: url)
-    session.openDatabase(url)
+    session.openPreviewDatabase(url)
   }
   #endif
 

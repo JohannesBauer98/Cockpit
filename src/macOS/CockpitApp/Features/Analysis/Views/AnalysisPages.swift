@@ -294,9 +294,9 @@ package struct PerformancePage: View {
   private var benchmarkPanel: some View {
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(
-          title: "Benchmark", subtitle: L10n.text("Compare with a security’s quote history")
-        ) {
+        ChartPanelHeader {
+          PanelTitle("Benchmark", L10n.text("Compare with a security’s quote history"))
+        } controls: {
           Picker(
             L10n.text("Security"),
             selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
@@ -305,7 +305,7 @@ package struct PerformancePage: View {
             ForEach(benchmarks) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
             }
-          }.labelsHidden().frame(maxWidth: 215)
+          }.labelsHidden().frame(width: 215)
         }
         if pending {
           ProgressView().frame(maxWidth: .infinity, minHeight: 130)
@@ -385,11 +385,12 @@ package struct PerformancePage: View {
 
   package init(
     model: FeatureModel, onSecurity: @escaping (String) -> Void,
-    edit: @escaping (PortfolioCore.Transaction) -> Void
+    edit: @escaping (PortfolioCore.Transaction) -> Void, initialTab: AnalysisTab = .returns
   ) {
     self.model = model
     self.onSecurity = onSecurity
     self.edit = edit
+    _tab = State(initialValue: initialTab)
   }
 }
 
@@ -413,13 +414,21 @@ package struct PerformanceProfilePanel: View {
   package var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
-        PanelTitle(L10n.text("Return over Time"), L10n.text("Time-weighted return and selected comparisons"))
-        HStack(spacing: 8) {
-          ChartProfilesButton { showingProfiles = true }
-          PeriodPicker(model: model)
-        }
-        if !profiles.isEmpty {
-          ChartProfilePicker(profiles: profiles, selection: $selection).frame(maxWidth: 340)
+        ChartPanelHeader {
+          PanelTitle(
+            L10n.text("Return over Time"),
+            L10n.text("Time-weighted return and selected comparisons"))
+        } controls: {
+          VStack(alignment: .trailing, spacing: 8) {
+            HStack(spacing: 8) {
+              ChartProfilesButton { showingProfiles = true }
+              PeriodPicker(model: model)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            if !profiles.isEmpty {
+              ChartProfilePicker(profiles: profiles, selection: $selection).frame(maxWidth: 340)
+            }
+          }
         }
         if profiles.isEmpty {
           WealthChart(

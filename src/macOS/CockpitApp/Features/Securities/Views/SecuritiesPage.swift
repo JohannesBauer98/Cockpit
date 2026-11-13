@@ -404,18 +404,10 @@ package struct SecurityDetail: View {
     QuoteUpdateProgress(model: model)
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .center, spacing: 22) {
-            Text(L10n.text("Quote History")).font(.headline).accessibilityAddTraits(.isHeader)
-            latestQuoteSummary
-            Spacer(minLength: 12)
-            quotePeriodPicker
-          }
-          VStack(alignment: .leading, spacing: 12) {
-            PanelTitle(L10n.text("Quote History"))
-            latestQuoteSummary
-            quotePeriodPicker
-          }
+        ChartPanelHeader {
+          latestQuoteSummary
+        } controls: {
+          quotePeriodPicker
         }
         Text(security.prices.isEmpty ? L10n.text("No historical quotes")
           : L10n.text("Historical quotes in %@", security.currency))

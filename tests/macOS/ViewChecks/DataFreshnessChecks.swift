@@ -70,7 +70,7 @@ import PortfolioPersistence
   try expect(model.marketDataActivity == MarketDataActivity()
     && MarketDataActivity.load(database: store.url, directory: directory) == MarketDataActivity(),
     "Replacing a document invalidates old retrieval timestamps")
-  model.openDatabase(other.url)
+  await model.openDatabase(other.url)
   try expect(model.marketDataFreshness == nil && model.marketDataActivity == MarketDataActivity(),
     "Switching portfolio immediately clears the old status and times")
   for _ in 0..<500 where model.busy { try await Task.sleep(for: .milliseconds(10)) }

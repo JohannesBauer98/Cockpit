@@ -3,36 +3,6 @@ import DesignSystem
 import Foundation
 import SwiftUI
 
-/// A single-line trigger shared by the journal's menus and popovers.
-struct BookingFilterLabel: View {
-  let title: String
-  var symbol: String? = nil
-  var active = false
-
-  var body: some View {
-    HStack(spacing: 7) {
-      if let symbol {
-        Image(systemName: symbol).foregroundStyle(WorkbenchStyle.teal)
-          .accessibilityHidden(true)
-      }
-      Text(title).lineLimit(1).truncationMode(.tail)
-      Spacer(minLength: 0)
-      Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
-        .foregroundStyle(.secondary).accessibilityHidden(true)
-    }
-    .padding(.horizontal, 9)
-    .frame(height: 30)
-    .background(
-      active ? WorkbenchStyle.accent.opacity(0.12) : WorkbenchStyle.panel,
-      in: RoundedRectangle(cornerRadius: 6))
-    .overlay {
-      RoundedRectangle(cornerRadius: 6)
-        .strokeBorder(active ? WorkbenchStyle.accent.opacity(0.25) : WorkbenchStyle.panelBorder)
-    }
-    .contentShape(Rectangle())
-  }
-}
-
 struct BookingPeriodFilter: View {
   @Binding var range: ClosedRange<Date>?
   @State private var draft: ClosedRange<Date>?
@@ -52,7 +22,7 @@ struct BookingPeriodFilter: View {
         let start = calendar.date(byAdding: .year, value: -1, to: today) ?? today
         draft = range ?? (start...today)
       } label: {
-        BookingFilterLabel(title: title, symbol: "calendar", active: range != nil)
+        SelectionFieldLabel(title: title, symbol: "calendar", active: range != nil)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(L10n.text("Period"))

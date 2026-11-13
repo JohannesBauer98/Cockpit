@@ -23,9 +23,11 @@ struct PhoneAllocation: View {
     let id: String
   }
   var body: some View {
-    Button { push(.reportSettings) } label: {
-      PhoneCompactLabel(title: model.reportScopeSelection.title(in: model.document), symbol: "scope")
-    }.buttonStyle(.plain)
+    PhoneControlGroup {
+      PhoneReportScopeMenu(document: model.document, selection: $model.reportScopeSelection)
+        .accessibilityIdentifier("phone.allocation.scope")
+      PhoneChartReportSettingsButton { push(.reportSettings) }
+    }
     Picker(L10n.text("View"), selection: $showsClassifications) {
       Text(L10n.text("Market Values")).tag(false)
       Text(L10n.text("Classifications")).tag(true)

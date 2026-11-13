@@ -82,7 +82,11 @@ Open **More → Dashboards** to create a dashboard, configure its widgets and
 preview changes. Columns keep their saved order and appear one below the
 other on iPhone. Use a widget’s actions to move it within or between columns.
 Saved chart profiles are part of the portfolio: choose an asset profile in a
-dashboard widget or a return profile under **Performance**.
+dashboard widget or a return profile under **Performance**. Open **Chart
+Profiles** to choose the chart type and edit its profiles. The preview reflects
+changes to the series before you save. Use each series' menu to move or remove
+it, and **Add Series** to find additional series or benchmarks. Select
+**Cancel** to discard the draft.
 
 Open the **Performance** tab to see the return chart with its period control,
 followed by time-weighted return and IRR. The Overview remembers the last

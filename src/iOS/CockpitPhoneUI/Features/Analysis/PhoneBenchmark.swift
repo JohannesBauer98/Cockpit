@@ -36,16 +36,17 @@ struct PhoneBenchmark: View {
           }.pickerStyle(.inline)
         }.padding(.horizontal, 13).padding(.vertical, 7)
           .accessibilityIdentifier("phone.benchmark.security")
-      }
-      if query.id.isEmpty {
-        PhoneEmpty(title: L10n.text("No Benchmark Selected"), symbol: "chart.line.uptrend.xyaxis",
-          detail: L10n.text("Select a security with quote history."))
-      } else if completed != query || model.reporting {
-        ProgressView(L10n.text("Calculating Chart")).padding(13)
-      } else if let error {
-        PhoneMessages(title: L10n.text("Could Not Calculate Metrics"), messages: [error], symbol: "exclamationmark.triangle")
-      } else if let comparison {
-        PhoneCard {
+
+        Divider()
+        if query.id.isEmpty {
+          PhoneEmpty(title: L10n.text("No Benchmark Selected"), symbol: "chart.line.uptrend.xyaxis",
+            detail: L10n.text("Select a security with quote history."))
+        } else if completed != query || model.reporting {
+          ProgressView(L10n.text("Calculating Chart")).padding(13)
+        } else if let error {
+          PhoneMessages(title: L10n.text("Could Not Calculate Metrics"), messages: [error],
+            symbol: "exclamationmark.triangle")
+        } else if let comparison {
           PhoneRow(title: L10n.text("Benchmark Return in Period"),
             value: WorkbenchFormat.percent(comparison.changePercent, signed: true))
           PhoneRow(title: L10n.text("Annualized Benchmark Return"),
@@ -57,10 +58,10 @@ struct PhoneBenchmark: View {
               .id(query.id).padding(13)
           }
         }
-        if !comparison.warnings.isEmpty {
-          PhoneMessages(title: L10n.text("Benchmark Notes"), messages: comparison.warnings,
-            symbol: "exclamationmark.triangle")
-        }
+      }
+      if completed == query, let comparison, !comparison.warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Benchmark Notes"), messages: comparison.warnings,
+          symbol: "exclamationmark.triangle")
       }
     }.task(id: query) {
       guard !query.id.isEmpty else { return }

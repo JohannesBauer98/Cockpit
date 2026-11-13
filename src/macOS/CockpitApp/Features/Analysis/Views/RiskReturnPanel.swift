@@ -42,22 +42,24 @@ package struct RiskReturnPanel: View {
     let points = series.compactMap { $0.point(returns: returns, measure: measure) }
     Panel {
       VStack(alignment: .leading, spacing: 11) {
-        PanelTitle(
-          L10n.text("Risk and Return"),
-          L10n.text(
-            "Each point shows the volatility and return of a series in the reporting period."))
-        HStack(spacing: 14) {
-          Picker(L10n.text("Return"), selection: $returns) {
-            ForEach(RiskReturnMetric.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-          }.pickerStyle(.segmented).frame(maxWidth: 170)
-          Picker(L10n.text("Risk Measure"), selection: $measure) {
-            ForEach(RiskMeasure.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-          }.frame(maxWidth: 205)
-          Spacer(minLength: 0)
-        }
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 14) { comparisonControls }
-          VStack(alignment: .leading, spacing: 7) { comparisonControls }
+        ChartPanelHeader {
+          PanelTitle(
+            L10n.text("Risk and Return"),
+            L10n.text(
+              "Each point shows the volatility and return of a series in the reporting period."))
+        } controls: {
+          HStack(spacing: 8) {
+            Picker(L10n.text("Return"), selection: $returns) {
+              ForEach(RiskReturnMetric.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+            }.pickerStyle(.segmented).labelsHidden().accessibilityLabel(L10n.text("Return"))
+            ChartSettingsMenu(selection: L10n.legacyText(measure.rawValue)) {
+              Picker(L10n.text("Risk Measure"), selection: $measure) {
+                ForEach(RiskMeasure.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+              }
+              Divider()
+              comparisonControls
+            }
+          }
         }
         if pending || model.busy {
           ProgressView(L10n.text("Calculating Series"))
@@ -106,7 +108,7 @@ package struct RiskReturnPanel: View {
       ForEach(benchmarks) { security in
         Text(assetStatusLabel(security.name, retired: security.retired)).tag(security.id)
       }
-    }.frame(maxWidth: 260)
+    }
     Toggle(L10n.text("Unit Risk Line"), isOn: $showUnitLine)
   }
 

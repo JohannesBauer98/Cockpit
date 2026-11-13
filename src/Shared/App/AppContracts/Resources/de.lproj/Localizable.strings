@@ -262,6 +262,7 @@
 "Chart Notes" = "Diagrammhinweise";
 "Chart Profile" = "Diagrammprofil";
 "Chart Profiles" = "Diagrammprofile";
+"Chart Settings" = "Diagrammeinstellungen";
 "Chart Series" = "Diagrammreihen";
 "Chart Type" = "Diagrammart";
 "Chart" = "Diagramm";
@@ -1001,6 +1002,7 @@
 "Portfolio Valuation Notes" = "Bewertungshinweise zum Depot";
 "Portfolio Value Over Time" = "Vermögensentwicklung";
 "Portfolio Value" = "Vermögen";
+"Portfolio with Reference Account" = "Depot mit Referenzkonto";
 "Portfolio and Accounts" = "Depot und Konten";
 "Portfolio details" = "Depotdetails";
 "Portfolio value" = "Depotwert";
@@ -1028,6 +1030,14 @@
 "Price Limits and Reminders" = "Kurslimits und Wiedervorlagen";
 "Profile Name" = "Profilname";
 "Profile" = "Profil";
+"Profiles" = "Profile";
+"Untitled Profile" = "Unbenanntes Profil";
+"%@ – Copy" = "%@ – Kopie";
+"Manage chart profiles for Performance and Dashboards." = "Diagrammprofile für Performance und Dashboards verwalten.";
+"Create a profile to choose which series appear in the chart." = "Lege ein Profil an, um die Reihen für das Diagramm auszuwählen.";
+"Turn on a series to preview it." = "Aktiviere eine Reihe, um sie in der Vorschau anzuzeigen.";
+"All available series have been added." = "Alle verfügbaren Reihen sind bereits hinzugefügt.";
+"Hidden" = "Ausgeblendet";
 "Profiles are available in dashboards and the return view." = "Profile stehen im Dashboard und in der Renditeansicht zur Auswahl.";
 "Profitable" = "Mit Gewinn";
 "Provided Latest Quote" = "Mitgelieferter letzter Kurs";

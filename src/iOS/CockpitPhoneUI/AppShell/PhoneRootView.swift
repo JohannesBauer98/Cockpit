@@ -245,7 +245,7 @@ private struct PhoneExportRequest: Identifiable {
 
   private var showsTask: Bool {
     switch renderedRoute {
-    case .editBooking, .newLedgerBooking, .newContextBooking, .copyBooking, .review: true
+    case .editBooking, .newLedgerBooking, .newContextBooking, .copyBooking, .review, .chartProfiles: true
     default: false
     }
   }
@@ -666,7 +666,7 @@ private struct PhoneExportRequest: Identifiable {
         onSave: { profile in
           if profile?.set == .performance { selectedPerformanceProfile = profile?.id ?? "" }
           back()
-        }, close: back)
+        })
     case .planRun(let id): PhonePlanRun(id: id, close: back)
     case .rebalancing: PhoneRebalancing(initialTaxonomy: selectedTaxonomy, push: push)
     case .taxonomyEditor(let id):

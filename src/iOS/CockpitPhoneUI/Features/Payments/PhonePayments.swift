@@ -64,7 +64,11 @@ struct PhonePayments: View {
       }
       PhoneDividendRefresh(securityID: nil)
       if completed != query {
-        ProgressView(L10n.text("Calculating Series")).padding(13)
+        if view == .chart {
+          paymentChartCard { ProgressView(L10n.text("Calculating Series")).padding(13) }
+        } else {
+          ProgressView(L10n.text("Calculating Series")).padding(13)
+        }
       } else if let report {
         results(report.payments, matrix: makeMatrix(report.payments, from: report.from, to: report.to))
         if !report.payments.warnings.isEmpty {
@@ -72,8 +76,11 @@ struct PhonePayments: View {
             symbol: "exclamationmark.triangle")
         }
       } else {
-        PhoneMessages(title: L10n.text("Could Not Calculate Payments"),
-          messages: reportError.map { [$0] } ?? [], symbol: "exclamationmark.triangle")
+        if view == .chart {
+          paymentChartCard { paymentError }
+        } else {
+          paymentError
+        }
       }
     }
     .task(id: query) {
@@ -100,29 +107,39 @@ struct PhonePayments: View {
     }
   }
 
+  private var paymentError: some View {
+    PhoneMessages(title: L10n.text("Could Not Calculate Payments"),
+      messages: reportError.map { [$0] } ?? [], symbol: "exclamationmark.triangle")
+  }
+
   @ViewBuilder private var paymentControls: some View {
     Picker(L10n.text("Payment Type"), selection: $mode) {
       ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
     }
     PhoneReportChartControls(push: push)
-    if view != .bookings || mode.usesGross {
-      Menu {
-        if mode.usesGross { Toggle(L10n.text("Gross"), isOn: $gross) }
-        if view == .chart || view == .matrix {
-          Picker(L10n.text("Grouping"), selection: $grouping) {
-            ForEach(PaymentGrouping.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+    if mode.usesGross { Toggle(L10n.text("Gross"), isOn: $gross) }
+  }
+
+  private var groupingPicker: some View {
+    Picker(L10n.text("Grouping"), selection: $grouping) {
+      ForEach(PaymentGrouping.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+    }
+  }
+
+  private func paymentChartCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    PhoneSection(mode.title) {
+      PhoneCard {
+        ChartSettingsMenu(selection: L10n.legacyText(grouping.rawValue)) {
+          groupingPicker
+          if grouping != .year {
+            Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
           }
         }
-        if view == .chart && grouping != .year {
-          Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
-        }
-        if view == .matrix {
-          Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired)
-        }
-      } label: {
-        Image(systemName: "slider.horizontal.3")
-          .frame(minWidth: 44, minHeight: 44)
-      }.accessibilityLabel(L10n.text("More actions for %@", L10n.text("Payments")))
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding([.top, .horizontal], 13)
+        .accessibilityIdentifier("phone.payments.chart-settings")
+        content()
+      }
     }
   }
 
@@ -139,18 +156,27 @@ struct PhonePayments: View {
 
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
     if matrix.totals.isEmpty {
-      PhoneEmpty(title: L10n.text("No Payments in This Period"), symbol: "banknote")
+      if view == .chart {
+        paymentChartCard {
+          PhoneEmpty(title: L10n.text("No Payments in This Period"), symbol: "banknote")
+        }
+      } else {
+        PhoneEmpty(title: L10n.text("No Payments in This Period"), symbol: "banknote")
+      }
     } else {
       switch view {
       case .chart:
-        PhoneSection(mode.title) {
-          PhoneCard {
-            PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
-            PaymentsChart(matrix: matrix, grouping: grouping, currency: report.currency,
-              cumulative: cumulative && grouping != .year).padding(14)
-          }
+        paymentChartCard {
+          PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
+          PaymentsChart(matrix: matrix, grouping: grouping, currency: report.currency,
+            cumulative: cumulative && grouping != .year).padding(14)
         }
       case .matrix:
+        PhoneCard {
+          groupingPicker.padding(13)
+          Divider()
+          Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).padding(13)
+        }
         PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
         PhoneCSVExport(title: L10n.text("Export CSV"), filename: "Cockpit-Payments.csv") {
           matrix.csv(report.currency)
