@@ -45,13 +45,17 @@ package struct PerformancePage: View {
     PageTitle(
       title: "Performance",
       subtitle: L10n.text("Performance, returns and income in the selected period.")
-    ) { ReportScopePicker(model: model) }
+    ) {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) { ReportScopePicker(model: model); PeriodPicker(model: model) }
+        VStack(alignment: .trailing, spacing: 8) { ReportScopePicker(model: model); PeriodPicker(model: model) }
+      }
+    }
     HStack {
       Picker(L10n.text("Analysis"), selection: $tab) {
         ForEach(AnalysisTab.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 385)
       Spacer()
-      PeriodPicker(model: model)
     }
     DataWarnings(
       title: L10n.text("Valuation Notes"), messages: valuationWarnings(model.overview))
@@ -74,6 +78,7 @@ package struct PerformancePage: View {
   private var returnsPanel: some View {
     let overview = model.overview
     return Group {
+      PerformanceProfilePanel(model: model, selection: $profileId)
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(minimum: 145), spacing: 10), count: 3),
         spacing: 10
@@ -94,7 +99,6 @@ package struct PerformancePage: View {
             overview?.invested, overview?.baseCurrency ?? model.document.baseCurrency),
           detail: L10n.text("Open positions as of the valuation date"), symbol: "wallet.bifold")
       }
-      PerformanceProfilePanel(model: model, selection: $profileId)
       if !pending, let attribution { attributionPanel(attribution) }
     }
   }
@@ -106,32 +110,28 @@ package struct PerformancePage: View {
           L10n.text("Performance Contributions"),
           L10n.text("Income, costs and market movements during the period"))
         LazyVGrid(
-          columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], alignment: .leading,
-          spacing: 11
+          columns: [GridItem(.adaptive(minimum: 220), spacing: 20)], alignment: .leading,
+          spacing: 16
         ) {
-          metricDetail(
-            L10n.text("Opening Value"), WorkbenchFormat.money(value.startValue, value.currency))
-          metricDetail(
-            L10n.text("Closing Value"), WorkbenchFormat.money(value.endValue, value.currency))
-          metricDetail(
-            L10n.text("Net External Inflows"),
-            WorkbenchFormat.money(value.netExternalFlows, value.currency))
-          metricDetail(
-            L10n.text("Gross Income"), WorkbenchFormat.money(value.earningsGross, value.currency))
-          metricDetail(L10n.text("Fees"), WorkbenchFormat.money(value.fees, value.currency))
-          metricDetail(L10n.text("Taxes"), WorkbenchFormat.money(value.taxes, value.currency))
-          metricDetail(
-            L10n.text("Realised Capital Gains"),
-            WorkbenchFormat.money(value.realizedGain, value.currency))
-          metricDetail(
-            L10n.text("Unrealised Capital Gains"),
-            WorkbenchFormat.money(value.unrealizedGain, value.currency)
-          )
-          metricDetail(
-            L10n.text("Currency Effect"), WorkbenchFormat.money(value.currencyGain, value.currency))
-          metricDetail(
-            L10n.text("Asset and Currency Effect"),
-            WorkbenchFormat.money(value.investmentAndCurrencyChange, value.currency))
+          VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("Value & flows")).font(.subheadline.weight(.semibold))
+            metricDetail(L10n.text("Opening Value"), WorkbenchFormat.money(value.startValue, value.currency))
+            metricDetail(L10n.text("Closing Value"), WorkbenchFormat.money(value.endValue, value.currency))
+            metricDetail(L10n.text("Net External Inflows"), WorkbenchFormat.money(value.netExternalFlows, value.currency))
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("Income & costs")).font(.subheadline.weight(.semibold))
+            metricDetail(L10n.text("Gross Income"), WorkbenchFormat.money(value.earningsGross, value.currency))
+            metricDetail(L10n.text("Fees"), WorkbenchFormat.money(value.fees, value.currency))
+            metricDetail(L10n.text("Taxes"), WorkbenchFormat.money(value.taxes, value.currency))
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("Market movements")).font(.subheadline.weight(.semibold))
+            metricDetail(L10n.text("Realised Capital Gains"), WorkbenchFormat.money(value.realizedGain, value.currency))
+            metricDetail(L10n.text("Unrealised Capital Gains"), WorkbenchFormat.money(value.unrealizedGain, value.currency))
+            metricDetail(L10n.text("Currency Effect"), WorkbenchFormat.money(value.currencyGain, value.currency))
+            metricDetail(L10n.text("Asset and Currency Effect"), WorkbenchFormat.money(value.investmentAndCurrencyChange, value.currency))
+          }
         }
         DataWarnings(title: L10n.text("Notes"), messages: value.warnings)
       }.padding(14)

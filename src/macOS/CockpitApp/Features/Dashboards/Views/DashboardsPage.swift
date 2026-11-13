@@ -65,14 +65,16 @@ package struct DashboardsPage: View {
         }
       } options: {
         MoreActionsMenu(L10n.text("More actions for %@", dashboard.name)) {
-          Button { editor = EditableItem(row: dashboard) } label: {
-            Label(L10n.text("Edit Dashboard"), systemImage: "pencil")
-          }
           Button { showingProfiles = true } label: {
             Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
           }
         }
-      } actions: { ReportScopePicker(model: model) }
+      } actions: {
+        Button { editor = EditableItem(row: dashboard) } label: {
+          Label(L10n.text("Edit Dashboard"), systemImage: "pencil")
+        }
+        ReportScopePicker(model: model)
+      }
       if !pending, let failure {
         DataWarnings(
           title: L10n.text("Could Not Calculate Dashboard"), messages: [failure])

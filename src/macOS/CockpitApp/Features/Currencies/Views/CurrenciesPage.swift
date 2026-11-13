@@ -1,7 +1,6 @@
 import AppContracts
 import AppInterface
 import AppKit
-import Charts
 import DesignSystem
 import Foundation
 import PortfolioCore
@@ -24,11 +23,9 @@ package struct CurrenciesPage: View {
       if model.exchangeRatesUpdating {
         ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Loading ECB rates"))
       }
-      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Currencies"))) {
-        Button(action: model.updateExchangeRates) {
-          Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
-        }.disabled(model.exchangeRatesUpdating)
-      }
+      Button(action: model.updateExchangeRates) {
+        Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
+      }.disabled(model.exchangeRatesUpdating)
     }
     Picker(L10n.text("Currency view"), selection: $tab) {
       ForEach(CurrencyTab.allCases) { item in

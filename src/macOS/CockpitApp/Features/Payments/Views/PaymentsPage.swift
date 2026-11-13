@@ -22,6 +22,8 @@ package struct PaymentsPage: View {
   @State private var cumulative = false
   @State private var previousPage = 0
   @State private var selectedYear: Int?
+  @State private var selectedPeriod: String?
+  @State private var matrixWidth: CGFloat = 700
   @State private var report: PaymentReport?
   @State private var reportOptions: OverviewOptions?
   @State private var completed: AnalysisKey?
@@ -110,7 +112,11 @@ package struct PaymentsPage: View {
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
     switch view {
     case .chart: chartPanel(matrix, currency: report.currency)
-    case .matrix: matrixPanel(matrix, currency: report.currency)
+    case .matrix:
+      WorkbenchColumns(minimumPrimaryWidth: 700, secondaryWidth: 330) {
+        matrixPanel(matrix, currency: report.currency)
+        periodBookings(report, matrix: matrix)
+      }
     case .calendar: calendarPanel(matrix, currency: report.currency)
     case .bookings:
       let rows = model.document.transactions.filter { matrix.transactionIds.contains($0.id) }
@@ -128,6 +134,59 @@ package struct PaymentsPage: View {
           } else {
             BookingTable(rows: rows, document: model.document, edit: edit)
           }
+        }
+      }
+    }
+  }
+
+  private func periodBookings(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
+    let period = matrix.periods.first { $0.id == selectedPeriod }
+      ?? matrix.periods.last { (matrix.totals[$0.id] ?? .zero) != .zero }
+      ?? matrix.periods.last
+    let interval = period.flatMap {
+      WorkbenchFormat.calendar.dateInterval(of: $0.grouping.component, for: $0.start)
+    }
+    let ids = Set(report.entries.compactMap { entry -> String? in
+      guard let id = entry.transactionId, matrix.transactionIds.contains(id),
+        let day = WorkbenchFormat.day(entry.date), let interval,
+        day >= interval.start, day < interval.end else { return nil }
+      return id
+    })
+    let rows = model.document.transactions.filter { ids.contains($0.id) }
+    return Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        PanelTitle(
+          title: L10n.text("Related Transactions"),
+          subtitle: L10n.text("%@ original transactions for this report", String(rows.count))
+        ) {
+          Picker(L10n.text("Period"), selection: Binding(
+            get: { period?.id ?? "" }, set: { selectedPeriod = $0 })) {
+            ForEach(matrix.periods) { Text($0.label).tag($0.id) }
+          }.frame(maxWidth: 180)
+        }.padding([.top, .horizontal], 14)
+        Text(L10n.text("Original transaction amounts before report weighting and currency conversion."))
+          .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
+        if rows.isEmpty {
+          EmptyPanel(L10n.text("No Related Transactions"),
+            L10n.text("No original transactions in this period."))
+        } else {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+              ForEach(rows) { row in
+                DisclosureGroup {
+                  TransactionInspector(transaction: row, document: model.document, edit: edit)
+                } label: {
+                  VStack(alignment: .leading, spacing: 4) {
+                    Text(WorkbenchFormat.dayLabel(row.date) + " · " + bookingLabel(row.type))
+                      .font(.caption).foregroundStyle(.secondary)
+                    FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
+                      .fontWeight(.medium).monospacedDigit()
+                  }
+                }
+                Divider()
+              }
+            }.padding(14)
+          }.frame(height: 360)
         }
       }
     }
@@ -233,7 +292,8 @@ package struct PaymentsPage: View {
   }
 
   private func matrixPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
-    let pageSize = PaymentMatrixTable.pageSize
+    // Include native cell padding and the asset/total columns when choosing a page.
+    let pageSize = max(1, min(PaymentMatrixTable.pageSize, Int((matrixWidth - 420) / 95)))
     let maxPage = max(0, (matrix.periods.count - 1) / pageSize)
     let page = min(previousPage, maxPage)
     let end = max(0, matrix.periods.count - page * pageSize)
@@ -288,6 +348,13 @@ package struct PaymentsPage: View {
           matrix: matrix, periods: periods, currency: currency,
           securities: model.document.securities, onSecurity: onSecurity)
       }.padding(14)
+    }
+    .background {
+      GeometryReader { geometry in
+        Color.clear.onChange(of: geometry.size.width, initial: true) { _, width in
+          matrixWidth = width
+        }
+      }
     }
   }
 

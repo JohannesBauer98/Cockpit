@@ -22,7 +22,7 @@ package struct SecurityBookingMenu: View {
         }
       } label: {
         Label(L10n.text("Record Transaction"), systemImage: "plus")
-      }
+      }.fixedSize()
     }
   }
 

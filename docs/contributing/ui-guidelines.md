@@ -29,11 +29,71 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
 - **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a wide transaction sheet with details and settlement side by side, an optional note, live validation, and a persistent Cancel/Save footer. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
-- **Journal scope:** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation, mark the selected row with a check, and preserve existing scope and visibility semantics. Place search above the scope, transaction-type, and period filters.
+- **Journal scope:** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation in the popover, mark the selected row with a check, and preserve existing scope and visibility semantics.
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
 
 - **Linked portfolio files:** Keep opening a linked file distinct from importing a backup. Show when saving is in progress, when the file has been written, and when edits stay on the device. Use the existing Mac status bar and the iPhone Portfolio section in Settings. Offer retry on failure and give the recovery entry a clear name in Recent portfolios.
+
+### macOS workbenches
+
+Use WorkbenchColumns for a table with an inspector or a navigator with detail
+content. Supply exactly two children, wrapping multiple views in a stack. Set
+the minimum primary width from the table columns and use a fixed primary
+width only for navigation. Narrow windows stack the same child views, keeping
+editor state and tasks alive. Bound scrolling inspectors so long content does
+not hide the table or confirmation actions.
+
+The securities directory stays full width when selecting rows; open the separate
+security detail through the row menu or primary table action. In the Mac security
+detail, put the latest quote, date and source in the history chart's
+header rather than separate quote cards. Plot only historical quotes; the separate
+latest quote stays in the summary. If no separate latest quote exists, label the
+fallback as the last historical quote.
+Keep daily quote metadata in the same chart panel and retain the historical table.
+Keep the quote summary read-only, without an inline Add/Edit button.
+Keep manual quote updates in the securities directory. The Mac security detail
+header offers booking, investment plan and edit actions. In the editor, group
+editable identity fields under Security Details and show the two quote sources
+side by side. Reveal provider-specific settings when applicable and keep the
+remaining metadata under Additional details. Keep Cancel and Save visible when
+long forms scroll, and use the workbench accent for Save.
+The Mac quote chart offers one month, three months, year to date, trailing year,
+all history and custom dates. Anchor presets to the newest available quote;
+year to date begins on January 1. Custom From/To dates include both endpoints
+and filter the historical series. Keep this selection
+local to the chart, independent of report dates and holdings.
+
+Show a journal inspector only for one visible selected transaction. Use
+TransactionInspector for original amounts and linked counterparts. Keep bulk
+actions and CSV export attached to the visible selection; never infer linkage
+from dates or amounts. Reports link their original transaction IDs and explain
+when those amounts differ from weighted/converted report totals.
+
+In the Mac journal, show the visible count next to the page title. Put search,
+scope, transaction type, period and export on one line above the table when
+there is room. On narrower windows place search above the other filters.
+Show an active custom date range directly on the period button; open From and
+To in a popover and apply the dates together. A separate Clear date filter
+button restores the entire period.
+
+Import task selection reveals one form. Keep backups separate from imports.
+In PDF review, distinguish included files, the inspected transaction, and
+duplicate inclusion. Keep the applied count and revision guards at confirmation.
+Use the existing petrol `WorkbenchStyle.accent` for custom selection fills and
+borders, consistent with the workbench control tint. Set the Mac root accent as
+well as its tint so controls using the accent environment share the same palette.
+Settings categories begin directly with their panels, without a repeated scope
+caption above them. Keep scope explanations in individual controls when needed.
+The portfolio file chooser uses a single list with Open/Locate and secondary
+actions on each row, without a separate detail panel.
+Accounts and portfolios use full-width overview/detail navigation without a
+second account navigator. Watchlist navigation reserves 250 points for names
+and counts. Classification charts retain their original arrangement above the
+full-width actual/target comparison.
+
+The [macOS redesign report](macos-workbench-redesign.md) maps the concepts to
+the implementation and records pending manual UI verification.
 
 ## iPhone patterns
 

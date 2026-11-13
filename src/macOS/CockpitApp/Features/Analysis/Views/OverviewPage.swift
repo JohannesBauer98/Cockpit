@@ -152,13 +152,13 @@ package struct OverviewHistoryPanel: View {
         Divider()
         if model.busy && overview == nil {
           ProgressView(L10n.text("Calculating Asset Performance"))
-            .frame(maxWidth: .infinity, minHeight: 260)
+            .frame(maxWidth: .infinity, minHeight: 200)
         } else {
           WealthChart(
             points: overview?.timeline ?? [], currency: currency, returnSeries: showsReturn,
             valueLabel: L10n.text("Total Assets"),
             chartLabel: L10n.text("Portfolio Value Over Time"),
-            chartHeight: 260)
+            chartHeight: 200)
         }
       }
       .padding(WorkbenchStyle.panelInset)
@@ -166,32 +166,26 @@ package struct OverviewHistoryPanel: View {
   }
 
   private var headline: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(showsReturn ? L10n.text("Time-Weighted Rate of Return") : L10n.text("Total Assets"))
-        .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-        .accessibilityAddTraits(.isHeader)
-      Group {
-        if showsReturn {
-          Text(WorkbenchFormat.percent(overview?.twr, signed: true))
-        } else {
-          FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
-        }
-      }
-      .font(.system(size: 43, weight: .semibold))
-      .monospacedDigit().tracking(-1.15).lineLimit(1).minimumScaleFactor(0.65)
-      Text(
-        showsReturn
-          ? L10n.text("%@ · time-weighted (TTWROR)", model.period.title)
-          : L10n.text(
-            "As of %@ · %@",
-            String(
-              describing: WorkbenchFormat.dayLabel(
-                overview?.date ?? WorkbenchFormat.iso(model.valuationDate))),
-            currency)
-      )
-      .font(.caption).foregroundStyle(.secondary)
+    HStack(alignment: .top, spacing: 24) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text(L10n.text("Total Assets")).font(.subheadline).foregroundStyle(.secondary)
+        FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
+          .font(.system(size: 32, weight: .semibold)).monospacedDigit()
+          .lineLimit(1).minimumScaleFactor(0.65)
+        Text(L10n.text("As of %@ · %@",
+          WorkbenchFormat.dayLabel(overview?.date ?? WorkbenchFormat.iso(model.valuationDate)), currency))
+          .font(.caption).foregroundStyle(.secondary)
+      }.accessibilityElement(children: .combine)
+      Divider().frame(height: 64)
+      VStack(alignment: .leading, spacing: 5) {
+        Text(L10n.text("Time-Weighted Rate of Return")).font(.subheadline).foregroundStyle(.secondary)
+        Text(WorkbenchFormat.percent(overview?.twr, signed: true))
+          .font(.system(size: 32, weight: .semibold)).monospacedDigit()
+          .foregroundStyle(WorkbenchFormat.percentColor(overview?.twr))
+        Text(L10n.text("%@ · time-weighted (TTWROR)", model.period.title))
+          .font(.caption).foregroundStyle(.secondary)
+      }.accessibilityElement(children: .combine)
     }
-    .accessibilityElement(children: .combine)
   }
 
   private var chartControls: some View {

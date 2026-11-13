@@ -143,6 +143,7 @@
 "All holdings" = "Alle Positionen";
 "All securities" = "Alle Wertpapiere";
 "All transactions" = "Alle Buchungen";
+"All transaction types" = "Alle Buchungsarten";
 "All" = "Alle";
 "All-Time High" = "Höchststand";
 "Allocation" = "Allokation";
@@ -171,6 +172,7 @@
 "Annual Total" = "Jahressumme";
 "Annualized Benchmark Return" = "Benchmark annualisiert";
 "Apply all changes" = "Alle Änderungen übernehmen";
+"Apply date filter" = "Anwenden";
 "Apply split" = "Split übernehmen";
 "As of %@ · %@" = "Stand %@ · %@";
 "As of %@ · Excludes reference account" = "Stand %@ · ohne Verrechnungskonto";
@@ -508,6 +510,7 @@
 "Edit latest quote" = "Letzten Kurs bearbeiten";
 "Edit note from %@" = "Notiz vom %@ bearbeiten";
 "Edit security note" = "Wertpapiernotiz bearbeiten";
+"Edit security" = "Wertpapier bearbeiten";
 "Edit selection" = "Auswahl bearbeiten";
 "Edit the details of the new account transaction." = "Bearbeite die Angaben für die neue Kontobuchung.";
 "Edit transaction" = "Buchung bearbeiten";
@@ -1042,6 +1045,9 @@
 "Quote Quality" = "Kursqualität";
 "Quote Source for New Security · %@" = "Kursquelle bei Übernahme · %@";
 "Quote Source" = "Kursquelle";
+"Quote sources" = "Kursquellen";
+"Uses the same source as the price history." = "Verwendet dieselbe Quelle wie der Kursverlauf.";
+"Optional ticker override" = "Abweichender Ticker";
 "Quote Update Notes" = "Hinweise zum Kursabruf";
 "Quote as of" = "Kursstand";
 "Quote currency" = "Kurswährung";
@@ -1961,6 +1967,7 @@
 "Enter a price or switch to the statement amount." = "Gib einen Kurs ein oder wechsle zur Eingabe des Abrechnungsbetrags.";
 "Enter valid shares, price, charges and exchange rate within the supported range." = "Gib gültige Werte für Stückzahl, Kurs, Kosten und Wechselkurs im unterstützten Bereich ein.";
 "Entire period" = "Gesamter Zeitraum";
+"Clear date filter" = "Zeitraum zurücksetzen";
 "Fees · %@" = "Gebühren · %@";
 "Gross value" = "Kurswert";
 "Note · Optional" = "Notiz · Optional";
@@ -2319,3 +2326,28 @@
 
 "Manage App" = "App verwalten";
 "Loading securities…" = "Wertpapiere werden geladen …";
+
+/* macOS workbenches and contextual inspectors */
+"%@ transactions" = "%@ Buchungen";
+"1 transaction" = "1 Buchung";
+"Backup & recovery" = "Sicherung & Wiederherstellung";
+"Details" = "Details";
+"Details for %@" = "Details zu %@";
+"Edit …" = "Bearbeiten …";
+"Historical Quote" = "Historischer Kurs";
+"Income & costs" = "Erträge & Kosten";
+"Linked transactions" = "Verknüpfte Buchungen";
+"Market movements" = "Marktbewegungen";
+"Original transaction amounts before report weighting and currency conversion." = "Ursprüngliche Buchungsbeträge vor Gewichtung und Währungsumrechnung des Berichts.";
+"Original transactions" = "Ursprüngliche Buchungen";
+"Positions CSV" = "Positionen als CSV";
+"Removing this entry keeps the portfolio file on disk." = "Beim Entfernen dieses Eintrags bleibt die Portfoliodatei auf dem Datenträger erhalten.";
+"Review due dates beside the selected plan." = "Prüfe die Fälligkeiten neben dem ausgewählten Sparplan.";
+"Securities CSV" = "Wertpapiere als CSV";
+"Select an investment plan" = "Sparplan auswählen";
+"Statements & transactions" = "Abrechnungen & Buchungen";
+"Value & flows" = "Vermögen & Zahlungsströme";
+
+"No original transactions in this period." = "In diesem Zeitraum gibt es keine Originalbuchungen.";
+
+"Last historical quote" = "Letzter historischer Kurs";
