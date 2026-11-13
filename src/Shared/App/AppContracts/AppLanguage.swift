@@ -31,7 +31,23 @@ package enum AppLanguage: String, CaseIterable, Identifiable {
 }
 
 package enum L10n {
-  private static let translationBundle = AppLanguage.current.translationBundle(in: .module)
+  package static let resourceBundleName = "Cockpit_AppContracts"
+
+  private static let translationBundle = AppLanguage.current.translationBundle(in: resources)
+
+  /// The localization resources of this module.
+  ///
+  /// SwiftPM's command-line `Bundle.module` accessor only searches the application
+  /// root and its own build directory, so a packaged app built elsewhere traps.
+  /// Look in the app's `Contents/Resources` first and keep `Bundle.module` for
+  /// development runs from the build directory.
+  package static let resources: Bundle =
+    packagedResources(in: .main) ?? .module
+
+  package static func packagedResources(in application: Bundle) -> Bundle? {
+    application.url(forResource: resourceBundleName, withExtension: "bundle")
+      .flatMap(Bundle.init(url:))
+  }
 
   package static func text(_ english: String, _ arguments: CVarArg..., key: String? = nil) -> String
   {
