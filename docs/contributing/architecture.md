@@ -47,7 +47,6 @@ targets do not depend on either app.
 | `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
 | `CockpitLauncher` | Thin executable app entry point |
 | `ReferenceCases` | Manifest-backed reference resolver used only by check executables |
-| `PortfolioCLI` | Developer workflows and provider probes |
 | `PortfolioChecks` | Native domain and adapter check registries |
 | `PortfolioViewChecks` | Headless checks of compiled feature state and app services |
 
@@ -102,7 +101,7 @@ See [Import coverage and boundaries](../guides/import-formats.md) for format con
 
 ## Import target boundaries
 
-`ImportKit` depends only on `PortfolioCore` and owns contexts, previews, batch models, reconciliation metadata, exact decimal import helpers and layout normalization. `PDFAdapters` depends only on `ImportKit` and `PortfolioCore`; one aggregate target contains the provider folders and shared legacy layout families. `PortfolioIO` composes its generated registry, selection-time reconciliation and XML-safe document application. Its public imports remain available to app and CLI consumers through re-exports.
+`ImportKit` depends only on `PortfolioCore` and owns contexts, previews, batch models, reconciliation metadata, exact decimal import helpers and layout normalization. `PDFAdapters` depends only on `ImportKit` and `PortfolioCore`; one aggregate target contains the provider folders and shared legacy layout families. `PortfolioIO` composes its generated registry, selection-time reconciliation and XML-safe document application. Its public imports remain available to app and check consumers through re-exports.
 
 The registry generator orders local adapter declarations by explicit priority. Adding a provider does not edit dispatch source or the package manifest. Both check runners and app builds reject a stale registry. Native routing goldens cover every public text sample and record full allowed overlaps independently of financial PP expected values.
 
@@ -125,7 +124,6 @@ src/
   Shared/       Portfolio modules, import adapters and shared app behavior
   macOS/        Mac launcher, interface, features and resources
   iOS/          iPhone Xcode project, interface, resources and preview host
-  CLI/          Developer command-line executable
   reference/    Public fixtures, independent expectations and historical evidence
 tests/
   Unit/         SwiftPM XCTest targets
@@ -147,7 +145,6 @@ docs/           Maintained contributor and product documentation
 | [tests/macOS/ViewChecks/](../../tests/macOS/ViewChecks/README.md) and [tests/iOS/CockpitPhoneUITests/](../../tests/iOS/CockpitPhoneUITests) | Mac view/integration checks and iPhone simulator UI tests. |
 | [tests/Support/ReferenceCases/](../../tests/Support/ReferenceCases/README.md) | Fixture lookup for verification; never linked into the apps. |
 | [src/reference/](../../src/reference/README.md) | Public verification inputs and historical evidence; outside Swift source targets. |
-| [src/CLI/](../../src/CLI/README.md) | Developer executable. |
 | [NOTICE](../../NOTICE) | Bundled licensing and attribution. |
 
 For an import, put the parser under Shared, its common preview and destination state under
