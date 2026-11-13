@@ -37,7 +37,7 @@ only when creating a dashboard.
 | 14 Investment plans | Native selection and inline due dates. Check precedes Generate; revisions invalidate the checked preview. |
 | 15 Import/export | Task tiles reveal the selected form; transaction formats remain available. Backup/recovery has its own panel. |
 | 16 PDF review | Files left; transactions and full details right. Review scrolls independently of confirmation. Duplicate grouping, linked entries, counts and document-stamp checks retained. |
-| 17 Currencies | Visible ECB refresh and optional converter beside history; dedicated converter tab retained. |
+| 17 Currencies | Visible ECB refresh, full-width rate history, and a separate converter tab. |
 | 18 Settings | General, Portfolio, Providers and History navigation. Global cost-basis preference under General; base currency/rates remain portfolio-specific. Secure credentials retained. |
 | 19 Portfolio chooser | Single full-width list after feedback, with Open/Locate and a row action menu. Removing an entry does not delete its database. |
 | 20 Dashboard editor | Separate library/settings surface, tinted selected cards and existing strong border. Drag/drop, accessible actions, live preview and save validation retained. |
@@ -289,3 +289,56 @@ UI checklist: **Components and patterns — Verified (source review)**, shared
 history plot and summary retained. **Languages and values — Verified (source
 review)**, no new copy or formatting. **Privacy, Content states, Layout and
 access — Open**, runtime checks not run. No new build, tests or captures.
+
+## Security editor and detail actions
+
+The Mac editor now puts name and currency above the identifier row, then shows
+the historical and latest quote sources side by side. Provider-specific fields,
+imported source choices and manual currency entry remain available. Additional
+details holds the calendar, attributes, notes, status and delete action.
+The existing draft validation and commit path are unchanged. The iPhone
+retains its existing native editor and quote-update workflow.
+
+Removed the quote-update action from the Mac security detail header. The
+directory retains its existing update actions.
+
+- **Components and patterns — Verified (source review):** Reused labeled fields,
+  the workbench accent, privacy notice and standard keyboard shortcuts.
+- **Languages and values — Verified (source review):** Added German strings and
+  retained the existing formatting and validation paths.
+- **Privacy, Content states, Layout and access — Open:** Added editor scenes,
+  including dark mode and privacy. Runtime verification is pending.
+
+No build, tests, app launch or screenshot capture was run for this follow-up.
+
+## Compact booking journal filters
+
+Use one Mac journal heading with a live result count. Place search, the
+searchable scope picker, transaction type, period and export immediately
+above the table. Stack the controls when horizontal space is limited.
+The period button shows the applied range and opens a bounded From/To editor;
+Cancel preserves the applied range, and Clear date filter removes only that
+filter. The journal still receives an inclusive day range. The iPhone retains
+its own compact journal filter workflow.
+
+- **Components and patterns — Verified (source review):** Reused search,
+  the scope popover, the journal table and the export menu.
+- **Languages and values — Verified (source review):** Localized labels and
+  counts; reused the existing day formatter.
+- **Privacy, Content states, Layout and access — Open:** Existing search
+  privacy guards and empty states retained. Added wide and narrow active
+  period scenes. Runtime verification is pending.
+
+No build, tests, app launch or screenshot capture was run for this follow-up.
+
+## Full-width exchange-rate history
+
+Removed the Mac checkbox and split layout for showing the converter alongside
+the chart. Exchange-rate history fills the page; the converter is available
+in its own tab. The conversion logic, quote refresh, and CSV export are
+unchanged. The iPhone already uses separate history and converter views.
+
+UI checklist: **Components and patterns, Languages and values — Verified
+(source review)**, existing tabs and panels retained and unused copy removed.
+**Privacy, Content states, Layout and access — Open**; the currencies scene
+includes synthetic observations for review. No build, tests, or capture run.

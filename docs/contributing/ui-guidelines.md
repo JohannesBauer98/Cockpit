@@ -29,7 +29,7 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
 - **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a wide transaction sheet with details and settlement side by side, an optional note, live validation, and a persistent Cancel/Save footer. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
-- **Journal scope:** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation, mark the selected row with a check, and preserve existing scope and visibility semantics. Place search above the scope, transaction-type, and period filters.
+- **Journal scope:** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation in the popover, mark the selected row with a check, and preserve existing scope and visibility semantics.
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
 
@@ -52,6 +52,12 @@ latest quote stays in the summary. If no separate latest quote exists, label the
 fallback as the last historical quote.
 Keep daily quote metadata in the same chart panel and retain the historical table.
 Keep the quote summary read-only, without an inline Add/Edit button.
+Keep manual quote updates in the securities directory. The Mac security detail
+header offers booking, investment plan and edit actions. In the editor, group
+editable identity fields under Security Details and show the two quote sources
+side by side. Reveal provider-specific settings when applicable and keep the
+remaining metadata under Additional details. Keep Cancel and Save visible when
+long forms scroll, and use the workbench accent for Save.
 The Mac quote chart offers one month, three months, year to date, trailing year,
 all history and custom dates. Anchor presets to the newest available quote;
 year to date begins on January 1. Custom From/To dates include both endpoints
@@ -63,6 +69,13 @@ TransactionInspector for original amounts and linked counterparts. Keep bulk
 actions and CSV export attached to the visible selection; never infer linkage
 from dates or amounts. Reports link their original transaction IDs and explain
 when those amounts differ from weighted/converted report totals.
+
+In the Mac journal, show the visible count next to the page title. Put search,
+scope, transaction type, period and export on one line above the table when
+there is room. On narrower windows place search above the other filters.
+Show an active custom date range directly on the period button; open From and
+To in a popover and apply the dates together. A separate Clear date filter
+button restores the entire period.
 
 Import task selection reveals one form. Keep backups separate from imports.
 In PDF review, distinguish included files, the inspected transaction, and

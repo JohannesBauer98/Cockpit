@@ -1,7 +1,6 @@
 import AppContracts
 import AppInterface
 import AppKit
-import Charts
 import DesignSystem
 import Foundation
 import PortfolioCore
@@ -14,7 +13,6 @@ package struct CurrenciesPage: View {
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
   @State private var tab: CurrencyTab = .history
-  @State private var showsConverter = false
 
   package var body: some View {
     let rates = model.document.exchangeRates ?? []
@@ -45,19 +43,7 @@ package struct CurrenciesPage: View {
             currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
             rates: rates)
         } else if let selected {
-          Toggle(L10n.text("Show converter beside history"), isOn: $showsConverter)
-            .toggleStyle(.checkbox)
-          WorkbenchColumns(minimumPrimaryWidth: 560, secondaryWidth: showsConverter ? 320 : 0,
-            spacing: showsConverter ? 14 : 0) {
-            VStack(alignment: .leading, spacing: 14) { history(selected, series: series) }
-            if showsConverter {
-              CurrencyConverterPanel(
-                initialPair: selected.id,
-                currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
-                rates: rates)
-                .id(selected.id)
-            } else { Color.clear.frame(width: 0, height: 0) }
-          }
+          history(selected, series: series)
         } else {
           Panel {
             EmptyPanel(
