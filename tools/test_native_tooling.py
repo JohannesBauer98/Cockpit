@@ -65,6 +65,16 @@ class NativeToolingTests(unittest.TestCase):
         self.assertEqual(set(planner.phone_methods(source)), declared)
         self.assertEqual({test for _, names in planner.PHONE_RULES for test in names}, declared)
 
+    def test_phone_export_presentation_selects_file_workflows(self):
+        planner = load('affected-checks')
+        selected = planner.plan(['src/iOS/CockpitPhoneUI/AppShell/PhoneRootView.swift'])
+        self.assertFalse(selected['macos'])
+        self.assertTrue(selected['iphone'])
+        for method in ('testLinkedPortfolioSavesBackToSelectedFile', 'testBackupRoundTripThroughFiles',
+                       'testPPXMLRoundTripThroughFilesAndCancelReplacement',
+                       'testPortfolioExportCanBeCancelledAndRetried'):
+            self.assertIn(method, selected['iphone_tests'])
+
     def test_deleted_and_renamed_paths_and_missing_history(self):
         import json
         import shutil
