@@ -12,10 +12,10 @@ import UIKit
 #endif
 
 enum PhoneRoute: Hashable {
-  case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
+  case home, menu, documents, create, search, reportSettings, overviewReportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll, currencyConverter(Date)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
-  case holdings, holding(PhoneHoldingKey), trade(PhoneTradeSelection)
+  case holdings, overviewHoldings, holding(PhoneHoldingKey, entirePortfolio: Bool = false), trade(PhoneTradeSelection)
   case benchmark, riskReturn, performanceBreakdown(PhonePerformanceBreakdownPage)
   case dashboardEditor(String?, initialWidget: DashboardPosition? = nil)
   case newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
@@ -34,7 +34,7 @@ enum PhoneRoute: Hashable {
     case .documents: L10n.text("Portfolios")
     case .create: L10n.text("New portfolio")
     case .search: L10n.text("Search")
-    case .reportSettings, .ledgerReportSettings: L10n.text("Report settings")
+    case .reportSettings, .overviewReportSettings, .ledgerReportSettings: L10n.text("Report settings")
     case .importSetup: L10n.text("Import destinations")
     case .review: L10n.text("Import preview")
     case .confirmXML: L10n.text("Review PP XML")
@@ -81,7 +81,7 @@ enum PhoneRoute: Hashable {
     case .benchmark: L10n.text("Benchmark")
     case .riskReturn: L10n.text("Risk and Return")
     case .trade: L10n.text("Trade details")
-    case .holdings: L10n.text("Holdings")
+    case .holdings, .overviewHoldings: L10n.text("Holdings")
     case .holding: L10n.text("Position details")
     case .performanceBreakdown(let page): page.title
     case .dashboardEditor(let id, _): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
@@ -165,6 +165,7 @@ private struct PhoneExportRequest: Identifiable {
       let token = UUID(uuidString: args[index + 1]) {
       let data = URL.applicationSupportDirectory.appendingPathComponent("UITests/\(token)", isDirectory: true)
       let preferences = UserDefaults(suiteName: "Cockpit.UITests.\(token)")
+      let reportDate = ProcessInfo.processInfo.environment["COCKPIT_TEST_REPORT_DATE"].flatMap(WorkbenchFormat.day)
       if args.contains("--phone-test-pp-account") {
         self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences,
           ppAccount: PhoneTestPPStorage.account()), route: .home)
@@ -186,7 +187,12 @@ private struct PhoneExportRequest: Identifiable {
             """.utf8))
         }
         self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences,
-          quoteDownloads: downloads,
+          quoteDownloads: downloads, valuationDate: reportDate, securitySearch: { query, provider, _ in
+            guard query.localizedStandardContains("synthetic") else { return SecuritySearchResponse(results: []) }
+            return SecuritySearchResponse(results: [SecuritySearchResult(provider: provider,
+              symbol: provider == "PP" ? "SYNTH.PP" : "SYNTH.YH",
+              name: provider == "PP" ? "Synthetic PP listing" : "Synthetic Yahoo listing", currency: "EUR")])
+          },
           dividendDownloads: dividendDownloads, downloadRates: {
             [
               ExchangeRate(date: "2025-01-02", baseCurrency: "EUR", currency: "USD", rate: "1.02"),
@@ -197,7 +203,7 @@ private struct PhoneExportRequest: Identifiable {
             ]
           }), route: .home)
       } else {
-        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences), route: .home)
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences, valuationDate: reportDate), route: .home)
       }
       _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues", store: preferences)
       _showsInactiveAssets = AppStorage(wrappedValue: false, "showsInactiveAssets", store: preferences)
@@ -251,7 +257,7 @@ private struct PhoneExportRequest: Identifiable {
 
   private var showsTask: Bool {
     switch renderedRoute {
-    case .editBooking, .newLedgerBooking, .newContextBooking, .copyBooking, .review, .chartProfiles: true
+    case .editBooking, .newLedgerBooking, .newContextBooking, .copyBooking, .review, .chartProfiles, .dashboardEditor: true
     default: false
     }
   }
@@ -411,6 +417,7 @@ private struct PhoneExportRequest: Identifiable {
       Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
         .font(.body.weight(.medium)).frame(width: 44, height: 44)
         .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+        .contentShape(Rectangle())
     }.buttonStyle(.plain)
       .accessibilityIdentifier("phone.privacy")
       .accessibilityLabel(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
@@ -422,7 +429,7 @@ private struct PhoneExportRequest: Identifiable {
         Button(action: back) {
           Image(systemName: "chevron.left").font(.body.weight(.semibold))
             .frame(width: 44, height: 44)
-            .background(Color.primary.opacity(0.055), in: Circle())
+            .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
       } else if renderedRoute == .home || !model.isReady {
         Image(systemName: "chart.xyaxis.line")
@@ -444,12 +451,13 @@ private struct PhoneExportRequest: Identifiable {
         Spacer(minLength: 2)
       }
       if model.isReady {
-        privacyButton
         Button { push(.search) } label: {
           Image(systemName: "magnifyingglass").font(.body.weight(.medium))
             .frame(width: 44, height: 44)
             .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+            .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
+        privacyButton
       }
     }
   }
@@ -544,7 +552,7 @@ private struct PhoneExportRequest: Identifiable {
     case .create: PhoneCreate(close: back)
     case .search: PhoneSearch(push: push)
     case .reportSettings: PhoneReportSettings()
-    case .ledgerReportSettings: PhoneReportSettings(showsScope: false)
+    case .overviewReportSettings, .ledgerReportSettings: PhoneReportSettings(showsScope: false)
     case .section(.transfer):
       PhoneTransfer(exportedFilename: exportedFilename, choose: { beginImport($0) },
         restore: { choose(.backup, restoreCurrent: true) }, export: export)
@@ -665,7 +673,8 @@ private struct PhoneExportRequest: Identifiable {
     case .riskReturn: PhoneRiskReport(push: push)
     case .trade(let selected): PhoneTradeDetails(selected: selected, push: push)
     case .holdings: PhoneHoldings(push: push)
-    case .holding(let key): PhoneHoldingDetail(key: key, push: push)
+    case .overviewHoldings: PhoneHoldings(entirePortfolio: true, push: push)
+    case .holding(let key, let entirePortfolio): PhoneHoldingDetail(key: key, entirePortfolio: entirePortfolio, push: push)
     case .performanceBreakdown(let page): PhonePerformanceBreakdown(page: page, push: push)
     case .dashboardEditor(let id, let initialWidget):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },

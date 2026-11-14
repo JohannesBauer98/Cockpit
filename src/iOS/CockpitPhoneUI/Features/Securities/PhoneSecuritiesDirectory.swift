@@ -14,6 +14,7 @@ struct PhoneSecuritiesDirectory: View {
   let push: (PhoneRoute) -> Void
 
   @State private var search = ""
+  @State private var discoveryStamp: DocumentStamp?
   @State private var watchlist = ""
   @State private var onlyInactive = false
   @State private var sort = DirectorySort.name
@@ -123,6 +124,14 @@ struct PhoneSecuritiesDirectory: View {
             PhoneCompactLabel(title: L10n.text("Add security"), symbol: "plus", strong: true, iconOnly: true)
           }.buttonStyle(.plain)
         }
+        PhoneAction(title: L10n.text("Search online"), symbol: "globe", prominent: false) {
+          discoveryStamp = model.stamp
+        }.accessibilityIdentifier("phone.securities.search-online").disabled(hidden)
+          .sheet(isPresented: Binding(get: { discoveryStamp != nil }, set: { if !$0 { discoveryStamp = nil } })) {
+            if let stamp = discoveryStamp {
+              PhoneSecurityDiscovery(query: search, stamp: stamp) { push(.security($0)) }
+            }
+          }
         if let list {
           Text(list.name).font(.caption).foregroundStyle(.secondary)
         }
@@ -241,31 +250,21 @@ struct PhoneSecuritiesDirectory: View {
           .frame(minHeight: 44).accessibilityIdentifier("phone.securities.select")
       }
       if !selected.isEmpty {
-        PhoneControlGroup {
-          Label(L10n.text("%@ selected", selected.count.formatted(.number.locale(AppLanguage.current.locale))),
-            systemImage: "checkmark.circle")
-            .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
-            .frame(maxWidth: .infinity, alignment: .leading)
-          HStack(spacing: 6) {
-            if selected.contains(where: { hasQuoteSource($0) }) {
-              Menu {
-                PhoneQuoteUpdateOptions(securities: selected) { mode in
-                  updatedSelection = selected
-                  model.updateQuotes(selected, mode: mode)
-                }
-              } label: {
-                PhoneCompactLabel(title: L10n.text("Update quotes"), symbol: "arrow.clockwise", iconOnly: true)
-              }.accessibilityLabel(L10n.text("Update quotes"))
-                .disabled(model.quoteUpdating)
-            }
-            selectionActions(selected)
-            Button { selection = [] } label: {
-              PhoneCompactLabel(title: L10n.text("Clear selection"), symbol: "xmark", iconOnly: true)
-            }.buttonStyle(.plain).accessibilityIdentifier("phone.securities.clear-selection")
+        PhoneBulkSelectionBar(count: selected.count, clearID: "phone.securities.clear-selection",
+          clear: { selection = [] }) {
+          if selected.contains(where: { hasQuoteSource($0) }) {
+            Menu {
+              PhoneQuoteUpdateOptions(securities: selected) { mode in
+                updatedSelection = selected
+                model.updateQuotes(selected, mode: mode)
+              }
+            } label: {
+              PhoneCompactLabel(title: L10n.text("Update quotes"), symbol: "arrow.clockwise", iconOnly: true)
+            }.accessibilityLabel(L10n.text("Update quotes"))
+              .disabled(model.quoteUpdating)
           }
+          selectionActions(selected)
         }
-        .padding(.horizontal, 10).padding(.vertical, 4)
-        .background(PhoneTheme.accent(scheme).opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
       }
     }
   }

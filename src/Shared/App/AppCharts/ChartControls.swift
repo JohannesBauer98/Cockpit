@@ -34,7 +34,7 @@ package struct ChartControlLabel: View {
     .padding(.horizontal, 10)
     .padding(.vertical, 5)
     #if os(iOS)
-    .frame(minWidth: 24, minHeight: 44)
+    .frame(minWidth: 44, minHeight: 44)
     #else
     .frame(minHeight: 27)
     #endif
@@ -48,22 +48,25 @@ package struct ChartControlLabel: View {
 package struct ChartProfilesButton: View {
   private let title: String
   private let fillsWidth: Bool
+  private let iconOnly: Bool
   let action: () -> Void
 
   package init(
-    title: String = L10n.text("Chart Profiles"), fillsWidth: Bool = false,
+    title: String = L10n.text("Chart Profiles"), fillsWidth: Bool = false, iconOnly: Bool = false,
     action: @escaping () -> Void
   ) {
     self.title = title
     self.fillsWidth = fillsWidth
+    self.iconOnly = iconOnly
     self.action = action
   }
 
   package var body: some View {
     Button(action: action) {
-      ChartControlLabel(title, symbol: "slider.horizontal.3", fillsWidth: fillsWidth)
+      ChartControlLabel(title, symbol: "slider.horizontal.3", iconOnly: iconOnly, fillsWidth: fillsWidth)
     }
     .buttonStyle(.plain)
+    .help(title)
     .accessibilityIdentifier("chart.profiles.open")
   }
 }
@@ -134,6 +137,7 @@ package struct ChartPeriodControl: View {
   let periods: [ReportPeriod]
   @Binding var period: ReportPeriod
   let dates: ClosedRange<Date>
+  let fillsWidth: Bool
   let applyDates: (ClosedRange<Date>) -> Void
   @State private var editingDates = false
   #if os(macOS)
@@ -143,13 +147,14 @@ package struct ChartPeriodControl: View {
   package init(
     title: String = L10n.text("Reporting period"),
     periods: [ReportPeriod] = ReportPeriod.reportingChoices,
-    period: Binding<ReportPeriod>, dates: ClosedRange<Date>,
+    period: Binding<ReportPeriod>, dates: ClosedRange<Date>, fillsWidth: Bool = false,
     applyDates: @escaping (ClosedRange<Date>) -> Void
   ) {
     self.title = title
     self.periods = periods
     _period = period
     self.dates = dates
+    self.fillsWidth = fillsWidth
     self.applyDates = applyDates
   }
 
@@ -203,7 +208,7 @@ package struct ChartPeriodControl: View {
   }
 
   private var triggerLabel: some View {
-    ChartControlLabel(period.shortTitle, symbol: "calendar", menu: true)
+    ChartControlLabel(period.shortTitle, symbol: "calendar", menu: true, fillsWidth: fillsWidth)
   }
 
   private func choose(_ choice: ReportPeriod) {

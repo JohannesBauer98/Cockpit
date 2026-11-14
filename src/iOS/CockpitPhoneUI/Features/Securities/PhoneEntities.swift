@@ -77,7 +77,7 @@ struct PhoneEntityDetail: View {
       if let row = model.document.portfolioGroups?.first(where: { $0.id == id }) {
         summary(row.name, subtitle: nil, kind: .group, id: id)
         PhoneAction(title: L10n.text("Use as report scope"), symbol: "line.3.horizontal.decrease.circle") {
-          model.reportScopeSelection = .group(id); push(.home)
+          model.reportScopeSelection = .group(id); push(.section(.performance))
         }
         PhoneAction(title: L10n.text("Open transactions"), symbol: "list.bullet.rectangle", prominent: false) {
           push(.journal(.group(id)))
@@ -347,6 +347,8 @@ struct PhoneEntityEditor: View {
   let kind: PhoneEntity
   let id: String?
   let close: () -> Void
+  let suggested: Security?
+  let onSave: (() -> Void)?
 
   @State private var expected: DocumentStamp
   @State private var loaded = false
@@ -371,11 +373,13 @@ struct PhoneEntityEditor: View {
 
   let onDelete: () -> Void
 
-  init(kind: PhoneEntity, id: String?, stamp: DocumentStamp, close: @escaping () -> Void,
-       onDelete: @escaping () -> Void) {
+  init(kind: PhoneEntity, id: String?, stamp: DocumentStamp, suggested: Security? = nil,
+       close: @escaping () -> Void, onDelete: @escaping () -> Void, onSave: (() -> Void)? = nil) {
     self.kind = kind
     self.id = id
     self.close = close
+    self.suggested = suggested
+    self.onSave = onSave
     self.onDelete = onDelete
     _expected = State(initialValue: stamp)
   }
@@ -551,15 +555,15 @@ struct PhoneEntityEditor: View {
         definitions: document.securityAttributeDefinitions ?? [],
         values: model.security(id)?.typedAttributes)
     }
+    if let suggested, id == nil, kind == .security {
+      loadSecurity(suggested)
+      return
+    }
     guard let id else { return }
     name = kind.rows(document).first { $0.id == id }?.name ?? ""
     switch kind {
     case .security:
-      if let row = model.security(id) {
-        currency = row.currency; note = row.note ?? ""; ticker = row.ticker ?? ""; isin = row.isin ?? ""
-        wkn = row.wkn ?? ""; retired = row.retired == true
-        quoteSource = SecurityQuoteDraft(row)
-      }
+      if let row = model.security(id) { loadSecurity(row) }
     case .account:
       if let row = document.accounts.first(where: { $0.id == id }) {
         currency = row.currency; note = row.note ?? ""; retired = row.retired == true
@@ -579,11 +583,18 @@ struct PhoneEntityEditor: View {
     }
   }
 
+  private func loadSecurity(_ row: Security) {
+    name = row.name
+    currency = row.currency; note = row.note ?? ""; ticker = row.ticker ?? ""; isin = row.isin ?? ""
+    wkn = row.wkn ?? ""; retired = row.retired == true
+    quoteSource = SecurityQuoteDraft(row)
+  }
+
   private func save() {
     guard kind != .plan, !hidden, model.session.requireCurrentDocument(expected) else { return }
     do {
       let name = try WorkbenchFormat.validatedName(name)
-      let id = id ?? UUID().uuidString
+      let id = id ?? suggested?.id ?? UUID().uuidString
       let ok = model.session.updateDocument("Updated portfolio details", statusMessage: L10n.text("Saved locally")) { document in
         switch kind {
         case .security:
@@ -591,10 +602,19 @@ struct PhoneEntityEditor: View {
           if self.id != nil, current == nil {
             throw ViewInputError(L10n.text("This security has been removed."))
           }
-          var row = current ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
+          var row = current ?? suggested ?? Security(id: id, name: name, currency: currency, feed: "MANUAL")
           let currency = try WorkbenchFormat.validatedCurrency(currency)
           try validateSecurityQuoteCurrency(currency, previous: row, current: current,
             ticker: ticker, feed: quoteSource.feed, document: document)
+          if let suggested {
+            let quote = discoveryInitialQuote(suggested.latest, details: suggested.latestDetails,
+              sourceCurrency: suggested.currency, confirmedCurrency: currency)
+            let unchangedSource = optional(ticker) == suggested.ticker
+              && quoteSource.feed == suggested.feed && quoteSource.latestQuote.feed == (suggested.latestFeed ?? "")
+              && optional(quoteSource.feedURL) == suggested.feedUrl
+            row.latest = unchangedSource ? quote.price : nil
+            row.latestDetails = unchangedSource ? quote.details : nil
+          }
           row.name = name
           row.currency = currency
           row.note = optional(note)
@@ -621,7 +641,7 @@ struct PhoneEntityEditor: View {
         case .plan: break
         }
       }
-      if ok { close() }
+      if ok { (onSave ?? close)() }
     } catch { model.error = error.localizedDescription }
   }
 

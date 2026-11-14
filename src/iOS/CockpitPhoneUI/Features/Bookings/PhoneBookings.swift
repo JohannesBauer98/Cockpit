@@ -92,21 +92,6 @@ struct PhoneBookingList: View {
             .accessibilityIdentifier("phone.journal.filters")
             .accessibilityValue(filterSummary)
             .accessibilityAddTraits(showsFilters ? .isSelected : [])
-          if !selected.isEmpty && !hidden {
-            Menu {
-              Button {
-                export(selected, filename: "Cockpit-Selected-Transactions.csv")
-              } label: { Label(L10n.text("Selection as CSV …"), systemImage: "square.and.arrow.up") }
-              Button(L10n.text("Clear selection")) { selection = [] }
-              Button(L10n.text("Delete selection …"), role: .destructive) {
-                let ids = Set(selected.map(\.id))
-                deletion = JournalDeletion(ids: ids,
-                  counterpartCount: journal.affectedRows(deleting: ids).count - ids.count, stamp: model.stamp)
-              }.accessibilityIdentifier("phone.journal.delete-selection")
-            } label: {
-              PhoneCompactLabel(title: L10n.text("Journal actions"), symbol: "ellipsis", iconOnly: true)
-            }.accessibilityIdentifier("phone.journal.actions")
-          }
         }
       }
       if !filterSummary.isEmpty && !showsFilters {
@@ -135,16 +120,29 @@ struct PhoneBookingList: View {
       }
       if (selecting || !rows.isEmpty) && !hidden {
         HStack {
-          if selecting {
-            Text(L10n.text("%@ selected", String(selected.count)))
-              .font(.footnote).foregroundStyle(.secondary)
-          }
           Spacer(minLength: 0)
           Button(selecting ? L10n.text("Done") : L10n.text("Select transactions")) {
             selecting.toggle()
             if !selecting { selection = [] }
           }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme)).frame(minHeight: 44)
             .accessibilityIdentifier("phone.journal.select")
+        }
+      }
+      if !selected.isEmpty && !hidden {
+        PhoneBulkSelectionBar(count: selected.count, clearID: "phone.journal.clear-selection",
+          clear: { selection = [] }) {
+          Menu {
+            Button {
+              export(selected, filename: "Cockpit-Selected-Transactions.csv")
+            } label: { Label(L10n.text("Selection as CSV …"), systemImage: "square.and.arrow.up") }
+            Button(L10n.text("Delete selection …"), role: .destructive) {
+              let ids = Set(selected.map(\.id))
+              deletion = JournalDeletion(ids: ids,
+                counterpartCount: journal.affectedRows(deleting: ids).count - ids.count, stamp: model.stamp)
+            }.accessibilityIdentifier("phone.journal.delete-selection")
+          } label: {
+            PhoneCompactLabel(title: L10n.text("Journal actions"), symbol: "ellipsis", iconOnly: true)
+          }.accessibilityIdentifier("phone.journal.actions")
         }
       }
     }.phoneCSVExporter($exportRequest)
@@ -224,7 +222,7 @@ struct PhoneBookingList: View {
     PhoneScopeMenu(document: document, all: BookingJournalScope.all,
       allTitle: L10n.text("All accounts & portfolios"), selection: scope,
       account: { .owner(.account($0)) }, portfolio: { .owner(.portfolio($0)) }, group: { .group($0) },
-      includesAccount: { visibility.includes(retired: $0.retired) || scope == .owner(.account($0.id)) },
+      includesAccount: { _ in true },
       includesPortfolio: { visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id)) },
       select: { scope = $0 }, fieldSymbol: "square.grid.2x2")
       .accessibilityIdentifier("phone.journal.scope")

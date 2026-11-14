@@ -1,4 +1,5 @@
 import AnalysisState
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -8,6 +9,26 @@ struct PhoneTradeFilters {
   var status = TradeStatusFilter.all
   var outcome = TradeOutcomeFilter.all
   var search = ""
+  var sort = PhoneTradeSort.reportOrder
+  var ascending = false
+}
+
+enum PhoneTradeSort: String, CaseIterable, Identifiable {
+  case reportOrder = "Default", security = "Security / Portfolio", start = "Start date", status = "Status"
+  case result = "Result", returnRate = "Return"
+  var id: Self { self }
+  var financial: Bool { self == .result || self == .returnRate }
+
+  func column(names: [String: String]) -> TableColumnSort<TradeReportRow>? {
+    switch self {
+    case .reportOrder: nil
+    case .security: .text(rawValue, { (names[$0.securityId] ?? $0.securityId) + " / " + (names[$0.portfolioId] ?? $0.portfolioId) })
+    case .start: .text(rawValue, { $0.start })
+    case .status: .text(rawValue, { $0.statusTitle })
+    case .result: .decimal(rawValue, financial: true, { $0.profitLoss })
+    case .returnRate: .number(rawValue, financial: true, { $0.returnPercent })
+    }
+  }
 }
 
 struct PhoneTradeSelection: Hashable {
@@ -50,10 +71,12 @@ struct PhoneTrades: View {
     let all = completed == query ? (result.map(TradeReportRow.rows) ?? []).filter {
       securities.contains($0.securityId) && portfolios.contains($0.portfolioId)
     } : []
-    let rows = all.filter {
+    let filtered = all.filter {
       $0.matches(filters.status, hidden ? .all : filters.outcome,
         search: WorkbenchFormat.trimmed(filters.search), names: names)
     }
+    let order = filters.sort.column(names: names).map { [filters.ascending ? $0 : $0.reversedOrder] } ?? []
+    let rows = sortedTableRows(filtered, using: order, hidingFinancialValues: hidden)
     VStack(alignment: .leading, spacing: 15) {
       PhoneReportScopeControls { push(.reportSettings) }
       controls
@@ -111,6 +134,8 @@ struct PhoneTrades: View {
     .onChange(of: filters.status) { limit = 40 }
     .onChange(of: filters.outcome) { limit = 40 }
     .onChange(of: filters.search) { limit = 40 }
+    .onChange(of: filters.sort) { limit = 40 }
+    .onChange(of: filters.ascending) { limit = 40 }
   }
 
   private var controls: some View {
@@ -127,6 +152,20 @@ struct PhoneTrades: View {
         Picker(L10n.text("Result"), selection: $filters.outcome) {
           ForEach(TradeOutcomeFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
         }.pickerStyle(.menu).disabled(hidden)
+        Menu {
+          Picker(L10n.text("Sort by"), selection: Binding(
+            get: { hidden && filters.sort.financial ? .reportOrder : filters.sort },
+            set: { filters.sort = $0 })) {
+            ForEach(PhoneTradeSort.allCases.filter { !hidden || !$0.financial }) {
+              Text(L10n.text($0.rawValue)).tag($0)
+            }
+          }
+          if filters.sort != .reportOrder && (!hidden || !filters.sort.financial) {
+            Toggle(L10n.text("Ascending"), isOn: $filters.ascending)
+          }
+        } label: {
+          PhoneCompactLabel(title: L10n.text("Sort by"), symbol: "arrow.up.arrow.down", menuChevron: true)
+        }.accessibilityIdentifier("phone.trade.sort")
       }.padding(13)
     }
   }

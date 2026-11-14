@@ -171,6 +171,8 @@ package struct DashboardWidgetSettings: View {
         get: { widget.label ?? "" },
         set: { widget.label = nonempty($0) }),
       prompt: prompt)
+      .accessibilityLabel(L10n.text("Label"))
+      .accessibilityIdentifier("dashboard.widget.label")
   }
 
   private func scaledSetting(_ key: String, multiplier: Decimal)

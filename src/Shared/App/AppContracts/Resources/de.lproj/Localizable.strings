@@ -2381,3 +2381,18 @@
 "Last historical quote" = "Letzter historischer Kurs";
 
 "The start date must be on or before the end date." = "Das Startdatum darf nicht nach dem Enddatum liegen.";
+"Search online" = "Online suchen";
+"Select Scope" = "Bereich auswählen";
+"No results" = "Keine Ergebnisse";
+"Could not save changes" = "Änderungen konnten nicht gespeichert werden";
+"%@ over time" = "%@ im Zeitverlauf";
+"%@ · Net" = "%@ · Netto";
+"Select another period or payment type." = "Wähle einen anderen Zeitraum oder eine andere Zahlungsart.";
+"Time-weighted return and comparisons" = "Zeitgewichtete Rendite und Vergleiche";
+"Holdings and Valuation" = "Bestand & Bewertung";
+"holding.costBasis" = "Einstandswert";
+"Open Security" = "Wertpapier öffnen";
+"Distribution" = "Verteilung";
+"allocation.actual" = "Ist";
+"allocation.target" = "Ziel";
+"allocation.portfolioValue" = "Portfoliowert";

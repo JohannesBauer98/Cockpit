@@ -33,10 +33,16 @@ import PortfolioPersistence
   private var quoteTask: Task<Void, Never>?
   private var dividendTask: Task<Void, Never>?
   let dividendDownloads: DividendDownloads
+  let securitySearch: @Sendable (String, String, String?) async throws -> SecuritySearchResponse
   private let quoteDownloads: QuoteDownloads
   private let downloadRates: @MainActor () async throws -> [ExchangeRate]
   let ppAccount: PhonePPAccountSession
   private var importTask: Task<Void, Never>?
+  private var completedHome: HomeQuery?
+  private struct HomeQuery: Equatable {
+    let stamp: DocumentStamp
+    let options: OverviewOptions
+  }
   private var currentReport = UUID()
 
   @Published var error: String?
@@ -51,6 +57,8 @@ import PortfolioPersistence
   @Published private(set) var fileLoad: FileLoad?
   @Published var status = ""
   @Published var overview: Overview?
+  @Published private(set) var homeOverview: Overview?
+  @Published private(set) var homeReportError: String?
   @Published var reportError: String?
   @Published var reporting = false
   @Published var updating = false
@@ -120,11 +128,15 @@ import PortfolioPersistence
 
   init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false,
        showsPreviewSecuritySelection: Bool = false, reportPreferences: UserDefaults? = .standard,
-       quoteDownloads: QuoteDownloads = QuoteDownloads(),
+       quoteDownloads: QuoteDownloads = QuoteDownloads(), valuationDate initialDate: Date? = nil,
+       securitySearch: @escaping @Sendable (String, String, String?) async throws -> SecuritySearchResponse = {
+         try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
+       },
        dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
        downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() }) {
     self.dividendDownloads = dividendDownloads
     self.quoteDownloads = quoteDownloads
+    self.securitySearch = securitySearch
     self.downloadRates = downloadRates
     self.ppAccount = ppAccount ?? PhonePPAccountSession(preview: preview)
     self.sampleURL = sampleURL
@@ -133,8 +145,8 @@ import PortfolioPersistence
     self.showsPreviewSecuritySelection = showsPreviewSecuritySelection
     let preferences = preview ? nil : reportPreferences
     self.reportPreferences = preferences
-    let today = preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()
-    let savedPeriod = preferences?.string(forKey: ReportPreference.period).flatMap(ReportPeriod.init(rawValue:)) ?? .all
+    let today = initialDate ?? (preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date())
+    let savedPeriod = preferences?.string(forKey: ReportPreference.period).flatMap(ReportPeriod.init(rawValue:)) ?? .defaultReportingPeriod
     let custom = savedPeriod == .custom
     let savedEnd = custom ? preferences?.object(forKey: ReportPreference.customEnd) as? Date : nil
     let savedStart = custom ? preferences?.object(forKey: ReportPreference.customStart) as? Date : nil
@@ -395,17 +407,24 @@ import PortfolioPersistence
     reportTask?.cancel()
     reportError = nil
     marketDataFreshness = nil
-    guard isReady else { reporting = false; overview = nil; return }
+    guard isReady else {
+      completedHome = nil; homeOverview = nil; homeReportError = nil
+      reporting = false; overview = nil
+      return
+    }
     let input = document, scope = reportScopeSelection, options = options
+    let homeQuery = HomeQuery(stamp: stamp, options: options)
+    let cachedHome = completedHome == homeQuery ? homeOverview : nil
+    if cachedHome == nil { homeOverview = nil; homeReportError = nil }
     let today = preview ? options.date : quoteDownloads.today()
+    let compute: @Sendable () -> (Result<Overview, Error>, Result<Overview, Error>, MarketDataFreshness?) = {
+      let home = cachedHome.map(Result.success) ?? Result { try Self.rankedOverview(input, scope: .client, options: options) }
+      let report = scope == .client ? home : Result { try Self.rankedOverview(input, scope: scope, options: options) }
+      let freshness = try? calculateMarketDataFreshness(input, overview: home.get(), today: today)
+      return (home, report, freshness)
+    }
     if preview {
-      do {
-        let context = try scope.prepare(in: input, options: options)
-        let value = try calculateScopedOverview(context)
-        overview = phoneOverviewWithRankedHoldings(value, document: context.document)
-        marketDataFreshness = try? calculateMarketDataFreshness(context.document, overview: value, today: today)
-      }
-      catch { reportError = error.localizedDescription; overview = nil }
+      applyOverview(compute(), homeQuery: homeQuery)
       return
     }
     let request = UUID()
@@ -414,21 +433,33 @@ import PortfolioPersistence
     reporting = true
     overview = nil
     reportTask = Task { [weak self] in
-      let worker = Task.detached(priority: .userInitiated) {
-        let context = try scope.prepare(in: input, options: options)
-        let value = try calculateScopedOverview(context)
-        let freshness = try? calculateMarketDataFreshness(context.document, overview: value, today: today)
-        return (phoneOverviewWithRankedHoldings(value, document: context.document), freshness)
-      }
+      let worker = Task.detached(priority: .userInitiated, operation: compute)
       let result = await withTaskCancellationHandler {
-        await worker.result
+        await worker.value
       } onCancel: { worker.cancel() }
       guard let self, !Task.isCancelled, currentReport == request, isReady, stamp == expected else { return }
       reporting = false
-      switch result {
-      case .success(let value): overview = value.0; marketDataFreshness = value.1
-      case .failure(let error): reportError = error.localizedDescription
-      }
+      applyOverview(result, homeQuery: homeQuery)
+    }
+  }
+
+  nonisolated private static func rankedOverview(
+    _ document: PortfolioDocument, scope: ReportScopeSelection, options: OverviewOptions
+  ) throws -> Overview {
+    let context = try scope.prepare(in: document, options: options)
+    return phoneOverviewWithRankedHoldings(try calculateScopedOverview(context), document: context.document)
+  }
+
+  private func applyOverview(
+    _ values: (Result<Overview, Error>, Result<Overview, Error>, MarketDataFreshness?), homeQuery: HomeQuery
+  ) {
+    completedHome = homeQuery
+    homeOverview = try? values.0.get()
+    if case .failure(let error) = values.0 { homeReportError = error.localizedDescription }
+    marketDataFreshness = values.2
+    switch values.1 {
+    case .success(let value): overview = value
+    case .failure(let error): overview = nil; reportError = error.localizedDescription
     }
   }
 

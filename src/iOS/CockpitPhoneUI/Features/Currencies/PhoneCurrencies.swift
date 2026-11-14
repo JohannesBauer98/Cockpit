@@ -64,8 +64,18 @@ struct PhoneCurrencies: View {
           PhoneEmpty(title: L10n.text("No saved exchange rates"), symbol: "dollarsign.arrow.circlepath",
             detail: L10n.text("Load historical reference rates from the European Central Bank."))
         }
+      } else if converter {
+        PhoneSection(L10n.text("Currency Converter")) {
+          PhoneCard { PhoneLoadingRows(count: 4) }
+            .accessibilityRepresentation { Text(L10n.text("Loading currency pairs")) }
+        }
       } else {
-        ProgressView(L10n.text("Loading currency pairs")).frame(maxWidth: .infinity)
+        PhoneCard {
+          PhoneRow(title: L10n.text("Currency pair"))
+          quotePeriod
+          ChartLoadingPlaceholder(height: 244).padding(14)
+          PhoneLoadingRows(count: 2)
+        }
       }
     }.task(id: rates) {
       guard !model.isPreview else { return }
@@ -82,9 +92,7 @@ struct PhoneCurrencies: View {
       Picker(L10n.text("Currency pair"), selection: Binding(get: { selected.id }, set: { pair = $0 })) {
         ForEach(series) { Text($0.id.label).tag($0.id) }
       }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.currency.pair")
-      Picker(L10n.text("Quote period"), selection: $window) {
-        ForEach(CurrencyHistoryWindow.allCases) { Text($0.title).tag($0) }
-      }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.currency.window")
+      quotePeriod
       CurrencyHistoryChart(rows: rows, pair: selected.id)
         .id(selected.id).id(window).padding(14)
       PhoneCSVExport(title: L10n.text("Period as CSV …"),
@@ -100,6 +108,12 @@ struct PhoneCurrencies: View {
         }
       }.padding(13)
     }
+  }
+
+  private var quotePeriod: some View {
+    Picker(L10n.text("Quote period"), selection: $window) {
+      ForEach(CurrencyHistoryWindow.allCases) { Text($0.title).tag($0) }
+    }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.currency.window")
   }
 
   private func conversion(base: String, quote: String, currencies: [String], rates: RatesIndex) -> some View {
