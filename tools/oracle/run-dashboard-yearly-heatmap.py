@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read the heatmap table from the original pinned PP widget."""
 import upstream
+import runtime
 
 import hashlib
 import json
@@ -56,7 +57,7 @@ classpath = os.pathsep.join(map(str, [PLUGINS / jar for jar in JARS] + sorted(
 java = str(upstream.JAVA)
 results = []
 with TemporaryDirectory(prefix="pp-dashboard-yearly-heatmap-") as classes:
-    subprocess.run([java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True)
+    runtime.compile_harness([str(HARNESS)], classes, classpath=classpath, check=True)
     for case_id, filename, start, end, ids, layout, scope in CASES:
         source = reference_url((filename))
         wire = ",".join(identifier + STYLE for identifier in ids) if ids else None
@@ -72,7 +73,7 @@ with TemporaryDirectory(prefix="pp-dashboard-yearly-heatmap-") as classes:
             "rows": [{"label": row["label"], "values": row["values"]} for row in original["rows"]],
         })
 
-print(json.dumps({
+print(runtime.dumps({
     "provenance": {
         "engine": "Portfolio Performance", "version": upstream.VERSION,
         "sourceCommit": upstream.COMMIT,

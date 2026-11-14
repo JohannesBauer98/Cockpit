@@ -4,6 +4,7 @@
 Create work/experiments/dashboard-selection, then generate the input: PP_DASHBOARD_SELECTION_XML_OUTPUT="$PWD/work/experiments/dashboard-selection/selection.xml" python3 tests/macOS/ViewChecks/check.py
 """
 import upstream
+import runtime
 
 import hashlib
 import json
@@ -43,16 +44,14 @@ classpath = os.pathsep.join(map(str, [CORE, UI] + sorted(
 )))
 java = str(upstream.JAVA)
 with TemporaryDirectory(prefix="pp-dashboard-selection-") as classes:
-    subprocess.run(
-        [java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True,
-    )
+    runtime.compile_harness([str(HARNESS)], classes, classpath=classpath, check=True)
     original = json.loads(subprocess.check_output(
         [java, "-cp", os.pathsep.join([classes, classpath]),
          "DashboardSelectionOracle", str(xml)],
         text=True,
     ))
 
-print(json.dumps({
+print(runtime.dumps({
     "provenance": {
         "engine": "Portfolio Performance", "version": upstream.VERSION,
         "methods": ["ClientFactory.load", "ClientDataSeriesChartWidget.AspectConfig"],

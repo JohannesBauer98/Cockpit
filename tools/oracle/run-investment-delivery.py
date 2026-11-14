@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate independent reference values for the investment heatmap and delivery reversal."""
 import upstream
+import runtime
 
 import argparse
 import hashlib
@@ -56,7 +57,7 @@ java = str(upstream.JAVA)
 name = "DeliveryReversalOracle" if args.mode == "delivery" else "DashboardInvestmentHeatmapOracle"
 harness = ROOT / "tools/oracle" / (name + ".java")
 with TemporaryDirectory(prefix="pp-investment-delivery-") as classes:
-    subprocess.run([java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(harness)], check=True)
+    runtime.compile_harness([str(harness)], classes, classpath=classpath, check=True)
     command = [java, "-Duser.language=en", "-Duser.country=US", "-cp", classes + os.pathsep + classpath, name]
     if args.mode == "delivery":
         results = json.loads(subprocess.check_output(command, text=True))
@@ -73,7 +74,7 @@ with TemporaryDirectory(prefix="pp-investment-delivery-") as classes:
                 "layout": layout, **original,
             })
 
-print(json.dumps({
+print(runtime.dumps({
     "provenance": {
         "engine": "Portfolio Performance", "version": upstream.VERSION,
         "sourceCommit": upstream.COMMIT,

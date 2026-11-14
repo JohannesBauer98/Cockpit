@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run four interest-fee cases with the pinned original PP core."""
 import upstream
+import runtime
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -43,7 +44,7 @@ classpath = os.pathsep.join(map(str, [CORE] + sorted(p for p in PLUGINS.glob("*.
 java = str(upstream.JAVA)
 cases = []
 with TemporaryDirectory(prefix="pp-dashboard-opening-") as classes:
-    subprocess.run([java, "-jar", str(COMPILER), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True)
+    runtime.compile_harness([str(HARNESS)], classes, classpath=classpath, check=True)
     for name, start, filename, scope, entity, ratefile in CASES:
         source = reference_url((filename))
         rates = reference_url((ratefile)) if ratefile else None
@@ -51,7 +52,7 @@ with TemporaryDirectory(prefix="pp-dashboard-opening-") as classes:
         result = json.loads(subprocess.check_output([java, "-cp", classes + os.pathsep + classpath, "DashboardClientSeriesOracle", *args], text=True))
         result.update(start=start, scope=name, fixtureSha256=sha256(source), ratesSha256=sha256(rates) if rates else None)
         cases.append(result)
-print(json.dumps({
+print(runtime.dumps({
     "provenance": {"coreSha256": sha256(CORE), "compilerSha256": sha256(COMPILER),
                    "harnessSha256": sha256(HARNESS), "runnerSha256": sha256(Path(__file__)),
                    "executedAtUTC": datetime.now(timezone.utc).isoformat()},

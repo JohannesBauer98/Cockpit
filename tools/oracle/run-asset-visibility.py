@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check active and inactive assets using the pinned pinned PP JAR."""
 import upstream
+import runtime
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,11 +34,11 @@ for path, expected in [
 dependencies = sorted(path for path in plugins.glob("*.jar") if not path.name.startswith("name.abuchen.portfolio_"))
 classpath = os.pathsep.join(map(str, [core, *dependencies]))
 with TemporaryDirectory(prefix="pp-asset-visibility-") as classes:
-    subprocess.run([java, "-jar", compiler, "-21", "-cp", classpath, "-d", classes, harness], check=True)
+    runtime.compile_harness([harness], classes, classpath=classpath, check=True)
     cases = json.loads(subprocess.check_output(
         [java, "-cp", classes + os.pathsep + classpath, "AssetVisibilityOracle"], text=True))
 
-print(json.dumps({
+print(runtime.dumps({
     "cases": cases,
     "provenance": {
         "sourceCommit": upstream.COMMIT,

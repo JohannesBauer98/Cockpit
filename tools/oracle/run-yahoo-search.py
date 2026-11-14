@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Execute unchanged PP provider parsers with a fixture-only HTTP class on an isolated classpath."""
 import upstream
+import runtime
 from pathlib import Path
 import argparse
 import datetime
@@ -31,7 +32,7 @@ if not compiler.exists() or sha256(compiler) != compiler_hash or not core.exists
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
 java = str(upstream.JAVA)
 with tempfile.TemporaryDirectory(prefix='pp-provider-fixture-') as classes:
-    subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', classes, str(harness), str(transport)], check=True, capture_output=True, text=True)
+    runtime.compile_harness([str(harness), str(transport)], classes, classpath=classpath, check=True, capture_output=True, text=True)
     # Signed and unsigned classes cannot share a Java package. Copy the helper's exact
     # original bytes into the isolated fixture classpath; do not modify the installed JAR.
     helper_hashes = {}
@@ -52,6 +53,6 @@ output['provenance'] = {
     'originalHelperBytecodeSha256': helper_hashes,
     'compilerSha256': compiler_hash, 'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
 }
-print(json.dumps(output, ensure_ascii=False, indent=2))
+print(runtime.dumps(output, ensure_ascii=False, indent=2))
 if output['errors']:
     sys.exit(1)

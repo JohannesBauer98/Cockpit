@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read public DAB statement text with the original pinned PP parser."""
 import upstream
+import runtime
 import hashlib
 import json
 import os
@@ -38,17 +39,14 @@ classpath = os.pathsep.join(map(str, [CORE] + sorted(
 )))
 java = str(upstream.JAVA)
 with TemporaryDirectory(prefix="pp-dab-pdf-") as classes:
-    subprocess.run(
-        [java, "-jar", str(COMPILER), "-21", "-cp", classpath, "-d", classes, str(HARNESS)],
-        check=True,
-    )
+    runtime.compile_harness([str(HARNESS)], classes, classpath=classpath, check=True)
     cases = json.loads(subprocess.check_output(
         [java, "-Duser.language=de", "-Duser.country=DE", "-cp", os.pathsep.join([classes, classpath]),
          "DABPDFOracle", *map(str, fixtures)],
         text=True,
     ))
 
-print(json.dumps({
+print(runtime.dumps({
     "bank": "dab",
     "cases": cases,
     "provenance": {

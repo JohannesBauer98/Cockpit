@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Execute the pinned original PP search parsers and Security creation offline."""
 import upstream
+import runtime
 from pathlib import Path
 import argparse,datetime,hashlib,json,os,subprocess,sys,tempfile
 root=Path(__file__).resolve().parents[2]
@@ -21,9 +22,9 @@ classpath=os.pathsep.join(map(str,[core]+sorted(p for p in plugins.glob('*.jar')
 harness=root/'tools/oracle/SearchProviderOracle.java'
 java=str(upstream.JAVA)
 with tempfile.TemporaryDirectory(prefix='pp-search-oracle-') as classes:
-    compile_result=subprocess.run([java,'-jar',str(compiler),'-21','-cp',classpath,'-d',classes,str(harness)],capture_output=True,text=True)
+    compile_result=runtime.compile_harness([str(harness)], classes, classpath=classpath, capture_output=True, text=True)
     if compile_result.returncode:
         sys.exit(compile_result.stderr or compile_result.stdout)
     output=json.loads(subprocess.check_output([java,'-cp',os.pathsep.join([classes,classpath]),'SearchProviderOracle',str(source)],text=True))
 output['provenance']={'engine':'Portfolio Performance','version':upstream.VERSION,'sourceCommit':upstream.COMMIT,'coreJarSha256':expected_core,'compilerSha256':expected_compiler,'inputSha256':sha(source),'harnessSha256':sha(harness),'executedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-print(json.dumps(output,ensure_ascii=False,indent=2))
+print(runtime.dumps(output,ensure_ascii=False,indent=2))

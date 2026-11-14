@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate daily series reference results using the original pinned PP core."""
 import upstream
+import runtime
 
 from datetime import date, timedelta
 import hashlib
@@ -58,9 +59,7 @@ classpath = os.pathsep.join(map(str, [CORE] + sorted(
 java = str(upstream.JAVA)
 results = []
 with TemporaryDirectory(prefix="pp-dashboard-client-series-") as classes:
-    subprocess.run(
-        [java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True,
-    )
+    runtime.compile_harness([str(HARNESS)], classes, classpath=classpath, check=True)
     for case_id, filename, start, end, scope, entity, rates_filename in CASES:
         source = reference_url((filename))
         rates = reference_url((rates_filename)) if rates_filename else None
@@ -83,7 +82,7 @@ with TemporaryDirectory(prefix="pp-dashboard-client-series-") as classes:
             "series": {key: runs(values) for key, values in original["series"].items()},
         })
 
-print(json.dumps({
+print(runtime.dumps({
     "provenance": {
         "engine": "Portfolio Performance", "version": upstream.VERSION,
         "sourceCommit": upstream.COMMIT,

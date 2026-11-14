@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run original PP quote parsers/merge; ECB_COMBINED_LIVE explicitly fetches public ECB data."""
 import upstream
+import runtime
 from pathlib import Path
 import argparse
 import datetime
@@ -29,9 +30,9 @@ classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.
 classes = root / '.local/oracle/quote-classes'
 classes.mkdir(parents=True, exist_ok=True)
 java = str(upstream.JAVA)
-subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', str(classes), str(harness)], check=True, capture_output=True, text=True)
+runtime.compile_harness([str(harness)], str(classes), classpath=classpath, check=True, capture_output=True, text=True)
 output = json.loads(subprocess.check_output([java, '-cp', os.pathsep.join([str(classes), classpath]), 'QuoteOracle', str(source), arguments.provider], text=True))
 output['provenance'] = {'engine': 'Portfolio Performance', 'version': upstream.VERSION, 'sourceCommit': upstream.COMMIT, 'coreJarSha256': sha256(core), 'inputSha256': sha256(source), 'harnessSha256': sha256(harness), 'compilerSha256': compiler_hash, 'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()}
-print(json.dumps(output, ensure_ascii=False, indent=2))
+print(runtime.dumps(output, ensure_ascii=False, indent=2))
 if output['errors']:
     sys.exit(1)

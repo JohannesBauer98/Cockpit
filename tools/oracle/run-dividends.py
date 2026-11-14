@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the installed pinned PP dividend provider offline."""
 import upstream
+import runtime
 from pathlib import Path
 import datetime, hashlib, json, os, subprocess, sys
 
@@ -23,7 +24,7 @@ classes = root / '.local/oracle/dividend-classes'
 classes.mkdir(parents=True, exist_ok=True)
 java = str(upstream.JAVA)
 harness = root / 'tools/oracle/DividendOracle.java'
-subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', str(classes), str(harness)], check=True, capture_output=True, text=True)
+runtime.compile_harness([str(harness)], str(classes), classpath=classpath, check=True, capture_output=True, text=True)
 parameters = [str(fixture)] + ([str(Path(sys.argv[2]).resolve()), str(Path(sys.argv[3]).resolve())] if len(sys.argv) > 3 else [])
 result = json.loads(subprocess.check_output([java, '-cp', os.pathsep.join([str(classes), classpath]), 'DividendOracle'] + parameters, text=True))
 result['provenance'] = {'engine':'Portfolio Performance','version':upstream.VERSION,'sourceCommit':upstream.COMMIT,'coreJarSha256':sha(core),'fixtureSha256':sha(fixture),'harnessSha256':sha(harness),'compilerSha256':sha(compiler),'executedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'network':'none; preloaded PageCache'}
@@ -31,4 +32,4 @@ if len(sys.argv) > 3:
     result['provenance']['xmlInputSha256'] = sha(Path(sys.argv[2]))
     result['provenance']['xmlOutputSha256'] = sha(Path(sys.argv[3]))
 result['provenance']['mergeModel'] = 'UpdateDividendsJob algorithm using original Security and DividendEvent equality'
-print(json.dumps(result, ensure_ascii=False, indent=2))
+print(runtime.dumps(result, ensure_ascii=False, indent=2))

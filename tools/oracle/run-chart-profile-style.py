@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate style references using pinned PP DataSeriesSerializer without opening an SWT window."""
 import upstream
+import runtime
 
 import hashlib
 import json
@@ -44,15 +45,13 @@ classpath = os.pathsep.join(map(str, dependencies + sorted(
 )))
 java = str(upstream.JAVA)
 with TemporaryDirectory(prefix="pp-chart-style-oracle-") as classes:
-    subprocess.run(
-        [java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True,
-    )
+    runtime.compile_harness([str(HARNESS)], classes, classpath=classpath, check=True)
     original = json.loads(subprocess.check_output(
         [java, "-cp", os.pathsep.join([classes, classpath]), "ChartProfileStyleOracle"],
         text=True,
     ))
 
-print(json.dumps({
+print(runtime.dumps({
     "provenance": {
         "engine": "Portfolio Performance", "version": upstream.VERSION,
         "sourceCommit": upstream.COMMIT,

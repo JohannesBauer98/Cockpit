@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import hashlib
 import upstream
+import runtime
 import json
 import os
 from pathlib import Path
@@ -32,7 +33,7 @@ classpath = os.pathsep.join(map(str, [core, ui] + sorted(
     p for p in plugins.glob('*.jar')
     if not p.name.startswith('name.abuchen.portfolio') and '.nl_' not in p.name)))
 with TemporaryDirectory(prefix='pp-trade-dialog-') as classes:
-    subprocess.run([str(java), '-jar', str(ecj), '-21', '-cp', classpath, '-d', classes, str(harness)], check=True)
+    runtime.compile_harness([str(harness)], classes, classpath=classpath, check=True)
     output = json.loads(subprocess.check_output([str(java), '-cp', classes + os.pathsep + classpath, 'TradeDialogOracle'], text=True))
 output['scope'] = 'Synthetic purchase/sale and FX settlements, price rounding, fees and taxes; original BuySellModel, no SWT dialog interactions.'
 output['provenance'] = {
@@ -41,4 +42,4 @@ output['provenance'] = {
     'harnessSha256': sha(harness), 'runnerSha256': sha(Path(__file__)),
     'executedAtUTC': datetime.now(timezone.utc).isoformat(),
 }
-print(json.dumps(output, indent=2))
+print(runtime.dumps(output, indent=2))

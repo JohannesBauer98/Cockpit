@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run original PP portfolio/account CSV extractors with explicit column formats."""
 import upstream
+import runtime
 import argparse
 import datetime
 import hashlib
@@ -49,14 +50,15 @@ def main():
     classpath = os.pathsep.join(map(str, [jar, *sorted(
         p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))]))
     with TemporaryDirectory(prefix='pp-csv-') as classes:
-        subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', classes, str(harness)], check=True)
+        runtime.compile_harness([str(harness)], classes, classpath=classpath,
+                                core_override=(jar, expected_jar), check=True)
         command = [java, '-cp', classes + os.pathsep + classpath, 'CSVOracle']
         cases = json.loads(subprocess.check_output([*command, str(args.fixture.resolve())], text=True))
         currencies = json.loads(subprocess.check_output([*command, '--currencies'], text=True))
     source = args.source / CSV_SOURCE
     source_files = ['CSVPortfolioTransactionExtractor.java', 'CSVAccountTransactionExtractor.java',
                     'BaseCSVExtractor.java', 'CSVExtractor.java', 'CSVImporter.java']
-    print(json.dumps({'currencyCodes': currencies, 'cases': cases, 'provenance': {
+    print(runtime.dumps({'currencyCodes': currencies, 'cases': cases, 'provenance': {
         'engine': 'CSVPortfolioTransactionExtractor.extract / CSVAccountTransactionExtractor.extract',
         'version': version, 'sourceCommit': commit, 'coreJarSha256': expected_jar,
         'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
