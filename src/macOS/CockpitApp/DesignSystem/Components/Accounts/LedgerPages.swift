@@ -57,6 +57,7 @@ package struct BookingTable: View {
   package let rows: [PortfolioCore.Transaction]
   package let document: PortfolioDocument
   package var compact = false
+  private let minimumHeight: CGFloat
   package var selection: Binding<Set<String>>? = nil
   package var order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil
   package var counterpartNames: [String: String] = [:]
@@ -143,7 +144,7 @@ package struct BookingTable: View {
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) { edit(row) }
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(height: tableHeight(rows.count, rowHeight: 36))
+    .frame(height: max(minimumHeight, tableHeight(rows.count, rowHeight: 36)))
   }
 
   package init(
@@ -151,7 +152,8 @@ package struct BookingTable: View {
     selection: Binding<Set<String>>? = nil,
     order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil,
     counterpartNames: [String: String] = [:], duplicate: ((String) -> Void)? = nil,
-    edit: @escaping (PortfolioCore.Transaction) -> Void, compact: Bool = false
+    edit: @escaping (PortfolioCore.Transaction) -> Void, compact: Bool = false,
+    minimumHeight: CGFloat = 0
   ) {
     self.rows = rows
     self.document = document
@@ -161,5 +163,6 @@ package struct BookingTable: View {
     self.duplicate = duplicate
     self.edit = edit
     self.compact = compact
+    self.minimumHeight = minimumHeight
   }
 }

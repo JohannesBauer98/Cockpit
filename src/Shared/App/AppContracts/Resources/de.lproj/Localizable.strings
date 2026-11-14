@@ -577,6 +577,7 @@
 "Exchange rates exported" = "Wechselkurse exportiert";
 "Exchange rates for the total balance are missing on the valuation date." = "Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag.";
 "Exchange" = "Börsenplatz";
+"Execution" = "Ausführung";
 "Executions" = "Ausführungen";
 "Existing Transaction" = "Vorhandene Buchung";
 "Existing quote" = "Vorhandener Kurs";
