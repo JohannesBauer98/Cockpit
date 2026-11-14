@@ -1,59 +1,49 @@
-# Mac and iPhone workflow verification
+# Mac and iPhone workflow coverage
 
-Use this inventory when changing a feature on either platform. The iPhone uses
-the same portfolio rules, storage and report data, with its own navigation and
-touch controls. Test against the public fixture in a fresh database. A route or
-a successful build does not establish workflow equivalence.
+Both apps consume the same portfolio rules, storage and shared workflow services.
+The table identifies source ownership and executable scenario definitions. A
+defined scenario does not establish that this branch passes it. Prior execution
+notes remain in [recorded evidence](workflow-evidence.md); no checks were run for
+the architecture refactor.
 
-The table maps the two apps and records which workflows have been exercised
-on iPhone. Open items identify variants that still need verification. A
-release requires device signing and checks beyond the unsigned build and
-simulator evidence.
+All check execution follows the [repository workflow](../../AGENTS.md#workflow).
+Use the public synthetic fixture and a separate database. See
+[verification](verification.md) for commands and platform scope.
 
-See the [portfolio guide](../guides/portfolios.md) for navigation, file
-options and recovery. The simulator verifies writing a booking to a linked file and
-reading it after relaunch. Mac checks cover write-back, undo and redo, and
-retaining local edits when the source changes. Live iCloud transfer between
-devices still needs a signed device check. Automatic plans are checked when
-opening a portfolio, returning to the foreground and while the app is active.
+| Workflow | Shared owner | Mac presentation | iPhone scenarios | Open verification |
+| --- | --- | --- | --- | --- |
+| Portfolio lifecycle, backups and XML | AppSession | AppShell | PortfolioScenarios, ImportsScenarios | Interrupted imports, signed-device iCloud |
+| Overview and report settings | AnalysisState | Analysis | ReportsScenarios | Mixed currencies and warning states |
+| Securities, quotes and dividends | MarketDataState, AppPresentation/Securities | Securities | SecuritiesScenarios | Specialist providers, live credentials, existing-note edits |
+| Accounts and groups | AppPresentation/Accounts, Core ledger | Accounts | PortfolioScenarios, BookingsScenarios | Inactive assets, edited group membership, weighted XML |
+| Transactions and transfers | BookingsState, Core ledger | Bookings | BookingsScenarios | Remaining booking variants |
+| Performance, risk and trades | AnalysisState | Analysis | ReportsScenarios | Saved benchmarks, weighted/custom periods, outcome filters |
+| Allocation and rebalancing | AppPresentation/Allocation | Allocation | PlanningScenarios | Inactive asset filter |
+| Investment plans | PlanningState | Planning | PlanningScenarios | Physical-device foreground lifecycle |
+| Dashboard profiles and layouts | AppPresentation/Dashboards | Dashboards | ReportsScenarios | Additional widgets, imported layouts and warnings |
+| Watchlists | AppPresentation/Securities | Securities | SecuritiesScenarios | Provider failures and cancellation |
+| Payments | PaymentsState | Payments | ReportsScenarios | Remaining modes and bulk dividends |
+| Currency history and converter | MarketDataState, AppPresentation/Currencies | Currencies via CurrencyWorkspace | ReportsScenarios | Conversion date and window CSV export |
+| CSV, Flex and PDF import | ImportsState, ImportKit, PortfolioIO | Imports | ImportsScenarios | More formats through Files, presets, stale commits |
+| Settings, privacy and sign-in | AppContracts, PortfolioMarketData | Settings | SettingsScenarios | Real PP ID, Safari dismissal, update errors |
 
-## Workflow coverage
+Scenario files live in [the iPhone UI suite](../../tests/iOS/CockpitPhoneUITests).
+They extend the same XCTestCase and retain existing test method identifiers.
+Mac feature state and service definitions live in
+[ViewChecks](../../tests/macOS/ViewChecks/README.md). The new shared service suite
+defines revision rejection, cancellation, idempotent quote updates and preserved
+report defaults for both platform policies.
 
-New security forms on both platforms default to Yahoo Finance. The Mac online
-security search also starts with Yahoo; selecting another provider keeps that
-result's source. Existing and imported securities retain their historical and
-latest sources, including manual, missing and unknown provider identifiers.
-PP remains selectable and its XML interchange is unchanged. No migration is needed.
-The iPhone directory currently searches local securities only; online provider
-discovery remains Mac-only because the iPhone has no discovery screen yet.
-On iPhone, enter the provider symbol in the new security form and select PP or
-another source in Quote Source when needed.
+## Known platform differences
 
-| Area | Mac reference | iPhone workflow or remaining work |
-| --- | --- | --- |
-| Portfolio lifecycle | AppShell document session, file panels, first-launch guide | Simulator tests cover the bundled synthetic XML, reopening its SQLite database after relaunch, exporting to a local Files folder, switching to an empty portfolio and restoring the saved copy with a new booking intact. The Mac SQLite reader opened that exact export. A separate simulator run also opens a Mac-generated backup in Files and verifies its 59.36 EUR test deposit. The same test cancels an in-place restore preview, then confirms restoration and uses Undo and Redo to switch between the old and restored states. The iPhone guide shares the Mac's six topics. A simulator test opens it before loading a portfolio, skips it, replays it in Settings, visits Allocation and returns to the same step. Still exercise interrupted non-backup imports. |
-| Overview | Analysis overview and report settings | Shared value, return and asset mix charts, scope, valuation date and position values. The simulator opens the full holdings list, checks the 8.5-share position and opens its security. It also reaches the first-account form from a new empty portfolio. Verify warning and mixed-currency states on iPhone. |
-| Securities | Securities pages and editors | Shared quote editor rules. The iPhone UI test adds a historical and a latest quote, confirms replacing an occupied historical date and deletes the replacement while preserving the latest quote. The iPhone suite adds and removes a security note and confirms a 2:1 stock split, checking the recorded event and adjusted historical quote. The iPhone displays distributions with the shared dividend formatting. A simulator test fetches a synthetic DivvyDiary event and verifies a second fetch is a no-op. The simulator exercises independent historical and latest quotes with a synthetic provider. Mac checks cover provider selection, currency conflicts and freshness rules shared by both apps. The simulator saves a 180.50 EUR price limit, deletes an unused security, and verifies that an existing booking protects a security from deletion. The iPhone editor uses the same historical and latest source configuration and validation as the Mac. The simulator test switches the latest source to Manual and verifies the historical update remains available. Still verify specialist provider fields with representative fixtures, live dividend provider access, reminder attributes and editing an existing note. The simulator exports a historical quote as CSV, deletes it and restores it from Files. It also verifies that the inactive filter follows Settings. |
-| Accounts & portfolios | Accounts pages and ledger details | Shared account balances, balance chart, position metrics, reference account and edit rules. Simulator tests verify account creation and editing, deletion of an unused account, protection of an account with bookings, and the depot value, reference balance and journal scope with the overview filtered to cash. The simulator also creates a securities account, deletes it while unused and protects it after a securities transfer. Contextual CSV and PDF previews use the same import services as Mac. Verify inactive portfolio visibility and the system Files picker for contextual imports. |
-| Transactions | Booking page, booking editor and corrections | Shared journal and settlement validate scope, period, quote or statement input, charges, FX, and reference accounts. The iPhone UI suite records and reopens a 17.25 EUR deposit, cancels a copy without saving, then duplicates the deposit and confirms that both rows exist. It also previews a standalone inbound delivery reversal and checks the original entry now appears as outbound. The simulator records an FX transfer of 63.19 EUR out and 60.00 CHF in, opens the incoming leg from the outgoing detail, deletes the pair and restores both legs with Undo. A second simulator test transfers 2.5 shares between two securities accounts and opens the linked incoming booking. Exercise the remaining booking variants on iPhone. |
-| Performance | Analysis pages and risk/return panels | Shared return chart, chart profile editor and benchmark evaluation. The Mac view checks cover saved profiles and benchmark results. The iPhone simulator compares a selected security and portfolio using the same benchmark chart as the Mac. A touch pins a date and displays the available return; a missing benchmark observation is shown as a dash. The simulator switches the shared risk scatter plot to semivolatility, adds a benchmark, shows the unit risk line and finds the maximum drawdown metric. A separate walkthrough verifies the 12.34 EUR contribution from dividends and opens both the original income booking and a security from their respective performance lists. Still verify a saved benchmark profile and the other metrics with custom periods and weighted scopes. |
-| Allocation | Allocation page and taxonomy/rebalancing editors | Shared holding, actual and target charts, weight validation and rebalancing rules. The iPhone UI suite creates two target subgroups, assigns a security and a cash account, displays both distributions and calculates a general proposal. It excludes the cash account, calculates an investment and a withdrawal with Simple Assignment, then renames and deletes the classification. Verify the inactive asset filter in this editor. |
-| Investment plans | Plans page and schedule/plan editors | Shared form and schedule validation, including weekly intervals, fee and tax limits, and protection against a stale draft. The iPhone UI test creates a deposit plan, previews its due date, generates a linked 42 EUR booking and verifies that deleting the plan keeps the booking in the journal. The iPhone suite creates a 50 EUR purchase plan from the security detail, reopens the portfolio and opens its linked buy and cash leg. A second reopen does not duplicate the booking. The suite also reopens a portfolio with three automatic plans and finds 14.62 EUR interest, a 17.27 EUR withdrawal and a 27.81 EUR inbound delivery without a cash leg. A separate review simulator run exercised the foreground return. |
-| Dashboards | Dashboard pages, editors and profile management | Shared report queries, charts, heatmaps, widget options and chart profile editor. The iPhone UI test creates a profile, assigns it explicitly to a value chart, moves the widget to a second column and verifies the saved position, label and profile. Still exercise widget types beyond the value chart, scope and interval changes, warnings, and imported layouts. |
-| Watchlists | Watchlist pages and membership editor | Shared watchlist membership, candidate search and saved order. The iPhone UI test creates a list, finds a security by name, opens it from the combined view, then renames the list, removes its member and deletes the list without deleting the security. A simulator test refreshes historical quotes from a watchlist with a provider listing and a manual security. After switching portfolios and reopening, the shared automatic refresh fills the latest quote without losing the historical one. |
-| Trades | Trades pages and filters | The iPhone uses the shared status, outcome and search filters and preserves the selection when returning from a detail. A simulator test opens an open trade and its buy, sells the remaining 8.5 shares for 1,700 EUR, then finds the closed trade and opens its sale. Verify outcome filters, warnings, and custom period and scope combinations on iPhone. |
-| Payments | Payment page, matrix and calendar | Shared payment chart, calendar heatmap, matrix and DivvyDiary update command for active securities. A simulator test changes the chart to the cumulative annual view, exports the matrix through Files, opens the 2025 calendar, and follows the 12.34 EUR dividend to its booking. The exported CSV was read back and contained the expected amount. Verify the remaining payment modes, reporting filters and bulk dividend updates. |
-| Account groups | Group pages and weight editor | The iPhone UI suite creates a group with a cash account and a securities account, changes the cash weight, opens the group journal, applies the group report scope and deletes the group. Shared validation preserves group references and XML restrictions. Still exercise changing members of a saved group and round-tripping a weighted group through Files. |
-| Currencies | Currency history and converter | Shared rate chart and conversion validation. The simulator downloads synthetic ECB observations, selects EUR/CHF and a three-month window, verifies conversion and its inverse (95.00 CHF and 105.26 EUR), and rejects an input with four fractional digits. Verify the conversion date and selected-window CSV export in Files. |
-| Import & export | Transfer pages and contextual import panels | The iPhone UI suite verifies custom CSV headers and a Flex file with two source accounts, rejecting a reused destination and checking the booked destination. A CSV opened from a cash account keeps that destination locked and records a 24.78 EUR deposit in its journal. A generated Nordax PDF uses PDFKit and the shared statement parser to create a linked transfer of 28.37 EUR to the selected counter account. These tests inject synthetic files at the Files picker boundary. The shared native suite checks Flex against the pinned PP oracle. The iPhone backup and PP XML tests use the actual Files save and open dialogs. The XML test exports a 73.21 EUR deposit, cancels replacement of a nonempty portfolio, then confirms replacement and finds the deposit. The simulator also verifies that a named CSV transfer routes to the two accounts in the file and that reimporting it disables the duplicate commit. Still exercise the remaining formats through Files, securities account launches, CSV presets and stale commits end to end. |
-| Settings | Settings, authentication and provider services | Simulator tests verify German launch and privacy masking and preserve a change to German after relaunching with English system language. A local Safari callback with a synthetic token endpoint exercises PP ID sign-in and sign-out, and Cockpit cancels a pending local callback without writing to Keychain. The simulator verifies the inactive asset setting and saves, reopens and removes a synthetic Nasdaq Data Link key in its Keychain using a locally signed test build. Quotes and exchange rates record retrieval times per portfolio. Verify Safari dismissal and real PP ID access on an iPhone, plus portfolio settings and update/error states. |
+- Online security discovery remains Mac-only; iPhone supports manual provider
+  symbol entry. Existing provider identifiers are preserved.
+- Desktop and phone report defaults and custom-period anchors retain their
+  previous behavior. Aligning these requires a separate financial comparison.
+- File panels, Files pickers, Safari presentation and scene lifecycle belong
+  to their platform targets.
 
-## Verify a shared workflow
-
-Verify shared components on the Mac and iPhone with equivalent data and period
-settings. Check chart selection, axes, legends, missing-value behavior and
-privacy. Verify the iPhone in English and German, Light and Dark appearance,
-and at a narrow width and larger text size. Record visible interaction evidence
-separately from headless assertions and screenshot captures.
-
-Simulator coverage does not establish signing, live iCloud transfer, or physical-device accessibility.
+When a run is explicitly requested, record the revision, fixture, command,
+platform, language, result and evidence path. Keep headless assertions, visible
+interactions and captures distinct. Simulator coverage does not establish
+signing, live iCloud transfer or physical-device accessibility.

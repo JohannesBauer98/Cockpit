@@ -11,3 +11,5 @@ coverage/
 .swiftpm/
 __pycache__/
 *.pyc
+xcuserdata/
+*.xcuserstate

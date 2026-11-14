@@ -8,19 +8,9 @@ Xcode with iOS support for the [iPhone app](../../src/iOS/README.md).
 
 ## Manual execution policy
 
-Tests, builds, verification, simulator sessions, screenshots, and PP oracle
-runs are opt-in. Run a command yourself or explicitly ask the agent to run
-the operation you want. Implementing a feature, fixing a bug, committing, or
-creating a PR does not start checks during the work or at completion. Agents
-should report unexecuted checks without stopping to ask for routine approval.
-This policy also applies to the command examples in scoped guides.
-
-An explicit test request includes compiling its test products; a build
-request includes the build's registry, architecture, and bundle checks.
-It does not include unrelated suites. Keep test code and screenshot scenes
-current during implementation. Source generators may update tracked source
-when needed for the change, but must not trigger builds or verification.
-Release CI still runs after the owner pushes a new version tag.
+The [repository execution policy](../../AGENTS.md#workflow) is authoritative.
+Commands below are manual entry points. Source-only checks are available with
+`python3 tools/dev.py inspect`; this does not compile Swift, launch apps, or run tests.
 
 ## Build and open an isolated session
 
@@ -41,8 +31,7 @@ if it asks before quitting.
 ## Portfolio operations and diagnostics
 
 Use the apps for portfolio operations and the native check suite for repeatable
-diagnostics. The former `PortfolioCLI` executable has been removed; there is no
-standalone terminal interface for XML conversion or live provider queries.
+diagnostics. XML conversion and live provider queries use the app workflows.
 
 | Task | Entry point |
 | --- | --- |
@@ -55,7 +44,7 @@ standalone terminal interface for XML conversion or live provider queries.
 The native checks exercise shared libraries directly. Provider fixtures and simulated
 transport do not establish live service availability. Use an isolated app session
 for live checks and record the provider and actions actually exercised. Historical
-reference evidence can still name the removed executable used in its original run.
+reference evidence describes the tools and checkout used in its original run.
 
 ## Implement a change
 
@@ -99,7 +88,9 @@ dependency. Compose the Mac screen in AppShell and add the equivalent iPhone
 workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing to new state
 and use a test double for focused checks. Put shared workflow state in
 FeatureState, value formatting and editor rules in AppPresentation, and shared
-charts in AppCharts. Keep Mac layout in DesignSystem and financial rules in Core.
+charts in AppCharts. Keep generic Mac controls in DesignSystem, domain-aware
+editors in DesktopComponents, and financial rules in Core. See the
+[change recipes](recipes.md) for importers, widgets and providers.
 
 Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
 

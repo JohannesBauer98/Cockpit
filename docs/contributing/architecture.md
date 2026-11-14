@@ -8,7 +8,7 @@ The [source layout](#source-layout) locates each target under Shared, macOS, or 
 
 ```mermaid
 flowchart TD
-    Mac["macOS<br/>CockpitLauncher and AppShell<br/>Desktop features and DesignSystem"]
+    Mac["macOS<br/>CockpitLauncher and AppShell<br/>Desktop features, DesktopComponents and DesignSystem"]
     Phone["iPhone<br/>CockpitPhone Xcode app<br/>CockpitPhoneUI and touch workflows"]
     subgraph Shared["Shared Swift package"]
         App["AppSession and AppContracts<br/>FeatureState, AppPresentation<br/>and AppCharts"]
@@ -36,13 +36,14 @@ targets do not depend on either app.
 | `PortfolioMarketData` | Providers, transport, authentication and credential storage |
 | `AppContracts` | DocumentReading/Editing, stamps, report selections, language/resources and shared session values |
 | `AppSession` | Shared document lifecycle, revision checks, history, backup and bounded PDF loading |
-| `MarketDataState` | Shared provider discovery and configuration, quote and dividend requests, merging and warnings |
+| `MarketDataState` | Shared provider configuration and MarketDataCoordinator: downloads, cancellation, revision guards, merging and activity |
 | `AppPresentation` | Shared value formatting, privacy and dashboard reporting adapters |
-| `AnalysisState` | Shared risk comparison series and trade rows, including filters and linked transactions |
+| `AnalysisState` | ReportSettings and OverviewCalculator, risk comparison series and trade rows |
 | `AppCharts` | SwiftUI/Swift Charts plots, palettes, axes, legends, heatmaps, and pointer or touch inspection |
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
 | `CockpitPhoneUI` | iPhone navigation, pages, file pickers and lifecycle hooks; used by the Xcode app target |
-| `DesignSystem` | macOS components, desktop layout and split editors |
+| `DesignSystem` | Generic macOS controls, styling, field layout and sorting; no AppInterface dependency |
+| `DesktopComponents` | Domain-aware Mac editors and reusable feature components; no feature-target imports |
 | `Feature*` (Mac feature targets) | Feature-local State and Views; shared layers only, no peer imports |
 | `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
 | `CockpitLauncher` | Thin executable app entry point |
@@ -107,13 +108,13 @@ The registry generator orders local adapter declarations by explicit priority. A
 
 ## Application services and features
 
-The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable feature stores. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataState defines discovery and quote update rules; the platform models own their tasks, document stamps and commits. The Mac PPAccountSession and iPhone PhonePPAccountSession use the same PPAuthentication client and Keychain storage. The iPhone presents Safari in the app so the registered local callback listener stays available. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
+The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable feature stores. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataCoordinator owns document-scoped tasks, stamps and commits against DocumentEditing. Both apps inject the session and activity persistence. Explicit platform policies preserve existing defaults, report anchors and warning behavior; see [portable workflows](../decisions/0001-portable-workflows.md). The Mac PPAccountSession and iPhone PhonePPAccountSession use the same PPAuthentication client and Keychain storage. The iPhone presents Safari in the app so the registered local callback listener stays available. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
 
-BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel; it contains forwarding callbacks, not session implementations. New features should not expand this compatibility interface. Services hold a weak interface reference, composition retains services, and observation forwarding uses weak subscriptions.
+BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel. Report state now forwards directly to shared services; remaining callbacks are a bounded migration surface. The Currencies feature uses CurrencyWorkspace instead of FeatureModel. New workflows should introduce focused AppContracts protocols, not more compatibility properties. The source inspection baseline allows the bridge to shrink and rejects added properties. Services hold a weak DocumentEditing reference, composition retains services, and observation forwarding uses weak subscriptions.
 
-The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `src/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides, an oversized AppModel and dependencies that cross the platform boundaries. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
+The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `src/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides, oversized AppModel or PhoneModel composition roots and dependencies that cross the platform boundaries. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
 
-DashboardReports was reviewed: it assembles localized widget output, warnings and chart presentation around Core reporting engines. It remains in shared presentation rather than making Core depend on application localization. The existing financial algorithms and PP comparisons are unchanged. Shared dashboard and editor dependencies are extracted by declaration; screens remain owned by their feature.
+DashboardReports composes caches and dispatch. Its numeric, period, asset, earnings and activity adapters live in separate files in AppPresentation/Dashboards. Localized drafts and report adapters are grouped by feature inside AppPresentation; they stay in this target when other portable stores depend on them. Core remains independent of application localization. DesignSystem owns generic controls; DesktopComponents owns reusable domain-aware Mac controls; screens remain in their feature targets.
 
 ## Source layout
 
@@ -139,7 +140,7 @@ docs/           Maintained contributor and product documentation
 | Location | Responsibility |
 | --- | --- |
 | [src/Shared/](../../src/Shared/README.md) | Portfolio rules, storage, import adapters, shared app state, translations and charts. |
-| [src/macOS/](../../src/macOS/CockpitApp/README.md) | Mac launcher, shell, desktop features, design system and resources. |
+| [src/macOS/](../../src/macOS/CockpitApp/README.md) | Mac launcher, shell, desktop features, generic design system and domain components. |
 | [src/iOS/](../../src/iOS/README.md) | iPhone Xcode project, app resources, [UI features](../../src/iOS/CockpitPhoneUI/README.md) and preview host. |
 | [tests/Checks/](../../tests/Checks/README.md) and [tests/Unit/](../../tests/Unit/README.md) | Executable module checks and XCTest coverage for portfolio behavior. |
 | [tests/macOS/ViewChecks/](../../tests/macOS/ViewChecks/README.md) and [tests/iOS/CockpitPhoneUITests/](../../tests/iOS/CockpitPhoneUITests) | Mac view/integration checks and iPhone simulator UI tests. |

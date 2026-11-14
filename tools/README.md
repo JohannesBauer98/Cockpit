@@ -4,11 +4,7 @@ Run these commands from the repository root. The scripts at this level are the
 stable entry points used in documentation and CI. Put implementation in
 [cockpit_tools/](cockpit_tools/) and Python tests in [tests/Tooling/](../tests/Tooling/).
 
-Tests, builds, verification, captures, and oracle runs execute only when you
-run a command or explicitly ask the agent to do so. They are not implementation
-or completion requirements. See the [manual execution policy](../docs/contributing/development.md#manual-execution-policy).
-Requested commands still execute their necessary internal steps: tests may
-compile test products, and builds validate registries and application boundaries.
+Follow the [repository execution policy](../AGENTS.md#workflow) for all commands.
 
 | Implementation | Responsibility |
 | --- | --- |
@@ -27,6 +23,7 @@ planner and cache inputs for its implementation path.
 
 | Command | Purpose |
 | --- | --- |
+| `python3 tools/dev.py inspect` | Inspect source boundaries, documentation paths, registry freshness and localization syntax without compiling Swift |
 | `python3 tools/affected-checks.py` | Print the planned scope without running tests or builds |
 | `python3 tools/dev.py check --affected` | Run domain checks when affected, all Mac view checks when Mac is affected, and Python tooling tests |
 | `python3 tools/dev.py check --modules io,persistence` | Run focused debug module checks |
@@ -54,13 +51,7 @@ planner and cache inputs for its implementation path.
 
 ## Entry point maintenance
 
-`build-mac.py` replaces `build-native.py`; update local commands to the new
-name. There is no compatibility wrapper. `dev.py build`, Mac verification,
-and release packaging use the renamed entry point.
-
-The unused `native_toolchain.py` cache-fingerprint command has been removed.
-SDK and cache configuration remain in `cockpit_tools/toolchain.py`, which
-build and test runners import directly. Keep the manual check, release,
-screenshot, and oracle tools: they serve distinct workflows. The
-`reference_cases.py` import bridge is still used by independent oracle runners,
-and the reference migration tools preserve historical relocation evidence.
+Keep stable script paths and update callers, planner mappings and documentation together.
+The `reference_cases.py` bridge is used by independent oracle runners. Reference
+migration tools preserve historical relocation evidence. See [CHANGELOG](../CHANGELOG.md)
+for renamed or retired entry points.

@@ -68,6 +68,7 @@ def run_smoke(data: Path, environment: dict[str, str]) -> None:
 def run(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
+    actions.add_parser('inspect', help='Inspect source and guides without compiling or running tests')
     check = actions.add_parser('check', help='Run selected checks; default: all native modules')
     selection = check.add_mutually_exclusive_group()
     selection.add_argument('--modules', type=modules, help='Native modules, e.g. io,persistence')
@@ -89,6 +90,10 @@ def run(argv: list[str] | None = None) -> None:
         command.add_argument('--data-directory', type=Path,
                              help='Reuse a development data directory under .local (default: a fresh directory)')
     args = parser.parse_args(argv)
+    if args.action == 'inspect':
+        from .verification.source_inspection import main as inspect_source
+        inspect_source()
+        return
     if args.action == 'check' and args.base and not args.affected:
         parser.error('--base requires --affected')
     if getattr(args, 'data_directory', None) is not None:

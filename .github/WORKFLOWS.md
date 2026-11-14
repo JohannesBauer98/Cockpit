@@ -8,12 +8,17 @@ are manual operations. Run `python3 tools/dev.py verify` when you choose to
 verify, or explicitly request the desired scope from the agent. Implementation
 and PR creation do not require these operations; record what was not run.
 
-If a branch protection rule or ruleset for `main` requires the old `native`
-or `screenshots` pull request checks, remove those requirements before
-merging this change. The release gate requires only the macOS checks; iPhone
-checks run in a separate [manual workflow](#run-the-iphone-checks-on-demand).
+The release gate requires the macOS checks; iPhone checks run in a separate
+[manual workflow](#run-the-iphone-checks-on-demand). Branch protection must match
+the configured workflows; no pull-request job is required by this repository.
 
 ## Start a release
+
+For source-only review, the [manual inspection workflow](workflows/source-inspection.yml)
+runs `python3 tools/dev.py inspect` on Linux. It checks maintained links and paths,
+localization syntax and format arguments, source boundaries, the compatibility
+surface and generated registries. It does not evaluate the Swift manifest, run
+tests or compile apps. It starts only through an explicit workflow dispatch.
 
 As repository owner, push an unused version tag on a commit from `main`
 that includes the release workflow. For example, from the repository root:

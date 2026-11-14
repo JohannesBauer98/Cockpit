@@ -13,6 +13,8 @@
 | I want to… | Start here |
 | --- | --- |
 | Build locally and make a change | [Development](contributing/development.md) · [Developer commands](../tools/README.md) |
+| Follow a concrete implementation workflow | [Change recipes](contributing/recipes.md) |
+| Understand a durable architecture choice | [Decision records](decisions/README.md) |
 | Find the target that owns a change | [Architecture and source layout](contributing/architecture.md#source-layout) |
 | Design or check an interface | [UI guidelines](contributing/ui-guidelines.md) · [Mac and iPhone workflow coverage](contributing/workflow-coverage.md) |
 | Choose a check or reproduce a Portfolio Performance comparison | [Verification](contributing/verification.md) · [Reference cases and evidence](../src/reference/README.md) |

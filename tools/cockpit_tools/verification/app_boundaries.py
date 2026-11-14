@@ -87,7 +87,7 @@ def validate(root=ROOT):
                 raise ValueError(f'Feature state imports UI: {source.relative_to(root)}')
     if not names or len({name.lower() for name in names}) != len(names):
         raise ValueError('Feature names must be nonempty and case-insensitively unique')
-    mac_modules = {'AppInterface', 'DesignSystem', 'CockpitApp', 'CockpitLauncher', 'PortfolioViewChecks'}
+    mac_modules = {'AppInterface', 'DesignSystem', 'DesktopComponents', 'CockpitApp', 'CockpitLauncher', 'PortfolioViewChecks'}
     phone_modules = {'CockpitPhoneUI', 'CockpitPhonePreview'}
     for directory, forbidden, reject_features in [
         (shared, mac_modules | phone_modules, True),
@@ -99,8 +99,11 @@ def validate(root=ROOT):
             if modules & forbidden or (reject_features and any(name.startswith('Feature') for name in modules)):
                 raise ValueError(f'Invalid platform dependency: {source.relative_to(root)}')
     for source in (app / 'DesignSystem').rglob('*.swift'):
-        if any(name.startswith('Feature') or name == 'CockpitApp' for name in imports(source)):
+        if any(name.startswith('Feature') or name in {'CockpitApp', 'AppInterface', 'DesktopComponents', 'AppSession'} for name in imports(source)):
             raise ValueError(f'Shared layer imports a feature or shell: {source.relative_to(root)}')
+    for source in (root / 'src/macOS/DesktopComponents').rglob('*.swift'):
+        if any(name.startswith('Feature') or name == 'CockpitApp' for name in imports(source)):
+            raise ValueError(f'Desktop component imports a feature or shell: {source.relative_to(root)}')
     for directory, forbidden in [
         (portable, {'AppKit', 'UIKit', 'SwiftUI'}),
         (shared / 'App/AppSession', {'AppKit', 'UIKit', 'SwiftUI'}),
@@ -111,6 +114,9 @@ def validate(root=ROOT):
                 raise ValueError(f'Invalid platform dependency: {source.relative_to(root)}')
     if len((app / 'AppShell/AppModel.swift').read_text().splitlines()) >= 200:
         raise ValueError('AppModel must remain a small composition root below 200 lines')
+    phone_model = phone / 'AppShell/PhoneModel.swift'
+    if phone_model.is_file() and len(phone_model.read_text().splitlines()) >= 200:
+        raise ValueError('PhoneModel must remain a small composition root below 200 lines')
     return names
 
 

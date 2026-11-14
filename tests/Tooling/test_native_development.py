@@ -25,6 +25,15 @@ class DevelopmentTests(unittest.TestCase):
                          ['tools/check-native.py', 'tests/macOS/ViewChecks/check.py'])
         self.assertEqual(run.call_args_list[0].kwargs['env']['PP_CHECK_MODULES'], 'io,persistence')
 
+    def test_source_inspection_never_enters_build_or_test_steps(self):
+        with patch('tools.cockpit_tools.verification.source_inspection.main') as inspect, \
+                patch.object(dev, 'run_step') as step, \
+                patch.object(dev, 'affected_plan') as plan:
+            dev.run(['inspect'])
+        inspect.assert_called_once_with()
+        step.assert_not_called()
+        plan.assert_not_called()
+
     def test_tooling_only_and_default_native_checks(self):
         with patch.object(dev.subprocess, 'run') as run:
             dev.run(['check', '--tooling'])
