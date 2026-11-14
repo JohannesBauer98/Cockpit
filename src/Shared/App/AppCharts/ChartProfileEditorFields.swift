@@ -14,6 +14,7 @@ package struct ChartProfileEditorFields: View {
   @Binding private var error: String?
   private let stamp: DocumentStamp
   private let request: ReportAnalysisRequest
+  private let dashboardDraftProfileIDs: Set<String>
   private var document: PortfolioDocument { request.document }
   @State private var showingSeries = false
   @State private var deleting: ChartProfile?
@@ -32,7 +33,8 @@ package struct ChartProfileEditorFields: View {
 
   package init(
     profiles: Binding<[ChartProfile]>, set: Binding<ChartProfileSet>, selected: Binding<String>,
-    error: Binding<String?>, stamp: DocumentStamp, request: ReportAnalysisRequest
+    error: Binding<String?>, stamp: DocumentStamp, request: ReportAnalysisRequest,
+    dashboardDraftProfileIDs: Set<String> = []
   ) {
     _profiles = profiles
     _set = set
@@ -40,6 +42,7 @@ package struct ChartProfileEditorFields: View {
     _error = error
     self.stamp = stamp
     self.request = request
+    self.dashboardDraftProfileIDs = dashboardDraftProfileIDs
   }
 
   private var availableProfiles: [ChartProfile] { profiles.filter { $0.set == set } }
@@ -408,6 +411,10 @@ package struct ChartProfileEditorFields: View {
   }
 
   private func remove(_ profile: ChartProfile) {
+    guard !dashboardDraftProfileIDs.contains(profile.id) else {
+      error = L10n.text("This profile is selected in the dashboard you are editing.")
+      return
+    }
     do {
       try ChartProfileDraft.validateRemoval(profile, in: document)
       profiles.removeAll { $0.id == profile.id }

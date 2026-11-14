@@ -10,6 +10,7 @@ package struct AllocationPage: View {
   @Environment(\.guidanceInteraction) private var guidanceInteraction
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
   @State private var mode = "market"
   @State private var currency = ""
@@ -96,7 +97,10 @@ package struct AllocationPage: View {
               }.frame(width: 145).tint(AllocationStyle.accent)
             }
           }
-          if grouped.isEmpty {
+          if model.busy && model.overview == nil {
+            LoadingChartRing(height: 210)
+              .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+          } else if grouped.isEmpty {
             FinancialContent(minHeight: 210) {
               EmptyPanel(
                 L10n.text("No Valued Holdings"),
@@ -243,25 +247,27 @@ package struct AllocationPage: View {
       .union(visibility.hiddenPortfolioIDs(in: model.document))
     return Group {
       if let selected {
-        if completed == AnalysisKey(model, selection: selected.id), let allocation {
-          TaxonomySummary(allocation: allocation)
-          classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
+        let pending = previewsReportLoading || completed != AnalysisKey(model, selection: selected.id)
+        let current = pending ? nil : allocation
+        if pending || current != nil {
+          TaxonomySummary(allocation: current)
+        }
+        classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
+        if pending || current != nil {
           ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
-              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected).frame(
+              TaxonomyDistributionPanel(allocation: current, taxonomy: selected).frame(
                 minWidth: 450)
-              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected, isTarget: true)
+              TaxonomyDistributionPanel(allocation: current, taxonomy: selected, isTarget: true)
                 .frame(minWidth: 450)
             }
             VStack(spacing: WorkbenchStyle.pageSpacing) {
-              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected)
-              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected, isTarget: true)
+              TaxonomyDistributionPanel(allocation: current, taxonomy: selected)
+              TaxonomyDistributionPanel(allocation: current, taxonomy: selected, isTarget: true)
             }
           }
-        } else {
-          classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
         }
-        allocationPanel(taxonomyId: selected.id)
+        allocationPanel(pending: pending, categoryCount: taxonomyNodes(selected.root).count)
         if model.reportScopeSelection == .client {
           RebalancingPanel(model: model, taxonomy: selected, onSecurity: onSecurity).id(selected.id)
         } else {
@@ -365,7 +371,7 @@ package struct AllocationPage: View {
     }
   }
 
-  private func allocationPanel(taxonomyId: String) -> some View {
+  private func allocationPanel(pending: Bool, categoryCount: Int) -> some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
@@ -373,8 +379,13 @@ package struct AllocationPage: View {
           L10n.text("All values and weights in one view.")
         )
         .padding([.top, .horizontal], 14)
-        if completed != AnalysisKey(model, selection: taxonomyId) {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 110)
+        if pending {
+          ReportTableLoading(titles: [
+            L10n.text("Category"), L10n.text("Actual Value"), L10n.text("Target Value"),
+            L10n.text("Weighting · Actual / Target"), L10n.text("Deviation"),
+            L10n.text("Adjustment to Target"),
+          ], rowCount: categoryCount, rowHeight: 54, maxHeight: 570)
+          .padding(.horizontal, WorkbenchStyle.panelInset)
         } else if let allocation {
           TaxonomyComparison(allocation: allocation)
             .padding(.horizontal, WorkbenchStyle.panelInset)

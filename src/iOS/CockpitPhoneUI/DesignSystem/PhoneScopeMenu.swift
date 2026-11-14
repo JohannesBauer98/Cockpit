@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -16,6 +17,7 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
   let includesPortfolio: (Portfolio) -> Bool
   let select: (Scope) -> Void
   var portfolioSection: String = L10n.text("Portfolios")
+  var fieldSymbol: String? = nil
 
   private var title: String {
     if let item = document.accounts.first(where: { account($0.id) == selection }) { return item.name }
@@ -41,7 +43,11 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
         ForEach(document.portfolioGroups ?? []) { choice($0.name, group($0.id)) }
       }
     } label: {
-      PhoneCompactLabel(title: title, symbol: "scope", menuChevron: true)
+      if let fieldSymbol {
+        SelectionFieldLabel(title: title, symbol: fieldSymbol, active: selection != all, wraps: true)
+      } else {
+        PhoneCompactLabel(title: title, symbol: "scope", menuChevron: true)
+      }
     }
   }
 
@@ -63,6 +69,37 @@ struct PhoneReportScopeMenu: View {
       account: ReportScopeSelection.account, portfolio: ReportScopeSelection.portfolio,
       group: ReportScopeSelection.group, includesAccount: { _ in true }, includesPortfolio: { _ in true },
       select: { selection = $0 },
-      portfolioSection: L10n.text("Portfolios with Reference Accounts"))
+      portfolioSection: L10n.text("Portfolios with Reference Accounts"),
+      fieldSymbol: "square.grid.2x2")
+  }
+}
+
+/// Report scope stays above chart and table controls so it is easy to find on each report.
+struct PhoneReportScopeControls: View {
+  @EnvironmentObject private var model: PhoneModel
+  var accessibilityID = "phone.analysis.scope"
+  let openSettings: () -> Void
+
+  var body: some View {
+    PhoneControlGroup {
+      PhoneReportScopeMenu(document: model.document, selection: $model.reportScopeSelection)
+        .accessibilityIdentifier(accessibilityID)
+      PhoneChartReportSettingsButton(action: openSettings)
+        .accessibilityIdentifier("phone.analysis.settings")
+    }
+  }
+}
+
+struct PhoneChartReportSettingsButton: View {
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      ChartControlLabel(L10n.text("Report settings"), symbol: "gearshape", iconOnly: true)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L10n.text("Report settings"))
   }
 }

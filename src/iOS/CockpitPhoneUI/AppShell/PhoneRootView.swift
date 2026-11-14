@@ -13,14 +13,16 @@ import UIKit
 
 enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
-  case section(AppSection), watchlistAll
+  case section(AppSection), watchlistAll, currencyConverter(Date)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case holdings, holding(PhoneHoldingKey), trade(PhoneTradeSelection)
   case benchmark, riskReturn, performanceBreakdown(PhonePerformanceBreakdownPage)
-  case dashboardEditor(String?), newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
+  case dashboardEditor(String?, initialWidget: DashboardPosition? = nil)
+  case newSecurityPlan(String), planRun(String), rebalancing, paymentsMatrix, taxonomyEditor(String?), chartProfiles(ChartProfileSet)
   case securityEvents(String), securityNote(String, Int?), stockSplit(String)
   case quoteHistory(String), quoteEditor(String, PriceEditTarget, String?)
-  case journal(BookingJournalScope), newLedgerBooking(LedgerDetailTarget)
+  case journal(BookingJournalScope, initialDateRange: ClosedRange<Date>? = nil)
+  case newLedgerBooking(LedgerDetailTarget)
   case newContextBooking(BookingContext)
   case marketData, quoteRefresh, indexCurrencyRepair(String?)
   case booking(String), copyBooking(PhoneBookingCopy), editBooking(String?), editEntity(PhoneEntity, String?), history, onboarding, apiKeys, ppAccount
@@ -38,6 +40,7 @@ enum PhoneRoute: Hashable {
     case .confirmXML: L10n.text("Review PP XML")
     case .confirmBackup: L10n.text("Restore database backup")
     case .section(let section): section.phoneTitle
+    case .currencyConverter: L10n.text("Currencies")
     case .security: L10n.text("Security Details")
     case .account: L10n.text("Account details")
     case .portfolio: L10n.text("Portfolio details")
@@ -81,7 +84,7 @@ enum PhoneRoute: Hashable {
     case .holdings: L10n.text("Holdings")
     case .holding: L10n.text("Position details")
     case .performanceBreakdown(let page): page.title
-    case .dashboardEditor(let id): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
+    case .dashboardEditor(let id, _): id == nil ? L10n.text("New dashboard") : L10n.text("Edit dashboard")
     }
   }
 }
@@ -133,6 +136,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var exportedFilename: String?
   @State private var showsSecuritiesHoldings = false
   @State private var showsClassifications = false
+  private var previewsReportLoading = false
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
   @State private var selectedPerformanceProfile = ""
@@ -152,6 +156,8 @@ private struct PhoneExportRequest: Identifiable {
         directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     {
       self.init(preview: model, route: route, kind: kind)
+      previewsReportLoading = args[index + 1].hasSuffix("-loading")
+      _showsClassifications = State(initialValue: args[index + 1] == "allocation-loading")
       return
     }
     #if os(iOS)
@@ -314,6 +320,7 @@ private struct PhoneExportRequest: Identifiable {
     .environment(\.locale, AppLanguage.current.locale)
     .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
+    .environment(\.previewsReportLoading, previewsReportLoading)
     .environmentObject(model)
     .task {
       #if DEBUG && os(iOS)
@@ -544,6 +551,8 @@ private struct PhoneExportRequest: Identifiable {
     case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
     case .section(.dashboards): PhoneDashboards(selectedID: $selectedDashboard, push: push)
     case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
+    case .currencyConverter(let date):
+      PhoneCurrencies(startsWithConverter: true, initialDate: date)
     case .section(let section):
       PhoneSectionPage(showsClassifications: $showsClassifications, selectedTaxonomy: $selectedTaxonomy,
         showsSecuritiesHoldings: $showsSecuritiesHoldings, section: section, tradeFilters: $tradeFilters, push: push)
@@ -613,7 +622,8 @@ private struct PhoneExportRequest: Identifiable {
           PhoneEmpty(title: L10n.text("The quote has changed. Reopen the editor."), symbol: "calendar")
         }
       }
-    case .journal(let scope): PhoneBookingList(initialScope: scope, push: push)
+    case .journal(let scope, let initialDateRange):
+      PhoneBookingList(initialScope: scope, initialDateRange: initialDateRange, push: push)
     case .newLedgerBooking(let target):
       PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: back)
     case .newContextBooking(let context):
@@ -657,9 +667,10 @@ private struct PhoneExportRequest: Identifiable {
     case .holdings: PhoneHoldings(push: push)
     case .holding(let key): PhoneHoldingDetail(key: key, push: push)
     case .performanceBreakdown(let page): PhonePerformanceBreakdown(page: page, push: push)
-    case .dashboardEditor(let id):
+    case .dashboardEditor(let id, let initialWidget):
       PhoneDashboardEditor(original: model.document.dashboards.first { $0.id == id },
-        stamp: model.stamp, onSave: { selectedDashboard = $0; back() }, close: back)
+        stamp: model.stamp, initialWidget: initialWidget,
+        onSave: { selectedDashboard = $0; back() }, close: back)
     case .chartProfiles(let set):
       PhoneChartProfiles(document: model.document, stamp: model.stamp, initialSet: set,
         initialProfileId: set == .performance ? selectedPerformanceProfile : nil,

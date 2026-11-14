@@ -18,6 +18,7 @@ private struct CockpitApp: App {
   @StateObject private var walkthrough: WalkthroughCoordinator
   @StateObject private var sidebarPreferences = SidebarPreferences.live()
   @FocusedValue(\.customizeSidebar) private var customizeSidebar
+  @FocusedValue(\.toggleSidebar) private var toggleSidebar
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
 
@@ -41,6 +42,8 @@ private struct CockpitApp: App {
         .onAppear { appDelegate.attach(model) }
     }
     .defaultSize(width: 1360, height: 900)
+    .windowStyle(.titleBar)
+    .windowToolbarStyle(.unified(showsTitle: false))
     .commands {
       CommandGroup(replacing: .newItem) {
         Group {
@@ -83,6 +86,11 @@ private struct CockpitApp: App {
           Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
             !model.databaseReady || model.isOpeningDatabase)
         }
+      }
+      CommandGroup(replacing: .sidebar) {
+        Button(L10n.text("Toggle Sidebar")) { toggleSidebar?() }
+          .keyboardShortcut("s", modifiers: [.control, .command])
+          .disabled(toggleSidebar == nil || model.isOpeningDatabase)
       }
       CommandGroup(replacing: .help) {
         Button(L10n.text("Replay Tour")) { walkthrough.replay() }
@@ -136,6 +144,16 @@ private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
   }
 }
 
+@MainActor func keepContentBelowTitleBar(_ window: NSWindow) {
+  // With normal AppKit window chrome both panes are laid out in the content
+  // rect. A scroll view cannot extend the workbench under the toolbar.
+  if window.styleMask.contains(.fullSizeContentView) {
+    window.styleMask.remove(.fullSizeContentView)
+  }
+  window.titlebarAppearsTransparent = false
+  window.titlebarSeparatorStyle = .line
+}
+
 private struct PortfolioWindowLifecycle: NSViewRepresentable {
   let model: AppModel
 
@@ -165,6 +183,14 @@ private struct PortfolioWindowLifecycle: NSViewRepresentable {
       trackedWindow = window
       previousDelegate = window?.delegate
       window?.delegate = self
+      if let window {
+        keepContentBelowTitleBar(window)
+        // SwiftUI installs the toolbar alongside the hosted view.
+        DispatchQueue.main.async { [weak self, weak window] in
+          guard let window, self?.window === window else { return }
+          keepContentBelowTitleBar(window)
+        }
+      }
     }
 
     override func responds(to selector: Selector!) -> Bool {

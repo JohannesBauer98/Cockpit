@@ -34,27 +34,35 @@ struct PhoneRiskReport: View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
       includeSecurities: includeSecurities, benchmarkID: current.isEmpty ? nil : current,
       securityIDs: visibility.visibleSecurityIDs(in: model.document))
+    let overview = model.overview
+    let risk = overview.map { calculateRisk($0.timeline) }
+    let portfolio: RiskReturnSeries? = if let overview, let risk {
+      RiskReturnSeries.portfolio(overview, name: query.scope.title(in: model.document), risk: risk)
+    } else { nil }
+    let series = portfolio.map { [$0] + comparison.series } ?? []
+    let points = series.compactMap { $0.point(returns: returns, measure: measure) }
     VStack(alignment: .leading, spacing: 15) {
-      PhoneReportChartControls(push: push)
-      if let overview = model.overview {
-        let risk = calculateRisk(overview.timeline)
-        let portfolio = RiskReturnSeries.portfolio(overview, name: query.scope.title(in: model.document), risk: risk)
-        let series = [portfolio] + comparison.series
-        let points = series.compactMap { $0.point(returns: returns, measure: measure) }
-        PhoneCard {
-          controls(benchmarks, current: current).padding(13)
-          if completed != query {
-            ProgressView(L10n.text("Calculating Series")).padding(13)
-          } else if points.isEmpty {
-            PhoneEmpty(title: L10n.text("No Comparison Data"), symbol: "chart.dots.scatter",
-              detail: L10n.text("Select a period with quotes and holdings or add a benchmark."))
-          } else {
-            FinancialContent(minHeight: 258) {
-              RiskReturnChart(points: points, measure: measure, returns: returns,
-                showUnitLine: showUnitLine, selection: $selection).padding(13)
-            }
+      PhoneReportScopeControls { push(.reportSettings) }
+      PhoneCard {
+        PhoneReportPeriodControl().padding([.horizontal, .top], 13)
+        controls(benchmarks, current: current).padding(13)
+        if model.reporting && overview == nil {
+          ChartLoadingPlaceholder(height: RiskReturnChart.plotHeight).padding(13)
+        } else if overview == nil {
+          PhoneReportState().padding(13)
+        } else if completed != query {
+          ChartLoadingPlaceholder(height: RiskReturnChart.plotHeight).padding(13)
+        } else if points.isEmpty {
+          PhoneEmpty(title: L10n.text("No Comparison Data"), symbol: "chart.dots.scatter",
+            detail: L10n.text("Select a period with quotes and holdings or add a benchmark."))
+        } else {
+          FinancialContent(minHeight: RiskReturnChart.plotHeight) {
+            RiskReturnChart(points: points, measure: measure, returns: returns,
+              showUnitLine: showUnitLine, selection: $selection).padding(13)
           }
         }
+      }
+      if let risk {
         if completed == query, !points.isEmpty {
           PhoneSection(L10n.text("Data Series")) {
             PhoneCard {
@@ -78,7 +86,7 @@ struct PhoneRiskReport: View {
             symbol: "exclamationmark.triangle")
         }
         metrics(risk)
-      } else { PhoneReportState() }
+      }
     }
     .task(id: query) {
       let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)

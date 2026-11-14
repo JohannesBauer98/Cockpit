@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import SwiftUI
@@ -159,14 +160,17 @@ struct PhoneMetric: View {
   let title: String
   let value: String
   var sensitive = true
+  var isLoading = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.caption).foregroundStyle(.secondary)
-      Group {
-        if sensitive { FinancialValue(value) }
-        else { Text(value) }
-      }.font(.title3.weight(.semibold)).monospacedDigit()
+      LoadingValueLabel(isLoading: isLoading, width: 86, height: 11) {
+        Group {
+          if sensitive { FinancialValue(value) }
+          else { Text(value) }
+        }.font(.title3.weight(.semibold)).monospacedDigit()
+      }
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
 }

@@ -8,12 +8,17 @@ package struct ChartControlLabel: View {
   let symbol: String
   var menu = false
   var iconOnly = false
+  var fillsWidth = false
 
-  package init(_ title: String, symbol: String, menu: Bool = false, iconOnly: Bool = false) {
+  package init(
+    _ title: String, symbol: String, menu: Bool = false, iconOnly: Bool = false,
+    fillsWidth: Bool = false
+  ) {
     self.title = title
     self.symbol = symbol
     self.menu = menu
     self.iconOnly = iconOnly
+    self.fillsWidth = fillsWidth
   }
 
   package var body: some View {
@@ -33,6 +38,7 @@ package struct ChartControlLabel: View {
     #else
     .frame(minHeight: 27)
     #endif
+    .frame(maxWidth: fillsWidth ? .infinity : nil)
     .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
     .contentShape(Rectangle())
     .accessibilityLabel(title)
@@ -40,13 +46,22 @@ package struct ChartControlLabel: View {
 }
 
 package struct ChartProfilesButton: View {
+  private let title: String
+  private let fillsWidth: Bool
   let action: () -> Void
 
-  package init(action: @escaping () -> Void) { self.action = action }
+  package init(
+    title: String = L10n.text("Chart Profiles"), fillsWidth: Bool = false,
+    action: @escaping () -> Void
+  ) {
+    self.title = title
+    self.fillsWidth = fillsWidth
+    self.action = action
+  }
 
   package var body: some View {
     Button(action: action) {
-      ChartControlLabel(L10n.text("Chart Profiles"), symbol: "slider.horizontal.3")
+      ChartControlLabel(title, symbol: "slider.horizontal.3", fillsWidth: fillsWidth)
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("chart.profiles.open")
@@ -209,21 +224,28 @@ package struct ChartPeriodControl: View {
   }
 }
 
-private struct ChartDateRangeEditor: View {
+package struct ChartDateRangeEditor: View {
   @Environment(\.dismiss) private var dismiss
   @State private var start: Date
   @State private var end: Date
-  let apply: (ClosedRange<Date>) -> Void
+  private let title: String
+  private let applyTitle: String
+  private let apply: (ClosedRange<Date>) -> Void
 
-  init(dates: ClosedRange<Date>, apply: @escaping (ClosedRange<Date>) -> Void) {
+  package init(
+    dates: ClosedRange<Date>, title: String = ReportPeriod.custom.title,
+    applyTitle: String = L10n.text("Done"), apply: @escaping (ClosedRange<Date>) -> Void
+  ) {
     _start = State(initialValue: WorkbenchFormat.calendar.startOfDay(for: dates.lowerBound))
     _end = State(initialValue: WorkbenchFormat.calendar.startOfDay(for: dates.upperBound))
+    self.title = title
+    self.applyTitle = applyTitle
     self.apply = apply
   }
 
-  var body: some View {
+  package var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text(ReportPeriod.custom.title).font(.title2.weight(.semibold))
+      Text(title).font(.title2.weight(.semibold))
         .accessibilityAddTraits(.isHeader).padding(18)
       Form {
         DatePicker(L10n.text("From"), selection: $start, displayedComponents: .date)
@@ -244,7 +266,7 @@ private struct ChartDateRangeEditor: View {
         Spacer(minLength: 0)
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }
           .buttonStyle(.bordered).keyboardShortcut(.cancelAction)
-        Button(L10n.text("Done")) {
+        Button(applyTitle) {
           guard start <= end else { return }
           apply(start...end)
           dismiss()

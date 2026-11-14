@@ -1,6 +1,7 @@
 import AppCharts
 import AppContracts
 import AppPresentation
+import MarketDataState
 import PortfolioCore
 import SwiftUI
 
@@ -19,8 +20,19 @@ struct PhoneSecuritiesDirectory: View {
   @State private var ascending = true
   @State private var selecting = false
   @State private var selection = Set<String>()
+  @State private var updatedSelection: [Security] = []
   @State private var statusChange: StatusChange?
   @State private var result: Result?
+
+  init(
+    showingHoldings: Binding<Bool>, push: @escaping (PhoneRoute) -> Void,
+    initialSelection: Set<String> = []
+  ) {
+    _showingHoldings = showingHoldings
+    self.push = push
+    _selecting = State(initialValue: !initialSelection.isEmpty)
+    _selection = State(initialValue: initialSelection)
+  }
 
   private struct Query: Equatable, Sendable {
     let stamp: DocumentStamp
@@ -123,6 +135,9 @@ struct PhoneSecuritiesDirectory: View {
         VStack(alignment: .leading, spacing: 6) {
           if let rows {
             if selecting || !rows.isEmpty { directorySelection(count: rows.count, selected: selected) }
+            if !updatedSelection.isEmpty {
+              PhoneQuoteRefresh(securities: updatedSelection, showsAction: false)
+            }
             if rows.isEmpty {
               PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass")
             } else {
@@ -158,6 +173,11 @@ struct PhoneSecuritiesDirectory: View {
     }
     .onChange(of: visibility) { if visibility != .all { onlyInactive = false } }
     .onChange(of: hidden) { if hidden && sort == .quote { sort = .name } }
+    .onChange(of: model.stamp.identity) {
+      selecting = false
+      selection = []
+      updatedSelection = []
+    }
     .confirmationDialog(L10n.text("Change security status?"),
       isPresented: Binding(get: { statusChange != nil }, set: { if !$0 { statusChange = nil } }),
       titleVisibility: .visible, presenting: statusChange) { change in
@@ -200,25 +220,53 @@ struct PhoneSecuritiesDirectory: View {
             security.retired == true ? L10n.text("Inactive") : nil].compactMap { $0 }.joined(separator: " · "),
           symbol: selecting ? (checked ? "checkmark.circle.fill" : "circle") : "chart.line.uptrend.xyaxis",
           value: WorkbenchFormat.quote(row.quote, security.currency), next: !selecting)
-      }.buttonStyle(.plain).accessibilityAddTraits(checked ? .isSelected : [])
+      }
+      .buttonStyle(.plain)
+      .background(PhoneTheme.accent(scheme).opacity(checked ? 0.13 : 0))
+      .accessibilityAddTraits(checked ? .isSelected : [])
       if !last { Divider().padding(.leading, 54) }
     }
   }
 
   private func directorySelection(count: Int, selected: [Security]) -> some View {
-    PhoneControlGroup {
-      if selected.isEmpty {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
         Text(count == 1 ? L10n.text("1 security") : L10n.text("%@ securities", String(count)))
           .font(.footnote).foregroundStyle(.secondary)
-      } else {
-        selectionActions(selected)
+        Spacer(minLength: 0)
+        Button(selecting ? L10n.text("Done") : L10n.text("Select securities")) {
+          selecting.toggle()
+          if !selecting { selection = [] }
+        }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
+          .frame(minHeight: 44).accessibilityIdentifier("phone.securities.select")
       }
-      Spacer(minLength: 0)
-      Button(selecting ? L10n.text("Done") : L10n.text("Select securities")) {
-        selecting.toggle()
-        if !selecting { selection = [] }
-      }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme)).frame(minHeight: 44)
-        .accessibilityIdentifier("phone.securities.select")
+      if !selected.isEmpty {
+        PhoneControlGroup {
+          Label(L10n.text("%@ selected", selected.count.formatted(.number.locale(AppLanguage.current.locale))),
+            systemImage: "checkmark.circle")
+            .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
+            .frame(maxWidth: .infinity, alignment: .leading)
+          HStack(spacing: 6) {
+            if selected.contains(where: { hasQuoteSource($0) }) {
+              Menu {
+                PhoneQuoteUpdateOptions(securities: selected) { mode in
+                  updatedSelection = selected
+                  model.updateQuotes(selected, mode: mode)
+                }
+              } label: {
+                PhoneCompactLabel(title: L10n.text("Update quotes"), symbol: "arrow.clockwise", iconOnly: true)
+              }.accessibilityLabel(L10n.text("Update quotes"))
+                .disabled(model.quoteUpdating)
+            }
+            selectionActions(selected)
+            Button { selection = [] } label: {
+              PhoneCompactLabel(title: L10n.text("Clear selection"), symbol: "xmark", iconOnly: true)
+            }.buttonStyle(.plain).accessibilityIdentifier("phone.securities.clear-selection")
+          }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(PhoneTheme.accent(scheme).opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+      }
     }
   }
 
@@ -257,9 +305,8 @@ struct PhoneSecuritiesDirectory: View {
           }
         }
       }
-      Button(L10n.text("Clear selection")) { selection = [] }
     } label: {
-      Label(L10n.text("%@ selected", String(ids.count)), systemImage: "ellipsis.circle").frame(minHeight: 44)
+      PhoneCompactLabel(title: L10n.text("Edit selection"), symbol: "ellipsis", iconOnly: true)
     }.accessibilityIdentifier("phone.securities.actions")
   }
 

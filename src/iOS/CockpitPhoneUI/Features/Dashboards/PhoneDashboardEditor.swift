@@ -12,18 +12,24 @@ struct PhoneDashboardEditor: View {
   @State private var original: Dashboard?
   @State private var draft: Dashboard
   @State private var presented: EditorSheet?
+  @State private var profileEditor: ProfileEditor?
   @State private var layoutMoved = false
   @State private var deleting = false
+  @State private var deletingWidget = false
   @State private var validating = false
   @State private var validation: Task<Void, Never>?
   let onSave: (String) -> Void
   let close: () -> Void
 
-  init(original: Dashboard?, stamp: DocumentStamp, onSave: @escaping (String) -> Void, close: @escaping () -> Void) {
+  init(
+    original: Dashboard?, stamp: DocumentStamp, initialWidget: DashboardPosition? = nil,
+    onSave: @escaping (String) -> Void, close: @escaping () -> Void
+  ) {
     _expected = State(initialValue: stamp)
     _original = State(initialValue: original)
     _draft = State(initialValue: original ?? Dashboard(id: UUID().uuidString, name: "",
       columns: [DashboardColumn(widgets: [newDashboardWidget(.assetChart)])]))
+    _presented = State(initialValue: initialWidget.map { .widget($0) })
     self.onSave = onSave
     self.close = close
   }
@@ -38,6 +44,13 @@ struct PhoneDashboardEditor: View {
       case .widget(let position): "widget-\(position.column)-\(position.widget)"
       }
     }
+  }
+
+  private struct ProfileEditor: Identifiable {
+    let id = UUID()
+    let set: ChartProfileSet
+    let profileID: String?
+    let stamp: DocumentStamp
   }
 
   var body: some View {
@@ -150,20 +163,71 @@ struct PhoneDashboardEditor: View {
   private func widgetSettings(_ position: DashboardPosition) -> some View {
     let widget = draft.columns[position.column].widgets[position.widget]
     return NavigationStack {
-      Form {
-        if DashboardWidgetKind(rawValue: widget.type) != nil {
-          FinancialContent(minHeight: 70) {
-            DashboardWidgetSettings(widget: Binding(
-              get: { contains(position) ? draft.columns[position.column].widgets[position.widget] : widget },
-              set: { if !hidden && contains(position) { draft.columns[position.column].widgets[position.widget] = $0 } }),
-              document: model.document, defaultPeriod: draft.configuration["REPORTING_PERIOD"] ?? "L1Y0")
+      VStack(spacing: 0) {
+        Form {
+          if DashboardWidgetKind(rawValue: widget.type) != nil {
+            Section {
+              FinancialContent(minHeight: 70) {
+                DashboardWidgetSettings(widget: Binding(
+                  get: { contains(position) ? draft.columns[position.column].widgets[position.widget] : widget },
+                  set: { if !hidden && contains(position) { draft.columns[position.column].widgets[position.widget] = $0 } }),
+                  document: model.document, defaultPeriod: draft.configuration["REPORTING_PERIOD"] ?? "L1Y0",
+                  manageProfiles: { set, id in
+                    guard !hidden, model.stamp == expected else { return }
+                    profileEditor = ProfileEditor(set: set, profileID: id, stamp: expected)
+                  })
+              }
+            } header: {
+              Text(L10n.text("Column %@", String(position.column + 1)))
+            } footer: {
+              Text(L10n.text("Changes appear in the preview."))
+            }
+          } else {
+            Text(L10n.text("This Portfolio Performance element is not yet available here. Its XML configuration is preserved."))
           }
-        } else {
-          Text(L10n.text("This Portfolio Performance element is not yet available here. Its XML configuration is preserved."))
+        }
+        if !hidden {
+          Divider()
+          Button(role: .destructive) { deletingWidget = true } label: {
+            Label(L10n.text("Remove Widget"), systemImage: "trash")
+              .frame(maxWidth: .infinity, minHeight: 44)
+          }
+          .accessibilityIdentifier("phone.dashboard.widget.remove")
+          .disabled(model.stamp != expected)
         }
       }
       .navigationTitle(widgetTitle(widget))
       .toolbar { Button(L10n.text("Done")) { presented = nil } }
+      .confirmationDialog(L10n.text("Remove Widget"), isPresented: $deletingWidget, titleVisibility: .visible) {
+        Button(L10n.text("Remove Widget"), role: .destructive) {
+          guard !hidden, model.stamp == expected, contains(position) else { return }
+          draft.columns[position.column].widgets.remove(at: position.widget)
+          presented = nil
+        }.accessibilityIdentifier("phone.dashboard.widget.confirm-remove")
+        Button(L10n.text("Cancel"), role: .cancel) {}
+      }
+    }
+    .sheet(item: $profileEditor) { editor in
+      NavigationStack {
+        PhoneChartProfiles(document: model.document, stamp: editor.stamp, initialSet: editor.set,
+          initialProfileId: editor.profileID, dashboardDraftProfileIDs: dashboardProfileIDs(in: draft.columns),
+          onSave: { _ in
+            // The profile editor verifies this stamp before its synchronous write.
+            // Only that save can advance the dashboard draft to the new revision.
+            if expected == editor.stamp, model.stamp.identity == editor.stamp.identity {
+              expected = model.stamp
+            }
+            profileEditor = nil
+          })
+          .navigationTitle(L10n.text("Chart Profiles"))
+          .navigationBarTitleDisplayMode(.inline)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+              Button(L10n.text("Cancel")) { profileEditor = nil }
+                .accessibilityIdentifier("phone.task.cancel")
+            }
+          }
+      }
     }
   }
 

@@ -9,7 +9,7 @@ struct PhoneCurrencies: View {
   @State private var amount = "100"
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
-  @State private var converter = false
+  @State private var converter: Bool
   @State private var index: RatesIndex?
 
   private struct RatesIndex: Sendable {
@@ -30,7 +30,12 @@ struct PhoneCurrencies: View {
   }
   @State private var from = ""
   @State private var to = ""
-  @State private var date = Date()
+  @State private var date: Date
+
+  init(startsWithConverter: Bool = false, initialDate: Date = .now) {
+    _converter = State(initialValue: startsWithConverter)
+    _date = State(initialValue: initialDate)
+  }
 
   var body: some View {
     let rates = model.document.exchangeRates ?? []
@@ -65,7 +70,7 @@ struct PhoneCurrencies: View {
     }.task(id: rates) {
       guard !model.isPreview else { return }
       index = nil
-      if let value = try? await calculateReport({ RatesIndex(rates) }) {
+      if let value = try? await calculateReport({ RatesIndex(rates) }), !Task.isCancelled {
         index = value
       }
     }
@@ -104,33 +109,21 @@ struct PhoneCurrencies: View {
       evaluateCurrencyConversion(amount, from: source, to: target, on: WorkbenchFormat.iso(date), using: fx)
     }
     return PhoneCard {
-      Text(L10n.text("Latest available reference rate on or before the selected date."))
-        .font(.footnote).foregroundStyle(.secondary).padding(13)
-      Picker(L10n.text("Source currency"), selection: Binding(get: { source }, set: { from = $0 })) {
-        ForEach(currencies, id: \.self) { Text($0).tag($0) }
-      }.padding(13)
-      Picker(L10n.text("Target currency"), selection: Binding(get: { target }, set: { to = $0 })) {
-        ForEach(currencies, id: \.self) { Text($0).tag($0) }
-      }.padding(13)
-      PhoneAction(title: L10n.text("Swap currencies"), symbol: "arrow.left.arrow.right", prominent: false) {
-        from = target
-        to = source
-      }.disabled(source == target).padding(.horizontal, 13)
-      DatePicker(L10n.text("Exchange Rate Date", key: "exchangeRate.date"), selection: $date,
-        displayedComponents: .date).padding(13)
-      FinancialContent(minHeight: 70) {
-        PhoneField(label: L10n.text("Amount"), value: $amount, decimal: true).padding(13)
-        PhoneRow(title: L10n.text("Converted amount"), detail: target,
-          value: result?.amount.map {
-            $0.formatted(.currency(code: target).precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
-          } ?? "—").accessibilityIdentifier("phone.currency.result")
-        if let rate = result?.rate {
-          Text("1 \(source) = \(formattedReferenceRate(rate)) \(target)").font(.footnote).padding(13)
-        }
-        if let error = result?.message ?? rates.error {
-          Label(L10n.legacyText(error), systemImage: "exclamationmark.circle").font(.footnote).padding(13)
-        }
+      PhoneSection(L10n.text("Currency Converter")) {
+        Text(L10n.text("Convert using saved reference rates."))
+          .font(.footnote).foregroundStyle(.secondary)
+        DatePicker(L10n.text("Exchange Rate Date", key: "exchangeRate.date"), selection: $date,
+          displayedComponents: .date)
+        CurrencyConversionFields(
+          amount: $amount,
+          source: Binding(get: { currencies.contains(from) ? from : base }, set: { from = $0 }),
+          target: Binding(get: { currencies.contains(to) ? to : quote }, set: { to = $0 }),
+          currencies: currencies, result: result?.amount, resultID: "phone.currency.result")
+        Divider()
+        CurrencyReferenceFooter(pair: CurrencyPair(base: source, quote: target),
+          rate: result?.rate, message: result?.message ?? rates.error)
       }
+      .padding(13)
     }
   }
 }

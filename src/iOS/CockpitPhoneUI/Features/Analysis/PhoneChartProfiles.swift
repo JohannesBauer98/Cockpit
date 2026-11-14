@@ -12,14 +12,17 @@ struct PhoneChartProfiles: View {
   @State private var set: ChartProfileSet
   @State private var selected: String
   @State private var error: String?
+  private let dashboardDraftProfileIDs: Set<String>
   let onSave: (ChartProfile?) -> Void
 
   init(document: PortfolioDocument, stamp: DocumentStamp, initialSet: ChartProfileSet,
-       initialProfileId: String?, onSave: @escaping (ChartProfile?) -> Void) {
+       initialProfileId: String?, dashboardDraftProfileIDs: Set<String> = [],
+       onSave: @escaping (ChartProfile?) -> Void) {
     _expected = State(initialValue: stamp)
     _profiles = State(initialValue: document.chartProfiles ?? [])
     _set = State(initialValue: initialSet)
     _selected = State(initialValue: initialProfileId ?? "")
+    self.dashboardDraftProfileIDs = dashboardDraftProfileIDs
     self.onSave = onSave
   }
 
@@ -32,7 +35,8 @@ struct PhoneChartProfiles: View {
       ChartProfileEditorFields(profiles: $profiles, set: $set, selected: $selected,
         error: $error, stamp: model.stamp,
         request: ReportAnalysisRequest(
-          document: model.document, scope: model.reportScopeSelection, options: model.options))
+          document: model.document, scope: model.reportScopeSelection, options: model.options),
+        dashboardDraftProfileIDs: dashboardDraftProfileIDs)
     } footer: {
       if let message = stale ? L10n.text("The project has changed. Reopen chart profiles.") : error {
         Text(message).font(.subheadline).foregroundStyle(.red)

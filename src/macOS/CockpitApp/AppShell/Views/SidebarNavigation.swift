@@ -6,7 +6,16 @@ private struct CustomizeSidebarKey: FocusedValueKey {
   typealias Value = () -> Void
 }
 
+private struct ToggleSidebarKey: FocusedValueKey {
+  typealias Value = () -> Void
+}
+
 extension FocusedValues {
+  var toggleSidebar: (() -> Void)? {
+    get { self[ToggleSidebarKey.self] }
+    set { self[ToggleSidebarKey.self] = newValue }
+  }
+
   var customizeSidebar: (() -> Void)? {
     get { self[CustomizeSidebarKey.self] }
     set { self[CustomizeSidebarKey.self] = newValue }
@@ -19,6 +28,7 @@ struct SidebarNavigation: View {
   let expand: (String, Bool) -> Void
   let customize: () -> Void
   @FocusState private var focusedSection: AppSection?
+  @State private var clickedSection: AppSection?
 
   var body: some View {
     VStack(spacing: 0) {
@@ -41,13 +51,23 @@ struct SidebarNavigation: View {
                 VStack(spacing: 2) {
                   ForEach(visible) { section in
                     SidebarActionRow(title: section.title, symbol: section.icon,
-                      isSelected: selection == section) { selection = section }
+                      isSelected: selection == section) {
+                        clickedSection = section
+                        selection = section
+                      }
                       .focusable()
+                      .focusEffectDisabled()
                       .focused($focusedSection, equals: section)
+                      .overlay {
+                        if focusedSection == section && clickedSection != section {
+                          RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                        }
+                      }
                       .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
                       .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
-                      .onKeyPress(.return) { selection = section; return .handled }
-                      .onKeyPress(.space) { selection = section; return .handled }
+                      .onKeyPress(.return) { activateFromKeyboard(section); return .handled }
+                      .onKeyPress(.space) { activateFromKeyboard(section); return .handled }
                       .guidanceTarget("section-" + section.rawValue)
                       .id(section)
                   }
@@ -62,8 +82,10 @@ struct SidebarNavigation: View {
         .padding(.horizontal, 10).padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .topLeading)
       }
+      .clipped()
       .defaultScrollAnchor(.top)
-      .onChange(of: focusedSection) { _, section in
+      .onChange(of: focusedSection) { previous, section in
+        if clickedSection == previous, clickedSection != section { clickedSection = nil }
         if let section { scroll.scrollTo(section) }
       }
     }
@@ -77,7 +99,12 @@ struct SidebarNavigation: View {
       ?? (offset > 0 ? 0 : visible.count - 1)
     guard visible.indices.contains(next) else { return }
     focusedSection = visible[next]
-    selection = visible[next]
+    activateFromKeyboard(visible[next])
+  }
+
+  private func activateFromKeyboard(_ section: AppSection) {
+    clickedSection = nil
+    selection = section
   }
 
   private var footer: some View {

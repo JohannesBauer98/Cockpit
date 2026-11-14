@@ -18,15 +18,62 @@ package struct DashboardWidgetSettings: View {
   @Binding package var widget: DashboardWidget
   package let document: PortfolioDocument
   package let defaultPeriod: String
+  private let manageProfiles: ((ChartProfileSet, String?) -> Void)?
   @Environment(\.assetVisibility) private var visibility
 
   private var kind: DashboardWidgetKind? { DashboardWidgetKind(rawValue: widget.type) }
-
   package var body: some View {
-    if kind == .description {
-      FinancialContent(minHeight: 25) { labelField }
+    if let kind, kind == .returnChart || kind == .assetChart {
+      VStack(alignment: .leading, spacing: 12) {
+        sectionTitle(L10n.text("General"))
+        VStack(alignment: .leading, spacing: 5) {
+          Text(L10n.text("Label")).font(.subheadline).accessibilityHidden(true)
+          labelField(prompt: Text(kind.label)).textFieldStyle(.roundedBorder)
+        }
+        if kind.needsPeriod { periodField }
+        Divider()
+        sectionTitle(L10n.text("Chart Profile"))
+        ChartProfilePicker(
+          profiles: DashboardChartCatalog(document.chartProfiles).profiles(isReturn: kind == .returnChart),
+          selection: setting("CONFIG_UUID"), inspector: true)
+        if let manageProfiles {
+          ChartProfilesButton(title: L10n.text("Manage Chart Profiles"), fillsWidth: true) {
+            manageProfiles(kind == .returnChart ? .performance : .assets, widget.configuration["CONFIG_UUID"])
+          }
+          Text(L10n.text("Changes to saved profiles affect every chart that uses them."))
+            .font(.caption).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        Divider()
+        sectionTitle(L10n.text("Appearance", key: "dashboard.widget.appearance"))
+        DashboardWidgetOptions(kind: kind, widget: $widget, document: document, usesInspectorMenus: true)
+      }
     } else {
-      labelField
+      generalFields
+      if let kind { DashboardWidgetOptions(kind: kind, widget: $widget, document: document) }
+    }
+  }
+
+  private func sectionTitle(_ title: String) -> some View {
+    Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+  }
+
+  private var periodField: some View {
+    let period = widget.configuration["REPORTING_PERIOD"] ?? defaultPeriod
+    let known = reportingPeriods.first { $0.0 == period }
+    let currentTitle = known?.1 ?? L10n.text("Imported Period")
+    let options = known == nil ? [(period, currentTitle)] + reportingPeriods : reportingPeriods
+    return DashboardSettingMenu(title: L10n.text("Period"), valueTitle: currentTitle,
+      symbol: "calendar", stacked: true, options: options, selection: Binding(
+        get: { widget.configuration["REPORTING_PERIOD"] ?? defaultPeriod },
+        set: { widget.configuration["REPORTING_PERIOD"] = $0 }))
+  }
+
+  @ViewBuilder private var generalFields: some View {
+    if kind == .description {
+      FinancialContent(minHeight: 25) { labelField() }
+    } else {
+      labelField()
     }
     if kind?.needsPeriod == true {
       let period = widget.configuration["REPORTING_PERIOD"] ?? defaultPeriod
@@ -115,24 +162,15 @@ package struct DashboardWidgetSettings: View {
         }
       }
     }
-    if let kind {
-      if kind == .returnChart || kind == .assetChart {
-        ChartProfilePicker(
-          profiles: DashboardChartCatalog(document.chartProfiles)
-            .profiles(isReturn: kind == .returnChart),
-          selection: setting("CONFIG_UUID"))
-      }
-      DashboardWidgetOptions(
-        kind: kind, widget: $widget, document: document)
-    }
   }
 
-  private var labelField: some View {
+  private func labelField(prompt: Text? = nil) -> some View {
     TextField(
       L10n.text("Label"),
       text: Binding(
         get: { widget.label ?? "" },
-        set: { widget.label = nonempty($0) }))
+        set: { widget.label = nonempty($0) }),
+      prompt: prompt)
   }
 
   private func scaledSetting(_ key: String, multiplier: Decimal)
@@ -165,10 +203,13 @@ package struct DashboardWidgetSettings: View {
       })
   }
 
-  package init(widget: Binding<DashboardWidget>, document: PortfolioDocument, defaultPeriod: String)
-  {
+  package init(
+    widget: Binding<DashboardWidget>, document: PortfolioDocument, defaultPeriod: String,
+    manageProfiles: ((ChartProfileSet, String?) -> Void)? = nil
+  ) {
     self._widget = widget
     self.document = document
     self.defaultPeriod = defaultPeriod
+    self.manageProfiles = manageProfiles
   }
 }

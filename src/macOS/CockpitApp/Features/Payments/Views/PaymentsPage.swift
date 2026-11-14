@@ -55,14 +55,18 @@ package struct PaymentsPage: View {
       title: L10n.text("Payments"),
       subtitle: L10n.text("Income, costs and savings in the selected period.")
     ) {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) { reportControls }
-        VStack(alignment: .leading, spacing: 8) { reportControls }
-      }
+      ReportScopePicker(model: model)
     }
     ViewThatFits(in: .horizontal) {
-      HStack { controls }
-      VStack(alignment: .leading) { controls }
+      HStack(spacing: 8) {
+        controls
+        Spacer(minLength: 8)
+        reportControls
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        controls
+        HStack(spacing: 8) { reportControls }
+      }
     }
     if [.trades, .all].contains(mode) {
       Text(
@@ -103,11 +107,10 @@ package struct PaymentsPage: View {
   }
 
   @ViewBuilder private var reportControls: some View {
-    ReportScopePicker(model: model)
-    PeriodPicker(model: model)
     if mode.usesGross {
       Toggle(L10n.text("Gross"), isOn: $gross).help(L10n.text("Income before fees and taxes"))
     }
+    PeriodPicker(model: model)
   }
 
   @ViewBuilder private var controls: some View {
@@ -117,7 +120,6 @@ package struct PaymentsPage: View {
     Picker(L10n.text("Payment View"), selection: $view) {
       ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
     }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
-    Spacer(minLength: 0)
   }
 
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {

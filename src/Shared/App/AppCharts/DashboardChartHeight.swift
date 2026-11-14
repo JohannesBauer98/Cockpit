@@ -12,3 +12,8 @@ package func dashboardChartHeight(_ raw: String?) -> CGFloat {
   default: 190
   }
 }
+
+package func dashboardPlotHeight(_ configuration: [String: String], compact: Bool) -> CGFloat {
+  let height = dashboardChartHeight(configuration["HEIGHT"])
+  return compact ? 55 + height / 3 : height
+}

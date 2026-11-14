@@ -59,11 +59,11 @@ package struct RiskReturnPanel: View {
               Divider()
               comparisonControls
             }
+            PeriodPicker(model: model)
           }
         }
         if pending || model.busy {
-          ProgressView(L10n.text("Calculating Series"))
-            .frame(maxWidth: .infinity, minHeight: 110)
+          ChartLoadingPlaceholder(height: RiskReturnChart.plotHeight)
         } else if points.isEmpty {
           EmptyPanel(
             L10n.text("No Comparison Data"),
@@ -71,7 +71,7 @@ package struct RiskReturnPanel: View {
               "Select a period with quotes and holdings or add a benchmark."),
             symbol: "chart.dots.scatter")
         } else {
-          FinancialContent(minHeight: 258) {
+          FinancialContent(minHeight: RiskReturnChart.plotHeight) {
             RiskReturnChart(points: points, measure: measure, returns: returns,
               showUnitLine: showUnitLine, selection: $selection)
           }

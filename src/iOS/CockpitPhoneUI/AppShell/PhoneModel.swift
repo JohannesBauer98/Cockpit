@@ -20,6 +20,7 @@ import PortfolioPersistence
   let sampleURL: URL?
   private let preview: Bool
   let showsPreviewHoldings: Bool
+  let showsPreviewSecuritySelection: Bool
   private let reportPreferences: UserDefaults?
   private enum ReportPreference {
     static let period = "phone.report.period"
@@ -117,7 +118,8 @@ import PortfolioPersistence
     self?.flexDraft = nil
   } }
 
-  init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false, reportPreferences: UserDefaults? = .standard,
+  init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false,
+       showsPreviewSecuritySelection: Bool = false, reportPreferences: UserDefaults? = .standard,
        quoteDownloads: QuoteDownloads = QuoteDownloads(),
        dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
        downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() }) {
@@ -128,6 +130,7 @@ import PortfolioPersistence
     self.sampleURL = sampleURL
     self.preview = preview
     self.showsPreviewHoldings = showsPreviewHoldings
+    self.showsPreviewSecuritySelection = showsPreviewSecuritySelection
     let preferences = preview ? nil : reportPreferences
     self.reportPreferences = preferences
     let today = preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()

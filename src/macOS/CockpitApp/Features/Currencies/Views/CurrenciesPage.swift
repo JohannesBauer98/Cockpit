@@ -12,7 +12,8 @@ package struct CurrenciesPage: View {
   @State private var series: [CurrencyRateSeries]?
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
-  @State private var tab: CurrencyTab = .history
+  @State private var tab: CurrencyTab
+  private let initialConversionDate: Date?
 
   package var body: some View {
     let rates = model.document.exchangeRates ?? []
@@ -41,7 +42,7 @@ package struct CurrenciesPage: View {
           CurrencyConverterPanel(
             initialPair: selected?.id ?? CurrencyPair(base: base, quote: base),
             currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
-            rates: rates)
+            rates: rates, initialDate: initialConversionDate ?? .now)
         } else if let selected {
           history(selected, series: series)
         } else {
@@ -158,7 +159,11 @@ package struct CurrenciesPage: View {
     } catch { model.error = error.localizedDescription }
   }
 
-  package init(model: FeatureModel) {
+  package init(
+    model: FeatureModel, initialTab: CurrencyTab = .history, initialConversionDate: Date? = nil
+  ) {
     self.model = model
+    _tab = State(initialValue: initialTab)
+    self.initialConversionDate = initialConversionDate
   }
 }

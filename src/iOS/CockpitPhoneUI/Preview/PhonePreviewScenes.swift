@@ -12,7 +12,9 @@ import PortfolioIO
   static let extraScenes = [
     "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
-    "securities-holdings", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "transactions-date-filter", "dashboard-chart-settings", "currency-converter",
+    "overview-loading", "allocation-loading",
+    "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "security-new", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
@@ -23,7 +25,8 @@ import PortfolioIO
 
   static func make(_ id: String, fixture: URL, directory: URL) throws -> (PhoneModel, PhoneRoute, PhoneImportKind) {
     let model = PhoneModel(directory: directory, sampleURL: fixture, preview: true,
-      showsPreviewHoldings: id == "securities-holdings")
+      showsPreviewHoldings: id == "securities-holdings",
+      showsPreviewSecuritySelection: id == "security-selection")
     if id == "launch" { return (model, .documents, .backup) }
     model.openSample()
     guard model.isReady, model.error == nil, let account = model.document.accounts.first,
@@ -44,6 +47,8 @@ import PortfolioIO
     if let section = AppSection(rawValue: id) { route = section == .overview ? .home : .section(section) }
     else {
       switch id {
+      case "overview-loading": route = .home
+      case "allocation-loading": route = .section(.allocation)
       case "documents": route = .documents
       case "create": route = .create
       case "menu": route = .menu
@@ -79,6 +84,16 @@ import PortfolioIO
         }
         route = .home
       case "securities-holdings": route = .section(.securities)
+      case "security-selection":
+        _ = model.session.updateDocument("Prepare sample security selection") { document in
+          document.securities[0].feed = "YAHOO"
+          document.securities[0].ticker = "TESTX"
+          document.securities += [
+            Security(id: "preview-selection-second", name: "Example Bond Fund", currency: "EUR"),
+            Security(id: "preview-selection-third", name: "Example World Fund", currency: "EUR"),
+          ]
+        }
+        route = .section(.securities)
       case "security-detail": route = .security(security.id)
       case "security-detail-long-name":
         _ = model.session.updateDocument("Preview long security name") { document in
@@ -201,6 +216,22 @@ import PortfolioIO
         else { throw ViewInputError("The synthetic portfolio has no holdings.") }
         route = .holding(PhoneHoldingKey(holding))
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
+      case "dashboard-chart-settings":
+        _ = model.session.updateDocument("Preview dashboard chart settings", statusMessage: nil) {
+          $0.chartProfiles = [ChartProfileDraft.create(.assets,
+            name: L10n.text("Portfolio review"), id: "preview-dashboard-chart-profile")]
+        }
+        route = .dashboardEditor("preview-dashboard", initialWidget: DashboardPosition(column: 0, widget: 1))
+      case "transactions-date-filter":
+        let from = WorkbenchFormat.day("2025-01-01")!
+        let until = WorkbenchFormat.day("2025-06-30")!
+        route = .journal(.owner(.account(account.id)), initialDateRange: from...until)
+      case "currency-converter":
+        let date = "2026-11-13"
+        _ = model.session.updateDocument("Preview currency converter", statusMessage: nil) {
+          $0.exchangeRates = [ExchangeRate(date: date, baseCurrency: "EUR", currency: "USD", rate: "1.1165")]
+        }
+        route = .currencyConverter(WorkbenchFormat.day(date)!)
       case "chart-profiles":
         let document = model.document
         var comparison = ChartProfileDraft.create(

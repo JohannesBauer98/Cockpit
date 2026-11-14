@@ -15,6 +15,7 @@ struct PhoneAllocation: View {
   @State private var evaluated: Result<TaxonomyAllocation, Error>?
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   let push: (PhoneRoute) -> Void
   private struct ClassificationQuery: Equatable {
     let stamp: DocumentStamp
@@ -23,11 +24,7 @@ struct PhoneAllocation: View {
     let id: String
   }
   var body: some View {
-    PhoneControlGroup {
-      PhoneReportScopeMenu(document: model.document, selection: $model.reportScopeSelection)
-        .accessibilityIdentifier("phone.allocation.scope")
-      PhoneChartReportSettingsButton { push(.reportSettings) }
-    }
+    PhoneReportScopeControls(accessibilityID: "phone.allocation.scope") { push(.reportSettings) }
     Picker(L10n.text("View"), selection: $showsClassifications) {
       Text(L10n.text("Market Values")).tag(false)
       Text(L10n.text("Classifications")).tag(true)
@@ -50,9 +47,10 @@ struct PhoneAllocation: View {
       options: options, id: $0.id) }
     return PhoneSection(L10n.text("Classifications")) {
       if let current {
-        let result = model.isPreview
+        let result: Result<TaxonomyAllocation, Error>? = previewsReportLoading ? nil : model.isPreview
           ? query.map { key in Result { try Self.evaluateClassification(key, document: model.document) } }
           : completed == query ? evaluated : nil
+        let allocation = result.flatMap { try? $0.get() }
         PhoneCard {
           Picker(L10n.text("Taxonomy"), selection: Binding(get: { current.id }, set: { taxonomy = $0 })) {
             ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
@@ -72,14 +70,17 @@ struct PhoneAllocation: View {
             }
           }.padding(13)
         }
-        if case .success(let allocation) = result {
+        if result == nil || allocation != nil {
           ForEach([false, true], id: \.self) { target in
             PhoneSection(L10n.text(target ? "Desired Distribution" : "Current Distribution")) {
               PhoneCard {
-                TaxonomyDistributionChart(allocation: allocation, taxonomy: current, isTarget: target).padding(13)
+                TaxonomyDistributionChart(
+                  allocation: allocation, taxonomy: current, isTarget: target).padding(13)
               }
             }
           }
+        }
+        if case .success(let allocation) = result {
           PhoneCard {
             ForEach(allocation.items) { item in
               DisclosureGroup {
@@ -109,7 +110,17 @@ struct PhoneAllocation: View {
         } else if case .failure(let error) = result {
           DataWarnings(title: L10n.text("Could Not Calculate Allocation"), messages: [error.localizedDescription])
         } else {
-          ProgressView(L10n.text("Calculating…")).frame(maxWidth: .infinity, minHeight: 80)
+          PhoneCard {
+            ForEach(0..<taxonomyNodes(current.root).count, id: \.self) { _ in
+              HStack {
+                LoadingBar(width: 122)
+                Spacer()
+                LoadingBar(width: 68)
+              }
+                .padding(13)
+            }
+          }
+          .accessibilityRepresentation { Text(L10n.text("Calculating…")) }
         }
         if model.reportScopeSelection == .client {
           PhoneAction(title: L10n.text("Rebalancing"), symbol: "scale.3d", prominent: false) { push(.rebalancing) }

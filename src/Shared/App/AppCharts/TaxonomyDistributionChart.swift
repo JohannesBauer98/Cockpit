@@ -128,7 +128,7 @@ package struct TaxonomyDistribution {
 }
 
 package struct TaxonomyDistributionChart: View {
-  package let allocation: TaxonomyAllocation
+  package let allocation: TaxonomyAllocation?
   package let taxonomy: Taxonomy
   package var isTarget = false
 
@@ -138,43 +138,69 @@ package struct TaxonomyDistributionChart: View {
   }
 
   package var body: some View {
-    let distribution =
-      isTarget
-      ? TaxonomyDistribution(target: taxonomy)
-      : TaxonomyDistribution(
-        allocation,
-        hasOverlappingAssignments: TaxonomyDistribution.hasOverlappingAssignments(taxonomy.root))
-    FinancialContent(minHeight: chartAreaHeight) {
-      if distribution.canChart {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 18) {
-            ring(distribution).frame(width: 210)
-            legend(distribution).frame(minWidth: 170)
-          }
-          .frame(minHeight: chartAreaHeight)
-          VStack(spacing: 16) {
-            ring(distribution).frame(maxWidth: 224)
+    if let allocation {
+      let distribution =
+        isTarget
+        ? TaxonomyDistribution(target: taxonomy)
+        : TaxonomyDistribution(
+          allocation,
+          hasOverlappingAssignments: TaxonomyDistribution.hasOverlappingAssignments(taxonomy.root))
+      FinancialContent(minHeight: chartAreaHeight) {
+        if distribution.canChart {
+          layout {
+            ring(distribution, currency: allocation.currency)
+          } legend: {
             legend(distribution)
           }
+        } else {
+          EmptyPanel(
+            L10n.text("Distribution Unavailable"),
+            distribution.warning
+              ?? L10n.text(
+                "A distribution requires complete, nonnegative category values without overlaps."),
+            symbol: "chart.pie"
+          )
+          .frame(minHeight: chartAreaHeight)
         }
-      } else {
-        EmptyPanel(
-          L10n.text("Distribution Unavailable"),
-          distribution.warning
-            ?? L10n.text(
-              "A distribution requires complete, nonnegative category values without overlaps."),
-          symbol: "chart.pie"
-        )
-        .frame(minHeight: chartAreaHeight)
+      }
+    } else {
+      layout {
+        LoadingChartRing(height: 244)
+      } legend: {
+        VStack(alignment: .leading, spacing: 12) {
+          ForEach(0..<max(1, taxonomy.root.children.count), id: \.self) { _ in
+            HStack(spacing: 8) {
+              Circle().fill(Color.secondary.opacity(0.19)).frame(width: 9, height: 9)
+              LoadingBar(width: 104)
+              Spacer(minLength: 8)
+              LoadingBar(width: 32)
+            }.frame(height: 16)
+          }
+        }
+      }
+      .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+    }
+  }
+
+  private func layout<Ring: View, Legend: View>(ring: () -> Ring, legend: () -> Legend) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 18) {
+        ring().frame(width: 210)
+        legend().frame(minWidth: 170)
+      }
+      .frame(minHeight: chartAreaHeight)
+      VStack(spacing: 16) {
+        ring().frame(maxWidth: 224)
+        legend()
       }
     }
   }
 
-  private func ring(_ distribution: TaxonomyDistribution) -> some View {
+  private func ring(_ distribution: TaxonomyDistribution, currency: String) -> some View {
     AllocationRingChart(
       slices: distribution.segments.filter { $0.value > 0 }.map {
         AllocationRingChart.Slice(id: $0.id, title: $0.name, amount: $0.value, color: $0.color)
-      }, currency: allocation.currency,
+      }, currency: currency,
       title: isTarget ? L10n.text("Desired Distribution") : L10n.text("Current Distribution"),
       totalLabel: isTarget ? L10n.text("Target Weight Assigned") : L10n.text("Portfolio Value"),
       height: 244, emphasizesTotal: true, displaysPercentages: isTarget,
@@ -210,7 +236,7 @@ package struct TaxonomyDistributionChart: View {
     }.frame(maxWidth: .infinity)
   }
 
-  package init(allocation: TaxonomyAllocation, taxonomy: Taxonomy, isTarget: Bool = false) {
+  package init(allocation: TaxonomyAllocation?, taxonomy: Taxonomy, isTarget: Bool = false) {
     self.allocation = allocation
     self.taxonomy = taxonomy
     self.isTarget = isTarget

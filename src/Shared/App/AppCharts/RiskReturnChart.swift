@@ -5,6 +5,7 @@ import Charts
 import SwiftUI
 
 package struct RiskReturnChart: View {
+  package static let plotHeight: CGFloat = 258
   let points: [RiskReturnPoint]
   let measure: RiskMeasure
   let returns: RiskReturnMetric
@@ -79,7 +80,7 @@ package struct RiskReturnChart: View {
       }
     }
     .workbenchValueAxis { WorkbenchFormat.percent($0) }
-    .frame(height: 258)
+    .frame(height: Self.plotHeight)
     .accessibilityLabel(L10n.text("Risk and return scatter plot"))
     ChartDetailStrip(
       title: selected?.series.name,
