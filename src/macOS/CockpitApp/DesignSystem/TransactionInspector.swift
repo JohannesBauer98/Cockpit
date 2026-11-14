@@ -3,51 +3,80 @@ import AppInterface
 import PortfolioCore
 import SwiftUI
 
-/// Read-only context shared by journal, report and import workbenches.
+/// Original transaction details shared by the journal and report previews.
 package struct TransactionInspector: View {
   package let transaction: PortfolioCore.Transaction
   package let document: PortfolioDocument
-  package var edit: ((PortfolioCore.Transaction) -> Void)?
+  private let edit: ((PortfolioCore.Transaction) -> Void)?
+  private let scrolls: Bool
 
   package init(
     transaction: PortfolioCore.Transaction, document: PortfolioDocument,
-    edit: ((PortfolioCore.Transaction) -> Void)? = nil
+    scrolls: Bool = false, edit: ((PortfolioCore.Transaction) -> Void)? = nil
   ) {
     self.transaction = transaction
     self.document = document
+    self.scrolls = scrolls
     self.edit = edit
   }
 
   package var body: some View {
     let labels = BookingImportLabels(document)
+    let security = document.securities.first { $0.id == transaction.securityId }
+    let owner = labels.owner(transaction)
+    let type = bookingLabel(transaction.type)
     let linked = document.transactions.filter {
       $0.id != transaction.id && transaction.crossEntryId != nil
         && $0.crossEntryId == transaction.crossEntryId
     }
-    Panel {
-      VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(L10n.text("Transaction details"))
-        Text(bookingLabel(transaction.type)).font(.headline)
-        FinancialValue(WorkbenchFormat.money(transaction.amount, transaction.currency))
-          .font(.title2.weight(.semibold)).monospacedDigit()
-        LabeledContent(L10n.text("Date"), value: WorkbenchFormat.dayLabel(transaction.date))
-        LabeledContent(L10n.text("Account / Portfolio"), value: labels.owner(transaction))
+    InspectorPanel(
+      scrolls: scrolls, actionTitle: L10n.text("Edit …"),
+      action: edit.map { edit in { edit(transaction) } }
+    ) {
+      HStack(alignment: .top, spacing: 10) {
+        if let security {
+          SymbolTile(name: security.name, code: security.ticker)
+        } else {
+          Image(systemName: "list.bullet.rectangle")
+            .foregroundStyle(WorkbenchStyle.teal).frame(width: 34, height: 34)
+            .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityHidden(true)
+        }
+        VStack(alignment: .leading, spacing: 7) {
+          PanelTitle(security?.name ?? owner, security == nil ? nil : owner)
+          StatusPill(active: true, title: type)
+        }
+      }
+      InspectorSummary {
+        InspectorMetric(L10n.text("Amount")) {
+          FinancialValue(WorkbenchFormat.money(transaction.amount, transaction.currency))
+        }
         if transaction.securityId != nil {
-          Text(labels.security(transaction.securityId)).fontWeight(.medium)
-          LabeledContent(L10n.text("Shares")) {
+          Divider()
+          InspectorMetric(L10n.text("Shares")) {
             FinancialValue(WorkbenchFormat.number(transaction.shares)).monospacedDigit()
           }
         }
+      }
+      VStack(alignment: .leading, spacing: 7) {
+        PanelTitle(L10n.text("Transaction details"))
+        InspectorValueRow(L10n.text("Date")) {
+          let date = WorkbenchFormat.dayLabel(transaction.date)
+          let time = WorkbenchFormat.transactionTime(transaction.date)
+          Text(time.isEmpty ? date : date + " · " + time)
+        }
+        if security != nil {
+          InspectorValueRow(L10n.text("Account / Portfolio")) { Text(owner) }
+        }
         if !transaction.units.isEmpty {
-          Divider()
           ForEach(Array(transaction.units.enumerated()), id: \.offset) { _, unit in
-            LabeledContent(unit.type == "FEE" ? L10n.text("Fee")
+            InspectorValueRow(unit.type == "FEE" ? L10n.text("Fee")
               : unit.type == "TAX" ? L10n.text("Tax")
               : unit.type == "GROSS_VALUE" ? L10n.text("Gross Amount") : unit.type) {
               FinancialValue(WorkbenchFormat.money(unit.amount, unit.currency))
             }
             if let amount = unit.forexAmount, let currency = unit.forexCurrency {
-              LabeledContent(L10n.text("Original amount")) {
+              InspectorValueRow(L10n.text("Original amount")) {
                 FinancialValue(WorkbenchFormat.money(amount, currency))
               }
             }
@@ -56,23 +85,37 @@ package struct TransactionInspector: View {
         if let note = transaction.note, !note.isEmpty {
           FinancialValue(note).font(.caption).textSelection(.enabled)
         }
-        if !linked.isEmpty {
-          Divider()
-          Text(L10n.text("Linked transactions")).font(.subheadline.weight(.semibold))
+      }
+      if !linked.isEmpty {
+        Divider()
+        VStack(alignment: .leading, spacing: 7) {
+          PanelTitle(L10n.text("Linked transactions"))
           ForEach(linked) { row in
-            VStack(alignment: .leading, spacing: 4) {
-              Text(labels.owner(row)).fontWeight(.medium)
-              Text(bookingLabel(row.type)).font(.caption).foregroundStyle(.secondary)
-              FinancialValue(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()
-            }
+            linkedRow(row, owner: labels.owner(row))
           }
         }
-        if let edit {
-          Divider()
-          Button(L10n.text("Edit …")) { edit(transaction) }
-        }
-      }.padding(WorkbenchStyle.panelInset)
+      }
     }.accessibilityIdentifier("transaction-selection-inspector")
+  }
+
+  private func linkedRow(_ row: PortfolioCore.Transaction, owner: String) -> some View {
+    let shape = RoundedRectangle(cornerRadius: 7)
+    return HStack(spacing: 8) {
+      Image(systemName: row.ownerType == "portfolio" ? "briefcase" : "building.columns")
+        .foregroundStyle(WorkbenchStyle.teal).frame(width: 27, height: 27)
+        .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(owner).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
+        Text(bookingLabel(row.type)).font(.caption).foregroundStyle(.secondary)
+      }
+      Spacer(minLength: 4)
+      FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
+        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+    }
+    .padding(7)
+    .overlay { shape.strokeBorder(WorkbenchStyle.panelBorder).accessibilityHidden(true) }
+    .accessibilityElement(children: .combine)
   }
 }
 

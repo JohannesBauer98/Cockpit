@@ -49,15 +49,22 @@ package struct BookingPage: View {
       rows, using: currentBookingSortOrder(order, document: document),
       hidingFinancialValues: hidesFinancialValues)
     let selected = visibleBookingSelection(selection, rows: ordered)
+    let inspected = selected.count == 1 ? selected.first : nil
+    let minimumPaneHeight: CGFloat = inspected == nil ? 0 : 400
+    let inspectorHeight = max(minimumPaneHeight, tableHeight(rows.count, rowHeight: 36))
     journalHeading(document, count: rows.count)
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         filters(document, ordered: ordered, selected: selected)
-          .padding(.horizontal, 14).padding(.top, 10)
         if !selected.isEmpty {
-          selectionBar(selected, journal: journal, stamp: stamp).padding(.horizontal, 14)
+          selectionBar(selected, journal: journal, stamp: stamp)
         }
-        if rows.isEmpty {
+      }
+      .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+    Group {
+      if rows.isEmpty {
+        Panel {
           if document.transactions.isEmpty {
             EmptyPanel(
               title: L10n.text("No transactions yet"),
@@ -75,22 +82,27 @@ package struct BookingPage: View {
               Button(L10n.text("Reset filters"), action: resetFilters)
             }
           }
-        } else {
-          WorkbenchColumns(
-            minimumPrimaryWidth: 650, secondaryWidth: selected.count == 1 ? 290 : 0,
-            spacing: selected.count == 1 ? 14 : 0
-          ) {
+        }
+      } else {
+        WorkbenchColumns(
+          minimumPrimaryWidth: 615, secondaryWidth: inspected == nil ? 0 : 338,
+          spacing: inspected == nil ? 0 : WorkbenchStyle.pageSpacing
+        ) {
+          Panel {
             BookingTable(
               rows: rows, document: document, selection: $selection, order: $order,
               counterpartNames: journal.counterpartNames(for: rows),
-              duplicate: { duplicate($0, stamp) }, edit: edit, compact: selected.count == 1
+              duplicate: { duplicate($0, stamp) }, edit: edit, compact: inspected != nil,
+              minimumHeight: minimumPaneHeight
             )
             .accessibilityHint(L10n.text("Use Shift or Command to select multiple transactions."))
-            if selected.count == 1, let row = selected.first {
-              TransactionInspector(transaction: row, document: document, edit: edit)
-            } else {
-              Color.clear.frame(width: 0, height: 0)
-            }
+          }
+          if let inspected {
+            TransactionInspector(transaction: inspected, document: document, scrolls: true, edit: edit)
+              .frame(height: inspectorHeight)
+              .id(inspected.id)
+          } else {
+            Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
           }
         }
       }

@@ -32,7 +32,8 @@ import SwiftUI
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
       return NSSize(
-        width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
+        width: id == "import-tasks-narrow" ? 820
+          : narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
         height: id == "overview-table-narrow" ? 1150 : narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
           : id.hasPrefix("portfolio-positions") ? 1200
           : id.hasPrefix("classification-picker") ? 1100 : 900)
@@ -125,7 +126,8 @@ import SwiftUI
       .map { Scene(id: $0, section: .securities) })
     scenes.append(contentsOf: ["security-selection", "security-selection-dark", "security-selection-privacy",
        "security-selection-narrow", "security-selection-multiple"].map { Scene(id: $0, section: .securities) })
-    scenes.append(contentsOf: ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
+    scenes.append(contentsOf: ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow",
+      "journal-inspector-dark", "journal-inspector-cash"]
       .map { Scene(id: $0, section: .transactions) })
     scenes.append(contentsOf: ["transactions-date-filter", "transactions-date-filter-narrow"]
       .map { Scene(id: $0, section: .transactions) })
@@ -142,7 +144,11 @@ import SwiftUI
        Scene(id: "watchlist-narrow", section: .watchlists)])
     scenes.append(contentsOf: [Scene(id: "plan-inline", section: .plans),
        Scene(id: "plan-inline-privacy", section: .plans),
+       Scene(id: "plan-editor-new", section: .plans),
+       Scene(id: "plan-editor-edit-dark", section: .plans),
+       Scene(id: "plan-editor-privacy", section: .plans),
        Scene(id: "settings-narrow", section: .settings),
+       Scene(id: "import-tasks", section: .transfer),
        Scene(id: "import-tasks-narrow", section: .transfer)])
     return scenes
   }()
@@ -221,6 +227,30 @@ import SwiftUI
         document.plans = [InvestmentPlan(
           id: "screenshot-inline-plan", name: "Cockpit Example Savings",
           accountId: account.id, start: "2025-01-01", amount: "100", type: "DEPOSIT")]
+      }
+      if scene.id == "plan-editor-edit-dark", let account = document.accounts.first,
+        let portfolio = document.portfolios.first, let security = document.securities.first
+      {
+        document.plans = [InvestmentPlan(
+          id: "screenshot-purchase-plan", name: "Cockpit Example Savings",
+          securityId: security.id, portfolioId: portfolio.id, accountId: account.id,
+          start: "2025-02-01", amount: "250", type: "PURCHASE_OR_DELIVERY")]
+      }
+      var journalSelection: String?
+      if scene.id == "journal-inspector-cash" {
+        journalSelection = document.transactions.first { $0.type == "DEPOSIT" }?.id
+      } else if scene.id.hasPrefix("journal-inspector"),
+        let purchase = document.transactions.firstIndex(where: {
+          $0.ownerType == "portfolio" && $0.type == "BUY"
+        }),
+        let settlement = document.transactions.firstIndex(where: {
+          $0.ownerType == "account" && $0.type == "BUY"
+        })
+      {
+        let link = "screenshot-journal-purchase"
+        document.transactions[purchase].crossEntryId = link
+        document.transactions[settlement].crossEntryId = link
+        journalSelection = document.transactions[purchase].id
       }
       if scene.id.hasPrefix("booking-") {
         // Archived entries precede active ones to exercise transaction-entry defaults.
@@ -504,9 +534,9 @@ import SwiftUI
         screenshotLedgerDetail: ledgerDetail,
         screenshotInspectorSelection: scene.id.hasPrefix("security-selection") || scene.id == "readme-securities"
           ? document.securities.first?.id
-          : scene.id.hasPrefix("journal-inspector") || scene.id == "readme-journal"
+          : journalSelection ?? (scene.id == "readme-journal"
             ? document.transactions.max { $0.date < $1.date }?.id
-            : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil,
+            : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil),
         screenshotAdditionalSecuritySelection: scene.id == "security-selection-multiple"
           ? "screenshot-selection-bonds" : nil,
         screenshotQuotePeriod: scene.id.hasPrefix("security-chart-custom") ? .custom
@@ -577,6 +607,16 @@ import SwiftUI
                 securityId: document.securities.first(where: { $0.currency == "EUR" })?.id),
               session: EditorSession(document: DocumentStamp(model)), model: model,
               initialDraft: BookingEditorDraft(date: "2025-06-30", time: "09:30", shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
+              .environment(\.assetVisibility, .all)
+              .environment(\.hidesFinancialValues, hidesValues)
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if scene.id.hasPrefix("plan-editor-") {
+            Color.black.opacity(0.18)
+            PlanSheet(row: document.plans.first, model: model,
+              initialDate: WorkbenchFormat.day("2025-02-01"))
               .environment(\.assetVisibility, .all)
               .environment(\.hidesFinancialValues, hidesValues)
               .tint(WorkbenchStyle.accent)
