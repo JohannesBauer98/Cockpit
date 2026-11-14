@@ -43,6 +43,9 @@ editor in Dark appearance.
 Use `dashboard-chart-settings` on both platforms for the chart settings
 inspector. On Mac, `dashboard-chart-settings-narrow` and
 `dashboard-chart-settings-dark` cover reduced width and Dark appearance.
+Use `dashboard-editor-library` and `dashboard-editor-library-narrow` for the
+initial editor with a full widget library. The page actions, name field and
+inspector tabs should all be visible at the same time.
 On Mac, `overview-loading`, `performance-chart-controls-loading`,
 `allocation-comparison-loading` and `dashboard-chart-settings-loading` hold
 the report in its loading layout with public fixture data. On iPhone, use

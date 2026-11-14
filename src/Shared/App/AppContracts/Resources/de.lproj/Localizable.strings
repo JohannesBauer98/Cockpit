@@ -2028,6 +2028,7 @@
 // Sidebar customization
 "Customize Sidebar" = "Seitenleiste anpassen";
 "Sidebar" = "Seitenleiste";
+"Sidebar Width" = "Breite der Seitenleiste";
 "Show Sidebar" = "Seitenleiste einblenden";
 "Hide Sidebar" = "Seitenleiste ausblenden";
 "Toggle Sidebar" = "Seitenleiste ein- oder ausblenden";

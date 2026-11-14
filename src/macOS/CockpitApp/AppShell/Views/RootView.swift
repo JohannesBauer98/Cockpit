@@ -40,6 +40,7 @@ struct RootView: View {
   private let screenshotPaymentsMatrix: Bool
   private let screenshotPerformanceTab: AnalysisTab
   private let screenshotDashboardChartSettings: Bool
+  private let screenshotDashboardLibrary: Bool
   private let screenshotTradeSelection: Bool
   private let screenshotInspectorSelection: String?
   private let screenshotAdditionalSecuritySelection: String?
@@ -58,7 +59,8 @@ struct RootView: View {
     screenshotAdditionalSecuritySelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
     screenshotBookingDateRange: ClosedRange<Date>? = nil,
-    screenshotDashboardChartSettings: Bool = false, screenshotTradeSelection: Bool = false,
+    screenshotDashboardChartSettings: Bool = false, screenshotDashboardLibrary: Bool = false,
+    screenshotTradeSelection: Bool = false,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
@@ -71,6 +73,7 @@ struct RootView: View {
     self.screenshotBookingDateRange = screenshotBookingDateRange
     self.screenshotConversionDate = screenshotConversionDate
     self.screenshotDashboardChartSettings = screenshotDashboardChartSettings
+    self.screenshotDashboardLibrary = screenshotDashboardLibrary
     self.screenshotTradeSelection = screenshotTradeSelection
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
@@ -179,15 +182,15 @@ struct RootView: View {
 
   private var workbench: some View {
     VStack(spacing: 0) {
-      GeometryReader { viewport in
-        HSplitView {
-          if showsSidebar { sidebar }
-          detail.layoutPriority(1)
-        }
-        .frame(width: viewport.size.width, height: viewport.size.height)
-        .clipped()
+      WorkbenchSplit(
+        showsSidebar: showsSidebar, sidebarWidth: sidebarWidth, resizeSidebar: setSidebarWidth
+      ) {
+        sidebar
+      } detail: {
+        detail
       }
       statusBar
+        .fixedSize(horizontal: false, vertical: true)
     }
     .toolbar { toolbar }
     .toolbarBackground(.visible, for: .windowToolbar)
@@ -213,17 +216,8 @@ struct RootView: View {
           expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
       }
     }
-    .frame(
-      minWidth: SidebarLayout.minimumWidth, idealWidth: sidebarWidth,
-      maxWidth: SidebarLayout.maximumWidth, maxHeight: .infinity, alignment: .top)
-    .clipped()
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(Color(nsColor: .controlBackgroundColor))
-    .background {
-      SidebarSplitWidth(width: sidebarWidth, resized: setSidebarWidth)
-        .frame(width: 0, height: 0)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
   }
 
   private var detail: some View {
@@ -499,7 +493,7 @@ struct RootView: View {
       PlansPage(model: model, initialSelection: screenshotInspectorSelection)
     case .dashboards:
       DashboardsPage(model: model, onSecurity: openSecurity,
-        startsEditingChart: screenshotDashboardChartSettings)
+        startsEditingChart: screenshotDashboardChartSettings, startsInLibrary: screenshotDashboardLibrary)
     case .watchlists:
       WatchlistsPage(model: model, onSecurity: openSecurity)
     case .trades:
