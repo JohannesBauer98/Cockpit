@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 
 struct PhonePayments: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.assetVisibility) private var visibility
   let push: (PhoneRoute) -> Void
   @State private var mode: PaymentMode = .earnings
@@ -44,6 +45,8 @@ struct PhonePayments: View {
     var title: String { L10n.legacyText(rawValue) }
   }
 
+  private var showsCumulative: Bool { cumulative && grouping != .year }
+
   init(push: @escaping (PhoneRoute) -> Void, showsMatrix: Bool = false) {
     self.push = push
     _view = State(initialValue: showsMatrix ? .matrix : .chart)
@@ -62,15 +65,8 @@ struct PhonePayments: View {
         selection: $view) { $0.title }
         .accessibilityIdentifier("phone.payments.presentation")
       PhoneDividendRefresh(securityID: nil)
-      if completed != query {
-        if view == .chart {
-          paymentChartCard(isLoading: true) {
-            ChartLoadingPlaceholder(height: cumulative && grouping != .year ? 263 : 253,
-              legendItems: cumulative && grouping != .year ? 2 : 0)
-          }
-        } else {
-          ProgressView(L10n.text("Calculating Series")).padding(13)
-        }
+      if previewsReportLoading || completed != query {
+        loadingResults
       } else if let report {
         results(report.payments, matrix: makeMatrix(report.payments, from: report.from, to: report.to))
         if !report.payments.warnings.isEmpty {
@@ -106,6 +102,37 @@ struct PhonePayments: View {
         reportError = error.localizedDescription
       }
       completed = query
+    }
+  }
+
+  @ViewBuilder private var loadingResults: some View {
+    switch view {
+    case .chart:
+      paymentChartCard(isLoading: true) {
+        ChartLoadingPlaceholder(height: PaymentsChart.plotHeight(cumulative: showsCumulative),
+          legendItems: showsCumulative ? 2 : 0)
+      }
+    case .matrix:
+      matrixControls
+      PhoneMetric(title: L10n.text("Total"), value: "", isLoading: true)
+      PhoneCard { PhoneLoadingRows(count: 6, loadingLabel: L10n.text("Calculating Payments")) }
+    case .calendar:
+      PhoneCard {
+        PhoneRow(title: L10n.text("Year"), isValueLoading: true)
+        PaymentCalendarGrid.loading(minimumCellWidth: 106).padding([.horizontal, .bottom], 13)
+      }
+    case .bookings:
+      PhoneSection(L10n.text("Related Transactions")) {
+        PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 58, loadingLabel: L10n.text("Calculating Payments")) }
+      }
+    }
+  }
+
+  private var matrixControls: some View {
+    PhoneCard {
+      groupingPicker.padding(13)
+      Divider()
+      Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).padding(13)
     }
   }
 
@@ -201,14 +228,10 @@ struct PhonePayments: View {
       case .chart:
         paymentChartCard(total: matrix.total.formatted(report.currency)) {
           PaymentsChart(matrix: matrix, grouping: grouping, currency: report.currency,
-            cumulative: cumulative && grouping != .year)
+            cumulative: showsCumulative)
         }
       case .matrix:
-        PhoneCard {
-          groupingPicker.padding(13)
-          Divider()
-          Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).padding(13)
-        }
+        matrixControls
         PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
         PhoneCSVExport(title: L10n.text("Export CSV"), filename: "Cockpit-Payments.csv") {
           matrix.csv(report.currency)

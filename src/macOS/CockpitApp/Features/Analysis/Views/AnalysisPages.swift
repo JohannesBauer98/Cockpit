@@ -40,7 +40,7 @@ package struct PerformancePage: View {
   private var key: AnalysisKey {
     AnalysisKey(model, selection: tab.rawValue + selectedBenchmark)
   }
-  private var pending: Bool { completed != key }
+  private var pending: Bool { previewsReportLoading || completed != key }
 
   package var body: some View {
     PageTitle(
@@ -99,12 +99,18 @@ package struct PerformancePage: View {
           detail: L10n.text("Open positions as of the valuation date"), symbol: "wallet.bifold",
           isLoading: isLoading)
       }
-      if !pending, let attribution { attributionPanel(attribution) }
+      if pending || attribution != nil {
+        attributionPanel(pending ? nil : attribution)
+      }
     }
   }
 
-  private func attributionPanel(_ value: PerformanceAttribution) -> some View {
-    Panel {
+  private func attributionPanel(_ value: PerformanceAttribution?) -> some View {
+    let currency = value?.currency ?? model.document.baseCurrency
+    func amount(_ title: String, _ amount: String?) -> some View {
+      metricDetail(title, WorkbenchFormat.money(amount, currency), loading: value == nil)
+    }
+    return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
           L10n.text("Performance Contributions"),
@@ -115,25 +121,25 @@ package struct PerformancePage: View {
         ) {
           VStack(alignment: .leading, spacing: 12) {
             Text(L10n.text("Value & flows")).font(.subheadline.weight(.semibold))
-            metricDetail(L10n.text("Opening Value"), WorkbenchFormat.money(value.startValue, value.currency))
-            metricDetail(L10n.text("Closing Value"), WorkbenchFormat.money(value.endValue, value.currency))
-            metricDetail(L10n.text("Net External Inflows"), WorkbenchFormat.money(value.netExternalFlows, value.currency))
+            amount(L10n.text("Opening Value"), value?.startValue)
+            amount(L10n.text("Closing Value"), value?.endValue)
+            amount(L10n.text("Net External Inflows"), value?.netExternalFlows)
           }
           VStack(alignment: .leading, spacing: 12) {
             Text(L10n.text("Income & costs")).font(.subheadline.weight(.semibold))
-            metricDetail(L10n.text("Gross Income"), WorkbenchFormat.money(value.earningsGross, value.currency))
-            metricDetail(L10n.text("Fees"), WorkbenchFormat.money(value.fees, value.currency))
-            metricDetail(L10n.text("Taxes"), WorkbenchFormat.money(value.taxes, value.currency))
+            amount(L10n.text("Gross Income"), value?.earningsGross)
+            amount(L10n.text("Fees"), value?.fees)
+            amount(L10n.text("Taxes"), value?.taxes)
           }
           VStack(alignment: .leading, spacing: 12) {
             Text(L10n.text("Market movements")).font(.subheadline.weight(.semibold))
-            metricDetail(L10n.text("Realised Capital Gains"), WorkbenchFormat.money(value.realizedGain, value.currency))
-            metricDetail(L10n.text("Unrealised Capital Gains"), WorkbenchFormat.money(value.unrealizedGain, value.currency))
-            metricDetail(L10n.text("Currency Effect"), WorkbenchFormat.money(value.currencyGain, value.currency))
-            metricDetail(L10n.text("Asset and Currency Effect"), WorkbenchFormat.money(value.investmentAndCurrencyChange, value.currency))
+            amount(L10n.text("Realised Capital Gains"), value?.realizedGain)
+            amount(L10n.text("Unrealised Capital Gains"), value?.unrealizedGain)
+            amount(L10n.text("Currency Effect"), value?.currencyGain)
+            amount(L10n.text("Asset and Currency Effect"), value?.investmentAndCurrencyChange)
           }
         }
-        DataWarnings(title: L10n.text("Notes"), messages: value.warnings)
+        DataWarnings(title: L10n.text("Notes"), messages: value?.warnings ?? [])
       }.padding(14)
     }
   }
@@ -149,7 +155,9 @@ package struct PerformancePage: View {
           PeriodPicker(model: model)
         }.padding([.horizontal, .top], 14)
         if pending {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+          ReportTableLoading(titles: BookingTable.loadingColumns, rowCount: 6, rowHeight: 36)
+        } else if failure != nil {
+          EmptyView()
         } else if income.isEmpty {
           EmptyPanel(
             L10n.text("No Income in This Period"),
@@ -237,7 +245,11 @@ package struct PerformancePage: View {
           }
         }.padding([.horizontal, .top], 14)
         if pending {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+          ReportTableLoading(titles: [L10n.text("Security"), L10n.text("Closing Value"),
+            L10n.text("Time-Wtd. Return"), L10n.text("IRR"), L10n.text("Dividends"),
+            L10n.text("Fees"), L10n.text("Taxes")], rowCount: 6, rowHeight: 30)
+        } else if failure != nil {
+          EmptyView()
         } else if rows.isEmpty {
           EmptyPanel(
             L10n.text("No Security Performance"),
@@ -545,9 +557,11 @@ package struct SecurityResult: Identifiable {
   }
 }
 
-@MainActor package func metricDetail(_ title: String, _ value: String) -> some View {
+@MainActor package func metricDetail(_ title: String, _ value: String, loading: Bool = false) -> some View {
   VStack(alignment: .leading, spacing: 4) {
     Text(title).font(.caption).foregroundStyle(.secondary)
-    FinancialValue(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+    LoadingValueLabel(isLoading: loading, width: 78, height: 9, loadingLabel: L10n.text("Calculating…")) {
+      FinancialValue(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+    }
   }.accessibilityElement(children: .combine)
 }
