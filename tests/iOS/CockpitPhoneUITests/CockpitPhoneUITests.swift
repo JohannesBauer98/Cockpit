@@ -965,7 +965,9 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(chartBeforeMetrics.waitForExistence(timeout: 15))
     XCTAssertTrue(app.buttons["phone.tab.performance"].isSelected)
     XCTAssertFalse(app.buttons["Back"].exists)
-    XCTAssertTrue(app.buttons["chart.profiles.open"].isHittable)
+    let profiles = app.buttons["chart.profiles.open"]
+    XCTAssertTrue(profiles.isHittable)
+    XCTAssertEqual(profiles.label, "Chart Profiles")
     let reportScope = app.buttons["phone.analysis.scope"]
     XCTAssertTrue(reportScope.exists)
     XCTAssertLessThan(reportScope.frame.maxY, period.frame.minY)
