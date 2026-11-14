@@ -134,7 +134,10 @@ package struct DashboardEditor: View {
           messages: [hidesFinancialValues ? FinancialVisibility.hiddenLabel : error])
       }
       GeometryReader { geometry in
-        HStack(alignment: .top, spacing: 16) {
+        let gap: CGFloat = 16
+        let inspectorWidth = min(350, max(270, geometry.size.width * 0.32))
+        let canvasWidth = max(0, geometry.size.width - inspectorWidth - gap)
+        HStack(alignment: .top, spacing: gap) {
           VStack(alignment: .leading, spacing: 12) {
             canvasToolbar
               .fixedSize(horizontal: false, vertical: true)
@@ -146,11 +149,13 @@ package struct DashboardEditor: View {
             }
             canvas
           }
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+          .frame(width: canvasWidth, height: geometry.size.height, alignment: .topLeading)
           .clipped()
           inspectorPane
-            .frame(width: min(350, max(270, geometry.size.width * 0.32)))
+            .frame(width: inspectorWidth, height: geometry.size.height, alignment: .topLeading)
+            .clipped()
         }
+        .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
       }
       .clipped()
     }
@@ -262,6 +267,7 @@ package struct DashboardEditor: View {
               .padding(1)
               .padding(.bottom, 8)
             }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
             .clipped()
             .onChange(of: columns.count) { old, count in
               if count > old { scroll.scrollTo(count - 1, anchor: .trailing) }
@@ -496,6 +502,8 @@ package struct DashboardEditor: View {
         .labelsHidden()
         .padding(12)
         .fixedSize(horizontal: false, vertical: true)
+        .layoutPriority(1)
+        .accessibilityIdentifier("dashboard-inspector-tabs")
         Divider()
         if inspector == .library {
           DashboardWidgetLibrary(

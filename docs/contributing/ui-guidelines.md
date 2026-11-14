@@ -52,9 +52,9 @@ Before implementation, identify the applicable patterns and the expected user-vi
 Clip shared `Panel` content to its rounded outline before drawing the border.
 Native table backgrounds should end at that outline when a table fills the panel.
 In the sidebar, place the brand directly above the scrollable navigation in the
-column layout. Keep the width adapter and other decoration outside hit testing.
-Start the native sidebar below the title bar so its divider meets the horizontal
-title bar separator without a stagger.
+column layout. Use a separate resize handle on the divider. Size both workbench
+panes from the available window viewport so the sidebar divider meets the title
+bar separator and long pages cannot move the top edge of either pane.
 Use the petrol fill and bold label for a clicked sidebar selection. Keep a
 separate petrol focus outline when navigating by keyboard.
 
@@ -305,8 +305,9 @@ On Mac, keep global actions at the trailing edge of the native window toolbar
 and the sidebar button in the leading group beside the window controls,
 regardless of the sidebar's visibility. Keep the workbench split below the
 native title bar. In dashboard editing, pin the page actions, canvas controls,
-and inspector tabs and footer outside their scroll areas. Narrow windows
-retain a readable inspector and let the widget canvas scroll horizontally.
+inspector tabs, library filters and footer outside their scroll areas. Supply
+the remaining height to the scrollable panes. Narrow windows retain a readable
+inspector and let the widget canvas scroll horizontally.
 These window chrome rules are specific to Mac; iPhone keeps its existing
 navigation and widget settings.
 

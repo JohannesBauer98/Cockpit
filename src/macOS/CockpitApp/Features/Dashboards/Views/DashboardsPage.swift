@@ -19,12 +19,13 @@ package struct DashboardsPage: View {
   private let startsEditingChart: Bool
 
   package init(
-    model: FeatureModel, onSecurity: @escaping (String) -> Void, startsEditingChart: Bool = false
+    model: FeatureModel, onSecurity: @escaping (String) -> Void,
+    startsEditingChart: Bool = false, startsInLibrary: Bool = false
   ) {
     self.model = model
     self.onSecurity = onSecurity
     self.startsEditingChart = startsEditingChart
-    _editor = State(initialValue: startsEditingChart
+    _editor = State(initialValue: startsEditingChart || startsInLibrary
       ? model.document.dashboards.first.map { EditableItem(row: $0) } : nil)
   }
 

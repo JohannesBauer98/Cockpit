@@ -25,7 +25,7 @@ import SwiftUI
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
         "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
-        "dashboard-chart-settings-narrow",
+        "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
         "performance-chart-controls-dark", "risk-chart-controls-dark",
         "trade-inspector-narrow",
         "currency-converter-narrow",
@@ -69,7 +69,7 @@ import SwiftUI
     scenes.append(Scene(id: "chart-profiles", section: .performance))
     scenes.append(Scene(id: "chart-profiles-dark", section: .performance))
     scenes.append(contentsOf: ["dashboard-chart-settings", "dashboard-chart-settings-narrow", "dashboard-chart-settings-dark",
-      "dashboard-chart-settings-loading"]
+      "dashboard-chart-settings-loading", "dashboard-editor-library", "dashboard-editor-library-narrow"]
       .map { Scene(id: $0, section: .dashboards) })
     scenes.append(contentsOf: ["trade-inspector", "trade-inspector-dark", "trade-inspector-narrow",
       "trade-inspector-privacy"].map { Scene(id: $0, section: .trades) })
@@ -321,7 +321,7 @@ import SwiftUI
             securityIds: []),
         ]
       }
-      if scene.id.hasPrefix("dashboard-chart-settings") {
+      if scene.id.hasPrefix("dashboard-chart-settings") || scene.id.hasPrefix("dashboard-editor-library") {
         let profile = ChartProfileDraft.create(.performance, name: "Benchmark",
           id: "screenshot-dashboard-profile")
         document.chartProfiles = (document.chartProfiles ?? []) + [profile]
@@ -330,12 +330,12 @@ import SwiftUI
         document.dashboards.insert(Dashboard(id: "screenshot-dashboard-chart-settings",
           name: L10n.text("Overview"), columns: [
             DashboardColumn(widgets: [
-              chart, newDashboardWidget(.calculation), newDashboardWidget(.irr),
+              chart, newDashboardWidget(.calculation), newDashboardWidget(.irr), newDashboardWidget(.ttwr),
               newDashboardWidget(.assetChart),
             ]),
             DashboardColumn(widgets: [
               newDashboardWidget(.assetChart), newDashboardWidget(.calculation),
-              newDashboardWidget(.ttwr), newDashboardWidget(.returnChart),
+              newDashboardWidget(.ttwr), newDashboardWidget(.returnChart), newDashboardWidget(.maxDrawdown),
             ]),
           ]), at: 0)
       }
@@ -516,6 +516,7 @@ import SwiftUI
           : scene.id == "security-chart-all" ? .all : .year,
         screenshotBookingDateRange: bookingDateRange,
         screenshotDashboardChartSettings: scene.id.hasPrefix("dashboard-chart-settings"),
+        screenshotDashboardLibrary: scene.id.hasPrefix("dashboard-editor-library"),
         screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
         screenshotBookingScope: bookingScope,
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
