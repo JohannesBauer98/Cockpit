@@ -14,6 +14,8 @@ package struct PaymentsChart: View {
   @State private var barSelection = ChartSelection<Date>()
   @State private var cumulativeSelection = ChartSelection<Int>()
 
+  package static func plotHeight(cumulative: Bool) -> CGFloat { cumulative ? 263 : 253 }
+
   private struct Point: Identifiable {
     let period: PaymentPeriod
     let cell: PaymentCell
@@ -43,7 +45,7 @@ package struct PaymentsChart: View {
   }
 
   package var body: some View {
-    FinancialContent(minHeight: cumulative ? 263 : 253) { chartBody }
+    FinancialContent(minHeight: Self.plotHeight(cumulative: cumulative)) { chartBody }
       .onChange(of: hidesFinancialValues) { _, _ in resetSelection() }
   }
 
@@ -137,7 +139,7 @@ package struct PaymentsChart: View {
       }
       .workbenchValueAxis()
       .chartYAxisLabel(currency)
-      .frame(height: 253)
+      .frame(height: Self.plotHeight(cumulative: false))
       .accessibilityLabel(L10n.text("Payment History"))
       ChartDetailStrip(
         title: selected?.label,
@@ -221,7 +223,7 @@ package struct PaymentsChart: View {
     }
     .workbenchValueAxis()
     .chartYAxisLabel(currency)
-    .frame(height: 263)
+    .frame(height: Self.plotHeight(cumulative: true))
     .accessibilityLabel(L10n.text("Cumulative Payments by Year"))
     let selectedPoints = points.filter { $0.index == selected }
     ChartDetailStrip(

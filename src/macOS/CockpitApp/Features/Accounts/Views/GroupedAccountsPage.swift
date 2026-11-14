@@ -9,18 +9,22 @@ import SwiftUI
 package struct GroupedAccountsPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
   package let openBookings: (LedgerDetailTarget) -> Void
   @State private var selectedId: String?
   @State private var editor: EditableItem<PortfolioGroup>?
   @State private var overview: Overview?
-  @State private var pending = false
+  @State private var completed: AnalysisKey?
   @State private var error: String?
   @State private var returnChart = false
 
   package var body: some View {
     let groups = model.document.portfolioGroups ?? []
     let selected = groups.first { $0.id == selectedId } ?? groups.first
+    let key = AnalysisKey(model, selection: selected?.id ?? "")
+    let pending = previewsReportLoading || completed != key
+    let overview = pending ? nil : overview
     let hasMembers = !model.document.accounts.isEmpty || !model.document.portfolios.isEmpty
     if let selected {
       ContextPageTitle(
@@ -46,27 +50,20 @@ package struct GroupedAccountsPage: View {
       DataWarnings(
         title: L10n.text("Notes on imported groups"),
         messages: model.document.warnings.filter { $0.hasPrefix("PP-Gruppe ") })
-      if let error {
+      if !pending, let error {
         DataWarnings(
           title: L10n.text("Could not value the account group"), messages: [error])
       }
-      if pending {
-        Panel {
-          ProgressView(L10n.text("Valuing account group")).frame(
-            maxWidth: .infinity, minHeight: 125)
-        }
-      } else if let overview {
+      if pending || overview != nil {
         summary(overview)
-      }
-      if let overview, !pending {
         WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 460) {
           history(overview)
-          memberPanel(selected, overview: overview)
+          memberPanel(selected, overview: overview, pending: pending)
         }
       } else {
         memberPanel(selected, overview: nil)
       }
-      if let overview, !overview.holdings.isEmpty {
+      if pending || overview?.holdings.isEmpty == false {
         Panel {
           VStack(alignment: .leading, spacing: 8) {
             PanelTitle(
@@ -74,8 +71,12 @@ package struct GroupedAccountsPage: View {
               L10n.text("Open positions in the selected portfolios")
             )
             .padding([.horizontal, .top], 14)
-            HoldingsTable(
-              holdings: overview.holdings, document: model.document, onSecurity: onSecurity)
+            if let overview {
+              HoldingsTable(
+                holdings: overview.holdings, document: model.document, onSecurity: onSecurity)
+            } else {
+              ReportTableLoading(titles: HoldingsTable.loadingColumns, rowCount: 4, rowHeight: 37)
+            }
           }
         }
       }
@@ -103,33 +104,35 @@ package struct GroupedAccountsPage: View {
       }
     }
     Color.clear.frame(height: 0)
-      .task(id: AnalysisKey(model, selection: selected?.id ?? "")) { await load(selected) }
+      .task(id: key) { await load(selected, key: key) }
       .sheet(item: $editor) { item in
         PortfolioGroupEditor(original: item.row, model: model) { selectedId = $0 }
       }
   }
 
-  private func load(_ selected: PortfolioGroup?) async {
+  private func load(_ selected: PortfolioGroup?, key: AnalysisKey) async {
     guard let selected else { return }
     let document = model.document
-    let base = model.options
+    let base = key.options
     let options = OverviewOptions(
       date: base.date, from: base.from, currency: base.currency, costMethod: base.costMethod)
-    pending = true
-    error = nil
-    overview = nil
     do {
-      let result = try await Task.detached {
+      let result = try await calculateReport {
         try calculateGroupOverview(document, group: selected, options: options)
-      }.value
-      if !Task.isCancelled { overview = result }
+      }
+      guard !Task.isCancelled else { return }
+      overview = result
+      error = nil
     } catch let failure {
-      if !Task.isCancelled { error = failure.localizedDescription }
+      guard !Task.isCancelled else { return }
+      overview = nil
+      error = failure.localizedDescription
     }
-    if !Task.isCancelled { pending = false }
+    completed = key
   }
 
-  @ViewBuilder private func summary(_ value: Overview) -> some View {
+  @ViewBuilder private func summary(_ value: Overview?) -> some View {
+    let currency = value?.baseCurrency ?? model.document.baseCurrency
     DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(value))
     LazyVGrid(
       columns: Array(repeating: GridItem(.flexible(minimum: 140), spacing: 10), count: 4),
@@ -137,28 +140,30 @@ package struct GroupedAccountsPage: View {
     ) {
       MetricCard(
         title: L10n.text("Group assets"),
-        value: WorkbenchFormat.money(value.totalValue, value.baseCurrency),
-        detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(value.date)),
+        value: WorkbenchFormat.money(value?.totalValue, currency),
+        detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(value?.date ?? model.options.date)),
         symbol: "rectangle.3.group",
-        featured: true)
+        featured: true, isLoading: value == nil)
       MetricCard(
         title: L10n.text("Accounts"),
-        value: WorkbenchFormat.money(value.cashValue, value.baseCurrency),
-        detail: L10n.text("Cash balance in report currency"), symbol: "wallet.bifold")
+        value: WorkbenchFormat.money(value?.cashValue, currency),
+        detail: L10n.text("Cash balance in report currency"), symbol: "wallet.bifold",
+        isLoading: value == nil)
       MetricCard(
         title: L10n.text("Securities"),
-        value: WorkbenchFormat.money(value.securitiesValue, value.baseCurrency),
-        detail: L10n.text("Market value in report currency"), symbol: "chart.xyaxis.line")
+        value: WorkbenchFormat.money(value?.securitiesValue, currency),
+        detail: L10n.text("Market value in report currency"), symbol: "chart.xyaxis.line",
+        isLoading: value == nil)
       MetricCard(
         title: L10n.text("Time-Weighted Rate of Return"),
-        value: WorkbenchFormat.percent(value.twr, signed: true),
-        detail: L10n.text("IRR %@", WorkbenchFormat.percent(value.irr, signed: true)),
+        value: WorkbenchFormat.percent(value?.twr, signed: true),
+        detail: value.map { L10n.text("IRR %@", WorkbenchFormat.percent($0.irr, signed: true)) } ?? L10n.text("IRR"),
         symbol: "waveform.path",
-        detailColor: WorkbenchFormat.percentColor(value.irr), masksValue: false)
+        detailColor: WorkbenchFormat.percentColor(value?.irr), masksValue: false, isLoading: value == nil)
     }
   }
 
-  private func history(_ value: Overview) -> some View {
+  private func history(_ value: Overview?) -> some View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
@@ -172,7 +177,11 @@ package struct GroupedAccountsPage: View {
             Text(L10n.text("Return")).tag(true)
           }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 160)
         }
-        WealthChart(points: value.timeline, currency: value.baseCurrency, returnSeries: returnChart)
+        if let value {
+          WealthChart(points: value.timeline, currency: value.baseCurrency, returnSeries: returnChart)
+        } else {
+          ChartLoadingPlaceholder(height: 225, legendItems: returnChart ? 0 : 2)
+        }
       }.padding(14)
     }
   }
@@ -186,7 +195,7 @@ package struct GroupedAccountsPage: View {
     let sortValue: String?
   }
 
-  private func memberPanel(_ group: PortfolioGroup, overview: Overview?) -> some View {
+  private func memberPanel(_ group: PortfolioGroup, overview: Overview?, pending: Bool = false) -> some View {
     let document = model.document
     let accounts = Set(group.accountIds)
     let portfolioIds = Set(group.portfolioIds)
@@ -252,7 +261,10 @@ package struct GroupedAccountsPage: View {
             TableColumn(
               L10n.text("Balance or holdings"), sortUsing: sort.decimal("balance", { $0.sortValue })
             ) { row in
-              FinancialValue(row.detail).monospacedDigit()
+              LoadingValueLabel(isLoading: pending, width: 68, height: 9,
+                loadingLabel: L10n.text("Calculating values")) {
+                FinancialValue(row.detail).monospacedDigit()
+              }
             }
             .width(min: 115, ideal: 165)
           }.tableStyle(.inset(alternatesRowBackgrounds: true))

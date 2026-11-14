@@ -23,9 +23,25 @@ struct PhoneReportState: View {
 /// A fixed set of row slots, with no financial values or visible loading caption.
 struct PhoneLoadingRows: View {
   let count: Int
-  var rowHeight: CGFloat = 44
+  let rowHeight: CGFloat
+  let loadingLabel: String?
+  @ScaledMetric(relativeTo: .subheadline) private var textLineHeight: CGFloat = 17
+
+  init(count: Int, rowHeight: CGFloat = 44, loadingLabel: String? = nil) {
+    self.count = count
+    self.rowHeight = rowHeight
+    self.loadingLabel = loadingLabel
+  }
 
   var body: some View {
+    if let loadingLabel {
+      rows.accessibilityRepresentation { Text(loadingLabel) }
+    } else {
+      rows.accessibilityHidden(true)
+    }
+  }
+
+  private var rows: some View {
     VStack(spacing: 0) {
       ForEach(0..<count, id: \.self) { row in
         if row > 0 { Divider() }
@@ -33,8 +49,8 @@ struct PhoneLoadingRows: View {
           LoadingBar(width: 132)
           Spacer()
           LoadingBar(width: 68)
-        }.padding(.horizontal, 13).frame(height: rowHeight)
+        }.padding(.horizontal, 13).frame(minHeight: max(rowHeight, textLineHeight + 20))
       }
-    }.accessibilityHidden(true)
+    }
   }
 }

@@ -14,6 +14,10 @@ import PortfolioIO
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "transactions-date-filter", "dashboard-chart-settings", "currency-converter",
     "overview-loading", "allocation-loading",
+    "securities-holdings-loading", "securities-directory-loading", "security-detail-loading",
+    "accounts-loading", "account-detail-loading", "portfolio-detail-loading", "group-detail-loading",
+    "performance-contributions-loading", "performance-income-loading", "performance-securities-loading",
+    "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "security-new", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
@@ -25,7 +29,7 @@ import PortfolioIO
 
   static func make(_ id: String, fixture: URL, directory: URL) throws -> (PhoneModel, PhoneRoute, PhoneImportKind) {
     let model = PhoneModel(directory: directory, sampleURL: fixture, preview: true,
-      showsPreviewHoldings: id == "securities-holdings",
+      showsPreviewHoldings: ["securities-holdings", "securities-holdings-loading"].contains(id),
       showsPreviewSecuritySelection: id == "security-selection")
     if id == "launch" { return (model, .documents, .backup) }
     model.openSample()
@@ -83,7 +87,8 @@ import PortfolioIO
           }
         }
         route = .home
-      case "securities-holdings": route = .section(.securities)
+      case "securities-holdings", "securities-holdings-loading", "securities-directory-loading":
+        route = .section(.securities)
       case "security-selection":
         _ = model.session.updateDocument("Prepare sample security selection") { document in
           document.securities[0].feed = "YAHOO"
@@ -94,7 +99,7 @@ import PortfolioIO
           ]
         }
         route = .section(.securities)
-      case "security-detail": route = .security(security.id)
+      case "security-detail", "security-detail-loading": route = .security(security.id)
       case "security-detail-long-name":
         _ = model.session.updateDocument("Preview long security name") { document in
           document.securities[0].name = "Berkshire Hathaway Inc. Class B — Synthetic Example"
@@ -120,9 +125,10 @@ import PortfolioIO
         route = .securityEvents(security.id)
       case "security-note": route = .securityNote(security.id, nil)
       case "stock-split": route = .stockSplit(security.id)
-      case "account-detail": route = .account(account.id)
-      case "portfolio-detail": route = .portfolio(portfolio.id)
-      case "group-detail": route = .group(group.id)
+      case "accounts-loading": route = .section(.accounts)
+      case "account-detail", "account-detail-loading": route = .account(account.id)
+      case "portfolio-detail", "portfolio-detail-loading": route = .portfolio(portfolio.id)
+      case "group-detail", "group-detail-loading": route = .group(group.id)
       case "watchlist-detail": route = .watchlist(watchlist.id)
       case "plan-detail": route = .plan(plan.id)
       case "booking-trade-detail": route = .booking(buy.id)
@@ -247,11 +253,13 @@ import PortfolioIO
         route = .chartProfiles(.performance)
       case "benchmark": route = .benchmark
       case "risk-return": route = .riskReturn
-      case "performance-contributions": route = .performanceBreakdown(.contributions)
-      case "performance-income": route = .performanceBreakdown(.income)
-      case "performance-securities": route = .performanceBreakdown(.securities)
-      case "payments-matrix": route = .paymentsMatrix
-      case "payments-chart-controls":
+      case "performance-contributions", "performance-contributions-loading": route = .performanceBreakdown(.contributions)
+      case "performance-income", "performance-income-loading": route = .performanceBreakdown(.income)
+      case "performance-securities", "performance-securities-loading": route = .performanceBreakdown(.securities)
+      case "trades-loading": route = .section(.trades)
+      case "currency-history-loading": route = .section(.currencies)
+      case "payments-matrix", "payments-matrix-loading": route = .paymentsMatrix
+      case "payments-chart-controls", "payments-chart-loading":
         model.valuationDate = WorkbenchFormat.day("2025-12-31")!
         model.period = .year
         route = .section(.payments)
