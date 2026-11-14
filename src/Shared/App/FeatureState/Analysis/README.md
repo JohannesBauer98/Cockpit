@@ -6,5 +6,6 @@ Callers inject the document snapshot and a current-request predicate; the calcul
 does not navigate, open files or retain an application model.
 
 Risk and trade presentation remain shared. Platform UI observation is composed in
-AppShell. Keep custom-period anchors explicit until a separate original comparison
-establishes whether the platform policies should converge.
+AppShell. Both apps retain main's shared default period and preceding-close custom
+anchor. The phone's independent home overview and scoped report share the calculator;
+the home cache is keyed by document stamp and report options.

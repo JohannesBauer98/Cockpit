@@ -13,7 +13,8 @@ with optional callbacks; extending it makes unrelated features harder to isolate
 Use DocumentReading/DocumentEditing for shared operations. Shared reporting
 and market-data services own calculation and request validation; apps own navigation,
 dialogs, observation composition and platform-specific policies. Keep policy
-differences explicit, including report period anchors and warning presentation.
+differences explicit, including preference persistence and warning presentation.
+The current shared report default and preceding-close anchor are inherited from main.
 
 Migrate existing FeatureModel consumers incrementally to narrow contracts or
 concrete shared stores. New feature behavior must not add callbacks to the bridge.

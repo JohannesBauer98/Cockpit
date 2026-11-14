@@ -12,6 +12,7 @@ package struct DashboardEditor: View {
   package let onSave: (String) -> Void
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @FocusState private var searchFocused: Bool
   @State private var identity: UUID
   @State private var name: String
@@ -29,8 +30,15 @@ package struct DashboardEditor: View {
   @State private var preview: Preview?
   @State private var drag: DashboardEditorDrag?
   @State private var dropFrames = DashboardDropFrames.defaultValue
+  @State private var profileEditor: ProfileEditor?
 
   private enum Inspector: Hashable { case library, settings }
+
+  private struct ProfileEditor: Identifiable {
+    let id = UUID()
+    let set: ChartProfileSet
+    let profileID: String?
+  }
 
   private struct LayoutValidation: Identifiable {
     let id = UUID()
@@ -51,7 +59,8 @@ package struct DashboardEditor: View {
   }
 
   package init(
-    row: Dashboard?, model: FeatureModel, onClose: @escaping () -> Void,
+    row: Dashboard?, model: FeatureModel, startsEditingChart: Bool = false,
+    onClose: @escaping () -> Void,
     onSave: @escaping (String) -> Void
   ) {
     self.row = row
@@ -63,9 +72,28 @@ package struct DashboardEditor: View {
     _columns = State(
       initialValue: row?.columns ?? [
         DashboardColumn(widgets: [
-          newDashboardWidget(.assetChart)
+          newDashboardWidget(.totalSum),
+          newDashboardWidget(.assetChart),
+          newDashboardWidget(.earnings)
+        ]),
+        DashboardColumn(widgets: [
+          newDashboardWidget(.ttwr),
+          newDashboardWidget(.returnChart),
+          newDashboardWidget(.topContributors)
         ])
       ])
+    if startsEditingChart, let row {
+      for (column, layoutColumn) in row.columns.enumerated() {
+        if let widget = layoutColumn.widgets.firstIndex(where: {
+          let kind = DashboardWidgetKind(rawValue: $0.type)
+          return kind == .returnChart || kind == .assetChart
+        }) {
+          _selectedWidget = State(initialValue: DashboardPosition(column: column, widget: widget))
+          _inspector = State(initialValue: .settings)
+          break
+        }
+      }
+    }
   }
 
   package var body: some View {
@@ -98,26 +126,40 @@ package struct DashboardEditor: View {
           ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Checking"))
         }
       }
+      .fixedSize(horizontal: false, vertical: true)
+      .layoutPriority(1)
       if let error {
         DataWarnings(
           title: L10n.text("Action Failed"),
           messages: [hidesFinancialValues ? FinancialVisibility.hiddenLabel : error])
       }
-      HStack(alignment: .top, spacing: 16) {
-        VStack(alignment: .leading, spacing: 12) {
-          canvasToolbar
-          if let failure = currentPreview?.error {
-            DataWarnings(
-              title: L10n.text("Could Not Calculate Dashboard"),
-              messages: [hidesFinancialValues ? FinancialVisibility.hiddenLabel : failure])
+      GeometryReader { geometry in
+        let gap: CGFloat = 16
+        let inspectorWidth = min(350, max(270, geometry.size.width * 0.32))
+        let canvasWidth = max(0, geometry.size.width - inspectorWidth - gap)
+        HStack(alignment: .top, spacing: gap) {
+          VStack(alignment: .leading, spacing: 12) {
+            canvasToolbar
+              .fixedSize(horizontal: false, vertical: true)
+              .layoutPriority(1)
+            if let failure = currentPreview?.error {
+              DataWarnings(
+                title: L10n.text("Could Not Calculate Dashboard"),
+                messages: [hidesFinancialValues ? FinancialVisibility.hiddenLabel : failure])
+            }
+            canvas
           }
-          canvas
+          .frame(width: canvasWidth, height: geometry.size.height, alignment: .topLeading)
+          .clipped()
+          inspectorPane
+            .frame(width: inspectorWidth, height: geometry.size.height, alignment: .topLeading)
+            .clipped()
         }
-        Divider()
-        inspectorPane.frame(width: 254)
+        .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
       }
-      .frame(maxHeight: .infinity, alignment: .top)
+      .clipped()
     }
+    .frame(maxHeight: .infinity, alignment: .topLeading)
     .coordinateSpace(name: DashboardEditorSpace.name)
     .onPreferenceChange(DashboardDropFrames.self) { dropFrames = $0 }
     .overlay(alignment: .topLeading) {
@@ -136,6 +178,11 @@ package struct DashboardEditor: View {
     .confirmationDialog(L10n.text("Delete dashboard?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive, action: removeDashboard)
     }
+    .sheet(item: $profileEditor) { editor in
+      ChartProfilesSheet(
+        model: model, initialSet: editor.set, initialProfileId: editor.profileID,
+        dashboardDraftProfileIDs: dashboardProfileIDs(in: columns), onSave: { _ in })
+    }
     .task(id: request?.id) { if let request { await validateLayout(request) } }
     .task(id: key) { await loadPreview(key) }
     .onChange(of: model.documentIdentity) { _, _ in if !sameProject { onClose() } }
@@ -150,24 +197,47 @@ package struct DashboardEditor: View {
       widgets: columns.map(\.widgets))
   }
 
-  private var currentPreview: Preview? { preview?.key == previewKey ? preview : nil }
+  private var currentPreview: Preview? {
+    !previewsReportLoading && preview?.key == previewKey ? preview : nil
+  }
 
   private var canvasToolbar: some View {
-    HStack {
-      Text(L10n.text("Name")).accessibilityHidden(true)
-      TextField(L10n.text("Name"), text: $name)
-        .frame(maxWidth: 300)
-        .accessibilityIdentifier("dashboard-editor-name")
-      Spacer()
-      Button {
-        columns.append(DashboardColumn())
-        layout = UUID()
-        browse(column: columns.count - 1)
-      } label: {
-        Label(L10n.text("Add Column"), systemImage: "plus")
+    Panel {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) {
+          nameField.frame(minWidth: 152, maxWidth: 340)
+          Spacer(minLength: 0)
+          addColumnButton
+        }
+        VStack(alignment: .leading, spacing: 8) {
+          nameField
+          addColumnButton
+        }
       }
-      .disabled(columns.count >= 8)
+      .padding(12)
     }
+  }
+
+  private var nameField: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(L10n.text("Name")).font(.caption).accessibilityHidden(true)
+      TextField(L10n.text("Name"), text: $name)
+        .textFieldStyle(.roundedBorder)
+        .accessibilityIdentifier("dashboard-editor-name")
+    }
+  }
+
+  private var addColumnButton: some View {
+    Button {
+      columns.append(DashboardColumn())
+      layout = UUID()
+      browse(column: columns.count - 1)
+    } label: {
+      Label(L10n.text("Add Column"), systemImage: "plus")
+    }
+    .buttonStyle(.bordered)
+    .fixedSize()
+    .disabled(columns.count >= 8)
   }
 
   private var canvas: some View {
@@ -197,6 +267,8 @@ package struct DashboardEditor: View {
               .padding(1)
               .padding(.bottom, 8)
             }
+            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+            .clipped()
             .onChange(of: columns.count) { old, count in
               if count > old { scroll.scrollTo(count - 1, anchor: .trailing) }
             }
@@ -347,9 +419,10 @@ package struct DashboardEditor: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-    .padding(8)
+    .padding(12)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 9))
+    .background(selected ? WorkbenchStyle.accent.opacity(0.06) : WorkbenchStyle.panel,
+      in: RoundedRectangle(cornerRadius: 9))
     .overlay {
       RoundedRectangle(cornerRadius: 9)
         .strokeBorder(
@@ -382,7 +455,7 @@ package struct DashboardEditor: View {
           report: report.report, kind: kind, configuration: widget.configuration,
           currency: model.document.baseCurrency, compact: true, onSecurity: { _ in })
       } else if currentPreview == nil {
-        ProgressView().controlSize(.small)
+        DashboardWidgetLoading(kind: kind, configuration: widget.configuration, compact: true)
       }
     case nil:
       unsupportedDashboardWidget(widget)
@@ -419,30 +492,39 @@ package struct DashboardEditor: View {
   }
 
   private var inspectorPane: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Picker(L10n.text("Dashboard Inspector"), selection: $inspector) {
-        Text(L10n.text("Widgets")).tag(Inspector.library)
-        Text(L10n.text("Settings")).tag(Inspector.settings)
-      }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      if inspector == .library {
-        DashboardWidgetLibrary(
-          columnCount: columns.count, targetColumn: $targetColumn,
-          filter: $filter, query: $query, searchFocused: $searchFocused,
-          dragChanged: updateDrag, dragEnded: finishDrag, dragCancelled: cancelDrag
-        ) { kind in
-          let slot =
-            columns.indices.contains(targetColumn) ? columns[targetColumn].widgets.count : 0
-          _ = insert(kind, column: targetColumn, slot: slot)
+    Panel {
+      VStack(alignment: .leading, spacing: 0) {
+        Picker(L10n.text("Dashboard Inspector"), selection: $inspector) {
+          Text(L10n.text("Widgets")).tag(Inspector.library)
+          Text(L10n.text("Settings")).tag(Inspector.settings)
         }
-      } else if let position = selectedWidget, contains(position) {
-        widgetSettings(position).id(position)
-      } else {
-        Text(L10n.text("Select a widget to edit its settings."))
-          .font(.subheadline).foregroundStyle(.secondary)
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .padding(12)
+        .fixedSize(horizontal: false, vertical: true)
+        .layoutPriority(1)
+        .accessibilityIdentifier("dashboard-inspector-tabs")
+        Divider()
+        if inspector == .library {
+          DashboardWidgetLibrary(
+            columnCount: columns.count, targetColumn: $targetColumn,
+            filter: $filter, query: $query, searchFocused: $searchFocused,
+            dragChanged: updateDrag, dragEnded: finishDrag, dragCancelled: cancelDrag
+          ) { kind in
+            let slot =
+              columns.indices.contains(targetColumn) ? columns[targetColumn].widgets.count : 0
+            _ = insert(kind, column: targetColumn, slot: slot)
+          }
+          .padding(WorkbenchStyle.panelInset)
+        } else if let position = selectedWidget, contains(position) {
+          widgetSettings(position).id(position)
+        } else {
+          Text(L10n.text("Select a widget to edit its settings."))
+            .font(.subheadline).foregroundStyle(.secondary)
+            .padding(WorkbenchStyle.panelInset)
+        }
       }
-      Spacer(minLength: 0)
+      .frame(maxHeight: .infinity, alignment: .top)
     }
   }
 
@@ -458,18 +540,53 @@ package struct DashboardEditor: View {
         guard layout == editingLayout, contains(position) else { return }
         columns[position.column].widgets[position.widget] = value
       })
-    return Form {
-      Section(editorTitle(widget)) {
-        DashboardWidgetSettings(
-          widget: binding, document: model.document,
-          defaultPeriod: row?.configuration["REPORTING_PERIOD"] ?? "L1Y0")
+    let kind = DashboardWidgetKind(rawValue: widget.type)
+    let settings = DashboardWidgetSettings(
+      widget: binding, document: model.document,
+      defaultPeriod: row?.configuration["REPORTING_PERIOD"] ?? "L1Y0",
+      manageProfiles: { set, id in
+        guard sameProject else { return }
+        profileEditor = ProfileEditor(set: set, profileID: id)
+      })
+    return VStack(alignment: .leading, spacing: 0) {
+      HStack(alignment: .top, spacing: 9) {
+        Image(systemName: kind.map { DashboardLibraryCategory.category(for: $0).symbol }
+          ?? "rectangle.3.group")
+          .font(.title3).foregroundStyle(WorkbenchStyle.teal).accessibilityHidden(true)
+        PanelTitle(editorTitle(widget), columnTitle(position.column))
       }
-      Section {
-        Text(L10n.text("Changes appear in the preview.")).font(.caption).foregroundStyle(.secondary)
-        Button(L10n.text("Remove Widget"), role: .destructive) { removeWidget(position) }
+      .padding(.horizontal, WorkbenchStyle.panelInset)
+      .padding(.vertical, 12)
+      .fixedSize(horizontal: false, vertical: true)
+      Divider()
+      Group {
+        if kind == .returnChart || kind == .assetChart {
+          ScrollView {
+            settings.padding(WorkbenchStyle.panelInset)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
+        } else {
+          Form { settings }
+            .formStyle(.grouped)
+        }
       }
+      .frame(maxHeight: .infinity, alignment: .top)
+      .clipped()
+      Divider()
+      VStack(alignment: .leading, spacing: 8) {
+        Text(L10n.text("Changes appear in the preview."))
+          .font(.caption).foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+        Button(role: .destructive) { removeWidget(position) } label: {
+          Label(L10n.text("Remove Widget"), systemImage: "trash")
+            .foregroundStyle(WorkbenchStyle.negative)
+        }
+      }
+      .padding(.horizontal, WorkbenchStyle.panelInset)
+      .padding(.vertical, 10)
+      .fixedSize(horizontal: false, vertical: true)
     }
-    .formStyle(.grouped)
+    .accessibilityIdentifier("dashboard-widget-settings")
   }
 
   private func editorTitle(_ widget: DashboardWidget) -> String {

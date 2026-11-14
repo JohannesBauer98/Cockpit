@@ -22,7 +22,7 @@ captures and PP oracle runs are not part of this implementation request.
 - Move shared components based on their actual consumers; filenames alone do not
   prove a screen is misplaced.
 - Compare PDF helper bodies before consolidating; repeated names alone are insufficient.
-- Preserve platform report anchors explicitly during service extraction.
+- Preserve the reporting behavior of the current main branch during service extraction.
 
 ## Delivered boundaries
 
@@ -41,6 +41,15 @@ captures and PP oracle runs are not part of this implementation request.
   parsing, dispatch priorities and public reference artifacts are unchanged.
 - Current oracle runners share compiler invocation and runtime provenance.
   Specialized fixtures and explicitly pinned candidates retain their entry points.
+
+## Integration with current main
+
+The branch incorporates main at 0af31b10. Its shared default period, preceding-close
+custom anchor, independent iPhone home overview/cache, online security discovery,
+asynchronous database opening and new UI components are retained. The 58 current
+iPhone test definitions are organized into the seven scenario files. Domain-aware
+TransactionInspector and SecurityEditorLayout follow their consumers into
+DesktopComponents; generic chart, selection and loading controls stay in DesignSystem.
 
 ## Review and execution record
 

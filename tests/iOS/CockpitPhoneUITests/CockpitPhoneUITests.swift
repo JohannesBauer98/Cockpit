@@ -269,7 +269,7 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   func launch(language: String = "en", importFixtures: [String: String] = [:],
                       marketData: Bool = false, ppAccount: Bool = false, openExample: Bool = false,
-                      observeFileLoading: Bool = false) -> XCUIApplication {
+                      observeFileLoading: Bool = false, reportDate: String? = nil) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--phone-test-session", UUID().uuidString, "-interfaceLanguage", language,
                            "-AppleLanguages", "(\(language))"]
@@ -277,7 +277,9 @@ final class CockpitPhoneUITests: XCTestCase {
     if ppAccount { app.launchArguments.append("--phone-test-pp-account") }
     if openExample { app.launchArguments.append("--phone-test-open-example") }
     if observeFileLoading { app.launchArguments.append("--phone-test-observe-file-loading") }
-    app.launchEnvironment = importFixtures
+    var environment = importFixtures
+    environment["COCKPIT_TEST_REPORT_DATE"] = reportDate
+    app.launchEnvironment = environment
     app.launch()
     return app
   }

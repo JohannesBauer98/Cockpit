@@ -18,42 +18,51 @@ package struct DashboardWidgetLibrary: View {
   package var body: some View {
     let kinds = DashboardLibraryCategory.widgets(matching: query, category: filter)
     return VStack(alignment: .leading, spacing: 9) {
-      Text(L10n.text("Widget Library")).font(.title3.weight(.semibold))
-        .accessibilityAddTraits(.isHeader)
-      HStack(spacing: 6) {
-        Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-        TextField(L10n.text("Search Widgets"), text: $query)
-          .focused($searchFocused)
-          .accessibilityIdentifier("dashboard-editor-search")
-      }
-      Picker(L10n.text("Widget Category"), selection: $filter) {
-        ForEach(DashboardLibraryCategory.allCases, id: \.self) { category in
-          Text(category.title).tag(category)
+      VStack(alignment: .leading, spacing: 9) {
+        Text(L10n.text("Widget Library")).font(.title3.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 6) {
+          Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+          TextField(L10n.text("Search Widgets"), text: $query)
+            .focused($searchFocused)
+            .accessibilityIdentifier("dashboard-editor-search")
         }
-      }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      if columnCount > 1 {
-        Picker(L10n.text("Add to"), selection: $targetColumn) {
-          ForEach(0..<columnCount, id: \.self) {
-            Text(L10n.text("Column %@", String($0 + 1))).tag($0)
+        Picker(L10n.text("Widget Category"), selection: $filter) {
+          ForEach(DashboardLibraryCategory.allCases, id: \.self) { category in
+            Text(category.title).tag(category)
+          }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        if columnCount > 1 {
+          Picker(L10n.text("Add to"), selection: $targetColumn) {
+            ForEach(0..<columnCount, id: \.self) {
+              Text(L10n.text("Column %@", String($0 + 1))).tag($0)
+            }
           }
         }
       }
-      if kinds.isEmpty {
-        Text(L10n.text("No widgets match your search."))
-          .font(.subheadline).foregroundStyle(.secondary).padding(.top, 8)
-      } else {
-        ScrollView {
+      .fixedSize(horizontal: false, vertical: true)
+      .layoutPriority(1)
+
+      ScrollView {
+        if kinds.isEmpty {
+          Text(L10n.text("No widgets match your search."))
+            .font(.subheadline).foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
           LazyVStack(spacing: 6) {
             ForEach(kinds) { kind in libraryRow(kind) }
           }
           .padding(1)
         }
       }
+      .clipped()
       Text(L10n.text("Drag a widget into a column or use its plus button."))
         .font(.caption).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
   private func libraryRow(_ kind: DashboardWidgetKind) -> some View {

@@ -23,6 +23,53 @@ python3 tools/capture-phone.py --create --scene overview
 Use an isolated database to exercise workflows and record interactive checks
 separately from screenshot results.
 
+Use `security-detail` for the Mac detail header and `security-edit`,
+`security-edit-dark`, `security-edit-privacy`, and `security-new` for the
+security editor.
+
+Use `security-selection` on Mac and iPhone for the selection action bar. On Mac,
+`security-selection-multiple`, `security-selection-dark`, and
+`security-selection-narrow` cover several rows, Dark appearance, and reduced width.
+
+Use `transactions-scope` for the grouped account selector and the active
+filter row. Use `transactions-date-filter` on both platforms for a journal
+with a custom range and the reset action. On Mac,
+`transactions-date-filter-narrow` covers reduced width.
+
+Use `chart-profiles` on Mac and iPhone to see the profile editor with a
+synthetic benchmark comparison. On Mac, `chart-profiles-dark` shows the same
+editor in Dark appearance.
+
+Use `dashboard-chart-settings` on both platforms for the chart settings
+inspector. On Mac, `dashboard-chart-settings-narrow` and
+`dashboard-chart-settings-dark` cover reduced width and Dark appearance.
+Use `dashboard-editor-library` and `dashboard-editor-library-narrow` for the
+initial editor with a full widget library. The page actions, name field and
+inspector tabs should all be visible at the same time.
+On Mac, `overview-loading`, `performance-chart-controls-loading`,
+`allocation-comparison-loading` and `dashboard-chart-settings-loading` hold
+the report in its loading layout with public fixture data. On iPhone, use
+`overview-loading` and `allocation-loading`.
+Use `account-balance-chart` and
+`account-balance-chart-dark` for the Mac account card, and `account-detail` for
+its iPhone counterpart.
+
+Use `trade-inspector`, `trade-inspector-dark`, `trade-inspector-narrow`, and
+`trade-inspector-privacy` for the Mac positions table with a selected trade.
+Use `trade-detail` for the equivalent iPhone detail.
+
+Use `sidebar-toolbar-divider` and `sidebar-toolbar-divider-hidden` to compare
+the position of the Mac sidebar button with the sidebar shown and hidden.
+Use `sidebar-toolbar-divider-dark` for Dark appearance and a narrower sidebar.
+
+Use `currency-converter` on both platforms for the redesigned converter.
+On Mac, `currency-converter-dark`, `currency-converter-narrow` and
+`currency-converter-privacy` cover appearance, reduced width and hidden values.
+
+Use `performance-chart-controls`, `performance-income-controls`,
+`performance-securities-controls`, `risk-chart-controls-dark`, and
+`benchmark-chart-controls` to review the Mac scope and period placement.
+
 The [iPhone preview catalog](../../src/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift) uses the bundled public XML and statement text in a disposable directory and skips background tasks and credential reads.
 
 ## README screenshots
@@ -32,30 +79,45 @@ fixed demonstration from the public `src/reference/fixtures/synthetic.xml` skele
 invented fund names, prices, cash flows, allocation targets and dashboard widgets.
 It never reads local portfolios and refuses to overwrite its XML output.
 
+The November 13, 2026 README gallery uses the signed local debug build and
+reproducible `readme-*` scenes. These load the generated XML into a disposable
+SQLite database, set English or German explicitly, and use Light appearance.
+
 ```sh
 python3 tools/prepare-screenshots.py
-python3 tools/build-mac.py
-open -n --env COCKPIT_DATA_DIR="$PWD/.local/screenshots" "$PWD/dist/Cockpit.app" \
-  --args -interfaceLanguage en -AppleInterfaceStyle Light
+python3 tools/dev.py build
+python3 tools/capture-screenshots.py --output work/runs/readme-captures \
+  --scene readme-overview --scene readme-dashboard \
+  --scene readme-allocation --scene readme-payments \
+  --scene readme-security --scene readme-accounts \
+  --scene readme-journal --scene readme-pdf-import
 ```
 
-Create a fresh `.local/screenshots/Demo.sqlite` in the file picker, then import
-`.local/screenshots/Cockpit-Demo.xml`. Keep this database separate from the databases used by the checks. Use English, Light appearance, a 1360 × 900-point window, and a valuation date
-of 6 November 2026. Overview uses **Return → 1Y**, the security chart uses **1Y**,
-and Payments uses **All Time → Matrix**. Dashboard widgets retain their default
-periods. For Allocation, choose **Classifications** and calculate rebalancing. The six README views are Overview, Dashboards, Allocation, Payments,
-statement import preview, and a security's price chart. The PDF preview uses a
-temporary text-based PDF rendered from the public synthetic fixture
-`src/reference/cases/pdf/genobroker/synthetic-kauf-abgestimmt.txt`; no original bank
-PDF or private data is used. This verifies that generated document's preview,
-not the extraction layout of real bank PDFs.
+If `.local/screenshots/Cockpit-Demo.xml` already exists, reuse it rather than
+rerunning the preparation command. The scenes use a valuation date of
+6 November 2026, a one-year overview/security period, and the all-time payment
+matrix. The dashboard uses the new two-column preset. The payment inspector
+selects the most recent period containing payments; the journal selects the
+latest transaction. Allocation shows classifications and actual/target values.
 
-Capture only the app window, without the desktop or other apps. The committed
-content images omit the 52-point title bar and 23-point status bar and use
-1360 × 825 pixels. The PDF dialog is centered on a neutral canvas of that size. On macOS,
-`screencapture -o -l <window-id> <output.png>` can capture a chosen window without
-its shadow; window IDs vary by session. Save PNGs under `docs/images/`, resize to
-a common width, and optimize losslessly or with a visually checked palette,
-aiming below 500 KB per image. Extract `app-icon.png` from the 256-pixel PNG
-representation in `src/macOS/Resources/Cockpit.icns`; do not redraw the icon.
-Inspect every final image and the README rendering before committing.
+The PDF review scene parses the public synthetic statement text
+`src/reference/cases/pdf/genobroker/synthetic-kauf-abgestimmt.txt` twice to
+show duplicate review with invented filenames. It exercises the actual preview
+view and parsed entries, **not PDF extraction or a real bank document**.
+
+The eight README images map to `overview.png`, `dashboards.png`, `allocation.png`,
+`payments.png`, `security.png`, `accounts.png`, `journal.png`, and `pdf-import.png`
+in `docs/images/`. Use each scene's `@en.png` capture. The native content view is
+1360 × 900 points and renders at 2720 × 1800 pixels; resize to 1360 × 900 pixels:
+
+```sh
+sips -Z 1360 work/runs/readme-captures/readme-overview@en.png \
+  --out docs/images/overview.png
+```
+
+Images contain only the app content, including its status bar, without the
+window title bar, desktop or other apps. Aim below 500 KB per image and inspect
+every final image and the README rendering before committing. Capture manifests
+and logs remain under `work/runs/`; private portfolios must never enter public
+images. Keep the existing app icon and iPhone gallery unchanged for a Mac-only
+update.

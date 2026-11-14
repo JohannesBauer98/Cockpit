@@ -94,6 +94,7 @@ PHONE_ANALYSIS = (
 )
 PHONE_LEDGER = (
     'testNewDepositAppearsInTheJournal',
+    'testJournalDateRangeAppliesOnlyOnConfirmation',
     'testJournalExportsSelectionAndDeletesSelectedRows',
     'testLedgerReportsAndJournalKeepTheirOwnScope',
     'testLedgerAccountCanBeEditedAndDeletedOnlyWhenUnused',
@@ -107,11 +108,12 @@ PHONE_BOOKINGS = (
 )
 PHONE_CURRENCIES = ('testCurrencyHistoryAndConverterUseDownloadedRates',)
 PHONE_FRESHNESS = ('testMarketFreshnessShowsTheQuoteDateUsedForValuation',)
+PHONE_SECURITY_DISCOVERY = ('testOnlineSecuritySearchDefaultsToYahooAndKeepsSelectedProvider',)
 PHONE_MARKET = (
     'testIndexCurrencyRepairReviewsAndCorrectsUnbookedYahooIndex',
     'testManuallyAddedSecurityAndProviderQuotes',
     'testWatchlistQuoteUpdateAndRefreshAfterReopening',
-) + PHONE_FRESHNESS
+) + PHONE_FRESHNESS + PHONE_SECURITY_DISCOVERY
 PHONE_IMPORTS = PHONE_CSV + PHONE_PDF + PHONE_FLEX + PHONE_XML
 
 # First match per path. List specific screens before their feature directories.
@@ -128,7 +130,7 @@ PHONE_RULES = (
     ((f'{PHONE_FEATURE}/Securities/PhoneQuoteHistory.swift',
       f'{SHARED_APP}/AppCharts/PriceHistoryChart.swift'), PHONE_QUOTES),
     ((f'{PHONE_FEATURE}/Securities/**', f'{SHARED_APP}/AppPresentation/Securities/**'),
-     PHONE_HOLDINGS + PHONE_QUOTES + (
+     PHONE_HOLDINGS + PHONE_QUOTES + PHONE_SECURITY_DISCOVERY + (
         'testLongSecurityNameScrollsWithoutMovingHeaderControls',
         'testWatchlistMembershipAndSecurityNavigation',
         'testManuallyAddedSecurityAndProviderQuotes',

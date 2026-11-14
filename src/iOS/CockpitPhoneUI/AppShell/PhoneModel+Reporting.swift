@@ -24,7 +24,8 @@ import PortfolioPersistence
     let expected = stamp
     overviewCalculator.refresh(document: document, options: options, scope: reportScopeSelection,
       today: preview ? options.date : quoteDownloads.today(), synchronous: preview,
-      allowsMissingFreshness: true, transform: phoneOverviewWithRankedHoldings,
+      allowsMissingFreshness: true, includesClientOverview: true, cacheIdentity: expected,
+      transform: phoneOverviewWithRankedHoldings,
       isCurrent: { [weak self] in
         guard let self else { return false }
         return isReady && stamp == expected

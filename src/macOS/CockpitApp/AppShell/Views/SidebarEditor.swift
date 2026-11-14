@@ -263,7 +263,7 @@ struct SidebarEditor: View {
           .keyboardShortcut(.defaultAction)
       }
       Divider()
-      SidebarFooterRow(
+      SidebarActionRow(
         title: AppSection.settings.title, symbol: "lock", action: openSettings)
         .accessibilityHint(L10n.text("Always available"))
     }

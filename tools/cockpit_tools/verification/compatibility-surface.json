@@ -1,5 +1,7 @@
 {
   "properties": [
+    "isOpeningDatabase",
+    "readIsOpeningDatabase",
     "overviewCalculator",
     "reportSettings",
     "activeDatabaseURL",

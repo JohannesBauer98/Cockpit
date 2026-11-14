@@ -38,12 +38,11 @@ package struct GroupedAccountsPage: View {
           Label(L10n.text("Create group"), systemImage: "plus")
         }.disabled(!hasMembers)
       } options: {
-        MoreActionsMenu(L10n.text("More actions for %@", selected.name)) {
-          Button { editor = EditableItem(row: selected) } label: {
-            Label(L10n.text("Edit"), systemImage: "pencil")
-          }
-        }
-      } actions: { PeriodPicker(model: model) }
+        EmptyView()
+      } actions: {
+        Button(L10n.text("Edit")) { editor = EditableItem(row: selected) }
+        PeriodPicker(model: model)
+      }
       DataWarnings(
         title: L10n.text("Notes on imported groups"),
         messages: model.document.warnings.filter { $0.hasPrefix("PP-Gruppe ") })
@@ -59,7 +58,14 @@ package struct GroupedAccountsPage: View {
       } else if let overview {
         summary(overview)
       }
-      memberPanel(selected, overview: overview)
+      if let overview, !pending {
+        WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 460) {
+          history(overview)
+          memberPanel(selected, overview: overview)
+        }
+      } else {
+        memberPanel(selected, overview: nil)
+      }
       if let overview, !overview.holdings.isEmpty {
         Panel {
           VStack(alignment: .leading, spacing: 8) {
@@ -150,6 +156,9 @@ package struct GroupedAccountsPage: View {
         symbol: "waveform.path",
         detailColor: WorkbenchFormat.percentColor(value.irr), masksValue: false)
     }
+  }
+
+  private func history(_ value: Overview) -> some View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(

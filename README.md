@@ -32,13 +32,15 @@ Use the sidebar and keyboard shortcuts to move between the overview, accounts, s
 
 ### macOS screenshots
 
-Screenshots use synthetic portfolios. Click any image to open it at full size.
+Screenshots show the November 13 macOS preview build with synthetic portfolios. Open a security or account to view its details; select a transaction to inspect it alongside the journal. Click any image to open it at full size. The gallery predates the latest navigation, classification-layout, quote-chart and accent-color adjustments; refreshed captures are pending.
 
 | Overview | Dashboards |
 | --- | --- |
 | [![Mac portfolio overview](docs/images/overview.png)](docs/images/overview.png) | [![Mac dashboard with charts](docs/images/dashboards.png)](docs/images/dashboards.png) |
-| **Allocation and rebalancing** | **Payments and dividends** |
-| [![Mac allocation and rebalancing](docs/images/allocation.png)](docs/images/allocation.png) | [![Mac payments and dividend matrix](docs/images/payments.png)](docs/images/payments.png) |
+| **Actual and target allocation** | **Payments and related transactions** |
+| [![Mac allocation charts beside the actual and target comparison](docs/images/allocation.png)](docs/images/allocation.png) | [![Mac payment matrix with original transactions for the selected period](docs/images/payments.png)](docs/images/payments.png) |
+| **Accounts and portfolios** | **Transaction inspector** |
+| [![Mac account and portfolio browser with selected portfolio details](docs/images/accounts.png)](docs/images/accounts.png) | [![Mac transaction journal with selected booking details](docs/images/journal.png)](docs/images/journal.png) |
 | **Statement import preview** | **Security details** |
 | [![Mac PDF statement import preview](docs/images/pdf-import.png)](docs/images/pdf-import.png) | [![Mac security details and price chart](docs/images/security.png)](docs/images/security.png) |
 

@@ -13,6 +13,31 @@ package struct SettingsPage: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var draft: SettingsDraft
   @State private var undo = false
+  @State private var category = Category.general
+
+  private enum Category: String, CaseIterable, Identifiable {
+    case general = "General"
+    case portfolio = "Portfolio"
+    case providers = "Data Providers"
+    case history = "Change History"
+    var id: Self { self }
+    var title: String {
+      switch self {
+      case .general: L10n.text("General")
+      case .portfolio: L10n.text("Portfolio")
+      case .providers: L10n.text("Data Providers")
+      case .history: L10n.text("Change History")
+      }
+    }
+    var symbol: String {
+      switch self {
+      case .general: "slider.horizontal.3"
+      case .portfolio: "briefcase"
+      case .providers: "network"
+      case .history: "clock.arrow.circlepath"
+      }
+    }
+  }
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
   package init(
@@ -28,9 +53,55 @@ package struct SettingsPage: View {
     PageTitle(
       L10n.text("Settings"),
       L10n.text("Interface language, base currency, exchange rates and change history."))
+    WorkbenchColumns(minimumPrimaryWidth: 180, secondaryWidth: 600, primaryWidth: 180) {
+      Panel {
+        VStack(alignment: .leading, spacing: 6) {
+          ForEach(Category.allCases) { item in
+            Button { category = item } label: {
+              Label(item.title, systemImage: item.symbol)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .foregroundStyle(category == item ? WorkbenchStyle.accent : .primary)
+                .background(category == item ? WorkbenchStyle.accent.opacity(0.12) : .clear,
+                  in: RoundedRectangle(cornerRadius: 8))
+            }.buttonStyle(.plain)
+              .accessibilityAddTraits(category == item ? .isSelected : [])
+          }
+        }.padding(8)
+      }
+      VStack(alignment: .leading, spacing: 14) {
+        switch category {
+        case .general: generalSettings
+        case .portfolio: portfolioSettings; exchangeSettings
+        case .providers: ppSettings; providerSettings
+        case .history: historySettings
+        }
+      }
+    }.accessibilityIdentifier("settings-workbench")
+    Color.clear.frame(height: 0)
+      .onChange(of: model.document.baseCurrency) { _, value in draft.currency = value }
+      .trackPortfolioDraft(
+        draft.currency.uppercased() != model.document.baseCurrency
+          || quoteKeys.values.contains { !WorkbenchFormat.trimmed($0).isEmpty },
+        in: model
+      )
+      .confirmationDialog(
+        L10n.text("Undo the last change?"), isPresented: $undo,
+        titleVisibility: .visible
+      ) {
+        Button(L10n.text("Undo"), role: .destructive, action: model.undo)
+        Button(L10n.text("Cancel"), role: .cancel) {}
+      } message: {
+        Text(
+          (hidesFinancialValues ? nil : model.history.first.map { L10n.legacyText($0.description) })
+            ?? L10n.text("This restores the portfolio to its previous state."))
+      }
+  }
+
+  private var generalSettings: some View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
-        PanelTitle(L10n.text("General"), L10n.text("Settings for all portfolios"))
+        PanelTitle(L10n.text("General"))
         LanguageSettingRow()
         Divider()
         ActionLine(
@@ -49,8 +120,23 @@ package struct SettingsPage: View {
             .toggleStyle(.switch)
             .labelsHidden()
         }
+        Divider()
+        ActionLine(
+          symbol: "equal.circle", title: L10n.text("Cost Basis Method"),
+          detail: L10n.text(
+            "Method for calculating cost basis and capital gains on open positions.")
+        ) {
+          Picker(L10n.text("Cost Basis Method"), selection: $model.costMethod) {
+            Text("FIFO").tag("fifo")
+            Text(L10n.text("Moving Average")).tag("movingAverage")
+          }.labelsHidden().frame(maxWidth: 210)
+        }
+
       }.padding(14)
     }
+  }
+
+  private var portfolioSettings: some View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle("Portfolio", L10n.text("Base currency and local data"))
@@ -63,17 +149,6 @@ package struct SettingsPage: View {
           Button(L10n.text("Save"), action: saveCurrency).disabled(
             draft.currency.uppercased() == model.document.baseCurrency)
         }
-        Divider()
-        ActionLine(
-          symbol: "equal.circle", title: L10n.text("Cost Basis Method"),
-          detail: L10n.text(
-            "Method for calculating cost basis and capital gains on open positions.")
-        ) {
-          Picker(L10n.text("Cost Basis Method"), selection: $model.costMethod) {
-            Text("FIFO").tag("fifo")
-            Text(L10n.text("Moving Average")).tag("movingAverage")
-          }.labelsHidden().frame(maxWidth: 210)
-        }
         if let url = model.activeDatabaseURL {
           Divider()
           ActionLine(symbol: "externaldrive", title: model.projectName, detail: url.path) {
@@ -84,6 +159,9 @@ package struct SettingsPage: View {
         }
       }.padding(14)
     }
+  }
+
+  private var exchangeSettings: some View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
@@ -103,6 +181,9 @@ package struct SettingsPage: View {
         }
       }.padding(14)
     }
+  }
+
+  private var ppSettings: some View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle("Portfolio Performance", L10n.text("Quote service access"))
@@ -126,6 +207,9 @@ package struct SettingsPage: View {
         }
       }.padding(14)
     }
+  }
+
+  private var providerSettings: some View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
@@ -137,6 +221,9 @@ package struct SettingsPage: View {
         }
       }.padding(14)
     }
+  }
+
+  private var historySettings: some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
@@ -179,24 +266,6 @@ package struct SettingsPage: View {
         }
       }
     }
-    Color.clear.frame(height: 0)
-      .onChange(of: model.document.baseCurrency) { _, value in draft.currency = value }
-      .trackPortfolioDraft(
-        draft.currency.uppercased() != model.document.baseCurrency
-          || quoteKeys.values.contains { !WorkbenchFormat.trimmed($0).isEmpty },
-        in: model
-      )
-      .confirmationDialog(
-        L10n.text("Undo the last change?"), isPresented: $undo,
-        titleVisibility: .visible
-      ) {
-        Button(L10n.text("Undo"), role: .destructive, action: model.undo)
-        Button(L10n.text("Cancel"), role: .cancel) {}
-      } message: {
-        Text(
-          (hidesFinancialValues ? nil : model.history.first.map { L10n.legacyText($0.description) })
-            ?? L10n.text("This restores the portfolio to its previous state."))
-      }
   }
 
   private func quoteKeyRow(_ provider: QuoteAPIProvider) -> some View {

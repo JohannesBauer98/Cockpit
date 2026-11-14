@@ -83,11 +83,12 @@ import ReferenceCases
   let accounts = choices.filter { $0.category == .accounts }
   try expect(Set(accounts.map(\.name)).count == 2, "Identical account names remain disambiguated")
   try expect(
-    choices.filter { $0.matches("same", category: .portfolios) }.map(\.scope) == [
+    choices.filter { $0.matches("same") && $0.category == .portfolios }.map(\.scope) == [
       .owner(.portfolio("p"))
-    ], "Search and category filters distinguish account and portfolio names")
+    ] && choices.filter { $0.matches("same") && $0.category == .accounts }.count == 2,
+    "Search retains matching entries in their respective account and portfolio sections")
   try expect(
-    choices.contains { $0.scope == .group("g") && $0.matches("Together", category: .groups) },
+    choices.contains { $0.scope == .group("g") && $0.matches("Together") },
     "Account groups remain searchable and selectable")
   let hidden = BookingScopeChoice.choices(in: document, visibility: .active, retaining: .all)
   try expect(

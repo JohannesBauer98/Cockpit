@@ -44,13 +44,14 @@ struct SharedServicesSuite: ViewCheckSuite {
     let start = Calendar.current.date(from: DateComponents(year: 2025, month: 6, day: 1))!
     let desktop = ReportSettings(preferences: nil, today: date)
     let phone = ReportSettings(policy: .phone, preferences: nil, today: date)
-    try require(desktop.period == .year && phone.period == .all, "Platform report defaults are preserved")
+    try require(desktop.period == .defaultReportingPeriod && phone.period == .defaultReportingPeriod,
+      "Both platforms retain the current shared reporting default")
     desktop.period = .custom
     phone.period = .custom
     desktop.customStartDate = start
     phone.customStartDate = start
-    try require(desktop.options.from == "2025-05-31" && phone.options.from == "2025-06-01",
-      "The existing custom-period anchors remain explicit policies")
+    try require(desktop.options.from == "2025-05-31" && phone.options.from == "2025-05-31",
+      "Both platforms retain the preceding-close custom-period anchor")
     let suite = "Cockpit.report-settings." + UUID().uuidString
     let preferences = UserDefaults(suiteName: suite)!
     defer { preferences.removePersistentDomain(forName: suite) }
@@ -123,6 +124,13 @@ struct SharedServicesSuite: ViewCheckSuite {
 
     let calculator = OverviewCalculator()
     let input = PortfolioDocument()
+    calculator.refresh(document: input, options: OverviewOptions(date: "2025-06-30"),
+      scope: .group("missing-group"), today: "2025-06-30", synchronous: true,
+      allowsMissingFreshness: true, includesClientOverview: true,
+      cacheIdentity: DocumentStamp(identity: UUID(), revision: 1), isCurrent: { true })
+    try require(calculator.homeOverview != nil && calculator.overview == nil
+      && calculator.homeError == nil && calculator.error != nil,
+      "An invalid report selection does not remove the independent home overview")
     calculator.refresh(document: input, options: OverviewOptions(date: "2025-06-30"),
       scope: .client, today: "2025-06-30", isCurrent: { false })
     calculator.cancelDocumentWork()

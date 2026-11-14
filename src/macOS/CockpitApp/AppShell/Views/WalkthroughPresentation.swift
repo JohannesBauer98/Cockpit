@@ -33,14 +33,17 @@ struct WalkthroughWindow: View {
         isAtDestination: state.step.section == nil || model.selection == state.step.section,
         onSkip: { walkthrough.dismiss(.skipped) }, onFinish: { walkthrough.dismiss(.finished) },
         onNewFile: model.chooseNewDatabase, onReveal: { reveal() })
+      .portfolioOpening(model.isOpeningDatabase)
       .onChange(of: model.period) { _, _ in
         if walkthrough.isPresented { state.recordInteraction("period") }
       }
       .onChange(of: hidesFinancialValues) { _, _ in
         if walkthrough.isPresented { state.recordInteraction("privacy") }
       }
-      .task {
+      .task(id: model.isOpeningDatabase) {
+        guard !Task.isCancelled, !model.isOpeningDatabase else { return }
         await Task.yield()
+        guard !Task.isCancelled, !model.isOpeningDatabase else { return }
         walkthrough.offerIfNeeded(hasOpenDocument: model.databaseReady)
       }
       .onChange(of: walkthrough.isPresented) { _, presented in

@@ -31,34 +31,34 @@ extension CockpitPhoneUITests {
   @MainActor
   func testPaymentCalendarMatrixCSVAndLinkedBooking() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(reportDate: "2025-06-30")
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.payments"], in: app)
     let chart = app.descendants(matching: .any).matching(NSPredicate(
       format: "label == %@", "Payment History")).firstMatch
     XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
-    tap(app.buttons["More actions for Payments"], in: app)
+    tap(app.buttons["phone.payments.chart-settings"], in: app)
     tap(app.buttons["Cumulative by Year"], in: app)
     let cumulative = app.descendants(matching: .any).matching(NSPredicate(
       format: "label == %@", "Cumulative Payments by Year")).firstMatch
     XCTAssertTrue(cumulative.waitForExistence(timeout: 10))
 
-    tap(app.segmentedControls.buttons["Matrix"], in: app)
+    tap(app.buttons["Matrix"], in: app)
     tap(app.buttons["Export CSV"], in: app)
     _ = saveExportInLocalFiles(app, prefix: "Cockpit-Payments-Test")
     let saved = app.descendants(matching: .any).matching(identifier: "phone.csv.saved").firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 15), app.debugDescription)
     XCTAssertTrue(saved.label.contains("Cockpit-Payments.csv"), saved.label)
 
-    tap(app.segmentedControls.buttons["Calendar"], in: app)
+    tap(app.buttons["Calendar"], in: app)
     tap(app.buttons["phone.payments.year"], in: app)
     tap(app.buttons["2025"], in: app)
     let cell = app.descendants(matching: .any).matching(NSPredicate(
       format: "label CONTAINS %@", "12,34")).firstMatch
     XCTAssertTrue(cell.waitForExistence(timeout: 10), app.debugDescription)
 
-    tap(app.segmentedControls.buttons["Transactions"], in: app)
+    tap(app.buttons["Transactions"], in: app)
     let booking = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Dividend", "12,34")).firstMatch
     tap(booking, in: app)
@@ -226,6 +226,9 @@ extension CockpitPhoneUITests {
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
     assertJournalAmount("24,78", in: app)
+    tap(app.buttons["phone.journal.reset-filters"], in: app)
+    XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("All accounts & portfolios"))
+    XCTAssertFalse(app.buttons["phone.journal.reset-filters"].exists)
   }
 
   @MainActor

@@ -71,6 +71,7 @@ import PortfolioPersistence
     readCanRetryLinkedWrite = { [documentSession] in documentSession.canRetryLinkedWrite }
     handleRetryLinkedWrite = { [documentSession] in documentSession.retryLinkedWrite() }
     readDatabaseReady = { [documentSession] in documentSession.databaseReady }
+    readIsOpeningDatabase = { [documentSession] in documentSession.isOpeningDatabase }
     readRecentPortfolios = { [documentSession] in documentSession.recentPortfolios }
     readHistory = { [documentSession] in documentSession.history }
     writeHistory = { [documentSession] in documentSession.history = $0 }
@@ -137,7 +138,7 @@ import PortfolioPersistence
       documentSession.removeRecentPortfolio(entry)
     }
     handleOpenDatabase = { [documentSession] url, entry in
-      documentSession.openDatabase(url, replacing: entry)
+      await documentSession.openDatabase(url, replacing: entry)
     }
     handleChooseOpenDatabase = { [fileDialogs] in fileDialogs.chooseOpenDatabase() }
     handleChooseReplacementDatabase = { [fileDialogs] entry in

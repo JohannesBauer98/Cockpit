@@ -70,12 +70,13 @@ package struct WatchlistsPage: View {
           }
         }
         .padding(12)
-        .frame(width: 216)
+        .frame(width: 250)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(WorkbenchStyle.background)
         Divider()
         VStack(alignment: .leading, spacing: 16) {
           detailHeader(title: selected?.name ?? allTitle, list: selected, members: members)
+          Divider()
           if members.isEmpty {
             Text(
               (selected?.securityIds.isEmpty ?? !membership.hasAssignments)
@@ -345,12 +346,21 @@ package struct PlansPage: View {
           PanelTitle(
             L10n.text("Investment Plans"), L10n.text("Review dates and generate due transactions")
           ).padding([.top, .horizontal], 14)
-          table
+          WorkbenchColumns(minimumPrimaryWidth: 470, secondaryWidth: 360) {
+            table
+            if let selected = schedule.flatMap({ value in model.document.plans.first { $0.id == value.id } }) {
+              ScheduleSheet(row: selected, model: model, embedded: true)
+                .id(selected.id)
+            } else {
+              EmptyPanel(L10n.text("Select an investment plan"),
+                L10n.text("Review due dates beside the selected plan."), symbol: "calendar")
+            }
+          }
         }
       }
     }
     .sheet(item: $editor) { item in PlanSheet(row: item.row, model: model) }
-    .sheet(item: $schedule) { row in ScheduleSheet(row: row, model: model) }
+
   }
 
   private var addPlan: some View {
@@ -362,7 +372,10 @@ package struct PlansPage: View {
   }
 
   private var table: some View {
-    SortableTable(model.document.plans) { sort in
+    SortableTable(model.document.plans, selection: Binding<String?>(
+      get: { schedule?.id },
+      set: { id in schedule = model.document.plans.first { $0.id == id } }
+    )) { sort in
       TableColumn(L10n.text("Investment plan"), sortUsing: sort.text("plan", { $0.name })) { row in
         Button {
           schedule = row
@@ -422,8 +435,9 @@ package struct PlansPage: View {
       ?? model.document.baseCurrency
   }
 
-  package init(model: FeatureModel) {
+  package init(model: FeatureModel, initialSelection: String? = nil) {
     self.model = model
+    _schedule = State(initialValue: model.document.plans.first { $0.id == initialSelection })
   }
 }
 
@@ -437,35 +451,67 @@ package struct ScheduleSheet: View {
   @State private var snapshot: PlanPreviewSnapshot?
   @State private var openedIdentity: UUID
   @State private var error: String?
+  private let embedded: Bool
 
-  package init(row: InvestmentPlan, model: FeatureModel) {
+  package init(row: InvestmentPlan, model: FeatureModel, embedded: Bool = false) {
     self.row = row
     self.model = model
+    self.embedded = embedded
     _openedIdentity = State(initialValue: model.documentIdentity)
   }
 
   package var body: some View {
-    SheetLayout(
-      title: L10n.text("Run investment plan"), subtitle: row.name, error: error,
-      actionTitle: L10n.text("Generate transactions"), cancel: { dismiss() }, submit: save
-    ) {
+    Group {
+      if embedded {
+        Panel {
+          VStack(alignment: .leading, spacing: 14) {
+            PanelTitle(row.name, L10n.text("Review dates and generate due transactions"))
+            FinancialContent {
+              fields
+              if let error {
+                Text(error).font(.caption).foregroundStyle(WorkbenchStyle.negative)
+              }
+              Button(L10n.text("Generate transactions"), action: save)
+                .buttonStyle(.borderedProminent)
+                .disabled(!checked || dates.isEmpty)
+            }
+          }.padding(14)
+        }
+      } else {
+        SheetLayout(title: L10n.text("Run investment plan"), subtitle: row.name, error: error,
+          actionTitle: L10n.text("Generate transactions"), cancel: { dismiss() }, submit: save) {
+          fields
+        }
+      }
+    }
+    .onChange(of: until) { _, _ in invalidate() }
+    .onChange(of: model.documentRevision) { _, _ in invalidate() }
+  }
+
+  private var fields: some View {
+    VStack(alignment: .leading, spacing: 12) {
       DatePicker(L10n.text("Dates through"), selection: $until, displayedComponents: .date)
       Button(L10n.text("Check due dates"), action: preview)
       if checked {
         if dates.isEmpty {
           Text(L10n.text("No executions are due.")).foregroundStyle(.secondary)
         } else {
-          Section(L10n.text("Due dates: %@", String(dates.count))) {
-            ForEach(dates, id: \.self) { Text(WorkbenchFormat.dayLabel($0)).monospacedDigit() }
-          }
+          Text(L10n.text("Due dates: %@", String(dates.count))).font(.headline)
+          ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+              ForEach(dates, id: \.self) { Text(WorkbenchFormat.dayLabel($0)).monospacedDigit() }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+          }.frame(maxHeight: 200)
         }
       }
-    }.onChange(of: until) { _, _ in
-      checked = false
-      snapshot = nil
-      dates = []
-      error = nil
     }
+  }
+
+  private func invalidate() {
+    checked = false
+    snapshot = nil
+    dates = []
+    error = nil
   }
 
   private func preview() {
@@ -538,7 +584,7 @@ package struct ScheduleSheet: View {
         document.plans[index].transactionIds = result.planTransactionIds
       })
     {
-      dismiss()
+      if embedded { invalidate() } else { dismiss() }
     } else {
       error = model.error
       model.error = nil

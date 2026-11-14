@@ -42,7 +42,7 @@ import UniformTypeIdentifiers
     set { model?.status = newValue }
   }
   func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
-    model?.openDatabase(url, replacing: entry)
+    Task { await model?.openDatabase(url, replacing: entry) }
   }
   func createDatabase(_ url: URL) { model?.createDatabase(url) }
   func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
@@ -91,6 +91,7 @@ import UniformTypeIdentifiers
     chooseOpenDatabase(replacing: nil)
   }
   func chooseOpenDatabase(replacing entry: RecentPortfolio?) {
+    guard model?.isOpeningDatabase != true else { return }
     let identity = documentIdentity
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
@@ -103,6 +104,7 @@ import UniformTypeIdentifiers
     }
   }
   func chooseNewDatabase() {
+    guard model?.isOpeningDatabase != true else { return }
     let identity = documentIdentity
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]

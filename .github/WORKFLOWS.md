@@ -64,8 +64,22 @@ gh workflow run iOS-iPhone.yml -f ref=main -f checks=simulator
 ```
 
 To retry a failed release, re-run the original tag workflow in GitHub
-Actions. For a packaging check without publication, use the local commands
-below.
+Actions. If the hosted runners are unavailable, use the manual workflow below
+to build the existing tag on a Mac.
+
+## Build an existing tag on a local Mac runner
+
+Register an Apple Silicon Mac as a [repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
+with the custom label `cockpit-macos-release` and the default labels
+`self-hosted`, `macOS`, and `ARM64`. Use the macOS developer tools described in
+the [development guide](../docs/contributing/development.md). Keep the runner
+online for the duration of the build.
+
+On GitHub, open **Actions → Manual macOS build on local runner → Run workflow**,
+keep the branch set to `main`, and enter an existing version tag such as
+`v0.5.3`. Only the repository owner can start the build. It runs on the local
+Mac and uploads the DMG and source ZIP as a single Actions artifact. It does
+not create a tag or publish a GitHub Release.
 
 ## Package a local release candidate
 
@@ -93,14 +107,14 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 ## CI runners
 
-All jobs run on GitHub-hosted runners. GitHub creates a fresh virtual machine
-for each job using one of the two environments below. No local Mac runner or
-Docker container needs to be running.
+GitHub creates a fresh hosted virtual machine for each job except the manual
+macOS build for an existing tag.
 
 | Jobs | Runner |
 | --- | --- |
 | Tag authorization, planning, tooling, release gate and publication | `ubuntu-24.04` |
 | macOS checks and packaging, manual iPhone simulator and device checks | `macos-26` (Apple Silicon) |
+| Manual macOS build for an existing tag | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos-release` |
 
 Release jobs build on fresh runners without restoring build caches.
 The manual iPhone simulator job builds once, runs the full suite across two

@@ -1,6 +1,5 @@
 import AppContracts
 import AppKit
-import Charts
 import DesignSystem
 import Foundation
 import PortfolioCore
@@ -12,7 +11,8 @@ package struct CurrenciesPage<Model: ObservableObject & CurrencyWorkspace>: View
   @State private var series: [CurrencyRateSeries]?
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
-  @State private var tab: CurrencyTab = .history
+  @State private var tab: CurrencyTab
+  private let initialConversionDate: Date?
 
   package var body: some View {
     let rates = model.document.exchangeRates ?? []
@@ -23,11 +23,9 @@ package struct CurrenciesPage<Model: ObservableObject & CurrencyWorkspace>: View
       if model.exchangeRatesUpdating {
         ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Loading ECB rates"))
       }
-      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Currencies"))) {
-        Button(action: model.updateExchangeRates) {
-          Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
-        }.disabled(model.exchangeRatesUpdating)
-      }
+      Button(action: model.updateExchangeRates) {
+        Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
+      }.disabled(model.exchangeRatesUpdating)
     }
     Picker(L10n.text("Currency view"), selection: $tab) {
       ForEach(CurrencyTab.allCases) { item in
@@ -43,7 +41,7 @@ package struct CurrenciesPage<Model: ObservableObject & CurrencyWorkspace>: View
           CurrencyConverterPanel(
             initialPair: selected?.id ?? CurrencyPair(base: base, quote: base),
             currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
-            rates: rates)
+            rates: rates, initialDate: initialConversionDate ?? .now)
         } else if let selected {
           history(selected, series: series)
         } else {
@@ -160,7 +158,11 @@ package struct CurrenciesPage<Model: ObservableObject & CurrencyWorkspace>: View
     } catch { model.error = error.localizedDescription }
   }
 
-  package init(model: Model) {
+  package init(
+    model: Model, initialTab: CurrencyTab = .history, initialConversionDate: Date? = nil
+  ) {
     self.model = model
+    _tab = State(initialValue: initialTab)
+    self.initialConversionDate = initialConversionDate
   }
 }

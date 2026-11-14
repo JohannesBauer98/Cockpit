@@ -21,6 +21,8 @@ import PortfolioPersistence
   let sampleURL: URL?
   let preview: Bool
   let showsPreviewHoldings: Bool
+  let showsPreviewSecuritySelection: Bool
+  let securitySearch: @Sendable (String, String, String?) async throws -> SecuritySearchResponse
   let reportSettings: ReportSettings
   let overviewCalculator = OverviewCalculator()
   let marketDataCoordinator: MarketDataCoordinator
@@ -61,12 +63,18 @@ import PortfolioPersistence
     self?.flexDraft = nil
   } }
 
-  init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false, reportPreferences: UserDefaults? = .standard,
-       quoteDownloads: QuoteDownloads = QuoteDownloads(),
+  init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false,
+       showsPreviewSecuritySelection: Bool = false, reportPreferences: UserDefaults? = .standard,
+       quoteDownloads: QuoteDownloads = QuoteDownloads(), valuationDate initialDate: Date? = nil,
+       securitySearch: @escaping @Sendable (String, String, String?) async throws -> SecuritySearchResponse = {
+         try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
+       },
        dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
        downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() }) {
     self.dividendDownloads = dividendDownloads
     self.quoteDownloads = quoteDownloads
+    self.securitySearch = securitySearch
+    self.showsPreviewSecuritySelection = showsPreviewSecuritySelection
     let account = ppAccount ?? PhonePPAccountSession(preview: preview)
     self.ppAccount = account
     marketDataCoordinator = MarketDataCoordinator(authentication: account.authentication,
@@ -76,7 +84,7 @@ import PortfolioPersistence
     self.preview = preview
     self.showsPreviewHoldings = showsPreviewHoldings
     reportSettings = ReportSettings(policy: .phone, preferences: preview ? nil : reportPreferences,
-      today: preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date())
+      today: initialDate ?? (preview ? (WorkbenchFormat.day("2025-06-30") ?? Date()) : Date()))
     session = DocumentSession(dataDirectory: directory, catalogDefaults: nil, runBackgroundWork: !preview)
     session.model = self
     session.didActivate = { [weak self] in

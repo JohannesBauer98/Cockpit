@@ -74,12 +74,20 @@ extension CockpitPhoneUITests {
     tap(period, in: app)
     tap(app.buttons["1 month"], in: app)
     XCTAssertEqual(period.value as? String, "1 month")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.datePickers["chart.period.to"].firstMatch.exists)
+    tap(app.buttons["chart.period.apply"], in: app)
+    XCTAssertTrue((period.value as? String)?.hasPrefix("Custom period:") == true)
+    tap(period, in: app)
+    tap(app.buttons["1 month"], in: app)
     tap(app.buttons["phone.privacy"], in: app)
     XCTAssertFalse(plot.exists)
     XCTAssertEqual(app.staticTexts["phone.security.chart-value"].label, "Value hidden")
     tap(app.buttons["phone.privacy"], in: app)
     tap(app.buttons["Overview"], in: app)
-    XCTAssertEqual(app.buttons["phone.report.settings"].value as? String, "All Time")
+    XCTAssertEqual(app.buttons["phone.overview.period"].value as? String, "1 year")
   }
 
   @MainActor
@@ -351,5 +359,38 @@ extension CockpitPhoneUITests {
     tap(app.buttons["phone.security.quotes"], in: app)
     let adjusted = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "62,5625")).firstMatch
     XCTAssertTrue(adjusted.waitForExistence(timeout: 10))
+  }
+
+  @MainActor
+  func testOnlineSecuritySearchDefaultsToYahooAndKeepsSelectedProvider() {
+    continueAfterFailure = false
+    let app = launch(marketData: true)
+    importExample(app)
+    tap(app.buttons["phone.tab.securities"], in: app)
+    tap(app.buttons["phone.securities.search-online"], in: app)
+    let provider = app.buttons["phone.discovery.provider"]
+    XCTAssertTrue(provider.waitForExistence(timeout: 10))
+    XCTAssertTrue([provider.label, provider.value as? String ?? ""].joined().contains("Yahoo Finance"))
+    let search = app.textFields["phone.discovery.query"]
+    tap(search, in: app)
+    search.typeText("Synthetic")
+    tap(app.buttons["phone.discovery.search"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetic Yahoo listing"].waitForExistence(timeout: 10))
+    tap(provider, in: app)
+    tap(app.buttons["Portfolio Performance"], in: app)
+    XCTAssertFalse(app.staticTexts["Synthetic Yahoo listing"].exists)
+    tap(app.buttons["phone.discovery.search"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetic PP listing"].waitForExistence(timeout: 10))
+    tap(app.buttons["phone.discovery.use"], in: app)
+    let name = app.textFields["Name"]
+    XCTAssertTrue(name.waitForExistence(timeout: 10))
+    XCTAssertEqual(name.value as? String, "Synthetic PP listing")
+    tap(app.buttons["Quote Source"].firstMatch, in: app)
+    let historical = app.buttons["phone.security.historical-provider"]
+    XCTAssertTrue(historical.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue([historical.label, historical.value as? String ?? ""].joined().contains("Portfolio Performance"))
+    tap(app.buttons["Save"], in: app)
+    let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetic PP listing")).firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 10))
   }
 }

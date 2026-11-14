@@ -1,0 +1,78 @@
+name: Manual macOS build on local runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag on main (vMAJOR.MINOR.PATCH)
+        type: string
+        required: true
+
+concurrency:
+  group: local-macos-release
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: macOS Checks · DMG
+    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, macOS, ARM64, cockpit-macos-release]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out an existing version tag from main
+        id: source
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo '::error::Use a vMAJOR.MINOR.PATCH version tag.'
+            exit 1
+          fi
+          tag_object=$(git rev-parse --verify "refs/tags/$TAG")
+          commit=$(git rev-parse --verify "${tag_object}^{commit}")
+          if ! git merge-base --is-ancestor "$commit" HEAD; then
+            echo '::error::The release tag must point to a commit on main.'
+            exit 1
+          fi
+          git checkout --detach "$commit"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Validate tooling and public reference fixtures
+        run: python3 tools/dev.py check --tooling
+      - name: Check native report and import view models
+        env:
+          COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
+        run: python3 tests/macOS/ViewChecks/check.py
+      - name: Check optimized native rules for a release tag
+        env:
+          PP_LOCAL_OAUTH_CHECK: '1'
+          COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
+        run: python3 tools/check-native.py --configuration release --all-products
+      - name: Build and verify the Apple Silicon disk image
+        shell: bash
+        env:
+          VERSION: ${{ steps.source.outputs.version }}
+        run: |
+          test "$(uname -m)" = arm64
+          python3 tools/build-dmg.py --version "$VERSION" --prebuilt
+      - name: Archive the matching application sources
+        run: |
+          git archive --format=zip --prefix=Cockpit-Quellcode/ \
+            --output=dist/Cockpit-Quellcode.zip HEAD \
+            LICENSE NOTICE README.md Package.swift src tests tools docs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cockpit-release-${{ steps.source.outputs.version }}
+          path: |
+            dist/Cockpit-${{ steps.source.outputs.version }}-macOS-arm64.dmg
+            dist/Cockpit-Quellcode.zip
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0

@@ -10,7 +10,7 @@ import PortfolioCore
   private let preferences: UserDefaults?
   @Published package var valuationDate: Date {
     didSet {
-      if policy == .desktop && customStartDate > valuationDate { customStartDate = valuationDate }
+      if customStartDate > valuationDate { customStartDate = valuationDate }
       saveCustomPeriod()
       didChange()
     }
@@ -39,8 +39,8 @@ import PortfolioCore
     self.policy = policy
     self.preferences = preferences
     let saved = policy == .phone
-      ? preferences?.string(forKey: "phone.report.period").flatMap(ReportPeriod.init(rawValue:)) ?? .all
-      : .year
+      ? preferences?.string(forKey: "phone.report.period").flatMap(ReportPeriod.init(rawValue:)) ?? .defaultReportingPeriod
+      : .defaultReportingPeriod
     let end = policy == .phone && saved == .custom
       ? preferences?.object(forKey: "phone.report.customEnd") as? Date ?? today : today
     let start: Date
@@ -65,9 +65,10 @@ import PortfolioCore
   package var options: OverviewOptions {
     let start: Date?
     if period == .custom {
-      // Preserve the existing platform anchors until independently compared with PP.
-      start = policy == .desktop
-        ? Calendar.current.date(byAdding: .day, value: -1, to: customStartDate) : customStartDate
+      // Preserve main's preceding-close baseline in both existing platform workflows.
+      var calendar = policy == .desktop ? Calendar.current : Calendar(identifier: .gregorian)
+      calendar.timeZone = .current
+      start = calendar.date(byAdding: .day, value: -1, to: customStartDate)
     } else {
       start = period.startDate(ending: valuationDate)
     }

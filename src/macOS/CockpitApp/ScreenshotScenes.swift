@@ -5,6 +5,8 @@ import DesktopComponents
 import FeatureBookings
 import FeatureAccounts
 import FeatureAllocation
+import FeatureAnalysis
+import FeatureImports
 import FeatureWalkthrough
 import PortfolioIO
 import PortfolioMarketData
@@ -19,58 +21,138 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
-      let narrow = ["walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
+      let narrow = [
+        "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
+        "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
+        "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
+        "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
+        "performance-chart-controls-dark", "risk-chart-controls-dark",
+        "trade-inspector-narrow",
+        "currency-converter-narrow",
+        "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
+      ].contains(id)
       return NSSize(
         width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
-        height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+        height: id == "overview-table-narrow" ? 1150 : narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
           : id.hasPrefix("portfolio-positions") ? 1200
           : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
   }
 
-  static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
-    + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
-    + [Scene(id: "walkthrough-overview-month", section: nil),
+  static let scenes: [Scene] = {
+    // Build each group separately to keep Swift's type checking bounded.
+    var scenes: [Scene] = [Scene(id: "launch", section: nil),
+      Scene(id: "portfolio-list", section: nil), Scene(id: "portfolio-opening", section: nil)]
+    scenes.append(contentsOf: WalkthroughStep.allCases.map {
+      Scene(id: "walkthrough-" + $0.rawValue, section: nil)
+    })
+    scenes.append(contentsOf: [Scene(id: "walkthrough-overview-month", section: nil),
        Scene(id: "walkthrough-overview-narrow", section: nil),
        Scene(id: "walkthrough-overview-empty", section: nil),
        Scene(id: "walkthrough-finish-privacy", section: nil),
-       Scene(id: "walkthrough-analysis-dark", section: nil)]
-    + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
-    + [Scene(id: "security-detail", section: .securities),
+       Scene(id: "walkthrough-analysis-dark", section: nil)])
+    scenes.append(contentsOf: AppSection.allCases.map {
+      Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0)
+    })
+    scenes.append(Scene(id: "overview-custom-narrow", section: .overview))
+    scenes.append(Scene(id: "overview-table-narrow", section: .overview))
+    scenes.append(Scene(id: "overview-loading", section: .overview))
+    scenes.append(Scene(id: "performance-chart-controls-loading", section: .performance))
+    scenes.append(Scene(id: "performance-chart-controls-dark", section: .performance))
+    scenes.append(Scene(id: "performance-chart-controls", section: .performance))
+    scenes.append(Scene(id: "performance-income-controls", section: .performance))
+    scenes.append(Scene(id: "performance-securities-controls", section: .performance))
+    scenes.append(Scene(id: "risk-chart-controls-dark", section: .performance))
+    scenes.append(Scene(id: "benchmark-chart-controls", section: .performance))
+    scenes.append(Scene(id: "payments-chart-controls-dark", section: .payments))
+    scenes.append(Scene(id: "allocation-scope", section: .allocation))
+    scenes.append(Scene(id: "chart-profiles", section: .performance))
+    scenes.append(Scene(id: "chart-profiles-dark", section: .performance))
+    scenes.append(contentsOf: ["dashboard-chart-settings", "dashboard-chart-settings-narrow", "dashboard-chart-settings-dark",
+      "dashboard-chart-settings-loading", "dashboard-editor-library", "dashboard-editor-library-narrow"]
+      .map { Scene(id: $0, section: .dashboards) })
+    scenes.append(contentsOf: ["trade-inspector", "trade-inspector-dark", "trade-inspector-narrow",
+      "trade-inspector-privacy"].map { Scene(id: $0, section: .trades) })
+    scenes.append(Scene(id: "account-balance-chart", section: .accounts))
+    scenes.append(Scene(id: "account-balance-chart-dark", section: .accounts))
+    scenes.append(Scene(id: "sidebar-toolbar-divider", section: .allocation))
+    scenes.append(Scene(id: "sidebar-toolbar-divider-dark", section: .allocation))
+    scenes.append(Scene(id: "sidebar-toolbar-divider-hidden", section: .allocation))
+    scenes.append(contentsOf: ["currency-converter", "currency-converter-dark",
+      "currency-converter-narrow", "currency-converter-privacy"].map { Scene(id: $0, section: .currencies) })
+    scenes.append(contentsOf: [Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
+       Scene(id: "security-edit", section: .securities),
+       Scene(id: "security-edit-dark", section: .securities),
+       Scene(id: "security-edit-privacy", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview),
-       Scene(id: "index-currency-repair", section: .securities)]
-    + ["booking-purchase", "booking-purchase-dark", "booking-purchase-privacy", "booking-sale", "booking-deposit", "transactions-scope"].map {
+       Scene(id: "index-currency-repair", section: .securities)])
+    scenes.append(contentsOf: ["booking-purchase", "booking-purchase-dark", "booking-purchase-privacy", "booking-sale", "booking-deposit", "transactions-scope"].map {
       Scene(id: $0, section: .transactions)
-    }
-    + ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
+    })
+    scenes.append(contentsOf: ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
       Scene(id: $0, section: .groups)
-    }
-    + ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark",
+    })
+    scenes.append(contentsOf: ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark", "allocation-comparison-loading",
        "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive"].map {
       Scene(id: $0, section: .allocation)
-    }
-    + ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
-       "portfolio-empty"].map { Scene(id: $0, section: .accounts) }
-    + ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
+    })
+    scenes.append(contentsOf: ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
+       "portfolio-empty"].map { Scene(id: $0, section: .accounts) })
+    scenes.append(contentsOf: ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
       Scene(id: $0, section: .overview)
-    }
-    + [Scene(id: "sidebar-settings-dark", section: .settings)]
-    + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
+    })
+    scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
+    scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
       Scene(id: $0, section: .payments)
-    }
-    + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
+    })
+    scenes.append(contentsOf: ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
        "classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].map {
       Scene(id: $0, section: .allocation)
-    }
-    + ["classification-picker", "classification-picker-dark"].map {
+    })
+    scenes.append(contentsOf: ["classification-picker", "classification-picker-dark"].map {
       Scene(id: $0, section: .allocation)
-    }
+    })
+    // The latest quote appears in the read-only summary. The plot uses only
+    // historical quotes, including when a newer or same-day quote exists.
+    scenes.append(contentsOf: ["security-chart-latest", "security-chart-latest-only", "security-chart-same-date",
+       "security-chart-older-latest", "security-chart-history-only", "security-chart-empty",
+       "security-chart-dark", "security-chart-privacy", "security-chart-narrow",
+       "security-chart-month", "security-chart-quarter", "security-chart-ytd",
+       "security-chart-all", "security-chart-custom", "security-chart-custom-narrow"]
+      .map { Scene(id: $0, section: .securities) })
+    scenes.append(contentsOf: ["security-selection", "security-selection-dark", "security-selection-privacy",
+       "security-selection-narrow", "security-selection-multiple"].map { Scene(id: $0, section: .securities) })
+    scenes.append(contentsOf: ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
+      .map { Scene(id: $0, section: .transactions) })
+    scenes.append(contentsOf: ["transactions-date-filter", "transactions-date-filter-narrow"]
+      .map { Scene(id: $0, section: .transactions) })
+    scenes.append(contentsOf: [Scene(id: "readme-overview", section: .overview),
+       Scene(id: "readme-dashboard", section: .dashboards),
+       Scene(id: "readme-allocation", section: .allocation),
+       Scene(id: "readme-payments", section: .payments),
+       Scene(id: "readme-security", section: .securities),
+       Scene(id: "readme-securities", section: .securities),
+       Scene(id: "readme-accounts", section: .accounts),
+       Scene(id: "readme-journal", section: .transactions),
+       Scene(id: "readme-pdf-import", section: .transfer)])
+    scenes.append(contentsOf: [Scene(id: "watchlist-long-names", section: .watchlists),
+       Scene(id: "watchlist-narrow", section: .watchlists)])
+    scenes.append(contentsOf: [Scene(id: "plan-inline", section: .plans),
+       Scene(id: "plan-inline-privacy", section: .plans),
+       Scene(id: "settings-narrow", section: .settings),
+       Scene(id: "import-tasks-narrow", section: .transfer)])
+    return scenes
+  }()
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
+    if id.hasPrefix("sidebar-toolbar-divider") {
+      layout.width = id.hasSuffix("-dark") ? SidebarLayout.minimumWidth : 278
+      return layout
+    }
     guard id.hasPrefix("sidebar-") else { return layout }
     layout.groups.insert(
       SidebarLayout.Group(id: "daily", customName: L10n.text("My Daily Work"), entries: []), at: 0)
@@ -119,8 +201,27 @@ import SwiftUI
       let database = URL(fileURLWithPath: databasePath)
       let store = try PortfolioStore.createNew(database)
       let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        .appendingPathComponent("src/reference/fixtures/synthetic.xml")
+        .appendingPathComponent(scene.id.hasPrefix("readme-")
+          ? ".local/screenshots/Cockpit-Demo.xml" : "src/reference/fixtures/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      if scene.section == .currencies {
+        // Exercise the full-width chart and history table with invented rates.
+        document.exchangeRates = [
+          ExchangeRate(date: "2025-01-03", baseCurrency: "EUR", currency: "USD", rate: "1.08"),
+          ExchangeRate(date: "2025-04-01", baseCurrency: "EUR", currency: "USD", rate: "1.11"),
+          ExchangeRate(date: "2025-08-01", baseCurrency: "EUR", currency: "USD", rate: "1.09"),
+          ExchangeRate(date: "2025-12-30", baseCurrency: "EUR", currency: "USD", rate: "1.15"),
+        ]
+        if scene.id.hasPrefix("currency-converter") {
+          document.exchangeRates?.append(
+            ExchangeRate(date: "2026-11-13", baseCurrency: "EUR", currency: "USD", rate: "1.1165"))
+        }
+      }
+      if scene.id.hasPrefix("plan-inline"), let account = document.accounts.first {
+        document.plans = [InvestmentPlan(
+          id: "screenshot-inline-plan", name: "Cockpit Example Savings",
+          accountId: account.id, start: "2025-01-01", amount: "100", type: "DEPOSIT")]
+      }
       if scene.id.hasPrefix("booking-") {
         // Archived entries precede active ones to exercise transaction-entry defaults.
         document.accounts.insert(
@@ -154,7 +255,8 @@ import SwiftUI
         interest.amount = "1.23"
         document.transactions.append(interest)
       }
-      if scene.id.hasPrefix("portfolio-"), let original = document.securities.first,
+      if scene.id.hasPrefix("portfolio-") || scene.id == "overview-table-narrow",
+        let original = document.securities.first,
         let portfolio = document.portfolios.first
       {
         let count = scene.id == "portfolio-empty" ? 0 : scene.id == "portfolio-detail" ? 2 : 23
@@ -172,10 +274,70 @@ import SwiftUI
             shares: "10", securityId: security.id))
         }
       }
+      if scene.id == "readme-dashboard" {
+        document.dashboards = [Dashboard(id: "readme-dashboard", name: L10n.text("Overview"), columns: [
+          DashboardColumn(widgets: [newDashboardWidget(.totalSum), newDashboardWidget(.assetChart),
+            newDashboardWidget(.earnings)]),
+          DashboardColumn(widgets: [newDashboardWidget(.ttwr), newDashboardWidget(.returnChart),
+            newDashboardWidget(.topContributors)]),
+        ])]
+      }
+      if scene.id.hasPrefix("performance-chart-controls") {
+        document.chartProfiles = [ChartProfileDraft.create(
+          .performance, name: "Benchmark", id: "screenshot-performance-profile")]
+      }
+      if scene.id.hasPrefix("chart-profiles") {
+        var comparison = ChartProfileDraft.create(
+          .performance, name: "Benchmark", id: "screenshot-chart-profile")
+        for security in document.securities.filter({ !$0.prices.isEmpty }).prefix(3) {
+          try ChartProfileDraft.add("[b]Security" + security.id, to: &comparison, in: document)
+        }
+        document.chartProfiles = [comparison,
+          ChartProfileDraft.create(.performance, name: L10n.text("Portfolio review"),
+            id: "screenshot-portfolio-return"),
+          ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
+            id: "screenshot-portfolio-assets")]
+      }
+      if scene.id.hasPrefix("security-selection"), !document.securities.isEmpty {
+        document.securities[0].feed = "YAHOO"
+        document.securities[0].ticker = "TESTX"
+        document.securities += [
+          Security(id: "screenshot-selection-bonds", name: "Example Bond Fund", currency: "EUR",
+            ticker: "EXB", prices: [Price(date: "2025-06-30", value: "51.20")]),
+          Security(id: "screenshot-selection-world", name: "Example World Fund", currency: "EUR",
+            ticker: "EXW", prices: [Price(date: "2025-06-30", value: "118.35")]),
+        ]
+      }
       // Presentation-only fixture state: preserve all original financial inputs.
       if document.watchlists.isEmpty {
         document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
           securityIds: document.securities.map(\.id).sorted())]
+      }
+      if scene.id == "watchlist-long-names" || scene.id == "watchlist-narrow" {
+        document.watchlists = [
+          Watchlist(id: "screenshot-long-watchlist", name: L10n.text("Cryptocurrencies"),
+            securityIds: document.securities.map(\.id).sorted()),
+          Watchlist(id: "screenshot-second-watchlist", name: "Cockpit Example Watchlist",
+            securityIds: []),
+        ]
+      }
+      if scene.id.hasPrefix("dashboard-chart-settings") || scene.id.hasPrefix("dashboard-editor-library") {
+        let profile = ChartProfileDraft.create(.performance, name: "Benchmark",
+          id: "screenshot-dashboard-profile")
+        document.chartProfiles = (document.chartProfiles ?? []) + [profile]
+        var chart = newDashboardWidget(.returnChart)
+        chart.configuration["REPORTING_PERIOD"] = "X"
+        document.dashboards.insert(Dashboard(id: "screenshot-dashboard-chart-settings",
+          name: L10n.text("Overview"), columns: [
+            DashboardColumn(widgets: [
+              chart, newDashboardWidget(.calculation), newDashboardWidget(.irr), newDashboardWidget(.ttwr),
+              newDashboardWidget(.assetChart),
+            ]),
+            DashboardColumn(widgets: [
+              newDashboardWidget(.assetChart), newDashboardWidget(.calculation),
+              newDashboardWidget(.ttwr), newDashboardWidget(.returnChart), newDashboardWidget(.maxDrawdown),
+            ]),
+          ]), at: 0)
       }
       if document.dashboards.isEmpty {
         document.dashboards = [Dashboard(id: "screenshot-dashboard", name: "Cockpit Example", columns: [
@@ -243,18 +405,50 @@ import SwiftUI
             feed: "YAHOO", prices: [Price(date: "2025-12-30", value: "21000")]),
         ]
       }
+      if scene.id.hasPrefix("security-chart-"),
+        let first = document.securities.sorted(by: { $0.id < $1.id }).first,
+        let index = document.securities.firstIndex(where: { $0.id == first.id }) {
+        // The latest quote labels the visible chart header; the plot still has its own accessible title.
+        document.securities[index].latest = Price(date: "2025-12-31", value: "130.25")
+        document.securities[index].latestDetails = LatestQuoteDetails(high: "131", low: "129", volume: "2223")
+        if scene.id == "security-chart-latest" {
+          document.securities[index].prices = first.prices.filter { $0.date < "2025-12-31" }
+        }
+        if scene.id == "security-chart-same-date", let date = first.prices.map(\.date).max() {
+          document.securities[index].latest?.date = date
+        }
+        if scene.id == "security-chart-older-latest" {
+          document.securities[index].latest?.date = "2025-01-02"
+        }
+        if scene.id == "security-chart-latest-only" || scene.id == "security-chart-empty" {
+          document.securities[index].prices = []
+        }
+        if scene.id == "security-chart-history-only" || scene.id == "security-chart-empty" {
+          document.securities[index].latest = nil
+          document.securities[index].latestDetails = nil
+        }
+      }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
-      let model = ["launch", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
+      let model = ["launch", "portfolio-opening", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
         : AppModel(store: store)
+      if scene.id == "portfolio-list" {
+        model.documentSession.openPreviewDatabase(database)
+        model.documentSession.closeDatabase()
+      }
       let formatter = ISO8601DateFormatter()
       model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
+      if scene.id == "overview-custom-narrow" { model.period = .custom }
       if scene.id.hasPrefix("payments-matrix") {
         model.valuationDate = formatter.date(from: "2025-06-30T12:00:00Z")!
       }
       if scene.id == "payments-matrix-short" {
         model.period = .quarter
+      }
+      if scene.id.hasPrefix("readme-") {
+        model.valuationDate = formatter.date(from: "2026-11-06T12:00:00Z")!
+        model.period = scene.id == "readme-payments" ? .all : .year
       }
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
@@ -267,34 +461,96 @@ import SwiftUI
         }
         model.quoteWarnings = issues.messages
       }
-      let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
+      let editsSecurity = scene.id.hasPrefix("security-edit")
+      let opensSecurity = editsSecurity || ["security-detail", "readme-security"].contains(scene.id)
+        || scene.id.hasPrefix("security-chart-")
+      let focusedSecurity = opensSecurity ? document.securities.min { $0.id < $1.id } : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
       let walkthroughStep = scene.id.hasPrefix("walkthrough-")
         ? WalkthroughStep(rawValue: String(scene.id.split(separator: "-")[1])) : nil
       let walkthroughState = WalkthroughState(step: walkthroughStep ?? .welcome)
       if let section = walkthroughStep?.section { model.selection = section }
       if walkthroughStep == .finish { model.selection = .overview }
+      let pdfPreview = scene.id == "readme-pdf-import" ? try pdfPreview(model: model) : nil
       let sidebar = SidebarPreferences(initial: sidebarLayout(for: scene.id))
+      let bookingDateRange: ClosedRange<Date>? = scene.id.hasPrefix("transactions-date-filter")
+        ? WorkbenchFormat.day("2025-01-01")!...WorkbenchFormat.day("2025-12-31")! : nil
+      let bookingScope: BookingJournalScope = scene.id == "transactions-scope"
+        ? document.accounts.first.map { .owner(.account($0.id)) } ?? .all : .all
+      let performanceTab: AnalysisTab = switch scene.id {
+      case "risk-chart-controls-dark": .risk
+      case "benchmark-chart-controls": .benchmark
+      case "performance-income-controls": .income
+      case "performance-securities-controls": .securities
+      default: .returns
+      }
+      let ledgerDetail: LedgerDetailTarget? =
+        if scene.id.hasPrefix("account-balance-chart") {
+          document.accounts.first.map { .account($0.id) }
+        } else if scene.id.hasPrefix("portfolio-") || scene.id == "readme-accounts" {
+          document.portfolios.first.map { .portfolio($0.id) }
+        } else { nil }
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
-        screenshotSecurity: security,
-        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
+        screenshotSecurity: focusedSecurity?.id,
+        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison") || scene.id == "readme-allocation",
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
-        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
+        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix") || scene.id == "readme-payments",
+        screenshotPerformanceTab: performanceTab,
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish,
         sidebarPreferences: sidebar,
         startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage",
-        screenshotLedgerDetail: scene.id.hasPrefix("portfolio-")
-          ? document.portfolios.first.map { .portfolio($0.id) } : nil)
+        startsWithSidebar: scene.id != "sidebar-toolbar-divider-hidden",
+        screenshotLedgerDetail: ledgerDetail,
+        screenshotInspectorSelection: scene.id.hasPrefix("security-selection") || scene.id == "readme-securities"
+          ? document.securities.first?.id
+          : scene.id.hasPrefix("journal-inspector") || scene.id == "readme-journal"
+            ? document.transactions.max { $0.date < $1.date }?.id
+            : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil,
+        screenshotAdditionalSecuritySelection: scene.id == "security-selection-multiple"
+          ? "screenshot-selection-bonds" : nil,
+        screenshotQuotePeriod: scene.id.hasPrefix("security-chart-custom") ? .custom
+          : scene.id == "security-chart-month" ? .month
+          : scene.id == "security-chart-quarter" ? .quarter
+          : scene.id == "security-chart-ytd" ? .yearToDate
+          : scene.id == "security-chart-all" ? .all : .year,
+        screenshotBookingDateRange: bookingDateRange,
+        screenshotDashboardChartSettings: scene.id.hasPrefix("dashboard-chart-settings"),
+        screenshotDashboardLibrary: scene.id.hasPrefix("dashboard-editor-library"),
+        screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
+        screenshotBookingScope: bookingScope,
+        screenshotConversionDate: scene.id.hasPrefix("currency-converter")
+          ? WorkbenchFormat.day("2026-11-13") : nil)
         .overlay {
-          if scene.id == "security-discovery" || scene.id == "security-new" {
+          if scene.id.hasPrefix("chart-profiles") {
+            Color.black.opacity(0.18)
+            ChartProfilesSheet(model: model, initialSet: .performance,
+              initialProfileId: "screenshot-chart-profile", onSave: { _ in })
+              .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
+              .overlay {
+                RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+                  .strokeBorder(WorkbenchStyle.panelBorder)
+              }
+              .shadow(color: .black.opacity(0.20), radius: 16, y: 8)
+          }
+          if let pdfPreview {
+            Color.black.opacity(0.18)
+            PDFImportPreviewSheet(item: pdfPreview, model: model, onCommit: {},
+              initialSelection: pdfPreview.initialReview.selection.preview.transactions.first?.id)
+              .environment(\.hidesFinancialValues, hidesValues)
+              .background(WorkbenchStyle.background)
+              .clipShape(RoundedRectangle(cornerRadius: 14))
+              .shadow(color: .black.opacity(0.15), radius: 16, y: 8)
+          }
+          if scene.id == "security-discovery" || scene.id == "security-new" || editsSecurity {
             Color.black.opacity(0.18)
             Group {
               if scene.id == "security-discovery" {
                 SecurityDiscoverySheet(model: model, openExisting: { _ in })
               } else {
-                EntityEditor(editor: .security(nil),
+                EntityEditor(editor: .security(editsSecurity ? focusedSecurity : nil),
                   session: EditorSession(document: DocumentStamp(model)), model: model)
+                  .environment(\.hidesFinancialValues, hidesValues)
               }
             }
             .background(.background)
@@ -330,14 +586,25 @@ import SwiftUI
           if scene.id == "transactions-scope" {
             VStack {
               HStack {
-                BookingScopeMenu(document: document, scope: .constant(.all))
+                BookingScopeMenu(document: document, scope: .constant(bookingScope))
                   .background(WorkbenchStyle.panel)
                   .clipShape(RoundedRectangle(cornerRadius: 14))
                   .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
                 Spacer()
               }
               Spacer()
-            }.padding(.leading, 280).padding(.top, 290)
+            }.padding(.leading, 570).padding(.top, 122)
+          }
+          if scene.id == "allocation-scope" {
+            VStack {
+              HStack {
+                Spacer()
+                ReportScopeMenu(document: document, scope: .constant(.client))
+                  .clipShape(RoundedRectangle(cornerRadius: 14))
+                  .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+              }
+              Spacer()
+            }.padding(.trailing, 30).padding(.top, 130)
           }
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)
@@ -388,10 +655,12 @@ import SwiftUI
         }
         .walkthroughGuide(state: walkthroughState, isPresented: walkthroughStep != nil,
           hasOpenDocument: model.databaseReady)
+        .portfolioOpening(scene.id == "portfolio-opening")
         .onChange(of: model.period) { _, _ in
           if walkthroughStep != nil { walkthroughState.recordInteraction("period") }
         }
         .environment(\.colorScheme, scene.id.hasSuffix("-dark") ? .dark : .light)
+        .environment(\.previewsReportLoading, scene.id.hasSuffix("-loading"))
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
       // Match the live window's proposed viewport; safe-area guide footers must not
@@ -401,6 +670,9 @@ import SwiftUI
       window.title = "Cockpit"
       window.setContentSize(scene.size)
       window.styleMask = [.titled, .closable, .miniaturizable]
+      window.toolbarStyle = .unified
+      window.titleVisibility = .hidden
+      keepContentBelowTitleBar(window)
       window.ignoresMouseEvents = true
       window.disableCursorRects()
       window.center()
@@ -448,6 +720,22 @@ import SwiftUI
       exit(1)
     }
     return true
+  }
+
+  private static func pdfPreview(model: FeatureModel) throws -> PDFImportSheetItem {
+    let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+      .appendingPathComponent("src/reference/cases/pdf/genobroker/synthetic-kauf-abgestimmt.txt")
+    guard let account = model.document.accounts.first, let portfolio = model.document.portfolios.first
+    else { throw CaptureError.invalidArguments }
+    let text = try String(contentsOf: fixture, encoding: .utf8)
+    let batch = parsePDFBatch([
+      PDFImportInput(id: "example-purchase", filename: "Example-purchase.pdf", text: text),
+      PDFImportInput(id: "example-copy", filename: "Example-copy.pdf", text: text),
+    ], context: ImportContext(accountId: account.id, portfolioId: portfolio.id,
+      accountCurrency: account.currency))
+    let review = PDFImportReview(batch, including: Set(batch.files.map(\.id)),
+      findDuplicates: model.duplicateImportIds)
+    return PDFImportSheetItem(batch: batch, document: DocumentStamp(model), initialReview: review)
   }
 
   private enum CaptureError: Error {

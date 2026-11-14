@@ -30,12 +30,15 @@ package struct TaxonomyAssetPicker: View {
   }
 
   package var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text(L10n.text("Assign Security or Account")).font(.headline)
+    let options = list.matchingOptions(search: search, type: type)
+    SelectionPopover(
+      title: L10n.text("Assign Security or Account"),
+      emptyMessage: options.isEmpty ? L10n.text("No matching securities or accounts") : nil
+    ) {
       TextField(L10n.text("Search securities or accounts …"), text: $search)
-        .textFieldStyle(.roundedBorder)
         .focused($searchFocused)
         .accessibilityIdentifier("classification.assetSearch")
+    } filters: {
       Picker(L10n.text("Status"), selection: $visibility) {
         Text(L10n.text("Active")).tag(AssetVisibility.active)
         Text(L10n.text("Inactive")).tag(AssetVisibility.inactive)
@@ -50,25 +53,10 @@ package struct TaxonomyAssetPicker: View {
       }
       .pickerStyle(.segmented)
       .accessibilityIdentifier("classification.assetType")
-
-      let options = list.matchingOptions(search: search, type: type)
-      ScrollView {
-        LazyVStack(alignment: .leading, spacing: 6) {
-          if options.isEmpty {
-            VStack(spacing: 8) {
-              Image(systemName: "magnifyingglass").font(.title2).accessibilityHidden(true)
-              Text(L10n.text("No matching securities or accounts"))
-                .font(.subheadline.weight(.medium))
-              Text(L10n.text("Try another search, type or status filter."))
-                .font(.caption).foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, minHeight: 200)
-          }
-          assetGroup(options.filter { $0.kind == .security }, title: L10n.text("Securities"))
-          assetGroup(options.filter { $0.kind == .account }, title: L10n.text("Accounts"))
-        }
-      }
-      .frame(height: 300)
+    } rows: {
+      assetGroup(options.filter { $0.kind == .security }, title: L10n.text("Securities"))
+      assetGroup(options.filter { $0.kind == .account }, title: L10n.text("Accounts"))
+    } footer: {
       Divider()
       HStack(spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
@@ -78,16 +66,13 @@ package struct TaxonomyAssetPicker: View {
             .font(.caption).foregroundStyle(.secondary).lineLimit(2)
         }
         Spacer(minLength: 0)
-        Button(L10n.text("Cancel"), action: cancel).keyboardShortcut(.cancelAction)
+        Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(L10n.text("Assign Selection")) { assign(selectedIDs) }
           .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
           .disabled(selectedIDs.isEmpty)
           .accessibilityIdentifier("classification.assign")
       }
     }
-    .padding(16).frame(width: 520)
-    .background(WorkbenchStyle.panel)
-    .tint(WorkbenchStyle.teal)
     .onAppear { searchFocused = true }
     .onChange(of: list.options.map(\.id)) { _, ids in
       selection.formIntersection(Set(ids))
@@ -98,32 +83,19 @@ package struct TaxonomyAssetPicker: View {
     -> some View
   {
     if !assets.isEmpty {
-      Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-        .padding(.top, 4).accessibilityAddTraits(.isHeader)
+      SelectionGroupHeading(title)
       ForEach(assets) { asset in
-        Toggle(isOn: Binding(
-          get: { selection.contains(asset.id) },
-          set: { if $0 { selection.insert(asset.id) } else { selection.remove(asset.id) } }
-        )) {
-          HStack(spacing: 10) {
-            Image(systemName: asset.kind == .security ? "chart.line.uptrend.xyaxis" : "building.columns")
-              .foregroundStyle(WorkbenchStyle.teal).frame(width: 24).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-              Text(asset.name).lineLimit(2).help(asset.name)
-              Text(asset.searchDetail.isEmpty
-                ? L10n.text(asset.kind == .security ? "Security" : "Account")
-                : L10n.text("%@ · %@", L10n.text(asset.kind == .security ? "Security" : "Account"), asset.searchDetail))
-                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        let kind = L10n.text(asset.kind == .security ? "Security" : "Account")
+        let detail = asset.searchDetail.isEmpty ? kind : L10n.text("%@ · %@", kind, asset.searchDetail)
+        SelectionOptionRow(title: asset.name, detail: detail,
+          symbol: asset.kind == .security ? "chart.line.uptrend.xyaxis" : "building.columns",
+          selected: selection.contains(asset.id), multiple: true, action: {
+            if selection.contains(asset.id) { selection.remove(asset.id) }
+            else { selection.insert(asset.id) }
+          }) {
             TaxonomyAssetStatusBadge(asset: asset)
           }
-        }
-        .toggleStyle(.checkbox)
-        .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-        .background(selection.contains(asset.id) ? WorkbenchStyle.teal.opacity(0.10) : .clear,
-          in: RoundedRectangle(cornerRadius: 8))
-        .accessibilityIdentifier("classification.asset.\(asset.id)")
+          .accessibilityIdentifier("classification.asset.\(asset.id)")
       }
     }
   }

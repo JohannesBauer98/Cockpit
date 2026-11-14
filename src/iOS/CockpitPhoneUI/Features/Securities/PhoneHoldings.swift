@@ -50,6 +50,7 @@ struct PhoneHoldingKey: Hashable {
 struct PhoneHoldingRows: View {
   @EnvironmentObject private var model: PhoneModel
   let rows: [Holding]
+  var entirePortfolio = false
   let push: (PhoneRoute) -> Void
 
   var body: some View {
@@ -57,7 +58,7 @@ struct PhoneHoldingRows: View {
       ForEach(rows.map(Item.init)) { item in
         let holding = item.holding
         let portfolio = model.document.portfolios.first { $0.id == holding.portfolioId }?.name
-        Button { push(.holding(item.id)) } label: {
+        Button { push(.holding(item.id, entirePortfolio: entirePortfolio)) } label: {
           PhoneRow(title: holding.name, detail: portfolio ?? holding.currency,
             symbol: "chart.bar.xaxis", value: WorkbenchFormat.money(holding.value, holding.currency), next: true)
         }.buttonStyle(.plain).accessibilityIdentifier("phone.holding.\(holding.securityId)")
@@ -81,6 +82,7 @@ struct PhoneHoldings: View {
   @State private var search = ""
   @State private var sort = Sort.marketValue
   @State private var limit = 40
+  var entirePortfolio = false
   let push: (PhoneRoute) -> Void
 
   private enum Sort: String, CaseIterable, Identifiable {
@@ -90,7 +92,7 @@ struct PhoneHoldings: View {
   }
 
   var body: some View {
-    if let overview = model.overview {
+    if let overview = entirePortfolio ? model.homeOverview : model.overview {
       let holdings = visibility.visibleHoldings(overview.holdings, in: model.document)
       let names = ledgerNames(model.document)
       let canSortByValue = !hidden && Set(holdings.map(\.currency)).count == 1
@@ -117,7 +119,7 @@ struct PhoneHoldings: View {
               ForEach(Sort.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
             }
           }
-          Button { push(.reportSettings) } label: {
+          Button { push(entirePortfolio ? .overviewReportSettings : .reportSettings) } label: {
             Label(L10n.text("Report settings"), systemImage: "calendar")
           }
         } label: {
@@ -125,45 +127,118 @@ struct PhoneHoldings: View {
         }.accessibilityIdentifier("phone.holdings.filters")
       }
       Text([L10n.text("As of: %@", WorkbenchFormat.dayLabel(overview.date)),
-        model.reportScopeSelection.title(in: model.document)].joined(separator: " · "))
+        (entirePortfolio ? ReportScopeSelection.client : model.reportScopeSelection).title(in: model.document)].joined(separator: " · "))
         .font(.caption).foregroundStyle(.secondary)
         .accessibilityIdentifier("phone.holdings.scope")
       DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
       if filtered.isEmpty {
         PhoneEmpty(title: L10n.text("No visible positions"), symbol: "briefcase")
       } else {
-        PhoneHoldingRows(rows: Array(filtered.prefix(limit)), push: push)
+        PhoneHoldingRows(rows: Array(filtered.prefix(limit)), entirePortfolio: entirePortfolio, push: push)
         if filtered.count > limit {
           PhoneAction(title: L10n.text("Show more"), symbol: "ellipsis", prominent: false) { limit += 40 }
         }
       }
-    } else { PhoneReportState() }
+    } else { PhoneReportState(entirePortfolio: entirePortfolio) }
   }
 }
 
 struct PhoneHoldingDetail: View {
   @EnvironmentObject private var model: PhoneModel
   let key: PhoneHoldingKey
+  var entirePortfolio = false
   let push: (PhoneRoute) -> Void
 
   var body: some View {
-    if let overview = model.overview, let holding = overview.holdings.first(where: key.matches) {
-      let date = WorkbenchFormat.dayLabel(overview.date)
+    if let overview = entirePortfolio ? model.homeOverview : model.overview,
+      let holding = overview.holdings.first(where: key.matches)
+    {
+      identity(holding, date: WorkbenchFormat.dayLabel(overview.date))
+      valuation(holding)
       PhoneCard {
-        PhoneRow(title: holding.name, detail: L10n.text("Holdings as of %@", date), symbol: "chart.bar.xaxis")
-        PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(holding.shares))
-        PhoneRow(title: L10n.text("Quote"), value: WorkbenchFormat.quote(holding.price, holding.currency))
-        PhoneRow(title: L10n.text("Market Value"), value: WorkbenchFormat.money(holding.value, holding.currency))
-        PhoneRow(title: L10n.text("Cost Basis"), value: WorkbenchFormat.money(holding.costBasis, holding.currency))
-        PhoneRow(title: L10n.text("Absolute gain"), value: WorkbenchFormat.money(holding.gain, holding.currency))
-        PhoneRow(title: L10n.text("Gain (%)"), value: WorkbenchFormat.percent(holding.gainPercent, signed: true))
+        PhonePanelHeading(title: L10n.text("Holdings and Valuation"))
+          .padding([.horizontal, .top], 13).padding(.bottom, 8)
+        Divider().padding(.horizontal, 13)
+        PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(holding.shares), compact: true)
+        Divider().padding(.horizontal, 13)
+        PhoneRow(title: L10n.text("Quote"), value: WorkbenchFormat.quote(holding.price, holding.currency), compact: true)
+        Divider().padding(.horizontal, 13)
+        PhoneRow(title: L10n.text("Cost Basis", key: "holding.costBasis"),
+          value: WorkbenchFormat.money(holding.costBasis, holding.currency),
+          compact: true)
       }
       if !holding.warnings.isEmpty {
         PhoneMessages(title: L10n.text("Valuation Notes"), messages: holding.warnings, symbol: "exclamationmark.triangle")
       }
-      PhoneAction(title: L10n.text("Security Details"), symbol: "chart.line.uptrend.xyaxis", prominent: false) {
+      PhoneRowLink(title: L10n.text("Open Security"), symbol: "chart.line.uptrend.xyaxis") {
         push(.security(key.securityID))
-      }.accessibilityIdentifier("phone.holding.security")
-    } else { PhoneReportState() }
+      }.background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
+        .accessibilityIdentifier("phone.holding.security")
+    } else { PhoneReportState(entirePortfolio: entirePortfolio) }
+  }
+
+  private func identity(_ holding: Holding, date: String) -> some View {
+    PhoneCard {
+      HStack(spacing: 12) {
+        Group {
+          if let ticker = model.security(key.securityID)?.ticker, !ticker.isEmpty {
+            Text(ticker).lineLimit(1).minimumScaleFactor(0.6)
+          } else {
+            Image(systemName: "chart.bar.xaxis")
+          }
+        }.font(.caption.weight(.bold)).foregroundStyle(WorkbenchStyle.teal)
+          .frame(width: 44, height: 44)
+          .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+          .accessibilityHidden(true)
+        PhonePanelHeading(title: holding.name, subtitle: L10n.text("Holdings as of %@", date))
+      }.padding(13)
+    }
+  }
+
+  private func valuation(_ holding: Holding) -> some View {
+    PhoneCard {
+      VStack(alignment: .leading, spacing: 12) {
+        PhoneMetric(title: L10n.text("Market Value"), value: WorkbenchFormat.money(holding.value, holding.currency),
+          valueFont: .largeTitle.weight(.semibold))
+        PhoneHoldingGain(holding: holding)
+      }.padding(13)
+    }
+  }
+}
+
+private struct PhoneHoldingGain: View {
+  @Environment(\.hidesFinancialValues) private var hidden
+  let holding: Holding
+
+  var body: some View {
+    let tint = hidden ? Color.secondary : WorkbenchFormat.percentColor(holding.gainPercent)
+    PhoneControlGroup {
+      Text(L10n.text("Capital Gain")).font(.subheadline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          amount.fixedSize(horizontal: true, vertical: false)
+          percentage(tint: tint).fixedSize(horizontal: true, vertical: false)
+        }
+        VStack(alignment: .leading, spacing: 5) { amount; percentage(tint: tint) }
+      }
+      .font(.subheadline.weight(.semibold)).monospacedDigit()
+      .foregroundStyle(tint)
+    }
+    .padding(10)
+    .background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+  }
+
+  private var amount: some View {
+    let prefix = (WorkbenchFormat.decimal(holding.gain) ?? 0) > 0 ? "+" : ""
+    return FinancialValue(prefix + WorkbenchFormat.money(holding.gain, holding.currency))
+      .accessibilityHint(L10n.text("Absolute gain"))
+  }
+
+  private func percentage(tint: Color) -> some View {
+    FinancialValue(WorkbenchFormat.percent(holding.gainPercent, signed: true))
+      .padding(.horizontal, 7).padding(.vertical, 3)
+      .background(tint.opacity(0.08), in: Capsule())
+      .accessibilityHint(L10n.text("Gain (%)"))
   }
 }

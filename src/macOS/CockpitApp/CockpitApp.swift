@@ -18,6 +18,7 @@ private struct CockpitApp: App {
   @StateObject private var walkthrough: WalkthroughCoordinator
   @StateObject private var sidebarPreferences = SidebarPreferences.live()
   @FocusedValue(\.customizeSidebar) private var customizeSidebar
+  @FocusedValue(\.toggleSidebar) private var toggleSidebar
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
 
@@ -41,33 +42,36 @@ private struct CockpitApp: App {
         .onAppear { appDelegate.attach(model) }
     }
     .defaultSize(width: 1360, height: 900)
+    .windowStyle(.titleBar)
+    .windowToolbarStyle(.unified(showsTitle: false))
     .commands {
       CommandGroup(replacing: .newItem) {
         Group {
           Button(L10n.text("New Portfolio File …"), action: model.chooseNewDatabase).keyboardShortcut(
             "n")
+          .disabled(model.isOpeningDatabase)
           Button(L10n.text("Open Portfolio File …"), action: model.chooseOpenDatabase)
-            .keyboardShortcut(
-              "o")
+            .keyboardShortcut("o")
+            .disabled(model.isOpeningDatabase)
           Button(L10n.text("Close Portfolio File"), action: model.closeDatabase).disabled(
-            !model.databaseReady)
+            !model.databaseReady || model.isOpeningDatabase)
           Divider()
           Button(L10n.text("Import PP XML …"), action: model.chooseImport).keyboardShortcut(
             "i", modifiers: [.command, .shift]
-          ).disabled(!model.databaseReady)
+          ).disabled(!model.databaseReady || model.isOpeningDatabase)
           Button(L10n.text("Export PP XML …"), action: model.chooseExport).keyboardShortcut(
             "e", modifiers: [.command, .shift]
-          ).disabled(!model.databaseReady)
+          ).disabled(!model.databaseReady || model.isOpeningDatabase)
           Button(L10n.text("Back Up Database …"), action: model.chooseBackup).disabled(
-            !model.databaseReady)
+            !model.databaseReady || model.isOpeningDatabase)
         }
       }
       CommandGroup(after: .undoRedo) {
         Group {
           Button(L10n.text("Undo Last Change"), action: model.undo).disabled(
-            !model.databaseReady || model.history.isEmpty)
+            !model.databaseReady || model.isOpeningDatabase || model.history.isEmpty)
           Button(L10n.text("Redo Change"), action: model.redo).disabled(
-            !model.databaseReady || !model.redoAvailable)
+            !model.databaseReady || model.isOpeningDatabase || !model.redoAvailable)
         }
       }
       CommandGroup(after: .toolbar) {
@@ -77,15 +81,20 @@ private struct CockpitApp: App {
           }
           .keyboardShortcut("h", modifiers: [.command, .shift])
           Button(L10n.text("Customize Sidebar")) { customizeSidebar?() }
-            .disabled(customizeSidebar == nil)
+            .disabled(customizeSidebar == nil || model.isOpeningDatabase)
           Divider()
           Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
-            !model.databaseReady)
+            !model.databaseReady || model.isOpeningDatabase)
         }
+      }
+      CommandGroup(replacing: .sidebar) {
+        Button(L10n.text("Toggle Sidebar")) { toggleSidebar?() }
+          .keyboardShortcut("s", modifiers: [.control, .command])
+          .disabled(toggleSidebar == nil || model.isOpeningDatabase)
       }
       CommandGroup(replacing: .help) {
         Button(L10n.text("Replay Tour")) { walkthrough.replay() }
-          .disabled(walkthrough.isPresented)
+          .disabled(walkthrough.isPresented || model.isOpeningDatabase)
       }
     }
   }
@@ -99,14 +108,14 @@ private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
     self.model = model
     guard let url = pendingDatabaseURL else { return }
     pendingDatabaseURL = nil
-    model.openDatabase(url)
+    Task { await model.openDatabase(url) }
   }
 
   func application(_ application: NSApplication, open urls: [URL]) {
     guard let url = urls.first(where: { $0.isFileURL && $0.pathExtension.lowercased() == "sqlite" })
     else { return }
     if let model {
-      model.openDatabase(url)
+      Task { await model.openDatabase(url) }
     } else {
       pendingDatabaseURL = url
     }
@@ -133,6 +142,16 @@ private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
     model?.endDatabaseSession()
     return .terminateNow
   }
+}
+
+@MainActor func keepContentBelowTitleBar(_ window: NSWindow) {
+  // With normal AppKit window chrome both panes are laid out in the content
+  // rect. A scroll view cannot extend the workbench under the toolbar.
+  if window.styleMask.contains(.fullSizeContentView) {
+    window.styleMask.remove(.fullSizeContentView)
+  }
+  window.titlebarAppearsTransparent = false
+  window.titlebarSeparatorStyle = .line
 }
 
 private struct PortfolioWindowLifecycle: NSViewRepresentable {
@@ -164,6 +183,14 @@ private struct PortfolioWindowLifecycle: NSViewRepresentable {
       trackedWindow = window
       previousDelegate = window?.delegate
       window?.delegate = self
+      if let window {
+        keepContentBelowTitleBar(window)
+        // SwiftUI installs the toolbar alongside the hosted view.
+        DispatchQueue.main.async { [weak self, weak window] in
+          guard let window, self?.window === window else { return }
+          keepContentBelowTitleBar(window)
+        }
+      }
     }
 
     override func responds(to selector: Selector!) -> Bool {

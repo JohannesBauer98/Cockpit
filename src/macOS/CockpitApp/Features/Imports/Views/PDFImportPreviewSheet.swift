@@ -26,13 +26,16 @@ package struct PDFImportPreviewSheet: View {
   @State private var review: PDFImportReview
   @State private var error: String?
   @State private var inspectedBooking: String?
-  @State private var showingDetails = false
 
-  package init(item: PDFImportSheetItem, model: FeatureModel, onCommit: @escaping () -> Void) {
+  package init(
+    item: PDFImportSheetItem, model: FeatureModel, onCommit: @escaping () -> Void,
+    initialSelection: String? = nil
+  ) {
     self.item = item
     self.model = model
     self.onCommit = onCommit
     _review = State(initialValue: item.initialReview)
+    _inspectedBooking = State(initialValue: initialSelection)
   }
 
   private var stale: Bool { !model.databaseReady || item.document != DocumentStamp(model) }
@@ -47,32 +50,47 @@ package struct PDFImportPreviewSheet: View {
       PanelTitle(
         L10n.text("PDF import preview"),
         L10n.text("Review the statements and select the files to import."))
-      filesTable
-      if !invalidSelected.isEmpty {
-        HStack {
-          Label(
-            L10n.text("Deselect files with errors before importing."),
-            systemImage: "exclamationmark.triangle"
-          )
-          .font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
-          Spacer()
-          Button(L10n.text("Deselect files with errors")) {
-            select(selected.subtracting(invalidSelected.map(\.id)))
+      ScrollView {
+        WorkbenchColumns(minimumPrimaryWidth: 220, secondaryWidth: 740, primaryWidth: 220) {
+          filesList
+          VStack(alignment: .leading, spacing: 12) {
+            if !invalidSelected.isEmpty {
+              HStack {
+                Label(
+                  L10n.text("Deselect files with errors before importing."),
+                  systemImage: "exclamationmark.triangle"
+                )
+                .font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
+                Spacer()
+                Button(L10n.text("Deselect files with errors")) {
+                  select(selected.subtracting(invalidSelected.map(\.id)))
+                }
+              }
+            }
+            messages
+            if !review.duplicates.isEmpty {
+              Text(
+                L10n.text(
+                  "%@ potential duplicates are initially deselected. Linked transactions are selected together. Changing which files are selected resets the duplicate selection.",
+                  String(review.duplicates.count))
+              ).font(.caption).foregroundStyle(.secondary)
+            }
+            if !source.transactions.isEmpty {
+              PanelTitle(L10n.text("Transactions"), L10n.text("Select a row to review its details."))
+              transactionsTable
+              if let detail = review.bookingDetail(for: inspectedBooking), !stale {
+                FinancialContent {
+                  PDFImportBookingDetails(
+                    detail: detail,
+                    labels: BookingImportLabels(model.document, newSecurities: source.securities),
+                    filenames: review.sourceFilenames(for: detail.transaction.id, files: item.batch.files),
+                    embedded: true)
+                }
+              }
+            }
           }
         }
-      }
-      messages
-      if !review.duplicates.isEmpty {
-        Text(
-          L10n.text(
-            "%@ potential duplicates are initially deselected. Linked transactions are selected together. Changing which files are selected resets the duplicate selection.",
-            String(review.duplicates.count))
-        ).font(.caption).foregroundStyle(.secondary)
-      }
-      if !source.transactions.isEmpty {
-        detailsToolbar
-        transactionsTable
-      }
+      }.frame(maxHeight: 540)
       if stale {
         Label(
           L10n.text("The portfolio has changed since the preview. Create a new preview."),
@@ -97,46 +115,35 @@ package struct PDFImportPreviewSheet: View {
           .keyboardShortcut(.defaultAction)
           .buttonStyle(.borderedProminent).disabled(stale || !review.canImport)
       }
-    }.padding(WorkbenchStyle.panelInset).frame(width: 870)
+    }.padding(WorkbenchStyle.panelInset).frame(width: 1030)
   }
 
-  private var filesTable: some View {
-    SortableTable(item.batch.files) { sort in
-      TableColumn(
-        L10n.text("Selection"),
-        sortUsing: sort.number("selection", { selected.contains($0.id) ? 1 : 0 })
-      ) { file in
-        Toggle(
-          L10n.text("Include %@", file.filename),
-          isOn: Binding(
-            get: { selected.contains(file.id) },
-            set: { include in
-              var ids = selected
-              if include { ids.insert(file.id) } else { ids.remove(file.id) }
-              select(ids)
-            })
-        ).toggleStyle(.checkbox).labelsHidden()
-      }.width(55)
-      TableColumn(L10n.text("File"), sortUsing: sort.text("filename", { $0.filename })) { file in
-        Text(file.filename).lineLimit(1).help(file.filename)
-      }.width(min: 180)
-      TableColumn(L10n.text("Status"), sortUsing: sort.text("status", { fileStatus($0).text })) {
-        file in
-        let status = fileStatus(file)
-        Text(status.text).foregroundStyle(status.color)
-      }.width(min: 130, ideal: 155)
-      TableColumn(
-        L10n.text("Read"),
-        sortUsing: sort.number(
-          "read", { $0.preview.errors.isEmpty ? Double($0.preview.transactions.count) : nil })
-      ) { file in
-        Text(file.preview.errors.isEmpty ? String(file.preview.transactions.count) : "—")
-          .monospacedDigit()
-      }.width(min: 70, ideal: 80)
+  private var filesList: some View {
+    Panel {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 12) {
+          PanelTitle(L10n.text("Selected PDF files"))
+          ForEach(item.batch.files) { file in
+            VStack(alignment: .leading, spacing: 5) {
+              Toggle(
+                file.filename,
+                isOn: Binding(
+                  get: { selected.contains(file.id) },
+                  set: { include in
+                    var ids = selected
+                    if include { ids.insert(file.id) } else { ids.remove(file.id) }
+                    select(ids)
+                  })
+              ).toggleStyle(.checkbox).help(file.filename)
+              Text(fileStatus(file).text).font(.caption).foregroundStyle(fileStatus(file).color)
+              Text(L10n.text("%@ transactions", String(file.preview.transactions.count)))
+                .font(.caption).foregroundStyle(.secondary)
+            }
+            Divider()
+          }
+        }.padding(12)
+      }.frame(height: 420)
     }
-    .accessibilityLabel(Text(L10n.text("Selected PDF files")))
-    .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(height: tableHeight(item.batch.files.count, maxHeight: 170))
   }
 
   private func fileStatus(_ file: ImportBatchFile) -> (text: String, color: Color) {
@@ -175,24 +182,24 @@ package struct PDFImportPreviewSheet: View {
         let files = review.sourceFilenames(for: row.id, files: item.batch.files)
         Text(files.isEmpty ? "—" : files.joined(separator: ", ")).lineLimit(1)
           .help(files.joined(separator: "\n"))
-      }.width(min: 100, ideal: 135)
+      }.width(min: 85, ideal: 95)
       TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.date })) { row in
         Text(WorkbenchFormat.dayLabel(row.date))
-      }.width(min: 74)
+      }.width(min: 70, ideal: 74)
       TableColumn(L10n.text("Type"), sortUsing: sort.text("type", { bookingLabel($0.type) })) {
         row in Text(bookingLabel(row.type)).lineLimit(1)
-      }.width(min: 77)
+      }.width(min: 65, ideal: 70)
       TableColumn(
         L10n.text("Account / Portfolio"), sortUsing: sort.text("owner", { labels.owner($0) })
       ) { row in
         let owner = labels.owner(row)
         Text(owner).lineLimit(1).truncationMode(.middle).help(owner)
-      }.width(min: 80, ideal: 140)
+      }.width(min: 80, ideal: 95)
       TableColumn(
         L10n.text("Security"), sortUsing: sort.text("security", { labels.security($0.securityId) })
       ) { row in
         Text(labels.security(row.securityId)).lineLimit(1)
-      }.width(min: 95)
+      }.width(min: 90, ideal: 105)
       TableColumn(L10n.text("Amount"), sortUsing: sort.decimal("amount", { $0.amount })) { row in
         Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()
       }.width(min: 79)
@@ -220,37 +227,11 @@ package struct PDFImportPreviewSheet: View {
     .frame(height: tableHeight(source.transactions.count, maxHeight: 260))
   }
 
-  private var detailsToolbar: some View {
-    let detail = review.bookingDetail(for: inspectedBooking)
-    return PanelTitle(
-      title: L10n.text("Transactions"), subtitle: L10n.text("Select a row to review its details.")
-    ) {
-      Button {
-        showingDetails = true
-      } label: {
-        Label(L10n.text("Transaction details"), systemImage: "info.circle")
-      }
-      .disabled(detail == nil || stale)
-      .popover(isPresented: $showingDetails) {
-        if let detail, !stale {
-          PDFImportBookingDetails(
-            detail: detail,
-            labels: BookingImportLabels(model.document, newSecurities: source.securities),
-            filenames: review.sourceFilenames(for: detail.transaction.id, files: item.batch.files))
-        }
-      }
-    }
-    .onChange(of: stale) { _, isStale in
-      if isStale { showingDetails = false }
-    }
-  }
-
   private func select(_ ids: Set<String>) {
     guard ids != selected else { return }
     review = PDFImportReview(item.batch, including: ids, findDuplicates: model.duplicateImportIds)
     if review.bookingDetail(for: inspectedBooking) == nil {
       inspectedBooking = nil
-      showingDetails = false
     }
     error = nil
   }
@@ -274,6 +255,7 @@ package struct PDFImportBookingDetails: View {
   package let detail: PDFImportBookingDetail
   package let labels: BookingImportLabels
   package let filenames: [String]
+  package var embedded = false
 
   package var body: some View {
     let booking = detail.transaction
@@ -322,7 +304,7 @@ package struct PDFImportBookingDetails: View {
       .padding(15)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .frame(width: 420, height: 320)
+    .frame(width: embedded ? nil : 420, height: embedded ? 200 : 320)
   }
 
   @ViewBuilder private func components(of booking: PortfolioCore.Transaction) -> some View {
@@ -358,9 +340,13 @@ package struct PDFImportBookingDetails: View {
     }
   }
 
-  package init(detail: PDFImportBookingDetail, labels: BookingImportLabels, filenames: [String]) {
+  package init(
+    detail: PDFImportBookingDetail, labels: BookingImportLabels, filenames: [String],
+    embedded: Bool = false
+  ) {
     self.detail = detail
     self.labels = labels
     self.filenames = filenames
+    self.embedded = embedded
   }
 }

@@ -36,10 +36,10 @@ report defaults for both platform policies.
 
 ## Known platform differences
 
-- Online security discovery remains Mac-only; iPhone supports manual provider
-  symbol entry. Existing provider identifiers are preserved.
-- Desktop and phone report defaults and custom-period anchors retain their
-  previous behavior. Aligning these requires a separate financial comparison.
+- Online security discovery and manual entry are available on both platforms.
+  Shared provider rules preserve selected and existing source identifiers.
+- Both apps retain main's shared default period and preceding-close custom
+  anchor. Platform preference persistence remains explicit.
 - File panels, Files pickers, Safari presentation and scene lifecycle belong
   to their platform targets.
 

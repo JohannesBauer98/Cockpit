@@ -96,6 +96,11 @@ extension CockpitPhoneUITests {
     tap(app.buttons["phone.securities.select"], in: app)
     let security = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetische Beispielaktie")).firstMatch
     tap(security, in: app)
+    let clear = app.buttons["phone.securities.clear-selection"]
+    tap(clear, in: app)
+    XCTAssertFalse(clear.exists)
+    XCTAssertTrue(app.buttons["phone.securities.select"].exists)
+    tap(security, in: app)
     tap(app.buttons["phone.securities.actions"], in: app)
     tap(app.buttons["Set inactive …"], in: app)
     tap(app.sheets.buttons["Set inactive"], in: app)
@@ -267,6 +272,9 @@ extension CockpitPhoneUITests {
     importExample(app)
     tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.section.trades"], in: app)
+    let sort = app.buttons["phone.trade.sort"]
+    tap(sort, in: app)
+    tap(app.buttons["Start date"], in: app)
     tap(app.buttons["Open"], in: app)
     tap(app.buttons["phone.trade.open"].firstMatch, in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Trade details")
@@ -323,11 +331,15 @@ extension CockpitPhoneUITests {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    tap(app.buttons["phone.report.settings"], in: app)
+    tap(app.buttons["phone.tab.performance"], in: app)
+    tap(app.buttons["phone.analysis.settings"], in: app)
     let scope = app.buttons["phone.report.scope"].firstMatch
     tap(scope, in: app)
     app.buttons["Synthetisches Konto"].tap()
     XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
+    tap(app.buttons["Overview"], in: app)
+    XCTAssertTrue(app.staticTexts["Capital Gain"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["phone.holding.11111111-1111-4111-8111-111111111111"].waitForExistence(timeout: 15))
 
     openAccounts(app)
     let portfolio = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Depot")).firstMatch
@@ -344,6 +356,7 @@ extension CockpitPhoneUITests {
     XCTAssertTrue(balance.waitForExistence(timeout: 10))
     XCTAssertTrue(balance.label.contains("306,12"), balance.label)
     XCTAssertTrue(app.staticTexts["Balance History"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["phone.ledger.period"].exists)
 
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     let accountScope = app.buttons["phone.journal.scope"].firstMatch
@@ -405,5 +418,31 @@ extension CockpitPhoneUITests {
     XCTAssertTrue(app.buttons["Add Account Group"].waitForExistence(timeout: 10),
       app.staticTexts["phone.page.title"].label)
     XCTAssertFalse(group.exists)
+  }
+
+  @MainActor
+  func testJournalDateRangeAppliesOnlyOnConfirmation() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openJournal(app)
+    tap(app.buttons["phone.journal.scope"], in: app)
+    tap(app.buttons["Synthetisches Konto"], in: app)
+    tap(app.buttons["phone.journal.filters"], in: app)
+    let period = app.buttons["phone.journal.period"]
+    XCTAssertEqual(period.value as? String, "Entire period")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertEqual(period.value as? String, "Entire period")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    tap(app.buttons["chart.period.apply"], in: app)
+    XCTAssertNotEqual(period.value as? String, "Entire period")
+    tap(period, in: app)
+    tap(app.buttons["Clear date filter"], in: app)
+    XCTAssertEqual(period.value as? String, "Entire period")
+    XCTAssertTrue(app.buttons["phone.journal.scope"].label.contains("Synthetisches Konto"))
   }
 }

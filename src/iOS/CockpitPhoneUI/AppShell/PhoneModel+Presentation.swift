@@ -14,6 +14,8 @@ import PortfolioMarketData
 import PortfolioPersistence
 
 @MainActor extension PhoneModel {
+  var homeOverview: Overview? { overviewCalculator.homeOverview }
+  var homeReportError: String? { overviewCalculator.homeError }
   var overview: Overview? {
     get { overviewCalculator.overview }
     set { overviewCalculator.overview = newValue }
