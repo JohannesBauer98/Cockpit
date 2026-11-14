@@ -5,7 +5,8 @@ import PortfolioCore
 
 @MainActor package final class PlanningStore: ObservableObject {
   package weak var model: (any DocumentEditing)?
-  package init() {}
+  private let now: () -> Date
+  package init(now: @escaping () -> Date = { Date() }) { self.now = now }
   private var planClock: Task<Void, Never>?
   private var databaseReady: Bool {
     model?.databaseReady ?? false
@@ -26,10 +27,11 @@ import PortfolioCore
   package func startPlanClock() {
     planClock?.cancel()
     planClock = Task { [weak self] in
-      var previousDay = Self.day(Date())
+      guard let now = self?.now else { return }
+      var previousDay = Self.day(now())
       while !Task.isCancelled {
         do { try await Task.sleep(for: .seconds(60)) } catch { return }
-        let currentDay = Self.day(Date())
+        let currentDay = Self.day(now())
         if currentDay != previousDay {
           previousDay = currentDay
           self?.runDuePlans()
@@ -44,12 +46,13 @@ import PortfolioCore
   package func runDuePlans() {
     guard databaseReady else { return }
     var updated = document
+    let today = Self.day(now())
     var added = 0
     var failures: [String] = []
     for plan in document.plans where plan.autoGenerate {
       do {
         let generated = try generatePlanTransactions(
-          updated, planId: plan.id, until: Self.day(Date()), allocateId: { UUID().uuidString })
+          updated, planId: plan.id, until: today, allocateId: { UUID().uuidString })
         if !generated.transactions.isEmpty,
           let index = updated.plans.firstIndex(where: { $0.id == plan.id })
         {

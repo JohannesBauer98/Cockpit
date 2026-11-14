@@ -32,6 +32,20 @@ def affected_plan(base: str | None, paths: list[str] | None = None) -> dict:
     return json.loads(subprocess.check_output(command, cwd=ROOT, text=True))
 
 
+def report_phone_plan(plan: dict) -> None:
+    if not plan['iphone']:
+        return
+    if plan['iphone_tests'] is None:
+        print('iPhone UI selection: full suite.', flush=True)
+        for entry in plan.get('iphone_full_reasons', []):
+            path = json.dumps(entry['path']) + ': ' if entry['path'] is not None else ''
+            print(f"  {path}{entry['reason']}", flush=True)
+    else:
+        print(f"iPhone UI selection: {len(plan['iphone_tests'])} scenarios.", flush=True)
+    if plan['iphone_unmapped']:
+        print('Paths without an iPhone workflow mapping: ' + json.dumps(plan['iphone_unmapped']), flush=True)
+
+
 def run_step(name: str, arguments: list[str], environment: dict[str, str]) -> None:
     print(name + ' …', flush=True)
     started = time.perf_counter()
@@ -115,9 +129,7 @@ def run(argv: list[str] | None = None) -> None:
             macos, iphone = plan['macos'], plan['iphone']
             macos_native = plan['macos_native']
             iphone_tests = plan['iphone_tests']
-            if plan['iphone_unmapped']:
-                print('iPhone smoke coverage for paths without a workflow mapping: '
-                      + json.dumps(plan['iphone_unmapped']), flush=True)
+            report_phone_plan(plan)
         if args.data_directory is not None and not macos:
             parser.error('--data-directory requires macOS verification')
         selected = [name for enabled, name in ((macos, 'macOS'), (iphone, 'iPhone')) if enabled]

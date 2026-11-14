@@ -76,8 +76,12 @@ extension CockpitPhoneUITests {
     tap(history, in: app)
     let record = app.buttons["phone.security.record"]
     let plan = app.buttons["phone.security.add-plan"]
-    XCTAssertLessThan(history.frame.minY, record.frame.minY)
-    XCTAssertLessThan(record.frame.minY, plan.frame.minY)
+    let actionsOrdered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      history.exists && record.exists && plan.exists
+        && history.frame.minY < record.frame.minY && record.frame.minY < plan.frame.minY
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [actionsOrdered], timeout: 10), .completed,
+      "The booking and plan actions must follow transactions after layout settles.")
     tap(record, in: app)
     tap(app.buttons["Sell"], in: app)
     XCTAssertTrue(app.buttons["phone.booking.owner"].label.contains("Synthetisches Depot"))

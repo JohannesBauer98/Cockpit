@@ -166,6 +166,7 @@ private struct PhoneExportRequest: Identifiable {
       let data = URL.applicationSupportDirectory.appendingPathComponent("UITests/\(token)", isDirectory: true)
       let preferences = UserDefaults(suiteName: "Cockpit.UITests.\(token)")
       let reportDate = ProcessInfo.processInfo.environment["COCKPIT_TEST_REPORT_DATE"].flatMap(WorkbenchFormat.day)
+      let planningDate = ProcessInfo.processInfo.environment["COCKPIT_TEST_PLANNING_DATE"].flatMap(WorkbenchFormat.day)
       if args.contains("--phone-test-pp-account") {
         self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences,
           ppAccount: PhoneTestPPStorage.account()), route: .home)
@@ -203,7 +204,8 @@ private struct PhoneExportRequest: Identifiable {
             ]
           }), route: .home)
       } else {
-        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences, valuationDate: reportDate), route: .home)
+        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences,
+          valuationDate: reportDate, planningNow: { planningDate ?? Date() }), route: .home)
       }
       _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues", store: preferences)
       _showsInactiveAssets = AppStorage(wrappedValue: false, "showsInactiveAssets", store: preferences)
@@ -648,11 +650,12 @@ private struct PhoneExportRequest: Identifiable {
       } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
     case .editEntity(.plan, let id):
       PhonePlanEditor(original: model.document.plans.first { $0.id == id }, stamp: model.stamp,
-        close: back, onDelete: { closeDeletedEntity(.plan, id: id) })
+        today: model.planningNow(), close: back, onDelete: { closeDeletedEntity(.plan, id: id) })
     case .newSecurityPlan(let id):
       if model.security(id) != nil {
         PhonePlanEditor(original: nil, stamp: model.stamp,
-          launch: SecurityPlanLaunch(securityId: id, project: model.stamp.identity), close: back, onDelete: back)
+          launch: SecurityPlanLaunch(securityId: id, project: model.stamp.identity),
+          today: model.planningNow(), close: back, onDelete: back)
       }
     case .editEntity(let kind, let id):
       PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back,
@@ -687,7 +690,7 @@ private struct PhoneExportRequest: Identifiable {
           if profile?.set == .performance { selectedPerformanceProfile = profile?.id ?? "" }
           back()
         })
-    case .planRun(let id): PhonePlanRun(id: id, close: back)
+    case .planRun(let id): PhonePlanRun(id: id, today: model.planningNow(), close: back)
     case .rebalancing: PhoneRebalancing(initialTaxonomy: selectedTaxonomy, push: push)
     case .taxonomyEditor(let id):
       PhoneTaxonomyEditor(original: model.document.taxonomies.first { $0.id == id },

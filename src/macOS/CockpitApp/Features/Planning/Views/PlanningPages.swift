@@ -1,13 +1,18 @@
 import PlanningState
 import AppContracts
-import AppInterface
-import DesktopComponents
+import AnalysisState
+import AppPresentation
+import DesignSystem
+import DesktopPortfolioControls
+import MarketDataState
 import Foundation
 import PortfolioCore
 import SwiftUI
 
-package struct WatchlistsPage: View {
-  @ObservedObject package var model: FeatureModel
+package struct WatchlistsPage<Document: ObservableObject & DocumentEditing>: View {
+  @ObservedObject private var model: Document
+  @ObservedObject private var quotes: MarketDataCoordinator
+  @ObservedObject private var overview: OverviewCalculator
   package let onSecurity: (String) -> Void
   @Environment(\.assetVisibility) private var visibility
   @State private var selectedID: String?
@@ -25,7 +30,8 @@ package struct WatchlistsPage: View {
           Label(L10n.text("Add watchlist"), systemImage: "plus")
         }.buttonStyle(.borderedProminent)
       }
-      QuoteUpdateProgress(model: model)
+      QuoteUpdateProgress(updating: quotes.quoteUpdating, progress: quotes.quoteProgress,
+        total: quotes.quoteTotal, cancel: quotes.cancelQuoteUpdate)
       if lists.isEmpty {
         Panel {
           EmptyPanel(
@@ -135,7 +141,8 @@ package struct WatchlistsPage: View {
         .font(.subheadline).foregroundStyle(.secondary)
     }
     let actions = HStack(spacing: 8) {
-      SelectionQuoteUpdateMenu(model: model, securities: members, title: L10n.text("Update quotes"))
+      SelectionQuoteUpdateMenu(securities: members, title: L10n.text("Update quotes"),
+        disabled: overview.busy || quotes.quoteUpdating, update: quotes.updateQuotes(securityIds:mode:))
       if let list {
         Button {
           editing = EditableItem(row: list)
@@ -159,8 +166,12 @@ package struct WatchlistsPage: View {
     }
   }
 
-  package init(model: FeatureModel, onSecurity: @escaping (String) -> Void) {
-    self.model = model
+  package init(document: Document, quotes: MarketDataCoordinator, overview: OverviewCalculator,
+    onSecurity: @escaping (String) -> Void)
+  {
+    self.model = document
+    self.quotes = quotes
+    self.overview = overview
     self.onSecurity = onSecurity
   }
 }
@@ -248,9 +259,9 @@ package struct WatchlistSecurityTable: View {
   }
 }
 
-package struct WatchlistSheet: View {
+package struct WatchlistSheet<Document: ObservableObject & DocumentEditing>: View {
   package let row: Watchlist?
-  @ObservedObject package var model: FeatureModel
+  @ObservedObject private var model: Document
   @Environment(\.dismiss) private var dismiss
   @Environment(\.assetVisibility) private var visibility
   @State private var name: String
@@ -259,7 +270,7 @@ package struct WatchlistSheet: View {
   @State private var error: String?
   @State private var deleting = false
 
-  package init(row: Watchlist?, model: FeatureModel) {
+  package init(row: Watchlist?, model: Document) {
     self.row = row
     self.model = model
     _name = State(initialValue: row?.name ?? "")
@@ -299,7 +310,7 @@ package struct WatchlistSheet: View {
 
   private func save() {
     if model.updateDocument(
-      "Watchlist gespeichert",
+      "Watchlist gespeichert", statusMessage: nil,
       { document in
         try saveWatchlist(original: row, name: name, members: members, in: &document)
       })
@@ -313,7 +324,7 @@ package struct WatchlistSheet: View {
 
   private func remove() {
     guard let row else { return }
-    if model.updateDocument("Watchlist gelöscht", { $0.watchlists.removeAll { $0.id == row.id } }) {
+    if model.updateDocument("Watchlist gelöscht", statusMessage: nil, { $0.watchlists.removeAll { $0.id == row.id } }) {
       dismiss()
     } else {
       error = model.error
@@ -322,8 +333,8 @@ package struct WatchlistSheet: View {
   }
 }
 
-package struct PlansPage: View {
-  @ObservedObject package var model: FeatureModel
+package struct PlansPage<Document: ObservableObject & DocumentEditing>: View {
+  @ObservedObject private var model: Document
   @State private var editor: EditableItem<InvestmentPlan>?
   @State private var schedule: InvestmentPlan?
 
@@ -435,15 +446,15 @@ package struct PlansPage: View {
       ?? model.document.baseCurrency
   }
 
-  package init(model: FeatureModel, initialSelection: String? = nil) {
+  package init(model: Document, initialSelection: String? = nil) {
     self.model = model
     _schedule = State(initialValue: model.document.plans.first { $0.id == initialSelection })
   }
 }
 
-package struct ScheduleSheet: View {
+package struct ScheduleSheet<Document: ObservableObject & DocumentEditing>: View {
   package let row: InvestmentPlan
-  @ObservedObject package var model: FeatureModel
+  @ObservedObject private var model: Document
   @Environment(\.dismiss) private var dismiss
   @State private var until = Date()
   @State private var dates: [String] = []
@@ -453,7 +464,7 @@ package struct ScheduleSheet: View {
   @State private var error: String?
   private let embedded: Bool
 
-  package init(row: InvestmentPlan, model: FeatureModel, embedded: Bool = false) {
+  package init(row: InvestmentPlan, model: Document, embedded: Bool = false) {
     self.row = row
     self.model = model
     self.embedded = embedded
@@ -558,7 +569,7 @@ package struct ScheduleSheet: View {
       return
     }
     if model.updateDocument(
-      "Sparplanbuchungen erzeugt",
+      "Sparplanbuchungen erzeugt", statusMessage: nil,
       { document in
         guard
           snapshot.isCurrent(
@@ -570,18 +581,7 @@ package struct ScheduleSheet: View {
               "The portfolio or investment plan changed since the preview. Check again."
             ))
         }
-        guard let index = document.plans.firstIndex(where: { $0.id == row.id }) else {
-          throw ViewInputError(L10n.text("The investment plan is missing."))
-        }
-        let result = try generatePlanTransactions(
-          document, planId: row.id, until: WorkbenchFormat.iso(until),
-          allocateId: { UUID().uuidString })
-        guard result.dates == dates else {
-          throw ViewInputError(
-            L10n.text("The due dates changed. Check them again."))
-        }
-        document.transactions.append(contentsOf: result.transactions)
-        document.plans[index].transactionIds = result.planTransactionIds
+        try snapshot.apply(to: &document)
       })
     {
       if embedded { invalidate() } else { dismiss() }

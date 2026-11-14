@@ -94,7 +94,9 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
           .scrollDismissesKeyboard(.interactively)
         }
         .navigationTitle(L10n.text("Select Scope"))
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
             Button(L10n.text("Cancel")) { showing = false }

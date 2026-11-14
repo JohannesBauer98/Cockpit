@@ -25,23 +25,29 @@ import PortfolioMarketData
   @Published package var dividendWarnings: [String] = []
   @Published package var dividendStatus: String?
   package private(set) var dividendTask: Task<Void, Never>?
-  private var exchangeRateTask: Task<Void, Never>?
+  package private(set) var exchangeRateTask: Task<Void, Never>?
   @Published package var exchangeRatesUpdating = false
   package let ppAuthentication: PPAuthentication
   private let quoteDownloads: QuoteDownloads
   private let dividendDownloads: DividendDownloads
   private let downloadRates: @MainActor () async throws -> [ExchangeRate]
+  private let beforeDividendValidation: (@MainActor () async -> Void)?
+  private let willWaitForQuotes: (@MainActor () -> Void)?
   private let policy: Policy
 
   package init(authentication: PPAuthentication, quoteDownloads: QuoteDownloads = QuoteDownloads(),
     dividendDownloads: DividendDownloads = DividendDownloads(), policy: Policy = .desktop,
-    downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() })
+    downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() },
+    beforeDividendValidation: (@MainActor () async -> Void)? = nil,
+    willWaitForQuotes: (@MainActor () -> Void)? = nil)
   {
     ppAuthentication = authentication
     self.quoteDownloads = quoteDownloads
     self.dividendDownloads = dividendDownloads
     self.policy = policy
     self.downloadRates = downloadRates
+    self.beforeDividendValidation = beforeDividendValidation
+    self.willWaitForQuotes = willWaitForQuotes
   }
 
   package func cancelDocumentWork() {
@@ -74,7 +80,10 @@ import PortfolioMarketData
       defer { if model.documentIdentity == expected.identity { exchangeRatesUpdating = false } }
       do {
         let rates = try await downloadRates()
-        if policy == .desktop && quoteUpdating { await quoteTask?.value }
+        if policy == .desktop && quoteUpdating {
+          willWaitForQuotes?()
+          await quoteTask?.value
+        }
         try Task.checkCancellation()
         guard model.documentIdentity == expected.identity else { return }
         if policy == .phone && DocumentStamp(model) != expected {
@@ -243,6 +252,7 @@ import PortfolioMarketData
           return
         }
         let candidate = merged.document
+        if let beforeDividendValidation { await beforeDividendValidation() }
         try await calculateReport { try validatePortfolioXMLMutation(candidate) }
         try Task.checkCancellation()
         guard model.documentIdentity == identity else { return }

@@ -1,7 +1,9 @@
+import AnalysisState
 import AppContracts
-import AppInterface
+import AppPresentation
 import Charts
-import DesktopComponents
+import DesignSystem
+import DesktopPortfolioControls
 import Foundation
 import PortfolioCore
 import SwiftUI
@@ -15,13 +17,16 @@ package enum AnalysisTab: String, CaseIterable, Identifiable {
   package var id: Self { self }
 }
 
-package struct PerformancePage: View {
-  @ObservedObject package var model: FeatureModel
+package struct PerformancePage<Document: ObservableObject & DocumentReading, ProfilesEditor: View>: View {
+  @ObservedObject private var reading: Document
+  @ObservedObject private var settings: ReportSettings
+  @ObservedObject private var calculator: OverviewCalculator
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
   package let edit: (PortfolioCore.Transaction) -> Void
+  private let profilesEditor: (String?, @escaping (ChartProfile?) -> Void) -> ProfilesEditor
   @State private var tab: AnalysisTab = .returns
   @State private var attribution: PerformanceAttribution?
   @State private var items: [SecurityPerformance] = []
@@ -33,12 +38,13 @@ package struct PerformancePage: View {
   @State private var completed: AnalysisKey?
   @State private var failure: String?
 
-  private var benchmarks: [Security] { visibility.securities(in: model.document) }
+  private var benchmarks: [Security] { visibility.securities(in: reading.document) }
   private var selectedBenchmark: String {
     benchmarks.contains { $0.id == benchmarkId } ? benchmarkId : ""
   }
   private var key: AnalysisKey {
-    AnalysisKey(model, selection: tab.rawValue + selectedBenchmark)
+    AnalysisKey(reading, options: settings.options, scope: settings.reportScopeSelection,
+      selection: tab.rawValue + selectedBenchmark)
   }
   private var pending: Bool { completed != key }
 
@@ -47,7 +53,7 @@ package struct PerformancePage: View {
       title: "Performance",
       subtitle: L10n.text("Performance, returns and income in the selected period.")
     ) {
-      ReportScopePicker(model: model)
+      ReportScopePicker(document: reading.document, scope: $settings.reportScopeSelection)
     }
     HStack {
       Picker(L10n.text("Analysis"), selection: $tab) {
@@ -56,7 +62,7 @@ package struct PerformancePage: View {
       Spacer()
     }
     DataWarnings(
-      title: L10n.text("Valuation Notes"), messages: valuationWarnings(model.overview))
+      title: L10n.text("Valuation Notes"), messages: valuationWarnings(calculator.overview))
     if !pending, let failure {
       DataWarnings(
         title: L10n.text("Could Not Calculate Metrics"), messages: [failure])
@@ -70,14 +76,15 @@ package struct PerformancePage: View {
       case .benchmark: benchmarkPanel
       }
     }.task(id: key) { await load() }
-      .onChange(of: model.documentIdentity) { _, _ in profileId = "" }
+      .onChange(of: reading.documentIdentity) { _, _ in profileId = "" }
   }
 
   private var returnsPanel: some View {
-    let overview = model.overview
-    let isLoading = previewsReportLoading || (model.busy && overview == nil)
+    let overview = calculator.overview
+    let isLoading = previewsReportLoading || (calculator.busy && overview == nil)
     return Group {
-      PerformanceProfilePanel(model: model, selection: $profileId)
+      PerformanceProfilePanel(document: reading, settings: settings, overview: overview,
+        isLoading: isLoading, selection: $profileId, profilesEditor: profilesEditor)
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(minimum: 145), spacing: 10), count: 3),
         spacing: 10
@@ -95,7 +102,7 @@ package struct PerformancePage: View {
         MetricCard(
           title: L10n.text("Cost Basis", key: "security.costBasisValue"),
           value: WorkbenchFormat.money(
-            overview?.invested, overview?.baseCurrency ?? model.document.baseCurrency),
+            overview?.invested, overview?.baseCurrency ?? reading.document.baseCurrency),
           detail: L10n.text("Open positions as of the valuation date"), symbol: "wallet.bifold",
           isLoading: isLoading)
       }
@@ -146,7 +153,7 @@ package struct PerformancePage: View {
             L10n.text("Income Transactions"),
             L10n.text("Dividends and interest in the reporting scope"))
         } controls: {
-          PeriodPicker(model: model)
+          PeriodPicker(settings: settings)
         }.padding([.horizontal, .top], 14)
         if pending {
           ProgressView().frame(maxWidth: .infinity, minHeight: 120)
@@ -155,15 +162,15 @@ package struct PerformancePage: View {
             L10n.text("No Income in This Period"),
             L10n.text("Change the period or reporting scope."))
         } else {
-          if case .group = model.reportScopeSelection {
+          if case .group = settings.reportScopeSelection {
             Text(
               L10n.text(
                 "Amounts reflect group weights. Editing opens the original transaction.")
             )
             .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
           }
-          BookingTable(rows: income, document: model.document) { row in
-            if let original = originalReportBooking(row, in: model.document) {
+          BookingTable(rows: income, document: reading.document) { row in
+            if let original = originalReportBooking(row, in: reading.document) {
               edit(original)
             }
           }
@@ -173,7 +180,8 @@ package struct PerformancePage: View {
   }
 
   @ViewBuilder private var riskPanel: some View {
-    let result = calculateRisk(model.overview?.timeline ?? [])
+    let overview = calculator.overview
+    let result = calculateRisk(overview?.timeline ?? [])
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(
@@ -210,11 +218,12 @@ package struct PerformancePage: View {
         DataWarnings(title: L10n.text("Risk Assessment Notes"), messages: result.warnings)
       }.padding(14)
     }
-    RiskReturnPanel(model: model, portfolioRisk: result, onSecurity: onSecurity)
+    RiskReturnPanel(document: reading, settings: settings, overview: overview,
+      isCalculatingOverview: calculator.busy, portfolioRisk: result, onSecurity: onSecurity)
   }
 
   private var securityPanel: some View {
-    let securities = visibility.visibleSecurityIDs(in: model.document)
+    let securities = visibility.visibleSecurityIDs(in: reading.document)
     let visible = items.filter { securities.contains($0.securityId) }
     let rows = visible.filter { search.isEmpty || $0.name.localizedStandardContains(search) }
       .sorted { left, right in
@@ -233,7 +242,7 @@ package struct PerformancePage: View {
         } controls: {
           HStack(spacing: 8) {
             SearchField(placeholder: L10n.text("Search for a security"), value: $search)
-            PeriodPicker(model: model)
+            PeriodPicker(settings: settings)
           }
         }.padding([.horizontal, .top], 14)
         if pending {
@@ -313,7 +322,7 @@ package struct PerformancePage: View {
                 Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
               }
             }.labelsHidden().frame(width: 215)
-            PeriodPicker(model: model)
+            PeriodPicker(settings: settings)
           }
         }
         if pending, !selectedBenchmark.isEmpty {
@@ -330,7 +339,7 @@ package struct PerformancePage: View {
             }
           }
           ChartLoadingPlaceholder(height: BenchmarkChart.plotHeight, legendItems: 2)
-        } else if let benchmark {
+        } else if !pending, let benchmark {
           HStack(spacing: 20) {
             metricDetail(
               L10n.text("Benchmark Return in Period"),
@@ -340,12 +349,12 @@ package struct PerformancePage: View {
               WorkbenchFormat.percent(benchmark.annualizedReturnPercent, signed: true))
             metricDetail(
               L10n.text("Portfolio, Time-Weighted"),
-              WorkbenchFormat.percent(model.overview?.twr, signed: true)
+              WorkbenchFormat.percent(calculator.overview?.twr, signed: true)
             )
           }
           FinancialContent(minHeight: 215) {
             BenchmarkChart(
-              benchmark: benchmark, portfolio: model.overview?.timeline ?? []
+              benchmark: benchmark, portfolio: calculator.overview?.timeline ?? []
             )
             .id(selectedBenchmark)
           }
@@ -362,79 +371,96 @@ package struct PerformancePage: View {
 
   @MainActor private func load() async {
     let key = key
-    let request = ReportAnalysisRequest(model)
+    let request = ReportAnalysisRequest(document: reading.document, scope: key.scope, options: key.options)
     let selection = tab
     let securityId = selectedBenchmark
     failure = nil
     do {
       switch selection {
       case .returns:
-        attribution = try await calculateReport {
+        let value = try await calculateReport {
           let context = try request.prepare()
           return try calculateAttribution(
             context.document, options: reportOptionsWithStart(context))
         }
+        guard !Task.isCancelled, key == self.key else { return }
+        attribution = value
       case .securities:
-        items = try await calculateReport {
+        let value = try await calculateReport {
           let context = try request.prepare()
           return try calculateSecurityPerformance(
             context.document, options: reportOptionsWithStart(context))
         }
+        guard !Task.isCancelled, key == self.key else { return }
+        items = value
       case .benchmark:
         benchmark = nil
         if !securityId.isEmpty {
-          benchmark = try await calculateReport {
-            let context = try request.prepare()
-            return try calculateBenchmark(
-              context.document, securityId: securityId, options: reportOptionsWithStart(context))
+          let value = try await calculateReport {
+            try benchmarkReport(request, securityId: securityId)
           }
+          guard !Task.isCancelled, key == self.key else { return }
+          benchmark = value
         }
       case .income:
-        income = try await calculateReport { reportIncomeBookings(try request.prepare()) }
+        let value = try await calculateReport { reportIncomeBookings(try request.prepare()) }
+        guard !Task.isCancelled, key == self.key else { return }
+        income = value
       case .risk: break
       }
     } catch {
-      if !Task.isCancelled {
-        failure = error.localizedDescription
-        attribution = nil
-        items = []
-        income = []
-      }
+      guard !Task.isCancelled, key == self.key else { return }
+      failure = error.localizedDescription
+      attribution = nil
+      items = []
+      income = []
     }
-    if !Task.isCancelled { completed = key }
+    if !Task.isCancelled, key == self.key { completed = key }
   }
 
   package init(
-    model: FeatureModel, onSecurity: @escaping (String) -> Void,
-    edit: @escaping (PortfolioCore.Transaction) -> Void, initialTab: AnalysisTab = .returns
+    document: Document, settings: ReportSettings, calculator: OverviewCalculator,
+    onSecurity: @escaping (String) -> Void, edit: @escaping (PortfolioCore.Transaction) -> Void,
+    initialTab: AnalysisTab = .returns,
+    profilesEditor: @escaping (String?, @escaping (ChartProfile?) -> Void) -> ProfilesEditor
   ) {
-    self.model = model
+    reading = document
+    self.settings = settings
+    self.calculator = calculator
     self.onSecurity = onSecurity
     self.edit = edit
+    self.profilesEditor = profilesEditor
     _tab = State(initialValue: initialTab)
   }
 }
 
-package struct PerformanceProfilePanel: View {
-  @ObservedObject package var model: FeatureModel
+private struct PerformanceProfilePanel<Document: ObservableObject & DocumentReading, ProfilesEditor: View>: View {
+  @ObservedObject private var reading: Document
+  @ObservedObject private var settings: ReportSettings
   @Environment(\.previewsReportLoading) private var previewsReportLoading
-  @Binding package var selection: String
+  @Binding private var selection: String
+  private let overview: Overview?
+  private let isLoading: Bool
+  private let profilesEditor: (String?, @escaping (ChartProfile?) -> Void) -> ProfilesEditor
   @State private var rendered: DashboardReportResult?
   @State private var completed: AnalysisKey?
   @State private var showingProfiles = false
   private let plotHeight: CGFloat = 230
 
   private var profiles: [ChartProfile] {
-    DashboardChartCatalog(model.document.chartProfiles).profiles(isReturn: true)
+    DashboardChartCatalog(reading.document.chartProfiles).profiles(isReturn: true)
   }
 
   private var profileId: String? {
     profiles.first { $0.id == selection }?.id ?? profiles.first?.id
   }
 
-  private var key: AnalysisKey { AnalysisKey(model, selection: profileId ?? "") }
+  private var key: AnalysisKey {
+    AnalysisKey(reading, options: settings.options, scope: settings.reportScopeSelection,
+      selection: profileId ?? "")
+  }
 
-  package var body: some View {
+  var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         ChartPanelHeader {
@@ -456,12 +482,12 @@ package struct PerformanceProfilePanel: View {
         if previewsReportLoading {
           ChartLoadingPlaceholder(height: plotHeight, legendItems: profiles.isEmpty ? 0 : 3)
         } else if profiles.isEmpty {
-          if model.busy && model.overview == nil {
+          if isLoading {
             ChartLoadingPlaceholder(height: plotHeight)
           } else {
             WealthChart(
-              points: model.overview?.timeline ?? [],
-              currency: model.overview?.baseCurrency ?? model.document.baseCurrency,
+              points: overview?.timeline ?? [],
+              currency: overview?.baseCurrency ?? reading.document.baseCurrency,
               returnSeries: true, chartHeight: plotHeight)
           }
         } else {
@@ -471,7 +497,7 @@ package struct PerformanceProfilePanel: View {
             switch rendered.report {
             case .chart(let output, let isReturn):
               DashboardSeriesChart(
-                output: output, isReturn: isReturn, currency: model.document.baseCurrency,
+                output: output, isReturn: isReturn, currency: reading.document.baseCurrency,
                 height: plotHeight)
             case .unavailable(let message):
               DataWarnings(
@@ -485,11 +511,11 @@ package struct PerformanceProfilePanel: View {
     }
     .task(id: key) { await load() }
     .sheet(isPresented: $showingProfiles) {
-      ChartProfilesSheet(model: model, initialSet: .performance, initialProfileId: profileId) { profile in
+      profilesEditor(profileId) { profile in
         if profile?.set == .performance { selection = profile?.id ?? "" }
       }
     }
-    .onChange(of: model.documentIdentity) { _, _ in
+    .onChange(of: reading.documentIdentity) { _, _ in
       completed = nil
       rendered = nil
     }
@@ -508,7 +534,7 @@ package struct PerformanceProfilePanel: View {
   private var profileActions: some View {
     HStack(spacing: 8) {
       ChartProfilesButton { showingProfiles = true }
-      PeriodPicker(model: model)
+      PeriodPicker(settings: settings)
     }
     .fixedSize(horizontal: true, vertical: false)
   }
@@ -516,7 +542,7 @@ package struct PerformanceProfilePanel: View {
   private func load() async {
     guard let profileId else { return }
     let key = key
-    let request = ReportAnalysisRequest(model)
+    let request = ReportAnalysisRequest(document: reading.document, scope: key.scope, options: key.options)
     let result: DashboardReportResult
     do {
       result = try await calculateReport {
@@ -530,9 +556,16 @@ package struct PerformanceProfilePanel: View {
     completed = key
   }
 
-  package init(model: FeatureModel, selection: Binding<String>) {
-    self.model = model
-    self._selection = selection
+  init(document: Document, settings: ReportSettings, overview: Overview?, isLoading: Bool,
+    selection: Binding<String>,
+    profilesEditor: @escaping (String?, @escaping (ChartProfile?) -> Void) -> ProfilesEditor
+  ) {
+    reading = document
+    self.settings = settings
+    self.overview = overview
+    self.isLoading = isLoading
+    _selection = selection
+    self.profilesEditor = profilesEditor
   }
 }
 

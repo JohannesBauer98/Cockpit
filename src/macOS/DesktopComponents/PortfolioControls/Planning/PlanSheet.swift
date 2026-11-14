@@ -1,22 +1,21 @@
 import DesignSystem
 import AppContracts
-import AppInterface
 import AppPresentation
 import Foundation
 import PortfolioCore
 import SwiftUI
 
-package struct PlanSheet: View {
+package struct PlanSheet<Document: ObservableObject & DocumentEditing>: View {
   package let row: InvestmentPlan?
   private let launch: SecurityPlanLaunch?
-  @ObservedObject package var model: FeatureModel
+  @ObservedObject private var model: Document
   @Environment(\.dismiss) private var dismiss
   @Environment(\.assetVisibility) private var visibility
   @State private var draft: InvestmentPlanFormDraft
   @State private var error: String?
   @State private var deleting = false
 
-  package init(row: InvestmentPlan?, model: FeatureModel, launch: SecurityPlanLaunch? = nil) {
+  package init(row: InvestmentPlan?, model: Document, launch: SecurityPlanLaunch? = nil) {
     self.row = row
     self.model = model
     self.launch = launch
@@ -86,7 +85,7 @@ package struct PlanSheet: View {
   }
 
   private func save() {
-    if model.updateDocument("Sparplan gespeichert", {
+    if model.updateDocument("Sparplan gespeichert", statusMessage: nil, {
       try draft.apply(launch: launch, project: model.documentIdentity, to: &$0)
     }) {
       dismiss()
@@ -98,7 +97,7 @@ package struct PlanSheet: View {
 
   private func remove() {
     guard let row else { return }
-    if model.updateDocument("Sparplan gelöscht", { $0.plans.removeAll { $0.id == row.id } }) {
+    if model.updateDocument("Sparplan gelöscht", statusMessage: nil, { $0.plans.removeAll { $0.id == row.id } }) {
       dismiss()
     } else {
       error = model.error

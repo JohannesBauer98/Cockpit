@@ -43,7 +43,8 @@ targets do not depend on either app.
 | `AppInterface` | Mac compatibility API; callbacks are bound by AppShell, with no feature dependencies |
 | `CockpitPhoneUI` | iPhone navigation, pages, file pickers and lifecycle hooks; used by the Xcode app target |
 | `DesignSystem` | Generic macOS controls, styling, field layout and sorting; no AppInterface dependency |
-| `DesktopComponents` | Domain-aware Mac editors and reusable feature components; no feature-target imports |
+| `DesktopPortfolioControls` | Reusable Mac controls for reports, bookings, plans and quotes; explicit data and actions, with no dependency on AppInterface |
+| `DesktopComponents` | Compatibility adapters and Mac editors still being migrated; depends on DesktopPortfolioControls and never imports feature targets |
 | `Feature*` (Mac feature targets) | Feature-local State and Views; shared layers only, no peer imports |
 | `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
 | `CockpitLauncher` | Thin executable app entry point |
@@ -110,11 +111,38 @@ The registry generator orders local adapter declarations by explicit priority. A
 
 The Mac AppModel and iPhone PhoneModel compose the same AppSession and portable feature stores. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataCoordinator owns document-scoped tasks, stamps and commits against DocumentEditing. Both apps inject the session and activity persistence. Explicit platform policies preserve existing defaults, report anchors and warning behavior; see [portable workflows](../decisions/0001-portable-workflows.md). The Mac PPAccountSession and iPhone PhonePPAccountSession use the same PPAuthentication client and Keychain storage. The iPhone presents Safari in the app so the registered local callback listener stays available. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
 
-BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel. Report state now forwards directly to shared services; remaining callbacks are a bounded migration surface. The Currencies feature uses CurrencyWorkspace instead of FeatureModel. New workflows should introduce focused AppContracts protocols, not more compatibility properties. The source inspection baseline allows the bridge to shrink and rejects added properties. Services hold a weak DocumentEditing reference, composition retains services, and observation forwarding uses weak subscriptions.
+`BookingsStore`, `PlanningStore` and `ImportStore` implement their operations against `DocumentEditing`. Other feature State folders contain independently testable drafts, filters and presentation snapshots. Currencies uses `CurrencyWorkspace`. Payments receives document access and `ReportSettings`; the two apps share `paymentReport` in `PaymentReportRequest.swift`. Planning receives document access, and watchlists receive the quote and overview services. `PlanPreviewSnapshot` shares the manual plan preview and commit logic across platforms, while each app validates the active document stamp before saving. Services hold a weak `DocumentEditing` reference, composition retains services, and observation forwarding uses weak subscriptions.
 
-The package discovers PascalCase Mac feature directories automatically. Bookings, imports, payments and planning expose portable targets under `src/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The boundary check rejects peer imports, UI framework imports in State, missing guides, oversized AppModel or PhoneModel composition roots and dependencies that cross the platform boundaries. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
+Bookings, imports, payments and planning expose portable targets under `src/Shared/App/FeatureState`; Mac views and iPhone pages consume them separately. The iPhone folders organize one UI target. UI-private helpers that became shared are named uniquely and retain the same bodies.
 
-DashboardReports composes caches and dispatch. Its numeric, period, asset, earnings and activity adapters live in separate files in AppPresentation/Dashboards. Localized drafts and report adapters are grouped by feature inside AppPresentation; they stay in this target when other portable stores depend on them. Core remains independent of application localization. DesignSystem owns generic controls; DesktopComponents owns reusable domain-aware Mac controls; screens remain in their feature targets.
+DashboardReports composes caches and dispatch. Its numeric, period, asset, earnings and activity adapters live in separate files in AppPresentation/Dashboards. Localized drafts and report adapters are grouped by feature inside AppPresentation; they stay in this target when other portable stores depend on them. Core remains independent of application localization. DesignSystem owns generic controls, and DesktopPortfolioControls owns domain-aware Mac controls that take explicit inputs. DesktopComponents re-exports them for legacy callers and owns the compatibility initializers. Screens remain in their feature targets.
+
+## Desktop feature dependencies
+
+SwiftPM discovers PascalCase Mac feature directories automatically. Every
+discovered feature must have a literal row in `desktopFeatureDependencies` in
+[Package.swift](../../Package.swift), even if that row is empty. List the
+feature's direct dependencies there, including any portable state target it
+uses. There is no fallback to the app's dependencies and no implicit portable
+store. Feature targets may not depend on peers or the app shell.
+
+New and migrated features must not import or directly depend on `AppInterface`.
+Analysis, Currencies, Payments and Planning, as well as DesktopPortfolioControls,
+also have an evaluated package rule that forbids indirect dependencies on the bridge.
+Inject `DocumentReading` or `DocumentEditing` for document access, focused shared
+services for workflows, and values or callbacks for shell actions. Introduce a
+small protocol in `AppContracts` when existing interfaces do not fit. AppShell
+binds the remaining legacy callbacks; `DesktopComponents` still has some legacy
+entry points. Use the [migration plan](../plans/architecture-readiness.md#next-migrations)
+to find the remaining direct consumers and their replacement interfaces.
+
+The [compatibility snapshot](../../tools/cockpit_tools/verification/compatibility-surface.json)
+records `FeatureModel` declaration signatures. Do not add or change declarations,
+add a conformance, or extend `FeatureModel` anywhere in app sources. When a
+migration retires a declaration, remove its recorded signature in the same
+change. The snapshot covers the declaration surface; it does not validate the
+behavior of method bodies. See [desktop feature verification](verification.md#desktop-feature-boundaries)
+for what source inspection checks and what requires evaluating the manifest.
 
 ## Source layout
 

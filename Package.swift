@@ -31,20 +31,18 @@ let macAppDependencies: [Target.Dependency] = [
 struct FeatureConfiguration {
   let target: String
   let dependencies: [Target.Dependency]
-  let macDependencies: [Target.Dependency]
-  init(_ target: String, _ dependencies: [Target.Dependency], mac: [Target.Dependency] = []) {
+  init(_ target: String, _ dependencies: [Target.Dependency]) {
     self.target = target
     self.dependencies = dependencies
-    self.macDependencies = mac
   }
 }
 
 let portableStores: [String: FeatureConfiguration] = [
   "Analysis": FeatureConfiguration("AnalysisState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
   "Bookings": FeatureConfiguration("BookingsState", ["AppContracts", "PortfolioCore"]),
-  "Imports": FeatureConfiguration("ImportsState", ["AppContracts", "PortfolioCore", "PortfolioIO"], mac: ["AppSession", "AppPresentation"]),
+  "Imports": FeatureConfiguration("ImportsState", ["AppContracts", "PortfolioCore", "PortfolioIO"]),
   "MarketData": FeatureConfiguration("MarketDataState", ["AppContracts", "AppPresentation", "PortfolioCore", "PortfolioMarketData", "PortfolioIO"]),
-  "Payments": FeatureConfiguration("PaymentsState", ["AppContracts", "AppPresentation"]),
+  "Payments": FeatureConfiguration("PaymentsState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
   "Planning": FeatureConfiguration("PlanningState", ["AppContracts", "AppPresentation", "PortfolioCore"]),
 ]
 let portableStoreTargets = portableStores.keys.sorted().map { name -> Target in
@@ -55,18 +53,28 @@ let portableStoreTargets = portableStores.keys.sorted().map { name -> Target in
 }
 let portableStoreDependencies: [Target.Dependency] =
   portableStores.keys.sorted().map { .byName(name: portableStores[$0]!.target) }
-// Migrated features declare their narrow dependencies instead of inheriting the bridge.
+// Every feature opts into specific dependencies. No implicit bridge or portable store.
 let desktopFeatureDependencies: [String: [Target.Dependency]] = [
+  "Accounts": ["AppContracts", "AppInterface", "DesktopComponents", "PortfolioCore", "PortfolioIO", "PortfolioMarketData"],
+  "Allocation": ["AppContracts", "AppInterface", "DesktopComponents", "PortfolioCore"],
+  "Analysis": ["AnalysisState", "AppContracts", "AppPresentation", "DesignSystem", "DesktopPortfolioControls", "PortfolioCore"],
+  "Bookings": ["AppContracts", "AppInterface", "BookingsState", "DesignSystem", "DesktopComponents", "PortfolioCore"],
   "Currencies": ["AppContracts", "DesignSystem", "PortfolioCore"],
+  "Dashboards": ["AppContracts", "AppInterface", "DesktopComponents", "PortfolioCore", "PortfolioIO"],
+  "Imports": ["AppContracts", "AppInterface", "AppPresentation", "AppSession", "DesktopComponents", "ImportsState", "PortfolioCore", "PortfolioIO"],
+  "Payments": ["AnalysisState", "AppContracts", "AppPresentation", "DesignSystem", "DesktopPortfolioControls", "PaymentsState", "PortfolioCore"],
+  "Planning": ["AnalysisState", "AppContracts", "AppPresentation", "DesignSystem", "DesktopPortfolioControls", "MarketDataState", "PlanningState", "PortfolioCore"],
+  "Securities": ["AppContracts", "AppInterface", "DesktopComponents", "PortfolioCore", "PortfolioMarketData"],
+  "Settings": ["AppContracts", "AppInterface", "DesktopComponents", "PortfolioMarketData"],
+  "Walkthrough": ["AppContracts", "DesktopComponents"],
 ]
 let featureTargets: [Target] = featureNames.map { name in
   let path = "\(featureRoot)/\(name)"
-  let store = portableStores[name]
-  let portable: [Target.Dependency] = store.map { [.byName(name: $0.target)] } ?? []
-  let additional = store?.macDependencies ?? []
-  let base = desktopFeatureDependencies[name] ?? (macAppDependencies + ["DesignSystem", "DesktopComponents"])
+  guard let dependencies = desktopFeatureDependencies[name] else {
+    fatalError("Declare dependencies for \(name) in desktopFeatureDependencies")
+  }
   return .target(
-    name: "Feature\(name)", dependencies: base + portable + additional,
+    name: "Feature\(name)", dependencies: dependencies,
     path: path, exclude: recursiveDocumentation(path))
 }
 let featureDependencies: [Target.Dependency] = featureNames.map { .byName(name: "Feature\($0)") }
@@ -122,7 +130,8 @@ let package = Package(
       path: phoneUIRoot, exclude: recursiveDocumentation(phoneUIRoot)),
     .target(name: "AppInterface", dependencies: ["AnalysisState", "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "src/macOS/AppInterface", exclude: recursiveDocumentation("src/macOS/AppInterface")),
     .target(name: "DesignSystem", dependencies: ["AppContracts", "AppCharts", "AppPresentation", "PortfolioCore"], path: "src/macOS/CockpitApp/DesignSystem", exclude: recursiveDocumentation("src/macOS/CockpitApp/DesignSystem")),
-    .target(name: "DesktopComponents", dependencies: macAppDependencies + ["DesignSystem", "AppCharts", "AppSession", "AppPresentation", "MarketDataState"], path: "src/macOS/DesktopComponents", exclude: recursiveDocumentation("src/macOS/DesktopComponents")),
+    .target(name: "DesktopPortfolioControls", dependencies: ["AnalysisState", "AppContracts", "AppPresentation", "DesignSystem", "MarketDataState", "PortfolioCore"], path: "src/macOS/DesktopComponents/PortfolioControls", exclude: recursiveDocumentation("src/macOS/DesktopComponents/PortfolioControls")),
+    .target(name: "DesktopComponents", dependencies: macAppDependencies + ["AnalysisState", "DesignSystem", "AppCharts", "AppSession", "AppPresentation", "MarketDataState", "DesktopPortfolioControls"], path: "src/macOS/DesktopComponents", exclude: recursiveDocumentation("src/macOS/DesktopComponents") + ["PortfolioControls"]),
     .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "src/Shared/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
     .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "src/Shared/Importers/ImportKit", exclude: documentation()),
     .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "src/Shared/Importers/PDF", exclude: recursiveDocumentation("src/Shared/Importers/PDF")),

@@ -211,10 +211,6 @@ import PortfolioPersistence
     return try reportScopeSelection.prepare(in: document, options: override ?? options)
   }
   package static func day(_ value: Date) -> String { ReportDate.day(value) }
-  package var handleStartPlanClock: (() -> Void)?
-  package func startPlanClock() { handleStartPlanClock?() }
-  package var handleStopPlanClock: (() -> Void)?
-  package func stopPlanClock() { handleStopPlanClock?() }
   package var handleSetPendingImportDraft: ((Bool, UUID, UUID) -> Void)?
   package func setPendingImportDraft(_ pending: Bool, source: UUID, for identity: UUID) {
     handleSetPendingImportDraft?(pending, source, identity)
@@ -343,8 +339,6 @@ import PortfolioPersistence
   package func cancelPPSignIn() { handleCancelPPSignIn?() }
   package var handleSignOutOfPP: (() -> Void)?
   package func signOutOfPP() { handleSignOutOfPP?() }
-  package var handleRunDuePlans: (() -> Void)?
-  package func runDuePlans() { handleRunDuePlans?() }
   package var handleDuplicateImportIds: ((ImportPreview) -> Set<String>)?
   package func duplicateImportIds(_ preview: ImportPreview) -> Set<String> {
     handleDuplicateImportIds?(preview) ?? []

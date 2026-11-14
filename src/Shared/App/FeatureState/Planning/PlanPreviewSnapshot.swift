@@ -42,6 +42,20 @@ package struct PlanPreviewSnapshot {
     return currentSecurity == security
   }
 
+  /// Apply the exact dates the user reviewed. The caller checks the document stamp at commit time.
+  package func apply(to document: inout PortfolioDocument, requireTransactions: Bool = false) throws {
+    guard let index = document.plans.firstIndex(where: { $0.id == plan.id }) else {
+      throw ViewInputError(L10n.text("The investment plan is missing."))
+    }
+    let result = try generatePlanTransactions(document, planId: plan.id, until: until,
+      allocateId: { UUID().uuidString })
+    guard result.dates == dates, !requireTransactions || !result.transactions.isEmpty else {
+      throw ViewInputError(L10n.text("The due dates changed. Check them again."))
+    }
+    document.transactions.append(contentsOf: result.transactions)
+    document.plans[index].transactionIds = result.planTransactionIds
+  }
+
   package init(
     identity: UUID, revision: Int64, plan: InvestmentPlan, security: Security? = nil, until: String,
     dates: [String]

@@ -1,6 +1,7 @@
 import AnalysisState
 import AppContracts
-import DesktopComponents
+import DesignSystem
+import DesktopPortfolioControls
 import Foundation
 import PortfolioCore
 import SwiftUI

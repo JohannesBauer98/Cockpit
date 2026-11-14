@@ -43,7 +43,7 @@ extension CockpitPhoneUITests {
   @MainActor
   func testAutomaticPurchasePlanRunsOnceWhenReopeningPortfolio() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(importFixtures: ["COCKPIT_TEST_PLANNING_DATE": "2025-06-30"])
     importExample(app)
     assertExampleSecurity(app)
     tap(app.buttons["Add investment plan"], in: app)
@@ -137,7 +137,7 @@ extension CockpitPhoneUITests {
   @MainActor
   func testAutomaticDeliveryWithdrawalAndInterestPlans() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(importFixtures: ["COCKPIT_TEST_PLANNING_DATE": "2025-06-30"])
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.plans"], in: app)
@@ -186,7 +186,7 @@ extension CockpitPhoneUITests {
   @MainActor
   func testInvestmentPlanGeneratesLinkedBookingAndKeepsItOnDeletion() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(importFixtures: ["COCKPIT_TEST_PLANNING_DATE": "2025-06-30"])
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.plans"], in: app)

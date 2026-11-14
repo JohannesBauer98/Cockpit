@@ -33,7 +33,7 @@ PLATFORM_PATHS = {
         'src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS, '.github/workflows/iOS-iPhone.yml',
     ),
 }
-PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
+PROSE_PATHS = ('*.md', 'docs/images/*.png')
 # PortfolioChecks has no dependencies on the app targets. UI-only edits still
 # build the Mac app and run every view suite, but need not build this executable.
 MAC_APP_PATHS = ('src/macOS/**', 'src/Shared/App/**', 'tests/macOS/**')
@@ -121,10 +121,13 @@ PHONE_UI = 'src/iOS/CockpitPhoneUI'
 PHONE_FEATURE = PHONE_UI + '/Features'
 SHARED_APP = 'src/Shared/App'
 PORTFOLIO = 'src/Shared/Portfolio'
+PHONE_TEST_PATHS = ('tests/iOS/**',)
+PHONE_RISK_PATHS = ('src/iOS/**', 'src/Shared/**')
 PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/PhoneModel+Documents.swift',), PHONE_DOCUMENTS + PHONE_XML),
     ((f'{PHONE_UI}/AppShell/PhoneModel+Imports.swift',), PHONE_IMPORTS),
-    ((f'{PHONE_UI}/AppShell/PhoneModel+MarketData.swift',), PHONE_MARKET + PHONE_CURRENCIES),
+    ((f'{PHONE_UI}/AppShell/PhoneModel+MarketData.swift',
+      f'{SHARED_APP}/FeatureState/MarketData/MarketDataCoordinator.swift'), PHONE_MARKET + PHONE_CURRENCIES),
     ((f'{PHONE_UI}/AppShell/PhoneModel+Reporting.swift',), PHONE_OVERVIEW + PHONE_ANALYSIS),
     ((f'{PHONE_FEATURE}/Securities/PhoneHoldings.swift',), PHONE_HOLDINGS),
     ((f'{PHONE_FEATURE}/Securities/PhoneQuoteHistory.swift',
@@ -153,6 +156,9 @@ PHONE_RULES = (
     ((f'{PHONE_FEATURE}/Bookings/**', f'{SHARED_APP}/FeatureState/Bookings/**',
       f'{SHARED_APP}/AppPresentation/Bookings/**', f'{PORTFOLIO}/PortfolioCore/Ledger/**'),
      PHONE_BOOKINGS + PHONE_LEDGER),
+    ((f'{PHONE_FEATURE}/Analysis/PhoneAdvancedReports.swift',), PHONE_ANALYSIS + PHONE_OVERVIEW + (
+        'testClassificationAndRebalancing', 'testInvestmentPlanGeneratesLinkedBookingAndKeepsItOnDeletion',
+    )),
     ((f'{PHONE_FEATURE}/Analysis/**', f'{SHARED_APP}/FeatureState/Analysis/**', f'{SHARED_APP}/AppPresentation/Analysis/**',
       f'{PORTFOLIO}/PortfolioCore/Reporting/Performance/**'), PHONE_ANALYSIS + PHONE_OVERVIEW),
     ((f'{PHONE_FEATURE}/Allocation/**', f'{SHARED_APP}/AppPresentation/Allocation/**',
@@ -182,23 +188,17 @@ PHONE_RULES = (
       'testProviderKeyCanBeStoredAndRemoved', 'testGermanPrivacy')),
     ((f'{SHARED_APP}/AppCharts/Overview*.swift', f'{PORTFOLIO}/PortfolioCore/Valuation/**'),
      PHONE_OVERVIEW + PHONE_FRESHNESS),
-    ((f'{SHARED_APP}/AppCharts/**',), (
-        'testPerformanceBenchmarkShowsSharedComparisonChart',
-        'testRiskReportShowsSharedScatterAndDrawdown',
-        'testOverviewChartFollowsHorizontalDragAndAllowsVerticalScrolling',
-        'testSecurityChartFollowsTouchAndChangesOnlyItsPeriod',
-    )),
     ((f'{PHONE_UI}/AppShell/PhoneSearch.swift', f'{SHARED_APP}/AppPresentation/WorkbenchSearchIndex.swift'),
      ('testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts',)),
     ((f'{PHONE_UI}/AppShell/PhoneCSVExport.swift',), ('testJournalExportsSelectionAndDeletesSelectedRows',)),
     ((f'{PHONE_UI}/AppShell/PhoneRootView.swift',), PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML),
     ((f'{PHONE_UI}/AppShell/PhoneBackupPicker.swift', f'{PHONE_UI}/AppShell/PhoneDocuments.swift',
-      f'{SHARED_APP}/AppSession/**', f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
+      f'{SHARED_APP}/AppSession/DocumentSession.swift', f'{SHARED_APP}/AppSession/LinkedPortfolioFile.swift',
+      f'{SHARED_APP}/AppSession/PortfolioCatalog.swift',
+      f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
      PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_PDF),
     (('src/reference/fixtures/synthetic.xml',), PHONE_SMOKE + PHONE_XML + PHONE_HOLDINGS),
-    ((f'{PHONE_UI}/AppShell/**', f'{PHONE_UI}/DesignSystem/**', 'src/iOS/CockpitPhone/**',
-      'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
-      *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
+    ((*PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
       'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/iOS-iPhone.yml',
       'Package.swift'), PHONE_SMOKE),
 )
@@ -208,37 +208,63 @@ def matches(path, patterns):
     return any(fnmatchcase(path, pattern) for pattern in patterns)
 
 
-def plan(paths, *, full=False, package=False, platform='both', changed_tests=None):
+def explanation(path, reason):
+    return {'path': path, 'reason': reason}
+
+
+def plan(paths, *, full=False, package=False, platform='both', phone_test_changes=None):
     if full or package:
         iphone = platform != 'macos'
+        reason = 'Release packaging requests full iPhone coverage.' if package else 'Full verification was requested.'
         return {'macos': platform != 'iphone', 'iphone': iphone, 'package': package,
                 'macos_native': platform != 'iphone',
-                'iphone_tests': None if iphone else [], 'iphone_unmapped': []}
+                'iphone_tests': None if iphone else [], 'iphone_unmapped': [],
+                'iphone_test_reasons': {}, 'iphone_full_reasons': [explanation(None, reason)] if iphone else []}
     if not paths:
         return {'macos': True, 'iphone': True, 'package': False,
                 'macos_native': True,
-                'iphone_tests': sorted(PHONE_SMOKE), 'iphone_unmapped': []}
-    relevant = [path for path in paths if not matches(path, PROSE_PATHS)]
+                'iphone_tests': sorted(PHONE_SMOKE), 'iphone_unmapped': [],
+                'iphone_test_reasons': {
+                    method: [explanation(None, 'No changed paths; run the default iPhone smoke scenarios.')]
+                    for method in sorted(PHONE_SMOKE)},
+                'iphone_full_reasons': []}
+    relevant = sorted({path for path in paths if not matches(path, PROSE_PATHS)})
     # Shared and unclassified paths exercise both apps.
     macos = any(not matches(path, PLATFORM_PATHS['iphone']) for path in relevant)
-    phone_paths = sorted({path for path in relevant if not matches(path, PLATFORM_PATHS['macos'])})
-    tests, unmapped = set(), []
+    phone_paths = [path for path in relevant if not matches(path, PLATFORM_PATHS['macos'])]
+    test_reasons, unmapped, full_reasons = {}, [], []
+
+    def select(methods, reason):
+        for method in sorted(set(methods)):
+            test_reasons.setdefault(method, []).append(explanation(path, reason))
+
     for path in phone_paths:
-        if path.startswith(PHONE_DIRECTORY + '/') and changed_tests:
-            tests.update(changed_tests)
+        if matches(path, PHONE_TEST_PATHS):
+            methods, reason = (phone_test_changes or {}).get(path, (
+                (), 'The iPhone UI test file or configuration changed without a scenario-level source comparison.'))
+            if reason:
+                full_reasons.append(explanation(path, reason))
+            else:
+                select(methods, 'The XCTest method was added or edited in this file.')
             continue
         for patterns, methods in PHONE_RULES:
-            if matches(path, patterns):
-                tests.update(methods)
+            pattern = next((item for item in patterns if fnmatchcase(path, item)), None)
+            if pattern:
+                select(methods, f'iPhone workflow mapping: {pattern}')
                 break
         else:
             unmapped.append(path)
-            tests.update(PHONE_SMOKE)
+            if matches(path, PHONE_RISK_PATHS):
+                full_reasons.append(explanation(path, 'No workflow mapping limits the impact of this iPhone or shared source path.'))
+            else:
+                select(PHONE_SMOKE, 'Unmapped repository path outside iPhone and shared sources; run baseline smoke coverage.')
     return {'macos': macos, 'iphone': bool(phone_paths),
             'macos_native': macos and any(not matches(path, MAC_APP_PATHS + PLATFORM_PATHS['iphone'])
                                          for path in relevant),
             'package': macos and any(matches(path, PACKAGE_PATHS) for path in relevant),
-            'iphone_tests': sorted(tests), 'iphone_unmapped': unmapped}
+            'iphone_tests': None if full_reasons else sorted(test_reasons), 'iphone_unmapped': unmapped,
+            'iphone_test_reasons': {} if full_reasons else dict(sorted(test_reasons.items())),
+            'iphone_full_reasons': full_reasons}
 
 
 def phone_methods(source):
@@ -246,12 +272,18 @@ def phone_methods(source):
 
 
 def changed_phone_methods(before, after):
+    if before is None or after is None:
+        return (), 'An iPhone UI test source file was added or removed; its effect cannot be limited to edited scenarios.'
     previous = phone_methods(before)
-    selected = {name for name, body in phone_methods(after).items() if previous.get(name) != body}
-    # Changes outside test methods can affect every test using the helpers.
-    if PHONE_METHOD.sub('', before) != PHONE_METHOD.sub('', after) or not selected:
-        selected.update(PHONE_SMOKE)
-    return selected
+    current = phone_methods(after)
+    if previous.keys() - current.keys():
+        return (), 'An XCTest method was removed or renamed; run all remaining scenarios.'
+    if PHONE_METHOD.sub('', before) != PHONE_METHOD.sub('', after):
+        return (), 'Source outside XCTest methods changed; shared setup or helpers may affect every scenario.'
+    selected = {name for name, body in current.items() if previous.get(name) != body}
+    if not selected:
+        return (), 'No edited XCTest methods could be isolated from the changed iPhone UI test file.'
+    return selected, None
 
 
 def changed_paths(base):
@@ -272,12 +304,12 @@ def suite_source(root=None):
     return '\n'.join(path.read_text() for path in sorted((root / PHONE_DIRECTORY).glob('*.swift')))
 
 
-def suite_at(revision):
-    paths = subprocess.check_output(
-        ['git', 'ls-tree', '-r', '--name-only', revision, '--', PHONE_DIRECTORY],
-        cwd=ROOT, text=True).splitlines()
-    return '\n'.join(subprocess.check_output(['git', 'show', f'{revision}:{path}'],
-                     cwd=ROOT, text=True) for path in sorted(paths) if path.endswith('.swift'))
+def suite_at(revision, paths):
+    present = subprocess.check_output(
+        ['git', '--literal-pathspecs', 'ls-tree', '-rz', '--name-only', revision, '--', *paths],
+        cwd=ROOT).decode().split('\0')
+    return {path: subprocess.check_output(['git', 'show', f'{revision}:{path}'], cwd=ROOT, text=True)
+            for path in present if path}
 
 
 def main():
@@ -293,14 +325,16 @@ def main():
     if args.base and args.paths:
         parser.error('Choose either --base or explicit paths.')
     paths = args.paths or ([] if args.full or args.package else changed_paths(args.base))
-    changed_tests = None
-    if any(path.startswith(PHONE_DIRECTORY + '/') for path in paths) and not args.paths:
+    test_paths = sorted(path for path in paths if path.startswith(PHONE_DIRECTORY + '/') and path.endswith('.swift'))
+    test_changes = {}
+    if test_paths and not (args.paths or args.full or args.package):
         if args.base:
-            before = subprocess.check_output(['git', 'merge-base', args.base, 'HEAD'], cwd=ROOT, text=True).strip()
-            after = suite_at('HEAD')
+            base = subprocess.check_output(['git', 'merge-base', args.base, 'HEAD'], cwd=ROOT, text=True).strip()
+            after = suite_at('HEAD', test_paths)
         else:
-            before = 'HEAD'
-            after = suite_source()
-        changed_tests = changed_phone_methods(suite_at(before), after)
+            base = 'HEAD'
+            after = {path: (ROOT / path).read_text() for path in test_paths if (ROOT / path).is_file()}
+        before = suite_at(base, test_paths)
+        test_changes = {path: changed_phone_methods(before.get(path), after.get(path)) for path in test_paths}
     print(json.dumps(plan(paths, full=args.full, package=args.package, platform=args.platform,
-                          changed_tests=changed_tests)))
+                          phone_test_changes=test_changes)))

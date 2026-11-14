@@ -67,7 +67,9 @@ struct PhoneSecurityDiscovery: View {
         }
       }
       .navigationTitle(L10n.text("Search online"))
+      #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
+      #endif
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(L10n.text("Cancel")) { dismiss() }
@@ -86,7 +88,9 @@ struct PhoneSecurityDiscovery: View {
             }.padding(16)
           }
           .navigationTitle(L10n.text("Add security"))
+          #if os(iOS)
           .navigationBarTitleDisplayMode(.inline)
+          #endif
         }
       }
     }

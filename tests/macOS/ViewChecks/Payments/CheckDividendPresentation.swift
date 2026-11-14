@@ -1,4 +1,6 @@
 import ReferenceCases
+import AppPresentation
+import PaymentsState
 @testable import CockpitApp
 import CoreGraphics
 import CoreText
@@ -58,6 +60,16 @@ import PortfolioPersistence
     throw CheckFailure(description: "Dividend transaction for XML verification is missing")
   }
   let id = booking.transactions[index].id
+  let dividend = booking.transactions[index]
+  let date = String(dividend.date.prefix(10))
+  let scoped = ReportAnalysisRequest(document: booking, scope: .account(dividend.ownerId),
+    options: OverviewOptions(date: date))
+  let (payments, options) = try paymentReport(scoped, mode: .dividends, gross: true)
+  let (clientPayments, _) = try paymentReport(ReportAnalysisRequest(
+    document: booking, scope: .client, options: OverviewOptions(date: date)), mode: .dividends, gross: true)
+  try require(clientPayments.entries.map(\.transactionId) == [id] && payments.entries.isEmpty
+    && options.accountId == dividend.ownerId && options.from == "2024-12-31",
+    "Client scope includes the dividend, while a cash-only report retains its opening and excludes it as income")
   booking.transactions[index].exDate = importedTime
   var imported = try parsePortfolioXML(exportPortfolioXML(booking))
   guard let importedIndex = imported.transactions.firstIndex(where: { $0.id == id }) else {

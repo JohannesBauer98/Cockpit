@@ -1,9 +1,7 @@
-import DesignSystem
 import AppContracts
-import AppInterface
+import DesignSystem
 import MarketDataState
 import PortfolioCore
-import PortfolioMarketData
 import SwiftUI
 
 package struct QuoteUpdateMenu: View {
@@ -54,7 +52,8 @@ package struct QuoteUpdateMenu: View {
 }
 
 package struct SelectionQuoteUpdateMenu: View {
-  @ObservedObject package var model: FeatureModel
+  private let disabled: Bool
+  private let update: (Set<String>, QuoteUpdateMode) -> Void
   package let securities: [Security]
   package let title: String
   private let compact: Bool
@@ -65,7 +64,7 @@ package struct SelectionQuoteUpdateMenu: View {
     if !historical.isEmpty || !latest.isEmpty {
       QuoteUpdateMenu(
         historical: !historical.isEmpty, latest: !latest.isEmpty,
-        disabled: model.busy || model.quoteUpdating, title: title, compact: compact
+        disabled: disabled, title: title, compact: compact
       ) { mode in
         let candidates: [Security]
         switch mode {
@@ -73,13 +72,16 @@ package struct SelectionQuoteUpdateMenu: View {
         case .latest: candidates = latest
         case .both: candidates = historical + latest
         }
-        model.updateQuotes(securityIds: Set(candidates.map(\.id)), mode: mode)
+        update(Set(candidates.map(\.id)), mode)
       }
     }
   }
 
-  package init(model: FeatureModel, securities: [Security], title: String, compact: Bool = false) {
-    self.model = model
+  package init(securities: [Security], title: String, compact: Bool = false, disabled: Bool,
+    update: @escaping (Set<String>, QuoteUpdateMode) -> Void)
+  {
+    self.disabled = disabled
+    self.update = update
     self.securities = securities
     self.title = title
     self.compact = compact
@@ -87,26 +89,32 @@ package struct SelectionQuoteUpdateMenu: View {
 }
 
 package struct QuoteUpdateProgress: View {
-  @ObservedObject package var model: FeatureModel
+  private let updating: Bool
+  private let progress: Int
+  private let total: Int
+  private let cancel: () -> Void
 
   package var body: some View {
-    if model.quoteUpdating {
+    if updating {
       Panel {
         HStack(spacing: 12) {
-          ProgressView(value: Double(model.quoteProgress), total: Double(max(1, model.quoteTotal)))
+          ProgressView(value: Double(progress), total: Double(max(1, total)))
             .accessibilityLabel(L10n.text("Fetching quotes"))
           Text(
             L10n.text(
-              "%@ of %@ securities", String(model.quoteProgress), String(model.quoteTotal))
+              "%@ of %@ securities", String(progress), String(total))
           ).font(.caption)
             .monospacedDigit()
-          Button(L10n.text("Cancel"), action: model.cancelQuoteUpdate)
+          Button(L10n.text("Cancel"), action: cancel)
         }.padding(12)
       }
     }
   }
 
-  package init(model: FeatureModel) {
-    self.model = model
+  package init(updating: Bool, progress: Int, total: Int, cancel: @escaping () -> Void) {
+    self.updating = updating
+    self.progress = progress
+    self.total = total
+    self.cancel = cancel
   }
 }

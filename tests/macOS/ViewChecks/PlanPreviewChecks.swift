@@ -30,6 +30,15 @@ import PortfolioCore
   var counter = 0
   let generated = try generatePlanTransactions(document, planId: plan.id, until: calendar.next) { counter += 1; return "generated-\(counter)" }
   try expect(generated.dates == preview.dates, "Preview and generated transactions use identical calendar")
+  var committed = document
+  try preview.apply(to: &committed, requireTransactions: true)
+  let linked = committed.transactions.filter { $0.ownerType == "portfolio" }
+  try expect(committed.plans[0].transactionIds == linked.map(\.id) && linked.count == 1
+    && committed.transactions.count == 2, "The reviewed run saves both legs and links the purchase to the plan")
+  let priorRun = committed
+  var rejected = false
+  do { try preview.apply(to: &committed, requireTransactions: true) } catch { rejected = true }
+  try expect(rejected && committed == priorRun, "The same reviewed run cannot create duplicate transactions")
   try expect(preview.isCurrent(document: document, identity: identity, revision: revision, databaseReady: true), "Fresh preview remains valid")
   try expect(!preview.isCurrent(document: document, identity: UUID(), revision: revision, databaseReady: true), "Other project identity rejected")
   try expect(!preview.isCurrent(document: document, identity: identity, revision: revision + 1, databaseReady: true), "Changed database revision rejected")

@@ -1,6 +1,7 @@
 import DesignSystem
 import AppContracts
 import AppInterface
+import DesktopPortfolioControls
 import Foundation
 import PortfolioCore
 import SwiftUI

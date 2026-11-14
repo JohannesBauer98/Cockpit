@@ -1,12 +1,14 @@
 import AppContracts
 import AppInterface
 import AppSession
+import PlanningState
 import PortfolioCore
 import PortfolioMarketData
 
 /// Binds the portable document session to the Mac composition's feature interface.
 @MainActor final class MacDocumentSessionDelegate: DocumentSessionDelegate {
   weak var model: FeatureModel?
+  weak var planning: PlanningStore?
 
   var error: String? {
     get { model?.error }
@@ -41,11 +43,11 @@ import PortfolioMarketData
     set { model?.selection = newValue }
   }
   var cancelDocumentOperations: (() -> Void)? { model?.cancelDocumentOperations }
-  func startPlanClock() { model?.startPlanClock() }
-  func stopPlanClock() { model?.stopPlanClock() }
+  func startPlanClock() { planning?.startPlanClock() }
+  func stopPlanClock() { planning?.stopPlanClock() }
   func confirmLeavingDatabase() -> Bool { model?.confirmLeavingDatabase() ?? false }
   func refresh() { model?.refresh() }
   func updateExchangeRates() { model?.updateExchangeRates() }
   func saveMarketDataActivity() { model?.saveMarketDataActivity() }
-  func runDuePlans() { model?.runDuePlans() }
+  func runDuePlans() { planning?.runDuePlans() }
 }

@@ -226,6 +226,7 @@ extension CockpitPhoneUITests {
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
     assertJournalAmount("24,78", in: app)
+    tap(app.buttons["Back"], in: app)
     tap(app.buttons["phone.journal.reset-filters"], in: app)
     XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("All accounts & portfolios"))
     XCTAssertFalse(app.buttons["phone.journal.reset-filters"].exists)

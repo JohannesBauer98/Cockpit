@@ -1,12 +1,15 @@
+import AnalysisState
 import AppContracts
-import AppInterface
-import DesktopComponents
+import DesignSystem
+import DesktopPortfolioControls
 import Foundation
 import PortfolioCore
 import SwiftUI
 
-package struct OverviewPage: View {
-  @ObservedObject package var model: FeatureModel
+package struct OverviewPage<Document: ObservableObject & DocumentReading>: View {
+  @ObservedObject private var reading: Document
+  @ObservedObject private var settings: ReportSettings
+  @ObservedObject private var calculator: OverviewCalculator
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
@@ -17,16 +20,18 @@ package struct OverviewPage: View {
   package let onAllocation: () -> Void
 
   package var body: some View {
-    let overview = previewsReportLoading ? nil : model.overview
-    let isLoading = previewsReportLoading || (model.busy && overview == nil)
-    let currency = overview?.baseCurrency ?? model.document.baseCurrency
-    let firstAction = FirstBookingAction(model.document)
+    let document = reading.document
+    // AppShell refreshes this result in client scope when Overview is active.
+    let overview = previewsReportLoading ? nil : calculator.overview
+    let isLoading = previewsReportLoading || (calculator.busy && overview == nil)
+    let currency = overview?.baseCurrency ?? document.baseCurrency
+    let firstAction = FirstBookingAction(document)
     PageTitle(L10n.text("Overview"), L10n.text("Assets, holdings and performance."))
     if let firstAction {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
           PanelTitle(title: L10n.text("Portfolio Value Over Time"), subtitle: nil) {
-            PeriodPicker(model: model)
+            PeriodPicker(settings: settings)
           }
           EmptyPanel(
             title: L10n.text("Your First Portfolio Overview"),
@@ -46,7 +51,7 @@ package struct OverviewPage: View {
                     ? L10n.text("Create account") : L10n.text("Record Deposit"),
                   systemImage: firstAction == .addAccount ? "building.columns" : "plus")
               }
-              if model.document.portfolios.isEmpty {
+              if document.portfolios.isEmpty {
                 Button(L10n.text("Create Portfolio"), action: onAddPortfolio)
               }
             }
@@ -57,7 +62,7 @@ package struct OverviewPage: View {
       }
       positions(overview?.holdings ?? [])
     } else {
-      OverviewHistoryPanel(model: model, overview: overview, currency: currency)
+      OverviewHistoryPanel(settings: settings, overview: overview, currency: currency, isLoading: isLoading)
       DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(minimum: 132), spacing: 12), count: 3),
@@ -98,11 +103,12 @@ package struct OverviewPage: View {
         positions([])
       }
     }
-    DataWarnings(title: L10n.text("Import notes"), messages: model.document.warnings)
+    DataWarnings(title: L10n.text("Import notes"), messages: document.warnings)
   }
 
   private func positions(_ holdings: [Holding], isLoading: Bool = false) -> some View {
-    let visible = visibility.visibleHoldings(holdings, in: model.document)
+    let document = reading.document
+    let visible = visibility.visibleHoldings(holdings, in: document)
     return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
@@ -119,18 +125,21 @@ package struct OverviewPage: View {
           ], rowCount: 8, rowHeight: 37, maxHeight: 310)
         } else {
           HoldingsTable(
-            holdings: holdings, document: model.document, onSecurity: onSecurity)
+            holdings: holdings, document: document, onSecurity: onSecurity)
         }
       }
     }
   }
 
   package init(
-    model: FeatureModel, onSecurity: @escaping (String) -> Void, onImport: @escaping () -> Void,
+    document: Document, settings: ReportSettings, calculator: OverviewCalculator,
+    onSecurity: @escaping (String) -> Void, onImport: @escaping () -> Void,
     onFirstBooking: @escaping () -> Void, onAddPortfolio: @escaping () -> Void,
     onAllPositions: @escaping () -> Void, onAllocation: @escaping () -> Void
   ) {
-    self.model = model
+    reading = document
+    self.settings = settings
+    self.calculator = calculator
     self.onSecurity = onSecurity
     self.onImport = onImport
     self.onFirstBooking = onFirstBooking
@@ -140,16 +149,22 @@ package struct OverviewPage: View {
   }
 }
 
-package struct OverviewHistoryPanel: View {
-  @ObservedObject package var model: FeatureModel
-  @Environment(\.previewsReportLoading) private var previewsReportLoading
-  package let overview: Overview?
-  package let currency: String
+private struct OverviewHistoryPanel: View {
+  @ObservedObject private var settings: ReportSettings
+  private let overview: Overview?
+  private let currency: String
+  private let isLoading: Bool
   @State private var showsReturn = false
-  private var isLoading: Bool { previewsReportLoading || (model.busy && overview == nil) }
   private let chartHeight: CGFloat = 200
 
-  package var body: some View {
+  init(settings: ReportSettings, overview: Overview?, currency: String, isLoading: Bool) {
+    self.settings = settings
+    self.overview = overview
+    self.currency = currency
+    self.isLoading = isLoading
+  }
+
+  var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 13) {
         ChartPanelHeader {
@@ -182,7 +197,7 @@ package struct OverviewHistoryPanel: View {
             .lineLimit(1).minimumScaleFactor(0.65)
         }
         Text(L10n.text("As of %@ · %@",
-          WorkbenchFormat.dayLabel(overview?.date ?? WorkbenchFormat.iso(model.valuationDate)), currency))
+          WorkbenchFormat.dayLabel(overview?.date ?? WorkbenchFormat.iso(settings.valuationDate)), currency))
           .font(.caption).foregroundStyle(.secondary)
       }.accessibilityElement(children: .combine)
       Divider().frame(height: 64)
@@ -193,7 +208,7 @@ package struct OverviewHistoryPanel: View {
             .font(.system(size: 32, weight: .semibold)).monospacedDigit()
             .foregroundStyle(WorkbenchFormat.percentColor(overview?.twr))
         }
-        Text(L10n.text("%@ · time-weighted (TTWROR)", model.period.title))
+        Text(L10n.text("%@ · time-weighted (TTWROR)", settings.period.title))
           .font(.caption).foregroundStyle(.secondary)
       }.accessibilityElement(children: .combine)
     }
@@ -203,19 +218,13 @@ package struct OverviewHistoryPanel: View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: 8) {
         OverviewChartMetricPicker(showsReturn: $showsReturn).fixedSize()
-        PeriodPicker(model: model)
+        PeriodPicker(settings: settings)
       }
       VStack(alignment: .leading, spacing: 8) {
         OverviewChartMetricPicker(showsReturn: $showsReturn)
-        PeriodPicker(model: model)
+        PeriodPicker(settings: settings)
       }
     }
-  }
-
-  package init(model: FeatureModel, overview: Overview? = nil, currency: String) {
-    self.model = model
-    self.overview = overview
-    self.currency = currency
   }
 }
 

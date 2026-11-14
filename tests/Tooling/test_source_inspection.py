@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.cockpit_tools.verification import source_inspection as inspect
+from tools.cockpit_tools.verification import compatibility, source_inspection as inspect
 
 
 class SourceInspectionTests(unittest.TestCase):
@@ -41,20 +41,82 @@ class SourceInspectionTests(unittest.TestCase):
         self.assertEqual(inspect.format_arguments('%@ / %lld'), {1: '@', 2: 'lld'})
         self.assertEqual(inspect.format_arguments('%2$lld / %1$@'), {1: '@', 2: 'lld'})
         self.assertEqual(inspect.format_arguments('100%%'), {})
+        self.assertEqual(inspect.format_arguments('100% and 100 % liegen'), {})
+        self.assertEqual(inspect.format_arguments('%%%d', strict=True), {1: 'd'})
         self.assertNotEqual(inspect.format_arguments('%@'), inspect.format_arguments('%d'))
 
-    def test_compatibility_surface_can_shrink_but_cannot_grow(self):
+    def test_localizations_allow_literal_percent_but_reject_wrong_argument(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            table = root / 'src/Shared/App/AppContracts/Resources/de.lproj/Localizable.strings'
+            table.parent.mkdir(parents=True)
+            plain = '"Up to 100% and more" = "Bis 100 %";\n'
+            key = '%@ of %lld: 100%%'
+            for translation in ('%2$lld von %1$@: 100 %%', '%@ von %lld: 100 Prozent'):
+                with self.subTest(translation=translation):
+                    table.write_text(plain + f'"{key}" = "{translation}";')
+                    self.assertEqual(inspect.localization_errors(root), [])
+            for translation, error in (
+                ('%2$d von %1$@: 100 %%', 'format arguments differ'),
+                ('%2$lld von %1$@: 100 %', 'unescaped percent'),
+                ('%1$@ von %lld: 100 %%', 'mixed positional and sequential'),
+            ):
+                with self.subTest(translation=translation):
+                    table.write_text(plain + f'"{key}" = "{translation}";')
+                    errors = inspect.localization_errors(root)
+                    self.assertEqual(len(errors), 1)
+                    self.assertIn(error, errors[0])
+            table.write_text('"%@ of 100%" = "%@ von 100 %%";')
+            self.assertIn('unescaped percent', inspect.localization_errors(root)[0])
+
+    def test_compatibility_detects_class_attributes_and_named_setters(self):
+        original = '''@available(macOS 14.0, *) @MainActor open class FeatureModel {
+  package var amount: Int {
+    get { 0 }
+  }
+}
+'''
+        wrapped = original.replace(' @MainActor open', '\n@MainActor\nopen')
+        signatures = compatibility.declaration_surface(original)
+        self.assertEqual(signatures, compatibility.declaration_surface(wrapped))
+        self.assertNotEqual(signatures, compatibility.declaration_surface(wrapped.replace('@MainActor\n', '')))
+        named_setter = wrapped.replace('get { 0 }', 'get { 0 }\n    set(newAmount) { save(newAmount) }')
+        self.assertIn('package var amount : Int { get set }', compatibility.declaration_surface(named_setter))
+        self.assertNotEqual(signatures, compatibility.declaration_surface(named_setter))
+        self.assertEqual(compatibility.declaration_surface(named_setter),
+                         compatibility.declaration_surface(named_setter.replace('set(newAmount)', 'set')))
+        implicit_getter = wrapped.replace('get { 0 }', 'compute()\n    set(value) { save(value) }\n    return 0')
+        self.assertIn('package var amount : Int', compatibility.declaration_surface(implicit_getter))
+
+    def test_compatibility_records_methods_types_and_extensions(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             model = root / 'src/macOS/AppInterface/FeatureModel.swift'
             baseline = root / 'tools/cockpit_tools/verification/compatibility-surface.json'
             model.parent.mkdir(parents=True)
             baseline.parent.mkdir(parents=True)
-            baseline.write_text(json.dumps({'properties': ['document', 'oldCallback']}))
-            model.write_text('package var document: Document\n')
-            self.assertEqual(inspect.compatibility_errors(root), [])
-            model.write_text('package var newCallback: (() -> Void)?\n')
-            self.assertTrue(inspect.compatibility_errors(root))
+            original = '''@MainActor open class FeatureModel {
+  package var document: Document
+  @discardableResult
+  package func prepare(
+    from date: Date? = nil
+  ) throws -> Report
+  { Report(date) }
+}
+'''
+            signatures = compatibility.declaration_surface(original)
+            baseline.write_text(json.dumps({'declarations': sorted(signatures)}))
+            model.write_text(original.replace('Report(date)', 'newReport(date)'))
+            self.assertEqual(compatibility.errors(root), [])
+            for before, after in [('-> Report', '-> String'), ('var document: Document', 'var document: Int'),
+                                  ('  package var document: Document\n', ''), ('  package var document: Document',
+                                   '  package var document: Document\n  package func newMethod() {}')]:
+                with self.subTest(after=after):
+                    model.write_text(original.replace(before, after))
+                    self.assertTrue(compatibility.errors(root))
+            model.write_text(original)
+            (model.parent / 'Extension.swift').write_text('extension AppInterface.FeatureModel { func other() {} }')
+            self.assertTrue(any('extensions' in message for message in compatibility.errors(root)))
 
 
 if __name__ == '__main__':

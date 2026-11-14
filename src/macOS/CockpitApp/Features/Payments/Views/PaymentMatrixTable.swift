@@ -1,6 +1,6 @@
 import PaymentsState
 import AppContracts
-import DesktopComponents
+import DesignSystem
 import Foundation
 import PortfolioCore
 import SwiftUI

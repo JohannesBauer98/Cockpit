@@ -1,5 +1,10 @@
 # DesktopComponents
 
-Reusable Mac portfolio editors, quote controls, ledger tables and file panels.
-DesignSystem supplies generic UI primitives. Feature modules depend on this target
-without importing one another. Shared workflow behavior belongs below this layer.
+Reusable Mac portfolio editors and file panels, including adapters for legacy
+screens that use AppInterface. DesignSystem supplies generic UI primitives.
+
+`DesktopPortfolioControls` is a separate target in [PortfolioControls](PortfolioControls).
+It contains domain-aware views with explicit inputs for reports, quotes, planning
+and transaction presentation. Migrated features import that target directly.
+DesktopComponents re-exports it for legacy callers and supplies their convenience
+initializers locally. Shared workflow behavior belongs below both targets.

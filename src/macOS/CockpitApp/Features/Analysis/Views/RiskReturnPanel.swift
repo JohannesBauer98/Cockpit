@@ -1,17 +1,21 @@
 import AnalysisState
 import AppContracts
-import AppInterface
+import AppPresentation
 import Charts
-import DesktopComponents
+import DesignSystem
+import DesktopPortfolioControls
 import PortfolioCore
 import SwiftUI
 
-package struct RiskReturnPanel: View {
-  @ObservedObject package var model: FeatureModel
+struct RiskReturnPanel<Document: ObservableObject & DocumentReading>: View {
+  @ObservedObject private var reading: Document
+  @ObservedObject private var settings: ReportSettings
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
-  package let portfolioRisk: RiskMetrics
-  package let onSecurity: (String) -> Void
+  private let overview: Overview?
+  private let isCalculatingOverview: Bool
+  private let portfolioRisk: RiskMetrics
+  private let onSecurity: (String) -> Void
   @State private var returns: RiskReturnMetric = .twr
   @State private var measure: RiskMeasure = .volatility
   @State private var includeSecurities = true
@@ -22,21 +26,22 @@ package struct RiskReturnPanel: View {
   @State private var selection = ChartSelection<String>()
 
   private var benchmarks: [Security] {
-    visibility.securities(in: model.document).filter { !$0.prices.isEmpty }
+    visibility.securities(in: reading.document).filter { !$0.prices.isEmpty }
   }
   private var selectedBenchmark: String {
     benchmarks.contains { $0.id == benchmarkId } ? benchmarkId : ""
   }
   private var key: AnalysisKey {
     AnalysisKey(
-      model,
+      reading, options: settings.options, scope: settings.reportScopeSelection,
       selection: "\(includeSecurities)/\(selectedBenchmark)/\(visibility.includes(retired: true))")
   }
   private var pending: Bool { completed != key }
 
-  package var body: some View {
-    let portfolio = model.overview.map { overview in
-      RiskReturnSeries.portfolio(overview, name: model.reportScopeTitle, risk: portfolioRisk)
+  var body: some View {
+    let portfolio = overview.map { overview in
+      RiskReturnSeries.portfolio(overview,
+        name: settings.reportScopeSelection.title(in: reading.document), risk: portfolioRisk)
     }
     let series = [portfolio].compactMap { $0 } + comparisons.series
     let points = series.compactMap { $0.point(returns: returns, measure: measure) }
@@ -59,10 +64,10 @@ package struct RiskReturnPanel: View {
               Divider()
               comparisonControls
             }
-            PeriodPicker(model: model)
+            PeriodPicker(settings: settings)
           }
         }
-        if pending || model.busy {
+        if pending || isCalculatingOverview {
           ChartLoadingPlaceholder(height: RiskReturnChart.plotHeight)
         } else if points.isEmpty {
           EmptyPanel(
@@ -114,12 +119,13 @@ package struct RiskReturnPanel: View {
 
   private func load() async {
     let key = key
-    let request = ReportAnalysisRequest(model)
+    let request = ReportAnalysisRequest(document: reading.document, scope: key.scope, options: key.options)
     let includeSecurities = includeSecurities
     let benchmarkId = optional(selectedBenchmark)
-    let securityIDs = visibility.visibleSecurityIDs(in: model.document)
+    let securityIDs = visibility.visibleSecurityIDs(in: reading.document)
+    let result: RiskReturnComparisons
     do {
-      comparisons = try await calculateReport {
+      result = try await calculateReport {
         let context = try request.prepare()
         return loadRiskReturnComparisons(
           context.document, options: reportOptionsWithStart(context),
@@ -127,10 +133,11 @@ package struct RiskReturnPanel: View {
           securityIDs: securityIDs)
       }
     } catch {
-      guard !Task.isCancelled else { return }
-      comparisons = RiskReturnComparisons(warnings: [error.localizedDescription])
+      result = RiskReturnComparisons(warnings: [error.localizedDescription])
     }
-    if !Task.isCancelled { completed = key }
+    guard !Task.isCancelled, key == self.key else { return }
+    comparisons = result
+    completed = key
   }
 
   private func table(_ points: [RiskReturnPoint]) -> some View {
@@ -170,10 +177,14 @@ package struct RiskReturnPanel: View {
       .frame(height: tableHeight(points.count, rowHeight: 26, maxHeight: 245))
   }
 
-  package init(
-    model: FeatureModel, portfolioRisk: RiskMetrics, onSecurity: @escaping (String) -> Void
+  init(
+    document: Document, settings: ReportSettings, overview: Overview?, isCalculatingOverview: Bool,
+    portfolioRisk: RiskMetrics, onSecurity: @escaping (String) -> Void
   ) {
-    self.model = model
+    reading = document
+    self.settings = settings
+    self.overview = overview
+    self.isCalculatingOverview = isCalculatingOverview
     self.portfolioRisk = portfolioRisk
     self.onSecurity = onSecurity
   }

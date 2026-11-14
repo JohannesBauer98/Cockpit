@@ -1,3 +1,4 @@
+import AnalysisState
 import AppCharts
 import AppContracts
 import AppPresentation
@@ -68,10 +69,7 @@ struct PhoneBenchmark: View {
       guard !query.id.isEmpty else { return }
       let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
       do {
-        let result = try await calculateReport {
-          let context = try request.prepare()
-          return try calculateBenchmark(context.document, securityId: query.id, options: reportOptionsWithStart(context))
-        }
+        let result = try await calculateReport { try benchmarkReport(request, securityId: query.id) }
         guard !Task.isCancelled else { return }
         comparison = result
         error = nil

@@ -97,7 +97,9 @@ struct PhoneDashboardEditor: View {
               PhoneDashboardWidgets(dashboard: draft, onSecurity: { _ in }).padding(16)
             }
             .navigationTitle(L10n.text("Preview"))
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar { Button(L10n.text("Done")) { presented = nil } }
           }
         case .library(let index):
@@ -255,8 +257,10 @@ struct PhoneDashboardEditor: View {
             profilePath = []
           })
           .navigationTitle(L10n.text("Chart Profiles"))
+          #if os(iOS)
           .navigationBarTitleDisplayMode(.inline)
           .navigationBarBackButtonHidden()
+          #endif
           .toolbar {
             ToolbarItem(placement: .cancellationAction) {
               Button(L10n.text("Cancel")) { profilePath = [] }

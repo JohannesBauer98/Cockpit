@@ -77,6 +77,16 @@ class DevelopmentTests(unittest.TestCase):
         simulator = step.call_args_list[1].args[1][1:]
         self.assertEqual(simulator, ['tools/test-phone.py', '--create', '--selection-json', 'null'])
 
+    def test_affected_full_phone_selection_reports_the_reason_and_passes_null(self):
+        path = 'src/iOS/CockpitPhoneUI/AppShell/PhoneModel.swift'
+        with patch.object(dev, 'run_step') as step:
+            dev.run(['verify', path])
+        simulator = step.call_args_list[1].args[1][1:]
+        self.assertEqual(simulator, ['tools/test-phone.py', '--create', '--selection-json', 'null'])
+        output = dev.sys.stdout.getvalue()
+        self.assertIn('iPhone UI selection: full suite.', output)
+        self.assertIn(f'{json.dumps(path)}: No workflow mapping', output)
+
     def test_mac_only_does_not_verify_iphone_or_launch_by_default(self):
         with patch.object(dev, 'run_step') as step:
             dev.run(['verify', 'src/macOS/CockpitApp/AppShell/AppShell.swift'])

@@ -89,12 +89,10 @@ struct PhonePayments: View {
       let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
       do {
         let result = try await calculateReport {
-          let context = try request.prepare()
-          let options = reportOptionsWithStart(context)
+          let (payments, options) = try paymentReport(request, mode: query.mode, gross: query.gross)
           guard let from = options.from else {
             throw ViewInputError(L10n.text("The start of the reporting period is unknown."))
           }
-          let payments = try calculatePayments(context.document, options: options, mode: query.mode, gross: query.gross)
           return Result(payments: payments, from: from, to: options.date)
         }
         guard !Task.isCancelled else { return }

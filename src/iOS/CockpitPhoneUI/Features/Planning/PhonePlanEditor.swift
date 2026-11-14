@@ -15,14 +15,14 @@ struct PhonePlanEditor: View {
   let close: () -> Void
   let onDelete: () -> Void
 
-  init(original: InvestmentPlan?, stamp: DocumentStamp, launch: SecurityPlanLaunch? = nil,
+  init(original: InvestmentPlan?, stamp: DocumentStamp, launch: SecurityPlanLaunch? = nil, today: Date,
        close: @escaping () -> Void, onDelete: @escaping () -> Void) {
     self.original = original
     _stamp = State(initialValue: stamp)
     self.launch = launch
     self.close = close
     self.onDelete = onDelete
-    _draft = State(initialValue: InvestmentPlanFormDraft(original, initialSecurity: launch?.securityId))
+    _draft = State(initialValue: InvestmentPlanFormDraft(original, initialSecurity: launch?.securityId, today: today))
   }
 
   var body: some View {

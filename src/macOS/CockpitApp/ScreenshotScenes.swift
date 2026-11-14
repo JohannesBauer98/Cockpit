@@ -440,11 +440,23 @@ import SwiftUI
       model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
       if scene.id == "overview-custom-narrow" { model.period = .custom }
+      if ["overview-custom-narrow", "performance-income-controls"].contains(scene.id),
+        let account = document.accounts.first
+      {
+        // Overview keeps the client totals; the income report follows the saved account scope.
+        model.reportSettings.reportScopeSelection = .account(account.id)
+      }
       if scene.id.hasPrefix("payments-matrix") {
         model.valuationDate = formatter.date(from: "2025-06-30T12:00:00Z")!
       }
       if scene.id == "payments-matrix-short" {
         model.period = .quarter
+        // Compose the scoped-report controls with the same shared settings as the real page.
+        if let accountID = document.transactions.first(where: {
+          $0.type == "DIVIDENDS" && $0.ownerType == "account"
+        })?.ownerId {
+          model.reportScopeSelection = .account(accountID)
+        }
       }
       if scene.id.hasPrefix("readme-") {
         model.valuationDate = formatter.date(from: "2026-11-06T12:00:00Z")!

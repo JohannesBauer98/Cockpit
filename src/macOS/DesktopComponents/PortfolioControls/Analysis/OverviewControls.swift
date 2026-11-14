@@ -1,20 +1,21 @@
-import DesignSystem
+import AnalysisState
 import AppContracts
-import AppInterface
+import AppPresentation
+import DesignSystem
 import Foundation
 import PortfolioCore
 import SwiftUI
 
 package struct ReportScopePicker: View {
-  @ObservedObject package var model: FeatureModel
+  private let document: PortfolioDocument
+  @Binding private var scope: ReportScopeSelection
   @Environment(\.assetVisibility) private var visibility
   @State private var presented = false
 
   package var body: some View {
-    let document = model.document
     let portfolios = visibility.portfolios(in: document)
     let accounts = visibility.accounts(in: document)
-    let selection = model.reportScopeSelection
+    let selection = scope
     let hiddenSelection: Bool = switch selection {
     case .portfolio(let id): !portfolios.contains { $0.id == id }
     case .account(let id): !accounts.contains { $0.id == id }
@@ -33,16 +34,17 @@ package struct ReportScopePicker: View {
       .accessibilityLabel(L10n.text("Reporting Scope"))
       .accessibilityValue(selected.title + ", " + selected.detail)
       .popover(isPresented: $presented, arrowEdge: .bottom) {
-        ReportScopeMenu(document: document, scope: $model.reportScopeSelection) { presented = false }
+        ReportScopeMenu(document: document, scope: $scope) { presented = false }
       }
       .onChange(of: hiddenSelection, initial: true) { _, hidden in
-        if hidden { model.reportScopeSelection = .client }
+        if hidden { scope = .client }
       }
     }
   }
 
-  package init(model: FeatureModel) {
-    self.model = model
+  package init(document: PortfolioDocument, scope: Binding<ReportScopeSelection>) {
+    self.document = document
+    _scope = scope
   }
 }
 
@@ -160,21 +162,21 @@ package struct ReportScopeMenu: View {
 }
 
 package struct PeriodPicker: View {
-  @ObservedObject package var model: FeatureModel
+  @ObservedObject private var settings: ReportSettings
 
   package var body: some View {
     ChartPeriodControl(
-      period: $model.period, dates: min(model.customStartDate, model.valuationDate)...model.valuationDate
+      period: $settings.period, dates: min(settings.customStartDate, settings.valuationDate)...settings.valuationDate
     ) { dates in
-      model.valuationDate = dates.upperBound
-      model.customStartDate = dates.lowerBound
+      settings.valuationDate = dates.upperBound
+      settings.customStartDate = dates.lowerBound
     }
     .accessibilityIdentifier("report.period")
     .guidanceTarget("period")
   }
 
-  package init(model: FeatureModel) {
-    self.model = model
+  package init(settings: ReportSettings) {
+    self.settings = settings
   }
 }
 

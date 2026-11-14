@@ -10,7 +10,8 @@ Xcode with iOS support for the [iPhone app](../../src/iOS/README.md).
 
 The [repository execution policy](../../AGENTS.md#workflow) is authoritative.
 Commands below are manual entry points. Source-only checks are available with
-`python3 tools/dev.py inspect`; this does not compile Swift, launch apps, or run tests.
+`python3 tools/dev.py inspect`; this does not evaluate the SwiftPM manifest,
+compile Swift, launch apps, or run tests.
 
 ## Build and open an isolated session
 
@@ -84,15 +85,22 @@ for individual commands.
 Create a PascalCase feature directory under `src/macOS/CockpitApp/Features/`
 with State, Views and a local guide. Add a smoke suite under
 `tests/macOS/ViewChecks/`. SwiftPM discovers the feature target and test
-dependency. Compose the Mac screen in AppShell and add the equivalent iPhone
-workflow in CockpitPhoneUI. Pass DocumentReading/DocumentEditing to new state
-and use a test double for focused checks. Put shared workflow state in
+dependency. Add a required `desktopFeatureDependencies` row in `Package.swift`
+and list the directly used targets, including any portable state target.
+Follow the [desktop dependency rules](architecture.md#desktop-feature-dependencies).
+Compose the Mac screen in AppShell and add the equivalent iPhone workflow in
+CockpitPhoneUI. Pass `DocumentReading` or `DocumentEditing` to new state and
+use a test double for focused checks. Put shared workflow state in
 FeatureState, value formatting and editor rules in AppPresentation, and shared
 charts in AppCharts. Keep generic Mac controls in DesignSystem, domain-aware
 editors in DesktopComponents, and financial rules in Core. See the
 [change recipes](recipes.md) for importers, widgets and providers.
 
-Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
+Keep feature behavior out of `AppModel`. New and migrated features receive
+focused dependencies from AppShell and must not depend directly on
+`AppInterface`. For migrations, move shared controls to focused inputs before
+removing the feature's direct edge. The [migration plan](../plans/architecture-readiness.md#next-migrations-eight-direct-consumers)
+lists the remaining consumers and suitable manual checks.
 
 ## Related tasks
 

@@ -19,14 +19,14 @@ package struct InvestmentPlanFormDraft {
   package var autoGenerate: Bool
   private let original: InvestmentPlan?
 
-  package init(_ original: InvestmentPlan?, initialSecurity: String? = nil) {
+  package init(_ original: InvestmentPlan?, initialSecurity: String? = nil, today: Date = Date()) {
     self.original = original
     name = original?.name ?? ""
     type = original?.type ?? "PURCHASE_OR_DELIVERY"
     account = original?.accountId ?? ""
     portfolio = original?.portfolioId ?? ""
     security = original?.securityId ?? initialSecurity ?? ""
-    date = WorkbenchFormat.day(original?.start) ?? Date()
+    date = WorkbenchFormat.day(original?.start) ?? today
     let encoded = original?.interval ?? 1
     interval = encoded % 100
     weekly = encoded > 100

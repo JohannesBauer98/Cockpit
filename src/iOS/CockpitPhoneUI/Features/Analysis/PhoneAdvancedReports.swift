@@ -7,10 +7,16 @@ import SwiftUI
 struct PhonePlanRun: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
-  @State private var until = Date()
+  @State private var until: Date
   @State private var preview: PlanPreviewSnapshot?
   let id: String
   let close: () -> Void
+
+  init(id: String, today: Date, close: @escaping () -> Void) {
+    self.id = id
+    _until = State(initialValue: today)
+    self.close = close
+  }
 
   var body: some View {
     if let plan = model.document.plans.first(where: { $0.id == id }) {
@@ -37,6 +43,7 @@ struct PhonePlanRun: View {
       }
     }
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
+      .onChange(of: model.stamp) { preview = nil }
       .onAppear {
         if model.isPreview { until = model.valuationDate; check() }
       }
@@ -54,15 +61,7 @@ struct PhonePlanRun: View {
       model.session.requireCurrentDocument(DocumentStamp(identity: preview.identity, revision: preview.revision))
     else { return }
     if model.session.updateDocument("Sparplanbuchungen erzeugt", statusMessage: nil, { document in
-      guard let index = document.plans.firstIndex(where: { $0.id == id }) else {
-        throw ViewInputError(L10n.text("The investment plan is missing."))
-      }
-      let result = try generatePlanTransactions(document, planId: id, until: preview.until, allocateId: { UUID().uuidString })
-      guard result.dates == preview.dates, !result.transactions.isEmpty else {
-        throw ViewInputError(L10n.text("The due dates changed. Check them again."))
-      }
-      document.transactions += result.transactions
-      document.plans[index].transactionIds = result.planTransactionIds
+      try preview.apply(to: &document, requireTransactions: true)
     }) { close() }
   }
 }

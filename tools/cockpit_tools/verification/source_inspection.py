@@ -4,14 +4,16 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from .. import ROOT
-from . import app_boundaries
+from . import app_boundaries, compatibility
 
 LINK = re.compile(r'\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+"[^"]*")?\)')
 CODE_PATH = re.compile(r'\x60((?:src|tests|tools|docs|\.github)/[^\x60\s]+)\x60')
 STRING = r'"(?:\\.|[^"\\])*"'
 ENTRY = re.compile(rf'({STRING})\s*=\s*({STRING})\s*;')
 TRIVIA = re.compile(r'(?:\s+|/\*[\s\S]*?\*/|//[^\n]*(?:\n|$))+')
-FORMAT = re.compile(r'%(?:(\d+)\$)?[-+#0 ]*(?:\d+)?(?:\.\d+)?(hh|ll|[hljztL])?([@diuoxXfFeEgGaAcCsSp])')
+# Cockpit templates use explicit widths and precision, but never the ambiguous
+# space flag: in localized prose, "% and" and "% liegen" are literal percents.
+FORMAT = re.compile(r'%%|%(?:(\d+)\$)?[-+#0]*(?:\d+)?(?:\.\d+)?(hh|ll|[hljztL])?([@diuoxXfFeEgGaAcCsSp])|%')
 
 
 def maintained_guides(root):
@@ -71,15 +73,27 @@ def read_strings(path):
     return entries
 
 
-def format_arguments(value):
+def format_arguments(value, *, strict=False):
     slots, sequential = {}, 0
-    for match in FORMAT.finditer(value.replace('%%', '')):
+    uses_positions = set()
+    for match in FORMAT.finditer(value):
+        if match[0] == '%%':
+            continue
+        if match[0] == '%':
+            if strict:
+                raise ValueError('unescaped percent or unsupported format specifier')
+            continue
         sequential += 1
         index = int(match[1]) if match[1] else sequential
+        uses_positions.add(match[1] is not None)
+        if strict and index == 0:
+            raise ValueError('format argument positions start at 1')
         kind = (match[2] or '') + match[3]
         if index in slots and slots[index] != kind:
             raise ValueError(f'Inconsistent argument types in {value}')
         slots[index] = kind
+    if strict and len(uses_positions) > 1:
+        raise ValueError('mixed positional and sequential format arguments')
     return slots
 
 
@@ -89,35 +103,26 @@ def localization_errors(root):
     for path in sorted(directory.glob('*.lproj/*.strings')):
         try:
             entries = read_strings(path)
-            for key, value in entries.items():
-                expected = format_arguments(key)
-                if expected and expected != format_arguments(value):
-                    errors.append(f'{path.relative_to(root)}: format arguments differ for {key}')
-        except (ValueError, json.JSONDecodeError) as error:
+        except ValueError as error:
             errors.append(str(error))
+            continue
+        for key, value in entries.items():
+            try:
+                expected = format_arguments(key)
+                if expected and format_arguments(key, strict=True) != format_arguments(value, strict=True):
+                    raise ValueError('format arguments differ')
+            except ValueError as error:
+                errors.append(f'{path.relative_to(root)}: {error} for {key}')
     return errors
-
-
-def compatibility_symbols(source):
-    return set(re.findall(r'^\s*(?:@Published\s+)?package (?:var|let) (\w+)', source, re.M))
-
-
-def compatibility_errors(root):
-    model = root / 'src/macOS/AppInterface/FeatureModel.swift'
-    if not model.is_file():
-        return []
-    baseline = root / 'tools/cockpit_tools/verification/compatibility-surface.json'
-    allowed = set(json.loads(baseline.read_text())['properties'])
-    added = compatibility_symbols(model.read_text()) - allowed
-    return [f'FeatureModel compatibility surface grew: {", ".join(sorted(added))}'] if added else []
 
 
 def main():
     from ..generation import check_registry, pdf_registry, view_registry
     from ..reference import catalog
-    errors = documentation_errors(ROOT) + localization_errors(ROOT) + compatibility_errors(ROOT)
+    errors = documentation_errors(ROOT) + localization_errors(ROOT) + compatibility.errors(ROOT)
     try:
         names = app_boundaries.validate()
+        app_boundaries.validate_feature_declarations(ROOT, names)
     except ValueError as error:
         errors.append(str(error))
         names = []

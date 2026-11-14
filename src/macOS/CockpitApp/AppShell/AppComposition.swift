@@ -21,6 +21,7 @@ import PortfolioPersistence
       fileDialogs.confirmXMLReplacement(imported, from: url)
     }
     documentSessionDelegate.model = self
+    documentSessionDelegate.planning = planningStore
     documentSession.model = documentSessionDelegate
     documentSession.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
@@ -43,7 +44,7 @@ import PortfolioPersistence
     ppAccountSession.model = self
     ppAccountSession.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
-    planningStore.model = self
+    planningStore.model = documentSession
     planningStore.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
     reportSettings.didChange = { [weak self] in self?.refresh() }
@@ -124,8 +125,6 @@ import PortfolioPersistence
       try reportSettings.reportScopeSelection.prepare(in: documentSession.document,
         options: override ?? reportSettings.options)
     }
-    handleStartPlanClock = { [planningStore] in planningStore.startPlanClock() }
-    handleStopPlanClock = { [planningStore] in planningStore.stopPlanClock() }
     handleSetPendingImportDraft = { [documentSession] pending, source, identity in
       documentSession.setPendingImportDraft(pending, source: source, for: identity)
     }
@@ -225,7 +224,6 @@ import PortfolioPersistence
     }
     handleCancelPPSignIn = { [ppAccountSession] in ppAccountSession.cancelPPSignIn() }
     handleSignOutOfPP = { [ppAccountSession] in ppAccountSession.signOutOfPP() }
-    handleRunDuePlans = { [planningStore] in planningStore.runDuePlans() }
     handleDuplicateImportIds = { [importStore] preview in importStore.duplicateImportIds(preview) }
     handleCommitSecurityCSV = { [importStore] preview, expectedRevision, expectedIdentity in
       importStore.commitSecurityCSV(

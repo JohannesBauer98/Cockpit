@@ -1,15 +1,18 @@
 import PaymentsState
+import AnalysisState
 import AppContracts
-import AppInterface
+import AppPresentation
 import AppKit
-import DesktopComponents
+import DesignSystem
+import DesktopPortfolioControls
 import Foundation
 import PortfolioCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-package struct PaymentsPage: View {
-  @ObservedObject package var model: FeatureModel
+package struct PaymentsPage<Document: ObservableObject & DocumentEditing>: View {
+  @ObservedObject private var model: Document
+  @ObservedObject private var settings: ReportSettings
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let edit: (PortfolioCore.Transaction) -> Void
@@ -30,16 +33,20 @@ package struct PaymentsPage: View {
   @State private var error: String?
 
   package init(
-    model: FeatureModel, edit: @escaping (PortfolioCore.Transaction) -> Void,
+    document: Document, settings: ReportSettings, edit: @escaping (PortfolioCore.Transaction) -> Void,
     onSecurity: @escaping (String) -> Void, showsMatrix: Bool = false
   ) {
-    self.model = model
+    self.model = document
+    self.settings = settings
     self.edit = edit
     self.onSecurity = onSecurity
     _view = State(initialValue: showsMatrix ? .matrix : .chart)
   }
 
-  private var key: AnalysisKey { AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)") }
+  private var key: AnalysisKey {
+    AnalysisKey(model, options: settings.options, scope: settings.reportScopeSelection,
+      selection: "\(mode.rawValue)/\(gross)")
+  }
   private var pending: Bool { completed != key }
 
   private enum Presentation: String, CaseIterable, Identifiable {
@@ -55,7 +62,7 @@ package struct PaymentsPage: View {
       title: L10n.text("Payments"),
       subtitle: L10n.text("Income, costs and savings in the selected period.")
     ) {
-      ReportScopePicker(model: model)
+      ReportScopePicker(document: model.document, scope: $settings.reportScopeSelection)
     }
     ViewThatFits(in: .horizontal) {
       HStack(spacing: 8) {
@@ -110,7 +117,7 @@ package struct PaymentsPage: View {
     if mode.usesGross {
       Toggle(L10n.text("Gross"), isOn: $gross).help(L10n.text("Income before fees and taxes"))
     }
-    PeriodPicker(model: model)
+    PeriodPicker(settings: settings)
   }
 
   @ViewBuilder private var controls: some View {
@@ -248,29 +255,22 @@ package struct PaymentsPage: View {
 
   private func load() async {
     let key = key
-    let request = ReportAnalysisRequest(model)
+    let request = ReportAnalysisRequest(document: model.document, scope: key.scope, options: key.options)
     let mode = mode
     let gross = gross
     error = nil
     do {
-      let (calculated, options) = try await calculateReport {
-        let context = try request.prepare()
-        let options = reportOptionsWithStart(context)
-        return (
-          try calculatePayments(context.document, options: options, mode: mode, gross: gross),
-          options
-        )
-      }
+      let (calculated, options) = try await calculateReport { try paymentReport(request, mode: mode, gross: gross) }
+      guard !Task.isCancelled, key == self.key else { return }
       report = calculated
       reportOptions = options
       previousPage = 0
     } catch let failure {
-      if !Task.isCancelled {
-        error = failure.localizedDescription
-        report = nil
-      }
+      guard !Task.isCancelled, key == self.key else { return }
+      error = failure.localizedDescription
+      report = nil
     }
-    if !Task.isCancelled { completed = key }
+    completed = key
   }
 
   private func chartPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
@@ -409,14 +409,5 @@ package struct PaymentsPage: View {
       try matrix.csv(currency).write(to: url, atomically: true, encoding: .utf8)
       model.status = L10n.text("Payment matrix exported")
     } catch { model.error = error.localizedDescription }
-  }
-
-  package init(
-    model: FeatureModel, edit: @escaping (PortfolioCore.Transaction) -> Void,
-    onSecurity: @escaping (String) -> Void
-  ) {
-    self.model = model
-    self.edit = edit
-    self.onSecurity = onSecurity
   }
 }

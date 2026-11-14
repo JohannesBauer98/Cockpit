@@ -12,7 +12,8 @@ import PortfolioCore
   @Published package var busy = false
   @Published package var error: String?
   package var didFail: (String) -> Void = { _ in }
-  private var calculation: Task<Void, Never>?
+  package private(set) var calculation: Task<Void, Never>?
+  private let beforePublishing: (@MainActor () async -> Void)?
   private var requestID = UUID()
   private struct HomeQuery: Equatable {
     let stamp: DocumentStamp
@@ -25,7 +26,9 @@ import PortfolioCore
     let freshness: MarketDataFreshness?
   }
 
-  package init() {}
+  package init(beforePublishing: (@MainActor () async -> Void)? = nil) {
+    self.beforePublishing = beforePublishing
+  }
 
   private func cancelCalculation() {
     requestID = UUID()
@@ -91,6 +94,7 @@ import PortfolioCore
       let output: Output
       do { output = try await calculateReport(work) }
       catch { output = Output(report: .failure(error), home: nil, freshness: nil) }
+      if let beforePublishing { await beforePublishing() }
       guard !Task.isCancelled, requestID == request else { return }
       busy = false
       guard isCurrent() else { return }

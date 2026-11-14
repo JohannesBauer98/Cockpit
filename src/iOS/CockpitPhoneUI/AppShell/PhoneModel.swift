@@ -17,7 +17,8 @@ import PortfolioPersistence
   let session: DocumentSession
   let bookings = BookingsStore()
   let imports = ImportStore()
-  let planning = PlanningStore()
+  let planning: PlanningStore
+  let planningNow: () -> Date
   let sampleURL: URL?
   let preview: Bool
   let showsPreviewHoldings: Bool
@@ -66,12 +67,15 @@ import PortfolioPersistence
   init(directory: URL, sampleURL: URL?, preview: Bool = false, showsPreviewHoldings: Bool = false,
        showsPreviewSecuritySelection: Bool = false, reportPreferences: UserDefaults? = .standard,
        quoteDownloads: QuoteDownloads = QuoteDownloads(), valuationDate initialDate: Date? = nil,
+       planningNow: @escaping () -> Date = { Date() },
        securitySearch: @escaping @Sendable (String, String, String?) async throws -> SecuritySearchResponse = {
          try await searchSecuritiesResponse(query: $0, provider: $1, apiKey: $2)
        },
        dividendDownloads: DividendDownloads = DividendDownloads(), ppAccount: PhonePPAccountSession? = nil,
        downloadRates: @escaping @MainActor () async throws -> [ExchangeRate] = { try await downloadECBRates() }) {
     self.dividendDownloads = dividendDownloads
+    self.planningNow = planningNow
+    planning = PlanningStore(now: planningNow)
     self.quoteDownloads = quoteDownloads
     self.securitySearch = securitySearch
     self.showsPreviewSecuritySelection = showsPreviewSecuritySelection

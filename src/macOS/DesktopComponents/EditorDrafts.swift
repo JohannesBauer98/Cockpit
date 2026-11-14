@@ -23,16 +23,6 @@ package struct EditorSession {
   }
 }
 
-package enum FirstBookingAction: Equatable {
-  case addAccount
-  case recordDeposit
-
-  package init?(_ document: PortfolioDocument) {
-    guard document.transactions.isEmpty else { return nil }
-    self = document.accounts.contains { $0.retired != true } ? .recordDeposit : .addAccount
-  }
-}
-
 package func upsert<T: Identifiable>(_ item: T, in list: inout [T]) {
   if let index = list.firstIndex(where: { $0.id == item.id }) {
     list[index] = item

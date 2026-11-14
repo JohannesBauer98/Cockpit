@@ -250,7 +250,10 @@ import PortfolioIO
       case "performance-contributions": route = .performanceBreakdown(.contributions)
       case "performance-income": route = .performanceBreakdown(.income)
       case "performance-securities": route = .performanceBreakdown(.securities)
-      case "payments-matrix": route = .paymentsMatrix
+      case "payments-matrix":
+        model.valuationDate = WorkbenchFormat.day("2025-12-31")!
+        model.period = .year
+        route = .paymentsMatrix
       case "payments-chart-controls":
         model.valuationDate = WorkbenchFormat.day("2025-12-31")!
         model.period = .year
@@ -265,7 +268,9 @@ import PortfolioIO
         route = .trade(PhoneTradeSelection(row: trade, stamp: model.stamp))
       case "classification-editor": route = .taxonomyEditor(model.document.taxonomies.first?.id)
       case "rebalancing": route = .rebalancing
-      case "plan-run": route = .planRun(plan.id)
+      case "plan-run":
+        model.valuationDate = WorkbenchFormat.day("2025-12-31")!
+        route = .planRun(plan.id)
       default: throw ViewInputError("Unknown phone scene: \(id)")
       }
     }

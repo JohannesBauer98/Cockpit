@@ -1,12 +1,14 @@
 import AnalysisState
 import AppContracts
-import AppInterface
-import DesktopComponents
+import AppPresentation
+import DesignSystem
+import DesktopPortfolioControls
 import PortfolioCore
 import SwiftUI
 
-package struct TradesPage: View {
-  @ObservedObject package var model: FeatureModel
+package struct TradesPage<Document: ObservableObject & DocumentReading>: View {
+  @ObservedObject private var reading: Document
+  @ObservedObject private var settings: ReportSettings
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let onSecurity: (String) -> Void
@@ -20,11 +22,13 @@ package struct TradesPage: View {
   @State private var error: String?
   @State private var didSelectInitialTrade = false
 
-  private var key: AnalysisKey { AnalysisKey(model) }
+  private var key: AnalysisKey {
+    AnalysisKey(reading, options: settings.options, scope: settings.reportScopeSelection)
+  }
   private var pending: Bool { completed != key }
 
   package var body: some View {
-    let document = model.document
+    let document = reading.document
     let assets = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let names = Dictionary(
@@ -43,7 +47,7 @@ package struct TradesPage: View {
     PageTitle(
       title: "Trades", subtitle: L10n.text("Open positions and completed trades by portfolio.")
     ) {
-      ReportScopePicker(model: model)
+      ReportScopePicker(document: document, scope: $settings.reportScopeSelection)
     }
     if !pending {
       DataWarnings(
@@ -63,7 +67,7 @@ package struct TradesPage: View {
                 : L10n.text(
                   "%@ of %@ in the selected report", String(rows.count), String(all.count))
             ) {
-              PeriodPicker(model: model)
+              PeriodPicker(settings: settings)
             }
             filters
           }.padding(WorkbenchStyle.panelInset)
@@ -155,7 +159,7 @@ package struct TradesPage: View {
 
   private func load() async {
     let key = key
-    let request = ReportAnalysisRequest(model)
+    let request = ReportAnalysisRequest(document: reading.document, scope: key.scope, options: key.options)
     error = nil
     do {
       let value = try await calculateReport {
@@ -231,9 +235,11 @@ package struct TradesPage: View {
   }
 
   package init(
-    model: FeatureModel, onSecurity: @escaping (String) -> Void, startsWithSelection: Bool = false
+    document: Document, settings: ReportSettings, onSecurity: @escaping (String) -> Void,
+    startsWithSelection: Bool = false
   ) {
-    self.model = model
+    reading = document
+    self.settings = settings
     self.onSecurity = onSecurity
     self.startsWithSelection = startsWithSelection
   }

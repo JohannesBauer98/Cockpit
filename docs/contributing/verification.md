@@ -26,6 +26,7 @@ A filtered check does not establish release verification.
 
 | Layer | Command or evidence | Scope |
 | --- | --- | --- |
+| Source inspection | `python3 tools/dev.py inspect` | Feature declarations and source boundaries, compatibility signatures, guides, localization and generated registries; no SwiftPM evaluation |
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 tests/macOS/ViewChecks/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
 | Development checks | `python3 tools/dev.py check --affected` | All native domain suites when affected and all Mac view suites when Mac is affected, plus Python tooling tests; no app packaging |
@@ -85,18 +86,20 @@ suites. Mixed changes take the union. Explicit full runs and releases retain
 both suites. The [release workflow](../../.github/WORKFLOWS.md#start-a-release)
 uses the full plan for new version tags but runs only its Mac checks; the
 [manual iPhone workflow](../../.github/WORKFLOWS.md#run-the-iphone-checks-on-demand)
-runs the iPhone suite and device build. Only the README, Quickstart and PNGs
-under `docs/images/` can skip both builds; Python tooling tests still run. An
-empty diff selects both apps. An invalid base fails planning. Both paths of a
+runs the iPhone suite and device build. Maintained Markdown guides and documentation
+images can skip both builds; Python tooling tests still run. An empty diff
+selects both apps. An invalid base fails planning. Both paths of a
 rename count so that moving a file between platforms checks both.
 
 The iPhone test plan combines the workflows selected by each changed path.
 Keep the path rules and XCTest method names in `tools/affected-checks.py`
-current when adding tests or moving a feature. A detected change to a test
-method runs that method; changes to suite helpers and unmapped iPhone or
-shared paths use smoke coverage. Check `iphone_unmapped` in the plan when a
-path should have its own workflow. Tooling checks catch stale method names,
-and the runner validates selected methods against Xcode's discovery.
+current when adding tests or moving a feature. Changes isolated to XCTest methods
+select those methods. Changes to helpers, setup, or unmapped iPhone and shared
+source paths select the full suite when their impact cannot be narrowed.
+`iphone_test_reasons` maps each selected method to its paths and reasons.
+`iphone_full_reasons` explains why `iphone_tests` is `null` (all methods).
+Use `iphone_unmapped` to find gaps in workflow mappings. Tooling checks catch
+stale method names, and the runner validates them against Xcode discovery.
 
 ```sh
 python3 tools/affected-checks.py --base origin/main
@@ -105,6 +108,32 @@ python3 tools/affected-checks.py --full --package
 PP_CHECK_SUITES=io.pdf.comdirect python3 tools/check-native.py
 PP_VIEW_SUITES=imports.pdfimportreview python3 tests/macOS/ViewChecks/check.py
 ```
+
+## Desktop feature boundaries
+
+These are separate manual gates. A source inspection result cannot establish
+that the evaluated package graph is valid or that Swift compiles.
+
+| Gate | What it checks |
+| --- | --- |
+| `python3 tools/dev.py inspect` | Reads the literal `desktopFeatureDependencies` table and Swift sources. Checks that rows match discovered features, dependencies name known targets, direct local imports are declared, and only the named legacy consumers can declare `AppInterface`. Checks feature layout and source imports, `FeatureModel` declaration signatures against their snapshot, and the ban on app-source extensions of `FeatureModel`. It does not invoke SwiftPM. |
+| `python3 tools/check-app-boundaries.py` | Checks source layout and feature declarations, then evaluates the manifest with `swift package dump-package`. Requires the evaluated feature dependencies to match the literal table. Checks peer and shell reachability, platform directions, and that `PortfolioChecks` cannot reach app code. Mac builds and view checks invoke this gate before compiling. It does not check the compatibility snapshot or exercise behavior. |
+
+For localization entries whose key contains format arguments, source inspection
+checks the key and translation as format templates. Write a literal percent as
+`%%` in these templates. Plain text without format arguments can use `%` as usual.
+
+For a requested Mac behavior check, pass the comma-separated suite names from
+the [migration plan](../plans/architecture-readiness.md#next-migrations)
+as `PP_VIEW_SUITES` to `python3 tests/macOS/ViewChecks/check.py`. For iPhone
+scenarios, pass each selected method as `--only <method>` to
+`python3 tools/test-phone.py --create`. Cover both platforms when shared
+targets change unless the requested scope is narrower. Record any visible
+workflow separately from headless checks.
+
+In `view.shared.services`, controlled signals determine the order of asynchronous
+operations. If an expected signal does not arrive within five seconds, the check
+reports a failure with the waiting line number.
 
 ## How Mac verification builds
 
@@ -145,7 +174,7 @@ before claiming support.
 
 ## Reproduce original comparisons
 
-The oracle expects the pinned upstream source at `work/pp-0.90.0`, the installed PP 0.90.0 application, and a pinned ECJ compiler for the Java harness. See the [oracle tools](../../tools/oracle) and the reference files for the input, JAR, compiler, harness hashes, and recorded execution time.
+Retain the pinned source at `work/pp-0.90.0` using the [manual source setup](../../tools/oracle/README.md#retain-the-pinned-source). For an explicitly requested oracle run, also set up the original PP 0.90.0 plug-in JARs, Java and the pinned ECJ compiler. The source checkout and the runtime are separate inputs. See the [oracle guide](../../tools/oracle/README.md) and each reference result for the exact inputs, JAR, compiler, harness hashes and execution time.
 
 ```sh
 python3 tools/oracle/run.py src/reference/fixtures/synthetic.xml 2025-06-30 2024-12-31

@@ -16,7 +16,7 @@ import PortfolioCore
 import SwiftUI
 
 struct RootView: View {
-  @ObservedObject var model: FeatureModel
+  @ObservedObject var model: AppModel
   @Binding var hidesFinancialValues: Bool
   private let showsEmptyWorkbench: Bool
   private let screenshotQuoteWarnings: Bool
@@ -49,7 +49,7 @@ struct RootView: View {
   private let screenshotConversionDate: Date?
 
   init(
-    model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
+    model: AppModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
     screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
     screenshotPaymentsMatrix: Bool = false, screenshotPerformanceTab: AnalysisTab = .returns,
     showsEmptyWorkbench: Bool = false,
@@ -451,7 +451,8 @@ struct RootView: View {
     switch model.selection {
     case .overview:
       OverviewPage(
-        model: model, onSecurity: openSecurity, onImport: openGeneralImport,
+        document: model.documentSession, settings: model.reportSettings, calculator: model.overviewCalculator,
+        onSecurity: openSecurity, onImport: openGeneralImport,
         onFirstBooking: openFirstBooking, onAddPortfolio: { presentEditor(.portfolio(nil)) },
         onAllPositions: {
           focusedSecurity = nil
@@ -483,24 +484,30 @@ struct RootView: View {
         initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []),
         initialDateRange: screenshotBookingDateRange)
     case .performance:
-      PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking,
-        initialTab: screenshotPerformanceTab)
+      PerformancePage(
+        document: model.documentSession, settings: model.reportSettings, calculator: model.overviewCalculator,
+        onSecurity: openSecurity, edit: editBooking, initialTab: screenshotPerformanceTab
+      ) { profileId, onSave in
+        ChartProfilesSheet(model: model, initialSet: .performance, initialProfileId: profileId, onSave: onSave)
+      }
     case .allocation:
       AllocationPage(
         model: model, onSecurity: openSecurity,
         showsClassifications: screenshotAllocationComparison)
     case .plans:
-      PlansPage(model: model, initialSelection: screenshotInspectorSelection)
+      PlansPage(model: model.documentSession, initialSelection: screenshotInspectorSelection)
     case .dashboards:
       DashboardsPage(model: model, onSecurity: openSecurity,
         startsEditingChart: screenshotDashboardChartSettings, startsInLibrary: screenshotDashboardLibrary)
     case .watchlists:
-      WatchlistsPage(model: model, onSecurity: openSecurity)
+      WatchlistsPage(document: model.documentSession, quotes: model.marketDataCoordinator,
+        overview: model.overviewCalculator, onSecurity: openSecurity)
     case .trades:
-      TradesPage(model: model, onSecurity: openSecurity, startsWithSelection: screenshotTradeSelection)
+      TradesPage(document: model.documentSession, settings: model.reportSettings, onSecurity: openSecurity,
+        startsWithSelection: screenshotTradeSelection)
     case .payments:
       PaymentsPage(
-        model: model, edit: editBooking, onSecurity: openSecurity,
+        document: model.documentSession, settings: model.reportSettings, edit: editBooking, onSecurity: openSecurity,
         showsMatrix: screenshotPaymentsMatrix)
     case .currencies:
       CurrenciesPage(model: model,
