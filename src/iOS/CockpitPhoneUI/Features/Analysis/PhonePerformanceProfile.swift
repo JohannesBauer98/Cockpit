@@ -7,11 +7,11 @@ import SwiftUI
 struct PhonePerformanceProfile: View {
   @EnvironmentObject private var model: PhoneModel
   @Binding var selection: String
-  let overview: Overview
+  let overview: Overview?
   let openProfiles: () -> Void
-  let openPeriod: () -> Void
   @State private var completed: Query?
   @State private var report: DashboardReportResult?
+  private let plotHeight: CGFloat = 218
 
   private struct Query: Equatable {
     let stamp: DocumentStamp
@@ -26,27 +26,41 @@ struct PhonePerformanceProfile: View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
       profile: profile?.id)
     VStack(alignment: .leading, spacing: 10) {
-      PhoneControlGroup {
-        Button(action: openProfiles) {
-          Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        }.buttonStyle(.plain)
-        Button(action: openPeriod) {
-          PhoneCompactLabel(title: model.period.title, symbol: "calendar", compact: true)
-        }.buttonStyle(.plain)
-          .accessibilityLabel(L10n.text("Reporting period")).accessibilityValue(model.period.title)
-          .accessibilityIdentifier("phone.performance.period")
-          .fixedSize(horizontal: true, vertical: false)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          profileMenu(profiles).fixedSize(horizontal: true, vertical: false)
+          Spacer(minLength: 0)
+          periodControl.fixedSize(horizontal: true, vertical: false)
+          profileSettings
+        }
+        VStack(alignment: .leading, spacing: 8) {
+          profileMenu(profiles)
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+              periodControl.fixedSize(horizontal: true, vertical: false)
+              profileSettings
+            }
+            VStack(alignment: .leading, spacing: 8) {
+              periodControl
+              profileSettings
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .trailing)
+        }
       }
-      if !profiles.isEmpty { ChartProfilePicker(profiles: profiles, selection: $selection) }
-      if profile == nil {
-        WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true, chartHeight: 218)
+      if model.reporting && overview == nil {
+        ChartLoadingPlaceholder(height: plotHeight, legendItems: profile == nil ? 0 : 3)
+      } else if let overview, profile == nil {
+        WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true, chartHeight: plotHeight)
+      } else if overview == nil {
+        PhoneReportState()
       } else if query != completed {
-        ProgressView(L10n.text("Calculating Chart")).frame(maxWidth: .infinity, minHeight: 110)
+        ChartLoadingPlaceholder(height: plotHeight, legendItems: 3)
       } else if let report {
         switch report.report {
         case .chart(let output, let isReturn):
-          DashboardSeriesChart(output: output, isReturn: isReturn, currency: overview.baseCurrency, height: 218)
+          DashboardSeriesChart(output: output, isReturn: isReturn, currency: model.document.baseCurrency,
+            height: plotHeight, compactLegend: true)
         case .unavailable(let message):
           DataWarnings(title: L10n.text("Could Not Calculate Profile"), messages: [message])
         default:
@@ -71,5 +85,19 @@ struct PhonePerformanceProfile: View {
     .onChange(of: profiles.map(\.id)) { _, ids in
       if !ids.contains(selection) { selection = "" }
     }
+  }
+
+  @ViewBuilder private func profileMenu(_ profiles: [ChartProfile]) -> some View {
+    if !profiles.isEmpty {
+      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true, shortAutomatic: true)
+    }
+  }
+
+  private var profileSettings: some View {
+    ChartProfilesButton(iconOnly: true, action: openProfiles)
+  }
+
+  private var periodControl: some View {
+    PhoneReportPeriodControl().accessibilityIdentifier("phone.performance.period")
   }
 }

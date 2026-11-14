@@ -105,8 +105,10 @@ struct PortfolioSelectionPage: View {
       Spacer(minLength: 6)
       if available {
         Button(L10n.text("Open")) {
-          model.openDatabase(entry.url)
-          refreshAvailability()
+          Task {
+            await model.openDatabase(entry.url)
+            refreshAvailability()
+          }
         }
         .accessibilityLabel(L10n.text("Open portfolio %@", entry.name))
       } else {

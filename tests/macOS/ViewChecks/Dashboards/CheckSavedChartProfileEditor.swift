@@ -65,6 +65,17 @@ import PortfolioPersistence
       && comparison.series[0].points.map(\.value) == expected.timeline.map(\.returnPercent),
     "The performance view uses the same account scope as the benchmark tab")
 
+  var previewDraft = profile
+  try ChartProfileDraft.setVisibility(true, at: 1, in: &previewDraft, document: workspace)
+  let preview = try renderChartProfilePreview(previewDraft, request: request)
+  guard case .chart(let previewChart, isReturn: true) = preview.report else {
+    throw CheckFailure(description: "The return preview did not render the unsaved draft")
+  }
+  try require(
+    previewChart.series.map(\.id) == ["[b]Securityb", "Client-totals"]
+      && workspace.chartProfiles?.first?.seriesWire == profile.seriesWire,
+    "The preview uses the draft's series visibility and order without changing the saved profile")
+
   let widget = DashboardWidget(type: "CHART", configuration: ["CONFIG_UUID": id])
   workspace.dashboards = [
     Dashboard(id: "profile-dashboard", name: "Vergleich", columns: [
@@ -111,6 +122,14 @@ import PortfolioPersistence
     chartProfileSeries(assets).map(\.id) == ["Client-totals", "Client-transferals", "Client-interest"]
       && benchmarkInAssets == nil && ChartProfileDraft.options(.assets, in: workspace).count == 19,
     "Asset profiles offer verified client series and exclude benchmark quote returns")
+  let assetPreview = try renderChartProfilePreview(assets, request: request)
+  guard case .chart(let assetChart, isReturn: false) = assetPreview.report else {
+    throw CheckFailure(description: "The asset preview did not render a new profile")
+  }
+  try require(
+    assetChart.series.map(\.id) == ["Client-totals", "Client-transferals", "Client-interest"]
+      && assetChart.series.first?.points.last?.value == Double(deposit.amount),
+    "The asset preview applies the reporting account to a profile that has never been saved")
   var standard = ChartProfile(id: "standard", set: .performance, name: "Standard", seriesWire: "")
   let standardRows = chartProfileSeries(ChartProfileDraft.withDefaults(standard))
   try require(

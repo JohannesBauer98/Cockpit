@@ -60,7 +60,10 @@ struct PhonePerformanceBreakdown: View {
   var body: some View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options, page: page)
     VStack(alignment: .leading, spacing: 15) {
-      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportScopeControls { push(.reportSettings) }
+      PhoneCard {
+        PhoneReportPeriodControl().padding(13)
+      }
       if completed != query {
         ProgressView(L10n.text("Calculating Series")).padding(13)
       } else if let error {

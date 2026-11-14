@@ -16,7 +16,18 @@ package struct DashboardsPage: View {
   @State private var expanded: [String: Bool] = [:]
   @State private var completed: AnalysisKey?
   @State private var failure: String?
-  @State private var showingProfiles = false
+  private let startsEditingChart: Bool
+
+  package init(
+    model: FeatureModel, onSecurity: @escaping (String) -> Void,
+    startsEditingChart: Bool = false, startsInLibrary: Bool = false
+  ) {
+    self.model = model
+    self.onSecurity = onSecurity
+    self.startsEditingChart = startsEditingChart
+    _editor = State(initialValue: startsEditingChart || startsInLibrary
+      ? model.document.dashboards.first.map { EditableItem(row: $0) } : nil)
+  }
 
   private var dashboard: Dashboard? {
     model.document.dashboards.first { $0.id == selection } ?? model.document.dashboards.first
@@ -29,19 +40,18 @@ package struct DashboardsPage: View {
 
   package var body: some View {
     if let editor {
-      DashboardEditor(row: editor.row, model: model, onClose: { self.editor = nil }) { id in
+      DashboardEditor(row: editor.row, model: model, startsEditingChart: startsEditingChart,
+        onClose: { self.editor = nil }) { id in
         selection = id
         expanded = [:]
       }
       .id(editor.id)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     } else {
       ScrollView {
         VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { dashboardPage }
       }
       .task(id: key) { await load() }
-      .sheet(isPresented: $showingProfiles) {
-        ChartProfilesSheet(model: model, initialSet: .assets, initialProfileId: nil, onSave: { _ in })
-      }
     }
   }
 
@@ -64,11 +74,7 @@ package struct DashboardsPage: View {
           Label(L10n.text("Add Dashboard"), systemImage: "plus")
         }
       } options: {
-        MoreActionsMenu(L10n.text("More actions for %@", dashboard.name)) {
-          Button { showingProfiles = true } label: {
-            Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-          }
-        }
+        EmptyView()
       } actions: {
         Button { editor = EditableItem(row: dashboard) } label: {
           Label(L10n.text("Edit Dashboard"), systemImage: "pencil")
@@ -91,11 +97,6 @@ package struct DashboardsPage: View {
       }
     } else {
       PageTitle(title: "Dashboards", subtitle: L10n.text("Custom views for metrics and charts.")) {
-        MoreActionsMenu(L10n.text("More actions for %@", "Dashboards")) {
-          Button { showingProfiles = true } label: {
-            Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-          }
-        }
         Button { editor = EditableItem(row: nil) } label: {
           Label(L10n.text("Add Dashboard"), systemImage: "plus")
         }.buttonStyle(.borderedProminent)
@@ -188,7 +189,7 @@ package struct DashboardsPage: View {
             .font(.caption2).foregroundStyle(.secondary)
           }
           if pending {
-            ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Calculating"))
+            DashboardWidgetLoading(kind: kind, configuration: widget.configuration)
           } else if let result = results[position] {
             DashboardReportView(
               report: result.report, kind: kind, configuration: widget.configuration,
@@ -224,10 +225,6 @@ package struct DashboardsPage: View {
     if !Task.isCancelled { completed = key }
   }
 
-  package init(model: FeatureModel, onSecurity: @escaping (String) -> Void) {
-    self.model = model
-    self.onSecurity = onSecurity
-  }
 }
 
 package func unsupportedDashboardWidget(_ widget: DashboardWidget) -> some View {

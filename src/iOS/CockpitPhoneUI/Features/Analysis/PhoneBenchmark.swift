@@ -27,8 +27,9 @@ struct PhoneBenchmark: View {
     let selectedName = selected.map { assetStatusLabel($0.name, retired: $0.retired) } ?? L10n.text("Select Benchmark")
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options, id: current)
     VStack(alignment: .leading, spacing: 15) {
-      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportScopeControls { push(.reportSettings) }
       PhoneCard {
+        PhoneReportPeriodControl().padding([.horizontal, .top], 13)
         PhoneSelectionMenu(title: L10n.text("Security"), selection: selectedName) {
           Picker(L10n.text("Security"), selection: Binding(get: { current }, set: { selection = $0 })) {
             Text(L10n.text("Select Benchmark")).tag("")
@@ -36,31 +37,32 @@ struct PhoneBenchmark: View {
           }.pickerStyle(.inline)
         }.padding(.horizontal, 13).padding(.vertical, 7)
           .accessibilityIdentifier("phone.benchmark.security")
-      }
-      if query.id.isEmpty {
-        PhoneEmpty(title: L10n.text("No Benchmark Selected"), symbol: "chart.line.uptrend.xyaxis",
-          detail: L10n.text("Select a security with quote history."))
-      } else if completed != query || model.reporting {
-        ProgressView(L10n.text("Calculating Chart")).padding(13)
-      } else if let error {
-        PhoneMessages(title: L10n.text("Could Not Calculate Metrics"), messages: [error], symbol: "exclamationmark.triangle")
-      } else if let comparison {
-        PhoneCard {
+
+        Divider()
+        if query.id.isEmpty {
+          PhoneEmpty(title: L10n.text("No Benchmark Selected"), symbol: "chart.line.uptrend.xyaxis",
+            detail: L10n.text("Select a security with quote history."))
+        } else if completed != query || model.reporting {
+          ChartLoadingPlaceholder(height: BenchmarkChart.plotHeight, legendItems: 2).padding(13)
+        } else if let error {
+          PhoneMessages(title: L10n.text("Could Not Calculate Metrics"), messages: [error],
+            symbol: "exclamationmark.triangle")
+        } else if let comparison {
           PhoneRow(title: L10n.text("Benchmark Return in Period"),
             value: WorkbenchFormat.percent(comparison.changePercent, signed: true))
           PhoneRow(title: L10n.text("Annualized Benchmark Return"),
             value: WorkbenchFormat.percent(comparison.annualizedReturnPercent, signed: true))
           PhoneRow(title: L10n.text("Portfolio, Time-Weighted"),
             value: WorkbenchFormat.percent(model.overview?.twr, signed: true))
-          FinancialContent(minHeight: 215) {
+          FinancialContent(minHeight: BenchmarkChart.plotHeight) {
             BenchmarkChart(benchmark: comparison, portfolio: model.overview?.timeline ?? [])
               .id(query.id).padding(13)
           }
         }
-        if !comparison.warnings.isEmpty {
-          PhoneMessages(title: L10n.text("Benchmark Notes"), messages: comparison.warnings,
-            symbol: "exclamationmark.triangle")
-        }
+      }
+      if completed == query, let comparison, !comparison.warnings.isEmpty {
+        PhoneMessages(title: L10n.text("Benchmark Notes"), messages: comparison.warnings,
+          symbol: "exclamationmark.triangle")
       }
     }.task(id: query) {
       guard !query.id.isEmpty else { return }

@@ -12,6 +12,9 @@ package struct DashboardSeriesChart: View {
   package let showYAxis: Bool
   package let height: CGFloat
   package let showsMonetaryTrend: Bool
+  private let isPreview: Bool
+  private let compactLegend: Bool
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
@@ -26,7 +29,8 @@ package struct DashboardSeriesChart: View {
 
   package init(
     output: DashboardChartOutput, isReturn: Bool, currency: String, showYAxis: Bool = true,
-    height: CGFloat = 190, showsMonetaryTrend: Bool = false
+    height: CGFloat = 190, showsMonetaryTrend: Bool = false, isPreview: Bool = false,
+    compactLegend: Bool = false
   ) {
     self.output = output
     self.isReturn = isReturn
@@ -34,16 +38,23 @@ package struct DashboardSeriesChart: View {
     self.showsMonetaryTrend = showsMonetaryTrend
     self.showYAxis = showYAxis
     self.height = height
+    self.isPreview = isPreview
+    self.compactLegend = compactLegend
     let layers = output.plotLayers
     self.layers = layers
-    let values = layers.sorted { $0.paletteIndex < $1.paletteIndex }.flatMap { layer in
-      layer.series.drawsMarks
-        ? layer.series.points.map { SelectedValue(point: $0, layer: layer) }
-        : []
+    if isPreview {
+      pointsByDate = [:]
+      dates = Set(output.series.filter(\.drawsMarks).flatMap { $0.points.map(\.date) }).sorted()
+    } else {
+      let values = layers.sorted { $0.paletteIndex < $1.paletteIndex }.flatMap { layer in
+        layer.series.drawsMarks
+          ? layer.series.points.map { SelectedValue(point: $0, layer: layer) }
+          : []
+      }
+      let grouped = Dictionary(grouping: values, by: { $0.point.date })
+      pointsByDate = grouped
+      dates = grouped.keys.sorted()
     }
-    let grouped = Dictionary(grouping: values, by: { $0.point.date })
-    pointsByDate = grouped
-    dates = grouped.keys.sorted()
   }
 
   private var masksAmounts: Bool { hidesFinancialValues && !isReturn }
@@ -57,6 +68,8 @@ package struct DashboardSeriesChart: View {
   }
 
   @ViewBuilder private var chartContent: some View {
+    let date = selection.value
+    let selected = date.flatMap { pointsByDate[$0] } ?? []
     if dates.isEmpty {
       if output.series.contains(where: { !$0.points.isEmpty }) {
         EmptyPanel(
@@ -70,13 +83,11 @@ package struct DashboardSeriesChart: View {
           symbol: "chart.xyaxis.line")
       }
     } else {
-      let date = selection.value
-      let selected = date.flatMap { pointsByDate[$0] } ?? []
       let scale =
         masksAmounts
         ? chartTrendScale(layers.lazy.flatMap { $0.series.points.lazy.map(\.value) })
         : 1
-      let chart = Chart {
+      let marks = Chart {
         ForEach(layers) { layer in
           let series = layer.series
           let stroke =
@@ -131,48 +142,65 @@ package struct DashboardSeriesChart: View {
           ChartSelectionRule(date: date)
         }
       }
-      .chartPointerSelection($selection) { proxy, location, _ in
-        nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
-      }
-      .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
-      .workbenchValueAxis(showLabels: showYAxis && !masksAmounts, format: axisLabel)
-      .frame(height: height)
-      .accessibilityLabel(
-        isReturn ? L10n.text("Return over Time") : L10n.text("Portfolio Value Over Time"))
-      if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
-        chart.chartXScale(range: .plotDimension(padding: 8))
+      if isPreview {
+        plot(marks)
       } else {
-        chart
+        plot(marks.chartPointerSelection($selection) { proxy, location, _ in
+          nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
+        })
+        if !compactLegend {
+          detailStrip(date: date, selected: selected)
+        }
       }
-      ChartDetailStrip(
-        title: selected.isEmpty
-          ? nil : date.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0)) },
-        values: masksAmounts
-          ? []
-          : selected.map { entry in
-            let value = entry.point.value
-            return ChartDetailValue(
-              label: entry.layer.series.label,
-              value: detailValue(value),
-              color: color(entry.layer.series, index: entry.layer.paletteIndex, value: value))
-          }
-      )
-      .onChange(of: dates.first) { _, _ in selection.reset() }
-      .onChange(of: dates.last) { _, _ in selection.reset() }
-      .onChange(of: masksAmounts) { _, _ in selection.reset() }
-      .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
-      .onChange(of: currency) { _, _ in selection.reset() }
     }
-    if output.series.contains(where: { !$0.points.isEmpty }) {
+    if !isPreview && output.series.contains(where: { !$0.points.isEmpty }) {
       LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: 112), spacing: 6)], alignment: .leading, spacing: 3
+        columns: legendColumns, alignment: .leading, spacing: compactLegend ? 6 : 3
       ) {
         ForEach(Array(output.series.enumerated()), id: \.element.id) { index, series in
           legend(series, index: index)
         }
       }.font(.caption2)
     }
+    if compactLegend && !isPreview && !dates.isEmpty {
+      detailStrip(date: date, selected: selected)
+    }
     DataWarnings(title: L10n.text("Chart Notes"), messages: output.warnings)
+  }
+
+  @ViewBuilder private func plot(_ marks: some View) -> some View {
+    let chart = marks
+      .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
+      .workbenchValueAxis(showLabels: showYAxis && !masksAmounts, format: axisLabel)
+      .frame(height: height)
+      .accessibilityLabel(
+        isReturn ? L10n.text("Return over Time") : L10n.text("Portfolio Value Over Time"))
+    if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
+      chart.chartXScale(range: .plotDimension(padding: 8))
+    } else {
+      chart
+    }
+  }
+
+  private func detailStrip(date: Date?, selected: [SelectedValue]) -> some View {
+    ChartDetailStrip(
+      title: selected.isEmpty
+        ? nil : date.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0)) },
+      values: masksAmounts
+        ? []
+        : selected.map { entry in
+          let value = entry.point.value
+          return ChartDetailValue(
+            label: entry.layer.series.label,
+            value: detailValue(value),
+            color: color(entry.layer.series, index: entry.layer.paletteIndex, value: value))
+        }
+    )
+      .onChange(of: dates.first) { _, _ in selection.reset() }
+      .onChange(of: dates.last) { _, _ in selection.reset() }
+      .onChange(of: masksAmounts) { _, _ in selection.reset() }
+      .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
+      .onChange(of: currency) { _, _ in selection.reset() }
   }
 
   private func axisLabel(_ value: Double) -> String {
@@ -214,6 +242,20 @@ package struct DashboardSeriesChart: View {
     }
   }
 
+  private var legendColumns: [GridItem] {
+    if compactLegend {
+      return Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .leading),
+        count: typeSize.isAccessibilitySize ? 1 : 2)
+    }
+    return [GridItem(.adaptive(minimum: 112), spacing: 6)]
+  }
+
+  private func legendTitle(_ series: DashboardChartOutput.Series) -> String {
+    let suffix = " · Benchmark"
+    guard compactLegend, series.label.hasSuffix(suffix) else { return series.label }
+    return String(series.label.dropLast(suffix.count))
+  }
+
   @ViewBuilder private func legend(_ series: DashboardChartOutput.Series, index: Int) -> some View {
     let primary = color(series, index: index)
     let negative = color(series, index: index, value: -1)
@@ -236,8 +278,9 @@ package struct DashboardSeriesChart: View {
         .foregroundStyle(.secondary).lineLimit(1)
         .help(L10n.text("Line hidden")).accessibilityHint(L10n.text("Line hidden"))
     } else {
-      Label(series.label, systemImage: series.bar ? "chart.bar" : "minus")
-        .foregroundStyle(primary).lineLimit(1).help(series.label)
+      Label(legendTitle(series), systemImage: series.bar ? "chart.bar" : "minus")
+        .foregroundStyle(primary).lineLimit(compactLegend ? 2 : 1)
+        .help(series.label).accessibilityLabel(series.label)
     }
   }
 

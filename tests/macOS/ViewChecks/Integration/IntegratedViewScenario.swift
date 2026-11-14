@@ -802,6 +802,13 @@ if FileManager.default.fileExists(atPath: syntheticURL.path) {
     closed.count == 1 && closed.first?.end != nil
       && tradeRows.filter { $0.matches(.closed, .loss, search: "", names: tradeNames) }.isEmpty,
     "Closed trades can be filtered by profit or loss")
+  let originalBookings = closed.first?.originalTransactions(in: synthetic) ?? []
+  try require(
+    originalBookings.map(\.id) == [
+      "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+      "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+    ] && WorkbenchFormat.decimal(originalBookings.first?.shares) == 10,
+    "The closed trade lists its original buy and sell in order, with the full buy quantity")
   try require(
     tradeRows.filter { $0.matches(.all, .all, search: "unbekannt", names: tradeNames) }.isEmpty,
     "Trade search filters by security and portfolio names")

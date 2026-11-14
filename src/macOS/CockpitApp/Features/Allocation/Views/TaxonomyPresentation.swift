@@ -6,39 +6,46 @@ import PortfolioCore
 import SwiftUI
 
 package struct TaxonomySummary: View {
-  package let allocation: TaxonomyAllocation
+  package let allocation: TaxonomyAllocation?
 
   package var body: some View {
     ViewThatFits(in: .horizontal) {
       HStack(alignment: .firstTextBaseline, spacing: 20) {
         Text(L10n.text("Total Assets")).foregroundStyle(.secondary)
         amount
-        Text(L10n.text("%@ categories", String(distribution.categoryCount)))
-          .font(.subheadline).foregroundStyle(.secondary)
+        categoryCount.font(.subheadline).foregroundStyle(.secondary)
       }
       VStack(alignment: .leading, spacing: 6) {
         Text(L10n.text("Total Assets")).font(.subheadline).foregroundStyle(.secondary)
         amount
-        Text(L10n.text("%@ categories", String(distribution.categoryCount)))
-          .font(.caption).foregroundStyle(.secondary)
+        categoryCount.font(.caption).foregroundStyle(.secondary)
       }
     }
     .padding(.vertical, 8)
   }
 
-  private var distribution: TaxonomyDistribution { TaxonomyDistribution(allocation) }
-  private var amount: some View {
-    FinancialValue(WorkbenchFormat.money(allocation.totalValue, allocation.currency))
-      .font(.system(size: 27, weight: .semibold)).monospacedDigit()
+  @ViewBuilder private var categoryCount: some View {
+    if let allocation {
+      Text(L10n.text("%@ categories", String(TaxonomyDistribution(allocation).categoryCount)))
+    } else {
+      LoadingBar(width: 76)
+    }
   }
 
-  package init(allocation: TaxonomyAllocation) {
+  private var amount: some View {
+    LoadingValueLabel(isLoading: allocation == nil, width: 100, height: 15) {
+      FinancialValue(WorkbenchFormat.money(allocation?.totalValue, allocation?.currency ?? ""))
+        .font(.system(size: 27, weight: .semibold)).monospacedDigit()
+    }
+  }
+
+  package init(allocation: TaxonomyAllocation?) {
     self.allocation = allocation
   }
 }
 
 package struct TaxonomyDistributionPanel: View {
-  package let allocation: TaxonomyAllocation
+  package let allocation: TaxonomyAllocation?
   package let taxonomy: Taxonomy
   package var isTarget = false
 
@@ -55,7 +62,7 @@ package struct TaxonomyDistributionPanel: View {
     }
   }
 
-  package init(allocation: TaxonomyAllocation, taxonomy: Taxonomy, isTarget: Bool = false) {
+  package init(allocation: TaxonomyAllocation?, taxonomy: Taxonomy, isTarget: Bool = false) {
     self.allocation = allocation
     self.taxonomy = taxonomy
     self.isTarget = isTarget

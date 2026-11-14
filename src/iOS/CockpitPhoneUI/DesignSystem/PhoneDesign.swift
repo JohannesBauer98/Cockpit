@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import SwiftUI
@@ -7,14 +8,14 @@ enum PhoneTheme {
   static let mint = Color(red: 0.65, green: 0.87, blue: 0.77)
 
   static func accent(_ scheme: ColorScheme) -> Color {
-    scheme == .dark ? mint : Color(red: 0.13, green: 0.45, blue: 0.40)
+    scheme == .dark ? mint : WorkbenchStyle.accent
   }
 
   static func surface(_ scheme: ColorScheme) -> Color {
-    scheme == .dark ? Color(white: 0.15) : .white
+    WorkbenchStyle.panel
   }
   static func canvas(_ scheme: ColorScheme) -> Color {
-    scheme == .dark ? Color(white: 0.09) : Color(red: 0.95, green: 0.96, blue: 0.94)
+    WorkbenchStyle.background
   }
 }
 
@@ -37,10 +38,78 @@ struct PhoneCard<Content: View>: View {
       }
     }
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(PhoneTheme.surface(scheme), in: RoundedRectangle(cornerRadius: 18))
+      .background(PhoneTheme.surface(scheme), in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
       .overlay {
-        RoundedRectangle(cornerRadius: 18).strokeBorder(Color.primary.opacity(0.075))
+        RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner).strokeBorder(WorkbenchStyle.panelBorder.opacity(0.65))
+          .allowsHitTesting(false)
       }
+  }
+}
+
+struct PhonePanelHeading: View {
+  let title: String
+  var subtitle: String? = nil
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+      if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(.secondary) }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+struct PhoneSegmentedControl<Option: Hashable>: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let title: String
+  let options: [Option]
+  @Binding var selection: Option
+  let label: (Option) -> String
+
+  var body: some View {
+    Group {
+      if typeSize.isAccessibilitySize {
+        stack
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 2) {
+            ForEach(options, id: \.self) { option in segment(option, horizontal: true) }
+          }
+          stack
+        }
+      }
+    }
+    .padding(3)
+    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 10))
+    .overlay {
+      RoundedRectangle(cornerRadius: 10).strokeBorder(WorkbenchStyle.panelBorder.opacity(0.65))
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(title)
+  }
+
+  private var stack: some View {
+    VStack(spacing: 2) {
+      ForEach(options, id: \.self) { option in segment(option, horizontal: false) }
+    }
+  }
+
+  private func segment(_ option: Option, horizontal: Bool) -> some View {
+    let selected = selection == option
+    return Button { selection = option } label: {
+      Text(label(option))
+        .font(.subheadline.weight(selected ? .semibold : .medium))
+        .fixedSize(horizontal: horizontal, vertical: true)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .foregroundStyle(selected ? Color.white : Color.primary)
+        .background(selected ? WorkbenchStyle.accent : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(selected ? .isSelected : [])
   }
 }
 
@@ -65,6 +134,7 @@ struct PhoneRow: View {
   var value: String? = nil
   var sensitive = true
   var next = false
+  var compact = false
 
   var body: some View {
     HStack(spacing: 10) {
@@ -93,15 +163,15 @@ struct PhoneRow: View {
       }
     }
     .padding(.horizontal, 13)
-    .padding(.vertical, 10)
-    .frame(minHeight: 48)
+    .padding(.vertical, compact ? 6 : 10)
+    .frame(minHeight: compact ? 44 : 48)
     .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
   }
 
   private var rowText: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(title).font(.subheadline.weight(.semibold))
+      Text(title).font(.subheadline.weight(compact ? .regular : .semibold))
       if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
     }
   }
@@ -134,6 +204,31 @@ struct PhoneEmpty: View {
   }
 }
 
+struct PhoneBulkSelectionBar<Actions: View>: View {
+  @Environment(\.colorScheme) private var scheme
+  let count: Int
+  let clearID: String
+  let clear: () -> Void
+  @ViewBuilder let actions: () -> Actions
+
+  var body: some View {
+    PhoneControlGroup {
+      Label(L10n.text("%@ selected", count.formatted(.number.locale(AppLanguage.current.locale))),
+        systemImage: "checkmark.circle")
+        .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
+        .frame(maxWidth: .infinity, alignment: .leading)
+      HStack(spacing: 6) {
+        actions()
+        Button(action: clear) {
+          PhoneCompactLabel(title: L10n.text("Clear selection"), symbol: "xmark", iconOnly: true)
+        }.buttonStyle(.plain).accessibilityIdentifier(clearID)
+      }
+    }
+    .padding(.horizontal, 10).padding(.vertical, 4)
+    .background(PhoneTheme.accent(scheme).opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+  }
+}
+
 struct PhoneSelectionMenu<Options: View>: View {
   let title: String
   let selection: String
@@ -159,14 +254,18 @@ struct PhoneMetric: View {
   let title: String
   let value: String
   var sensitive = true
+  var isLoading = false
+  var valueFont: Font = .title3.weight(.semibold)
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.caption).foregroundStyle(.secondary)
-      Group {
-        if sensitive { FinancialValue(value) }
-        else { Text(value) }
-      }.font(.title3.weight(.semibold)).monospacedDigit()
+      LoadingValueLabel(isLoading: isLoading, width: 86, height: 11) {
+        Group {
+          if sensitive { FinancialValue(value) }
+          else { Text(value) }
+        }.font(valueFont).monospacedDigit()
+      }
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
 }
@@ -174,7 +273,29 @@ struct PhoneMetric: View {
 struct PhoneMetricPair: View {
   let first: PhoneMetric
   let second: PhoneMetric
+  var separateCards = false
+  @Environment(\.dynamicTypeSize) private var typeSize
+
   var body: some View {
+    if separateCards {
+      let layout = typeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+      layout {
+        metricCard(first)
+        metricCard(second)
+      }.fixedSize(horizontal: false, vertical: true)
+    } else {
+      combined
+    }
+  }
+
+  private func metricCard(_ metric: PhoneMetric) -> some View {
+    PhoneCard {
+      metric.padding(12).frame(maxHeight: typeSize.isAccessibilitySize ? nil : .infinity, alignment: .top)
+    }
+  }
+
+  private var combined: some View {
     PhoneCard {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 12) { first; Divider(); second }.fixedSize(horizontal: false, vertical: true)

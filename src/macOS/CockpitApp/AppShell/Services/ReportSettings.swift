@@ -23,7 +23,7 @@ import UniformTypeIdentifiers
   {
     didSet { refresh() }
   }
-  @Published var period: ReportPeriod = .year { didSet { refresh() } }
+  @Published var period: ReportPeriod = .defaultReportingPeriod { didSet { refresh() } }
   @Published var reportScopeSelection: ReportScopeSelection = .client { didSet { refresh() } }
   @Published var costMethod = UserDefaults.standard.string(forKey: "costMethod") ?? "fifo" {
     didSet {

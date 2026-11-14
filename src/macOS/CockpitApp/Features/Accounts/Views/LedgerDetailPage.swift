@@ -72,18 +72,22 @@ package struct LedgerDetailPage: View {
     let note = hidesFinancialValues ? nil : note.flatMap(optional)
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
-      Button(L10n.text("Edit details")) { editOwner(from: stamp) }
-      Menu {
-        Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
-        Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
-      } label: {
-        Label(L10n.text("Import transactions"), systemImage: "square.and.arrow.down")
+      HStack(spacing: 8) {
+        MoreActionsMenu(L10n.text("Account and portfolio actions"), filled: true) {
+          Button { editOwner(from: stamp) } label: {
+            Label(L10n.text("Edit details"), systemImage: "pencil")
+          }
+          Divider()
+          Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
+          Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
+        }
+        Button {
+          openBookings(owner.target)
+        } label: {
+          Label(L10n.text("Open transactions"), systemImage: "list.bullet.rectangle")
+        }.buttonStyle(.borderedProminent)
       }
-      Button {
-        openBookings(owner.target)
-      } label: {
-        Label(L10n.text("Open transactions"), systemImage: "list.bullet.rectangle")
-      }.buttonStyle(.borderedProminent)
+      .fixedSize()
     }
     if retired || note != nil {
       HStack(alignment: .top, spacing: 10) {
@@ -152,34 +156,39 @@ package struct AccountDetailPanel: View {
   package let error: String?
 
   package var body: some View {
-    MetricCard(
-      title: L10n.text("Account Balance"),
-      value: WorkbenchFormat.money(
-        overview?.balances.first { $0.accountId == account.id }?.balance, account.currency),
-      detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(model.options.date)),
-      symbol: "wallet.bifold",
-      featured: true)
-    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
     Panel {
-      VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(
-          title: L10n.text("Balance History"),
-          subtitle: L10n.text("Daily balances in %@", account.currency)
-        ) {
+      VStack(alignment: .leading, spacing: 14) {
+        ChartPanelHeader {
+          VStack(alignment: .leading, spacing: 5) {
+            Text(L10n.text("Account Balance"))
+              .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+              .accessibilityAddTraits(.isHeader)
+            FinancialValue(WorkbenchFormat.money(
+              overview?.balances.first { $0.accountId == account.id }?.balance, account.currency))
+              .font(.system(size: 30, weight: .semibold)).monospacedDigit()
+              .lineLimit(1).minimumScaleFactor(0.65)
+            Text(L10n.text("As of %@", WorkbenchFormat.dayLabel(model.options.date)))
+              .font(.caption).foregroundStyle(.secondary)
+          }
+        } controls: {
           PeriodPicker(model: model)
         }
+        Divider()
+        PanelTitle(L10n.text("Balance History"), L10n.text("Daily balances in %@", account.currency))
         if let overview {
           WealthChart(
             points: overview.timeline, currency: account.currency, showCapital: false,
-            valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"))
+            valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"),
+            carriesBalanceForward: true)
         } else if let error {
           DataWarnings(title: L10n.text("Could not calculate account values"), messages: [error])
         } else {
           ProgressView(L10n.text("Calculating balance history"))
             .frame(maxWidth: .infinity, minHeight: 100)
         }
-      }.padding(15)
+      }.padding(WorkbenchStyle.panelInset)
     }
+    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
   }
 
   package init(

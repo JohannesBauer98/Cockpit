@@ -36,6 +36,7 @@ package struct ChartProfileManagerButton: View {
 package struct ChartProfilesSheet: View {
   @ObservedObject package var model: FeatureModel
   package let onSave: (ChartProfile?) -> Void
+  private let dashboardDraftProfileIDs: Set<String>
   @Environment(\.dismiss) private var dismiss
   @State private var profiles: [ChartProfile]
   @State private var set: ChartProfileSet
@@ -45,10 +46,12 @@ package struct ChartProfilesSheet: View {
 
   package init(
     model: FeatureModel, initialSet: ChartProfileSet, initialProfileId: String?,
+    dashboardDraftProfileIDs: Set<String> = [],
     onSave: @escaping (ChartProfile?) -> Void
   ) {
     self.model = model
     self.onSave = onSave
+    self.dashboardDraftProfileIDs = dashboardDraftProfileIDs
     _stamp = State(initialValue: DocumentStamp(model))
     _profiles = State(initialValue: model.document.chartProfiles ?? [])
     _set = State(initialValue: initialSet)
@@ -61,22 +64,46 @@ package struct ChartProfilesSheet: View {
   }
 
   private var sameProject: Bool { model.databaseReady && stamp.identity == model.documentIdentity }
+  private var stale: Bool { stamp != DocumentStamp(model) }
 
   package var body: some View {
-    SheetLayout(
-      title: L10n.text("Chart Profiles"),
-      subtitle: L10n.text("Profiles are available in dashboards and the return view."),
-      error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: save
-    ) {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(L10n.text("Chart Profiles")).font(.title2.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+        Text(L10n.text("Manage chart profiles for Performance and Dashboards."))
+          .font(.subheadline).foregroundStyle(.secondary)
+      }
+      .padding(WorkbenchStyle.panelInset)
+      Divider()
       ChartProfileEditorFields(profiles: $profiles, set: $set, selected: $selected,
-        error: $error, document: model.document)
+        error: $error, stamp: DocumentStamp(model), request: ReportAnalysisRequest(model),
+        dashboardDraftProfileIDs: dashboardDraftProfileIDs)
+        .frame(height: 510)
+      Divider()
+      VStack(alignment: .leading, spacing: 8) {
+        if let message = stale ? L10n.text("The project has changed. Reopen chart profiles.") : error {
+          Label(message, systemImage: "exclamationmark.circle")
+            .font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
+        }
+        HStack {
+          Spacer()
+          Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+          Button(L10n.text("Save"), action: save).keyboardShortcut(.defaultAction)
+            .buttonStyle(.borderedProminent).disabled(!sameProject || stale)
+        }
+      }
+      .padding(14)
     }
+    .frame(width: 760)
+    .background(WorkbenchStyle.panel)
+    .tint(WorkbenchStyle.accent)
     .onChange(of: model.documentIdentity) { _, _ in if !sameProject { dismiss() } }
     .onChange(of: model.databaseReady) { _, _ in if !sameProject { dismiss() } }
   }
 
   private func save() {
-    guard sameProject else { return }
+    guard sameProject, !stale else { return }
     let active = selectedIndex.map { profiles[$0] }
     if profiles != (model.document.chartProfiles ?? []) {
       let current = DocumentStamp(model)
