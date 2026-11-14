@@ -29,11 +29,23 @@ struct PhonePerformanceProfile: View {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {
           profileMenu(profiles).fixedSize(horizontal: true, vertical: false)
-          profileActions.fixedSize(horizontal: true, vertical: false)
+          Spacer(minLength: 0)
+          periodControl.fixedSize(horizontal: true, vertical: false)
+          profileSettings
         }
         VStack(alignment: .leading, spacing: 8) {
           profileMenu(profiles)
-          profileActions
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+              periodControl.fixedSize(horizontal: true, vertical: false)
+              profileSettings
+            }
+            VStack(alignment: .leading, spacing: 8) {
+              periodControl
+              profileSettings
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .trailing)
         }
       }
       if model.reporting && overview == nil {
@@ -47,7 +59,8 @@ struct PhonePerformanceProfile: View {
       } else if let report {
         switch report.report {
         case .chart(let output, let isReturn):
-          DashboardSeriesChart(output: output, isReturn: isReturn, currency: model.document.baseCurrency, height: plotHeight)
+          DashboardSeriesChart(output: output, isReturn: isReturn, currency: model.document.baseCurrency,
+            height: plotHeight, compactLegend: true)
         case .unavailable(let message):
           DataWarnings(title: L10n.text("Could Not Calculate Profile"), messages: [message])
         default:
@@ -76,21 +89,12 @@ struct PhonePerformanceProfile: View {
 
   @ViewBuilder private func profileMenu(_ profiles: [ChartProfile]) -> some View {
     if !profiles.isEmpty {
-      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true)
+      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true, shortAutomatic: true)
     }
   }
 
-  private var profileActions: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        ChartProfilesButton(action: openProfiles).fixedSize(horizontal: true, vertical: false)
-        periodControl.fixedSize(horizontal: true, vertical: false)
-      }
-      VStack(alignment: .leading, spacing: 8) {
-        ChartProfilesButton(action: openProfiles)
-        periodControl
-      }
-    }
+  private var profileSettings: some View {
+    ChartProfilesButton(iconOnly: true, action: openProfiles)
   }
 
   private var periodControl: some View {

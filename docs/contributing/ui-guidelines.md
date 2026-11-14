@@ -153,16 +153,33 @@ the implementation and records pending manual UI verification.
 
 Keep Overview, Performance, Securities and More in the bottom navigation.
 Keep tab captions close to their icons and preserve full button hit targets.
-Put Transactions in the Portfolio group under More. The Performance tab
-opens the existing return report. Put its
-period control in the chart card, alongside chart profiles, and show the
-return metrics below the chart. Use compact rows with a title, secondary context
-and at most one trailing figure, then open a dedicated detail page. Group
+Put Transactions in the Portfolio group under More. Put the screen title
+at the leading edge of the header and keep Search and privacy at the trailing
+edge, in that order. Use compact rows with a title, secondary context and at
+most one trailing figure, then open a dedicated detail page. Group
 edit fields vertically and keep their validation state when a commit fails.
 Dismiss the keyboard before changing the active screen.
 Show file destinations before asking for files, then preview and commit
 separately. Use `PhoneCard`, `PhoneRow` and `PhoneAction` for these patterns,
 and the same `FinancialValue` and `FinancialContent` as on Mac.
+
+Use the shared `WorkbenchStyle` palette, `PhoneCard` for the bordered surface,
+and `PhonePanelHeading` to keep the title with the card it describes. Use
+`PhoneSegmentedControl` to switch related views, with a petrol fill and an
+accessible selected state. Stack the options when the labels do not fit or
+when accessibility text sizes are active.
+
+Keep the report scope above its content. Put the period inside the Performance
+chart card next to the profile selector and the settings button; let the controls
+wrap at narrow widths. Place return metrics below the chart and keep the legend
+compact without shortening the full series names announced by VoiceOver.
+In Payments, put payment type and period above the view switcher because they
+affect all views. Put the total and grouping inside the chart card.
+In Allocation, switch between actual and target in one card. Keep the chart
+area visible while loading; other sections can use quiet placeholders.
+On the position detail, lead with the security name and valuation date,
+then market value and gain. Group shares, quote and cost basis in a separate
+card with compact rows.
 
 Use `PhoneSelectionMenu` for long selections such as a benchmark security:
 let the selected name wrap at large text sizes and announce it as the
@@ -172,10 +189,9 @@ Use `PhoneScopeMenu` for grouped journal and reporting scopes. Keep the
 account, portfolio and group choices in the same order and mark the current
 choice with a check.
 
-Keep the iPhone overview focused on the portfolio value. Use the shared abbreviated
-period menu with the full period available to accessibility, remember the
-last period, and put scope selection behind the adjacent Report settings button. Show a non-default
-scope as text. Rank the overview's visible holdings by market value in a
+Keep the iPhone overview focused on the entire portfolio. Use the shared
+abbreviated period menu with the full period available to accessibility and
+remember the last period. Rank the overview's visible holdings by market value in a
 common currency at the report date. Put positions that cannot be valued
 or converted last. Use alphabetical order while financial values are hidden.
 Keep Language and Data freshness under More → Manage App → Settings. Put
@@ -184,7 +200,10 @@ recently opened file at launch and leave the chooser available if it cannot be
 opened.
 
 Keep the iPhone securities directory focused on securities in the portfolio.
-Use its search field for local records and keep manual entry available.
+Use its search field for local records, and offer online discovery as a
+separate action alongside manual entry. Use the shared provider defaults,
+validate the query, show possible duplicates, and open an editable draft
+before adding a result.
 Prepare directory rows off the main thread and render them as needed while
 scrolling. Keep provider credentials in Quotes & providers in Settings.
 Put the price chart first on a security detail, followed by compact,
@@ -207,13 +226,20 @@ both forms with the shared `SecurityQuoteDraft`.
 
 For dashboard layouts, use labeled move actions in the column and widget menus
 on iPhone. Display columns in order down the page. Use the shared widget
-settings and chart profile fields in the platform editor, preview with the
-live dashboard renderer, and commit the whole draft with one Save action.
+settings and chart profile fields in the platform editor. Preview the selected
+widget using the live dashboard renderer. Keep Cancel
+in the task header and pin Save with `PhoneTaskLayout` so both remain reachable
+as the layout scrolls. Save the
+whole draft at once. Limit newly added columns to eight and preserve imported
+layouts with more columns.
 
 Put the shared report scope and settings shortcut at the top of the iPhone
 report. Keep the period with the content it controls and available while the
 report is loading or has no data. For account balance history, keep period
 selection inside the balance card and keep the account's own reporting scope.
+Use the same searchable `PhoneScopeMenu` for reports and bookings, with grouped
+options and a distinct all-items choice. The home overview and its holdings
+always use the entire portfolio; reports retain the selected scope.
 
 Account and securities account details use their own report scope. Opening a
 detail must not change the main overview’s scope. Show the linked cash account
@@ -222,8 +248,9 @@ current account, portfolio or group selected. On iPhone, use an expandable row
 for position metrics and a separate action to open the security.
 
 For bulk actions on iPhone, enter selection mode explicitly. Mark selected
-rows visually and through accessibility, show the count next to the actions,
-and limit the actions to the displayed selection. In the iPhone journal, offer
+rows visually and through accessibility, show the count and a dedicated Clear
+selection button next to the actions in `PhoneBulkSelectionBar`, and limit the
+actions to the displayed selection. In the iPhone journal, offer
 export only for an explicit selection. Show the affected row count and any
 linked entries before deletion. Keep financial search fields, sorting and
 exports from exposing values while privacy is on.

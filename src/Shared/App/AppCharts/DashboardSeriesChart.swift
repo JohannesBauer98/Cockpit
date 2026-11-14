@@ -13,6 +13,8 @@ package struct DashboardSeriesChart: View {
   package let height: CGFloat
   package let showsMonetaryTrend: Bool
   private let isPreview: Bool
+  private let compactLegend: Bool
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
@@ -27,7 +29,8 @@ package struct DashboardSeriesChart: View {
 
   package init(
     output: DashboardChartOutput, isReturn: Bool, currency: String, showYAxis: Bool = true,
-    height: CGFloat = 190, showsMonetaryTrend: Bool = false, isPreview: Bool = false
+    height: CGFloat = 190, showsMonetaryTrend: Bool = false, isPreview: Bool = false,
+    compactLegend: Bool = false
   ) {
     self.output = output
     self.isReturn = isReturn
@@ -36,6 +39,7 @@ package struct DashboardSeriesChart: View {
     self.showYAxis = showYAxis
     self.height = height
     self.isPreview = isPreview
+    self.compactLegend = compactLegend
     let layers = output.plotLayers
     self.layers = layers
     if isPreview {
@@ -64,6 +68,8 @@ package struct DashboardSeriesChart: View {
   }
 
   @ViewBuilder private var chartContent: some View {
+    let date = selection.value
+    let selected = date.flatMap { pointsByDate[$0] } ?? []
     if dates.isEmpty {
       if output.series.contains(where: { !$0.points.isEmpty }) {
         EmptyPanel(
@@ -77,8 +83,6 @@ package struct DashboardSeriesChart: View {
           symbol: "chart.xyaxis.line")
       }
     } else {
-      let date = selection.value
-      let selected = date.flatMap { pointsByDate[$0] } ?? []
       let scale =
         masksAmounts
         ? chartTrendScale(layers.lazy.flatMap { $0.series.points.lazy.map(\.value) })
@@ -144,17 +148,22 @@ package struct DashboardSeriesChart: View {
         plot(marks.chartPointerSelection($selection) { proxy, location, _ in
           nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
         })
-        detailStrip(date: date, selected: selected)
+        if !compactLegend {
+          detailStrip(date: date, selected: selected)
+        }
       }
     }
     if !isPreview && output.series.contains(where: { !$0.points.isEmpty }) {
       LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: 112), spacing: 6)], alignment: .leading, spacing: 3
+        columns: legendColumns, alignment: .leading, spacing: compactLegend ? 6 : 3
       ) {
         ForEach(Array(output.series.enumerated()), id: \.element.id) { index, series in
           legend(series, index: index)
         }
       }.font(.caption2)
+    }
+    if compactLegend && !isPreview && !dates.isEmpty {
+      detailStrip(date: date, selected: selected)
     }
     DataWarnings(title: L10n.text("Chart Notes"), messages: output.warnings)
   }
@@ -233,6 +242,20 @@ package struct DashboardSeriesChart: View {
     }
   }
 
+  private var legendColumns: [GridItem] {
+    if compactLegend {
+      return Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .leading),
+        count: typeSize.isAccessibilitySize ? 1 : 2)
+    }
+    return [GridItem(.adaptive(minimum: 112), spacing: 6)]
+  }
+
+  private func legendTitle(_ series: DashboardChartOutput.Series) -> String {
+    let suffix = " · Benchmark"
+    guard compactLegend, series.label.hasSuffix(suffix) else { return series.label }
+    return String(series.label.dropLast(suffix.count))
+  }
+
   @ViewBuilder private func legend(_ series: DashboardChartOutput.Series, index: Int) -> some View {
     let primary = color(series, index: index)
     let negative = color(series, index: index, value: -1)
@@ -255,8 +278,9 @@ package struct DashboardSeriesChart: View {
         .foregroundStyle(.secondary).lineLimit(1)
         .help(L10n.text("Line hidden")).accessibilityHint(L10n.text("Line hidden"))
     } else {
-      Label(series.label, systemImage: series.bar ? "chart.bar" : "minus")
-        .foregroundStyle(primary).lineLimit(1).help(series.label)
+      Label(legendTitle(series), systemImage: series.bar ? "chart.bar" : "minus")
+        .foregroundStyle(primary).lineLimit(compactLegend ? 2 : 1)
+        .help(series.label).accessibilityLabel(series.label)
     }
   }
 

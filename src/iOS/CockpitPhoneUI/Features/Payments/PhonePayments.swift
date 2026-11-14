@@ -36,12 +36,12 @@ struct PhonePayments: View {
     let to: String
   }
 
-  private enum Presentation: String, CaseIterable, Identifiable {
+  private enum Presentation: String, CaseIterable {
     case chart = "Verlauf"
     case matrix = "Matrix"
     case calendar = "Kalender"
     case bookings = "Buchungen"
-    var id: Self { self }
+    var title: String { L10n.legacyText(rawValue) }
   }
 
   init(push: @escaping (PhoneRoute) -> Void, showsMatrix: Bool = false) {
@@ -54,19 +54,20 @@ struct PhonePayments: View {
       mode: mode, gross: gross)
     VStack(alignment: .leading, spacing: 15) {
       PhoneReportScopeControls { push(.reportSettings) }
-      PhoneCard {
-        ViewThatFits(in: .horizontal) {
-          HStack { paymentControls }
-          VStack(alignment: .leading) { paymentControls }
-        }.padding([.horizontal, .top], 12)
-        Picker(L10n.text("Payment View"), selection: $view) {
-          ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.pickerStyle(.segmented).labelsHidden().padding(12)
+      PhoneControlGroup {
+        paymentModeMenu
+        PhoneReportPeriodControl(fillsWidth: true)
       }
+      PhoneSegmentedControl(title: L10n.text("Payment View"), options: Presentation.allCases,
+        selection: $view) { $0.title }
+        .accessibilityIdentifier("phone.payments.presentation")
       PhoneDividendRefresh(securityID: nil)
       if completed != query {
         if view == .chart {
-          paymentChartCard { ProgressView(L10n.text("Calculating Series")).padding(13) }
+          paymentChartCard(isLoading: true) {
+            ChartLoadingPlaceholder(height: cumulative && grouping != .year ? 263 : 253,
+              legendItems: cumulative && grouping != .year ? 2 : 0)
+          }
         } else {
           ProgressView(L10n.text("Calculating Series")).padding(13)
         }
@@ -113,12 +114,34 @@ struct PhonePayments: View {
       messages: reportError.map { [$0] } ?? [], symbol: "exclamationmark.triangle")
   }
 
-  @ViewBuilder private var paymentControls: some View {
-    Picker(L10n.text("Payment Type"), selection: $mode) {
-      ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
+  private var paymentModeMenu: some View {
+    Menu {
+      Picker(L10n.text("Payment Type"), selection: $mode) {
+        ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
+      }
+      if mode.usesGross {
+        Section {
+          Picker(L10n.text("Amount"), selection: $gross) {
+            Text(L10n.text("Gross")).tag(true)
+            Text(L10n.text("Net")).tag(false)
+          }
+        }
+      }
+    } label: {
+      let title = mode.usesGross && !gross ? L10n.text("%@ · Net", mode.title) : mode.title
+      ChartControlLabel(title, symbol: "banknote", menu: true, fillsWidth: true)
     }
-    PhoneReportPeriodControl()
-    if mode.usesGross { Toggle(L10n.text("Gross"), isOn: $gross) }
+    .accessibilityLabel(L10n.text("Payment Type"))
+    .accessibilityValue(mode.usesGross
+      ? mode.title + ", " + L10n.text(gross ? "Gross" : "Net") : mode.title)
+  }
+
+  private var groupingTitle: String {
+    switch grouping {
+    case .month: L10n.text("Monthly")
+    case .quarter: L10n.text("Quarterly")
+    case .year: L10n.text("Yearly")
+    }
   }
 
   private var groupingPicker: some View {
@@ -127,20 +150,28 @@ struct PhonePayments: View {
     }
   }
 
-  private func paymentChartCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    PhoneSection(mode.title) {
-      PhoneCard {
-        ChartSettingsMenu(selection: L10n.legacyText(grouping.rawValue)) {
-          groupingPicker
-          if grouping != .year {
-            Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
+  private func paymentChartCard<Content: View>(
+    total: String? = nil, isLoading: Bool = false, @ViewBuilder content: () -> Content
+  ) -> some View {
+    PhoneCard {
+      VStack(alignment: .leading, spacing: 12) {
+        PhonePanelHeading(title: L10n.text("%@ over time", mode.title))
+        PhoneControlGroup {
+          if total != nil || isLoading {
+            PhoneMetric(title: L10n.text("Total"), value: total ?? "", isLoading: isLoading,
+              valueFont: .title2.weight(.semibold))
           }
+          ChartSettingsMenu(selection: groupingTitle) {
+            groupingPicker
+            if grouping != .year {
+              Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
+            }
+          }
+          .accessibilityIdentifier("phone.payments.chart-settings")
+          .frame(maxWidth: total == nil && !isLoading ? .infinity : nil, alignment: .trailing)
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .padding([.top, .horizontal], 13)
-        .accessibilityIdentifier("phone.payments.chart-settings")
         content()
-      }
+      }.padding(13)
     }
   }
 
@@ -159,7 +190,8 @@ struct PhonePayments: View {
     if matrix.totals.isEmpty {
       if view == .chart {
         paymentChartCard {
-          PhoneEmpty(title: L10n.text("No Payments in This Period"), symbol: "banknote")
+          EmptyPanel(L10n.text("No Payments in This Period"),
+            L10n.text("Select another period or payment type."), symbol: "banknote")
         }
       } else {
         PhoneEmpty(title: L10n.text("No Payments in This Period"), symbol: "banknote")
@@ -167,10 +199,9 @@ struct PhonePayments: View {
     } else {
       switch view {
       case .chart:
-        paymentChartCard {
-          PhoneRow(title: L10n.text("Total"), value: matrix.total.formatted(report.currency))
+        paymentChartCard(total: matrix.total.formatted(report.currency)) {
           PaymentsChart(matrix: matrix, grouping: grouping, currency: report.currency,
-            cumulative: cumulative && grouping != .year).padding(14)
+            cumulative: cumulative && grouping != .year)
         }
       case .matrix:
         PhoneCard {

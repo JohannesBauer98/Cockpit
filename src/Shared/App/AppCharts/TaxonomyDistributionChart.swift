@@ -131,10 +131,13 @@ package struct TaxonomyDistributionChart: View {
   package let allocation: TaxonomyAllocation?
   package let taxonomy: Taxonomy
   package var isTarget = false
+  private let compact: Bool
+  private var ringHeight: CGFloat { compact ? 192 : 244 }
 
-  // Reserve the same legend space in both cards, including a possible target remainder and notice.
+  // Leave room for a possible target remainder and notice.
   private var chartAreaHeight: CGFloat {
-    max(244, CGFloat(taxonomy.root.children.count + 1) * 28 + 44)
+    compact ? ringHeight + CGFloat(taxonomy.root.children.count + 1) * 30
+      : max(ringHeight, CGFloat(taxonomy.root.children.count + 1) * 28 + 44)
   }
 
   package var body: some View {
@@ -165,16 +168,17 @@ package struct TaxonomyDistributionChart: View {
       }
     } else {
       layout {
-        LoadingChartRing(height: 244)
+        LoadingChartRing(height: ringHeight)
       } legend: {
-        VStack(alignment: .leading, spacing: 12) {
-          ForEach(0..<max(1, taxonomy.root.children.count), id: \.self) { _ in
+        VStack(alignment: .leading, spacing: compact ? 0 : 12) {
+          ForEach(0..<max(1, taxonomy.root.children.count), id: \.self) { row in
+            if compact && row > 0 { Divider() }
             HStack(spacing: 8) {
               Circle().fill(Color.secondary.opacity(0.19)).frame(width: 9, height: 9)
               LoadingBar(width: 104)
               Spacer(minLength: 8)
               LoadingBar(width: 32)
-            }.frame(height: 16)
+            }.frame(height: compact ? 31 : 16)
           }
         }
       }
@@ -182,16 +186,23 @@ package struct TaxonomyDistributionChart: View {
     }
   }
 
-  private func layout<Ring: View, Legend: View>(ring: () -> Ring, legend: () -> Legend) -> some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 18) {
-        ring().frame(width: 210)
-        legend().frame(minWidth: 170)
-      }
-      .frame(minHeight: chartAreaHeight)
-      VStack(spacing: 16) {
-        ring().frame(maxWidth: 224)
+  @ViewBuilder private func layout<Ring: View, Legend: View>(ring: () -> Ring, legend: () -> Legend) -> some View {
+    if compact {
+      VStack(spacing: 12) {
+        ring().frame(maxWidth: 212)
         legend()
+      }
+    } else {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 18) {
+          ring().frame(width: 210)
+          legend().frame(minWidth: 170)
+        }
+        .frame(minHeight: chartAreaHeight)
+        VStack(spacing: 16) {
+          ring().frame(maxWidth: 224)
+          legend()
+        }
       }
     }
   }
@@ -202,19 +213,20 @@ package struct TaxonomyDistributionChart: View {
         AllocationRingChart.Slice(id: $0.id, title: $0.name, amount: $0.value, color: $0.color)
       }, currency: currency,
       title: isTarget ? L10n.text("Desired Distribution") : L10n.text("Current Distribution"),
-      totalLabel: isTarget ? L10n.text("Target Weight Assigned") : L10n.text("Portfolio Value"),
-      height: 244, emphasizesTotal: true, displaysPercentages: isTarget,
+      totalLabel: isTarget ? L10n.text("Target Weight Assigned") : L10n.text("Portfolio Value", key: compact ? "allocation.portfolioValue" : nil),
+      height: ringHeight, emphasizesTotal: true, displaysPercentages: isTarget,
       centerValue: distribution.assignedTargetWeight.map {
         WorkbenchFormat.percent(NSDecimalNumber(decimal: $0).doubleValue)
       })
   }
 
   private func legend(_ distribution: TaxonomyDistribution) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: compact ? 0 : 12) {
       ForEach(distribution.segments) { segment in
+        if compact && segment.id != distribution.segments.first?.id { Divider() }
         HStack(spacing: 8) {
           Circle().fill(segment.color).frame(width: 9, height: 9).accessibilityHidden(true)
-          Text(segment.name).lineLimit(2).help(segment.name)
+          Text(segment.name).lineLimit(compact ? nil : 2).help(segment.name)
           Spacer(minLength: 8)
           Text(
             WorkbenchFormat.percent(
@@ -223,7 +235,9 @@ package struct TaxonomyDistributionChart: View {
               }
             )
           ).monospacedDigit().fixedSize(horizontal: true, vertical: false)
-        }.font(.subheadline).accessibilityElement(children: .combine)
+        }
+        .padding(.vertical, compact ? 6 : 0)
+        .font(.subheadline).accessibilityElement(children: .combine)
       }
       if let warning = distribution.warning {
         Label(warning, systemImage: "info.circle")
@@ -236,9 +250,11 @@ package struct TaxonomyDistributionChart: View {
     }.frame(maxWidth: .infinity)
   }
 
-  package init(allocation: TaxonomyAllocation?, taxonomy: Taxonomy, isTarget: Bool = false) {
+  package init(allocation: TaxonomyAllocation?, taxonomy: Taxonomy, isTarget: Bool = false,
+               compact: Bool = false) {
     self.allocation = allocation
     self.taxonomy = taxonomy
     self.isTarget = isTarget
+    self.compact = compact
   }
 }

@@ -8,6 +8,7 @@ package struct ChartProfilePicker: View {
   @Binding package var selection: String
   private let compact: Bool
   private let inspector: Bool
+  private let shortAutomatic: Bool
 
   @ViewBuilder
   package var body: some View {
@@ -30,7 +31,8 @@ package struct ChartProfilePicker: View {
       Menu {
         profileOptions
       } label: {
-        ChartControlLabel(currentTitle, symbol: "chart.xyaxis.line", menu: true)
+        ChartControlLabel(shortAutomatic && selection.isEmpty ? L10n.text("Automatic") : currentTitle,
+          symbol: shortAutomatic ? "square.3.layers.3d" : "chart.xyaxis.line", menu: true)
           .lineLimit(1)
       }
       #if os(macOS)
@@ -80,11 +82,12 @@ package struct ChartProfilePicker: View {
   }
 
   package init(
-    profiles: [ChartProfile], selection: Binding<String>, compact: Bool = false, inspector: Bool = false
+    profiles: [ChartProfile], selection: Binding<String>, compact: Bool = false, inspector: Bool = false, shortAutomatic: Bool = false
   ) {
     self.profiles = profiles
     self._selection = selection
     self.compact = compact
     self.inspector = inspector
+    self.shortAutomatic = shortAutomatic
   }
 }

@@ -2,6 +2,7 @@ import Foundation
 
 package enum ReportPeriod: String, CaseIterable, Identifiable {
   case month, quarter, halfYear, yearToDate, year, all, custom
+  package static let defaultReportingPeriod: Self = .year
   package static let reportingChoices: [Self] = [.month, .quarter, .yearToDate, .year, .all, .custom]
   package static let quoteChoices: [Self] = [.month, .quarter, .halfYear, .yearToDate, .year, .all, .custom]
   package var id: String { rawValue }
