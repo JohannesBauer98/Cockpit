@@ -19,6 +19,7 @@ package struct BookingPage: View {
   package let onImport: () -> Void
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var search = ""
+  @State private var showsKinds = false
   @State private var dateRange: ClosedRange<Date>?
   @State private var selection: Set<String> = []
   @State private var order = [
@@ -169,6 +170,10 @@ package struct BookingPage: View {
     dateRange = nil
   }
 
+  private var hasActiveFilters: Bool {
+    scope != .all || !type.isEmpty || dateRange != nil || !WorkbenchFormat.trimmed(search).isEmpty
+  }
+
   private func filters(
     _ document: PortfolioDocument, ordered: [PortfolioCore.Transaction],
     selected: [PortfolioCore.Transaction]
@@ -181,13 +186,33 @@ package struct BookingPage: View {
     let scopePicker = BookingScopePicker(document: document, scope: $scope)
     let kinds = kindFilter(document)
     let period = BookingPeriodFilter(range: $dateRange)
-    let actions = journalActions(document, ordered: ordered, selected: selected)
+    let actions = HStack(spacing: 8) {
+      if hasActiveFilters {
+        Button(L10n.text("Reset filters"), action: resetFilters)
+          .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
+          .fixedSize()
+          .accessibilityIdentifier("journal.reset-filters")
+      }
+      journalActions(document, ordered: ordered, selected: selected)
+    }
+    let filterFields = ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        scopePicker.frame(minWidth: 200, idealWidth: 210)
+        kinds.frame(minWidth: 158, idealWidth: 168)
+        period.frame(minWidth: dateRange == nil ? 154 : 215, idealWidth: dateRange == nil ? 172 : 225)
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        scopePicker
+        kinds
+        period
+      }
+    }
     return ViewThatFits(in: .horizontal) {
       HStack(spacing: 8) {
-        searchField.frame(minWidth: 180, idealWidth: 250, maxWidth: .infinity)
-        scopePicker.frame(width: 192)
-        kinds.frame(width: 175)
-        period.frame(width: dateRange == nil ? 180 : 240)
+        searchField.frame(minWidth: 175, maxWidth: .infinity)
+        scopePicker.frame(width: 210)
+        kinds.frame(width: 168)
+        period.frame(width: dateRange == nil ? 172 : 225)
         actions
       }
       VStack(alignment: .leading, spacing: 8) {
@@ -195,18 +220,7 @@ package struct BookingPage: View {
           searchField
           actions
         }
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) {
-            scopePicker.frame(minWidth: 172)
-            kinds.frame(minWidth: 165)
-            period.frame(width: dateRange == nil ? 180 : 240)
-          }
-          VStack(alignment: .leading, spacing: 8) {
-            scopePicker
-            kinds
-            period
-          }
-        }
+        filterFields
       }
     }
   }
@@ -233,46 +247,47 @@ package struct BookingPage: View {
     let kinds = Set(document.transactions.map(\.type)).union(
       bookingCreationType(type).map { [$0] } ?? []
     ).sorted { bookingLabel($0) < bookingLabel($1) }
-    return Menu {
-      kindOption(all, value: "")
-      Section(L10n.text("Transaction groups")) {
-        ForEach(BookingKindGroup.allCases) { group in
-          kindOption(group.title, value: group.rawValue)
-        }
-      }
-      Section(L10n.text("Individual transaction types")) {
-        ForEach(kinds, id: \.self) { kind in
-          kindOption(bookingLabel(kind), value: kind)
-        }
-      }
+    return Button {
+      showsKinds = true
     } label: {
-      BookingFilterLabel(title: title, active: !type.isEmpty)
+      SelectionFieldLabel(title: title, symbol: "line.3.horizontal.decrease", active: !type.isEmpty)
     }
-    .menuStyle(.borderlessButton)
-    .menuIndicator(.hidden)
+    .buttonStyle(.plain)
     .accessibilityLabel(L10n.text("Transaction type"))
     .accessibilityValue(title)
+    .accessibilityIdentifier("journal.kind")
     .help(title)
+    .popover(isPresented: $showsKinds, arrowEdge: .bottom) {
+      SelectionPopover(title: L10n.text("Transaction type"), width: 330) {
+        EmptyView()
+      } filters: {
+        EmptyView()
+      } rows: {
+        kindOption(all, value: "")
+        SelectionGroupHeading(L10n.text("Transaction groups"))
+        ForEach(BookingKindGroup.allCases) { group in kindOption(group.title, value: group.rawValue) }
+        if !kinds.isEmpty {
+          SelectionGroupHeading(L10n.text("Individual transaction types"))
+          ForEach(kinds, id: \.self) { kind in kindOption(bookingLabel(kind), value: kind) }
+        }
+      } footer: {
+        EmptyView()
+      }
+    }
   }
 
   private func kindOption(_ title: String, value: String) -> some View {
-    Button { type = value } label: {
-      if type == value {
-        Label(title, systemImage: "checkmark")
-      } else {
-        Text(title)
-      }
-    }
+    SelectionOptionRow(title: title, symbol: value.isEmpty ? "line.3.horizontal.decrease" : "list.bullet",
+      selected: type == value, action: {
+        type = value
+        showsKinds = false
+      }) { EmptyView() }
   }
 
   private func selectionBar(
     _ rows: [PortfolioCore.Transaction], journal: BookingJournal, stamp: DocumentStamp
   ) -> some View {
-    HStack {
-      Label(L10n.text("%@ selected", String(rows.count)), systemImage: "checkmark.circle")
-        .font(.caption).foregroundStyle(.secondary)
-      Spacer()
-      Button(L10n.text("Clear selection")) { selection = [] }.buttonStyle(.link)
+    SelectionActionBar(count: rows.count, clear: { selection = [] }) {
       if let row = rows.first, rows.count == 1 {
         let supported = BookingCopyDraft.supports(row, in: model.document)
         Button(L10n.text("Duplicate …")) { duplicate(row.id, stamp) }

@@ -11,8 +11,18 @@ package struct QuoteUpdateMenu: View {
   package let disabled: Bool
   package var title = L10n.text("Update quotes")
   package let update: (QuoteUpdateMode) -> Void
+  private let compact: Bool
 
   package var body: some View {
+    if compact {
+      menu.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .accessibilityLabel(title)
+    } else {
+      menu
+    }
+  }
+
+  private var menu: some View {
     Menu {
       Button(L10n.text("Historical and latest quotes")) { update(.both) }.disabled(
         !historical || !latest)
@@ -20,18 +30,24 @@ package struct QuoteUpdateMenu: View {
       Button(L10n.text("Historical Quotes")) { update(.historical) }.disabled(!historical)
       Button(L10n.text("Latest quotes")) { update(.latest) }.disabled(!latest)
     } label: {
-      Label(title, systemImage: "arrow.clockwise")
+      if compact {
+        ChartControlLabel(title, symbol: "arrow.clockwise", menu: true)
+      } else {
+        Label(title, systemImage: "arrow.clockwise")
+      }
     }.disabled(disabled)
   }
 
   package init(
     historical: Bool, latest: Bool, disabled: Bool, title: String = L10n.text("Update quotes"),
+    compact: Bool = false,
     update: @escaping (QuoteUpdateMode) -> Void
   ) {
     self.historical = historical
     self.latest = latest
     self.disabled = disabled
     self.title = title
+    self.compact = compact
     self.update = update
   }
 }
@@ -40,6 +56,7 @@ package struct SelectionQuoteUpdateMenu: View {
   @ObservedObject package var model: FeatureModel
   package let securities: [Security]
   package let title: String
+  private let compact: Bool
 
   package var body: some View {
     let historical = securities.filter(canUpdateHistoricalQuotes)
@@ -47,7 +64,7 @@ package struct SelectionQuoteUpdateMenu: View {
     if !historical.isEmpty || !latest.isEmpty {
       QuoteUpdateMenu(
         historical: !historical.isEmpty, latest: !latest.isEmpty,
-        disabled: model.busy || model.quoteUpdating, title: title
+        disabled: model.busy || model.quoteUpdating, title: title, compact: compact
       ) { mode in
         let candidates: [Security]
         switch mode {
@@ -60,10 +77,11 @@ package struct SelectionQuoteUpdateMenu: View {
     }
   }
 
-  package init(model: FeatureModel, securities: [Security], title: String) {
+  package init(model: FeatureModel, securities: [Security], title: String, compact: Bool = false) {
     self.model = model
     self.securities = securities
     self.title = title
+    self.compact = compact
   }
 }
 

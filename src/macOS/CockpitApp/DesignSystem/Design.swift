@@ -51,14 +51,14 @@ package struct Panel<Content: View>: View {
   @ViewBuilder package var content: () -> Content
 
   package var body: some View {
+    let shape = RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
     content()
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(
-        WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
-      )
+      .background(WorkbenchStyle.panel, in: shape)
+      // Native tables draw a rectangular scroll surface of their own.
+      .clipShape(shape)
       .overlay {
-        RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
-          .strokeBorder(WorkbenchStyle.panelBorder)
+        shape.strokeBorder(WorkbenchStyle.panelBorder)
           .allowsHitTesting(false)
           .accessibilityHidden(true)
       }
@@ -119,6 +119,7 @@ package struct MetricCard: View {
   package var featured = false
   package var detailColor: Color = .secondary
   package var masksValue = true
+  package var isLoading = false
 
   package var body: some View {
     VStack(alignment: .leading, spacing: 7) {
@@ -132,11 +133,13 @@ package struct MetricCard: View {
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
           .accessibilityHidden(true)
       }
-      Group {
-        if masksValue { FinancialValue(value) } else { Text(value) }
+      LoadingValueLabel(isLoading: isLoading, width: 116, height: 16) {
+        Group {
+          if masksValue { FinancialValue(value) } else { Text(value) }
+        }
+        .font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+        .minimumScaleFactor(0.60)
       }
-      .font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
-      .minimumScaleFactor(0.60)
       Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
     }
     .padding(14)
@@ -155,11 +158,12 @@ package struct MetricCard: View {
         .accessibilityHidden(true)
     }
     .accessibilityElement(children: .combine)
+    .accessibilityValue(isLoading ? L10n.text("Calculating…") : "")
   }
 
   package init(
     title: String, value: String, detail: String, symbol: String, featured: Bool = false,
-    detailColor: Color = .secondary, masksValue: Bool = true
+    detailColor: Color = .secondary, masksValue: Bool = true, isLoading: Bool = false
   ) {
     self.title = title
     self.value = value
@@ -168,6 +172,7 @@ package struct MetricCard: View {
     self.featured = featured
     self.detailColor = detailColor
     self.masksValue = masksValue
+    self.isLoading = isLoading
   }
 }
 

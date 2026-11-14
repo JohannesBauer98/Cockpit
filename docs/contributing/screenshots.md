@@ -27,8 +27,48 @@ Use `security-detail` for the Mac detail header and `security-edit`,
 `security-edit-dark`, `security-edit-privacy`, and `security-new` for the
 security editor.
 
-Use `transactions-date-filter` and `transactions-date-filter-narrow` for the
-Mac journal with an active custom range at standard and reduced widths.
+Use `security-selection` on Mac and iPhone for the selection action bar. On Mac,
+`security-selection-multiple`, `security-selection-dark`, and
+`security-selection-narrow` cover several rows, Dark appearance, and reduced width.
+
+Use `transactions-scope` for the grouped account selector and the active
+filter row. Use `transactions-date-filter` on both platforms for a journal
+with a custom range and the reset action. On Mac,
+`transactions-date-filter-narrow` covers reduced width.
+
+Use `chart-profiles` on Mac and iPhone to see the profile editor with a
+synthetic benchmark comparison. On Mac, `chart-profiles-dark` shows the same
+editor in Dark appearance.
+
+Use `dashboard-chart-settings` on both platforms for the chart settings
+inspector. On Mac, `dashboard-chart-settings-narrow` and
+`dashboard-chart-settings-dark` cover reduced width and Dark appearance.
+Use `dashboard-editor-library` and `dashboard-editor-library-narrow` for the
+initial editor with a full widget library. The page actions, name field and
+inspector tabs should all be visible at the same time.
+On Mac, `overview-loading`, `performance-chart-controls-loading`,
+`allocation-comparison-loading` and `dashboard-chart-settings-loading` hold
+the report in its loading layout with public fixture data. On iPhone, use
+`overview-loading` and `allocation-loading`.
+Use `account-balance-chart` and
+`account-balance-chart-dark` for the Mac account card, and `account-detail` for
+its iPhone counterpart.
+
+Use `trade-inspector`, `trade-inspector-dark`, `trade-inspector-narrow`, and
+`trade-inspector-privacy` for the Mac positions table with a selected trade.
+Use `trade-detail` for the equivalent iPhone detail.
+
+Use `sidebar-toolbar-divider` and `sidebar-toolbar-divider-hidden` to compare
+the position of the Mac sidebar button with the sidebar shown and hidden.
+Use `sidebar-toolbar-divider-dark` for Dark appearance and a narrower sidebar.
+
+Use `currency-converter` on both platforms for the redesigned converter.
+On Mac, `currency-converter-dark`, `currency-converter-narrow` and
+`currency-converter-privacy` cover appearance, reduced width and hidden values.
+
+Use `performance-chart-controls`, `performance-income-controls`,
+`performance-securities-controls`, `risk-chart-controls-dark`, and
+`benchmark-chart-controls` to review the Mac scope and period placement.
 
 The [iPhone preview catalog](../../src/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift) uses the bundled public XML and statement text in a disposable directory and skips background tasks and credential reads.
 

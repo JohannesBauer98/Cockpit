@@ -50,7 +50,7 @@ standalone terminal interface for XML conversion or live provider queries.
 | Validate XML parsing, round trips and SQLite storage | `python3 tools/dev.py check --modules io,persistence`, using `src/reference/fixtures/synthetic.xml` by default |
 | Verify provider parsing, search and quote behavior | `python3 tools/dev.py check --modules market` |
 | Fetch live historical or latest quotes | The security quote workflows in either app |
-| Search an online security provider | The Mac security search; iPhone currently searches local securities only |
+| Search an online security provider | Online search in the securities directory on Mac and iPhone |
 
 The native checks exercise shared libraries directly. Provider fixtures and simulated
 transport do not establish live service availability. Use an isolated app session
@@ -105,7 +105,8 @@ Existing screens use AppInterface's compatibility FeatureModel; its callback bin
 
 ## Related tasks
 
-- Design and review an interface using the [UI guidelines](ui-guidelines.md)
+- Design and review an interface using the [UI guidelines](ui-guidelines.md),
+  [component catalog](ui-components.md)
   and [workflow coverage](workflow-coverage.md).
 - [Capture screenshots](screenshots.md) with synthetic data.
 - [Regenerate the Mac application icon](../../tools/README.md) after changing

@@ -39,7 +39,7 @@ import PortfolioPersistence
   private var store: PortfolioStore?
   private var linkedFile: LinkedPortfolioFile?
   private var linkedWrite: Task<Void, Never>?
-  private var openingLinkedFile = false
+  @Published package private(set) var isOpeningDatabase = false
   @Published package private(set) var linkedFileStatus: String?
   private var revision: Int64 = 0
   package var pendingImportDrafts: Set<UUID> = []
@@ -203,16 +203,34 @@ import PortfolioPersistence
 
   package func openLinkedDatabase(_ url: URL, bookmark: Data? = nil,
                                   replacing entry: RecentPortfolio? = nil) async throws {
-    guard !openingLinkedFile, confirmLeavingDatabase() else { return }
-    openingLinkedFile = true
-    defer { openingLinkedFile = false }
-    let expected = DocumentStamp(self)
+    guard !isOpeningDatabase, confirmLeavingDatabase() else { return }
+    isOpeningDatabase = true
+    defer { isOpeningDatabase = false }
+    try await activateLinkedDatabase(url, bookmark: bookmark, replacing: entry,
+      expected: DocumentStamp(self), confirmedDrafts: pendingImportDrafts)
+  }
+
+  private func activateLinkedDatabase(
+    _ url: URL, bookmark: Data?, replacing entry: RecentPortfolio?,
+    expected: DocumentStamp, confirmedDrafts: Set<UUID>
+  ) async throws {
     let (link, prepared) = try await Self.prepareLinkedOpen(url, bookmark: bookmark, directory: dataDirectory)
-    guard expected == DocumentStamp(self), confirmLeavingDatabase() else {
+    guard canFinishOpening(expected, confirmedDrafts: confirmedDrafts) else {
       link.discardIfSynced()
       return
     }
     activate(prepared.store, loaded: prepared.loaded, replacing: entry, link: link)
+  }
+
+  private func canFinishOpening(_ expected: DocumentStamp, confirmedDrafts: Set<UUID>) -> Bool {
+    guard !Task.isCancelled, expected.identity == documentIdentity else { return false }
+    guard expected.revision == revision else {
+      error = L10n.text("The portfolio changed while you were choosing a file or confirming the action. Please start again.")
+      return false
+    }
+    guard requireLinkedWriteFinished() else { return false }
+    if pendingImportDrafts.isSubset(of: confirmedDrafts) { return true }
+    return confirmLeavingDatabase() && expected == DocumentStamp(self) && !Task.isCancelled
   }
 
   private func markLinkedWrite() throws { try linkedFile?.markPending() }
@@ -351,31 +369,50 @@ import PortfolioPersistence
     recentPortfolios.removeAll { $0.id == entry.id }
     saveRecentPortfolios()
   }
-  package func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
+  private func retainActiveDatabase(_ url: URL, replacing entry: RecentPortfolio?) -> Bool {
     if databaseReady, let activeDatabaseURL,
       PortfolioStore.refersToSameFile(activeDatabaseURL, url)
     {
       error = nil
       rememberOpened(activeDatabaseURL, replacing: entry, bookmark: linkedFile?.bookmark)
-      return
+      return true
     }
+    return false
+  }
+
+  package func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) async {
+    guard !isOpeningDatabase, !retainActiveDatabase(url, replacing: entry), confirmLeavingDatabase()
+    else { return }
+    let expected = DocumentStamp(self)
+    let confirmedDrafts = pendingImportDrafts
+    isOpeningDatabase = true
+    error = nil
+    defer { isOpeningDatabase = false }
+    do {
     #if os(macOS)
-    let bookmark = entry == nil ? recentPortfolios.first { $0.url == url.standardizedFileURL }?.linkedBookmark : nil
-    if bookmark != nil || LinkedPortfolioFile.isCloudFile(url) {
-      Task {
-        do { try await openLinkedDatabase(url, bookmark: bookmark, replacing: entry) }
-        catch { self.error = error.localizedDescription }
+      let bookmark = entry == nil ? recentPortfolios.first { $0.url == url.standardizedFileURL }?.linkedBookmark : nil
+      if bookmark != nil || LinkedPortfolioFile.isCloudFile(url) {
+        try await activateLinkedDatabase(url, bookmark: bookmark, replacing: entry,
+          expected: expected, confirmedDrafts: confirmedDrafts)
+        return
       }
-      return
-    }
     #endif
-    guard confirmLeavingDatabase() else { return }
-    do { try activate(PortfolioStore.openExisting(url), replacing: entry) } catch {
+      let prepared = try await Self.prepareDatabaseOpen(url)
+      guard canFinishOpening(expected, confirmedDrafts: confirmedDrafts) else { return }
+      activatePreparedDatabase(prepared, replacing: entry)
+    } catch {
+      if !Task.isCancelled, expected == DocumentStamp(self) { self.error = error.localizedDescription }
+    }
+  }
+
+  /// Synchronous setup for deterministic previews that have no live UI yet.
+  package func openPreviewDatabase(_ url: URL) {
+    do { try activate(PortfolioStore.openExisting(url), replacing: nil) } catch {
       self.error = error.localizedDescription
     }
   }
   package func createDatabase(_ url: URL) {
-    guard confirmLeavingDatabase() else { return }
+    guard !isOpeningDatabase, confirmLeavingDatabase() else { return }
     #if os(macOS)
     if LinkedPortfolioFile.isCloudFile(url) || LinkedPortfolioFile.isCloudFile(url.deletingLastPathComponent()) {
       error = L10n.text("Create the portfolio locally, export a backup to iCloud Drive, then open that file.")

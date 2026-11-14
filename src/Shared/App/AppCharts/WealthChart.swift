@@ -14,6 +14,7 @@ package struct WealthChart: View {
   package var chartLabel = L10n.text("Portfolio Value Over Time")
   package var chartHeight: CGFloat = 225
   private let allowsTouchScrubbing: Bool
+  private let carriesBalanceForward: Bool
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
@@ -58,11 +59,13 @@ package struct WealthChart: View {
                   x: .value(L10n.text("Date"), day), y: .value(valueLabel, point.value / scale),
                   series: .value(L10n.text("Series"), valueLabel)
                 )
+                .interpolationMethod(carriesBalanceForward ? .stepEnd : .linear)
                 .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 LineMark(
                   x: .value(L10n.text("Date"), day), y: .value(valueLabel, point.value / scale),
                   series: .value(L10n.text("Series"), valueLabel)
                 )
+                .interpolationMethod(carriesBalanceForward ? .stepEnd : .linear)
                 .foregroundStyle(WorkbenchChartStyle.primary)
                 .lineStyle(WorkbenchChartStyle.lineStroke)
                 if plottedPoints.count == 1 || point.date == selectedPoint?.date {
@@ -147,7 +150,7 @@ package struct WealthChart: View {
     points: [TimelinePoint], currency: String, returnSeries: Bool = false, showCapital: Bool = true,
     valueLabel: String = L10n.text("Portfolio Value"),
     chartLabel: String = L10n.text("Portfolio Value Over Time"), chartHeight: CGFloat = 225,
-    allowsTouchScrubbing: Bool = false
+    allowsTouchScrubbing: Bool = false, carriesBalanceForward: Bool = false
   ) {
     self.points = points
     self.currency = currency
@@ -157,5 +160,6 @@ package struct WealthChart: View {
     self.chartLabel = chartLabel
     self.chartHeight = chartHeight
     self.allowsTouchScrubbing = allowsTouchScrubbing
+    self.carriesBalanceForward = carriesBalanceForward
   }
 }

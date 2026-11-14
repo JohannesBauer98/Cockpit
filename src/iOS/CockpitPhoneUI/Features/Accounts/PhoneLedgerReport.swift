@@ -59,21 +59,20 @@ struct PhoneLedgerReport: View {
       : evaluation.flatMap { $0.request == request ? $0.result : nil }
 
     Group {
-      PhoneAction(title: L10n.text("Report settings"), symbol: "calendar", prominent: false) {
-        push(.ledgerReportSettings)
-      }
-      if let result {
-        switch result {
-        case .success(let report):
-          switch owner {
-          case .account(let account): accountDetail(account, overview: report.overview)
-          case .portfolio(let portfolio): portfolioDetail(portfolio, report: report)
-          }
-        case .failure(let error):
-          DataWarnings(title: errorTitle, messages: [error.localizedDescription])
+      switch owner {
+      case .account(let account):
+        accountDetail(account, result: result)
+      case .portfolio(let portfolio):
+        PhoneAction(title: L10n.text("Report settings"), symbol: "calendar", prominent: false) {
+          push(.ledgerReportSettings)
         }
-      } else {
-        ProgressView(L10n.text("Calculating values")).frame(maxWidth: .infinity, minHeight: 100)
+        switch result {
+        case .success(let report): portfolioDetail(portfolio, report: report)
+        case .failure(let error):
+          DataWarnings(title: L10n.text("Could not calculate portfolio values"), messages: [error.localizedDescription])
+        case nil:
+          ProgressView(L10n.text("Calculating values")).frame(maxWidth: .infinity, minHeight: 100)
+        }
       }
     }
     .task(id: request) {
@@ -90,28 +89,39 @@ struct PhoneLedgerReport: View {
     }
   }
 
-  private var errorTitle: String {
-    switch owner {
-    case .account: L10n.text("Could not calculate account values")
-    case .portfolio: L10n.text("Could not calculate portfolio values")
-    }
-  }
-
-  @ViewBuilder private func accountDetail(_ account: Account, overview: Overview) -> some View {
+  @ViewBuilder private func accountDetail(_ account: Account, result: Result<LedgerDetailReport, Error>?) -> some View {
     PhoneCard {
-      PhoneRow(title: L10n.text("Account Balance"),
-        detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(overview.date)), symbol: "wallet.bifold",
-        value: WorkbenchFormat.money(overview.balances.first { $0.accountId == account.id }?.balance, account.currency))
-        .accessibilityIdentifier("phone.ledger.balance")
-    }
-    PhoneSection(L10n.text("Balance History")) {
-      PhoneCard {
+      PhoneSection(L10n.text("Balance History")) {
+        Text(L10n.text("Daily balances in %@", account.currency))
+          .font(.subheadline).foregroundStyle(.secondary)
+        PhoneControlGroup {
+          PhoneReportPeriodControl().accessibilityIdentifier("phone.ledger.period")
+          PhoneChartReportSettingsButton { push(.ledgerReportSettings) }
+        }
+      }.padding(13)
+      Divider().padding(.horizontal, 13)
+      switch result {
+      case .success(let report):
+        let overview = report.overview
+        PhoneRow(title: L10n.text("Account Balance"),
+          detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(overview.date)), symbol: "wallet.bifold",
+          value: WorkbenchFormat.money(overview.balances.first { $0.accountId == account.id }?.balance, account.currency))
+          .accessibilityIdentifier("phone.ledger.balance")
         WealthChart(points: overview.timeline, currency: account.currency, showCapital: false,
-          valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"), chartHeight: 218)
+          valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"), chartHeight: 218,
+          carriesBalanceForward: true)
+          .padding([.horizontal, .bottom], 13)
+      case .failure(let error):
+        DataWarnings(title: L10n.text("Could not calculate account values"), messages: [error.localizedDescription])
           .padding(13)
+      case nil:
+        ProgressView(L10n.text("Calculating balance history"))
+          .frame(maxWidth: .infinity, minHeight: 100)
       }
     }
-    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
+    if case .success(let report)? = result {
+      DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(report.overview))
+    }
   }
 
   @ViewBuilder private func portfolioDetail(_ portfolio: Portfolio, report: LedgerDetailReport) -> some View {

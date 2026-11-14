@@ -314,12 +314,13 @@ No build, tests, app launch or screenshot capture was run for this follow-up.
 ## Compact booking journal filters
 
 Use one Mac journal heading with a live result count. Place search, the
-searchable scope picker, transaction type, period and export immediately
-above the table. Stack the controls when horizontal space is limited.
-The period button shows the applied range and opens a bounded From/To editor;
-Cancel preserves the applied range, and Clear date filter removes only that
-filter. The journal still receives an inclusive day range. The iPhone retains
-its own compact journal filter workflow.
+searchable scope picker, transaction type, period, reset, and export
+immediately above the table. Stack the controls when space is limited.
+Use one selection field style. The period field shows the applied range and
+opens a bounded From/To editor; Cancel preserves the applied range, and Clear
+Date Filter removes only that filter. Reset Filters clears all filters and
+search. The journal still receives an inclusive day range. iPhone uses the
+same selection labels with its compact filter card and native grouped menus.
 
 - **Components and patterns — Verified (source review):** Reused search,
   the scope popover, the journal table and the export menu.

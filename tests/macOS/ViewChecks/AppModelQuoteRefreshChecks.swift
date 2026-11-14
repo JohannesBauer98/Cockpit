@@ -122,7 +122,7 @@ import PortfolioPersistence
     throw CheckFailure(description: "Quote refresh did not complete")
   }
   func finish() async throws { try await waitFor { !model.quoteUpdating } }
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   try expect(model.quoteUpdating, "Opening SQLite starts quotes without a manual action")
   try await finish()
   try expect(fixture.historyCalls == ["2026-10-01"] && fixture.latestCalls == 1,
@@ -134,12 +134,12 @@ import PortfolioPersistence
     && store.history().count == 1, "Downloaded history is persisted as one undoable change")
   _ = model.reload()
   model.refresh()
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   await Task.yield()
   try expect(fixture.historyCalls.count == 1, "Reloading or reopening the active file does not duplicate requests")
   model.endDatabaseSession()
   fixture.response = []
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   try await finish()
   try expect(model.quoteWarnings.isEmpty && model.error == nil
     && (try store.history()).count == 1,
@@ -148,13 +148,13 @@ import PortfolioPersistence
   downloads.today = { "2026-11-10" }
   let staleModel = AppModel(dataDirectory: directory, catalogDefaults: nil,
     automaticQuotes: true, quoteDownloads: downloads)
-  staleModel.openDatabase(store.url)
+  await staleModel.openDatabase(store.url)
   try await waitFor { !staleModel.quoteUpdating }
   try expect(staleModel.quoteWarnings.count == 1 && staleModel.error == nil,
     "A successful empty response still warns when saved data is older than three days")
   staleModel.endDatabaseSession()
   fixture.providerFailure = true
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   try await finish()
   try expect(model.quoteWarnings.contains { $0.contains("Synthetic provider failure") }
     && model.error == nil, "Automatic provider failures use the support notice without a modal alert")
@@ -193,7 +193,7 @@ import PortfolioPersistence
   model.endDatabaseSession()
   fixture.response = [Price(date: "2026-11-06", value: "99")]
   fixture.pauseDownload = true
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   try await waitFor { fixture.pause != nil }
   try expect(model.updateDocument { $0.securities[0].name = "Edited while downloading" },
     "An edit can be saved while background quotes are downloading")
@@ -205,10 +205,10 @@ import PortfolioPersistence
     && !model.quoteWarnings.isEmpty,
     "A changed revision discards downloaded results and preserves the user's edit")
   model.endDatabaseSession()
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   try await waitFor { fixture.pause != nil }
   let other = try PortfolioStore.createNew(directory.appendingPathComponent("other.sqlite"))
-  model.openDatabase(other.url)
+  await model.openDatabase(other.url)
   fixture.pause?.resume()
   fixture.pause = nil
   for _ in 0..<10 { await Task.yield() }
@@ -220,7 +220,7 @@ import PortfolioPersistence
   security.prices = []
   try store.save(PortfolioDocument(securities: [security]), name: "Manual fixture",
     description: "Manual", recordHistory: false)
-  model.openDatabase(store.url)
+  await model.openDatabase(store.url)
   try expect(!model.quoteUpdating && model.quoteWarnings.count == 1 && model.error == nil,
     "Missing data without a configured source gives useful support information without a failed request")
   model.endDatabaseSession()
@@ -238,7 +238,7 @@ import PortfolioPersistence
   downloads.today = { fixture.today }
   let backfill = AppModel(dataDirectory: directory, catalogDefaults: nil,
     automaticQuotes: true, quoteDownloads: downloads)
-  backfill.openDatabase(refreshStore.url)
+  await backfill.openDatabase(refreshStore.url)
   try await waitFor { !backfill.quoteUpdating }
   try expect(backfill.document.securities[0].prices == [existing, missing]
     && backfill.document.securities[0].latest == provisional,
