@@ -70,6 +70,15 @@ package func updateDashboardDraft(
   }
 }
 
+package func dashboardProfileIDs(in columns: [DashboardColumn]) -> Set<String> {
+  Set(columns.flatMap(\.widgets).compactMap { widget in
+    let kind = DashboardWidgetKind(rawValue: widget.type)
+    guard kind == .assetChart || kind == .returnChart,
+      let id = widget.configuration["CONFIG_UUID"], !id.isEmpty else { return nil }
+    return id
+  })
+}
+
 package func newDashboardWidget(_ kind: DashboardWidgetKind) -> DashboardWidget {
   var configuration: [String: String] = kind.needsPeriod ? ["REPORTING_PERIOD": "L1Y0"] : [:]
   if kind == .topContributors { configuration["LAYOUT"] = "ONLY_SECURITIES" }

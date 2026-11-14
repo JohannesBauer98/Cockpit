@@ -53,11 +53,10 @@ package struct DashboardReportView: View {
         }
       }
     case .chart(let value, let isReturn):
-      let height = dashboardChartHeight(configuration["HEIGHT"])
       DashboardSeriesChart(
         output: value, isReturn: isReturn, currency: currency,
         showYAxis: configuration["SHOW_Y_AXIS"]?.lowercased() != "false",
-        height: compact ? 55 + height / 3 : height,
+        height: dashboardPlotHeight(configuration, compact: compact),
         showsMonetaryTrend: kind == .assetChart)
     case .heatmap(let points, let style):
       if points.isEmpty {

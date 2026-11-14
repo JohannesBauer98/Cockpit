@@ -33,15 +33,19 @@ struct RootView: View {
   @State private var sidebarDraft: SidebarLayout?
   @State private var sidebarDraftRevision = 0
   @State private var sidebarConflict = false
-  @State private var sidebarVisibility: NavigationSplitViewVisibility = .automatic
+  @State private var showsSidebar: Bool
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
   private let screenshotAllocationComparison: Bool
   private let screenshotPaymentsMatrix: Bool
   private let screenshotPerformanceTab: AnalysisTab
+  private let screenshotDashboardChartSettings: Bool
+  private let screenshotTradeSelection: Bool
   private let screenshotInspectorSelection: String?
+  private let screenshotAdditionalSecuritySelection: String?
   private let screenshotQuotePeriod: ReportPeriod
   private let screenshotBookingDateRange: ClosedRange<Date>?
+  private let screenshotConversionDate: Date?
 
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
@@ -49,24 +53,34 @@ struct RootView: View {
     screenshotPaymentsMatrix: Bool = false, screenshotPerformanceTab: AnalysisTab = .returns,
     showsEmptyWorkbench: Bool = false,
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
+    startsWithSidebar: Bool = true,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
+    screenshotAdditionalSecuritySelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
-    screenshotBookingDateRange: ClosedRange<Date>? = nil
+    screenshotBookingDateRange: ClosedRange<Date>? = nil,
+    screenshotDashboardChartSettings: Bool = false, screenshotTradeSelection: Bool = false,
+    screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
     self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
     self.screenshotPerformanceTab = screenshotPerformanceTab
     self.screenshotInspectorSelection = screenshotInspectorSelection
+    self.screenshotAdditionalSecuritySelection = screenshotAdditionalSecuritySelection
     self.screenshotQuotePeriod = screenshotQuotePeriod
     self.screenshotBookingDateRange = screenshotBookingDateRange
+    self.screenshotConversionDate = screenshotConversionDate
+    self.screenshotDashboardChartSettings = screenshotDashboardChartSettings
+    self.screenshotTradeSelection = screenshotTradeSelection
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
+    _bookingScope = State(initialValue: screenshotBookingScope)
     self.sidebarPreferences = sidebarPreferences
     _sidebarDraft = State(initialValue: startsEditingSidebar ? sidebarPreferences.layout : nil)
+    _showsSidebar = State(initialValue: startsWithSidebar || startsEditingSidebar)
   }
 
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
@@ -165,72 +179,82 @@ struct RootView: View {
 
   private var workbench: some View {
     VStack(spacing: 0) {
-      navigation
+      GeometryReader { viewport in
+        HSplitView {
+          if showsSidebar { sidebar }
+          detail.layoutPriority(1)
+        }
+        .frame(width: viewport.size.width, height: viewport.size.height)
+        .clipped()
+      }
       statusBar
+    }
+    .toolbar { toolbar }
+    .toolbarBackground(.visible, for: .windowToolbar)
+    .focusedSceneValue(\.toggleSidebar, toggleSidebar)
+    .focusedSceneValue(\.customizeSidebar, beginSidebarCustomization)
+  }
+
+  private var sidebar: some View {
+    VStack(spacing: 0) {
+      sidebarBrand
+        .fixedSize(horizontal: false, vertical: true)
+      if sidebarDraft != nil {
+        SidebarEditor(
+          layout: Binding(
+            get: { sidebarDraft ?? sidebarPreferences.layout },
+            set: { if sidebarDraft != nil { sidebarDraft = $0 } }
+          ),
+          cancel: { sidebarDraft = nil }, done: saveSidebarDraft,
+          openSettings: { model.selection = .settings })
+      } else {
+        SidebarNavigation(
+          selection: $model.selection, layout: sidebarPreferences.layout,
+          expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
+      }
+    }
+    .frame(
+      minWidth: SidebarLayout.minimumWidth, idealWidth: sidebarWidth,
+      maxWidth: SidebarLayout.maximumWidth, maxHeight: .infinity, alignment: .top)
+    .clipped()
+    .background(Color(nsColor: .controlBackgroundColor))
+    .background {
+      SidebarSplitWidth(width: sidebarWidth, resized: setSidebarWidth)
+        .frame(width: 0, height: 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
   }
 
-  private var navigation: some View {
-    NavigationSplitView(columnVisibility: $sidebarVisibility) {
-      VStack(spacing: 0) {
-        sidebarBrand
-          .fixedSize(horizontal: false, vertical: true)
-        if sidebarDraft != nil {
-          SidebarEditor(
-            layout: Binding(
-              get: { sidebarDraft ?? sidebarPreferences.layout },
-              set: { if sidebarDraft != nil { sidebarDraft = $0 } }
-            ),
-            cancel: { sidebarDraft = nil }, done: saveSidebarDraft,
-            openSettings: { model.selection = .settings })
-        } else {
-          SidebarNavigation(
-            selection: $model.selection, layout: sidebarPreferences.layout,
-            expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
-        }
-      }
-      .frame(maxHeight: .infinity, alignment: .top)
-      .background {
-        SidebarSplitWidth(width: sidebarWidth, resized: setSidebarWidth)
-          .frame(width: 0, height: 0)
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-      .navigationSplitViewColumnWidth(
-        min: SidebarLayout.minimumWidth, ideal: sidebarWidth, max: SidebarLayout.maximumWidth)
-    } detail: {
-      Group {
-        if model.selection == .watchlists || model.selection == .dashboards
-          || (model.selection == .securities && focusedSecurity == nil)
-        {
-          sectionPage
-        } else {
-          ScrollView {
-            if model.selection == .trades {
-              sectionPage.containerRelativeFrame(.vertical)
-            } else {
-              sectionPage
-            }
+  private var detail: some View {
+    Group {
+      if model.selection == .watchlists || model.selection == .dashboards
+        || (model.selection == .securities && focusedSecurity == nil)
+      {
+        sectionPage
+      } else {
+        ScrollView {
+          if model.selection == .trades {
+            sectionPage.containerRelativeFrame(.vertical)
+          } else {
+            sectionPage
           }
         }
       }
-      .id(model.selection == .accounts ? ledgerDetail : nil)
-      .background(WorkbenchStyle.background)
-      .overlay(alignment: .topTrailing) {
-        if screenshotQuoteWarnings {
-          DataFreshnessDetails(model: model)
-            .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WorkbenchStyle.panelBorder))
-            .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
-            .padding(12)
-        }
-      }
-      .toolbar { toolbar }
-      .navigationTitle(model.projectName)
-      .navigationSubtitle(model.selection.title)
     }
-    .navigationSplitViewStyle(.balanced)
-    .focusedSceneValue(\.customizeSidebar, beginSidebarCustomization)
+    .id(model.selection == .accounts ? ledgerDetail : nil)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .clipped()
+    .background(WorkbenchStyle.background)
+    .overlay(alignment: .topTrailing) {
+      if screenshotQuoteWarnings {
+        DataFreshnessDetails(model: model)
+          .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 12))
+          .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WorkbenchStyle.panelBorder))
+          .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
+          .padding(12)
+      }
+    }
   }
 
   private var sectionPage: some View {
@@ -263,8 +287,10 @@ struct RootView: View {
 
   private var sidebarWidth: Double { sidebarDraft?.width ?? sidebarPreferences.layout.width }
 
+  private func toggleSidebar() { showsSidebar.toggle() }
+
   private func beginSidebarCustomization() {
-    sidebarVisibility = .all
+    showsSidebar = true
     guard sidebarDraft == nil else { return }
     sidebarDraftRevision = sidebarPreferences.revision
     sidebarDraft = sidebarPreferences.layout
@@ -308,53 +334,77 @@ struct RootView: View {
   }
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-    if model.databaseReady || showsEmptyWorkbench {
-      ToolbarItem(id: "data-freshness") {
-        DataFreshnessControl(model: model)
-          .id(model.documentIdentity)
-      }
-      ToolbarItem(id: "search") {
-        Button { searching = true } label: {
-          Label(L10n.text("Search Cockpit"), systemImage: "magnifyingglass")
+    ToolbarItem(id: "workbench-navigation", placement: .navigation) {
+      HStack(spacing: 12) {
+        Button(action: toggleSidebar) {
+          Image(systemName: "sidebar.left")
+            .imageScale(.large)
+            .foregroundStyle(.secondary)
+            .frame(width: 27, height: 26)
+            .contentShape(Rectangle())
         }
-        .keyboardShortcut("k", modifiers: [.command])
-        .help(L10n.text("Search Cockpit (⌘K)"))
-      }
-      ToolbarItem(id: "privacy") {
-        Button { hidesFinancialValues.toggle() } label: {
-          Label(financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye")
+        .buttonStyle(.borderless)
+        .help(L10n.text(showsSidebar ? "Hide Sidebar" : "Show Sidebar"))
+        .accessibilityLabel(L10n.text("Sidebar"))
+        .accessibilityValue(L10n.text(showsSidebar ? "Visible" : "Hidden"))
+        .accessibilityIdentifier("toolbar.sidebar-toggle")
+        VStack(alignment: .leading, spacing: 0) {
+          Text(model.projectName).font(.subheadline.weight(.semibold))
+          Text(model.selection.title).font(.caption).foregroundStyle(.secondary)
         }
-        .help(financialVisibilityAction)
-        .accessibilityIdentifier("financial-visibility-toggle")
-        .guidanceTarget("privacy")
-        .accessibilityValue(
-          hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Values visible"))
+        .lineLimit(1)
+          .frame(idealWidth: 160, maxWidth: 230, alignment: .leading)
+        .accessibilityElement(children: .combine)
       }
-      if showsValuationDate {
-        ToolbarItem(id: "valuation-date") {
-          Button { editingValuationDate.toggle() } label: {
-            Label(L10n.text("Valuation Date"), systemImage: "calendar")
-          }
-          .help(L10n.text("Valuation date: %@", valuationDateLabel))
-          .accessibilityValue(valuationDateLabel)
-          .accessibilityIdentifier("toolbar.valuation-date")
-          .popover(isPresented: $editingValuationDate, arrowEdge: .bottom) {
-            DatePicker(
-              L10n.text("Valuation Date"), selection: $model.valuationDate, displayedComponents: .date
-            )
-            .padding(16)
-            .fixedSize()
-          }
+    }
+    if #available(macOS 26.0, *) {
+      ToolbarSpacer(.flexible, placement: .primaryAction)
+    }
+    ToolbarItem(id: "data-freshness", placement: .primaryAction) {
+      DataFreshnessControl(model: model)
+        .id(model.documentIdentity)
+    }
+    ToolbarItem(id: "search", placement: .primaryAction) {
+      Button { searching = true } label: {
+        Label(L10n.text("Search Cockpit"), systemImage: "magnifyingglass")
+      }
+      .keyboardShortcut("k", modifiers: [.command])
+      .help(L10n.text("Search Cockpit (⌘K)"))
+    }
+    ToolbarItem(id: "privacy", placement: .primaryAction) {
+      Button { hidesFinancialValues.toggle() } label: {
+        Label(financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye")
+      }
+      .help(financialVisibilityAction)
+      .accessibilityIdentifier("financial-visibility-toggle")
+      .guidanceTarget("privacy")
+      .accessibilityValue(
+        hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Values visible"))
+    }
+    if showsValuationDate {
+      ToolbarItem(id: "valuation-date", placement: .primaryAction) {
+        Button { editingValuationDate.toggle() } label: {
+          Label(L10n.text("Valuation Date"), systemImage: "calendar")
+        }
+        .help(L10n.text("Valuation date: %@", valuationDateLabel))
+        .accessibilityValue(valuationDateLabel)
+        .accessibilityIdentifier("toolbar.valuation-date")
+        .popover(isPresented: $editingValuationDate, arrowEdge: .bottom) {
+          DatePicker(
+            L10n.text("Valuation Date"), selection: $model.valuationDate, displayedComponents: .date
+          )
+          .padding(16)
+          .fixedSize()
         }
       }
-      if model.selection == .overview {
-        ToolbarItem(id: "record-transaction") {
-          Button { createBooking(BookingContext()) } label: {
-            Label(L10n.text("Record Transaction"), systemImage: "plus")
-          }
-          .help(L10n.text("Record Transaction"))
-          .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+    }
+    if model.selection == .overview {
+      ToolbarItem(id: "record-transaction", placement: .primaryAction) {
+        Button { createBooking(BookingContext()) } label: {
+          Label(L10n.text("Record Transaction"), systemImage: "plus")
         }
+        .help(L10n.text("Record Transaction"))
+        .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
       }
     }
   }
@@ -416,7 +466,7 @@ struct RootView: View {
         onAllocation: { model.selection = .allocation })
     case .securities:
       SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor,
-        initialSelection: Set(screenshotInspectorSelection.map { [$0] } ?? []),
+        initialSelection: Set([screenshotInspectorSelection, screenshotAdditionalSecuritySelection].compactMap { $0 }),
         initialQuotePeriod: screenshotQuotePeriod)
     case .accounts:
       if let owner = ledgerDetail?.resolve(in: model.document) {
@@ -448,17 +498,20 @@ struct RootView: View {
     case .plans:
       PlansPage(model: model, initialSelection: screenshotInspectorSelection)
     case .dashboards:
-      DashboardsPage(model: model, onSecurity: openSecurity)
+      DashboardsPage(model: model, onSecurity: openSecurity,
+        startsEditingChart: screenshotDashboardChartSettings)
     case .watchlists:
       WatchlistsPage(model: model, onSecurity: openSecurity)
     case .trades:
-      TradesPage(model: model, onSecurity: openSecurity)
+      TradesPage(model: model, onSecurity: openSecurity, startsWithSelection: screenshotTradeSelection)
     case .payments:
       PaymentsPage(
         model: model, edit: editBooking, onSecurity: openSecurity,
         showsMatrix: screenshotPaymentsMatrix)
     case .currencies:
-      CurrenciesPage(model: model)
+      CurrenciesPage(model: model,
+        initialTab: screenshotConversionDate == nil ? .history : .converter,
+        initialConversionDate: screenshotConversionDate)
     case .transfer:
       if let launch = contextualImport {
         ContextualBookingImportPage(

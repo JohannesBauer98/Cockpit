@@ -15,44 +15,39 @@ struct BookingPeriodFilter: View {
   }
 
   var body: some View {
-    HStack(spacing: 4) {
-      Button {
-        let calendar = WorkbenchFormat.calendar
-        let today = calendar.startOfDay(for: Date())
-        let start = calendar.date(byAdding: .year, value: -1, to: today) ?? today
-        draft = range ?? (start...today)
-      } label: {
-        SelectionFieldLabel(title: title, symbol: "calendar", active: range != nil)
-      }
-      .buttonStyle(.plain)
-      .accessibilityLabel(L10n.text("Period"))
-      .accessibilityValue(title)
-      .accessibilityIdentifier("journal.period")
-      .help(title)
+    trigger
       .popover(isPresented: Binding(
         get: { draft != nil }, set: { if !$0 { draft = nil } }
       ), arrowEdge: .bottom) {
         if let draft {
-          BookingPeriodPopover(initialRange: draft, cancel: { self.draft = nil }) {
+          let clear: (() -> Void)? = range == nil ? nil : { clearRange() }
+          BookingPeriodPopover(initialRange: draft, cancel: { self.draft = nil }, clear: clear) {
             range = $0
             self.draft = nil
           }
         }
       }
-      if range != nil {
-        Button {
-          range = nil
-        } label: {
-          Image(systemName: "xmark")
-            .font(.caption.weight(.semibold))
-            .frame(width: 26, height: 30)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).foregroundStyle(.secondary)
-        .help(L10n.text("Clear date filter"))
-        .accessibilityLabel(L10n.text("Clear date filter"))
-      }
+  }
+
+  private var trigger: some View {
+    Button {
+      let calendar = WorkbenchFormat.calendar
+      let today = calendar.startOfDay(for: Date())
+      let start = calendar.date(byAdding: .year, value: -1, to: today) ?? today
+      draft = range ?? (start...today)
+    } label: {
+      SelectionFieldLabel(title: title, symbol: "calendar", active: range != nil)
     }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("journal.period")
+    .help(title)
+    .accessibilityLabel(L10n.text("Period"))
+    .accessibilityValue(title)
+  }
+
+  private func clearRange() {
+    range = nil
+    draft = nil
   }
 }
 
@@ -60,13 +55,15 @@ private struct BookingPeriodPopover: View {
   @State private var from: Date
   @State private var until: Date
   let cancel: () -> Void
+  let clear: (() -> Void)?
   let apply: (ClosedRange<Date>) -> Void
 
-  init(initialRange: ClosedRange<Date>, cancel: @escaping () -> Void,
+  init(initialRange: ClosedRange<Date>, cancel: @escaping () -> Void, clear: (() -> Void)?,
        apply: @escaping (ClosedRange<Date>) -> Void) {
     _from = State(initialValue: initialRange.lowerBound)
     _until = State(initialValue: initialRange.upperBound)
     self.cancel = cancel
+    self.clear = clear
     self.apply = apply
   }
 
@@ -77,13 +74,17 @@ private struct BookingPeriodPopover: View {
       DatePicker(L10n.text("To"), selection: $until, in: from..., displayedComponents: .date)
       Divider()
       HStack {
+        if let clear {
+          Button(L10n.text("Clear date filter"), action: clear)
+            .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
+        }
         Spacer()
         Button(L10n.text("Cancel"), action: cancel).keyboardShortcut(.cancelAction)
         Button(L10n.text("Apply date filter")) { apply(from...until) }
           .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
       }
     }
-    .padding(14).frame(width: 300)
+    .padding(14).frame(width: 385)
     .tint(WorkbenchStyle.accent)
   }
 }

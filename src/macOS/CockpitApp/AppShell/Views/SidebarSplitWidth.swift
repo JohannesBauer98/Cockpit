@@ -56,6 +56,7 @@ struct SidebarSplitWidth: NSViewRepresentable {
         var child: NSView = self
         while let parent = child.superview {
           if let split = parent as? NSSplitView, split.isVertical,
+            split.arrangedSubviews.count >= 2,
             split.arrangedSubviews.first === child
           {
             self.split = split

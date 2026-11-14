@@ -8,6 +8,7 @@ package struct DashboardWidgetOptions: View {
   package let kind: DashboardWidgetKind
   @Binding package var widget: DashboardWidget
   package let document: PortfolioDocument
+  private let usesInspectorMenus: Bool
   @Environment(\.assetVisibility) private var visibility
 
   package var body: some View {
@@ -143,7 +144,7 @@ package struct DashboardWidgetOptions: View {
       optionPicker(
         L10n.text("Chart Height"), key: "HEIGHT",
         options: [
-          ("SMALLER", L10n.text("Small")), ("NORMAL", "Normal"), ("BIGGER", L10n.text("Large")),
+          ("SMALLER", L10n.text("Small")), ("NORMAL", L10n.text("Normal")), ("BIGGER", L10n.text("Large")),
           ("TWOX", L10n.text("Double")), ("THREEX", L10n.text("Triple")),
           ("FOURX", L10n.text("Quadruple")), ("FIVEX", L10n.text("Quintuple")),
         ])
@@ -304,35 +305,37 @@ package struct DashboardWidgetOptions: View {
     return options
   }
 
-  private func optionPicker(
+  @ViewBuilder private func optionPicker(
     _ label: String, key: String, options: [(String, String)], defaultLabel: String? = nil
   ) -> some View {
     let current = widget.configuration[key] ?? ""
-    return Picker(
-      label,
-      selection: Binding(
-        get: { widget.configuration[key] ?? "" },
-        set: { widget.configuration[key] = nonempty($0) }
-      )
-    ) {
-      Text(
-        defaultLabel
-          ?? ((key == "DATA_SERIES" || key == "SECONDARY_DATA_SERIES" || key == "CLIENT_FILTER")
-            ? L10n.text("Entire Portfolio") : L10n.text("Default"))
-      ).tag("")
-      if !current.isEmpty && !options.contains(where: { $0.0 == current }) {
-        Text(L10n.text("Saved Selection")).tag(current)
+    let fallback = defaultLabel
+      ?? ((key == "DATA_SERIES" || key == "SECONDARY_DATA_SERIES" || key == "CLIENT_FILTER")
+        ? L10n.text("Entire Portfolio") : L10n.text("Default"))
+    let selection = Binding(
+      get: { widget.configuration[key] ?? "" },
+      set: { widget.configuration[key] = nonempty($0) })
+    let saved = !current.isEmpty && !options.contains(where: { $0.0 == current })
+    let choices = [("", fallback)] + (saved ? [(current, L10n.text("Saved Selection"))] : []) + options
+    if usesInspectorMenus {
+      DashboardSettingMenu(title: label,
+        valueTitle: choices.first { $0.0 == current }?.1 ?? fallback,
+        options: choices, selection: selection)
+    } else {
+      Picker(label, selection: selection) {
+        ForEach(choices, id: \.0) { Text($0.1).tag($0.0) }
       }
-      ForEach(options, id: \.0) { Text($0.1).tag($0.0) }
     }
   }
 
   package init(
-    kind: DashboardWidgetKind, widget: Binding<DashboardWidget>, document: PortfolioDocument
+    kind: DashboardWidgetKind, widget: Binding<DashboardWidget>, document: PortfolioDocument,
+    usesInspectorMenus: Bool = false
   ) {
     self.kind = kind
     self._widget = widget
     self.document = document
+    self.usesInspectorMenus = usesInspectorMenus
   }
 }
 

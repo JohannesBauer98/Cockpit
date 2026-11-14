@@ -36,6 +36,7 @@ package struct ChartProfileManagerButton: View {
 package struct ChartProfilesSheet: View {
   @ObservedObject package var model: FeatureModel
   package let onSave: (ChartProfile?) -> Void
+  private let dashboardDraftProfileIDs: Set<String>
   @Environment(\.dismiss) private var dismiss
   @State private var profiles: [ChartProfile]
   @State private var set: ChartProfileSet
@@ -45,10 +46,12 @@ package struct ChartProfilesSheet: View {
 
   package init(
     model: FeatureModel, initialSet: ChartProfileSet, initialProfileId: String?,
+    dashboardDraftProfileIDs: Set<String> = [],
     onSave: @escaping (ChartProfile?) -> Void
   ) {
     self.model = model
     self.onSave = onSave
+    self.dashboardDraftProfileIDs = dashboardDraftProfileIDs
     _stamp = State(initialValue: DocumentStamp(model))
     _profiles = State(initialValue: model.document.chartProfiles ?? [])
     _set = State(initialValue: initialSet)
@@ -74,7 +77,8 @@ package struct ChartProfilesSheet: View {
       .padding(WorkbenchStyle.panelInset)
       Divider()
       ChartProfileEditorFields(profiles: $profiles, set: $set, selected: $selected,
-        error: $error, stamp: DocumentStamp(model), request: ReportAnalysisRequest(model))
+        error: $error, stamp: DocumentStamp(model), request: ReportAnalysisRequest(model),
+        dashboardDraftProfileIDs: dashboardDraftProfileIDs)
         .frame(height: 510)
       Divider()
       VStack(alignment: .leading, spacing: 8) {

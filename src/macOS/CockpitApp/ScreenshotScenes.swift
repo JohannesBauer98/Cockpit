@@ -25,7 +25,10 @@ import SwiftUI
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
         "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
+        "dashboard-chart-settings-narrow",
         "performance-chart-controls-dark", "risk-chart-controls-dark",
+        "trade-inspector-narrow",
+        "currency-converter-narrow",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
       return NSSize(
@@ -53,13 +56,30 @@ import SwiftUI
     })
     scenes.append(Scene(id: "overview-custom-narrow", section: .overview))
     scenes.append(Scene(id: "overview-table-narrow", section: .overview))
+    scenes.append(Scene(id: "overview-loading", section: .overview))
+    scenes.append(Scene(id: "performance-chart-controls-loading", section: .performance))
     scenes.append(Scene(id: "performance-chart-controls-dark", section: .performance))
+    scenes.append(Scene(id: "performance-chart-controls", section: .performance))
+    scenes.append(Scene(id: "performance-income-controls", section: .performance))
+    scenes.append(Scene(id: "performance-securities-controls", section: .performance))
     scenes.append(Scene(id: "risk-chart-controls-dark", section: .performance))
     scenes.append(Scene(id: "benchmark-chart-controls", section: .performance))
     scenes.append(Scene(id: "payments-chart-controls-dark", section: .payments))
     scenes.append(Scene(id: "allocation-scope", section: .allocation))
     scenes.append(Scene(id: "chart-profiles", section: .performance))
     scenes.append(Scene(id: "chart-profiles-dark", section: .performance))
+    scenes.append(contentsOf: ["dashboard-chart-settings", "dashboard-chart-settings-narrow", "dashboard-chart-settings-dark",
+      "dashboard-chart-settings-loading"]
+      .map { Scene(id: $0, section: .dashboards) })
+    scenes.append(contentsOf: ["trade-inspector", "trade-inspector-dark", "trade-inspector-narrow",
+      "trade-inspector-privacy"].map { Scene(id: $0, section: .trades) })
+    scenes.append(Scene(id: "account-balance-chart", section: .accounts))
+    scenes.append(Scene(id: "account-balance-chart-dark", section: .accounts))
+    scenes.append(Scene(id: "sidebar-toolbar-divider", section: .allocation))
+    scenes.append(Scene(id: "sidebar-toolbar-divider-dark", section: .allocation))
+    scenes.append(Scene(id: "sidebar-toolbar-divider-hidden", section: .allocation))
+    scenes.append(contentsOf: ["currency-converter", "currency-converter-dark",
+      "currency-converter-narrow", "currency-converter-privacy"].map { Scene(id: $0, section: .currencies) })
     scenes.append(contentsOf: [Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
@@ -75,7 +95,7 @@ import SwiftUI
     scenes.append(contentsOf: ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
       Scene(id: $0, section: .groups)
     })
-    scenes.append(contentsOf: ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark",
+    scenes.append(contentsOf: ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark", "allocation-comparison-loading",
        "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive"].map {
       Scene(id: $0, section: .allocation)
     })
@@ -104,7 +124,7 @@ import SwiftUI
        "security-chart-all", "security-chart-custom", "security-chart-custom-narrow"]
       .map { Scene(id: $0, section: .securities) })
     scenes.append(contentsOf: ["security-selection", "security-selection-dark", "security-selection-privacy",
-       "security-selection-narrow"].map { Scene(id: $0, section: .securities) })
+       "security-selection-narrow", "security-selection-multiple"].map { Scene(id: $0, section: .securities) })
     scenes.append(contentsOf: ["journal-inspector", "journal-inspector-privacy", "journal-inspector-narrow"]
       .map { Scene(id: $0, section: .transactions) })
     scenes.append(contentsOf: ["transactions-date-filter", "transactions-date-filter-narrow"]
@@ -129,6 +149,10 @@ import SwiftUI
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
+    if id.hasPrefix("sidebar-toolbar-divider") {
+      layout.width = id.hasSuffix("-dark") ? SidebarLayout.minimumWidth : 278
+      return layout
+    }
     guard id.hasPrefix("sidebar-") else { return layout }
     layout.groups.insert(
       SidebarLayout.Group(id: "daily", customName: L10n.text("My Daily Work"), entries: []), at: 0)
@@ -188,6 +212,10 @@ import SwiftUI
           ExchangeRate(date: "2025-08-01", baseCurrency: "EUR", currency: "USD", rate: "1.09"),
           ExchangeRate(date: "2025-12-30", baseCurrency: "EUR", currency: "USD", rate: "1.15"),
         ]
+        if scene.id.hasPrefix("currency-converter") {
+          document.exchangeRates?.append(
+            ExchangeRate(date: "2026-11-13", baseCurrency: "EUR", currency: "USD", rate: "1.1165"))
+        }
       }
       if scene.id.hasPrefix("plan-inline"), let account = document.accounts.first {
         document.plans = [InvestmentPlan(
@@ -254,7 +282,7 @@ import SwiftUI
             newDashboardWidget(.topContributors)]),
         ])]
       }
-      if scene.id == "performance-chart-controls-dark" {
+      if scene.id.hasPrefix("performance-chart-controls") {
         document.chartProfiles = [ChartProfileDraft.create(
           .performance, name: "Benchmark", id: "screenshot-performance-profile")]
       }
@@ -270,6 +298,16 @@ import SwiftUI
           ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
             id: "screenshot-portfolio-assets")]
       }
+      if scene.id.hasPrefix("security-selection"), !document.securities.isEmpty {
+        document.securities[0].feed = "YAHOO"
+        document.securities[0].ticker = "TESTX"
+        document.securities += [
+          Security(id: "screenshot-selection-bonds", name: "Example Bond Fund", currency: "EUR",
+            ticker: "EXB", prices: [Price(date: "2025-06-30", value: "51.20")]),
+          Security(id: "screenshot-selection-world", name: "Example World Fund", currency: "EUR",
+            ticker: "EXW", prices: [Price(date: "2025-06-30", value: "118.35")]),
+        ]
+      }
       // Presentation-only fixture state: preserve all original financial inputs.
       if document.watchlists.isEmpty {
         document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
@@ -282,6 +320,24 @@ import SwiftUI
           Watchlist(id: "screenshot-second-watchlist", name: "Cockpit Example Watchlist",
             securityIds: []),
         ]
+      }
+      if scene.id.hasPrefix("dashboard-chart-settings") {
+        let profile = ChartProfileDraft.create(.performance, name: "Benchmark",
+          id: "screenshot-dashboard-profile")
+        document.chartProfiles = (document.chartProfiles ?? []) + [profile]
+        var chart = newDashboardWidget(.returnChart)
+        chart.configuration["REPORTING_PERIOD"] = "X"
+        document.dashboards.insert(Dashboard(id: "screenshot-dashboard-chart-settings",
+          name: L10n.text("Overview"), columns: [
+            DashboardColumn(widgets: [
+              chart, newDashboardWidget(.calculation), newDashboardWidget(.irr),
+              newDashboardWidget(.assetChart),
+            ]),
+            DashboardColumn(widgets: [
+              newDashboardWidget(.assetChart), newDashboardWidget(.calculation),
+              newDashboardWidget(.ttwr), newDashboardWidget(.returnChart),
+            ]),
+          ]), at: 0)
       }
       if document.dashboards.isEmpty {
         document.dashboards = [Dashboard(id: "screenshot-dashboard", name: "Cockpit Example", columns: [
@@ -419,30 +475,51 @@ import SwiftUI
       let sidebar = SidebarPreferences(initial: sidebarLayout(for: scene.id))
       let bookingDateRange: ClosedRange<Date>? = scene.id.hasPrefix("transactions-date-filter")
         ? WorkbenchFormat.day("2025-01-01")!...WorkbenchFormat.day("2025-12-31")! : nil
+      let bookingScope: BookingJournalScope = scene.id == "transactions-scope"
+        ? document.accounts.first.map { .owner(.account($0.id)) } ?? .all : .all
+      let performanceTab: AnalysisTab = switch scene.id {
+      case "risk-chart-controls-dark": .risk
+      case "benchmark-chart-controls": .benchmark
+      case "performance-income-controls": .income
+      case "performance-securities-controls": .securities
+      default: .returns
+      }
+      let ledgerDetail: LedgerDetailTarget? =
+        if scene.id.hasPrefix("account-balance-chart") {
+          document.accounts.first.map { .account($0.id) }
+        } else if scene.id.hasPrefix("portfolio-") || scene.id == "readme-accounts" {
+          document.portfolios.first.map { .portfolio($0.id) }
+        } else { nil }
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: focusedSecurity?.id,
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison") || scene.id == "readme-allocation",
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix") || scene.id == "readme-payments",
-        screenshotPerformanceTab: scene.id == "risk-chart-controls-dark" ? .risk
-          : scene.id == "benchmark-chart-controls" ? .benchmark : .returns,
+        screenshotPerformanceTab: performanceTab,
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish,
         sidebarPreferences: sidebar,
         startsEditingSidebar: scene.id.hasPrefix("sidebar-editing") || scene.id == "sidebar-manage",
-        screenshotLedgerDetail: scene.id.hasPrefix("portfolio-") || scene.id == "readme-accounts"
-          ? document.portfolios.first.map { .portfolio($0.id) } : nil,
+        startsWithSidebar: scene.id != "sidebar-toolbar-divider-hidden",
+        screenshotLedgerDetail: ledgerDetail,
         screenshotInspectorSelection: scene.id.hasPrefix("security-selection") || scene.id == "readme-securities"
           ? document.securities.first?.id
           : scene.id.hasPrefix("journal-inspector") || scene.id == "readme-journal"
             ? document.transactions.max { $0.date < $1.date }?.id
             : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil,
+        screenshotAdditionalSecuritySelection: scene.id == "security-selection-multiple"
+          ? "screenshot-selection-bonds" : nil,
         screenshotQuotePeriod: scene.id.hasPrefix("security-chart-custom") ? .custom
           : scene.id == "security-chart-month" ? .month
           : scene.id == "security-chart-quarter" ? .quarter
           : scene.id == "security-chart-ytd" ? .yearToDate
           : scene.id == "security-chart-all" ? .all : .year,
-        screenshotBookingDateRange: bookingDateRange)
+        screenshotBookingDateRange: bookingDateRange,
+        screenshotDashboardChartSettings: scene.id.hasPrefix("dashboard-chart-settings"),
+        screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
+        screenshotBookingScope: bookingScope,
+        screenshotConversionDate: scene.id.hasPrefix("currency-converter")
+          ? WorkbenchFormat.day("2026-11-13") : nil)
         .overlay {
           if scene.id.hasPrefix("chart-profiles") {
             Color.black.opacity(0.18)
@@ -508,7 +585,7 @@ import SwiftUI
           if scene.id == "transactions-scope" {
             VStack {
               HStack {
-                BookingScopeMenu(document: document, scope: .constant(.all))
+                BookingScopeMenu(document: document, scope: .constant(bookingScope))
                   .background(WorkbenchStyle.panel)
                   .clipShape(RoundedRectangle(cornerRadius: 14))
                   .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
@@ -582,6 +659,7 @@ import SwiftUI
           if walkthroughStep != nil { walkthroughState.recordInteraction("period") }
         }
         .environment(\.colorScheme, scene.id.hasSuffix("-dark") ? .dark : .light)
+        .environment(\.previewsReportLoading, scene.id.hasSuffix("-loading"))
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
       // Match the live window's proposed viewport; safe-area guide footers must not
@@ -591,6 +669,9 @@ import SwiftUI
       window.title = "Cockpit"
       window.setContentSize(scene.size)
       window.styleMask = [.titled, .closable, .miniaturizable]
+      window.toolbarStyle = .unified
+      window.titleVisibility = .hidden
+      keepContentBelowTitleBar(window)
       window.ignoresMouseEvents = true
       window.disableCursorRects()
       window.center()

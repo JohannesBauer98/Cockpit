@@ -8,6 +8,7 @@ import SwiftUI
 package struct OverviewPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
   package let onImport: () -> Void
   package let onFirstBooking: () -> Void
@@ -16,7 +17,8 @@ package struct OverviewPage: View {
   package let onAllocation: () -> Void
 
   package var body: some View {
-    let overview = model.overview
+    let overview = previewsReportLoading ? nil : model.overview
+    let isLoading = previewsReportLoading || (model.busy && overview == nil)
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
     let firstAction = FirstBookingAction(model.document)
     PageTitle(L10n.text("Overview"), L10n.text("Assets, holdings and performance."))
@@ -64,11 +66,12 @@ package struct OverviewPage: View {
         MetricCard(
           title: L10n.text("Securities"),
           value: WorkbenchFormat.money(overview?.securitiesValue, currency),
-          detail: L10n.text("Market Value of Holdings"), symbol: "chart.xyaxis.line")
+          detail: L10n.text("Market Value of Holdings"), symbol: "chart.xyaxis.line",
+          isLoading: isLoading)
         MetricCard(
           title: L10n.text("Accounts"), value: WorkbenchFormat.money(overview?.cashValue, currency),
           detail: L10n.text("Account Balance", key: "dashboard.accountBalance"),
-          symbol: "wallet.bifold")
+          symbol: "wallet.bifold", isLoading: isLoading)
         MetricCard(
           title: L10n.text("Capital Gain"), value: WorkbenchFormat.money(overview?.gain, currency),
           detail: overview?.gainPercent == nil
@@ -77,17 +80,17 @@ package struct OverviewPage: View {
               "%@ vs. cost basis",
               String(describing: WorkbenchFormat.percent(overview?.gainPercent, signed: true))),
           symbol: "chart.line.uptrend.xyaxis",
-          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
+          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent), isLoading: isLoading)
       }
-      if let overview {
+      if overview != nil || isLoading {
         ViewThatFits(in: .horizontal) {
           HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
-            positions(overview.holdings).frame(minWidth: 525)
+            positions(overview?.holdings ?? [], isLoading: isLoading).frame(minWidth: 525)
             OverviewAssetMix(overview: overview, onAllocation: onAllocation)
               .frame(minWidth: 240, idealWidth: 270, maxWidth: 320)
           }
           VStack(spacing: WorkbenchStyle.pageSpacing) {
-            positions(overview.holdings)
+            positions(overview?.holdings ?? [], isLoading: isLoading)
             OverviewAssetMix(overview: overview, onAllocation: onAllocation)
           }
         }
@@ -98,18 +101,26 @@ package struct OverviewPage: View {
     DataWarnings(title: L10n.text("Import notes"), messages: model.document.warnings)
   }
 
-  private func positions(_ holdings: [Holding]) -> some View {
+  private func positions(_ holdings: [Holding], isLoading: Bool = false) -> some View {
     let visible = visibility.visibleHoldings(holdings, in: model.document)
     return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
           title: L10n.text("Holdings"),
-          subtitle: L10n.text("%@ open holdings as of the valuation date", String(visible.count))
+          subtitle: isLoading ? nil
+            : L10n.text("%@ open holdings as of the valuation date", String(visible.count))
         ) {
           Button(L10n.text("All securities"), action: onAllPositions)
         }.padding([.horizontal, .top], WorkbenchStyle.panelInset)
-        HoldingsTable(
-          holdings: holdings, document: model.document, onSecurity: onSecurity)
+        if isLoading {
+          ReportTableLoading(titles: [
+            L10n.text("Security"), L10n.text("Shares"), L10n.text("Quote"),
+            L10n.text("Market Value"), L10n.text("Capital Gain"),
+          ], rowCount: 8, rowHeight: 37, maxHeight: 310)
+        } else {
+          HoldingsTable(
+            holdings: holdings, document: model.document, onSecurity: onSecurity)
+        }
       }
     }
   }
@@ -131,9 +142,12 @@ package struct OverviewPage: View {
 
 package struct OverviewHistoryPanel: View {
   @ObservedObject package var model: FeatureModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let overview: Overview?
   package let currency: String
   @State private var showsReturn = false
+  private var isLoading: Bool { previewsReportLoading || (model.busy && overview == nil) }
+  private let chartHeight: CGFloat = 200
 
   package var body: some View {
     Panel {
@@ -144,15 +158,14 @@ package struct OverviewHistoryPanel: View {
           chartControls
         }
         Divider()
-        if model.busy && overview == nil {
-          ProgressView(L10n.text("Calculating Asset Performance"))
-            .frame(maxWidth: .infinity, minHeight: 200)
+        if isLoading {
+          ChartLoadingPlaceholder(height: chartHeight, legendItems: showsReturn ? 0 : 2)
         } else {
           WealthChart(
             points: overview?.timeline ?? [], currency: currency, returnSeries: showsReturn,
             valueLabel: L10n.text("Total Assets"),
             chartLabel: L10n.text("Portfolio Value Over Time"),
-            chartHeight: 200)
+            chartHeight: chartHeight)
         }
       }
       .padding(WorkbenchStyle.panelInset)
@@ -163,9 +176,11 @@ package struct OverviewHistoryPanel: View {
     HStack(alignment: .top, spacing: 24) {
       VStack(alignment: .leading, spacing: 5) {
         Text(L10n.text("Total Assets")).font(.subheadline).foregroundStyle(.secondary)
-        FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
-          .font(.system(size: 32, weight: .semibold)).monospacedDigit()
-          .lineLimit(1).minimumScaleFactor(0.65)
+        LoadingValueLabel(isLoading: isLoading, width: 126, height: 20) {
+          FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
+            .font(.system(size: 32, weight: .semibold)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.65)
+        }
         Text(L10n.text("As of %@ · %@",
           WorkbenchFormat.dayLabel(overview?.date ?? WorkbenchFormat.iso(model.valuationDate)), currency))
           .font(.caption).foregroundStyle(.secondary)
@@ -173,9 +188,11 @@ package struct OverviewHistoryPanel: View {
       Divider().frame(height: 64)
       VStack(alignment: .leading, spacing: 5) {
         Text(L10n.text("Time-Weighted Rate of Return")).font(.subheadline).foregroundStyle(.secondary)
-        Text(WorkbenchFormat.percent(overview?.twr, signed: true))
-          .font(.system(size: 32, weight: .semibold)).monospacedDigit()
-          .foregroundStyle(WorkbenchFormat.percentColor(overview?.twr))
+        LoadingValueLabel(isLoading: isLoading, width: 92, height: 20) {
+          Text(WorkbenchFormat.percent(overview?.twr, signed: true))
+            .font(.system(size: 32, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(WorkbenchFormat.percentColor(overview?.twr))
+        }
         Text(L10n.text("%@ · time-weighted (TTWROR)", model.period.title))
           .font(.caption).foregroundStyle(.secondary)
       }.accessibilityElement(children: .combine)
@@ -203,7 +220,7 @@ package struct OverviewHistoryPanel: View {
 }
 
 package struct OverviewAssetMix: View {
-  package let overview: Overview
+  package let overview: Overview?
   package let onAllocation: () -> Void
 
   private struct Slice: Identifiable {
@@ -216,23 +233,32 @@ package struct OverviewAssetMix: View {
   package var body: some View {
     let slices = [
       Slice(
-        label: L10n.text("Securities"), value: overview.securitiesValue,
+        label: L10n.text("Securities"), value: overview?.securitiesValue,
         color: WorkbenchChartStyle.primary),
       Slice(
-        label: L10n.text("Accounts"), value: overview.cashValue, color: WorkbenchChartStyle.muted),
+        label: L10n.text("Accounts"), value: overview?.cashValue, color: WorkbenchChartStyle.muted),
     ]
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(L10n.text("Asset Mix"), L10n.text("Securities and account balances"))
-        OverviewAssetMixChart(overview: overview)
+        if let overview {
+          OverviewAssetMixChart(overview: overview)
+        } else {
+          LoadingChartRing(height: 114)
+            .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+        }
         VStack(spacing: 8) {
           ForEach(slices) { slice in
             HStack {
               Circle().fill(slice.color).frame(width: 8, height: 8).accessibilityHidden(true)
               Text(slice.label)
               Spacer(minLength: 4)
-              FinancialValue(WorkbenchFormat.money(slice.value, overview.baseCurrency))
-                .monospacedDigit().fontWeight(.medium)
+              if let overview {
+                FinancialValue(WorkbenchFormat.money(slice.value, overview.baseCurrency))
+                  .monospacedDigit().fontWeight(.medium)
+              } else {
+                LoadingBar(width: 64)
+              }
             }
             .font(.subheadline)
             .accessibilityElement(children: .combine)
@@ -247,7 +273,7 @@ package struct OverviewAssetMix: View {
     }
   }
 
-  package init(overview: Overview, onAllocation: @escaping () -> Void) {
+  package init(overview: Overview?, onAllocation: @escaping () -> Void) {
     self.overview = overview
     self.onAllocation = onAllocation
   }

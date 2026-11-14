@@ -53,6 +53,7 @@ struct PhonePayments: View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
       mode: mode, gross: gross)
     VStack(alignment: .leading, spacing: 15) {
+      PhoneReportScopeControls { push(.reportSettings) }
       PhoneCard {
         ViewThatFits(in: .horizontal) {
           HStack { paymentControls }
@@ -116,7 +117,7 @@ struct PhonePayments: View {
     Picker(L10n.text("Payment Type"), selection: $mode) {
       ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
     }
-    PhoneReportChartControls(push: push)
+    PhoneReportPeriodControl()
     if mode.usesGross { Toggle(L10n.text("Gross"), isOn: $gross) }
   }
 

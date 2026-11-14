@@ -185,7 +185,8 @@ package struct SecuritiesPage: View {
   private func securityTable(_ rows: [Security]) -> some View {
     Table(rows, selection: $selectedIds, sortOrder: $sortOrder) {
       TableColumn(L10n.text("Security"), sortUsing: .text("name", { $0.name })) { row in
-        HStack {
+        HStack(spacing: 8) {
+          TableSelectionMark(selected: selectedIds.contains(row.id))
           SymbolTile(name: row.name, code: row.ticker)
           VStack(alignment: .leading, spacing: 2) {
             Text(row.name).fontWeight(.medium).lineLimit(1)
@@ -194,7 +195,7 @@ package struct SecuritiesPage: View {
             }
           }
         }
-      }.width(min: 175, ideal: 250)
+      }.width(min: 193, ideal: 265)
       TableColumn("Ticker", sortUsing: .text("ticker", { $0.ticker })) { row in
         Text(row.ticker ?? "—")
       }.width(min: 52, ideal: 70)
@@ -239,14 +240,10 @@ package struct SecuritiesPage: View {
   @ViewBuilder private func selectionBar(_ rows: [Security]) -> some View {
     let selected = selectedSecurities(selectedIds, visible: rows)
     if !selected.isEmpty {
-      HStack {
-        Label(L10n.text("%@ selected", String(selected.count)), systemImage: "checkmark.circle")
-          .font(.caption).foregroundStyle(.secondary)
-        Spacer()
+      SelectionActionBar(count: selected.count, clear: { selectedIds = [] }) {
         SelectionQuoteUpdateMenu(
-          model: model, securities: selected, title: L10n.text("Update quotes for selection"))
-        Menu(L10n.text("Edit selection")) { selectionActions(selected) }
-        Button(L10n.text("Clear selection")) { selectedIds = [] }.buttonStyle(.link)
+          model: model, securities: selected, title: L10n.text("Update quotes"), compact: true)
+        MoreActionsMenu(L10n.text("Edit selection"), filled: true) { selectionActions(selected) }
       }
     } else if let watchlist = selectedWatchlist {
       let members = selectedSecurities(
@@ -255,7 +252,7 @@ package struct SecuritiesPage: View {
         Text(watchlist.name).font(.caption).foregroundStyle(.secondary)
         Spacer()
         SelectionQuoteUpdateMenu(
-          model: model, securities: members, title: L10n.text("Update watchlist quotes"))
+          model: model, securities: members, title: L10n.text("Update watchlist quotes"), compact: true)
       }
     }
   }

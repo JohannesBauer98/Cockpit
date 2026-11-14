@@ -23,6 +23,7 @@ struct BookingScopeChoice: Identifiable {
   let detail: String
   let symbol: String
   let category: BookingScopeCategory
+  var showsDetail = false
   var id: BookingJournalScope { scope }
 
   static func choices(
@@ -40,13 +41,13 @@ struct BookingScopeChoice: Identifiable {
         Self(
           scope: .owner(.account($0.id)), name: labels.account($0.id),
           detail: assetStatusLabel(L10n.text("Account"), retired: $0.retired),
-          symbol: "building.columns", category: .accounts)
+          symbol: "building.columns", category: .accounts, showsDetail: $0.retired == true)
       }
       + visibility.portfolios(in: document, retaining: retained).map {
         Self(
           scope: .owner(.portfolio($0.id)), name: labels.portfolio($0.id),
           detail: assetStatusLabel(L10n.text("Portfolio"), retired: $0.retired),
-          symbol: "briefcase", category: .portfolios)
+          symbol: "briefcase", category: .portfolios, showsDetail: $0.retired == true)
       }
       + (document.portfolioGroups ?? []).map {
         Self(
@@ -55,10 +56,9 @@ struct BookingScopeChoice: Identifiable {
       }
   }
 
-  func matches(_ query: String, category: BookingScopeCategory) -> Bool {
+  func matches(_ query: String) -> Bool {
     let search = WorkbenchFormat.trimmed(query)
-    return (category == .all || self.category == category)
-      && (search.isEmpty || (name + " " + detail).localizedStandardContains(search))
+    return search.isEmpty || (name + " " + detail).localizedStandardContains(search)
   }
 }
 
@@ -81,6 +81,7 @@ struct BookingScopePicker: View {
     .buttonStyle(.plain)
     .accessibilityLabel(L10n.text("Accounts & Portfolios"))
     .accessibilityValue(selected.name + ", " + selected.detail)
+    .accessibilityIdentifier("journal.scope")
     .help(selected.name)
     .popover(isPresented: $presented, arrowEdge: .bottom) {
       BookingScopeMenu(document: document, scope: $scope, onSelect: { presented = false })
@@ -95,7 +96,6 @@ package struct BookingScopeMenu: View {
   package let onSelect: () -> Void
   @Environment(\.assetVisibility) private var visibility
   @State private var query = ""
-  @State private var category = BookingScopeCategory.all
   @FocusState private var searchFocused: Bool
   private var choices: [BookingScopeChoice] {
     BookingScopeChoice.choices(in: document, visibility: visibility, retaining: scope)
@@ -109,31 +109,26 @@ package struct BookingScopeMenu: View {
     self.onSelect = onSelect
   }
   package var body: some View {
-    let matches = choices.filter { $0.matches(query, category: category) }
+    let matches = choices.filter { $0.matches(query) }
     let sectionCount = Set(matches.filter { $0.category != .all }.map(\.category)).count
-    let listHeight = min(CGFloat(300), max(CGFloat(90), CGFloat(matches.count * 54 + sectionCount * 26)))
+    let listHeight = min(CGFloat(300), max(CGFloat(90), CGFloat(matches.count * 44 + sectionCount * 24)))
     SelectionPopover(
-      title: L10n.text("Accounts & Portfolios"), listHeight: listHeight,
+      title: L10n.text("Accounts & Portfolios"), width: 370, listHeight: listHeight,
       emptyMessage: matches.isEmpty ? L10n.text("No matching accounts or portfolios") : nil
     ) {
       TextField(L10n.text("Search accounts or portfolios …"), text: $query)
         .focused($searchFocused)
         .accessibilityLabel(L10n.text("Search accounts or portfolios …"))
     } filters: {
-      Picker(L10n.text("Type"), selection: $category) {
-        ForEach(
-          BookingScopeCategory.allCases.filter {
-            $0 != .groups || !(document.portfolioGroups ?? []).isEmpty
-          }
-        ) { Text($0.title).tag($0) }
-      }.pickerStyle(.segmented).labelsHidden()
+      EmptyView()
     } rows: {
       ForEach(BookingScopeCategory.allCases) { section in
         let choices = matches.filter { $0.category == section }
         if !choices.isEmpty {
           if section != .all { SelectionGroupHeading(section.title) }
           ForEach(choices) { choice in
-            SelectionOptionRow(title: choice.name, detail: choice.detail, symbol: choice.symbol,
+            SelectionOptionRow(title: choice.name,
+              detail: choice.showsDetail ? choice.detail : nil, symbol: choice.symbol,
               selected: choice.scope == scope, action: {
                 scope = choice.scope
                 onSelect()

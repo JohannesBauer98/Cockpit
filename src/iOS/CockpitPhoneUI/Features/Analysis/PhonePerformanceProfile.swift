@@ -9,9 +9,9 @@ struct PhonePerformanceProfile: View {
   @Binding var selection: String
   let overview: Overview?
   let openProfiles: () -> Void
-  let openSettings: () -> Void
   @State private var completed: Query?
   @State private var report: DashboardReportResult?
+  private let plotHeight: CGFloat = 218
 
   private struct Query: Equatable {
     let stamp: DocumentStamp
@@ -28,26 +28,26 @@ struct PhonePerformanceProfile: View {
     VStack(alignment: .leading, spacing: 10) {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {
-          ChartProfilesButton(action: openProfiles).fixedSize(horizontal: true, vertical: false)
-          Spacer(minLength: 0)
-          reportControls
+          profileMenu(profiles).fixedSize(horizontal: true, vertical: false)
+          profileActions.fixedSize(horizontal: true, vertical: false)
         }
         VStack(alignment: .leading, spacing: 8) {
-          ChartProfilesButton(action: openProfiles)
-          reportControls
+          profileMenu(profiles)
+          profileActions
         }
       }
-      if !profiles.isEmpty { ChartProfilePicker(profiles: profiles, selection: $selection) }
-      if let overview, profile == nil {
-        WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true, chartHeight: 218)
+      if model.reporting && overview == nil {
+        ChartLoadingPlaceholder(height: plotHeight, legendItems: profile == nil ? 0 : 3)
+      } else if let overview, profile == nil {
+        WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true, chartHeight: plotHeight)
       } else if overview == nil {
         PhoneReportState()
       } else if query != completed {
-        ProgressView(L10n.text("Calculating Chart")).frame(maxWidth: .infinity, minHeight: 110)
+        ChartLoadingPlaceholder(height: plotHeight, legendItems: 3)
       } else if let report {
         switch report.report {
         case .chart(let output, let isReturn):
-          DashboardSeriesChart(output: output, isReturn: isReturn, currency: model.document.baseCurrency, height: 218)
+          DashboardSeriesChart(output: output, isReturn: isReturn, currency: model.document.baseCurrency, height: plotHeight)
         case .unavailable(let message):
           DataWarnings(title: L10n.text("Could Not Calculate Profile"), messages: [message])
         default:
@@ -73,11 +73,27 @@ struct PhonePerformanceProfile: View {
       if !ids.contains(selection) { selection = "" }
     }
   }
-  private var reportControls: some View {
-    PhoneControlGroup {
-      PhoneReportPeriodControl().accessibilityIdentifier("phone.performance.period")
-      PhoneChartReportSettingsButton(action: openSettings)
+
+  @ViewBuilder private func profileMenu(_ profiles: [ChartProfile]) -> some View {
+    if !profiles.isEmpty {
+      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true)
     }
   }
 
+  private var profileActions: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        ChartProfilesButton(action: openProfiles).fixedSize(horizontal: true, vertical: false)
+        periodControl.fixedSize(horizontal: true, vertical: false)
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        ChartProfilesButton(action: openProfiles)
+        periodControl
+      }
+    }
+  }
+
+  private var periodControl: some View {
+    PhoneReportPeriodControl().accessibilityIdentifier("phone.performance.period")
+  }
 }

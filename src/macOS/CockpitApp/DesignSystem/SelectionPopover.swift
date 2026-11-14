@@ -1,40 +1,5 @@
 import SwiftUI
 
-/// A compact field for a selection or filter in a workbench header.
-package struct SelectionFieldLabel: View {
-  private let title: String
-  private let symbol: String?
-  private let active: Bool
-
-  package init(title: String, symbol: String? = nil, active: Bool = false) {
-    self.title = title
-    self.symbol = symbol
-    self.active = active
-  }
-
-  package var body: some View {
-    HStack(spacing: 7) {
-      if let symbol {
-        Image(systemName: symbol).foregroundStyle(WorkbenchStyle.teal).accessibilityHidden(true)
-      }
-      Text(title).lineLimit(1)
-      Spacer(minLength: 0)
-      Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
-        .foregroundStyle(.secondary).accessibilityHidden(true)
-    }
-    .padding(.horizontal, 9)
-    .frame(height: 30)
-    .background(active ? WorkbenchStyle.accent.opacity(0.12) : WorkbenchStyle.panel,
-      in: RoundedRectangle(cornerRadius: 6))
-    .overlay {
-      RoundedRectangle(cornerRadius: 6)
-        .strokeBorder(active ? WorkbenchStyle.accent.opacity(0.25) : WorkbenchStyle.panelBorder)
-        .allowsHitTesting(false)
-    }
-    .contentShape(Rectangle())
-  }
-}
-
 package struct SelectionPopover<Search: View, Filters: View, Rows: View, Footer: View>: View {
   private let title: String
   private let width: CGFloat
@@ -100,7 +65,7 @@ package struct SelectionGroupHeading: View {
 /// Use the same row for an immediate single choice and an explicit multi-selection.
 package struct SelectionOptionRow<Trailing: View>: View {
   private let title: String
-  private let detail: String
+  private let detail: String?
   private let symbol: String
   private let selected: Bool
   private let multiple: Bool
@@ -108,7 +73,7 @@ package struct SelectionOptionRow<Trailing: View>: View {
   private let trailing: Trailing
 
   package init(
-    title: String, detail: String, symbol: String, selected: Bool, multiple: Bool = false,
+    title: String, detail: String? = nil, symbol: String, selected: Bool, multiple: Bool = false,
     action: @escaping () -> Void, @ViewBuilder trailing: () -> Trailing
   ) {
     self.title = title
@@ -129,7 +94,7 @@ package struct SelectionOptionRow<Trailing: View>: View {
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 3) {
           Text(title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
-          Text(detail).font(.caption).foregroundStyle(.secondary)
+          if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
         }
         Spacer(minLength: 4)
         trailing
@@ -138,7 +103,7 @@ package struct SelectionOptionRow<Trailing: View>: View {
           .opacity(selected || multiple ? 1 : 0)
           .frame(width: 18).accessibilityHidden(true)
       }
-      .padding(8)
+      .padding(detail == nil ? 5 : 8)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(WorkbenchStyle.teal.opacity(selected ? 0.12 : 0),
         in: RoundedRectangle(cornerRadius: 8))

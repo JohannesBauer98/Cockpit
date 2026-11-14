@@ -222,7 +222,7 @@
 "CSV with column headers for date, type and amount. You can map other column names." = "CSV mit Spaltenüberschriften für Datum, Typ und Betrag. Abweichende Spalten lassen sich zuordnen.";
 "Calculate Rebalancing" = "Umschichtung berechnen";
 "Calculating Asset Performance" = "Vermögensentwicklung wird berechnet";
-"Calculating Chart" = "Diagramm wird berechnet";
+"Calculating Chart" = "Diagramm wird geladen …";
 "Calculating Payments" = "Zahlungen werden berechnet";
 "Calculating Rebalancing" = "Umschichtung wird berechnet";
 "Calculating Series" = "Datenreihen werden berechnet";
@@ -262,6 +262,11 @@
 "Chart Notes" = "Diagrammhinweise";
 "Chart Profile" = "Diagrammprofil";
 "Chart Profiles" = "Diagrammprofile";
+"Manage Chart Profiles" = "Diagrammprofile verwalten";
+"dashboard.widget.appearance" = "Darstellung";
+"Changes to saved profiles affect every chart that uses them." = "Änderungen an gespeicherten Profilen wirken sich auf alle Diagramme aus, die sie verwenden.";
+"This profile is selected in the dashboard you are editing." = "Dieses Profil ist im gerade bearbeiteten Dashboard ausgewählt.";
+"Account and portfolio actions" = "Aktionen für Konten und Depots";
 "Chart Settings" = "Diagrammeinstellungen";
 "Chart Series" = "Diagrammreihen";
 "Chart Type" = "Diagrammart";
@@ -327,6 +332,7 @@
 "Complete valuation data is unavailable for this period." = "Für diesen Zeitraum sind keine vollständigen Bewertungsdaten vorhanden.";
 "Completeness" = "Vollständigkeit";
 "Converted amount" = "Umgerechneter Betrag";
+"Convert using saved reference rates." = "Umrechnung mit gespeicherten Referenzkursen.";
 "Converter" = "Umrechner";
 "Correct the file before importing this holdings list." = "Korrigiere die Datei, bevor du diese Bestandsliste übernimmst.";
 "Corrected Net Amount" = "Korrigiertes Netto";
@@ -393,6 +399,11 @@
 "Currency view" = "Währungsansicht";
 "Currency" = "Währung";
 "Current / Exit" = "Aktuell / Ausstieg";
+"Current value" = "Aktueller Wert";
+"Exit value" = "Ausstiegswert";
+"Holding period" = "Haltedauer";
+"Long" = "Long";
+"Short" = "Short";
 "Current Assets" = "Aktuelles Vermögen";
 "Current Date" = "Heutiges Datum";
 "Current Drawdown" = "Aktueller Drawdown";
@@ -1017,6 +1028,7 @@
 "Potential duplicates: %@. They are initially deselected. Select a purchase only if you want to record it again." = "Mögliche Dubletten: %@. Sie sind zunächst abgewählt. Wähle einen Kauf nur aus, wenn er zusätzlich gebucht werden soll.";
 "Preparing Search" = "Suche wird vorbereitet";
 "Preparing reference rates" = "Referenzkurse werden vorbereitet";
+"Reference rate" = "Referenzkurs";
 "Previous Month" = "Voriger Monat";
 "Previous Net Amount" = "Alter Nettobetrag";
 "Previous Quarter" = "Voriges Quartal";
@@ -1274,6 +1286,7 @@
 "Some imported chart series could not be loaded." = "Einige importierte Diagrammreihen konnten nicht geladen werden.";
 "Some trade amounts could not be valued for this chart." = "Einige Handelsbeträge sind für dieses Diagramm nicht bewertbar.";
 "Source currency" = "Ausgangswährung";
+"Source amount" = "Ausgangsbetrag";
 "Source" = "Quelle";
 "Standard Deviation of Monthly Values" = "Standardabweichung der Monatswerte";
 "Standard Deviation" = "Standardabweichung";
@@ -2015,6 +2028,9 @@
 // Sidebar customization
 "Customize Sidebar" = "Seitenleiste anpassen";
 "Sidebar" = "Seitenleiste";
+"Show Sidebar" = "Seitenleiste einblenden";
+"Hide Sidebar" = "Seitenleiste ausblenden";
+"Toggle Sidebar" = "Seitenleiste ein- oder ausblenden";
 "Arrange groups and choose which destinations appear." = "Ordne Gruppen an und wähle aus, welche Bereiche angezeigt werden.";
 "Drag entries and groups to reorder them." = "Ziehe Einträge und Gruppen an die gewünschte Position.";
 "New Group" = "Neue Gruppe";
@@ -2350,6 +2366,7 @@
 "Market movements" = "Marktbewegungen";
 "Original transaction amounts before report weighting and currency conversion." = "Ursprüngliche Buchungsbeträge vor Gewichtung und Währungsumrechnung des Berichts.";
 "Original transactions" = "Ursprüngliche Buchungen";
+"These are the original amounts. They can differ from the values used for this position." = "Das sind die ursprünglichen Beträge. Sie können von den Werten dieser Position abweichen.";
 "Positions CSV" = "Positionen als CSV";
 "Removing this entry keeps the portfolio file on disk." = "Beim Entfernen dieses Eintrags bleibt die Portfoliodatei auf dem Datenträger erhalten.";
 "Review due dates beside the selected plan." = "Prüfe die Fälligkeiten neben dem ausgewählten Sparplan.";
