@@ -1,5 +1,5 @@
 import AppContracts
-import DesignSystem
+import DesktopComponents
 import SwiftUI
 
 /// Compact help, attached to existing controls by the layer below.

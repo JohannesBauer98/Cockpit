@@ -26,14 +26,9 @@ private struct SuresseInterestAnnex {
     let amount: Decimal
 }
 
-private func suresseLines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
-}
-
 func isSuresseDirektBankDocument(_ raw: String) -> Bool {
     guard raw.contains("suressedirektbank.de"), raw.contains("Voriger Saldo") else { return false }
-    let lines = suresseLines(raw)
+    let lines = pdfNormalizedLines(raw, collapsingWhitespace: true)
     return lines.contains("Kontakt : info@suressedirektbank.de")
         && lines.contains { regexFirst($0, #"^Auszug [0-9]+ /[0-9]+$"#) != nil }
 }
@@ -41,7 +36,7 @@ func isSuresseDirektBankDocument(_ raw: String) -> Bool {
 func parseSuresseDirektBankPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: "Suresse Direkt Bank")
     do {
-        let lines = suresseLines(raw)
+        let lines = pdfNormalizedLines(raw, collapsingWhitespace: true)
         guard lines.contains("Kontakt : info@suressedirektbank.de") else {
             throw suresseInvalid("Absender fehlt.")
         }

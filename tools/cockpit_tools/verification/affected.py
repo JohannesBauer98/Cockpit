@@ -45,7 +45,8 @@ PACKAGE_PATHS = (
     'tools/oracle/upstream.json', 'LICENSE', 'NOTICE',
 )
 
-PHONE_SUITE = 'tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'
+PHONE_DIRECTORY = 'tests/iOS/CockpitPhoneUITests'
+PHONE_SUITE = PHONE_DIRECTORY + '/CockpitPhoneUITests.swift'
 # XCTest methods are declared at class indentation, with any attributes above.
 PHONE_METHOD = re.compile(r'(?ms)(?:^  @[^\n]+\n)*^  func (test\w+)\(\)[^\n]*\{\n.*?^  }[ \t]*$')
 PHONE_SMOKE = (
@@ -119,6 +120,10 @@ PHONE_FEATURE = PHONE_UI + '/Features'
 SHARED_APP = 'src/Shared/App'
 PORTFOLIO = 'src/Shared/Portfolio'
 PHONE_RULES = (
+    ((f'{PHONE_UI}/AppShell/PhoneModel+Documents.swift',), PHONE_DOCUMENTS + PHONE_XML),
+    ((f'{PHONE_UI}/AppShell/PhoneModel+Imports.swift',), PHONE_IMPORTS),
+    ((f'{PHONE_UI}/AppShell/PhoneModel+MarketData.swift',), PHONE_MARKET + PHONE_CURRENCIES),
+    ((f'{PHONE_UI}/AppShell/PhoneModel+Reporting.swift',), PHONE_OVERVIEW + PHONE_ANALYSIS),
     ((f'{PHONE_FEATURE}/Securities/PhoneHoldings.swift',), PHONE_HOLDINGS),
     ((f'{PHONE_FEATURE}/Securities/PhoneQuoteHistory.swift',
       f'{SHARED_APP}/AppCharts/PriceHistoryChart.swift'), PHONE_QUOTES),
@@ -134,28 +139,28 @@ PHONE_RULES = (
     )),
     ((f'{PORTFOLIO}/PortfolioIO/PDF/**', 'src/Shared/Importers/**',
       f'{SHARED_APP}/AppSession/PDFImportLoader.swift'), PHONE_PDF),
-    ((f'{PORTFOLIO}/PortfolioIO/CSV/**', f'{SHARED_APP}/AppPresentation/CSVImportFields.swift'),
+    ((f'{PORTFOLIO}/PortfolioIO/CSV/**', f'{SHARED_APP}/AppPresentation/Imports/CSVImportFields.swift'),
      PHONE_CSV + ('testHistoricalQuoteCSVRoundTripThroughFiles',)),
     ((f'{PORTFOLIO}/PortfolioIO/Flex/**',), PHONE_FLEX),
     ((f'{PORTFOLIO}/PortfolioIO/XML/**',), PHONE_XML),
     ((f'{PHONE_FEATURE}/Imports/**', f'{PORTFOLIO}/PortfolioIO/**',
-      f'{SHARED_APP}/FeatureState/Imports/**'),
+      f'{SHARED_APP}/FeatureState/Imports/**', f'{SHARED_APP}/AppPresentation/Imports/**'),
      PHONE_IMPORTS + ('testSecuritiesTransferLinksPortfoliosAndProtectsTheDestination',)),
-    ((f'{PHONE_FEATURE}/Accounts/**', f'{SHARED_APP}/AppPresentation/Ledger*.swift'),
+    ((f'{PHONE_FEATURE}/Accounts/**', f'{SHARED_APP}/AppPresentation/Accounts/**'),
      PHONE_LEDGER + PHONE_PDF + ('testAccountCSVImportKeepsTheLaunchingAccountLocked',)),
     ((f'{PHONE_FEATURE}/Bookings/**', f'{SHARED_APP}/FeatureState/Bookings/**',
       f'{SHARED_APP}/AppPresentation/Bookings/**', f'{PORTFOLIO}/PortfolioCore/Ledger/**'),
      PHONE_BOOKINGS + PHONE_LEDGER),
-    ((f'{PHONE_FEATURE}/Analysis/**', f'{SHARED_APP}/FeatureState/Analysis/**',
+    ((f'{PHONE_FEATURE}/Analysis/**', f'{SHARED_APP}/FeatureState/Analysis/**', f'{SHARED_APP}/AppPresentation/Analysis/**',
       f'{PORTFOLIO}/PortfolioCore/Reporting/Performance/**'), PHONE_ANALYSIS + PHONE_OVERVIEW),
     ((f'{PHONE_FEATURE}/Allocation/**', f'{SHARED_APP}/AppPresentation/Allocation/**',
       f'{PORTFOLIO}/PortfolioCore/Reporting/Allocation/**'), ('testClassificationAndRebalancing',)),
-    ((f'{PHONE_FEATURE}/Currencies/**', f'{SHARED_APP}/AppCharts/CurrencyHistoryChart.swift',
+    ((f'{PHONE_FEATURE}/Currencies/**', f'{SHARED_APP}/AppPresentation/Currencies/**', f'{SHARED_APP}/AppCharts/CurrencyHistoryChart.swift',
       f'{PORTFOLIO}/PortfolioMarketData/ExchangeRates/**'), PHONE_CURRENCIES),
-    ((f'{PHONE_FEATURE}/Payments/**', f'{SHARED_APP}/FeatureState/Payments/**',
+    ((f'{PHONE_FEATURE}/Payments/**', f'{SHARED_APP}/FeatureState/Payments/**', f'{SHARED_APP}/AppPresentation/Payments/**',
       f'{SHARED_APP}/AppCharts/Payment*.swift', f'{PORTFOLIO}/PortfolioCore/**/Payments.swift'),
      ('testPaymentCalendarMatrixCSVAndLinkedBooking',)),
-    ((f'{PHONE_FEATURE}/Planning/**', f'{SHARED_APP}/FeatureState/Planning/**',
+    ((f'{PHONE_FEATURE}/Planning/**', f'{SHARED_APP}/FeatureState/Planning/**', f'{SHARED_APP}/AppPresentation/Planning/**',
       f'{PORTFOLIO}/PortfolioCore/Planning/**'), (
         'testAutomaticPurchasePlanRunsOnceWhenReopeningPortfolio',
         'testAutomaticDeliveryWithdrawalAndInterestPlans',
@@ -217,7 +222,7 @@ def plan(paths, *, full=False, package=False, platform='both', changed_tests=Non
     phone_paths = sorted({path for path in relevant if not matches(path, PLATFORM_PATHS['macos'])})
     tests, unmapped = set(), []
     for path in phone_paths:
-        if path == PHONE_SUITE and changed_tests:
+        if path.startswith(PHONE_DIRECTORY + '/') and changed_tests:
             tests.update(changed_tests)
             continue
         for patterns, methods in PHONE_RULES:
@@ -260,11 +265,17 @@ def changed_paths(base):
             for path in subprocess.check_output(command, cwd=ROOT).decode().split('\0') if path}
 
 
+def suite_source(root=None):
+    root = ROOT if root is None else root
+    return '\n'.join(path.read_text() for path in sorted((root / PHONE_DIRECTORY).glob('*.swift')))
+
+
 def suite_at(revision):
-    command = ['git', 'ls-tree', '--name-only', revision, '--', PHONE_SUITE]
-    if not subprocess.check_output(command, cwd=ROOT):
-        return ''
-    return subprocess.check_output(['git', 'show', f'{revision}:{PHONE_SUITE}'], cwd=ROOT, text=True)
+    paths = subprocess.check_output(
+        ['git', 'ls-tree', '-r', '--name-only', revision, '--', PHONE_DIRECTORY],
+        cwd=ROOT, text=True).splitlines()
+    return '\n'.join(subprocess.check_output(['git', 'show', f'{revision}:{path}'],
+                     cwd=ROOT, text=True) for path in sorted(paths) if path.endswith('.swift'))
 
 
 def main():
@@ -281,14 +292,13 @@ def main():
         parser.error('Choose either --base or explicit paths.')
     paths = args.paths or ([] if args.full or args.package else changed_paths(args.base))
     changed_tests = None
-    if PHONE_SUITE in paths and not args.paths:
+    if any(path.startswith(PHONE_DIRECTORY + '/') for path in paths) and not args.paths:
         if args.base:
             before = subprocess.check_output(['git', 'merge-base', args.base, 'HEAD'], cwd=ROOT, text=True).strip()
             after = suite_at('HEAD')
         else:
             before = 'HEAD'
-            suite = ROOT / PHONE_SUITE
-            after = suite.read_text() if suite.is_file() else ''
+            after = suite_source()
         changed_tests = changed_phone_methods(suite_at(before), after)
     print(json.dumps(plan(paths, full=args.full, package=args.package, platform=args.platform,
                           changed_tests=changed_tests)))

@@ -1,5 +1,6 @@
 # Analysis feature instructions
 
-Own analysis state and presentation. Depend on AppContracts, the compatibility AppInterface, DesignSystem and the portfolio libraries; never import another Feature target or AppShell. New state receives DocumentReading/DocumentEditing, with test doubles in UITests/Analysis. Keep financial rules in PortfolioCore and translations in AppContracts resources.
+Own overview, performance, risk and trades screens. Keep report scopes explicit; overview uses the client scope while detailed reports use the selected scope. Shared comparison data belongs in AnalysisState.
 
-Maintain state and view scenario coverage. Manual verification options are `python3 tests/macOS/ViewChecks/check.py`, relevant native module checks, and an isolated example-portfolio smoke test. Execute only what the user explicitly requests; these are not automatic completion requirements.
+Follow the [shared feature rules](../AGENTS.md). Behavior checks live under
+[ViewChecks](../../../../../tests/macOS/ViewChecks/README.md); use the closest existing suite.

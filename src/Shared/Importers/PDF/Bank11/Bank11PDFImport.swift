@@ -16,21 +16,16 @@ private enum Bank11CashKind: String, CaseIterable {
     case interest = "INTEREST"
 }
 
-private func bank11Lines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.trimmingCharacters(in: .whitespaces) }
-}
-
 func isBank11Document(_ raw: String) -> Bool {
     guard raw.contains("Bank11"), raw.contains("Kontonummer") else { return false }
-    let lines = bank11Lines(raw)
+    let lines = pdfNormalizedLines(raw)
     return lines.contains(bank11Issuer) && lines.contains { regexFirst($0, bank11Account) != nil }
 }
 
 func parseBank11PDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: bank11Issuer)
     do {
-        let lines = bank11Lines(raw)
+        let lines = pdfNormalizedLines(raw)
         let accounts = lines.compactMap { regexFirst($0, bank11Account) }
         let statements = lines.compactMap { regexFirst($0, bank11Statement) }
         guard lines.contains(bank11Issuer), let account = accounts.first, let statement = statements.first,

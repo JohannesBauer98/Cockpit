@@ -1,7 +1,7 @@
 import Foundation
 import PortfolioCore
 
-@testable import DesignSystem
+@testable import DesktopComponents
 @testable import FeatureBookings
 import AppContracts
 import AppInterface

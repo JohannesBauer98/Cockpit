@@ -1,7 +1,8 @@
+import AnalysisState
 import AppSession
 import AppContracts
 import AppInterface
-import DesignSystem
+import DesktopComponents
 import FeatureBookings
 import FeatureImports
 import FeaturePlanning
@@ -29,10 +30,14 @@ import PortfolioPersistence
     importStore.model = self
     importStore.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
-    marketDataCoordinator.model = self
+    marketDataCoordinator.model = documentSession
+    marketDataCoordinator.persistActivity = { [documentSession] activity in
+      guard let url = documentSession.activeDatabaseURL else { return }
+      try? activity.save(database: url, directory: documentSession.dataDirectory)
+    }
     marketDataCoordinator.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
       .store(in: &subscriptions)
-    overviewCalculator.model = self
+    overviewCalculator.didFail = { [weak self] in self?.error = $0 }
     overviewCalculator.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
       .store(in: &subscriptions)
     ppAccountSession.model = self
@@ -41,7 +46,7 @@ import PortfolioPersistence
     planningStore.model = self
     planningStore.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
-    reportSettings.model = self
+    reportSettings.didChange = { [weak self] in self?.refresh() }
     reportSettings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(
       in: &subscriptions)
     selectionChanged = { [weak self] oldValue, selection in
@@ -73,24 +78,6 @@ import PortfolioPersistence
     writeRedoAvailable = { [documentSession] in documentSession.redoAvailable = $0 }
     readDataDirectory = { [documentSession] in documentSession.dataDirectory }
     readDocumentRevision = { [documentSession] in documentSession.documentRevision }
-    readValuationDate = { [reportSettings] in reportSettings.valuationDate }
-    writeValuationDate = { [reportSettings] in reportSettings.valuationDate = $0 }
-    readCustomStartDate = { [reportSettings] in reportSettings.customStartDate }
-    writeCustomStartDate = { [reportSettings] in reportSettings.customStartDate = $0 }
-    readPeriod = { [reportSettings] in reportSettings.period }
-    writePeriod = { [reportSettings] in reportSettings.period = $0 }
-    readReportScopeSelection = { [reportSettings] in reportSettings.reportScopeSelection }
-    writeReportScopeSelection = { [reportSettings] in reportSettings.reportScopeSelection = $0 }
-    readCostMethod = { [reportSettings] in reportSettings.costMethod }
-    writeCostMethod = { [reportSettings] in reportSettings.costMethod = $0 }
-    readOptions = { [reportSettings] in reportSettings.options }
-    readOverview = { [overviewCalculator] in overviewCalculator.overview }
-    writeOverview = { [overviewCalculator] in overviewCalculator.overview = $0 }
-    readMarketDataFreshness = { [overviewCalculator] in overviewCalculator.marketDataFreshness }
-    writeMarketDataFreshness = { [overviewCalculator] in overviewCalculator.marketDataFreshness = $0
-    }
-    readBusy = { [overviewCalculator] in overviewCalculator.busy }
-    writeBusy = { [overviewCalculator] in overviewCalculator.busy = $0 }
     readMarketDataActivity = { [marketDataCoordinator] in marketDataCoordinator.marketDataActivity }
     writeMarketDataActivity = { [marketDataCoordinator] in
       marketDataCoordinator.marketDataActivity = $0
@@ -132,8 +119,9 @@ import PortfolioPersistence
     writePpSigningIn = { [ppAccountSession] in ppAccountSession.ppSigningIn = $0 }
     readPortfolioWindow = { [fileDialogs] in fileDialogs.portfolioWindow }
     writePortfolioWindow = { [fileDialogs] in fileDialogs.portfolioWindow = $0 }
-    handlePreparedReport = { [overviewCalculator] override in
-      try overviewCalculator.preparedReport(options: override)
+    handlePreparedReport = { [documentSession, reportSettings] override in
+      try reportSettings.reportScopeSelection.prepare(in: documentSession.document,
+        options: override ?? reportSettings.options)
     }
     handleStartPlanClock = { [planningStore] in planningStore.startPlanClock() }
     handleStopPlanClock = { [planningStore] in planningStore.stopPlanClock() }
@@ -158,7 +146,16 @@ import PortfolioPersistence
     handleChooseNewDatabase = { [fileDialogs] in fileDialogs.chooseNewDatabase() }
     handleCreateDatabase = { [documentSession] url in documentSession.createDatabase(url) }
     handleReload = { [documentSession] in documentSession.reload() }
-    handleRefresh = { [overviewCalculator] in overviewCalculator.refresh() }
+    handleRefresh = { [weak self] in
+      guard let self, databaseReady else { return }
+      let expected = DocumentStamp(documentSession)
+      overviewCalculator.refresh(document: document, options: options,
+        scope: selection == .overview ? .client : reportScopeSelection, today: ReportDate.day(Date()),
+        isCurrent: { [weak self] in
+          guard let self else { return false }
+          return databaseReady && DocumentStamp(documentSession) == expected
+        })
+    }
     handleSaveDocument = { [documentSession] updated, description, statusMessage in
       documentSession.saveDocument(updated, description: description, statusMessage: statusMessage)
     }

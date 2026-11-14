@@ -129,12 +129,26 @@
       defaultConfigurationIsVisible = 0;
       defaultConfigurationName = Debug;
     };
-    B00000000000000000000003 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000008,); runOnlyForDeploymentPostprocessing = 0; };
+    B00000000000000000000003 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000008, D00000000000000000000001, D00000000000000000000002, D00000000000000000000003, D00000000000000000000004, D00000000000000000000005, D00000000000000000000006, D00000000000000000000007,); runOnlyForDeploymentPostprocessing = 0; };
     B00000000000000000000004 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-    B00000000000000000000005 = { isa = PBXGroup; children = (B00000000000000000000007,); path = ../../tests/iOS/CockpitPhoneUITests; sourceTree = "<group>"; };
+    B00000000000000000000005 = { isa = PBXGroup; children = (B00000000000000000000007, C00000000000000000000001, C00000000000000000000002, C00000000000000000000003, C00000000000000000000004, C00000000000000000000005, C00000000000000000000006, C00000000000000000000007,); path = ../../tests/iOS/CockpitPhoneUITests; sourceTree = "<group>"; };
     B00000000000000000000006 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CockpitPhoneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
     B00000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CockpitPhoneUITests.swift; sourceTree = "<group>"; };
     B00000000000000000000008 = { isa = PBXBuildFile; fileRef = B00000000000000000000007; };
+    C00000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000001 = { isa = PBXBuildFile; fileRef = C00000000000000000000001; };
+    C00000000000000000000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecuritiesScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000002 = { isa = PBXBuildFile; fileRef = C00000000000000000000002; };
+    C00000000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingsScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000003 = { isa = PBXBuildFile; fileRef = C00000000000000000000003; };
+    C00000000000000000000004 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000004 = { isa = PBXBuildFile; fileRef = C00000000000000000000004; };
+    C00000000000000000000005 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportsScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000005 = { isa = PBXBuildFile; fileRef = C00000000000000000000005; };
+    C00000000000000000000006 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000006 = { isa = PBXBuildFile; fileRef = C00000000000000000000006; };
+    C00000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningScenarios.swift; sourceTree = "<group>"; };
+    D00000000000000000000007 = { isa = PBXBuildFile; fileRef = C00000000000000000000007; };
     B00000000000000000000009 = {
       isa = XCBuildConfiguration;
       buildSettings = {

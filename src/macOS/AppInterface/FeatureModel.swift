@@ -1,3 +1,4 @@
+import AnalysisState
 import AppContracts
 import AppKit
 import Combine
@@ -9,13 +10,15 @@ import PortfolioPersistence
 
 /// Compatibility environment for existing screens. New feature state uses DocumentReading/Editing.
 /// Session implementation is supplied by AppShell through these callbacks.
-@MainActor open class FeatureModel: ObservableObject, DocumentEditing {
+@MainActor open class FeatureModel: ObservableObject, DocumentEditing, CurrencyWorkspace {
   @Published package var selection: AppSection = .overview {
     didSet { selectionChanged?(oldValue, selection) }
   }
   @Published package var error: String?
   @Published package var status = L10n.text("No portfolio open")
   package var selectionChanged: ((AppSection, AppSection) -> Void)?
+  package let reportSettings = ReportSettings()
+  package let overviewCalculator = OverviewCalculator()
   package init(session: Void) {}
   package var cancelDocumentOperations: (() -> Void)?
   package var readHasPendingImportDrafts: (() -> Bool)?
@@ -73,58 +76,39 @@ import PortfolioPersistence
   package var documentRevision: Int64 {
     readDocumentRevision?() ?? 0
   }
-  package var readValuationDate: (() -> Date)?
-  package var writeValuationDate: ((Date) -> Void)?
   package var valuationDate: Date {
-    get { readValuationDate?() ?? Date() }
-    set { writeValuationDate?(newValue) }
+    get { reportSettings.valuationDate }
+    set { reportSettings.valuationDate = newValue }
   }
-  package var readCustomStartDate: (() -> Date)?
-  package var writeCustomStartDate: ((Date) -> Void)?
   package var customStartDate: Date {
-    get { readCustomStartDate?() ?? Date() }
-    set { writeCustomStartDate?(newValue) }
+    get { reportSettings.customStartDate }
+    set { reportSettings.customStartDate = newValue }
   }
-  package var readPeriod: (() -> ReportPeriod)?
-  package var writePeriod: ((ReportPeriod) -> Void)?
   package var period: ReportPeriod {
-    get { readPeriod?() ?? .year }
-    set { writePeriod?(newValue) }
+    get { reportSettings.period }
+    set { reportSettings.period = newValue }
   }
-  package var readReportScopeSelection: (() -> ReportScopeSelection)?
-  package var writeReportScopeSelection: ((ReportScopeSelection) -> Void)?
   package var reportScopeSelection: ReportScopeSelection {
-    get { readReportScopeSelection?() ?? .client }
-    set { writeReportScopeSelection?(newValue) }
+    get { reportSettings.reportScopeSelection }
+    set { reportSettings.reportScopeSelection = newValue }
   }
-  package var readCostMethod: (() -> String)?
-  package var writeCostMethod: ((String) -> Void)?
   package var costMethod: String {
-    get { readCostMethod?() ?? "" }
-    set { writeCostMethod?(newValue) }
+    get { reportSettings.costMethod }
+    set { reportSettings.costMethod = newValue }
   }
-  package var readOptions: (() -> OverviewOptions)?
-  package var options: OverviewOptions {
-    readOptions?() ?? OverviewOptions(date: "1970-01-01")
-  }
-  package var readOverview: (() -> Overview?)?
-  package var writeOverview: ((Overview?) -> Void)?
   package var overview: Overview? {
-    get { readOverview?() }
-    set { writeOverview?(newValue) }
+    get { overviewCalculator.overview }
+    set { overviewCalculator.overview = newValue }
   }
-  package var readMarketDataFreshness: (() -> MarketDataFreshness?)?
-  package var writeMarketDataFreshness: ((MarketDataFreshness?) -> Void)?
   package var marketDataFreshness: MarketDataFreshness? {
-    get { readMarketDataFreshness?() }
-    set { writeMarketDataFreshness?(newValue) }
+    get { overviewCalculator.marketDataFreshness }
+    set { overviewCalculator.marketDataFreshness = newValue }
   }
-  package var readBusy: (() -> Bool)?
-  package var writeBusy: ((Bool) -> Void)?
   package var busy: Bool {
-    get { readBusy?() ?? false }
-    set { writeBusy?(newValue) }
+    get { overviewCalculator.busy }
+    set { overviewCalculator.busy = newValue }
   }
+  package var options: OverviewOptions { reportSettings.options }
   package var readMarketDataActivity: (() -> MarketDataActivity)?
   package var writeMarketDataActivity: ((MarketDataActivity) -> Void)?
   package var marketDataActivity: MarketDataActivity {

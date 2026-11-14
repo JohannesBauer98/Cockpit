@@ -1,6 +1,6 @@
 @_exported import AppContracts
 @_exported import AppInterface
-@_exported import DesignSystem
+@_exported import DesktopComponents
 @_exported import FeatureAccounts
 @_exported import FeatureAllocation
 @_exported import FeatureAnalysis

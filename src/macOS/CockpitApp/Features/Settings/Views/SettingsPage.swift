@@ -1,7 +1,7 @@
 import AppContracts
 import AppInterface
 import AppKit
-import DesignSystem
+import DesktopComponents
 import Foundation
 import PortfolioMarketData
 import SwiftUI

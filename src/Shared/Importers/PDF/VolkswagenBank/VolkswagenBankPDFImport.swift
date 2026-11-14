@@ -26,16 +26,11 @@ private struct VolkswagenInterest {
     var taxes: [VolkswagenInterestTax: Decimal] = [:]
 }
 
-private func volkswagenLines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.trimmingCharacters(in: .whitespaces) }
-}
-
 func isVolkswagenBankDocument(_ raw: String) -> Bool {
     guard raw.contains("Volkswagen Bank"), raw.contains("Kontoauszug / Saldenmitteilung") else {
         return false
     }
-    let lines = volkswagenLines(raw)
+    let lines = pdfNormalizedLines(raw)
     return lines.contains { regexFirst($0, volkswagenIssuer) != nil }
         && lines.contains { regexFirst($0, volkswagenHeading) != nil }
 }
@@ -43,7 +38,7 @@ func isVolkswagenBankDocument(_ raw: String) -> Bool {
 func parseVolkswagenBankPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: "Volkswagen Bank")
     do {
-        let lines = volkswagenLines(raw)
+        let lines = pdfNormalizedLines(raw)
         let headers = lines.indices.filter { regexFirst(lines[$0], volkswagenHeading) != nil }
         let starts = lines.indices.filter { lines[$0].hasPrefix("Alter Kontostand in ") }
         let ends = lines.indices.filter { lines[$0].hasPrefix("Neuer Kontostand in ") }

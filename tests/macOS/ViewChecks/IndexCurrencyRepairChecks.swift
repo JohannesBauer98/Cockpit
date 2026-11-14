@@ -2,7 +2,7 @@ import MarketDataState
 import AppContracts
 import AppInterface
 @testable import CockpitApp
-import DesignSystem
+import DesktopComponents
 import Foundation
 import PortfolioCore
 import PortfolioMarketData

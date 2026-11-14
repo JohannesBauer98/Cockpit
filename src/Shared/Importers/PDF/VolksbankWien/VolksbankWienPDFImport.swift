@@ -8,18 +8,13 @@ private let wienIssuer = "VOLKSBANK WIEN AG"
 private let wienDay = #"[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}"#
 private let wienNumber = #"[0-9.,]+"#
 
-private func wienLines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.trimmingCharacters(in: .whitespaces) }
-}
-
 func isVolksbankWienDocument(_ raw: String) -> Bool {
-    raw.contains(wienIssuer) && wienLines(raw).contains(wienIssuer)
+    raw.contains(wienIssuer) && pdfNormalizedLines(raw).contains(wienIssuer)
 }
 
 func parseVolksbankWienPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: "Volksbank Wien AG")
-    let lines = wienLines(raw)
+    let lines = pdfNormalizedLines(raw)
     do {
         guard lines.contains(wienIssuer) else { throw wienInvalid("Absender fehlt.") }
         let text = lines.joined(separator: "\n")

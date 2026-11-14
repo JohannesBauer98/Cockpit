@@ -1,6 +1,6 @@
 import AppContracts
 import AppKit
-import DesignSystem
+import DesktopComponents
 import SwiftUI
 import UniformTypeIdentifiers
 

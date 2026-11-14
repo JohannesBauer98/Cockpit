@@ -1,10 +1,11 @@
+import AnalysisState
 import MarketDataState
 import AppSession
 import AppContracts
 import AppInterface
 import AppKit
 import Combine
-import DesignSystem
+import DesktopComponents
 import BookingsState
 import ImportsState
 import PlanningState
@@ -21,10 +22,8 @@ import SwiftUI
   let bookingsStore = BookingsStore()
   let fileDialogs = FileDialogs()
   let importStore = ImportStore()
-  let overviewCalculator = OverviewCalculator()
   let ppAccountSession = PPAccountSession()
   let planningStore = PlanningStore()
-  let reportSettings = ReportSettings()
   var subscriptions: Set<AnyCancellable> = []
   init(store: PortfolioStore, quoteDownloads: QuoteDownloads = QuoteDownloads()) {
     documentSession = DocumentSession(store: store)

@@ -1,5 +1,5 @@
 import AppContracts
-import DesignSystem
+import DesktopComponents
 import SwiftUI
 
 struct PortfolioNotesButton: View {

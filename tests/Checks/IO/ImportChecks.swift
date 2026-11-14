@@ -4,6 +4,9 @@ import PortfolioCore
 import PortfolioIO
 
 func runNativeImportChecks() throws -> Int {
+    try require(pdfNormalizedLines("  A  B\n\n C  ") == ["A  B", "", "C"], "PDF trim preserves internal and blank lines")
+    try require(pdfNormalizedLines("  A\t B\n\n C  ", collapsingWhitespace: true) == ["A B", "", "C"], "PDF collapse preserves line positions")
+    try require(pdfNormalizedLines("Cafe\u{0301}") == ["Café"], "PDF normalization composes Unicode")
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", baseCurrency: "EUR", accountCurrency: "EUR")
     let csv = parseCSV("Datum;Typ;Wertpapier;Betrag;Währung;Stück;Notiz\r\n02.01.2025;Kauf;Test;1.001,25;EUR;10;\"Mehrzeilig\nmit \"\"Zitat\"\"\"", context: context)
@@ -85,7 +88,7 @@ func runNativeImportChecks() throws -> Int {
     try require(!parsePriceCSV("Datum;Kurs\n2025-01-01;1\n2025-01-01;2").errors.isEmpty, "Conflicting duplicate price blocks import")
     let mapped = parsePriceCSV("Date,Close\n2025-01-01,\"1,234.50\"", mapping: PriceCSVMapping(dateColumn: "Date", closeColumn: "Close", decimalSeparator: "."))
     try require(mapped.errors.isEmpty && mapped.prices.first?.value == "1234.5", "Mapped English price CSV")
-    var count = 34
+    var count = 37
     for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "sbroker", "commerzbank", "postbank", "fintechgroupbank", "ibflex"] {
         let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/\(bank).pp-0.90.0.json"))) as! [String: Any]
         for item in oracle["cases"] as! [[String: Any]] {

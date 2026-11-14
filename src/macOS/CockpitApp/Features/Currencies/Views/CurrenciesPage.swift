@@ -1,5 +1,4 @@
 import AppContracts
-import AppInterface
 import AppKit
 import Charts
 import DesignSystem
@@ -8,8 +7,8 @@ import PortfolioCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-package struct CurrenciesPage: View {
-  @ObservedObject package var model: FeatureModel
+package struct CurrenciesPage<Model: ObservableObject & CurrencyWorkspace>: View {
+  @ObservedObject package var model: Model
   @State private var series: [CurrencyRateSeries]?
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
@@ -161,7 +160,7 @@ package struct CurrenciesPage: View {
     } catch { model.error = error.localizedDescription }
   }
 
-  package init(model: FeatureModel) {
+  package init(model: Model) {
     self.model = model
   }
 }

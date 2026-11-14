@@ -2,7 +2,7 @@ import AppContracts
 import AppInterface
 import AppKit
 import Combine
-import DesignSystem
+import DesktopComponents
 import Foundation
 import PortfolioCore
 import PortfolioIO

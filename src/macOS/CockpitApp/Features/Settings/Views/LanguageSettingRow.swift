@@ -1,6 +1,6 @@
 import AppContracts
 import AppInterface
-import DesignSystem
+import DesktopComponents
 import SwiftUI
 
 package struct LanguageSettingRow: View {

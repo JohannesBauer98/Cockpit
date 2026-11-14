@@ -113,7 +113,7 @@ class NativeToolingTests(unittest.TestCase):
         self.assertEqual(combined['iphone_unmapped'], [unmapped])
 
     def test_phone_workflow_mapping_covers_all_current_test_methods(self):
-        source = (ROOT / planner.PHONE_SUITE).read_text()
+        source = planner.suite_source()
         import re
         declared = set(re.findall(r'^  func (test\w+)\(\)', source, flags=re.MULTILINE))
         self.assertTrue(declared)
@@ -217,6 +217,23 @@ class NativeToolingTests(unittest.TestCase):
             phone.parse_tests('Plan CockpitPhone\n')
         with self.assertRaises(ValueError):
             phone.parse_tests(lines[0] + '\nUnexpectedOtherSuite/Test/testExample()')
+
+    def test_phone_scenarios_are_discovered_across_files(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / planner.PHONE_DIRECTORY
+            directory.mkdir(parents=True)
+            (directory / 'CockpitPhoneUITests.swift').write_text('class Suite {}\n')
+            (directory / 'ReportsScenarios.swift').write_text(
+                'extension Suite {\n  func testReport() {\n    report()\n  }\n}\n')
+            (directory / 'ImportsScenarios.swift').write_text(
+                'extension Suite {\n  func testImport() {\n    importFile()\n  }\n}\n')
+            self.assertEqual(set(planner.phone_methods(planner.suite_source(root))),
+                             {'testReport', 'testImport'})
+            selected = planner.plan([planner.PHONE_DIRECTORY + '/ReportsScenarios.swift'],
+                                    changed_tests=['testReport'])
+            self.assertEqual(selected['iphone_tests'], ['testReport'])
 
     def test_phone_selection_requires_explicit_full_or_nonempty_methods(self):
         import argparse

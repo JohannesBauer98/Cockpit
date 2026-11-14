@@ -1,5 +1,5 @@
 import AppContracts
-import DesignSystem
+import DesktopComponents
 import SwiftUI
 
 /// Chooses existing vehicles. Nothing is added to the category until confirmation.

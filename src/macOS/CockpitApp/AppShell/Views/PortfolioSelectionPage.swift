@@ -1,6 +1,6 @@
 import AppContracts
 import AppInterface
-import DesignSystem
+import DesktopComponents
 import FeatureAccounts
 import FeatureAllocation
 import FeatureAnalysis

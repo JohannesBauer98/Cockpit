@@ -1,5 +1,6 @@
 # Imports feature instructions
 
-Own imports state and presentation. Depend on AppContracts, the compatibility AppInterface, DesignSystem and the portfolio libraries; never import another Feature target or AppShell. New state receives DocumentReading/DocumentEditing, with test doubles in UITests/Imports. Keep financial rules in PortfolioCore and translations in AppContracts resources.
+Own file selection, destination controls and preview confirmation. Shared import preparation belongs in ImportsState. Cancellation, stale stamps and deselected files must never change the active portfolio.
 
-Maintain state and view scenario coverage. Manual verification options are `python3 tests/macOS/ViewChecks/check.py`, relevant native module checks, and an isolated example-portfolio smoke test. Execute only what the user explicitly requests; these are not automatic completion requirements.
+Follow the [shared feature rules](../AGENTS.md). Behavior checks live under
+[ViewChecks](../../../../../tests/macOS/ViewChecks/README.md); use the closest existing suite.

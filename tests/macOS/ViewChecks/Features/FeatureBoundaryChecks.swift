@@ -3,7 +3,7 @@ import BookingsState
 import AppSession
 import AppContracts
 import Combine
-import DesignSystem
+import DesktopComponents
 import FeatureBookings
 import FeatureImports
 import FeaturePlanning

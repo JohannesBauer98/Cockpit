@@ -1,5 +1,4 @@
 import AppContracts
-import AppInterface
 import AppKit
 import Foundation
 import PortfolioCore

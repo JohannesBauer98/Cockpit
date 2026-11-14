@@ -18,21 +18,16 @@ private struct AnadiPosting {
     var units: [TransactionUnit] = []
 }
 
-private func anadiLines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
-}
-
 func isAustrianAnadiBankDocument(_ raw: String) -> Bool {
     raw.contains("KONTOAUSZUG") && (raw.contains("anadibank.at") || raw.contains("HAABAT2K"))
-        && anadiLines(raw).contains(anadiTable)
+        && pdfNormalizedLines(raw, collapsingWhitespace: true).contains(anadiTable)
 }
 
 func parseAustrianAnadiBankPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: anadiSource)
     do {
         guard isAustrianAnadiBankDocument(raw) else { throw anadiInvalid("Absender oder Auszugstabelle fehlt.") }
-        let lines = anadiLines(raw)
+        let lines = pdfNormalizedLines(raw, collapsingWhitespace: true)
         let tables = lines.indices.filter { lines[$0] == anadiTable }
         guard tables.count == 1 else { throw anadiInvalid("Zusammengesetzte Auszüge sind nicht unterstützt.") }
         let table = tables[0]

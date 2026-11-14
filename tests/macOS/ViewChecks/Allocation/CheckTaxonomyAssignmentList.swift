@@ -1,4 +1,4 @@
-import DesignSystem
+import DesktopComponents
 import PortfolioCore
 
 @testable import CockpitApp

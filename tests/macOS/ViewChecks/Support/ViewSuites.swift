@@ -41,6 +41,7 @@
     PDFImportDetailChecksScenario.self,
     PlanPreviewChecksScenario.self,
     FeatureBoundarySuite.self,
+    SharedServicesSuite.self,
     WalkthroughSmokeSuite.self,
   ]
 }

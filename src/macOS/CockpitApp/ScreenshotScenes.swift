@@ -1,7 +1,7 @@
 import MarketDataState
 import AppKit
 import AppContracts
-import DesignSystem
+import DesktopComponents
 import FeatureBookings
 import FeatureAccounts
 import FeatureAllocation

@@ -28,20 +28,15 @@ private struct ChasePosting {
     var units: [TransactionUnit] = []
 }
 
-private func chaseLines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.trimmingCharacters(in: .whitespaces) }
-}
-
 func isChaseDocument(_ raw: String) -> Bool {
     raw.contains("J.P. Morgan SE") && raw.contains("Chase Tagesgeld")
-        && chaseLines(raw).contains { regexFirst($0, chaseHeading) != nil }
+        && pdfNormalizedLines(raw).contains { regexFirst($0, chaseHeading) != nil }
 }
 
 func parseChasePDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: "J.P. Morgan SE (Chase)")
     do {
-        let lines = chaseLines(raw)
+        let lines = pdfNormalizedLines(raw)
         guard raw.contains("J.P. Morgan SE"), lines.filter({ regexFirst($0, chaseHeading) != nil }).count == 1 else {
             throw chaseInvalid("Tagesgeldauszug und Absender sind nicht eindeutig.")
         }

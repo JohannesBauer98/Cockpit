@@ -2,7 +2,7 @@ import AnalysisState
 import AppContracts
 import AppInterface
 import Charts
-import DesignSystem
+import DesktopComponents
 import PortfolioCore
 import SwiftUI
 

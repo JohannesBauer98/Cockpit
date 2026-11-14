@@ -21,20 +21,15 @@ private struct AkfPosting {
     var units: [TransactionUnit] = []
 }
 
-private func akfLines(_ raw: String) -> [String] {
-    raw.precomposedStringWithCanonicalMapping.components(separatedBy: .newlines)
-        .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
-}
-
 func isAkfBankDocument(_ raw: String) -> Bool {
-    raw.contains(akfSource) && akfLines(raw).contains { $0.hasPrefix("Nr. Valuta / Buchungstag Buchungstext ") }
+    raw.contains(akfSource) && pdfNormalizedLines(raw, collapsingWhitespace: true).contains { $0.hasPrefix("Nr. Valuta / Buchungstag Buchungstext ") }
 }
 
 func parseAkfBankPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: akfSource)
     do {
         guard raw.contains(akfSource) else { throw akfInvalid("Absender fehlt.") }
-        let lines = akfLines(raw)
+        let lines = pdfNormalizedLines(raw, collapsingWhitespace: true)
         let tables = lines.indices.filter { lines[$0].hasPrefix("Nr. Valuta / Buchungstag Buchungstext ") }
         guard tables.count == 1, lines[tables[0]] == akfTable else {
             throw akfInvalid("EUR-Buchungstabelle fehlt oder ist mehrdeutig.")
