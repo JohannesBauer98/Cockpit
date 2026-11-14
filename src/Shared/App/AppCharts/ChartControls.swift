@@ -67,6 +67,7 @@ package struct ChartProfilesButton: View {
     }
     .buttonStyle(.plain)
     .help(title)
+    .accessibilityLabel(title)
     .accessibilityIdentifier("chart.profiles.open")
   }
 }

@@ -91,7 +91,9 @@ struct PhoneAllocation: View {
             .accessibilityIdentifier("phone.allocation.classification")
             Button { push(.taxonomyEditor(current.id)) } label: {
               ChartControlLabel(L10n.text("Edit Classification"), symbol: "pencil", iconOnly: true)
-            }.buttonStyle(.plain)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.text("Edit Classification"))
           }.padding(13)
           Divider().padding(.horizontal, 13)
           DisclosureGroup(L10n.text("Categories and Assignments")) {
