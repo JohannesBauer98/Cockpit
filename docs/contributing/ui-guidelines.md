@@ -39,6 +39,7 @@ the owning targets, examples, and remaining differences.
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
 - **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a wide transaction sheet with details and settlement side by side, an optional note, live validation, and a persistent Cancel/Save footer. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
+- **Investment plan editor:** On Mac, reuse the transaction editor's sheet, cards, and fields. Put the plan name, transaction type, and destinations on the left, with the start, interval, and amounts on the right. Keep the note and automatic generation below the cards and Cancel/Save in the fixed footer. On iPhone, keep the existing vertically grouped task form so the same fields and actions fit a touch screen.
 - **Searchable selection:** On Mac use [SelectionPopover](../../src/macOS/CockpitApp/DesignSystem/SelectionPopover.swift) and its rows for journal scope, reporting scope and assignment selection. Keep full names and disambiguation in the popover. Single choices apply immediately and show a check; multi-selection shows checkboxes, a count and an explicit confirmation. Keep the owning feature's options, eligibility and selection behavior.
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
@@ -109,9 +110,15 @@ with a change. On Mac, keep Open Transactions as the primary detail action and
 group edit and import commands in the secondary menu.
 
 Show a journal inspector only for one visible selected transaction. Use
-TransactionInspector for original amounts and linked counterparts. Keep bulk
-actions and CSV export attached to the visible selection; never infer linkage
-from dates or amounts. Reports link their original transaction IDs and explain
+`TransactionInspector` for original amounts and linked counterparts. Give it
+a separate panel beside the journal table when there is room, using the same
+[`InspectorPanel`](../../src/macOS/CockpitApp/DesignSystem/InspectorPanel.swift),
+summary strip, and detail rows as Trades. Show the security or owner and
+booking type first. Group amount and shares where applicable, and keep linked
+transactions separate from the selected entry. Let details scroll independently
+of Edit. Read-only report previews can keep their existing outer scroll container.
+Keep bulk actions and CSV export attached to the visible selection; never infer
+linkage from dates or amounts. Reports link their original transaction IDs and explain
 when those amounts differ from weighted/converted report totals.
 
 Keep the Mac Trades table focused on security, portfolio, status, start,
@@ -132,6 +139,9 @@ range after confirmation. Show the applied range in the period field and
 offer a date-only reset in its menu.
 
 Import task selection reveals one form. Keep backups separate from imports.
+On Mac, align the four equal-width task tiles with the panels below. Use four
+columns when they fit and two or one at smaller widths. On iPhone, keep the
+existing touch navigation for the same import, export, and backup workflows.
 In PDF review, distinguish included files, the inspected transaction, and
 duplicate inclusion. Keep the applied count and revision guards at confirmation.
 Use the existing petrol `WorkbenchStyle.accent` for custom selection fills and
