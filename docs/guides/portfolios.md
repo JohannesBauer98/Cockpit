@@ -6,6 +6,13 @@ bundled public data. Choose **Get started** from the portfolio screen or
 Settings for the walkthrough; with a portfolio open, it can take you directly
 to each screen.
 
+## Review investment plan dates on Mac
+
+Open **Investment Plans** and select a row to see its details. In the
+inspector, set **Dates through** and choose **Check due dates**. Review the
+listed dates before choosing **Generate transactions**. Use **Edit** at the
+top of the inspector to change the plan.
+
 ## Open a copy or link a portfolio
 
 ```mermaid
