@@ -43,21 +43,10 @@ package struct TransferPage: View {
     PageTitle(
       L10n.text("Import & Export"),
       L10n.text("Exchange portfolios, transactions and security data locally."))
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12)], spacing: 12) {
-      ForEach(ImportTask.allCases) { item in
-        Button { task = item } label: {
-          VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: item.symbol).font(.title2)
-              .foregroundStyle(WorkbenchStyle.accent)
-            Text(item.title).font(.headline)
-          }.frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-            .padding(14)
-            .background(task == item ? WorkbenchStyle.accent.opacity(0.12) : WorkbenchStyle.panel,
-              in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
-            .overlay(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
-              .strokeBorder(task == item ? WorkbenchStyle.accent : .clear, lineWidth: 2))
-        }.buttonStyle(.plain).accessibilityAddTraits(task == item ? .isSelected : [])
-      }
+    ViewThatFits(in: .horizontal) {
+      taskGrid(columns: 4)
+      taskGrid(columns: 2)
+      taskGrid(columns: 1)
     }
     switch task {
     case .portfolio:
@@ -136,6 +125,40 @@ package struct TransferPage: View {
         )
       )
     }
+  }
+
+  private func taskGrid(columns: Int) -> some View {
+    let gap: CGFloat = 12
+    let minimum: CGFloat = 164
+    return LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: minimum), spacing: gap),
+      count: columns), spacing: gap) {
+      ForEach(ImportTask.allCases) { item in
+        let selected = task == item
+        let shape = RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+        Button { task = item } label: {
+          VStack(spacing: 8) {
+            Image(systemName: item.symbol).font(.title2)
+              .foregroundStyle(WorkbenchStyle.accent)
+              .accessibilityHidden(true)
+            Text(item.title).font(.headline).multilineTextAlignment(.center)
+              .lineLimit(2, reservesSpace: true)
+          }
+          .padding(12)
+          .frame(maxWidth: .infinity, minHeight: 88)
+          .background(selected ? WorkbenchStyle.accent.opacity(0.12) : WorkbenchStyle.panel, in: shape)
+          .overlay {
+            shape.strokeBorder(selected ? WorkbenchStyle.accent : WorkbenchStyle.panelBorder,
+              lineWidth: selected ? 2 : 1)
+              .allowsHitTesting(false).accessibilityHidden(true)
+          }
+          .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .help(item.title)
+      }
+    }
+    .frame(minWidth: CGFloat(columns) * minimum + CGFloat(columns - 1) * gap)
   }
 
   private func exportBookings() {
