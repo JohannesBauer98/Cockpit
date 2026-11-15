@@ -27,7 +27,7 @@ import SwiftUI
         "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
         "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
         "performance-chart-controls-dark", "risk-chart-controls-dark",
-        "trade-inspector-narrow",
+        "trade-inspector-narrow", "plan-inline-narrow",
         "currency-converter-narrow",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
@@ -154,7 +154,10 @@ import SwiftUI
     scenes.append(contentsOf: [Scene(id: "watchlist-long-names", section: .watchlists),
        Scene(id: "watchlist-narrow", section: .watchlists)])
     scenes.append(contentsOf: [Scene(id: "plan-inline", section: .plans),
+       Scene(id: "plan-inline-due-dark", section: .plans),
+       Scene(id: "plan-inline-narrow", section: .plans),
        Scene(id: "plan-inline-privacy", section: .plans),
+       Scene(id: "plans-empty", section: .plans),
        Scene(id: "plan-editor-new", section: .plans),
        Scene(id: "plan-editor-edit-dark", section: .plans),
        Scene(id: "plan-editor-privacy", section: .plans),
@@ -239,6 +242,7 @@ import SwiftUI
           id: "screenshot-inline-plan", name: "Cockpit Example Savings",
           accountId: account.id, start: "2025-01-01", amount: "100", type: "DEPOSIT")]
       }
+      if scene.id == "plans-empty" { document.plans = [] }
       if scene.id == "plan-editor-edit-dark", let account = document.accounts.first,
         let portfolio = document.portfolios.first, let security = document.securities.first
       {
@@ -559,6 +563,8 @@ import SwiftUI
         screenshotDashboardChartSettings: scene.id.hasPrefix("dashboard-chart-settings"),
         screenshotDashboardLibrary: scene.id.hasPrefix("dashboard-editor-library"),
         screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
+        screenshotPlanPreviewThrough: scene.id.hasPrefix("plan-inline")
+          ? WorkbenchFormat.day(scene.id == "plan-inline" ? "2024-12-15" : "2025-03-15") : nil,
         screenshotBookingScope: bookingScope,
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
           ? WorkbenchFormat.day("2026-11-13") : nil,
