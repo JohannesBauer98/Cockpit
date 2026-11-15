@@ -58,6 +58,12 @@ Use `trade-inspector`, `trade-inspector-dark`, `trade-inspector-narrow`, and
 `trade-inspector-privacy` for the Mac positions table with a selected trade.
 Use `trade-detail` for the equivalent iPhone detail.
 
+Use `plan-inline` for the Mac plan overview and inspector after a check with
+no due dates. `plan-inline-due-dark` shows a preview with due dates and the
+enabled footer, `plan-inline-narrow` shows the stacked layout, and
+`plan-inline-privacy` shows hidden amounts and scheduling controls.
+Use `plans-empty` for the first-plan state.
+
 Use `sidebar-toolbar-divider` and `sidebar-toolbar-divider-hidden` to compare
 the position of the Mac sidebar button with the sidebar shown and hidden.
 Use `sidebar-toolbar-divider-dark` for Dark appearance and a narrower sidebar.

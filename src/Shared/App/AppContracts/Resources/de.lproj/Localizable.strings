@@ -12,6 +12,7 @@
 "%@ additional positions in the chart" = "%@ weitere Positionen im Diagramm";
 "%@ assets · Total covers the entire reporting period" = "%@ Anlagen · Summe umfasst den gesamten Berichtszeitraum";
 "%@ days" = "%@ Tage";
+"%@ investment plans" = "%@ Sparpläne";
 "%@ is required." = "%@ fehlt.";
 "%@ more assets" = "%@ weitere Anlagen";
 "%@ must be accurate to the cent." = "%@ muss auf Cent genau sein.";
@@ -53,6 +54,7 @@
 "%@: Negative income does not appear in the donut chart." = "%@: Negative Erträge erscheinen nicht im Ringdiagramm.";
 "%@: The exchange rate is missing." = "%@: Der Wechselkurs fehlt.";
 "%@: Transactions imported: %@" = "%@: %@ Buchungen importiert";
+"1 investment plan" = "1 Sparplan";
 "1 month" = "1 Monat";
 "1 year" = "1 Jahr";
 "1M" = "1 M";
@@ -499,6 +501,7 @@
 "Drawdown Chart" = "Drawdown-Diagramm";
 "Drawdown Start / End" = "Drawdown von / bis";
 "Due Date" = "Fälligkeit";
+"Due dates" = "Fällige Termine";
 "Due dates: %@" = "%@ fällige Termine";
 "Duplicate Transaction" = "Buchung duplizieren";
 "Duplicate transaction …" = "Buchung duplizieren …";
@@ -740,6 +743,7 @@
 "Interval: %@" = "Abstand: %@";
 "Invested Capital since Inception" = "Investiertes Kapital seit Beginn";
 "Invested Capital" = "Investiertes Kapital";
+"Investment Plan Overview" = "Sparplanübersicht";
 "Investment Plans" = "Sparpläne";
 "Investment plan" = "Sparplan";
 "Investments require a portfolio filter." = "Für die Investitionen wird ein Depotfilter benötigt.";
@@ -885,6 +889,7 @@
 "No entries in the period." = "Keine Einträge im Zeitraum.";
 "No events recorded for this security." = "Für dieses Wertpapier sind keine Ereignisse erfasst.";
 "No exchange rate is available for %@ on the valuation date." = "Für %@ fehlt zum Stichtag ein Wechselkurs.";
+"No due dates." = "Keine fälligen Termine.";
 "No executions are due." = "Keine fälligen Ausführungen.";
 "No file selected" = "Keine Datei ausgewählt";
 "No historical quotes in the review period." = "Im Prüfzeitraum liegen keine historischen Kurse vor.";
