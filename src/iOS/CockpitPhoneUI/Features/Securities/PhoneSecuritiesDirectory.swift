@@ -7,6 +7,7 @@ import SwiftUI
 
 struct PhoneSecuritiesDirectory: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.colorScheme) private var scheme
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
@@ -142,7 +143,7 @@ struct PhoneSecuritiesDirectory: View {
           PhoneDividendRefresh(securityID: nil, selection: dividendTargets)
         }
         VStack(alignment: .leading, spacing: 6) {
-          if let rows {
+          if let rows, !previewsReportLoading {
             if selecting || !rows.isEmpty { directorySelection(count: rows.count, selected: selected) }
             if !updatedSelection.isEmpty {
               PhoneQuoteRefresh(securities: updatedSelection, showsAction: false)
@@ -157,8 +158,10 @@ struct PhoneSecuritiesDirectory: View {
               }
             }
           } else {
-            ProgressView(L10n.text("Loading securities…")).padding(13)
-              .accessibilityIdentifier("phone.securities.loading")
+            PhoneCard {
+              PhoneLoadingRows(count: 6, rowHeight: 58, loadingLabel: L10n.text("Loading securities…"))
+                .accessibilityIdentifier("phone.securities.loading")
+            }
           }
         }
         if !model.dividendUpdating {

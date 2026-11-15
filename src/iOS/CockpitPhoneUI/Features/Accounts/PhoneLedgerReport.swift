@@ -9,6 +9,7 @@ import SwiftUI
 /// options come from the current workspace settings.
 struct PhoneLedgerReport: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let owner: LedgerDetailOwner
@@ -54,7 +55,7 @@ struct PhoneLedgerReport: View {
 
   var body: some View {
     let request = request
-    let result = model.isPreview
+    let result: Result<LedgerDetailReport, Error>? = previewsReportLoading ? nil : model.isPreview
       ? Result { try calculateLedgerDetail(request.target, document: model.document, options: request.options) }
       : evaluation.flatMap { $0.request == request ? $0.result : nil }
 
@@ -71,7 +72,15 @@ struct PhoneLedgerReport: View {
         case .failure(let error):
           DataWarnings(title: L10n.text("Could not calculate portfolio values"), messages: [error.localizedDescription])
         case nil:
-          ProgressView(L10n.text("Calculating values")).frame(maxWidth: .infinity, minHeight: 100)
+          PhoneCard {
+            PhoneRow(title: L10n.text("Portfolio value"),
+              detail: L10n.text("As of %@ · Excludes reference account", WorkbenchFormat.dayLabel(request.options.date)),
+              symbol: "tray.full", isValueLoading: true)
+          }
+          PhoneSection(L10n.text("Open Positions")) {
+            PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 54, loadingLabel: L10n.text("Calculating holdings")) }
+          }
+          referenceAccount(portfolio, report: nil)
         }
       }
     }
@@ -90,6 +99,7 @@ struct PhoneLedgerReport: View {
   }
 
   @ViewBuilder private func accountDetail(_ account: Account, result: Result<LedgerDetailReport, Error>?) -> some View {
+    let plotHeight: CGFloat = 218
     PhoneCard {
       PhoneSection(L10n.text("Balance History")) {
         Text(L10n.text("Daily balances in %@", account.currency))
@@ -108,15 +118,17 @@ struct PhoneLedgerReport: View {
           value: WorkbenchFormat.money(overview.balances.first { $0.accountId == account.id }?.balance, account.currency))
           .accessibilityIdentifier("phone.ledger.balance")
         WealthChart(points: overview.timeline, currency: account.currency, showCapital: false,
-          valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"), chartHeight: 218,
+          valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"), chartHeight: plotHeight,
           carriesBalanceForward: true)
           .padding([.horizontal, .bottom], 13)
       case .failure(let error):
         DataWarnings(title: L10n.text("Could not calculate account values"), messages: [error.localizedDescription])
           .padding(13)
       case nil:
-        ProgressView(L10n.text("Calculating balance history"))
-          .frame(maxWidth: .infinity, minHeight: 100)
+        PhoneRow(title: L10n.text("Account Balance"),
+          detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(model.options.date)),
+          symbol: "wallet.bifold", isValueLoading: true)
+        ChartLoadingPlaceholder(height: plotHeight).padding([.horizontal, .bottom], 13)
       }
     }
     if case .success(let report)? = result {
@@ -177,13 +189,19 @@ struct PhoneLedgerReport: View {
         }
       }
     }
+    referenceAccount(portfolio, report: report)
+    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
+    DataWarnings(title: L10n.text("Reference Account"), messages: report.referenceWarnings)
+  }
+
+  private func referenceAccount(_ portfolio: Portfolio, report: LedgerDetailReport?) -> some View {
     PhoneSection(L10n.text("Reference Account")) {
       if let account = model.document.accounts.first(where: { $0.id == portfolio.referenceAccountId }) {
         PhoneCard {
           Button { push(.account(account.id)) } label: {
             PhoneRow(title: account.name, detail: L10n.text("Separate balance as of the valuation date"),
-              symbol: "building.columns", value: WorkbenchFormat.money(report.referenceBalance?.balance, account.currency),
-              next: true)
+              symbol: "building.columns", value: WorkbenchFormat.money(report?.referenceBalance?.balance, account.currency),
+              next: true, isValueLoading: report == nil)
           }.buttonStyle(.plain).accessibilityIdentifier("phone.ledger.reference-account")
         }
       } else {
@@ -191,14 +209,13 @@ struct PhoneLedgerReport: View {
           : L10n.text("The linked account is unavailable"), symbol: "building.columns")
       }
     }
-    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
-    DataWarnings(title: L10n.text("Reference Account"), messages: report.referenceWarnings)
   }
 }
 
 /// Group reports use their saved members and weights independently of the main report scope.
 struct PhoneGroupReport: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let group: PortfolioGroup
@@ -217,10 +234,11 @@ struct PhoneGroupReport: View {
     let base = model.options
     let query = Query(stamp: model.stamp, groupID: group.id,
       options: OverviewOptions(date: base.date, from: base.from, currency: base.currency, costMethod: base.costMethod))
-    let current = model.isPreview ? Result { try calculateGroupOverview(model.document, group: group, options: query.options) }
+    let current: Result<Overview, Error>? = previewsReportLoading ? nil
+      : model.isPreview ? Result { try calculateGroupOverview(model.document, group: group, options: query.options) }
       : completed == query ? result : nil
     Group {
-      members(overview: current.flatMap { try? $0.get() })
+      members(overview: current.flatMap { try? $0.get() }, pending: current == nil)
       PhoneAction(title: L10n.text("Report settings"), symbol: "calendar", prominent: false) {
         push(.ledgerReportSettings)
       }
@@ -243,10 +261,7 @@ struct PhoneGroupReport: View {
             PhoneRow(title: L10n.text("Time-Weighted Rate of Return"),
               detail: L10n.text("IRR %@", WorkbenchFormat.percent(overview.irr, signed: true)),
               value: WorkbenchFormat.percent(overview.twr, signed: true), sensitive: false)
-            Picker(L10n.text("Chart"), selection: $showsReturn) {
-              Text(L10n.text("Portfolio Value")).tag(false)
-              Text(L10n.text("Return")).tag(true)
-            }.pickerStyle(.segmented).padding(13).accessibilityIdentifier("phone.group.chart-metric")
+            chartPicker
             WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: showsReturn)
               .padding(13)
           }
@@ -270,7 +285,21 @@ struct PhoneGroupReport: View {
       case .failure(let error):
         DataWarnings(title: L10n.text("Could not value the account group"), messages: [error.localizedDescription])
       case nil:
-        ProgressView(L10n.text("Valuing account group")).frame(maxWidth: .infinity, minHeight: 80)
+        PhoneSection(L10n.text("Group Performance")) {
+          PhoneCard {
+            PhoneRow(title: L10n.text("Group assets"), detail: WorkbenchFormat.dayLabel(query.options.date),
+              isValueLoading: true)
+            PhoneRow(title: L10n.text("Accounts"), isValueLoading: true)
+            PhoneRow(title: L10n.text("Securities"), isValueLoading: true)
+            PhoneRow(title: L10n.text("Time-Weighted Rate of Return"), detail: L10n.text("IRR"),
+              isValueLoading: true)
+            chartPicker
+            ChartLoadingPlaceholder(height: 225, legendItems: showsReturn ? 0 : 2).padding(13)
+          }
+        }
+        PhoneSection(L10n.text("Group Holdings")) {
+          PhoneCard { PhoneLoadingRows(count: 4, rowHeight: 58, loadingLabel: L10n.text("Calculating holdings")) }
+        }
       }
     }.task(id: query) {
       guard !model.isPreview else { return }
@@ -288,7 +317,14 @@ struct PhoneGroupReport: View {
     }
   }
 
-  private func members(overview: Overview?) -> some View {
+  private var chartPicker: some View {
+    Picker(L10n.text("Chart"), selection: $showsReturn) {
+      Text(L10n.text("Portfolio Value")).tag(false)
+      Text(L10n.text("Return")).tag(true)
+    }.pickerStyle(.segmented).padding(13).accessibilityIdentifier("phone.group.chart-metric")
+  }
+
+  private func members(overview: Overview?, pending: Bool) -> some View {
     let accounts = model.document.accounts.filter { group.accountIds.contains($0.id) }
     let portfolios = visibility.portfolios(in: model.document).filter { group.portfolioIds.contains($0.id) }
     let balances = Dictionary((overview?.balances ?? []).map { ($0.accountId, $0.balance) },
@@ -305,7 +341,7 @@ struct PhoneGroupReport: View {
               PhoneRow(title: account.name,
                 detail: WorkbenchFormat.percent(Double(group.accountWeight(account.id)) / 100),
                 symbol: "building.columns",
-                value: WorkbenchFormat.money(balances[account.id], account.currency), next: true)
+                value: WorkbenchFormat.money(balances[account.id], account.currency), next: true, isValueLoading: pending)
             }.buttonStyle(.plain)
           }
           ForEach(portfolios) { portfolio in
@@ -314,7 +350,7 @@ struct PhoneGroupReport: View {
                 detail: WorkbenchFormat.percent(Double(group.portfolioWeight(portfolio.id)) / 100),
                 symbol: "briefcase",
                 value: overview == nil ? "—" : L10n.text("Open positions: %@", String(positions[portfolio.id]?.count ?? 0)),
-                sensitive: false, next: true)
+                sensitive: false, next: true, isValueLoading: pending)
             }.buttonStyle(.plain)
           }
         }
@@ -325,6 +361,7 @@ struct PhoneGroupReport: View {
 
 struct PhoneSecurityPositions: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   let securityID: String
@@ -341,7 +378,8 @@ struct PhoneSecurityPositions: View {
 
   var body: some View {
     let query = Query(stamp: model.stamp, id: securityID, date: model.options.date, costMethod: model.costMethod)
-    let evaluation = model.isPreview ? Result { try Self.positions(query, in: model.document) }
+    let evaluation: Result<SecurityLedgerPositions, Error>? = previewsReportLoading ? nil
+      : model.isPreview ? Result { try Self.positions(query, in: model.document) }
       : completed == query ? result : nil
     PhoneSection(L10n.text("Holdings by Portfolio")) {
       switch evaluation {
@@ -363,7 +401,7 @@ struct PhoneSecurityPositions: View {
         DataWarnings(title: L10n.text("Could not calculate holdings"), messages: [error.localizedDescription])
       case nil:
         PhoneCard {
-          ProgressView(L10n.text("Calculating holdings")).padding(13)
+          PhoneLoadingRows(count: 4, rowHeight: 58, loadingLabel: L10n.text("Calculating holdings"))
         }
       }
     }

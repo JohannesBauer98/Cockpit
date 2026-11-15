@@ -155,9 +155,7 @@ private struct PhoneExportRequest: Identifiable {
       let (model, route, kind) = try? PhonePreviewScenes.make(args[index + 1], fixture: sampleURL,
         directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     {
-      self.init(preview: model, route: route, kind: kind)
-      previewsReportLoading = args[index + 1].hasSuffix("-loading")
-      _showsClassifications = State(initialValue: args[index + 1] == "allocation-loading")
+      self.init(preview: model, route: route, kind: kind, sceneID: args[index + 1])
       return
     }
     #if os(iOS)
@@ -215,8 +213,10 @@ private struct PhoneExportRequest: Identifiable {
     self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL), route: .home)
   }
 
-  init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup) {
+  init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup, sceneID: String? = nil) {
     _model = StateObject(wrappedValue: model)
+    previewsReportLoading = sceneID?.hasSuffix("-loading") == true
+    _showsClassifications = State(initialValue: sceneID == "allocation-loading")
     let ancestor: PhoneRoute = switch route {
     case .security, .quoteHistory, .quoteEditor,
       .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)

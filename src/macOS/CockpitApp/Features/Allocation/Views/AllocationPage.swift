@@ -21,6 +21,7 @@ package struct AllocationPage: View {
   @State private var allocationError: String?
   @State private var marketOrder: [TableColumnSort<Share>] = []
   @State private var privateMarketOrder: [TableColumnSort<Share>] = []
+  private let marketRingHeight: CGFloat = 224
 
   private struct Share: Identifiable {
     let id: String
@@ -97,9 +98,14 @@ package struct AllocationPage: View {
               }.frame(width: 145).tint(AllocationStyle.accent)
             }
           }
-          if model.busy && model.overview == nil {
-            LoadingChartRing(height: 210)
-              .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+          if previewsReportLoading || (model.busy && model.overview == nil) {
+            marketLayout {
+              LoadingChartRing(height: marketRingHeight)
+                .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+            } table: {
+              ReportTableLoading(titles: [L10n.text("Security"), L10n.text("Market Value"),
+                L10n.text("Share")], rowCount: 5, rowHeight: 34)
+            }
           } else if grouped.isEmpty {
             FinancialContent(minHeight: 210) {
               EmptyPanel(
@@ -110,26 +116,32 @@ package struct AllocationPage: View {
                 symbol: "chart.pie")
             }
           } else {
-            let chart = marketChart(slices, other: other, total: total, currency: selected)
-            let table = marketTable(rows, total: total, currency: selected, colors: colors)
-            ViewThatFits(in: .horizontal) {
-              HStack(alignment: .top, spacing: 18) {
-                chart.frame(width: 244).padding(.top, 28)
-                Rectangle()
-                  .fill(WorkbenchStyle.panelBorder)
-                  .frame(width: 1)
-                  .frame(maxHeight: .infinity)
-                  .accessibilityHidden(true)
-                table.frame(minWidth: 535)
-              }
-              .fixedSize(horizontal: false, vertical: true)
-              VStack(spacing: 16) {
-                chart.frame(maxWidth: 244)
-                table
-              }
+            marketLayout {
+              marketChart(slices, other: other, total: total, currency: selected)
+            } table: {
+              marketTable(rows, total: total, currency: selected, colors: colors)
             }
           }
         }.padding(WorkbenchStyle.panelInset)
+      }
+    }
+  }
+
+  private func marketLayout<Chart: View, Table: View>(
+    @ViewBuilder chart: () -> Chart, @ViewBuilder table: () -> Table
+  ) -> some View {
+    let chart = chart()
+    let table = table()
+    return ViewThatFits(in: .horizontal) {
+      HStack(alignment: .top, spacing: 18) {
+        chart.frame(width: 244).padding(.top, 28)
+        Rectangle().fill(WorkbenchStyle.panelBorder)
+          .frame(width: 1).frame(maxHeight: .infinity).accessibilityHidden(true)
+        table.frame(minWidth: 535)
+      }.fixedSize(horizontal: false, vertical: true)
+      VStack(spacing: 16) {
+        chart.frame(maxWidth: 244)
+        table
       }
     }
   }
@@ -140,12 +152,12 @@ package struct AllocationPage: View {
     let otherLabel = L10n.text("Other Holdings")
     let remainder = AllocationRingChart.Slice(
       id: "", title: otherLabel, amount: other, color: AllocationStyle.other)
-    return FinancialContent(minHeight: 224) {
+    return FinancialContent(minHeight: marketRingHeight) {
       VStack(spacing: 10) {
         AllocationRingChart(
           slices: other > 0 ? slices + [remainder] : slices,
           currency: currency, title: L10n.text("Donut chart of market value allocation"),
-          totalLabel: L10n.text("Total Market Value"), height: 224, emphasizesTotal: true
+          totalLabel: L10n.text("Total Market Value"), height: marketRingHeight, emphasizesTotal: true
         )
         if other > 0 {
           HStack(spacing: 8) {

@@ -178,6 +178,11 @@ package struct PeriodPicker: View {
 }
 
 package struct HoldingsTable: View {
+  package static var loadingColumns: [String] {
+    [L10n.text("Security"), L10n.text("Shares"), L10n.text("Quote"),
+      L10n.text("Market Value"), L10n.text("Capital Gain")]
+  }
+
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var sortOrder: [KeyPathComparator<Item>]?

@@ -6,6 +6,7 @@ import SwiftUI
 
 struct PhoneCurrencies: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @State private var amount = "100"
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
@@ -13,11 +14,13 @@ struct PhoneCurrencies: View {
   @State private var index: RatesIndex?
 
   private struct RatesIndex: Sendable {
+    let input: [ExchangeRate]
     let series: [CurrencyRateSeries]
     let fx: PortfolioFX?
     let error: String?
 
     init(_ rates: [ExchangeRate]) {
+      input = rates
       series = CurrencyRateSeries.index(rates)
       do {
         fx = try PortfolioFX(PortfolioDocument(exchangeRates: rates))
@@ -39,7 +42,9 @@ struct PhoneCurrencies: View {
 
   var body: some View {
     let rates = model.document.exchangeRates ?? []
-    let prepared = model.isPreview ? RatesIndex(rates) : index
+    let prepared = previewsReportLoading ? nil
+      : model.isPreview ? RatesIndex(rates)
+      : index?.input == rates ? index : nil
     let base = model.document.baseCurrency
     PhoneAction(title: L10n.text("Update ECB rates"), symbol: "arrow.clockwise") {
       model.updateExchangeRates()
@@ -73,13 +78,12 @@ struct PhoneCurrencies: View {
         PhoneCard {
           PhoneRow(title: L10n.text("Currency pair"))
           quotePeriod
-          ChartLoadingPlaceholder(height: 244).padding(14)
+          ChartLoadingPlaceholder(height: CurrencyHistoryChart.plotHeight).padding(14)
           PhoneLoadingRows(count: 2)
         }
       }
     }.task(id: rates) {
       guard !model.isPreview else { return }
-      index = nil
       if let value = try? await calculateReport({ RatesIndex(rates) }), !Task.isCancelled {
         index = value
       }

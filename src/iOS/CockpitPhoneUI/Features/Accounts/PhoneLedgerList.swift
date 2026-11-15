@@ -6,6 +6,7 @@ import SwiftUI
 struct PhoneLedgerList: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @State private var evaluation: Evaluation?
   let push: (PhoneRoute) -> Void
 
@@ -21,19 +22,19 @@ struct PhoneLedgerList: View {
 
   var body: some View {
     let key = Key(stamp: model.stamp, date: model.options.date)
-    let result = model.isPreview
+    let result: Result<LedgerBalancesReport, Error>? = previewsReportLoading ? nil : model.isPreview
       ? Result { try calculateLedgerBalances(document: model.document, date: key.date) }
       : evaluation.flatMap { $0.key == key ? $0.result : nil }
     let report = try? result?.get()
     Group {
       if case .failure(let error)? = result {
         DataWarnings(title: L10n.text("Valuation Notes"), messages: [error.localizedDescription])
-      } else if result == nil {
-        ProgressView(L10n.text("Calculating values")).frame(maxWidth: .infinity)
       }
 
-      PhoneMetricPair(first: PhoneMetric(title: L10n.text("Cash"), value: WorkbenchFormat.money(report?.cashValue, model.document.baseCurrency)),
-        second: PhoneMetric(title: L10n.text("Securities"), value: WorkbenchFormat.money(report?.portfolioTotal, model.document.baseCurrency)))
+      PhoneMetricPair(first: PhoneMetric(title: L10n.text("Cash"),
+        value: WorkbenchFormat.money(report?.cashValue, model.document.baseCurrency), isLoading: result == nil),
+        second: PhoneMetric(title: L10n.text("Securities"),
+          value: WorkbenchFormat.money(report?.portfolioTotal, model.document.baseCurrency), isLoading: result == nil))
       PhoneSection(L10n.text("Cash accounts")) {
         if visibility.accounts(in: model.document).isEmpty {
           PhoneEmpty(title: L10n.text(model.document.accounts.isEmpty ? "No accounts" : "No active accounts"),
@@ -44,7 +45,7 @@ struct PhoneLedgerList: View {
               let balance = report?.accountBalances[account.id]
               Button { push(.account(account.id)) } label: {
                 PhoneRow(title: account.name, detail: account.currency, symbol: "building.columns",
-                  value: WorkbenchFormat.money(balance, account.currency), next: true)
+                  value: WorkbenchFormat.money(balance, account.currency), next: true, isValueLoading: result == nil)
               }.buttonStyle(.plain)
             }
           }
@@ -64,7 +65,7 @@ struct PhoneLedgerList: View {
               Button { push(.portfolio(portfolio.id)) } label: {
                 PhoneRow(title: portfolio.name, detail: model.document.accounts.first { $0.id == portfolio.referenceAccountId }?.name,
                   symbol: "briefcase", value: WorkbenchFormat.money(report?.portfolioValues[portfolio.id], model.document.baseCurrency),
-                  next: true)
+                  next: true, isValueLoading: result == nil)
               }.buttonStyle(.plain)
             }
           }

@@ -37,26 +37,36 @@ package struct LoadingValueLabel<Value: View>: View {
   private let isLoading: Bool
   private let width: CGFloat
   private let height: CGFloat
+  private let loadingLabel: String?
   private let value: Value
 
   package init(
-    isLoading: Bool, width: CGFloat, height: CGFloat, @ViewBuilder value: () -> Value
+    isLoading: Bool, width: CGFloat, height: CGFloat, loadingLabel: String? = nil,
+    @ViewBuilder value: () -> Value
   ) {
     self.isLoading = isLoading
     self.width = width
     self.height = height
+    self.loadingLabel = loadingLabel
     self.value = value()
   }
 
   package var body: some View {
     if isLoading {
-      ZStack(alignment: .leading) {
-        value.hidden().accessibilityHidden(true)
-        LoadingBar(width: width, height: height)
+      if let loadingLabel {
+        placeholder.accessibilityRepresentation { Text(loadingLabel) }
+      } else {
+        placeholder.accessibilityHidden(true)
       }
-      .accessibilityHidden(true)
     } else {
       value
+    }
+  }
+
+  private var placeholder: some View {
+    ZStack(alignment: .leading) {
+      value.hidden().accessibilityHidden(true)
+      LoadingBar(width: width, height: height)
     }
   }
 }

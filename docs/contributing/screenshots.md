@@ -70,6 +70,13 @@ Use `performance-chart-controls`, `performance-income-controls`,
 `performance-securities-controls`, `risk-chart-controls-dark`, and
 `benchmark-chart-controls` to review the Mac scope and period placement.
 
+Use `securities-holdings-loading`, `payments-chart-loading`,
+`payments-matrix-loading`, `performance-securities-loading`, `trades-loading`
+and `currency-history-loading` on either platform to inspect report
+placeholders. For the balance chart, use `account-balance-chart-loading` on Mac
+or `account-detail-loading` on iPhone. Loading scenes hold the pending layout
+without delaying report calculations.
+
 The [iPhone preview catalog](../../src/iOS/CockpitPhoneUI/Preview/PhonePreviewScenes.swift) uses the bundled public XML and statement text in a disposable directory and skips background tasks and credential reads.
 
 ## README screenshots

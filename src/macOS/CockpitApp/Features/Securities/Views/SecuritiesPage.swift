@@ -9,11 +9,12 @@ import SwiftUI
 package struct SecuritiesPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Binding package var focusedId: String?
   package let edit: (NativeEditor) -> Void
   private let initialQuotePeriod: ReportPeriod
   @State private var search = ""
-  @State private var tab = "list"
+  @State private var tab: String
   @State private var onlyInactive = false
   @State private var watchlist = ""
   @State private var discovering = false
@@ -104,10 +105,19 @@ package struct SecuritiesPage: View {
               ReportScopePicker(model: model)
             }
             .padding([.horizontal, .top], 14)
-            HoldingsTable(
-              holdings: model.overview?.holdings ?? [], document: model.document,
-              fillsAvailableHeight: true,
-              onSecurity: { focusedId = $0 })
+            if previewsReportLoading || (model.busy && model.overview == nil) {
+              ReportTableLoading(titles: HoldingsTable.loadingColumns, rowCount: 6, rowHeight: 37)
+                .frame(maxHeight: .infinity, alignment: .top)
+            } else if let overview = model.overview {
+              HoldingsTable(
+                holdings: overview.holdings, document: model.document,
+                fillsAvailableHeight: true,
+                onSecurity: { focusedId = $0 })
+            } else {
+              EmptyPanel(L10n.text("Report unavailable"),
+                L10n.text("Change the period or reporting scope."), symbol: "chart.bar")
+                .frame(maxHeight: .infinity, alignment: .top)
+            }
           }
         }
         .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
@@ -321,12 +331,14 @@ package struct SecuritiesPage: View {
 
   package init(
     model: FeatureModel, focusedId: Binding<String?>, edit: @escaping (NativeEditor) -> Void,
-    initialSelection: Set<String> = [], initialQuotePeriod: ReportPeriod = .year
+    initialSelection: Set<String> = [], initialQuotePeriod: ReportPeriod = .year,
+    startsWithHoldings: Bool = false
   ) {
     self.model = model
     self._focusedId = focusedId
     self.edit = edit
     _selectedIds = State(initialValue: initialSelection)
+    _tab = State(initialValue: startsWithHoldings ? "positions" : "list")
     self.initialQuotePeriod = initialQuotePeriod
   }
 }

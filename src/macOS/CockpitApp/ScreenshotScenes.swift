@@ -63,9 +63,12 @@ import SwiftUI
     scenes.append(Scene(id: "performance-chart-controls", section: .performance))
     scenes.append(Scene(id: "performance-income-controls", section: .performance))
     scenes.append(Scene(id: "performance-securities-controls", section: .performance))
+    scenes.append(contentsOf: ["performance-income-loading", "performance-securities-loading"]
+      .map { Scene(id: $0, section: .performance) })
     scenes.append(Scene(id: "risk-chart-controls-dark", section: .performance))
     scenes.append(Scene(id: "benchmark-chart-controls", section: .performance))
     scenes.append(Scene(id: "payments-chart-controls-dark", section: .payments))
+    scenes.append(Scene(id: "payments-chart-loading", section: .payments))
     scenes.append(Scene(id: "allocation-scope", section: .allocation))
     scenes.append(Scene(id: "chart-profiles", section: .performance))
     scenes.append(Scene(id: "chart-profiles-dark", section: .performance))
@@ -73,9 +76,16 @@ import SwiftUI
       "dashboard-chart-settings-loading", "dashboard-editor-library", "dashboard-editor-library-narrow"]
       .map { Scene(id: $0, section: .dashboards) })
     scenes.append(contentsOf: ["trade-inspector", "trade-inspector-dark", "trade-inspector-narrow",
-      "trade-inspector-privacy"].map { Scene(id: $0, section: .trades) })
+      "trade-inspector-privacy", "trades-loading"].map { Scene(id: $0, section: .trades) })
     scenes.append(Scene(id: "account-balance-chart", section: .accounts))
     scenes.append(Scene(id: "account-balance-chart-dark", section: .accounts))
+    scenes.append(contentsOf: ["account-balance-chart-loading", "accounts-loading", "portfolio-detail-loading"]
+      .map { Scene(id: $0, section: .accounts) })
+    scenes.append(Scene(id: "group-report-loading", section: .groups))
+    scenes.append(Scene(id: "currency-history-loading", section: .currencies))
+    scenes.append(Scene(id: "securities-holdings-loading", section: .securities))
+    scenes.append(Scene(id: "security-detail-loading", section: .securities))
+    scenes.append(Scene(id: "allocation-market-loading", section: .allocation))
     scenes.append(Scene(id: "sidebar-toolbar-divider", section: .allocation))
     scenes.append(Scene(id: "sidebar-toolbar-divider-dark", section: .allocation))
     scenes.append(Scene(id: "sidebar-toolbar-divider-hidden", section: .allocation))
@@ -106,7 +116,8 @@ import SwiftUI
       Scene(id: $0, section: .overview)
     })
     scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
-    scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
+    scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow",
+      "payments-matrix-short", "payments-matrix-loading"].map {
       Scene(id: $0, section: .payments)
     })
     scenes.append(contentsOf: ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
@@ -492,7 +503,7 @@ import SwiftUI
         model.quoteWarnings = issues.messages
       }
       let editsSecurity = scene.id.hasPrefix("security-edit")
-      let opensSecurity = editsSecurity || ["security-detail", "readme-security"].contains(scene.id)
+      let opensSecurity = editsSecurity || ["security-detail", "security-detail-loading", "readme-security"].contains(scene.id)
         || scene.id.hasPrefix("security-chart-")
       let focusedSecurity = opensSecurity ? document.securities.min { $0.id < $1.id } : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
@@ -510,8 +521,8 @@ import SwiftUI
       let performanceTab: AnalysisTab = switch scene.id {
       case "risk-chart-controls-dark": .risk
       case "benchmark-chart-controls": .benchmark
-      case "performance-income-controls": .income
-      case "performance-securities-controls": .securities
+      case "performance-income-controls", "performance-income-loading": .income
+      case "performance-securities-controls", "performance-securities-loading": .securities
       default: .returns
       }
       let ledgerDetail: LedgerDetailTarget? =
@@ -550,7 +561,8 @@ import SwiftUI
         screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
         screenshotBookingScope: bookingScope,
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
-          ? WorkbenchFormat.day("2026-11-13") : nil)
+          ? WorkbenchFormat.day("2026-11-13") : nil,
+        screenshotSecuritiesHoldings: scene.id == "securities-holdings-loading")
         .overlay {
           if scene.id.hasPrefix("chart-profiles") {
             Color.black.opacity(0.18)

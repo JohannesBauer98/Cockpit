@@ -9,6 +9,7 @@ package struct TradesPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
   private let startsWithSelection: Bool
   @State private var report: TradeCollection?
@@ -21,7 +22,7 @@ package struct TradesPage: View {
   @State private var didSelectInitialTrade = false
 
   private var key: AnalysisKey { AnalysisKey(model) }
-  private var pending: Bool { completed != key }
+  private var pending: Bool { previewsReportLoading || completed != key }
 
   package var body: some View {
     let document = model.document
@@ -69,8 +70,11 @@ package struct TradesPage: View {
           }.padding(WorkbenchStyle.panelInset)
           Divider()
           if pending {
-            ProgressView(L10n.text("Calculating Series"))
-              .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ReportTableLoading(titles: [
+              L10n.text("Security / Portfolio"), L10n.text("Status"), L10n.text("Start date"),
+              L10n.text("Result"), L10n.text("Return")
+            ], rowCount: 6)
+              .frame(maxHeight: .infinity, alignment: .top)
           } else if let error {
             DataWarnings(title: L10n.text("Report Failed"), messages: [error], maxMessageHeight: 100)
               .padding(WorkbenchStyle.panelInset)

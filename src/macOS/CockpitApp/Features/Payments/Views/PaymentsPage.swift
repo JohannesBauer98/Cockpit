@@ -12,6 +12,7 @@ package struct PaymentsPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let edit: (PortfolioCore.Transaction) -> Void
   package let onSecurity: (String) -> Void
   @State private var mode: PaymentMode = .earnings
@@ -40,7 +41,8 @@ package struct PaymentsPage: View {
   }
 
   private var key: AnalysisKey { AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)") }
-  private var pending: Bool { completed != key }
+  private var pending: Bool { previewsReportLoading || completed != key }
+  private var showsCumulative: Bool { cumulative && grouping != .year }
 
   private enum Presentation: String, CaseIterable, Identifiable {
     case chart = "Verlauf"
@@ -77,10 +79,7 @@ package struct PaymentsPage: View {
       .font(.caption).foregroundStyle(.secondary)
     }
     if pending {
-      paymentResultPanel {
-        ProgressView(L10n.text("Calculating Payments")).frame(
-          maxWidth: .infinity, minHeight: 125)
-      }
+      loadingResults
     } else if let error {
       paymentResultPanel {
         DataWarnings(title: L10n.text("Could Not Calculate Payments"), messages: [error])
@@ -104,6 +103,48 @@ package struct PaymentsPage: View {
     Color.clear.frame(height: 0)
       .task(id: key) { await load() }
       .onChange(of: grouping) { _, _ in previousPage = 0 }
+  }
+
+  @ViewBuilder private var loadingResults: some View {
+    switch view {
+    case .chart:
+      paymentChartPanel {
+        ChartLoadingPlaceholder(height: PaymentsChart.plotHeight(cumulative: showsCumulative),
+          legendItems: showsCumulative ? 2 : 0)
+      }
+    case .matrix:
+      Panel {
+        VStack(alignment: .leading, spacing: 10) {
+          PanelTitle(title: L10n.text("Payment Matrix")) {
+            MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Payment Matrix"))) {
+              displayOptions
+            }
+          }
+          ReportTableLoading(titles: [L10n.text("Asset"), "", "", "", L10n.text("Total", key: "report.sum")],
+            rowCount: 6, rowHeight: 30)
+        }.padding(14)
+      }
+    case .calendar:
+      Panel {
+        VStack(alignment: .leading, spacing: 11) {
+          PanelTitle(title: L10n.text("Payment Calendar"),
+            subtitle: L10n.text("Monthly totals in the selected report")) {
+            HStack {
+              Text(L10n.text("Calendar Year"))
+              LoadingBar(width: 46)
+            }.foregroundStyle(.secondary)
+          }
+          PaymentCalendarGrid.loading()
+        }.padding(14)
+      }
+    case .bookings:
+      Panel {
+        VStack(alignment: .leading, spacing: 8) {
+          PanelTitle(L10n.text("Related Transactions")).padding([.horizontal, .top], 14)
+          ReportTableLoading(titles: BookingTable.loadingColumns, rowCount: 6, rowHeight: 36)
+        }
+      }
+    }
   }
 
   @ViewBuilder private var reportControls: some View {
@@ -279,7 +320,7 @@ package struct PaymentsPage: View {
     return paymentChartPanel(subtitle: L10n.text("Total in Period · %@", total)) {
       PaymentsChart(
         matrix: matrix, grouping: grouping, currency: currency,
-        cumulative: cumulative && grouping != .year)
+        cumulative: showsCumulative)
     }
   }
 

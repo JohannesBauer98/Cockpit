@@ -338,6 +338,15 @@ comparison uses quiet ring and table placeholders without a page-level caption;
 VoiceOver can still identify the state. Empty and failed reports use their
 own messages after the request completes.
 
+Show placeholders only while the current report request is pending. Keep known
+labels and controls available and replace only unresolved values. Use
+`LoadingValueLabel` for individual values, `ReportTableLoading` for Mac tables,
+and `PhoneLoadingRows` for iPhone lists. Reserve a few neutral rows when the
+result count is unknown. Use `PaymentCalendarGrid.loading` for the payment
+calendar. Keep placeholder cells out of the focus order and announce loading
+through the surrounding section or value. File operations and downloads keep
+their own progress indicators.
+
 On Mac, keep global actions at the trailing edge of the native window toolbar
 and the sidebar button in the leading group beside the window controls,
 regardless of the sidebar's visibility. Keep the workbench split below the
