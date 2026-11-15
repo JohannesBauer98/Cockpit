@@ -43,6 +43,7 @@ struct RootView: View {
   private let screenshotDashboardChartSettings: Bool
   private let screenshotDashboardLibrary: Bool
   private let screenshotTradeSelection: Bool
+  private let screenshotPlanPreviewThrough: Date?
   private let screenshotInspectorSelection: String?
   private let screenshotAdditionalSecuritySelection: String?
   private let screenshotQuotePeriod: ReportPeriod
@@ -61,7 +62,7 @@ struct RootView: View {
     screenshotQuotePeriod: ReportPeriod = .year,
     screenshotBookingDateRange: ClosedRange<Date>? = nil,
     screenshotDashboardChartSettings: Bool = false, screenshotDashboardLibrary: Bool = false,
-    screenshotTradeSelection: Bool = false,
+    screenshotTradeSelection: Bool = false, screenshotPlanPreviewThrough: Date? = nil,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
     screenshotSecuritiesHoldings: Bool = false
   ) {
@@ -78,6 +79,7 @@ struct RootView: View {
     self.screenshotDashboardChartSettings = screenshotDashboardChartSettings
     self.screenshotDashboardLibrary = screenshotDashboardLibrary
     self.screenshotTradeSelection = screenshotTradeSelection
+    self.screenshotPlanPreviewThrough = screenshotPlanPreviewThrough
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
@@ -231,7 +233,7 @@ struct RootView: View {
         sectionPage
       } else {
         ScrollView {
-          if model.selection == .trades {
+          if model.selection == .trades || model.selection == .plans {
             sectionPage.containerRelativeFrame(.vertical)
           } else {
             sectionPage
@@ -493,7 +495,9 @@ struct RootView: View {
         model: model, onSecurity: openSecurity,
         showsClassifications: screenshotAllocationComparison)
     case .plans:
-      PlansPage(model: model, initialSelection: screenshotInspectorSelection)
+      PlansPage(
+        model: model, initialSelection: screenshotInspectorSelection,
+        initialPreviewThrough: screenshotPlanPreviewThrough)
     case .dashboards:
       DashboardsPage(model: model, onSecurity: openSecurity,
         startsEditingChart: screenshotDashboardChartSettings, startsInLibrary: screenshotDashboardLibrary)

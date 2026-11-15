@@ -6,16 +6,19 @@ package struct InspectorPanel<Content: View>: View {
   private let actionTitle: String?
   private let actionHelp: String?
   private let action: (() -> Void)?
+  private let actionEnabled: Bool
   @ViewBuilder private var content: () -> Content
 
   package init(
     scrolls: Bool, actionTitle: String? = nil, actionHelp: String? = nil, action: (() -> Void)? = nil,
+    actionEnabled: Bool = true,
     @ViewBuilder content: @escaping () -> Content
   ) {
     self.scrolls = scrolls
     self.actionTitle = actionTitle
     self.actionHelp = actionHelp
     self.action = action
+    self.actionEnabled = actionEnabled
     self.content = content
   }
 
@@ -33,6 +36,7 @@ package struct InspectorPanel<Content: View>: View {
             Text(actionTitle).frame(maxWidth: .infinity)
           }
           .buttonStyle(.borderedProminent).tint(WorkbenchStyle.accent)
+          .disabled(!actionEnabled)
           .help(actionHelp ?? actionTitle)
           .padding(WorkbenchStyle.panelInset)
         }
