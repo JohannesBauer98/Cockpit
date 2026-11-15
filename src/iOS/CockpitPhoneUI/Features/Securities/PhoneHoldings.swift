@@ -77,6 +77,7 @@ struct PhoneHoldingRows: View {
 
 struct PhoneHoldings: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   @State private var search = ""
@@ -92,8 +93,10 @@ struct PhoneHoldings: View {
   }
 
   var body: some View {
-    if let overview = entirePortfolio ? model.homeOverview : model.overview {
-      let holdings = visibility.visibleHoldings(overview.holdings, in: model.document)
+    let overview = previewsReportLoading ? nil : (entirePortfolio ? model.homeOverview : model.overview)
+    let pending = previewsReportLoading || (model.reporting && overview == nil)
+    if overview != nil || pending {
+      let holdings = visibility.visibleHoldings(overview?.holdings ?? [], in: model.document)
       let names = ledgerNames(model.document)
       let canSortByValue = !hidden && Set(holdings.map(\.currency)).count == 1
       let applied = canSortByValue ? sort : .name
@@ -126,12 +129,14 @@ struct PhoneHoldings: View {
           PhoneCompactLabel(title: L10n.text("Filters"), symbol: "slider.horizontal.3", iconOnly: true)
         }.accessibilityIdentifier("phone.holdings.filters")
       }
-      Text([L10n.text("As of: %@", WorkbenchFormat.dayLabel(overview.date)),
+      Text([L10n.text("As of: %@", WorkbenchFormat.dayLabel(overview?.date ?? model.options.date)),
         (entirePortfolio ? ReportScopeSelection.client : model.reportScopeSelection).title(in: model.document)].joined(separator: " · "))
         .font(.caption).foregroundStyle(.secondary)
         .accessibilityIdentifier("phone.holdings.scope")
       DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
-      if filtered.isEmpty {
+      if pending {
+        PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 58, loadingLabel: L10n.text("Calculating holdings")) }
+      } else if filtered.isEmpty {
         PhoneEmpty(title: L10n.text("No visible positions"), symbol: "briefcase")
       } else {
         PhoneHoldingRows(rows: Array(filtered.prefix(limit)), entirePortfolio: entirePortfolio, push: push)

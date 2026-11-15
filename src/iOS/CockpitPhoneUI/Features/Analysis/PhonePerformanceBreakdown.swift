@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -25,6 +26,7 @@ enum PhonePerformanceBreakdownPage: String, CaseIterable, Identifiable, Hashable
 
 struct PhonePerformanceBreakdown: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   @State private var completed: Query?
@@ -64,8 +66,15 @@ struct PhonePerformanceBreakdown: View {
       PhoneCard {
         PhoneReportPeriodControl().padding(13)
       }
-      if completed != query {
-        ProgressView(L10n.text("Calculating Series")).padding(13)
+      if page == .securities {
+        PhoneField(label: L10n.text("Search for a security"), value: $search)
+      }
+      if previewsReportLoading || completed != query {
+        if page == .contributions {
+          contributions(nil)
+        } else {
+          PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 58, loadingLabel: L10n.text("Calculating Series")) }
+        }
       } else if let error {
         PhoneMessages(title: L10n.text("Could Not Calculate Metrics"), messages: [error], symbol: "exclamationmark.triangle")
       } else if let output {
@@ -92,22 +101,24 @@ struct PhonePerformanceBreakdown: View {
     }
   }
 
-  @ViewBuilder private func contributions(_ value: PerformanceAttribution) -> some View {
+  @ViewBuilder private func contributions(_ value: PerformanceAttribution?) -> some View {
     let rows: [(String, String?)] = [
-      ("Opening Value", value.startValue), ("Closing Value", value.endValue),
-      ("Net External Inflows", value.netExternalFlows), ("Gross Income", value.earningsGross),
-      ("Fees", value.fees), ("Taxes", value.taxes),
-      ("Realised Capital Gains", value.realizedGain), ("Unrealised Capital Gains", value.unrealizedGain),
-      ("Currency Effect", value.currencyGain), ("Asset and Currency Effect", value.investmentAndCurrencyChange),
+      ("Opening Value", value?.startValue), ("Closing Value", value?.endValue),
+      ("Net External Inflows", value?.netExternalFlows), ("Gross Income", value?.earningsGross),
+      ("Fees", value?.fees), ("Taxes", value?.taxes),
+      ("Realised Capital Gains", value?.realizedGain), ("Unrealised Capital Gains", value?.unrealizedGain),
+      ("Currency Effect", value?.currencyGain), ("Asset and Currency Effect", value?.investmentAndCurrencyChange),
     ]
     Text(L10n.text("Income, costs and market movements during the period"))
       .font(.subheadline).foregroundStyle(.secondary)
     PhoneCard {
       ForEach(rows, id: \.0) { title, amount in
-        PhoneRow(title: L10n.text(title), value: WorkbenchFormat.money(amount, value.currency))
+        PhoneRow(title: L10n.text(title),
+          value: WorkbenchFormat.money(amount, value?.currency ?? model.document.baseCurrency),
+          isValueLoading: value == nil)
       }
     }
-    if !value.warnings.isEmpty {
+    if let value, !value.warnings.isEmpty {
       PhoneMessages(title: L10n.text("Notes"), messages: value.warnings, symbol: "exclamationmark.triangle")
     }
   }
@@ -137,7 +148,6 @@ struct PhonePerformanceBreakdown: View {
       }
       return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
     }
-    PhoneField(label: L10n.text("Search for a security"), value: $search)
     if ordered.isEmpty {
       PhoneEmpty(title: L10n.text("No Security Performance"), symbol: "chart.line.uptrend.xyaxis",
         detail: L10n.text(visible.isEmpty && !items.isEmpty

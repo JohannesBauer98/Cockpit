@@ -19,9 +19,13 @@ package struct ReportTableLoading: View {
     VStack(spacing: 0) {
       HStack(spacing: 12) {
         ForEach(titles.indices, id: \.self) { column in
-          Text(titles[column]).font(.caption.weight(.medium))
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: column == 0 ? .leading : .trailing)
+          Group {
+            if titles[column].isEmpty {
+              LoadingBar(width: 44, height: 6)
+            } else {
+              Text(titles[column]).font(.caption.weight(.medium)).lineLimit(1)
+            }
+          }.frame(maxWidth: .infinity, alignment: column == 0 ? .leading : .trailing)
         }
       }
       .padding(.horizontal, 12)

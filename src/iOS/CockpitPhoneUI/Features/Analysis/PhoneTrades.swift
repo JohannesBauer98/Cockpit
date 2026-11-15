@@ -49,6 +49,7 @@ struct PhoneTrades: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Binding var filters: PhoneTradeFilters
   @State private var result: TradeCollection?
   @State private var completed: Query?
@@ -80,8 +81,12 @@ struct PhoneTrades: View {
     VStack(alignment: .leading, spacing: 15) {
       PhoneReportScopeControls { push(.reportSettings) }
       controls
-      if completed != query {
-        ProgressView(L10n.text("Calculating Series")).padding(13)
+      if previewsReportLoading || completed != query {
+        PhoneMetricPair(first: PhoneMetric(title: L10n.text("Open trades"), value: "", isLoading: true),
+          second: PhoneMetric(title: L10n.text("Closed trades"), value: "", isLoading: true))
+        PhoneSection(L10n.text("Trade Positions")) {
+          PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 58, loadingLabel: L10n.text("Calculating Series")) }
+        }
       } else if let error {
         PhoneMessages(title: L10n.text("Report Failed"), messages: [error], symbol: "exclamationmark.triangle")
       } else {

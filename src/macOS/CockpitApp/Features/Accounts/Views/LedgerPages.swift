@@ -9,6 +9,7 @@ import SwiftUI
 package struct AccountsPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let edit: (NativeEditor) -> Void
   package let openDetail: (LedgerDetailTarget) -> Void
   package let openBookings: (LedgerDetailTarget) -> Void
@@ -49,14 +50,15 @@ package struct AccountsPage: View {
 
   package var body: some View {
     let key = key
-    let report = completed == key ? report : nil
+    let loading = previewsReportLoading || completed != key
+    let report = loading ? nil : report
     let currency = model.document.baseCurrency
     let accounts = visibility.accounts(in: model.document)
     let portfolios = visibility.portfolios(in: model.document)
     PageTitle(
       L10n.text("Accounts & Portfolios"),
       L10n.text("Account balances and portfolio values as of the selected date."))
-    if completed == key, let error {
+    if !loading, let error {
       DataWarnings(title: L10n.text("Could not calculate balances"), messages: [error])
     }
     Panel {
@@ -88,7 +90,7 @@ package struct AccountsPage: View {
             balanceNotice(
               L10n.text("Exchange rates for the total balance are missing on the valuation date."))
           }
-          accountTable(accounts, report: report, currency: currency, loading: completed != key)
+          accountTable(accounts, report: report, currency: currency, loading: loading)
         }
       }
     }
@@ -123,7 +125,7 @@ package struct AccountsPage: View {
                 "Quotes or exchange rates for the total balance are missing on the valuation date.")
             )
           }
-          portfolioTable(portfolios, report: report, currency: currency, loading: completed != key)
+          portfolioTable(portfolios, report: report, currency: currency, loading: loading)
         }
       }
     }
@@ -155,14 +157,10 @@ package struct AccountsPage: View {
         sortUsing: sort.decimal(
           "balance", { row in row.value.flatMap { report?.accountBalances[$0.id] } })
       ) { row in
-        if let account = row.value {
-          FinancialValue(
-            WorkbenchFormat.money(report?.accountBalances[account.id], account.currency)
-          )
-          .monospacedDigit()
-        } else {
-          totalBalance(report?.cashValue, currency: currency, loading: loading)
-        }
+        let amount = if let account = row.value { report?.accountBalances[account.id] }
+          else { report?.cashValue }
+        balance(amount, currency: row.value?.currency ?? currency, loading: loading,
+          total: row.value == nil)
       }.width(min: 90, ideal: 125)
       TableColumn(
         L10n.text("Status"),
@@ -208,12 +206,9 @@ package struct AccountsPage: View {
         sortUsing: sort.decimal(
           "balance", { row in row.value.flatMap { report?.portfolioValues[$0.id] } })
       ) { row in
-        if let portfolio = row.value {
-          FinancialValue(WorkbenchFormat.money(report?.portfolioValues[portfolio.id], currency))
-            .monospacedDigit()
-        } else {
-          totalBalance(report?.portfolioTotal, currency: currency, loading: loading)
-        }
+        let amount = if let portfolio = row.value { report?.portfolioValues[portfolio.id] }
+          else { report?.portfolioTotal }
+        balance(amount, currency: currency, loading: loading, total: row.value == nil)
       }.width(min: 90, ideal: 125)
       TableColumn(
         L10n.text("Reference Account"),
@@ -241,13 +236,10 @@ package struct AccountsPage: View {
       height: balanceTableHeight(rows.count))
   }
 
-  @ViewBuilder private func totalBalance(_ value: String?, currency: String, loading: Bool)
-    -> some View
-  {
-    if loading {
-      ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Calculating total balance"))
-    } else {
-      FinancialValue(WorkbenchFormat.money(value, currency)).monospacedDigit().fontWeight(.semibold)
+  private func balance(_ value: String?, currency: String, loading: Bool, total: Bool) -> some View {
+    LoadingValueLabel(isLoading: loading, width: 68, height: 9, loadingLabel: L10n.text("Calculating values")) {
+      FinancialValue(WorkbenchFormat.money(value, currency))
+        .monospacedDigit().fontWeight(total ? .semibold : .regular)
     }
   }
 

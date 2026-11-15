@@ -20,10 +20,7 @@ package struct PaymentCalendarGrid: View {
 
   package var body: some View {
     let largest = months.compactMap { (matrix.totals[$0.id] ?? .zero).decimal.map(abs) }.max() ?? 0
-    LazyVGrid(
-      columns: [GridItem(.adaptive(minimum: minimumCellWidth), spacing: 8)],
-      alignment: .leading, spacing: 8
-    ) {
+    Self.grid(minimumCellWidth: minimumCellWidth) {
       ForEach(months) { month in
         let cell = matrix.totals[month.id] ?? .zero
         if hidesFinancialValues {
@@ -45,6 +42,29 @@ package struct PaymentCalendarGrid: View {
         }
       }
     }
+  }
+
+  package static func loading(minimumCellWidth: CGFloat = 112) -> some View {
+    grid(minimumCellWidth: minimumCellWidth) {
+      ForEach(0..<12) { _ in
+        VStack(alignment: .leading, spacing: 5) {
+          LoadingBar(width: 42, height: 6)
+          LoadingBar(width: 62, height: 8)
+        }
+        .padding(.horizontal, 6).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 25, alignment: .leading)
+        .background(.quaternary.opacity(0.32), in: RoundedRectangle(cornerRadius: 6))
+      }
+    }
+    .accessibilityRepresentation { Text(L10n.text("Calculating Payments")) }
+  }
+
+  private static func grid<Content: View>(
+    minimumCellWidth: CGFloat, @ViewBuilder content: () -> Content
+  ) -> some View {
+    LazyVGrid(
+      columns: [GridItem(.adaptive(minimum: minimumCellWidth), spacing: 8)],
+      alignment: .leading, spacing: 8, content: content)
   }
 
   private func calendarTint(_ amount: Decimal?, maximum: Decimal) -> Color {

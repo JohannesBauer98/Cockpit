@@ -4,6 +4,7 @@ import PortfolioCore
 import SwiftUI
 
 package struct CurrencyHistoryChart: View {
+  package static let plotHeight: CGFloat = 244
   package let rows: [CurrencyRateObservation]
   package let pair: CurrencyPair
 
@@ -18,7 +19,7 @@ package struct CurrencyHistoryChart: View {
       points: points,
       valueLabel: L10n.text("%@ per %@", pair.quote, pair.base),
       chartLabel: L10n.text("Exchange rate history for %@", pair.label),
-      height: 244)
+      height: Self.plotHeight)
   }
 
   package init(rows: [CurrencyRateObservation], pair: CurrencyPair) {

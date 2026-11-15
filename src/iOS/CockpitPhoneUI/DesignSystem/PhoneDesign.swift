@@ -135,6 +135,7 @@ struct PhoneRow: View {
   var sensitive = true
   var next = false
   var compact = false
+  var isValueLoading = false
 
   var body: some View {
     HStack(spacing: 10) {
@@ -146,16 +147,16 @@ struct PhoneRow: View {
           .background(PhoneTheme.accent(scheme).opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
           .accessibilityHidden(true)
       }
-      if typeSize.isAccessibilitySize, let value {
+      if typeSize.isAccessibilitySize, value != nil || isValueLoading {
         VStack(alignment: .leading, spacing: 4) {
           rowText
-          rowValue(value)
+          valueSlot
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       } else {
         rowText
         Spacer(minLength: 5)
-        if let value { rowValue(value) }
+        valueSlot
       }
       if next {
         Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
@@ -167,6 +168,15 @@ struct PhoneRow: View {
     .frame(minHeight: compact ? 44 : 48)
     .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
+  }
+
+  @ViewBuilder private var valueSlot: some View {
+    if isValueLoading || value != nil {
+      LoadingValueLabel(isLoading: isValueLoading, width: 68, height: 9,
+        loadingLabel: L10n.text("Calculating…")) {
+        rowValue(value ?? "—")
+      }
+    }
   }
 
   private var rowText: some View {
@@ -260,7 +270,8 @@ struct PhoneMetric: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.caption).foregroundStyle(.secondary)
-      LoadingValueLabel(isLoading: isLoading, width: 86, height: 11) {
+      LoadingValueLabel(isLoading: isLoading, width: 86, height: 11,
+        loadingLabel: L10n.text("Calculating…")) {
         Group {
           if sensitive { FinancialValue(value) }
           else { Text(value) }

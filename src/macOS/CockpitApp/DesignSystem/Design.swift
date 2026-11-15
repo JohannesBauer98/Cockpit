@@ -133,7 +133,8 @@ package struct MetricCard: View {
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
           .accessibilityHidden(true)
       }
-      LoadingValueLabel(isLoading: isLoading, width: 116, height: 16) {
+      LoadingValueLabel(isLoading: isLoading, width: 116, height: 16,
+        loadingLabel: L10n.text("Calculating…")) {
         Group {
           if masksValue { FinancialValue(value) } else { Text(value) }
         }

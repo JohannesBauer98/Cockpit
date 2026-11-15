@@ -53,6 +53,11 @@ package func tableHeight(_ count: Int, rowHeight: CGFloat = 30, maxHeight: CGFlo
 }
 
 package struct BookingTable: View {
+  package static var loadingColumns: [String] {
+    [L10n.text("Date"), L10n.text("Transaction type"), L10n.text("Account / Portfolio"),
+      L10n.text("Security"), L10n.text("Shares"), L10n.text("Amount")]
+  }
+
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let rows: [PortfolioCore.Transaction]
   package let document: PortfolioDocument

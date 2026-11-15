@@ -37,6 +37,7 @@ struct RootView: View {
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
   private let screenshotAllocationComparison: Bool
+  private let screenshotSecuritiesHoldings: Bool
   private let screenshotPaymentsMatrix: Bool
   private let screenshotPerformanceTab: AnalysisTab
   private let screenshotDashboardChartSettings: Bool
@@ -61,10 +62,12 @@ struct RootView: View {
     screenshotBookingDateRange: ClosedRange<Date>? = nil,
     screenshotDashboardChartSettings: Bool = false, screenshotDashboardLibrary: Bool = false,
     screenshotTradeSelection: Bool = false,
-    screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil
+    screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
+    screenshotSecuritiesHoldings: Bool = false
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
+    self.screenshotSecuritiesHoldings = screenshotSecuritiesHoldings
     self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
     self.screenshotPerformanceTab = screenshotPerformanceTab
     self.screenshotInspectorSelection = screenshotInspectorSelection
@@ -461,7 +464,7 @@ struct RootView: View {
     case .securities:
       SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor,
         initialSelection: Set([screenshotInspectorSelection, screenshotAdditionalSecuritySelection].compactMap { $0 }),
-        initialQuotePeriod: screenshotQuotePeriod)
+        initialQuotePeriod: screenshotQuotePeriod, startsWithHoldings: screenshotSecuritiesHoldings)
     case .accounts:
       if let owner = ledgerDetail?.resolve(in: model.document) {
         LedgerDetailPage(
