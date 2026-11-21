@@ -21,7 +21,9 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
+      if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
       let narrow = [
+        "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
         "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
@@ -55,6 +57,12 @@ import SwiftUI
     scenes.append(contentsOf: AppSection.allCases.map {
       Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0)
     })
+    scenes.append(contentsOf: [
+      "overview-dark", "overview-narrow", "overview-wide", "overview-privacy",
+      "sidebar-overview-wide", "sidebar-overview-narrow", "sidebar-overview-dark",
+      "transaction-import-sheet",
+    ].map { Scene(id: $0, section: .overview) })
+    scenes.append(contentsOf: ["plans-table", "sidebar-plans"].map { Scene(id: $0, section: .plans) })
     scenes.append(Scene(id: "overview-custom-narrow", section: .overview))
     scenes.append(Scene(id: "overview-table-narrow", section: .overview))
     scenes.append(Scene(id: "overview-loading", section: .overview))
@@ -169,6 +177,10 @@ import SwiftUI
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
+    if id.hasPrefix("sidebar-overview-") || id == "sidebar-plans" {
+      layout.width = SidebarLayout.minimumWidth
+      return layout
+    }
     if id.hasPrefix("sidebar-toolbar-divider") {
       layout.width = id.hasSuffix("-dark") ? SidebarLayout.minimumWidth : 278
       return layout
@@ -241,6 +253,14 @@ import SwiftUI
         document.plans = [InvestmentPlan(
           id: "screenshot-inline-plan", name: "Cockpit Example Savings",
           accountId: account.id, start: "2025-01-01", amount: "100", type: "DEPOSIT")]
+      }
+      if scene.id == "plans-table", let account = document.accounts.first {
+        document.plans = (1...14).map { index in
+          InvestmentPlan(
+            id: "screenshot-plan-\(index)", name: "Example plan \(index)", accountId: account.id,
+            start: "2025-01-15", interval: index.isMultiple(of: 2) ? 1 : 3,
+            amount: "\(index * 50).00", type: "DEPOSIT")
+        }
       }
       if scene.id == "plans-empty" { document.plans = [] }
       if scene.id == "plan-editor-edit-dark", let account = document.accounts.first,
@@ -581,6 +601,13 @@ import SwiftUI
               }
               .shadow(color: .black.opacity(0.20), radius: 16, y: 8)
           }
+          if scene.id == "transaction-import-sheet" {
+            Color.black.opacity(0.18)
+            BookingImportPanel(model: model, kind: .csv, close: {})
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
           if let pdfPreview {
             Color.black.opacity(0.18)
             PDFImportPreviewSheet(item: pdfPreview, model: model, onCommit: {},
@@ -624,7 +651,9 @@ import SwiftUI
                 type: scene.id == "booking-deposit" ? "DEPOSIT" : scene.id == "booking-sale" ? "SELL" : "BUY",
                 securityId: document.securities.first(where: { $0.currency == "EUR" })?.id),
               session: EditorSession(document: DocumentStamp(model)), model: model,
-              initialDraft: BookingEditorDraft(date: "2025-06-30", time: "09:30", shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
+              initialDraft: BookingEditorDraft(
+                date: "2025-06-30", time: scene.id == "booking-deposit" ? "" : "09:30",
+                shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
               .environment(\.assetVisibility, .all)
               .environment(\.hidesFinancialValues, hidesValues)
               .tint(WorkbenchStyle.accent)

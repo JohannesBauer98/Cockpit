@@ -345,7 +345,7 @@ package struct TaxonomySheet: View {
       Button(L10n.text("Cancel"), role: .cancel) { dismiss() }
         .keyboardShortcut(.cancelAction)
       Button(L10n.text("Save"), action: save)
-        .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+        .cockpitProminentButtonStyle().keyboardShortcut(.defaultAction)
         .disabled(hidesFinancialValues).accessibilityIdentifier("classification.save")
     }
     .controlSize(.large).padding(.horizontal, 24).padding(.vertical, 18)

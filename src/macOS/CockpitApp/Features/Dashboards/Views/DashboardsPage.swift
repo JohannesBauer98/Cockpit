@@ -99,7 +99,7 @@ package struct DashboardsPage: View {
       PageTitle(title: "Dashboards", subtitle: L10n.text("Custom views for metrics and charts.")) {
         Button { editor = EditableItem(row: nil) } label: {
           Label(L10n.text("Add Dashboard"), systemImage: "plus")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       }
       Panel {
         EmptyPanel(

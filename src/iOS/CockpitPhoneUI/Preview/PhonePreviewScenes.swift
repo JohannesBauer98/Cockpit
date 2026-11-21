@@ -10,7 +10,7 @@ import PortfolioIO
 /// The gallery and simulator use the same screens and public synthetic data.
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
-    "launch", "documents", "create", "menu", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
+    "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "transactions-date-filter", "dashboard-chart-settings", "currency-converter",
     "overview-loading", "allocation-loading",
@@ -19,7 +19,7 @@ import PortfolioIO
     "performance-contributions-loading", "performance-income-loading", "performance-securities-loading",
     "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
-    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "security-edit", "security-new", "account-edit", "portfolio-edit",
+    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark", "security-edit", "security-new", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
@@ -55,7 +55,7 @@ import PortfolioIO
       case "allocation-loading": route = .section(.allocation)
       case "documents": route = .documents
       case "create": route = .create
-      case "menu": route = .menu
+      case "menu", "menu-dark": route = .menu
       case "search": route = .search
       case "onboarding": route = .onboarding
       case "report-settings": route = .reportSettings
@@ -139,7 +139,7 @@ import PortfolioIO
         else { throw ViewInputError("The synthetic booking cannot be duplicated.") }
         route = .copyBooking(PhoneBookingCopy(draft: copy))
       case "booking-edit": route = .editBooking(buy.id)
-      case "booking-new": route = .editBooking(nil)
+      case "booking-new", "booking-new-dark": route = .editBooking(nil)
       case "security-edit": route = .editEntity(.security, security.id)
       case "security-new": route = .editEntity(.security, nil)
       case "account-edit": route = .editEntity(.account, account.id)

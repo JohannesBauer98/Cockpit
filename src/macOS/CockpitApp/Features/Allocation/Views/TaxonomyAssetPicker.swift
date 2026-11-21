@@ -68,7 +68,7 @@ package struct TaxonomyAssetPicker: View {
         Spacer(minLength: 0)
         Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(L10n.text("Assign Selection")) { assign(selectedIDs) }
-          .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+          .cockpitProminentButtonStyle().keyboardShortcut(.defaultAction)
           .disabled(selectedIDs.isEmpty)
           .accessibilityIdentifier("classification.assign")
       }

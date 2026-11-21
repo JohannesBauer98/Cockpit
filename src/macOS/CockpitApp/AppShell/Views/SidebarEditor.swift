@@ -259,7 +259,7 @@ struct SidebarEditor: View {
         Button(L10n.text("Cancel"), role: .cancel, action: cancel)
           .keyboardShortcut(.cancelAction)
         Button(L10n.text("Done"), action: done)
-          .buttonStyle(.borderedProminent)
+          .cockpitProminentButtonStyle()
           .keyboardShortcut(.defaultAction)
       }
       Divider()

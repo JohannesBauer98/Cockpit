@@ -99,6 +99,10 @@ package struct TransactionEditor: View {
     BookingSettlementDraft.showsCharges(type: type, portfolio: isPortfolio, original: row)
   }
   private var editableUnits: Bool { BookingSettlementDraft.editableCharges(row) }
+  private var isSimpleCashEntry: Bool {
+    !includesSecurity && !showUnits && type != "TRANSFER_OUT"
+      && linkedTransfer == nil && foreignPair == nil
+  }
   private var foreignPair: CurrencyPair? {
     ForeignGrossDraft.pair(
       type: type, securityCurrency: document.securities.first { $0.id == securityId }?.currency,
@@ -147,7 +151,7 @@ package struct TransactionEditor: View {
       submitAndNew: row == nil && copyDraft == nil ? { save(andNew: true) } : nil,
       contentHeight: isTrade
         ? 600 : (isPortfolio || type == "DIVIDENDS" || type == "TRANSFER_OUT") ? 500 : 380,
-      width: isTrade || isPortfolio || type == "DIVIDENDS" ? 900 : 760
+      width: isSimpleCashEntry ? 620 : (isPortfolio || type == "DIVIDENDS") ? 900 : 760
     ) {
       VStack(alignment: .leading, spacing: 18) {
         HStack(alignment: .top, spacing: 24) {
@@ -168,15 +172,22 @@ package struct TransactionEditor: View {
             }.disabled(row != nil)
           }
         }
-        HStack(alignment: .top, spacing: 18) {
-          BookingCard(L10n.text("Transaction details")) { detailFields }
-          BookingCard(isTrade ? L10n.text("Settlement") : L10n.text("Amount")) { settlementFields }
-            .frame(width: 305)
+        if isSimpleCashEntry {
+          BookingCard(L10n.text("Transaction details")) {
+            detailFields
+            HStack(alignment: .top, spacing: 16) { settlementFields }
+          }
+        } else {
+          HStack(alignment: .top, spacing: 18) {
+            BookingCard(L10n.text("Transaction details")) { detailFields }
+            BookingCard(L10n.text("Settlement")) { settlementFields }
+              .frame(width: 305)
+          }
         }
         BookingField(L10n.text("Note · Optional")) {
           TextField(L10n.text("Add a note to the transaction …"), text: $note, axis: .vertical)
             .accessibilityLabel(L10n.text("Note"))
-            .lineLimit(3, reservesSpace: true)
+            .lineLimit(1...3)
         }
         if row != nil {
           Button(L10n.text("Delete Transaction …"), role: .destructive) { deleting = true }
@@ -285,6 +296,7 @@ package struct TransactionEditor: View {
       BookingField(L10n.text("Time · Optional")) {
         TextField("HH:MM:SS", text: $time).accessibilityLabel(L10n.text("Time"))
           .help(L10n.text("Enter hours and minutes, with optional seconds."))
+          .frame(maxWidth: 160)
       }
     }
     if row == nil && type == "TRANSFER_OUT" {
@@ -305,7 +317,7 @@ package struct TransactionEditor: View {
       HStack(alignment: .top, spacing: 16) {
         BookingField(
           L10n.text("Shares"),
-          validation: isPortfolio && !positiveInput(shares)
+          validation: isPortfolio && !shares.isEmpty && !positiveInput(shares)
             ? L10n.text("Enter a positive number of shares.") : nil
         ) {
           TextField(L10n.text("Shares"), text: $shares).accessibilityLabel(L10n.text("Shares"))
@@ -313,7 +325,7 @@ package struct TransactionEditor: View {
         if isTrade && editableUnits {
           BookingField(
             L10n.text("Price · %@", selectedSecurity?.currency ?? currency),
-            validation: usesQuote && !positiveInput(trade.quote)
+            validation: usesQuote && !trade.quote.isEmpty && !positiveInput(trade.quote)
               ? L10n.text("Enter a positive price.") : nil
           ) {
             TextField(L10n.text("Price"), text: $trade.quote).accessibilityLabel(L10n.text("Price"))
@@ -381,19 +393,16 @@ package struct TransactionEditor: View {
           : L10n.text("Amount")
       ) {
         TextField(L10n.text("Amount"), text: $amount).accessibilityLabel(L10n.text("Amount"))
+        if isTrade { Text(settlementDetail).font(.caption).foregroundStyle(.secondary) }
       }
     }
-    if isTrade {
+    if usesQuote {
       Divider()
       VStack(alignment: .leading, spacing: 8) {
         Text(type == "BUY" ? L10n.text("Total debit") : L10n.text("Total credit")).font(.headline)
-        FinancialValue(WorkbenchFormat.money(usesQuote ? calculation?.total : amount, currency))
+        FinancialValue(WorkbenchFormat.money(calculation?.total, currency))
           .font(.system(size: 28, weight: .semibold)).monospacedDigit()
-        Text(
-          type == "BUY"
-            ? L10n.text("Debit including fees and taxes") : L10n.text("Credit after fees and taxes")
-        )
-        .font(.caption).foregroundStyle(.secondary)
+        Text(settlementDetail).font(.caption).foregroundStyle(.secondary)
       }
       .padding(14).frame(maxWidth: .infinity, alignment: .leading)
       .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
@@ -406,6 +415,11 @@ package struct TransactionEditor: View {
       }
     }
     if !usesQuote, let pair = foreignPair { foreignFields(pair) }
+  }
+
+  private var settlementDetail: String {
+    type == "BUY"
+      ? L10n.text("Debit including fees and taxes") : L10n.text("Credit after fees and taxes")
   }
 
   private func updateOwnerDefaults(_ id: String) {

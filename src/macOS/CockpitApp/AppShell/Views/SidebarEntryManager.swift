@@ -123,7 +123,7 @@ struct SidebarGroupNameSheet: View {
         Button(L10n.text("Cancel"), role: .cancel, action: cancel)
           .keyboardShortcut(.cancelAction)
         Button(L10n.text(group == nil ? "Create" : "Save")) { save(trimmed) }
-          .buttonStyle(.borderedProminent)
+          .cockpitProminentButtonStyle()
           .keyboardShortcut(.defaultAction)
           .disabled(trimmed.isEmpty)
       }

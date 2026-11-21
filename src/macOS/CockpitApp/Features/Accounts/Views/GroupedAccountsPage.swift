@@ -96,7 +96,7 @@ package struct GroupedAccountsPage: View {
         ) {
           if hasMembers {
             Button(L10n.text("Create first group")) { editor = EditableItem(row: nil) }
-              .buttonStyle(.borderedProminent)
+              .cockpitProminentButtonStyle()
           } else {
             Button(L10n.text("Open Accounts & Portfolios")) { model.selection = .accounts }
           }

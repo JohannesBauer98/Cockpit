@@ -18,6 +18,30 @@ Pass new English display strings through `L10n.text` and add German translations
 
 The privacy toggle masks absolute balances and amounts across windows. Relative charts can remain visible without amount axes or absolute tooltips. Editors with masked financial inputs cannot save. Exports retain the original values.
 
+## Liquid Glass
+
+Use Apple's Liquid Glass for navigation, compact contextual controls and
+primary actions. Keep report panels, charts, tables and form fields on solid
+surfaces. Use `cockpitGlass` for custom navigation surfaces and
+`cockpitProminentButtonStyle` for emphasized actions in both targets. The
+modifiers use the system glass material with an SDK and OS version of 26 or
+later. The deployment targets remain macOS 14 and iOS 17, with standard
+materials and bordered prominence available as fallbacks.
+
+| Area | Where the design applies |
+| --- | --- |
+| Mac workbench | `RootView` uses WorkbenchSplit beneath the unified window toolbar. Use a single solid background across the detail column and group report controls separately from global search, quote status and privacy. All 15 sections and their detail views use this workbench. `PageTitle`, `ContextPageTitle`, `Panel` and `MetricCard` provide the content styling. |
+| Mac overview toolbar and sidebar | The overview toolbar provides data freshness, search, privacy, valuation date and transaction entry. Reporting scope controls belong to their report pages. Fit the sidebar content and brand inside the split column's viewport. Use an 18-point symbol slot and single-line labels with full-name help, including the fixed footer. |
+| Mac sidebar colors | Use the adaptive panel surface, green `WorkbenchStyle.teal` symbols and primary text. Mark the current destination with semibold text and an 18-percent green rounded rectangle, including Settings in the fixed footer. `SidebarActionRow` shares this appearance across destinations and Settings. `WorkbenchSplit` clips each pane to its own viewport below the toolbar; the status bar sits below the split. Keep customization secondary. This styling is macOS-specific; iPhone retains its existing navigation pattern. Capture the overview, dark sidebar and `sidebar-plans` scenes when visual verification is requested. |
+| iPhone navigation | `PhoneRootView` uses the same glass controls for the header and four-tab bar across primary pages, More destinations and pushed details. Use its safe-area bar for the floating tabs. Long localized page titles can move to their own row at accessibility text sizes. Security titles retain their fixed control positions. |
+| File chooser, search and help | Use the platform page and panel components for portfolio selection, new portfolios, loading and search. Guided help keeps its contextual placement and uses shared action styling. File pickers, alerts and external sign-in use their system presentations. |
+| Editors and import review | Use `SheetLayout` or the feature editor on Mac and `PhoneCard` and `PhoneAction` on iPhone. `PhoneTaskLayout` keeps save and import actions above the bottom safe area. The task header provides Cancel and replaces the tab bar for booking and import-review routes. |
+
+Use the [workflow inventory](workflow-coverage.md) for the section and detail
+routes on both platforms. The existing section scenes and the overview, menu,
+booking and privacy variants provide entry points for the
+[manual screenshot workflow](screenshots.md).
+
 ## Common patterns
 
 Use the [component catalog and placement audit](ui-components.md) when choosing
@@ -38,7 +62,7 @@ the owning targets, examples, and remaining differences.
 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
-- **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a wide transaction sheet with details and settlement side by side, an optional note, live validation, and a persistent Cancel/Save footer. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
+- **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a compact cash sheet and a wider trade sheet with details and settlement side by side. Put the optional time beside the date and the note below the main fields. Keep validation and the Cancel/Save footer visible while scrolling. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
 - **Investment plan editor:** On Mac, reuse the transaction editor's sheet, cards, and fields. Put the plan name, transaction type, and destinations on the left, with the start, interval, and amounts on the right. Keep the note and automatic generation below the cards and Cancel/Save in the fixed footer. On iPhone, keep the existing vertically grouped task form so the same fields and actions fit a touch screen.
 - **Searchable selection:** On Mac use [SelectionPopover](../../src/macOS/CockpitApp/DesignSystem/SelectionPopover.swift) and its rows for journal scope, reporting scope and assignment selection. Keep full names and disambiguation in the popover. Single choices apply immediately and show a check; multi-selection shows checkboxes, a count and an explicit confirmation. Keep the owning feature's options, eligibility and selection behavior.
 
@@ -128,10 +152,10 @@ transactions separate from the calculated results; open a booking in the
 shared read-only transaction inspector. The iPhone trade detail uses the
 same grouping and links to its standard transaction detail screen.
 
-In the Mac journal, show the visible count next to the page title. Put search,
-scope, transaction type, period, reset, and export above the table on one line
-when there is room. Use the same field style for the three selectors. On
-narrower windows place search above them. Offer Reset Filters when a filter
+In the Mac journal, show the visible count next to the page title. Put scope,
+transaction type, period, reset, and export above the table on one line when
+there is room. Use the same field style for the three selectors. Put search
+directly above the results, below the filters and selection actions. Offer Reset Filters when a filter
 or search is active. Show the applied custom date range on the period field;
 the popover applies both dates together and can clear just the date filter.
 On iPhone, use the shared From/To sheet for the journal and only apply the
@@ -139,6 +163,8 @@ range after confirmation. Show the applied range in the period field and
 offer a date-only reset in its menu.
 
 Import task selection reveals one form. Keep backups separate from imports.
+On Mac, File → Import → Transactions opens the shared transaction import form
+in a sheet. Review the preview before confirming import.
 On Mac, align the four equal-width task tiles with the panels below. Use four
 columns when they fit and two or one at smaller widths. On iPhone, keep the
 existing touch navigation for the same import, export, and backup workflows.

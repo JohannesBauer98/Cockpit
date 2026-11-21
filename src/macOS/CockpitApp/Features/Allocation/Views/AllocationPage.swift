@@ -261,9 +261,6 @@ package struct AllocationPage: View {
       if let selected {
         let pending = previewsReportLoading || completed != AnalysisKey(model, selection: selected.id)
         let current = pending ? nil : allocation
-        if pending || current != nil {
-          TaxonomySummary(allocation: current)
-        }
         classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
         if pending || current != nil {
           ViewThatFits(in: .horizontal) {
@@ -364,7 +361,7 @@ package struct AllocationPage: View {
       editor = EditableItem(row: nil)
     } label: {
       Label(L10n.text("Add"), systemImage: "plus")
-    }.buttonStyle(.borderedProminent).tint(WorkbenchStyle.teal)
+    }.cockpitProminentButtonStyle().tint(WorkbenchStyle.teal)
   }
 
   private func classificationPicker(_ taxonomies: [Taxonomy], selected: Taxonomy) -> some View {

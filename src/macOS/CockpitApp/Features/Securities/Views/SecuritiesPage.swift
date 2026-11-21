@@ -81,7 +81,7 @@ package struct SecuritiesPage: View {
           } label: {
             Label(L10n.text("Add Security"), systemImage: "plus")
           }
-          .buttonStyle(.borderedProminent)
+          .cockpitProminentButtonStyle()
         }
       }
       .sheet(isPresented: $discovering) {
@@ -456,7 +456,7 @@ package struct SecurityDetail: View {
             edit(.price(security, nil, target: .history))
           } label: {
             Label(L10n.text("Add quote"), systemImage: "plus")
-          }.buttonStyle(.borderedProminent)
+          }.cockpitProminentButtonStyle()
         }.padding([.top, .horizontal], 14)
         if quotes.isEmpty {
           EmptyPanel(

@@ -60,7 +60,7 @@ package struct CurrenciesPage: View {
               symbol: "dollarsign.arrow.circlepath"
             ) {
               Button(L10n.text("Load ECB rates"), action: model.updateExchangeRates)
-                .buttonStyle(.borderedProminent).disabled(model.exchangeRatesUpdating)
+                .cockpitProminentButtonStyle().disabled(model.exchangeRatesUpdating)
             }
           }
         }

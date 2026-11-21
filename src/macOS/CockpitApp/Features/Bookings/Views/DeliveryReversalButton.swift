@@ -65,7 +65,7 @@ package struct DeliveryReversalButton: View {
             if model.commitDeliveryReversal(preview, expected: pending.stamp) {
               self.pending = nil
             }
-          }.buttonStyle(.borderedProminent).disabled(!current || hidesFinancialValues)
+          }.cockpitProminentButtonStyle().disabled(!current || hidesFinancialValues)
             .accessibilityIdentifier("deliveryReversal.commit")
         }
       }.padding(22).frame(minWidth: 420)

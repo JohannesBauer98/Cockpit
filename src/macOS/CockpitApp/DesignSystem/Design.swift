@@ -5,6 +5,8 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
+let workbenchPageTitleFont = Font.system(size: 29, weight: .semibold)
+
 package struct PageTitle<Actions: View>: View {
   package let title: String
   package let subtitle: String
@@ -27,7 +29,7 @@ package struct PageTitle<Actions: View>: View {
 
   package var heading: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(title).font(.system(size: 26, weight: .semibold)).tracking(-0.5)
+      Text(title).font(workbenchPageTitleFont).tracking(-0.6)
         .accessibilityAddTraits(.isHeader)
       Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
@@ -245,9 +247,8 @@ package struct SheetLayout<Content: View>: View {
         }
         Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(
           .cancelAction)
-        Button(actionTitle, action: submit).keyboardShortcut(.defaultAction).buttonStyle(
-          .borderedProminent
-        ).disabled(submitting || hidesFinancialValues)
+        Button(actionTitle, action: submit).keyboardShortcut(.defaultAction)
+          .cockpitProminentButtonStyle().disabled(submitting || hidesFinancialValues)
       }.padding(14)
     }
     .frame(width: 470)

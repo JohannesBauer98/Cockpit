@@ -103,7 +103,7 @@ package struct WalkthroughView: View {
                 .font(.system(size: 10, weight: .semibold))
             }.font(.system(size: 12, weight: .medium)).padding(.vertical, 3)
           }
-          .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+          .cockpitProminentButtonStyle().keyboardShortcut(.defaultAction)
           .accessibilityIdentifier("walkthrough-next")
         }
       }

@@ -254,7 +254,7 @@ package struct PortfolioGroupEditor: View {
       Spacer()
       Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
       Button(L10n.text("Save changes"), action: save)
-        .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+        .keyboardShortcut(.defaultAction).cockpitProminentButtonStyle()
         .disabled(hidesFinancialValues)
         .accessibilityIdentifier("group.save")
     }.controlSize(.large).padding(20)
