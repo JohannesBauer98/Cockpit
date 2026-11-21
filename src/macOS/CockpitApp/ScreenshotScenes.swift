@@ -21,7 +21,7 @@ import SwiftUI
     let section: AppSection?
     var size: NSSize {
       if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
-      let narrow = ["overview-narrow", "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
+      let narrow = ["overview-narrow", "walkthrough-overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
       return NSSize(
         width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
         height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
@@ -65,7 +65,11 @@ import SwiftUI
     + ["sidebar-personal", "sidebar-editing", "sidebar-manage", "sidebar-editing-dark"].map {
       Scene(id: $0, section: .overview)
     }
-    + [Scene(id: "sidebar-settings-dark", section: .settings)]
+    + [Scene(id: "sidebar-settings-dark", section: .settings),
+       Scene(id: "sidebar-overview-wide", section: .overview),
+       Scene(id: "sidebar-overview-narrow", section: .overview),
+       Scene(id: "sidebar-overview-dark", section: .overview),
+       Scene(id: "sidebar-plans", section: .plans)]
     + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
       Scene(id: $0, section: .payments)
     }
@@ -79,6 +83,10 @@ import SwiftUI
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
+    if id.hasPrefix("sidebar-overview-") || id == "sidebar-plans" {
+      layout.width = SidebarLayout.minimumWidth
+      return layout
+    }
     guard id.hasPrefix("sidebar-") else { return layout }
     layout.groups.insert(
       SidebarLayout.Group(id: "daily", customName: L10n.text("My Daily Work"), entries: []), at: 0)

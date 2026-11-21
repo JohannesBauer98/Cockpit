@@ -1,3 +1,4 @@
+import AppKit
 import AppContracts
 import DesignSystem
 import SwiftUI
@@ -40,16 +41,29 @@ struct SidebarNavigation: View {
           )) {
             ForEach(visible) { section in
               Label(section.title, systemImage: section.icon)
+                .labelStyle(SidebarLabelStyle(isSelected: selection == section))
+                .background {
+                  SidebarSelectionAppearance().frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
+                }
+                .listRowBackground(
+                  RoundedRectangle(cornerRadius: 6)
+                    .fill(selection == section ? WorkbenchStyle.teal.opacity(0.18) : .clear)
+                    .padding(.horizontal, 10)
+                )
+                .help(section.title)
                 .tag(section)
                 .guidanceTarget("section-" + section.rawValue)
             }
           } header: {
             Text(group.title)
+              .lineLimit(1).truncationMode(.tail).help(group.title)
           }
         }
       }
     }
     .listStyle(.sidebar)
+    .scrollContentBackground(.hidden)
     .guidanceTarget("navigation")
   }
 
@@ -75,6 +89,55 @@ struct SidebarNavigation: View {
   }
 }
 
+private struct SidebarLabelStyle: LabelStyle {
+  let isSelected: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 6) {
+      configuration.icon.frame(width: 18)
+        .foregroundStyle(WorkbenchStyle.teal)
+        .accessibilityHidden(true)
+      configuration.title
+        .foregroundStyle(Color.primary)
+        .fontWeight(isSelected ? .semibold : .regular)
+        .lineLimit(1).truncationMode(.tail)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// Keeps native list selection and keyboard navigation while SwiftUI draws the green row fill.
+private struct SidebarSelectionAppearance: NSViewRepresentable {
+  func makeNSView(context: Context) -> SelectionView { SelectionView() }
+
+  func updateNSView(_ view: SelectionView, context: Context) {
+    view.updateSelectionAppearance()
+  }
+
+  final class SelectionView: NSView {
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      updateSelectionAppearance()
+    }
+
+    func updateSelectionAppearance() {
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.window != nil else { return }
+        var ancestor = self.superview
+        while let view = ancestor {
+          if let table = view as? NSTableView {
+            if table.selectionHighlightStyle != .none {
+              table.selectionHighlightStyle = .none
+            }
+            return
+          }
+          ancestor = view.superview
+        }
+      }
+    }
+  }
+}
+
 struct SidebarFooterRow: View {
   let title: String
   let symbol: String
@@ -94,13 +157,15 @@ struct SidebarFooterRow: View {
         Text(title)
           .fontWeight(isSelected ? .semibold : .regular)
           .foregroundStyle(isSecondary ? Color.secondary : Color.primary)
+          .lineLimit(1).truncationMode(.tail)
       }
       .frame(maxWidth: .infinity, minHeight: 27, alignment: .leading)
       .padding(.horizontal, 6)
-      .background(fill, in: Capsule())
-      .contentShape(Capsule())
+      .background(fill, in: RoundedRectangle(cornerRadius: 6))
+      .contentShape(RoundedRectangle(cornerRadius: 6))
     }
     .buttonStyle(.plain)
+    .help(title)
     .onHover { isHovered = $0 }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
   }

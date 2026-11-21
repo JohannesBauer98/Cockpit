@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Applies the preferred width to the native split view and records divider drags.
+/// Keeps the sidebar width and titlebar separator attached to the same native divider.
 struct SidebarSplitWidth: NSViewRepresentable {
   let width: Double
   let resized: (Double) -> Void
@@ -11,6 +11,10 @@ struct SidebarSplitWidth: NSViewRepresentable {
   func updateNSView(_ view: WidthView, context: Context) {
     view.resized = resized
     view.request(width)
+  }
+
+  static func dismantleNSView(_ view: WidthView, coordinator: ()) {
+    NotificationCenter.default.removeObserver(view)
   }
 
   final class WidthView: NSView {
@@ -23,24 +27,28 @@ struct SidebarSplitWidth: NSViewRepresentable {
 
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
-      if let split {
-        NotificationCenter.default.removeObserver(self, name: NSSplitView.didResizeSubviewsNotification, object: split)
-      }
+      NotificationCenter.default.removeObserver(self)
       split = nil
       column = nil
       pending = true
-      if window != nil { scheduleApply() }
+      if window != nil {
+        NotificationCenter.default.addObserver(
+          self, selector: #selector(toolbarWillAddItem), name: NSToolbar.willAddItemNotification,
+          object: nil)
+        scheduleApply()
+      }
     }
 
     override func layout() {
       super.layout()
-      if pending { scheduleApply() }
+      scheduleApply()
     }
 
     func request(_ width: Double) {
-      guard requested != width else { return }
-      requested = width
-      pending = true
+      if requested != width {
+        requested = width
+        pending = true
+      }
       scheduleApply()
     }
 
@@ -49,7 +57,7 @@ struct SidebarSplitWidth: NSViewRepresentable {
     }
 
     private func apply() {
-      guard pending, let requested, window != nil else { return }
+      guard let requested, let window else { return }
       if split == nil {
         var child: NSView = self
         while let parent = child.superview {
@@ -66,12 +74,26 @@ struct SidebarSplitWidth: NSViewRepresentable {
           child = parent
         }
       }
-      guard let split, let column, !column.isHidden, column.frame.width > 0 else { return }
+      guard let split, let column else { return }
+      // Use the same thin boundary for the content split and its titlebar section.
+      if split.dividerStyle != .thin { split.dividerStyle = .thin }
+      let separator = window.toolbar?.items.compactMap { $0 as? NSTrackingSeparatorToolbarItem }
+        .first { $0.dividerIndex == 0 }
+      if let separator, separator.splitView !== split {
+        separator.splitView = split
+      }
+      guard pending, !column.isHidden, column.frame.width > 0 else { return }
       pending = false
       if abs(column.frame.width - requested) < 1 { return }
       applying = true
       split.setPosition(column.frame.minX + requested, ofDividerAt: 0)
       applying = false
+    }
+
+    @objc private func toolbarWillAddItem(_ notification: Notification) {
+      guard let toolbar = notification.object as? NSToolbar, toolbar === window?.toolbar else { return }
+      // SwiftUI installs and replaces toolbar items after the content has entered its window.
+      scheduleApply()
     }
 
     @objc private func splitResized(_ notification: Notification) {
