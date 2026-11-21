@@ -76,7 +76,7 @@ struct PhoneOverview: View {
 
   private var periodButton: some View {
     Button { push(.reportSettings) } label: {
-      PhoneCompactLabel(title: shortPeriod, symbol: "calendar", compact: true)
+      PhoneCompactLabel(title: shortPeriod, symbol: "calendar", compact: true, menuChevron: true)
     }.buttonStyle(.plain)
       .accessibilityLabel(L10n.text("Reporting period"))
       .accessibilityValue(model.period.title)

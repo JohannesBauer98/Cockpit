@@ -252,9 +252,8 @@ package struct AllocationPage: View {
       .union(visibility.hiddenPortfolioIDs(in: model.document))
     return Group {
       if let selected {
+        classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
         if completed == AnalysisKey(model, selection: selected.id), let allocation {
-          TaxonomySummary(allocation: allocation)
-          classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
           ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
               TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected).frame(
@@ -267,8 +266,6 @@ package struct AllocationPage: View {
               TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected, isTarget: true)
             }
           }
-        } else {
-          classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
         }
         allocationPanel(taxonomyId: selected.id)
         if model.reportScopeSelection == .client {
@@ -355,7 +352,7 @@ package struct AllocationPage: View {
       editor = EditableItem(row: nil)
     } label: {
       Label(L10n.text("Add"), systemImage: "plus")
-    }.buttonStyle(.borderedProminent).tint(WorkbenchStyle.teal)
+    }.cockpitProminentButtonStyle().tint(WorkbenchStyle.teal)
   }
 
   private func classificationPicker(_ taxonomies: [Taxonomy], selected: Taxonomy) -> some View {

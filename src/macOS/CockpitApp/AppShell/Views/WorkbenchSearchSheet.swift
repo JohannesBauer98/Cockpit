@@ -83,7 +83,7 @@ struct WorkbenchSearchSheet: View {
         .font(.caption).foregroundStyle(.secondary)
         Spacer()
         Button(L10n.text("Close"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button(L10n.text("Open"), action: openSelection).buttonStyle(.borderedProminent)
+        Button(L10n.text("Open"), action: openSelection).cockpitProminentButtonStyle()
           .keyboardShortcut(.defaultAction).disabled(selected == nil)
       }.padding(13)
     }

@@ -37,7 +37,7 @@ package struct OverviewPage: View {
               Button(action: onImport) {
                 Label(L10n.text("Import data"), systemImage: "square.and.arrow.down")
               }
-              .buttonStyle(.borderedProminent)
+              .cockpitProminentButtonStyle()
               Button(action: onFirstBooking) {
                 Label(
                   firstAction == .addAccount
@@ -167,8 +167,8 @@ package struct OverviewHistoryPanel: View {
 
   private var headline: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(showsReturn ? L10n.text("Time-Weighted Rate of Return") : L10n.text("Total Assets"))
-        .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+      Text(showsReturn ? L10n.text("Time-Weighted Rate of Return") : L10n.text("Portfolio Value Over Time"))
+        .font(.headline)
         .accessibilityAddTraits(.isHeader)
       Group {
         if showsReturn {

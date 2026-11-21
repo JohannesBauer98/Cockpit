@@ -97,8 +97,8 @@ struct SidebarFooterRow: View {
       }
       .frame(maxWidth: .infinity, minHeight: 27, alignment: .leading)
       .padding(.horizontal, 6)
-      .background(fill, in: RoundedRectangle(cornerRadius: 6))
-      .contentShape(Rectangle())
+      .background(fill, in: Capsule())
+      .contentShape(Capsule())
     }
     .buttonStyle(.plain)
     .onHover { isHovered = $0 }

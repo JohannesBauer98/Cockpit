@@ -68,7 +68,8 @@ struct PhoneSectionPage: View {
     case .trades: PhoneTrades(filters: $tradeFilters, push: push)
     case .payments: PhonePayments(push: push)
     case .currencies: PhoneCurrencies()
-    default: EmptyView()
+    // These destinations are composed directly in PhoneRootView.
+    case .overview, .performance, .dashboards, .transfer, .settings: EmptyView()
     }
   }
 

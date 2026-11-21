@@ -83,7 +83,7 @@ package struct LedgerDetailPage: View {
         openBookings(owner.target)
       } label: {
         Label(L10n.text("Open transactions"), systemImage: "list.bullet.rectangle")
-      }.buttonStyle(.borderedProminent)
+      }.cockpitProminentButtonStyle()
     }
     if retired || note != nil {
       HStack(alignment: .top, spacing: 10) {
