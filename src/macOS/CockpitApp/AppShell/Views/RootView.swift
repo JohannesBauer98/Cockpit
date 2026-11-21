@@ -15,6 +15,17 @@ import FeatureSettings
 import PortfolioCore
 import SwiftUI
 
+private struct OpenBookingImportKey: FocusedValueKey {
+  typealias Value = () -> Void
+}
+
+extension FocusedValues {
+  var openBookingImport: (() -> Void)? {
+    get { self[OpenBookingImportKey.self] }
+    set { self[OpenBookingImportKey.self] = newValue }
+  }
+}
+
 struct RootView: View {
   @ObservedObject var model: FeatureModel
   @Binding var hidesFinancialValues: Bool
@@ -24,6 +35,7 @@ struct RootView: View {
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
   @State private var contextualImport: BookingImportLaunch?
+  @State private var bookingImport: BookingImportPresentation?
   @State private var bookingScope = BookingJournalScope.all
   @State private var bookingType = ""
   @State private var searching = false
@@ -49,6 +61,11 @@ struct RootView: View {
   private let screenshotQuotePeriod: ReportPeriod
   private let screenshotBookingDateRange: ClosedRange<Date>?
   private let screenshotConversionDate: Date?
+
+  private struct BookingImportPresentation: Identifiable {
+    let project: UUID
+    var id: UUID { project }
+  }
 
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
@@ -114,6 +131,7 @@ struct RootView: View {
       focusedSecurity = nil
       ledgerDetail = nil
       contextualImport = nil
+      bookingImport = nil
       bookingScope = .all
       bookingType = ""
       searchDestination = nil
@@ -126,6 +144,7 @@ struct RootView: View {
         editor = nil
         ledgerDetail = nil
         contextualImport = nil
+        bookingImport = nil
         searchDestination = nil
         searching = false
       }
@@ -155,6 +174,11 @@ struct RootView: View {
     .sheet(item: $editor) { value in
       NativeEditorSheet(presentation: value, model: model)
     }
+    .sheet(item: $bookingImport) { value in
+      BookingImportPanel(model: model, kind: .pdf, project: value.project) {
+        bookingImport = nil
+      }
+    }
     .sheet(isPresented: $searching, onDismiss: finishSearch) {
       WorkbenchSearchSheet(
         document: model.document, stamp: DocumentStamp(model), sections: searchSections
@@ -183,6 +207,13 @@ struct RootView: View {
     }
     .environment(\.assetVisibility, assetVisibility)
     .environment(\.hidesFinancialValues, hidesFinancialValues)
+    .focusedSceneValue(\.openBookingImport, bookingImportAction)
+  }
+
+  private var bookingImportAction: (() -> Void)? {
+    guard model.databaseReady, !model.isOpeningDatabase, bookingImport == nil, editor == nil, !searching
+    else { return nil }
+    return { bookingImport = BookingImportPresentation(project: model.documentIdentity) }
   }
 
   private var workbench: some View {
@@ -222,7 +253,7 @@ struct RootView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .background(Color(nsColor: .controlBackgroundColor))
+    .background(WorkbenchStyle.panel)
   }
 
   private var detail: some View {
@@ -233,7 +264,7 @@ struct RootView: View {
         sectionPage
       } else {
         ScrollView {
-          if model.selection == .trades || model.selection == .plans {
+          if model.selection == .trades {
             sectionPage.containerRelativeFrame(.vertical)
           } else {
             sectionPage
@@ -280,7 +311,9 @@ struct RootView: View {
         Text("Cockpit").font(.system(size: 16, weight: .semibold))
         Text(L10n.text("Portfolio Management")).font(.caption).foregroundStyle(.secondary)
       }
-      Spacer()
+      .lineLimit(1)
+      .truncationMode(.tail)
+      Spacer(minLength: 0)
     }.padding(.horizontal, 14).padding(.vertical, 10)
   }
 

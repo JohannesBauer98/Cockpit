@@ -5,45 +5,6 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-package struct TaxonomySummary: View {
-  package let allocation: TaxonomyAllocation?
-
-  package var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .firstTextBaseline, spacing: 20) {
-        Text(L10n.text("Total Assets")).foregroundStyle(.secondary)
-        amount
-        categoryCount.font(.subheadline).foregroundStyle(.secondary)
-      }
-      VStack(alignment: .leading, spacing: 6) {
-        Text(L10n.text("Total Assets")).font(.subheadline).foregroundStyle(.secondary)
-        amount
-        categoryCount.font(.caption).foregroundStyle(.secondary)
-      }
-    }
-    .padding(.vertical, 8)
-  }
-
-  @ViewBuilder private var categoryCount: some View {
-    if let allocation {
-      Text(L10n.text("%@ categories", String(TaxonomyDistribution(allocation).categoryCount)))
-    } else {
-      LoadingBar(width: 76)
-    }
-  }
-
-  private var amount: some View {
-    LoadingValueLabel(isLoading: allocation == nil, width: 100, height: 15) {
-      FinancialValue(WorkbenchFormat.money(allocation?.totalValue, allocation?.currency ?? ""))
-        .font(.system(size: 27, weight: .semibold)).monospacedDigit()
-    }
-  }
-
-  package init(allocation: TaxonomyAllocation?) {
-    self.allocation = allocation
-  }
-}
-
 package struct TaxonomyDistributionPanel: View {
   package let allocation: TaxonomyAllocation?
   package let taxonomy: Taxonomy

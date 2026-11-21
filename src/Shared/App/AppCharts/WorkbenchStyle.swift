@@ -18,14 +18,14 @@ package enum WorkbenchStyle {
   package static let blue = adaptive(light: (0.26, 0.40, 0.65), dark: (0.55, 0.69, 0.92))
   package static let negative = adaptive(light: (0.70, 0.22, 0.24), dark: (1.0, 0.56, 0.55))
   package static let palette: [Color] = [teal, gold, blue, .mint, .indigo, .orange, .purple, .pink]
-  package static let panel = adaptive(light: (1, 1, 1), dark: (0.16, 0.18, 0.20))
-  package static let background = adaptive(light: (0.955, 0.963, 0.970), dark: (0.105, 0.12, 0.14))
+  package static let panel = adaptive(light: (1, 1, 1), dark: (0.135, 0.15, 0.16))
+  package static let background = adaptive(light: (0.949, 0.957, 0.961), dark: (0.085, 0.099, 0.11))
   #if os(macOS)
   package static let panelBorder = Color(nsColor: .separatorColor)
   #else
   package static let panelBorder = Color(uiColor: .separator)
   #endif
-  package static let panelCorner: CGFloat = 14
+  package static let panelCorner: CGFloat = 16
   package static let panelInset: CGFloat = 18
   package static let pageSpacing: CGFloat = 18
 

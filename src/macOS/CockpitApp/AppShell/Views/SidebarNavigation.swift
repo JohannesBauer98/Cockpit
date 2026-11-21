@@ -74,6 +74,7 @@ struct SidebarNavigation: View {
                 }.padding(.top, 3)
               } label: {
                 Text(group.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                  .lineLimit(1).truncationMode(.tail).help(group.title)
                   .accessibilityAddTraits(.isHeader)
               }
             }
@@ -148,6 +149,7 @@ struct SidebarActionRow: View {
         Text(title)
           .fontWeight(isSelected ? .semibold : .regular)
           .foregroundStyle(isSecondary ? Color.secondary : Color.primary)
+          .lineLimit(1).truncationMode(.tail)
       }
       .frame(maxWidth: .infinity, minHeight: 27, alignment: .leading)
       .padding(.horizontal, 6)
@@ -155,6 +157,7 @@ struct SidebarActionRow: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .help(title)
     .onHover { isHovered = $0 }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
   }

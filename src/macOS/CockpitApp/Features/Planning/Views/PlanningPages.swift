@@ -22,7 +22,7 @@ package struct WatchlistsPage: View {
           editing = EditableItem(row: nil)
         } label: {
           Label(L10n.text("Add watchlist"), systemImage: "plus")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       }
       QuoteUpdateProgress(model: model)
       if lists.isEmpty {

@@ -111,7 +111,7 @@ package struct SecurityDiscoverySheet: View {
         ) {
           if let selected { use(selected.id, from: request) }
         }
-        .buttonStyle(.borderedProminent).disabled(selected == nil || task != nil)
+        .cockpitProminentButtonStyle().disabled(selected == nil || task != nil)
       }
     }.padding(17).frame(width: 740)
       .onAppear { queryFocused = true }

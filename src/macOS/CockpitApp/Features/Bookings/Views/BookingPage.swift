@@ -59,6 +59,7 @@ package struct BookingPage: View {
         if !selected.isEmpty {
           selectionBar(selected, journal: journal, stamp: stamp)
         }
+        journalSearch
       }
       .padding(.horizontal, 14).padding(.vertical, 10)
     }
@@ -152,13 +153,13 @@ package struct BookingPage: View {
       if document.accounts.isEmpty && document.portfolios.isEmpty {
         Button(action: onFirstBooking) {
           Label(L10n.text("Create account"), systemImage: "building.columns")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       } else {
         Button {
           create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
         } label: {
           Label(L10n.text("Record Transaction"), systemImage: "plus")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       }
     }
     return ViewThatFits(in: .horizontal) {
@@ -186,15 +187,18 @@ package struct BookingPage: View {
     scope != .all || !type.isEmpty || dateRange != nil || !WorkbenchFormat.trimmed(search).isEmpty
   }
 
-  private func filters(
-    _ document: PortfolioDocument, ordered: [PortfolioCore.Transaction],
-    selected: [PortfolioCore.Transaction]
-  ) -> some View {
-    let searchField = SearchField(
+  private var journalSearch: some View {
+    SearchField(
       placeholder: hidesFinancialValues
         ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
       value: $search, maxWidth: .infinity
     ).frame(height: 30)
+  }
+
+  private func filters(
+    _ document: PortfolioDocument, ordered: [PortfolioCore.Transaction],
+    selected: [PortfolioCore.Transaction]
+  ) -> some View {
     let scopePicker = BookingScopePicker(document: document, scope: $scope)
     let kinds = kindFilter(document)
     let period = BookingPeriodFilter(range: $dateRange)
@@ -221,18 +225,15 @@ package struct BookingPage: View {
     }
     return ViewThatFits(in: .horizontal) {
       HStack(spacing: 8) {
-        searchField.frame(minWidth: 175, maxWidth: .infinity)
         scopePicker.frame(width: 210)
         kinds.frame(width: 168)
         period.frame(width: dateRange == nil ? 172 : 225)
+        Spacer(minLength: 0)
         actions
       }
       VStack(alignment: .leading, spacing: 8) {
-        HStack(spacing: 8) {
-          searchField
-          actions
-        }
         filterFields
+        actions.frame(maxWidth: .infinity, alignment: .trailing)
       }
     }
   }

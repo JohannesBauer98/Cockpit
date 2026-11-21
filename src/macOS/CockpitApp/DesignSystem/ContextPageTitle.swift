@@ -23,6 +23,7 @@ package struct MoreActionsMenu<Content: View>: View {
     .menuStyle(.borderlessButton)
     .menuIndicator(.hidden)
     .tint(.secondary)
+    .cockpitGlass(in: Capsule(), interactive: true, fallback: Color.clear)
     .fixedSize()
     .help(title)
     .accessibilityLabel(title)
@@ -71,7 +72,7 @@ package struct ContextPageTitle<Choices: View, Options: View, Actions: View>: Vi
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) {
         Menu(content: choices) {
-          Text(title).font(.system(size: 26, weight: .semibold)).tracking(-0.5)
+          Text(title).font(workbenchPageTitleFont).tracking(-0.6)
             .lineLimit(1).foregroundStyle(.primary)
         }
         .menuStyle(.borderlessButton).menuIndicator(.visible).tint(.primary)

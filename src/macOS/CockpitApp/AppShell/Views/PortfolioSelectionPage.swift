@@ -33,7 +33,7 @@ struct PortfolioSelectionPage: View {
             Button(action: model.chooseOpenDatabase) {
               Label(L10n.text("Open File …"), systemImage: "folder")
             }
-            .buttonStyle(.borderedProminent)
+            .cockpitProminentButtonStyle()
           }.guidanceTarget("files")
         }
         if model.recentPortfolios.isEmpty {

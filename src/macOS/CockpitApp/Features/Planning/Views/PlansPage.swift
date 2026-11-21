@@ -48,6 +48,7 @@ package struct PlansPage: View {
               plan: selected, model: model, initialPreviewThrough: initialPreviewThrough,
               edit: { edit(selected) }
             )
+            .frame(height: max(400, tableHeight(plans.count, rowHeight: 44)))
             .id(selected.id)
           } else {
             Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
@@ -68,7 +69,7 @@ package struct PlansPage: View {
     } label: {
       Label(L10n.text("Add investment plan"), systemImage: "plus")
     }
-    .buttonStyle(.borderedProminent)
+    .cockpitProminentButtonStyle()
   }
 
   private func edit(_ plan: InvestmentPlan) {
@@ -87,6 +88,7 @@ package struct PlansPage: View {
         Divider()
         table(plans)
       }
+      .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
     }
   }
 
@@ -138,7 +140,7 @@ package struct PlansPage: View {
       if let plan = plans.first(where: { ids.contains($0.id) }) { edit(plan) }
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(minHeight: 125, maxHeight: .infinity)
+    .frame(height: max(125, tableHeight(plans.count, rowHeight: 44, maxHeight: .infinity)))
     .accessibilityIdentifier("investment-plans-table")
   }
 }

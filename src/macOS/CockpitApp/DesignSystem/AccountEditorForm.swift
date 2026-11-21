@@ -63,7 +63,7 @@ struct AccountEditorForm: View {
         Button(L10n.text("Cancel"), role: .cancel, action: cancel)
           .keyboardShortcut(.cancelAction)
         Button(isEditing ? L10n.text("Save Changes") : title, action: submit)
-          .buttonStyle(.borderedProminent)
+          .cockpitProminentButtonStyle()
           .keyboardShortcut(.defaultAction)
           .disabled(hidesFinancialValues)
       }

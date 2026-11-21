@@ -322,24 +322,31 @@ struct PhoneAction: View {
   var prominent = true
   let action: () -> Void
   var body: some View {
+    if prominent {
+      button.cockpitProminentButtonStyle()
+        .buttonBorderShape(.capsule)
+        .tint(PhoneTheme.ink)
+    } else {
+      button.buttonStyle(PhoneSecondaryButtonStyle())
+    }
+  }
+
+  private var button: some View {
     Button(action: action) {
       Label(title, systemImage: symbol)
         .font(.subheadline.weight(.semibold))
-        .frame(maxWidth: .infinity, minHeight: 33)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: prominent ? 44 : 33)
     }
-    .buttonStyle(PhoneButtonStyle(prominent: prominent))
   }
 }
 
-private struct PhoneButtonStyle: ButtonStyle {
+private struct PhoneSecondaryButtonStyle: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
-  let prominent: Bool
   func makeBody(configuration: Configuration) -> some View {
     configuration.label.padding(.horizontal, 12).padding(.vertical, 8)
-      .foregroundStyle(prominent ? Color.white : Color.primary)
-      .background(
-        prominent ? PhoneTheme.ink : Color.primary.opacity(0.06),
-        in: RoundedRectangle(cornerRadius: 13))
+      .foregroundStyle(Color.primary)
+      .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 13))
       .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.72 : 1)
   }
 }
@@ -470,6 +477,19 @@ struct PhoneCompactLabel: View {
 
   var body: some View {
     Group {
+      if strong {
+        label.background(PhoneTheme.ink, in: Capsule())
+      } else {
+        label.cockpitGlass(in: Capsule(), interactive: true,
+          fallback: PhoneTheme.accent(scheme).opacity(0.11))
+      }
+    }
+    .contentShape(Capsule())
+    .accessibilityLabel(title)
+  }
+
+  private var label: some View {
+    Group {
       if iconOnly { Image(systemName: symbol) }
       else if menuChevron {
         HStack(spacing: 5) {
@@ -482,10 +502,6 @@ struct PhoneCompactLabel: View {
       .foregroundStyle(strong ? Color.white : PhoneTheme.accent(scheme))
       .padding(.horizontal, iconOnly ? 0 : compact ? 8 : 12).padding(.vertical, 6)
       .frame(minWidth: 44, minHeight: 44)
-      .background(strong ? PhoneTheme.ink : PhoneTheme.accent(scheme).opacity(0.11),
-                  in: RoundedRectangle(cornerRadius: 12))
-      .contentShape(Rectangle())
-      .accessibilityLabel(title)
   }
 }
 
@@ -520,20 +536,34 @@ struct PhoneTaskLayout<Content: View, Footer: View>: View {
   @ViewBuilder let footer: () -> Footer
 
   var body: some View {
-    VStack(spacing: 0) {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 14) { content() }
-          .padding(16).frame(maxWidth: 580).frame(maxWidth: .infinity)
-      }
-      #if os(iOS)
-      .scrollDismissesKeyboard(.interactively)
-      #endif
+    ScrollView {
+      VStack(alignment: .leading, spacing: 14) { content() }
+        .padding(16).frame(maxWidth: 580).frame(maxWidth: .infinity)
+    }
+    #if os(iOS)
+    .scrollDismissesKeyboard(.interactively)
+    #endif
+    .phoneBottomBar {
       VStack(spacing: 8) { footer() }
         .padding(.horizontal, 16).padding(.vertical, 9)
         .frame(maxWidth: 580).frame(maxWidth: .infinity)
-        .background(PhoneTheme.surface(scheme))
+        .background(PhoneTheme.canvas(scheme))
         .overlay(alignment: .top) { Divider() }
     }
+  }
+}
+
+extension View {
+  @ViewBuilder func phoneBottomBar(@ViewBuilder content: () -> some View) -> some View {
+    #if compiler(>=6.2)
+    if #available(iOS 26, macOS 26, *) {
+      safeAreaBar(edge: .bottom, spacing: 0, content: content)
+    } else {
+      safeAreaInset(edge: .bottom, spacing: 0, content: content)
+    }
+    #else
+    safeAreaInset(edge: .bottom, spacing: 0, content: content)
+    #endif
   }
 }
 

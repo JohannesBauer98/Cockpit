@@ -39,7 +39,7 @@ package struct OverviewPage: View {
               Button(action: onImport) {
                 Label(L10n.text("Import data"), systemImage: "square.and.arrow.down")
               }
-              .buttonStyle(.borderedProminent)
+              .cockpitProminentButtonStyle()
               Button(action: onFirstBooking) {
                 Label(
                   firstAction == .addAccount
