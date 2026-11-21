@@ -59,13 +59,13 @@ package struct BookingPage: View {
       if document.accounts.isEmpty && document.portfolios.isEmpty {
         Button(action: onFirstBooking) {
           Label(L10n.text("Create account"), systemImage: "building.columns")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       } else {
         Button {
           create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
         } label: {
           Label(L10n.text("Record Transaction"), systemImage: "plus")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       }
     }
     Panel {
@@ -96,6 +96,11 @@ package struct BookingPage: View {
         if !selected.isEmpty {
           selectionBar(selected, journal: journal, stamp: stamp).padding(.horizontal, 14)
         }
+        SearchField(
+          placeholder: hidesFinancialValues
+            ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
+          value: $search, maxWidth: .infinity
+        ).padding(.horizontal, 14)
         if rows.isEmpty {
           if document.transactions.isEmpty {
             EmptyPanel(
@@ -158,23 +163,17 @@ package struct BookingPage: View {
   }
 
   @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      SearchField(
-        placeholder: hidesFinancialValues
-          ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
-        value: $search, maxWidth: .infinity)
-      ViewThatFits(in: .horizontal) {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .top, spacing: 16) {
+        scopeFilter(document).frame(minWidth: 280, idealWidth: 420, maxWidth: .infinity)
+        kindFilter(document).frame(width: 220)
+        periodFilter.frame(width: 190)
+      }
+      VStack(alignment: .leading, spacing: 12) {
+        scopeFilter(document)
         HStack(alignment: .top, spacing: 16) {
-          scopeFilter(document).frame(minWidth: 280, idealWidth: 420, maxWidth: .infinity)
-          kindFilter(document).frame(width: 220)
-          periodFilter.frame(width: 190)
-        }
-        VStack(alignment: .leading, spacing: 12) {
-          scopeFilter(document)
-          HStack(alignment: .top, spacing: 16) {
-            kindFilter(document)
-            periodFilter
-          }
+          kindFilter(document)
+          periodFilter
         }
       }
     }

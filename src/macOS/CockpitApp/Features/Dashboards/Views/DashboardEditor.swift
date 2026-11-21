@@ -90,7 +90,7 @@ package struct DashboardEditor: View {
         }
         Button(L10n.text("Cancel"), action: onClose).keyboardShortcut(.cancelAction)
         Button(L10n.text("Save"), action: save)
-          .buttonStyle(.borderedProminent)
+          .cockpitProminentButtonStyle()
           .keyboardShortcut("s", modifiers: .command)
           .disabled(hidesFinancialValues)
           .accessibilityIdentifier("dashboard-editor-save")

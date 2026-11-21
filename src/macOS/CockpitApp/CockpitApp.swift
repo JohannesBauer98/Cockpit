@@ -18,6 +18,7 @@ private struct CockpitApp: App {
   @StateObject private var walkthrough: WalkthroughCoordinator
   @StateObject private var sidebarPreferences = SidebarPreferences.live()
   @FocusedValue(\.customizeSidebar) private var customizeSidebar
+  @FocusedValue(\.openBookingImport) private var openBookingImport
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
 
@@ -41,6 +42,7 @@ private struct CockpitApp: App {
         .onAppear { appDelegate.attach(model) }
     }
     .defaultSize(width: 1360, height: 900)
+    .windowToolbarStyle(.unified)
     .commands {
       CommandGroup(replacing: .newItem) {
         Group {
@@ -52,9 +54,13 @@ private struct CockpitApp: App {
           Button(L10n.text("Close Portfolio File"), action: model.closeDatabase).disabled(
             !model.databaseReady)
           Divider()
-          Button(L10n.text("Import PP XML …"), action: model.chooseImport).keyboardShortcut(
-            "i", modifiers: [.command, .shift]
-          ).disabled(!model.databaseReady)
+          Menu(L10n.text("Import", key: "menu.import")) {
+            Button(L10n.text("Transactions …")) { openBookingImport?() }
+              .disabled(openBookingImport == nil)
+            Button(L10n.text("Import PP XML …"), action: model.chooseImport).keyboardShortcut(
+              "i", modifiers: [.command, .shift]
+            )
+          }.disabled(!model.databaseReady)
           Button(L10n.text("Export PP XML …"), action: model.chooseExport).keyboardShortcut(
             "e", modifiers: [.command, .shift]
           ).disabled(!model.databaseReady)

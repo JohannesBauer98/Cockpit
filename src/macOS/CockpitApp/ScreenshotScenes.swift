@@ -5,6 +5,7 @@ import DesignSystem
 import FeatureBookings
 import FeatureAccounts
 import FeatureAllocation
+import FeatureImports
 import FeatureWalkthrough
 import PortfolioIO
 import PortfolioMarketData
@@ -19,7 +20,8 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
-      let narrow = ["walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
+      if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
+      let narrow = ["overview-narrow", "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark"].contains(id)
       return NSSize(
         width: narrow ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
         height: narrow ? 700 : id.hasPrefix("allocation-comparison") ? 1300
@@ -36,11 +38,17 @@ import SwiftUI
        Scene(id: "walkthrough-finish-privacy", section: nil),
        Scene(id: "walkthrough-analysis-dark", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
-    + [Scene(id: "security-detail", section: .securities),
+    + [Scene(id: "overview-dark", section: .overview),
+       Scene(id: "overview-narrow", section: .overview),
+       Scene(id: "overview-wide", section: .overview),
+       Scene(id: "overview-privacy", section: .overview),
+       Scene(id: "security-detail", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview),
+       Scene(id: "transaction-import-sheet", section: .overview),
+       Scene(id: "plans-table", section: .plans),
        Scene(id: "index-currency-repair", section: .securities)]
     + ["booking-purchase", "booking-purchase-dark", "booking-purchase-privacy", "booking-sale", "booking-deposit", "transactions-scope"].map {
       Scene(id: $0, section: .transactions)
@@ -121,6 +129,15 @@ import SwiftUI
       let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("src/reference/fixtures/synthetic.xml")
       var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      if scene.id == "plans-table", let account = document.accounts.first {
+        // Exercise enough native rows to exceed the default table height cap.
+        document.plans = (1...14).map { index in
+          InvestmentPlan(
+            id: "screenshot-plan-\(index)", name: "Example plan \(index)", accountId: account.id,
+            start: "2025-01-15", interval: index.isMultiple(of: 2) ? 1 : 3,
+            amount: "\(index * 50).00", type: "DEPOSIT")
+        }
+      }
       if scene.id.hasPrefix("booking-") {
         // Archived entries precede active ones to exercise transaction-entry defaults.
         document.accounts.insert(
@@ -287,6 +304,13 @@ import SwiftUI
         screenshotLedgerDetail: scene.id.hasPrefix("portfolio-")
           ? document.portfolios.first.map { .portfolio($0.id) } : nil)
         .overlay {
+          if scene.id == "transaction-import-sheet" {
+            Color.black.opacity(0.18)
+            BookingImportPanel(model: model, kind: .csv, close: {})
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
           if scene.id == "security-discovery" || scene.id == "security-new" {
             Color.black.opacity(0.18)
             Group {
@@ -320,7 +344,9 @@ import SwiftUI
                 type: scene.id == "booking-deposit" ? "DEPOSIT" : scene.id == "booking-sale" ? "SELL" : "BUY",
                 securityId: document.securities.first(where: { $0.currency == "EUR" })?.id),
               session: EditorSession(document: DocumentStamp(model)), model: model,
-              initialDraft: BookingEditorDraft(date: "2025-06-30", time: "09:30", shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
+              initialDraft: BookingEditorDraft(
+                date: "2025-06-30", time: scene.id == "booking-deposit" ? "" : "09:30",
+                shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
               .environment(\.assetVisibility, .all)
               .environment(\.hidesFinancialValues, hidesValues)
               .tint(WorkbenchStyle.accent)
@@ -337,7 +363,7 @@ import SwiftUI
                 Spacer()
               }
               Spacer()
-            }.padding(.leading, 280).padding(.top, 290)
+            }.padding(.leading, 280).padding(.top, 254)
           }
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)

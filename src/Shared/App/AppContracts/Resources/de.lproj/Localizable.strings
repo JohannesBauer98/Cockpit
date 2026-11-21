@@ -686,6 +686,7 @@
 "Import securities, accounts, portfolios, transactions and settings from a PP XML file." = "Wertpapiere, Konten, Depots, Buchungen und Einstellungen aus einer PP-XML-Datei übernehmen.";
 "Import transactions" = "Buchungen importieren";
 "Import" = "Übernahme";
+"menu.import" = "Import";
 "Imported Colour Scheme" = "Importiertes Farbschema";
 "Imported Element" = "Importiertes Element";
 "Imported Period" = "Importierter Zeitraum";
@@ -1515,6 +1516,7 @@
 "Transaction type" = "Buchungsart";
 "Transaction" = "Buchung";
 "Transactions & Import" = "Buchungen & Import";
+"Transactions …" = "Buchungen …";
 "Transactions exported: %@" = "%@ Buchungen exportiert";
 "Transactions imported: %@" = "%@ Buchungen importiert";
 "Transactions or investment plans use this portfolio." = "Das Depot wird in Buchungen oder Sparplänen verwendet.";

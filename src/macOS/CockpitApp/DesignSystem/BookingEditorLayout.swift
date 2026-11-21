@@ -52,6 +52,7 @@ struct BookingEditorLayout<Content: View>: View {
   var width: CGFloat = 900
   @ViewBuilder var content: () -> Content
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var measuredContentHeight: CGFloat? = nil
 
   var body: some View {
     VStack(spacing: 0) {
@@ -70,9 +71,12 @@ struct BookingEditorLayout<Content: View>: View {
       } else {
         ScrollView {
           content().padding(.horizontal, 24).padding(.bottom, 18)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+              measuredContentHeight = $0
+            }
         }
         .textFieldStyle(.roundedBorder).controlSize(.large)
-        .frame(height: contentHeight)
+        .frame(height: min(measuredContentHeight ?? contentHeight, contentHeight))
         if let message = error ?? validation {
           Label(message, systemImage: error == nil ? "info.circle" : "exclamationmark.circle")
             .font(.subheadline).foregroundStyle(error == nil ? .secondary : WorkbenchStyle.negative)
@@ -94,7 +98,7 @@ struct BookingEditorLayout<Content: View>: View {
         Spacer()
         Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction)
-          .buttonStyle(.borderedProminent).tint(WorkbenchStyle.accent)
+          .cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
           .disabled(validation != nil || hidesFinancialValues)
       }.controlSize(.large).padding(20)
     }

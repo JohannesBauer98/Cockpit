@@ -23,7 +23,7 @@ package struct WatchlistsPage: View {
           editing = EditableItem(row: nil)
         } label: {
           Label(L10n.text("Add watchlist"), systemImage: "plus")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       }
       QuoteUpdateProgress(model: model)
       if lists.isEmpty {
@@ -348,6 +348,7 @@ package struct PlansPage: View {
           table
         }
       }
+      .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
     }
     .sheet(item: $editor) { item in PlanSheet(row: item.row, model: model) }
     .sheet(item: $schedule) { row in ScheduleSheet(row: row, model: model) }
@@ -358,38 +359,24 @@ package struct PlansPage: View {
       editor = EditableItem(row: nil)
     } label: {
       Label(L10n.text("Add investment plan"), systemImage: "plus")
-    }.buttonStyle(.borderedProminent)
+    }.cockpitProminentButtonStyle()
   }
 
   private var table: some View {
-    SortableTable(model.document.plans) { sort in
+    let plans = model.document.plans
+    return SortableTable(plans) { sort in
       TableColumn(L10n.text("Investment plan"), sortUsing: sort.text("plan", { $0.name })) { row in
-        Button {
-          schedule = row
-        } label: {
-          VStack(alignment: .leading, spacing: 2) {
-            Text(row.name).fontWeight(.medium).lineLimit(1)
-            Text(
-              planTypes.first { $0.0 == (row.type ?? "PURCHASE_OR_DELIVERY") }?.1
-                ?? row.type ?? "—"
-            ).font(.caption2).foregroundStyle(.secondary)
-          }
-        }.buttonStyle(.plain)
+        planName(row)
       }.width(min: 130, ideal: 210)
       TableColumn(L10n.text("Start date"), sortUsing: sort.text("start", { $0.start })) { row in
         Text(WorkbenchFormat.dayLabel(row.start))
-      }.width(
-        min: 74, ideal: 92)
+      }.width(min: 74, ideal: 92)
       TableColumn(
-        L10n.text("Interval"),
-        sortUsing: sort.number(
-          "interval",
-          { $0.interval > 100 ? Double($0.interval - 100) * 7 : Double($0.interval) * 365.25 / 12 })
+        L10n.text("Interval"), sortUsing: sort.number("interval", intervalDays)
       ) { row in
-        Text(
-          row.interval > 100
-            ? L10n.text("Every %@ wk.", String(row.interval - 100))
-            : L10n.text("Every %@ mo.", String(row.interval)))
+        Text(row.interval > 100
+          ? L10n.text("Every %@ wk.", String(row.interval - 100))
+          : L10n.text("Every %@ mo.", String(row.interval)))
       }.width(min: 69, ideal: 89)
       TableColumn(L10n.text("Amount"), sortUsing: sort.decimal("amount", { $0.amount })) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
@@ -402,16 +389,31 @@ package struct PlansPage: View {
       }.width(min: 69)
       TableColumn(" ") { row in
         HStack {
-          Button {
-            schedule = row
-          } label: {
-            Image(systemName: "calendar")
-          }.buttonStyle(.borderless).help(L10n.text("Check due dates"))
+          Button { schedule = row } label: { Image(systemName: "calendar") }
+            .buttonStyle(.borderless).help(L10n.text("Check due dates"))
+            .accessibilityLabel(L10n.text("Check due dates"))
           EditButton(label: L10n.text("Edit investment plan")) { editor = EditableItem(row: row) }
         }
       }.width(52)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-      height: tableHeight(model.document.plans.count, rowHeight: 36))
+    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(plans.count, rowHeight: 44, maxHeight: .infinity))
+  }
+
+  private func planName(_ row: InvestmentPlan) -> some View {
+    let type = row.type ?? "PURCHASE_OR_DELIVERY"
+    let typeLabel = planTypes.first { $0.0 == type }?.1 ?? row.type ?? "—"
+    return Button { schedule = row } label: {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(row.name).fontWeight(.medium).lineLimit(1)
+        Text(typeLabel).font(.caption2).foregroundStyle(.secondary)
+      }
+    }
+    .buttonStyle(.plain).help(row.name)
+  }
+
+  private func intervalDays(_ plan: InvestmentPlan) -> Double {
+    plan.interval > 100 ? Double(plan.interval - 100) * 7 : Double(plan.interval) * 365.25 / 12
   }
 
   private func currency(_ row: InvestmentPlan) -> String {

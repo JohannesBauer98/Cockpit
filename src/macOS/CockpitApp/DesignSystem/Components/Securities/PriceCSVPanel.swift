@@ -147,7 +147,7 @@ package struct PriceCSVSheet: View {
         }
         Spacer()
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button(L10n.text("Import quotes"), action: commit).buttonStyle(.borderedProminent)
+        Button(L10n.text("Import quotes"), action: commit).cockpitProminentButtonStyle()
           .keyboardShortcut(
             .defaultAction
           )

@@ -27,7 +27,7 @@ enum PhoneRoute: Hashable {
 
   var title: String {
     switch self {
-    case .home: L10n.text("Cockpit")
+    case .home: L10n.text("Overview")
     case .menu: L10n.text("More")
     case .documents: L10n.text("Portfolios")
     case .create: L10n.text("New portfolio")
@@ -295,7 +295,9 @@ private struct PhoneExportRequest: Identifiable {
         #if os(iOS)
         .scrollDismissesKeyboard(.interactively)
         #endif
-        if model.isReady { bottomBar }
+        .phoneBottomBar {
+          if model.isReady { bottomBar }
+        }
       }
     }
     .allowsHitTesting(model.fileLoad == nil)
@@ -376,11 +378,20 @@ private struct PhoneExportRequest: Identifiable {
       if showsTask {
         VStack(alignment: .leading, spacing: 0) {
           HStack {
-            Button(L10n.text("Cancel"), role: .cancel, action: back)
-              .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
-              .frame(minHeight: 44).accessibilityIdentifier("phone.task.cancel")
+            Button(role: .cancel, action: back) {
+              Text(L10n.text("Cancel"))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
+            .accessibilityIdentifier("phone.task.cancel")
             Spacer(minLength: 0)
-            if model.isReady { privacyButton }
+            if model.isReady {
+              privacyButton
+                .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
+            }
           }
           headerTitle
         }.padding(.bottom, 5)
@@ -389,12 +400,11 @@ private struct PhoneExportRequest: Identifiable {
       }
     }
     .padding(.horizontal, 16).padding(.vertical, 8)
-    .background(PhoneTheme.surface(scheme))
-    .overlay(alignment: .bottom) { Divider() }
   }
 
   private var headerTitle: some View {
-    Text(pageTitle).font(.title2.weight(.bold))
+    let isOverview = renderedRoute == .home || renderedRoute == .section(.overview)
+    return Text(pageTitle).font(isOverview ? .largeTitle.bold() : .title2.bold())
       .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("phone.page.title")
   }
@@ -402,48 +412,76 @@ private struct PhoneExportRequest: Identifiable {
   private var privacyButton: some View {
     Button { hidesFinancialValues.toggle() } label: {
       Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
-        .font(.body.weight(.medium)).frame(width: 44, height: 44)
-        .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+        .font(.system(size: 17, weight: .medium)).frame(width: 44, height: 44)
+        .contentShape(Circle())
     }.buttonStyle(.plain)
       .accessibilityIdentifier("phone.privacy")
       .accessibilityLabel(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
   }
 
-  private var navigationHeader: some View {
-    HStack(spacing: 8) {
-      if path.count > 1 {
-        Button(action: back) {
-          Image(systemName: "chevron.left").font(.body.weight(.semibold))
-            .frame(width: 44, height: 44)
-            .background(Color.primary.opacity(0.055), in: Circle())
-        }.buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
-      } else if renderedRoute == .home || !model.isReady {
-        Image(systemName: "chart.xyaxis.line")
-          .font(.title3.weight(.semibold))
-          .foregroundStyle(PhoneTheme.mint)
-          .frame(width: 44, height: 44)
-          .background(PhoneTheme.ink, in: RoundedRectangle(cornerRadius: 13))
-          .accessibilityHidden(true)
-      }
-      if isSecurityDetail {
-        PhoneSecurityTitle(title: pageTitle).id(pageTitle)
-      } else {
-        VStack(alignment: .leading, spacing: 2) {
-          headerTitle
-          if model.isReady {
-            Text(model.session.projectName).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-          }
+  @ViewBuilder private var navigationHeader: some View {
+    if typeSize.isAccessibilitySize && !isSecurityDetail {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack {
+          leadingControl
+          Spacer(minLength: 0)
+          navigationActions
         }
-        Spacer(minLength: 2)
+        navigationTitle
       }
+    } else {
+      HStack(spacing: 8) {
+        leadingControl
+        if isSecurityDetail {
+          PhoneSecurityTitle(title: pageTitle).id(pageTitle)
+        } else {
+          navigationTitle
+          Spacer(minLength: 2)
+        }
+        navigationActions
+      }
+    }
+  }
+
+  @ViewBuilder private var leadingControl: some View {
+    if path.count > 1 {
+      Button(action: back) {
+        Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold))
+          .frame(width: 44, height: 44)
+          .contentShape(Circle())
+      }
+      .buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
+      .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
+    } else if !model.isReady {
+      Image(systemName: "chart.xyaxis.line")
+        .font(.title3.weight(.semibold))
+        .foregroundStyle(PhoneTheme.mint)
+        .frame(width: 44, height: 44)
+        .background(PhoneTheme.ink, in: RoundedRectangle(cornerRadius: 13))
+        .accessibilityHidden(true)
+    }
+  }
+
+  private var navigationTitle: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      headerTitle
       if model.isReady {
+        Text(model.session.projectName).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+      }
+    }
+  }
+
+  @ViewBuilder private var navigationActions: some View {
+    if model.isReady {
+      HStack(spacing: 0) {
         privacyButton
         Button { push(.search) } label: {
-          Image(systemName: "magnifyingglass").font(.body.weight(.medium))
+          Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .medium))
             .frame(width: 44, height: 44)
-            .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+            .contentShape(Circle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
       }
+      .cockpitGlass(in: Capsule(), fallback: .regularMaterial)
     }
   }
 
@@ -468,11 +506,14 @@ private struct PhoneExportRequest: Identifiable {
       tab(.section(.securities), title: L10n.text("Securities"), icon: "chart.bar.xaxis",
           selected: selectedTab == .section(.securities))
         .accessibilityIdentifier("phone.tab.securities")
-      tab(.menu, title: L10n.text("More"), icon: "square.grid.2x2", selected: selectedTab == .menu)
+      tab(.menu, title: L10n.text("More"), icon: "ellipsis", selected: selectedTab == .menu)
         .accessibilityIdentifier("phone.tab.more")
-    }.padding(.horizontal, 8).padding(.vertical, 6)
-      .background(PhoneTheme.surface(scheme))
-      .overlay(alignment: .top) { Divider() }
+    }
+    .padding(4)
+    .cockpitGlass(in: Capsule(), fallback: .regularMaterial)
+    .frame(maxWidth: 550)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 5)
   }
 
   private func tab(_ target: PhoneRoute, title: String, icon: String, selected: Bool) -> some View {
@@ -487,10 +528,19 @@ private struct PhoneExportRequest: Identifiable {
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
           .multilineTextAlignment(.center)
           .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-          .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.82)
+          .minimumScaleFactor(0.82)
+          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       }.foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
-        .frame(maxWidth: .infinity, minHeight: 49).contentShape(Rectangle())
-    }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, minHeight: 49)
+        .background(
+          selected ? PhoneTheme.accent(scheme).opacity(scheme == .dark ? 0.19 : 0.13) : .clear,
+          in: Capsule())
+        .contentShape(Capsule())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(title)
+    .accessibilityAddTraits(selected ? .isSelected : [])
   }
 
   private func push(_ target: PhoneRoute) {

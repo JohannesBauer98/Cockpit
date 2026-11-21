@@ -92,7 +92,7 @@ package struct RebalancingPanel: View {
             calculate(included)
           } label: {
             Label(L10n.text("Calculate Rebalancing"), systemImage: "arrow.left.arrow.right")
-          }.buttonStyle(.borderedProminent)
+          }.cockpitProminentButtonStyle()
             .disabled(activeRequest != nil || included.isEmpty || hidesFinancialValues)
           if activeRequest != nil {
             ProgressView().controlSize(.small).accessibilityLabel(

@@ -27,7 +27,7 @@ package struct TransferPage: View {
           )
         ) {
           Button(L10n.text("Choose XML file …"), action: model.chooseImport)
-            .buttonStyle(.borderedProminent)
+            .cockpitProminentButtonStyle()
         }
         DataWarnings(title: L10n.text("Import notes"), messages: model.document.warnings)
       }.padding(WorkbenchStyle.panelInset)
@@ -242,8 +242,10 @@ package struct BookingImportPanel: View {
   @Environment(\.guidanceInteraction) private var guidanceInteraction
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   private let initialTargets: BookingImportTargets?
   private let project: UUID
+  private let close: (() -> Void)?
   @AppStorage("bookingCSVPresetsV1") private var storedCSVPresets = Data()
   @State private var presetName = ""
   @State private var options: BookingImportOptions
@@ -259,11 +261,12 @@ package struct BookingImportPanel: View {
   package init(
     model: FeatureModel, kind: ImportKind = .csv,
     initialTargets: BookingImportTargets? = nil,
-    project: UUID? = nil
+    project: UUID? = nil, close: (() -> Void)? = nil
   ) {
     self.model = model
     self.initialTargets = initialTargets
     self.project = project ?? model.documentIdentity
+    self.close = close
     let options = BookingImportOptions(
       kind: kind, account: initialTargets?.accountId ?? "",
       portfolio: initialTargets?.portfolioId ?? "")
@@ -281,37 +284,39 @@ package struct BookingImportPanel: View {
 
   private var usesFlexDestinations: Bool { options.kind == .flex && !flexSources.isEmpty }
 
+  private var canConfigureImport: Bool {
+    !model.document.accounts.isEmpty || (options.kind == .csv && !model.document.portfolios.isEmpty)
+  }
+
   package var body: some View {
     let request = pdfRequest
-    Panel {
-      VStack(alignment: .leading, spacing: 14) {
-        PanelTitle(
-          L10n.text("Import transactions"),
-          L10n.text("PDF statements, transaction CSVs and Flex reports"))
-        HStack {
-          Picker(L10n.text("File format"), selection: $options.kind) {
-            ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
-              Text($0.title).tag($0)
+    Group {
+      if close != nil {
+        VStack(alignment: .leading, spacing: 0) {
+          importTitle.padding(WorkbenchStyle.panelInset)
+          Divider()
+          ScrollView {
+            importChoices.padding(WorkbenchStyle.panelInset)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }.frame(minHeight: 200, idealHeight: 350, maxHeight: 450)
+          Divider()
+          importActions.padding(WorkbenchStyle.panelInset)
+        }
+        .frame(width: 720)
+        .background(WorkbenchStyle.panel)
+      } else {
+        Panel {
+          VStack(alignment: .leading, spacing: 14) {
+            importTitle
+            importChoices
+            if canConfigureImport && !hidesFinancialValues {
+              Divider()
+              importActions
             }
           }
-          .frame(maxWidth: 330)
-          .disabled(loading || pdfRequest != nil)
-          .guidanceTarget("imports")
-          Spacer(minLength: 0)
+          .padding(WorkbenchStyle.panelInset)
         }
-        if model.document.accounts.isEmpty
-          && !(options.kind == .csv && !model.document.portfolios.isEmpty)
-        {
-          ActionLine(
-            symbol: "building.columns", title: L10n.text("Create a destination account"),
-            detail: L10n.text("Import requires an account in the transaction currency.")
-          ) {
-            Button(L10n.text("Go to Accounts & Portfolios")) { model.selection = .accounts }
-          }
-        } else {
-          FinancialContent { importForm }
-        }
-      }.padding(WorkbenchStyle.panelInset)
+      }
     }
     .sheet(item: $preview) { item in
       FinancialPreview {
@@ -335,6 +340,38 @@ package struct BookingImportPanel: View {
       error = nil
     }
     .trackPortfolioDraft(!urls.isEmpty || options != committedOptions, in: model)
+  }
+
+  private var importTitle: some View {
+    PanelTitle(
+      L10n.text("Import transactions"),
+      L10n.text("PDF statements, transaction CSVs and Flex reports"))
+  }
+
+  private var importChoices: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      Picker(L10n.text("File format"), selection: $options.kind) {
+        ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
+          Text($0.title).tag($0)
+        }
+      }
+      .frame(maxWidth: 330)
+      .disabled(loading || pdfRequest != nil)
+      .guidanceTarget("imports")
+      if canConfigureImport {
+        FinancialContent { importForm }
+      } else {
+        ActionLine(
+          symbol: "building.columns", title: L10n.text("Create a destination account"),
+          detail: L10n.text("Import requires an account in the transaction currency.")
+        ) {
+          Button(L10n.text("Go to Accounts & Portfolios")) {
+            close?()
+            model.selection = .accounts
+          }
+        }
+      }
+    }
   }
 
   private var importForm: some View {
@@ -474,27 +511,36 @@ package struct BookingImportPanel: View {
           csvPresetControls
         }.disabled(loading)
       }
-      Divider()
-      HStack {
+    }
+  }
+
+  private var importActions: some View {
+    HStack {
+      if canConfigureImport && !hidesFinancialValues {
         if loading || pdfRequest != nil { ProgressView().controlSize(.small) }
         if let request = pdfRequest {
           Text(L10n.text("Reviewing %@ PDF files …", String(request.urls.count)))
             .font(.caption).foregroundStyle(.secondary)
-          Button(L10n.text("Cancel")) { pdfRequest = nil }
+          if close == nil { Button(L10n.text("Cancel")) { pdfRequest = nil } }
         }
         if let error {
           Label(error, systemImage: "exclamationmark.circle")
             .foregroundStyle(WorkbenchStyle.negative).font(.subheadline)
         }
-        Spacer()
+      }
+      Spacer()
+      if let close {
+        Button(L10n.text("Cancel"), role: .cancel, action: close).keyboardShortcut(.cancelAction)
+      }
+      if canConfigureImport && !hidesFinancialValues {
         Button(action: analyze) {
           Label(L10n.text("Create import preview"), systemImage: "doc.text.magnifyingglass")
         }
-        .buttonStyle(.borderedProminent)
+        .cockpitProminentButtonStyle()
         .disabled(
-          urls.isEmpty
+          !hasCurrentProject || urls.isEmpty
             || (!usesCSVNamedDestinations && !usesFlexDestinations && options.account.isEmpty
-              && !(kind == .csv && !options.portfolio.isEmpty))
+              && !(options.kind == .csv && !options.portfolio.isEmpty))
             || loading || pdfRequest != nil)
       }
     }

@@ -18,6 +18,28 @@ Pass new English display strings through `L10n.text` and add German translations
 
 The privacy toggle masks absolute balances and amounts across windows. Relative charts can remain visible without amount axes or absolute tooltips. Editors with masked financial inputs cannot save. Exports retain the original values.
 
+## Liquid Glass
+
+Use Apple's Liquid Glass for navigation, compact contextual controls and
+primary actions. Keep report panels, charts, tables and form fields on solid
+surfaces. Use `cockpitGlass` for custom navigation surfaces and
+`cockpitProminentButtonStyle` for emphasized actions in both targets. The
+modifiers use the system glass material with an SDK and OS version of 26 or
+later. The deployment targets remain macOS 14 and iOS 17, with standard
+materials and bordered prominence available as fallbacks.
+
+| Area | Where the design applies |
+| --- | --- |
+| Mac workbench | `RootView` uses the native split-view sidebar and unified window toolbar. Use a single solid background across the detail column and group report controls separately from global search, quote status and privacy. All 15 sections and their detail views use this workbench. `PageTitle`, `ContextPageTitle`, `Panel` and `MetricCard` provide the content styling. |
+| iPhone navigation | `PhoneRootView` uses the same glass controls for the header and four-tab bar across primary pages, More destinations and pushed details. Use its safe-area bar for the floating tabs. Long localized page titles can move to their own row at accessibility text sizes. Security titles retain their fixed control positions. |
+| File chooser, search and help | Use the platform page and panel components for portfolio selection, new portfolios, loading and search. Guided help keeps its contextual placement and uses shared action styling. File pickers, alerts and external sign-in use their system presentations. |
+| Editors and import review | Use `SheetLayout` or the feature editor on Mac and `PhoneCard` and `PhoneAction` on iPhone. `PhoneTaskLayout` keeps save and import actions above the bottom safe area. The task header provides Cancel and replaces the tab bar for booking and import-review routes. |
+
+Use the [workflow inventory](workflow-coverage.md) for the section and detail
+routes on both platforms. The existing section scenes and the overview, menu,
+booking and privacy variants provide entry points for the
+[manual screenshot workflow](screenshots.md).
+
 ## Common patterns
 
 - **Charts:** Use [AppCharts](../../src/Shared/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. The iPhone overview also follows a horizontal drag and keeps the last selected point when the finger lifts. Use the directional chart overlay so vertical swipes continue to scroll the page. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
@@ -28,8 +50,10 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
-- **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a wide transaction sheet with details and settlement side by side, an optional note, live validation, and a persistent Cancel/Save footer. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
-- **Journal scope:** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation, mark the selected row with a check, and preserve existing scope and visibility semantics. Place search above the scope, transaction-type, and period filters.
+- **Transaction entry.** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a compact cash sheet and a wider trade sheet with details and settlement side by side. On Mac, put the optional time field beside the date and show the optional note below the main fields. On iPhone, use the Additional details disclosure for optional time and note to save vertical space. Keep validation and the Cancel/Save footer visible when the form scrolls. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
+- **Journal scope.** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation, mark the selected row with a check, and preserve existing scope and visibility semantics. On Mac, put search directly above the table after the filters and selection controls. On iPhone, use the existing search and add-action row in the list header.
+- **Transaction import.** In the Mac File menu, open `BookingImportPanel` as a sheet via Import → Transactions. Reuse the same format, destination and preview flow as Import & Export, with preview and commit as separate actions. iPhone uses the corresponding import screens under More → Import & Export because it has no File menu.
+- **Investment plans.** On Mac, use `SortableTable` with alternating native row backgrounds. Size the table for all its rows and clip the panel content to the panel corner radius. The plan listing scrolls with the page on both platforms.
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
 

@@ -95,7 +95,7 @@ package struct PDFImportPreviewSheet: View {
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button(L10n.text("Import transactions", key: "import.applyTransactions"), action: save)
           .keyboardShortcut(.defaultAction)
-          .buttonStyle(.borderedProminent).disabled(stale || !review.canImport)
+          .cockpitProminentButtonStyle().disabled(stale || !review.canImport)
       }
     }.padding(WorkbenchStyle.panelInset).frame(width: 870)
   }

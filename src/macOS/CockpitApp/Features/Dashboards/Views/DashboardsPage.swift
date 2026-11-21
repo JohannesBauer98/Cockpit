@@ -96,7 +96,7 @@ package struct DashboardsPage: View {
         }
         Button { editor = EditableItem(row: nil) } label: {
           Label(L10n.text("Add Dashboard"), systemImage: "plus")
-        }.buttonStyle(.borderedProminent)
+        }.cockpitProminentButtonStyle()
       }
       Panel {
         EmptyPanel(

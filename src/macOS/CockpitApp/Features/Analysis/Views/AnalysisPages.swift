@@ -81,7 +81,7 @@ package struct PerformancePage: View {
         MetricCard(
           title: L10n.text("Internal Rate of Return"),
           value: WorkbenchFormat.percent(overview?.irr, signed: true),
-          detail: L10n.text("Money-Weighted Return"), symbol: "chart.xyaxis.line", featured: true,
+          detail: L10n.text("Money-Weighted Return"), symbol: "chart.xyaxis.line",
           masksValue: false)
         MetricCard(
           title: L10n.text("Time-Weighted Rate of Return"),
