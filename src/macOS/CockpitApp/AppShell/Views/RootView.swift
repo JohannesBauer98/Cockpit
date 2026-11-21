@@ -204,6 +204,9 @@ struct RootView: View {
         }
       }
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      .clipped()
+      .background(WorkbenchStyle.panel)
       .background {
         SidebarSplitWidth(width: sidebarWidth, resized: setSidebarWidth)
           .frame(width: 0, height: 0)
@@ -227,6 +230,7 @@ struct RootView: View {
         }
       }
       .id(model.selection == .accounts ? ledgerDetail : nil)
+      .clipped()
       .background(WorkbenchStyle.background)
       .overlay(alignment: .topTrailing) {
         if screenshotQuoteWarnings {
@@ -238,6 +242,9 @@ struct RootView: View {
         }
       }
       .toolbar { toolbar }
+      // A tracking separator has a wider background than the thin split divider.
+      // Continue the column backgrounds into the titlebar to keep their edges aligned.
+      .toolbarBackground(.hidden, for: .windowToolbar)
       .navigationTitle(model.projectName)
       .navigationSubtitle(model.selection.title)
     }
@@ -269,7 +276,9 @@ struct RootView: View {
         Text("Cockpit").font(.system(size: 16, weight: .semibold))
         Text(L10n.text("Portfolio Management")).font(.caption).foregroundStyle(.secondary)
       }
-      Spacer()
+      .lineLimit(1)
+      .truncationMode(.tail)
+      Spacer(minLength: 0)
     }.padding(.horizontal, 14).padding(.vertical, 10)
   }
 
@@ -351,9 +360,6 @@ struct RootView: View {
       }
       #endif
       ToolbarItemGroup(placement: .automatic) {
-        if model.selection == .overview {
-          ReportScopePicker(model: model).pickerStyle(.menu).labelsHidden()
-        }
         sectionToolbar
       }
     }
