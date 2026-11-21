@@ -80,7 +80,7 @@ import SwiftUI
           Image(systemName: "battery.100percent")
         }.padding(.horizontal, 24).frame(height: 42)
           .background(PhoneTheme.surface(scheme)).accessibilityHidden(true)
-        PhoneRootView(preview: model, route: route, kind: kind)
+        PhoneRootView(preview: model, route: route, kind: kind, sceneID: id)
         Capsule().fill(Color.primary.opacity(0.8)).frame(width: 122, height: 4)
           .frame(maxWidth: .infinity, minHeight: 17)
           .background(PhoneTheme.surface(scheme)).accessibilityHidden(true)

@@ -7,59 +7,33 @@ import SwiftUI
 package struct ReportScopePicker: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @State private var presented = false
 
   package var body: some View {
     let document = model.document
-    let labels = BookingImportLabels(document)
     let portfolios = visibility.portfolios(in: document)
     let accounts = visibility.accounts(in: document)
-    let hiddenSelection: Bool =
-      switch model.reportScopeSelection {
-      case .portfolio(let id): !portfolios.contains { $0.id == id }
-      case .account(let id): !accounts.contains { $0.id == id }
-      case .client, .group: false
+    let selection = model.reportScopeSelection
+    let hiddenSelection: Bool = switch selection {
+    case .portfolio(let id): !portfolios.contains { $0.id == id }
+    case .account(let id): !accounts.contains { $0.id == id }
+    case .client, .group: false
+    }
+    if !document.accounts.isEmpty || !document.portfolios.isEmpty || document.portfolioGroups?.isEmpty == false {
+      let effective = hiddenSelection ? ReportScopeSelection.client : selection
+      let choices = ReportScopeMenu.choices(document: document, accounts: accounts, portfolios: portfolios)
+      let selected = choices.first { $0.id == effective } ?? choices[0]
+      Button { presented = true } label: {
+        SelectionFieldLabel(title: selected.title, symbol: selected.symbol, active: effective != .client)
       }
-    if !document.accounts.isEmpty || !document.portfolios.isEmpty {
-      Picker(
-        L10n.text("Reporting Scope"),
-        selection: Binding(
-          get: { hiddenSelection ? .client : model.reportScopeSelection },
-          set: { model.reportScopeSelection = $0 })
-      ) {
-        Text(L10n.text("Entire Portfolio")).tag(ReportScopeSelection.client)
-        if let groups = document.portfolioGroups, !groups.isEmpty {
-          Section(L10n.text("Account Groups")) {
-            ForEach(groups) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
-          }
-        }
-        if !portfolios.isEmpty {
-          Section(L10n.text("Portfolios with Reference Accounts")) {
-            ForEach(portfolios) {
-              Text(
-                L10n.text(
-                  "Portfolio · %@",
-                  String(describing: assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))
-                )
-              )
-              .tag(ReportScopeSelection.portfolio($0.id))
-            }
-          }
-        }
-        if !accounts.isEmpty {
-          Section(L10n.text("Accounts")) {
-            ForEach(accounts) {
-              Text(
-                L10n.text(
-                  "Account · %@",
-                  String(describing: assetStatusLabel(labels.account($0.id), retired: $0.retired))
-                )
-              )
-              .tag(ReportScopeSelection.account($0.id))
-            }
-          }
-        }
+      .buttonStyle(.plain)
+      .frame(minWidth: 165, idealWidth: 220, maxWidth: 250)
+      .help(selected.title)
+      .accessibilityLabel(L10n.text("Reporting Scope"))
+      .accessibilityValue(selected.title + ", " + selected.detail)
+      .popover(isPresented: $presented, arrowEdge: .bottom) {
+        ReportScopeMenu(document: document, scope: $model.reportScopeSelection) { presented = false }
       }
-      .frame(maxWidth: 280)
       .onChange(of: hiddenSelection, initial: true) { _, hidden in
         if hidden { model.reportScopeSelection = .client }
       }
@@ -71,27 +45,130 @@ package struct ReportScopePicker: View {
   }
 }
 
+package struct ReportScopeMenu: View {
+  private let document: PortfolioDocument
+  @Binding private var scope: ReportScopeSelection
+  private let onSelect: () -> Void
+  @Environment(\.assetVisibility) private var visibility
+  @FocusState private var searchFocused: Bool
+  @State private var search = ""
+  @State private var category: Category = .all
+
+  fileprivate enum Category: CaseIterable, Hashable {
+    case all, accounts, portfolios, groups
+
+    var filterTitle: String {
+      switch self {
+      case .all: L10n.text("All")
+      case .portfolios: L10n.text("Portfolios")
+      default: title
+      }
+    }
+
+    var title: String {
+      switch self {
+      case .all: L10n.text("Entire Portfolio")
+      case .accounts: L10n.text("Accounts")
+      case .portfolios: L10n.text("Portfolios with Reference Accounts")
+      case .groups: L10n.text("Account Groups")
+      }
+    }
+  }
+
+  fileprivate struct Choice: Identifiable {
+    let id: ReportScopeSelection
+    let title: String
+    let detail: String
+    let symbol: String
+    fileprivate let category: Category
+  }
+
+  fileprivate static func choices(
+    document: PortfolioDocument, accounts: [Account], portfolios: [Portfolio]
+  ) -> [Choice] {
+    let labels = BookingImportLabels(document)
+    let entire = Choice(id: .client, title: L10n.text("Entire Portfolio"), detail: L10n.text("Reporting Scope"),
+      symbol: "square.grid.2x2", category: .all)
+    let accountChoices = accounts.map {
+      Choice(id: .account($0.id), title: labels.account($0.id),
+        detail: assetStatusLabel(L10n.text("Account"), retired: $0.retired),
+        symbol: "building.columns", category: .accounts)
+    }
+    let portfolioChoices = portfolios.map {
+      Choice(id: .portfolio($0.id), title: labels.portfolio($0.id),
+        detail: assetStatusLabel(L10n.text("Portfolio with Reference Account"), retired: $0.retired),
+        symbol: "briefcase", category: .portfolios)
+    }
+    let groupChoices = (document.portfolioGroups ?? []).map {
+      Choice(id: .group($0.id), title: $0.name, detail: L10n.text("Account Group"),
+        symbol: "folder", category: .groups)
+    }
+    return [entire] + accountChoices + portfolioChoices + groupChoices
+  }
+
+  package init(
+    document: PortfolioDocument, scope: Binding<ReportScopeSelection>,
+    onSelect: @escaping () -> Void = {}
+  ) {
+    self.document = document
+    _scope = scope
+    self.onSelect = onSelect
+  }
+
+  package var body: some View {
+    let options = Self.choices(document: document, accounts: visibility.accounts(in: document),
+      portfolios: visibility.portfolios(in: document))
+    let query = WorkbenchFormat.trimmed(search)
+    let matches = options.filter {
+      (category == .all || $0.category == category)
+        && (query.isEmpty || "\($0.title) \($0.detail)".localizedStandardContains(query))
+    }
+    let sectionCount = Set(matches.filter { $0.category != .all }.map(\.category)).count
+    let height = min(CGFloat(300), max(CGFloat(90), CGFloat(matches.count * 54 + sectionCount * 26)))
+    SelectionPopover(
+      title: L10n.text("Reporting Scope"), listHeight: height,
+      emptyMessage: matches.isEmpty ? L10n.text("No matching accounts or portfolios") : nil
+    ) {
+      TextField(L10n.text("Search accounts or portfolios …"), text: $search)
+        .focused($searchFocused)
+    } filters: {
+      Picker(L10n.text("Type"), selection: $category) {
+        ForEach(Category.allCases.filter { section in
+          section != .groups || options.contains { $0.category == .groups }
+        }, id: \.self) { Text($0.filterTitle).tag($0) }
+      }.pickerStyle(.segmented).labelsHidden()
+    } rows: {
+      ForEach(Category.allCases, id: \.self) { category in
+        let choices = matches.filter { $0.category == category }
+        if !choices.isEmpty {
+          if category != .all { SelectionGroupHeading(category.title) }
+          ForEach(choices) { choice in
+            SelectionOptionRow(title: choice.title, detail: choice.detail, symbol: choice.symbol,
+              selected: choice.id == scope, action: {
+                scope = choice.id
+                onSelect()
+              }) { EmptyView() }
+          }
+        }
+      }
+    } footer: {
+      EmptyView()
+    }
+    .defaultFocus($searchFocused, true)
+  }
+}
+
 package struct PeriodPicker: View {
   @ObservedObject package var model: FeatureModel
 
   package var body: some View {
-    VStack(alignment: .trailing, spacing: 5) {
-      Picker(L10n.text("Period"), selection: $model.period) {
-        Text(L10n.text("1M")).tag(ReportPeriod.month)
-        Text(L10n.text("3M")).tag(ReportPeriod.quarter)
-        Text(L10n.text("YTD")).tag(ReportPeriod.yearToDate)
-        Text(L10n.text("1Y")).tag(ReportPeriod.year)
-        Text(ReportPeriod.all.title).tag(ReportPeriod.all)
-        Text(L10n.text("Custom")).tag(ReportPeriod.custom)
-      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 333)
-      if model.period == .custom {
-        DatePicker(
-          L10n.text("From"), selection: $model.customStartDate, in: ...model.valuationDate,
-          displayedComponents: .date
-        )
-        .help(L10n.text("The first day of the custom reporting period"))
-      }
+    ChartPeriodControl(
+      period: $model.period, dates: min(model.customStartDate, model.valuationDate)...model.valuationDate
+    ) { dates in
+      model.valuationDate = dates.upperBound
+      model.customStartDate = dates.lowerBound
     }
+    .accessibilityIdentifier("report.period")
     .guidanceTarget("period")
   }
 
@@ -101,6 +178,11 @@ package struct PeriodPicker: View {
 }
 
 package struct HoldingsTable: View {
+  package static var loadingColumns: [String] {
+    [L10n.text("Security"), L10n.text("Shares"), L10n.text("Quote"),
+      L10n.text("Market Value"), L10n.text("Capital Gain")]
+  }
+
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var sortOrder: [KeyPathComparator<Item>]?

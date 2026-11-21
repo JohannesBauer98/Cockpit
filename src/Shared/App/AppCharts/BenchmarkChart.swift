@@ -5,6 +5,7 @@ import PortfolioCore
 import SwiftUI
 
 package struct BenchmarkChart: View {
+  package static let plotHeight: CGFloat = 215
   private struct Point: Identifiable {
     let date: Date
     var portfolio: Double?
@@ -99,7 +100,7 @@ package struct BenchmarkChart: View {
         }
         .workbenchDateAxis(spansYears: !calendar.isDate(first, equalTo: last, toGranularity: .year))
         .workbenchValueAxis { WorkbenchFormat.percent($0, fractionDigits: 0...2) }
-        .frame(height: 215)
+        .frame(height: Self.plotHeight)
         .accessibilityLabel(L10n.text("Benchmark and Portfolio Comparison"))
 
         HStack(spacing: 14) {

@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor public struct PhoneCaptureHost: View {
   private struct Scene {
     let token: UUID
+    let id: String
     let model: PhoneModel
     let route: PhoneRoute
     let kind: PhoneImportKind
@@ -21,7 +22,7 @@ import SwiftUI
   public var body: some View {
     Group {
       if let scene {
-        PhoneRootView(preview: scene.model, route: scene.route, kind: scene.kind)
+        PhoneRootView(preview: scene.model, route: scene.route, kind: scene.kind, sceneID: scene.id)
           .id(scene.token)
           .preferredColorScheme(scene.scheme)
       } else if let failure {
@@ -54,7 +55,7 @@ import SwiftUI
           do {
             let path = temp.appendingPathComponent("cockpit-preview-" + response, isDirectory: true)
             let (model, route, kind) = try PhonePreviewScenes.make(id, fixture: fixture, directory: path)
-            scene = Scene(token: token, model: model, route: route, kind: kind,
+            scene = Scene(token: token, id: id, model: model, route: route, kind: kind,
                           scheme: id.hasSuffix("-dark") ? .dark : .light, directory: path)
             try await Task.sleep(for: .milliseconds(430))
           } catch {

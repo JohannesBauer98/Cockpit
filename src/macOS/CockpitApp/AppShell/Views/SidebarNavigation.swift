@@ -1,4 +1,3 @@
-import AppKit
 import AppContracts
 import DesignSystem
 import SwiftUI
@@ -7,7 +6,16 @@ private struct CustomizeSidebarKey: FocusedValueKey {
   typealias Value = () -> Void
 }
 
+private struct ToggleSidebarKey: FocusedValueKey {
+  typealias Value = () -> Void
+}
+
 extension FocusedValues {
+  var toggleSidebar: (() -> Void)? {
+    get { self[ToggleSidebarKey.self] }
+    set { self[ToggleSidebarKey.self] = newValue }
+  }
+
   var customizeSidebar: (() -> Void)? {
     get { self[CustomizeSidebarKey.self] }
     set { self[CustomizeSidebarKey.self] = newValue }
@@ -19,6 +27,8 @@ struct SidebarNavigation: View {
   let layout: SidebarLayout
   let expand: (String, Bool) -> Void
   let customize: () -> Void
+  @FocusState private var focusedSection: AppSection?
+  @State private var clickedSection: AppSection?
 
   var body: some View {
     VStack(spacing: 0) {
@@ -28,43 +38,74 @@ struct SidebarNavigation: View {
   }
 
   private var navigationList: some View {
-    List(selection: Binding<AppSection?>(
-      get: { selection },
-      set: { if let section = $0 { selection = section } }
-    )) {
-      ForEach(layout.groups) { group in
-        let visible = group.sections.filter(layout.isVisible)
-        if !visible.isEmpty {
-          Section(isExpanded: Binding(
-            get: { !layout.collapsed.contains(group.id) },
-            set: { expand(group.id, $0) }
-          )) {
-            ForEach(visible) { section in
-              Label(section.title, systemImage: section.icon)
-                .labelStyle(SidebarLabelStyle(isSelected: selection == section))
-                .background {
-                  SidebarSelectionAppearance().frame(width: 0, height: 0)
-                    .accessibilityHidden(true)
-                }
-                .listRowBackground(
-                  RoundedRectangle(cornerRadius: 6)
-                    .fill(selection == section ? WorkbenchStyle.teal.opacity(0.18) : .clear)
-                    .padding(.horizontal, 10)
-                )
-                .help(section.title)
-                .tag(section)
-                .guidanceTarget("section-" + section.rawValue)
+    ScrollViewReader { scroll in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 13) {
+          ForEach(layout.groups) { group in
+            let visible = group.sections.filter(layout.isVisible)
+            if !visible.isEmpty {
+              DisclosureGroup(isExpanded: Binding(
+                get: { !layout.collapsed.contains(group.id) },
+                set: { expand(group.id, $0) }
+              )) {
+                VStack(spacing: 2) {
+                  ForEach(visible) { section in
+                    SidebarActionRow(title: section.title, symbol: section.icon,
+                      isSelected: selection == section) {
+                        clickedSection = section
+                        selection = section
+                      }
+                      .focusable()
+                      .focusEffectDisabled()
+                      .focused($focusedSection, equals: section)
+                      .overlay {
+                        if focusedSection == section && clickedSection != section {
+                          RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                        }
+                      }
+                      .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
+                      .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
+                      .onKeyPress(.return) { activateFromKeyboard(section); return .handled }
+                      .onKeyPress(.space) { activateFromKeyboard(section); return .handled }
+                      .guidanceTarget("section-" + section.rawValue)
+                      .id(section)
+                  }
+                }.padding(.top, 3)
+              } label: {
+                Text(group.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                  .lineLimit(1).truncationMode(.tail).help(group.title)
+                  .accessibilityAddTraits(.isHeader)
+              }
             }
-          } header: {
-            Text(group.title)
-              .lineLimit(1).truncationMode(.tail).help(group.title)
           }
         }
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+      }
+      .clipped()
+      .defaultScrollAnchor(.top)
+      .onChange(of: focusedSection) { previous, section in
+        if clickedSection == previous, clickedSection != section { clickedSection = nil }
+        if let section { scroll.scrollTo(section) }
       }
     }
-    .listStyle(.sidebar)
-    .scrollContentBackground(.hidden)
     .guidanceTarget("navigation")
+  }
+
+  private func moveFocus(by offset: Int) {
+    let visible = layout.groups.filter { !layout.collapsed.contains($0.id) }
+      .flatMap { $0.sections.filter(layout.isVisible) }
+    let next = visible.firstIndex(of: focusedSection ?? selection).map { $0 + offset }
+      ?? (offset > 0 ? 0 : visible.count - 1)
+    guard visible.indices.contains(next) else { return }
+    focusedSection = visible[next]
+    activateFromKeyboard(visible[next])
+  }
+
+  private func activateFromKeyboard(_ section: AppSection) {
+    clickedSection = nil
+    selection = section
   }
 
   private var footer: some View {
@@ -72,14 +113,14 @@ struct SidebarNavigation: View {
       Divider()
         .padding(.horizontal, 5)
         .padding(.bottom, 3)
-      SidebarFooterRow(
+      SidebarActionRow(
         title: AppSection.settings.title, symbol: AppSection.settings.icon,
         isSelected: selection == .settings
       ) {
         selection = .settings
       }
         .guidanceTarget("section-settings")
-      SidebarFooterRow(
+      SidebarActionRow(
         title: L10n.text("Customize Sidebar"), symbol: "rectangle.leftthird.inset.filled",
         isSecondary: true, action: customize)
         .accessibilityIdentifier("sidebar-customize")
@@ -89,56 +130,7 @@ struct SidebarNavigation: View {
   }
 }
 
-private struct SidebarLabelStyle: LabelStyle {
-  let isSelected: Bool
-
-  func makeBody(configuration: Configuration) -> some View {
-    HStack(spacing: 6) {
-      configuration.icon.frame(width: 18)
-        .foregroundStyle(WorkbenchStyle.teal)
-        .accessibilityHidden(true)
-      configuration.title
-        .foregroundStyle(Color.primary)
-        .fontWeight(isSelected ? .semibold : .regular)
-        .lineLimit(1).truncationMode(.tail)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
-
-/// Keeps native list selection and keyboard navigation while SwiftUI draws the green row fill.
-private struct SidebarSelectionAppearance: NSViewRepresentable {
-  func makeNSView(context: Context) -> SelectionView { SelectionView() }
-
-  func updateNSView(_ view: SelectionView, context: Context) {
-    view.updateSelectionAppearance()
-  }
-
-  final class SelectionView: NSView {
-    override func viewDidMoveToWindow() {
-      super.viewDidMoveToWindow()
-      updateSelectionAppearance()
-    }
-
-    func updateSelectionAppearance() {
-      DispatchQueue.main.async { [weak self] in
-        guard let self, self.window != nil else { return }
-        var ancestor = self.superview
-        while let view = ancestor {
-          if let table = view as? NSTableView {
-            if table.selectionHighlightStyle != .none {
-              table.selectionHighlightStyle = .none
-            }
-            return
-          }
-          ancestor = view.superview
-        }
-      }
-    }
-  }
-}
-
-struct SidebarFooterRow: View {
+struct SidebarActionRow: View {
   let title: String
   let symbol: String
   var isSelected = false
@@ -162,7 +154,7 @@ struct SidebarFooterRow: View {
       .frame(maxWidth: .infinity, minHeight: 27, alignment: .leading)
       .padding(.horizontal, 6)
       .background(fill, in: RoundedRectangle(cornerRadius: 6))
-      .contentShape(RoundedRectangle(cornerRadius: 6))
+      .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .help(title)

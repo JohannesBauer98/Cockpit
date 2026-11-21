@@ -6,6 +6,13 @@ bundled public data. Choose **Get started** from the portfolio screen or
 Settings for the walkthrough; with a portfolio open, it can take you directly
 to each screen.
 
+## Review investment plan dates on Mac
+
+Open **Investment Plans** and select a row to see its details. In the
+inspector, set **Dates through** and choose **Check due dates**. Review the
+listed dates before choosing **Generate transactions**. Use **Edit** at the
+top of the inspector to change the plan.
+
 ## Open a copy or link a portfolio
 
 ```mermaid
@@ -82,7 +89,11 @@ Open **More → Dashboards** to create a dashboard, configure its widgets and
 preview changes. Columns keep their saved order and appear one below the
 other on iPhone. Use a widget’s actions to move it within or between columns.
 Saved chart profiles are part of the portfolio: choose an asset profile in a
-dashboard widget or a return profile under **Performance**.
+dashboard widget or a return profile under **Performance**. Open **Chart
+Profiles** to choose the chart type and edit its profiles. The preview reflects
+changes to the series before you save. Use each series' menu to move or remove
+it, and **Add Series** to find additional series or benchmarks. Select
+**Cancel** to discard the draft.
 
 Open the **Performance** tab to see the return chart with its period control,
 followed by time-weighted return and IRR. The Overview remembers the last

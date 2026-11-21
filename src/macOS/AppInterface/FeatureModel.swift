@@ -46,6 +46,8 @@ import PortfolioPersistence
     readActiveDatabaseURL?()
   }
   package var readDatabaseReady: (() -> Bool)?
+  package var readIsOpeningDatabase: (() -> Bool)?
+  package var isOpeningDatabase: Bool { readIsOpeningDatabase?() ?? false }
   package var databaseReady: Bool {
     readDatabaseReady?() ?? false
   }
@@ -243,9 +245,9 @@ import PortfolioPersistence
   package func removeRecentPortfolio(_ entry: RecentPortfolio) {
     handleRemoveRecentPortfolio?(entry)
   }
-  package var handleOpenDatabase: ((URL, RecentPortfolio?) -> Void)?
-  package func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
-    handleOpenDatabase?(url, entry)
+  package var handleOpenDatabase: (@MainActor (URL, RecentPortfolio?) async -> Void)?
+  package func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) async {
+    await handleOpenDatabase?(url, entry)
   }
   package var handleChooseOpenDatabase: (() -> Void)?
   package func chooseOpenDatabase() { handleChooseOpenDatabase?() }

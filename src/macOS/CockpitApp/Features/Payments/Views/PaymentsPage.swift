@@ -12,6 +12,7 @@ package struct PaymentsPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let edit: (PortfolioCore.Transaction) -> Void
   package let onSecurity: (String) -> Void
   @State private var mode: PaymentMode = .earnings
@@ -22,6 +23,8 @@ package struct PaymentsPage: View {
   @State private var cumulative = false
   @State private var previousPage = 0
   @State private var selectedYear: Int?
+  @State private var selectedPeriod: String?
+  @State private var matrixWidth: CGFloat = 700
   @State private var report: PaymentReport?
   @State private var reportOptions: OverviewOptions?
   @State private var completed: AnalysisKey?
@@ -38,7 +41,8 @@ package struct PaymentsPage: View {
   }
 
   private var key: AnalysisKey { AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)") }
-  private var pending: Bool { completed != key }
+  private var pending: Bool { previewsReportLoading || completed != key }
+  private var showsCumulative: Bool { cumulative && grouping != .year }
 
   private enum Presentation: String, CaseIterable, Identifiable {
     case chart = "Verlauf"
@@ -52,10 +56,19 @@ package struct PaymentsPage: View {
     PageTitle(
       title: L10n.text("Payments"),
       subtitle: L10n.text("Income, costs and savings in the selected period.")
-    ) { ReportScopePicker(model: model) }
+    ) {
+      ReportScopePicker(model: model)
+    }
     ViewThatFits(in: .horizontal) {
-      HStack { controls }
-      VStack(alignment: .leading) { controls }
+      HStack(spacing: 8) {
+        controls
+        Spacer(minLength: 8)
+        reportControls
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        controls
+        HStack(spacing: 8) { reportControls }
+      }
     }
     if [.trades, .all].contains(mode) {
       Text(
@@ -65,27 +78,23 @@ package struct PaymentsPage: View {
       )
       .font(.caption).foregroundStyle(.secondary)
     }
-    if !pending, let error {
-      DataWarnings(title: L10n.text("Could Not Calculate Payments"), messages: [error])
-    }
     if pending {
-      Panel {
-        ProgressView(L10n.text("Calculating Payments")).frame(
-          maxWidth: .infinity, minHeight: 125)
+      loadingResults
+    } else if let error {
+      paymentResultPanel {
+        DataWarnings(title: L10n.text("Could Not Calculate Payments"), messages: [error])
       }
     } else if let report, let options = reportOptions, let start = options.from {
       let matrix = presentation(report, from: start, to: options.date)
       DataWarnings(title: L10n.text("Payment Notes"), messages: report.warnings)
       if matrix.totals.isEmpty {
-        Panel {
+        paymentResultPanel {
           EmptyPanel(
-            title: L10n.text("No Payments in This Period"),
-            message: L10n.text(
+            L10n.text("No Payments in This Period"),
+            L10n.text(
               "Choose another payment type, period or reporting scope."),
             symbol: "banknote"
-          ) {
-            if mode.usesGross { displayMenu }
-          }
+          )
         }
       } else {
         results(report, matrix: matrix)
@@ -96,6 +105,55 @@ package struct PaymentsPage: View {
       .onChange(of: grouping) { _, _ in previousPage = 0 }
   }
 
+  @ViewBuilder private var loadingResults: some View {
+    switch view {
+    case .chart:
+      paymentChartPanel {
+        ChartLoadingPlaceholder(height: PaymentsChart.plotHeight(cumulative: showsCumulative),
+          legendItems: showsCumulative ? 2 : 0)
+      }
+    case .matrix:
+      Panel {
+        VStack(alignment: .leading, spacing: 10) {
+          PanelTitle(title: L10n.text("Payment Matrix")) {
+            MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Payment Matrix"))) {
+              displayOptions
+            }
+          }
+          ReportTableLoading(titles: [L10n.text("Asset"), "", "", "", L10n.text("Total", key: "report.sum")],
+            rowCount: 6, rowHeight: 30)
+        }.padding(14)
+      }
+    case .calendar:
+      Panel {
+        VStack(alignment: .leading, spacing: 11) {
+          PanelTitle(title: L10n.text("Payment Calendar"),
+            subtitle: L10n.text("Monthly totals in the selected report")) {
+            HStack {
+              Text(L10n.text("Calendar Year"))
+              LoadingBar(width: 46)
+            }.foregroundStyle(.secondary)
+          }
+          PaymentCalendarGrid.loading()
+        }.padding(14)
+      }
+    case .bookings:
+      Panel {
+        VStack(alignment: .leading, spacing: 8) {
+          PanelTitle(L10n.text("Related Transactions")).padding([.horizontal, .top], 14)
+          ReportTableLoading(titles: BookingTable.loadingColumns, rowCount: 6, rowHeight: 36)
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var reportControls: some View {
+    if mode.usesGross {
+      Toggle(L10n.text("Gross"), isOn: $gross).help(L10n.text("Income before fees and taxes"))
+    }
+    PeriodPicker(model: model)
+  }
+
   @ViewBuilder private var controls: some View {
     Picker(L10n.text("Payment Type"), selection: $mode) {
       ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -103,23 +161,25 @@ package struct PaymentsPage: View {
     Picker(L10n.text("Payment View"), selection: $view) {
       ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
     }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
-    Spacer(minLength: 0)
-    PeriodPicker(model: model)
   }
 
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
     switch view {
     case .chart: chartPanel(matrix, currency: report.currency)
-    case .matrix: matrixPanel(matrix, currency: report.currency)
+    case .matrix:
+      WorkbenchColumns(minimumPrimaryWidth: 700, secondaryWidth: 330) {
+        matrixPanel(matrix, currency: report.currency)
+        periodBookings(report, matrix: matrix)
+      }
     case .calendar: calendarPanel(matrix, currency: report.currency)
     case .bookings:
       let rows = model.document.transactions.filter { matrix.transactionIds.contains($0.id) }
       Panel {
         VStack(alignment: .leading, spacing: 8) {
           PanelTitle(
-            title: L10n.text("Related Transactions"),
-            subtitle: L10n.text("%@ original transactions for this report", String(rows.count))
-          ) { if mode.usesGross { displayMenu } }
+            L10n.text("Related Transactions"),
+            L10n.text("%@ original transactions for this report", String(rows.count))
+          )
           .padding([.horizontal, .top], 14)
           if rows.isEmpty {
             EmptyPanel(
@@ -133,23 +193,66 @@ package struct PaymentsPage: View {
     }
   }
 
+  private func periodBookings(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
+    let period = matrix.periods.first { $0.id == selectedPeriod }
+      ?? matrix.periods.last { (matrix.totals[$0.id] ?? .zero) != .zero }
+      ?? matrix.periods.last
+    let interval = period.flatMap {
+      WorkbenchFormat.calendar.dateInterval(of: $0.grouping.component, for: $0.start)
+    }
+    let ids = Set(report.entries.compactMap { entry -> String? in
+      guard let id = entry.transactionId, matrix.transactionIds.contains(id),
+        let day = WorkbenchFormat.day(entry.date), let interval,
+        day >= interval.start, day < interval.end else { return nil }
+      return id
+    })
+    let rows = model.document.transactions.filter { ids.contains($0.id) }
+    return Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        PanelTitle(
+          title: L10n.text("Related Transactions"),
+          subtitle: L10n.text("%@ original transactions for this report", String(rows.count))
+        ) {
+          Picker(L10n.text("Period"), selection: Binding(
+            get: { period?.id ?? "" }, set: { selectedPeriod = $0 })) {
+            ForEach(matrix.periods) { Text($0.label).tag($0.id) }
+          }.frame(maxWidth: 180)
+        }.padding([.top, .horizontal], 14)
+        Text(L10n.text("Original transaction amounts before report weighting and currency conversion."))
+          .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
+        if rows.isEmpty {
+          EmptyPanel(L10n.text("No Related Transactions"),
+            L10n.text("No original transactions in this period."))
+        } else {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+              ForEach(rows) { row in
+                DisclosureGroup {
+                  TransactionInspector(transaction: row, document: model.document, edit: edit)
+                } label: {
+                  VStack(alignment: .leading, spacing: 4) {
+                    Text(WorkbenchFormat.dayLabel(row.date) + " · " + bookingLabel(row.type))
+                      .font(.caption).foregroundStyle(.secondary)
+                    FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
+                      .fontWeight(.medium).monospacedDigit()
+                  }
+                }
+                Divider()
+              }
+            }.padding(14)
+          }.frame(height: 360)
+        }
+      }
+    }
+  }
+
   private var displaySummary: String {
     var labels: [String] = []
     if view == .chart || view == .matrix { labels.append(L10n.legacyText(grouping.rawValue)) }
-    if mode.usesGross { labels.append(gross ? L10n.text("Gross") : L10n.text("Net")) }
     if view == .chart && cumulative && grouping != .year {
       labels.append(L10n.text("Cumulative by Year"))
     }
     return labels.joined(separator: " · ")
-  }
-
-  private var displayMenu: some View {
-    HStack(spacing: 6) {
-      Text(displaySummary).font(.caption).foregroundStyle(.secondary)
-      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Payments"))) {
-        displayOptions
-      }
-    }
   }
 
   @ViewBuilder private var displayOptions: some View {
@@ -157,9 +260,6 @@ package struct PaymentsPage: View {
       Picker(L10n.text("Grouping"), selection: $grouping) {
         ForEach(PaymentGrouping.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
       }
-    }
-    if mode.usesGross {
-      Toggle(L10n.text("Gross"), isOn: $gross).help(L10n.text("Income before fees and taxes"))
     }
     if view == .chart && grouping != .year {
       Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
@@ -217,23 +317,43 @@ package struct PaymentsPage: View {
   private func chartPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
     let total = FinancialVisibility.display(
       matrix.total.formatted(currency), hidden: hidesFinancialValues)
+    return paymentChartPanel(subtitle: L10n.text("Total in Period · %@", total)) {
+      PaymentsChart(
+        matrix: matrix, grouping: grouping, currency: currency,
+        cumulative: showsCumulative)
+    }
+  }
+
+  private func paymentChartPanel<Content: View>(
+    subtitle: String? = nil, @ViewBuilder content: () -> Content
+  ) -> some View {
+    let body = content()
     return Panel {
       VStack(alignment: .leading, spacing: 11) {
-        PanelTitle(
-          title: mode.title,
-          subtitle: L10n.text("Total in Period · %@", total)
-        ) {
-          displayMenu
+        ChartPanelHeader {
+          PanelTitle(mode.title, subtitle)
+        } controls: {
+          ChartSettingsMenu(selection: displaySummary) { displayOptions }
         }
-        PaymentsChart(
-          matrix: matrix, grouping: grouping, currency: currency,
-          cumulative: cumulative && grouping != .year)
+        body
       }.padding(14)
     }
   }
 
+  @ViewBuilder private func paymentResultPanel<Content: View>(
+    @ViewBuilder content: () -> Content
+  ) -> some View {
+    if view == .chart {
+      paymentChartPanel(content: content)
+    } else {
+      let body = content()
+      Panel { body }
+    }
+  }
+
   private func matrixPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
-    let pageSize = PaymentMatrixTable.pageSize
+    // Include native cell padding and the asset/total columns when choosing a page.
+    let pageSize = max(1, min(PaymentMatrixTable.pageSize, Int((matrixWidth - 420) / 95)))
     let maxPage = max(0, (matrix.periods.count - 1) / pageSize)
     let page = min(previousPage, maxPage)
     let end = max(0, matrix.periods.count - page * pageSize)
@@ -289,6 +409,13 @@ package struct PaymentsPage: View {
           securities: model.document.securities, onSecurity: onSecurity)
       }.padding(14)
     }
+    .background {
+      GeometryReader { geometry in
+        Color.clear.onChange(of: geometry.size.width, initial: true) { _, width in
+          matrixWidth = width
+        }
+      }
+    }
   }
 
   private func calendarPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
@@ -308,7 +435,6 @@ package struct PaymentsPage: View {
           ) {
             ForEach(years, id: \.self) { Text(String($0)).tag($0) }
           }.frame(maxWidth: 175)
-          if mode.usesGross { displayMenu }
         }
         PaymentCalendarGrid(matrix: matrix, months: months, currency: currency)
       }.padding(14)

@@ -14,9 +14,8 @@ struct PhoneBookingList: View {
   @State private var query = ""
   @State private var type = ""
   @State private var scope: BookingJournalScope
-  @State private var filterDates = false
-  @State private var from = Date.now.addingTimeInterval(-31_536_000)
-  @State private var until = Date.now
+  @State private var dateRange: ClosedRange<Date>?
+  @State private var dateEditor: DateDraft?
   @State private var sort = JournalSort.date
   @State private var ascending = false
   @State private var selecting = false
@@ -24,6 +23,11 @@ struct PhoneBookingList: View {
   @State private var deletion: JournalDeletion?
   @State private var showsFilters = false
   @State private var exportRequest: PhoneCSVExportRequest?
+
+  private struct DateDraft: Identifiable {
+    let id = UUID()
+    let range: ClosedRange<Date>
+  }
 
   private struct JournalDeletion {
     let ids: Set<String>
@@ -46,14 +50,21 @@ struct PhoneBookingList: View {
     }
   }
 
-  init(initialScope: BookingJournalScope = .all, push: @escaping (PhoneRoute) -> Void) {
+  init(
+    initialScope: BookingJournalScope = .all, initialDateRange: ClosedRange<Date>? = nil,
+    push: @escaping (PhoneRoute) -> Void
+  ) {
     self.push = push
     _scope = State(initialValue: initialScope)
+    _dateRange = State(initialValue: initialDateRange)
+    _showsFilters = State(initialValue: initialDateRange != nil)
   }
 
   var body: some View {
     let document = model.document
-    let dates = filterDates ? WorkbenchFormat.iso(from)...WorkbenchFormat.iso(max(from, until)) : nil
+    let dates = dateRange.map {
+      WorkbenchFormat.iso($0.lowerBound)...WorkbenchFormat.iso($0.upperBound)
+    }
     let journal = BookingJournal(document)
     let filtered = journal.rows(scope: scope, kind: type, dates: dates, search: query,
       includeFinancialDetails: !hidden)
@@ -81,25 +92,16 @@ struct PhoneBookingList: View {
             .accessibilityIdentifier("phone.journal.filters")
             .accessibilityValue(filterSummary)
             .accessibilityAddTraits(showsFilters ? .isSelected : [])
-          if !selected.isEmpty && !hidden {
-            Menu {
-              Button {
-                export(selected, filename: "Cockpit-Selected-Transactions.csv")
-              } label: { Label(L10n.text("Selection as CSV …"), systemImage: "square.and.arrow.up") }
-              Button(L10n.text("Clear selection")) { selection = [] }
-              Button(L10n.text("Delete selection …"), role: .destructive) {
-                let ids = Set(selected.map(\.id))
-                deletion = JournalDeletion(ids: ids,
-                  counterpartCount: journal.affectedRows(deleting: ids).count - ids.count, stamp: model.stamp)
-              }.accessibilityIdentifier("phone.journal.delete-selection")
-            } label: {
-              PhoneCompactLabel(title: L10n.text("Journal actions"), symbol: "ellipsis", iconOnly: true)
-            }.accessibilityIdentifier("phone.journal.actions")
-          }
         }
       }
       if !filterSummary.isEmpty && !showsFilters {
         Text(filterSummary).font(.caption).foregroundStyle(.secondary)
+      }
+      if hasActiveFilters && !showsFilters {
+        Button(L10n.text("Reset filters"), action: resetFilters)
+          .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
+          .padding(.vertical, 8)
+          .accessibilityIdentifier("phone.journal.reset-filters")
       }
       if showsFilters { filters(in: document) }
       if let target = scope.target, let owner = target.resolve(in: document) {
@@ -118,16 +120,29 @@ struct PhoneBookingList: View {
       }
       if (selecting || !rows.isEmpty) && !hidden {
         HStack {
-          if selecting {
-            Text(L10n.text("%@ selected", String(selected.count)))
-              .font(.footnote).foregroundStyle(.secondary)
-          }
           Spacer(minLength: 0)
           Button(selecting ? L10n.text("Done") : L10n.text("Select transactions")) {
             selecting.toggle()
             if !selecting { selection = [] }
           }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme)).frame(minHeight: 44)
             .accessibilityIdentifier("phone.journal.select")
+        }
+      }
+      if !selected.isEmpty && !hidden {
+        PhoneBulkSelectionBar(count: selected.count, clearID: "phone.journal.clear-selection",
+          clear: { selection = [] }) {
+          Menu {
+            Button {
+              export(selected, filename: "Cockpit-Selected-Transactions.csv")
+            } label: { Label(L10n.text("Selection as CSV …"), systemImage: "square.and.arrow.up") }
+            Button(L10n.text("Delete selection …"), role: .destructive) {
+              let ids = Set(selected.map(\.id))
+              deletion = JournalDeletion(ids: ids,
+                counterpartCount: journal.affectedRows(deleting: ids).count - ids.count, stamp: model.stamp)
+            }.accessibilityIdentifier("phone.journal.delete-selection")
+          } label: {
+            PhoneCompactLabel(title: L10n.text("Journal actions"), symbol: "ellipsis", iconOnly: true)
+          }.accessibilityIdentifier("phone.journal.actions")
         }
       }
     }.phoneCSVExporter($exportRequest)
@@ -158,74 +173,96 @@ struct PhoneBookingList: View {
       }
       .onChange(of: rows.map(\.id)) { _, visible in selection.formIntersection(visible) }
       .onChange(of: scope.exists(in: document), initial: true) { _, exists in if !exists { scope = .all } }
+      .sheet(item: $dateEditor) { draft in
+        ChartDateRangeEditor(dates: draft.range, title: L10n.text("Custom period"),
+          applyTitle: L10n.text("Apply date filter")) { dateRange = $0 }
+      }
   }
+
+  private var dateLabel: String? {
+    dateRange.map {
+      WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.lowerBound)) + " – "
+        + WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.upperBound))
+    }
+  }
+
   private var filterSummary: String {
     var labels: [String] = []
     if !type.isEmpty { labels.append(BookingKindGroup(rawValue: type)?.title ?? bookingLabel(type)) }
-    if filterDates {
-      labels.append(WorkbenchFormat.dayLabel(WorkbenchFormat.iso(from)) + " – "
-        + WorkbenchFormat.dayLabel(WorkbenchFormat.iso(until)))
-    }
+    if let dateLabel { labels.append(dateLabel) }
     if sort != .date || ascending {
       labels.append(sort.title + " · " + L10n.text(ascending ? "Ascending" : "Descending"))
     }
     return labels.joined(separator: " · ")
   }
 
-  private func scopeControl(in document: PortfolioDocument) -> some View {
-    let name: String = switch scope {
-    case .all: L10n.text("Entire Portfolio")
-    case .owner(.account(let id)): document.accounts.first { $0.id == id }?.name ?? L10n.text("Entire Portfolio")
-    case .owner(.portfolio(let id)): document.portfolios.first { $0.id == id }?.name ?? L10n.text("Entire Portfolio")
-    case .group(let id): document.portfolioGroups?.first { $0.id == id }?.name ?? L10n.text("Entire Portfolio")
-    }
-    return Menu {
-      scopeChoice(L10n.text("Entire Portfolio"), .all)
-      Section(L10n.text("Accounts")) {
-        ForEach(document.accounts.filter {
-          visibility.includes(retired: $0.retired) || scope == .owner(.account($0.id))
-        }) { scopeChoice($0.name, .owner(.account($0.id))) }
-      }
-      Section(L10n.text("Portfolios")) {
-        ForEach(document.portfolios.filter {
-          visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id))
-        }) { scopeChoice($0.name, .owner(.portfolio($0.id))) }
-      }
-      Section(L10n.text("Account Groups")) {
-        ForEach(document.portfolioGroups ?? []) { scopeChoice($0.name, .group($0.id)) }
-      }
-    } label: {
-      PhoneCompactLabel(title: name, symbol: "chevron.down")
-    }.accessibilityIdentifier("phone.journal.scope")
+  private var hasActiveFilters: Bool {
+    scope != .all || !type.isEmpty || dateRange != nil || !WorkbenchFormat.trimmed(query).isEmpty
+      || sort != .date || ascending
   }
 
-  private func scopeChoice(_ title: String, _ option: BookingJournalScope) -> some View {
-    Button { scope = option } label: {
-      if scope == option { Label(title, systemImage: "checkmark") }
-      else { Text(title) }
-    }
+  private func resetFilters() {
+    query = ""
+    type = ""
+    scope = .all
+    dateRange = nil
+    sort = .date
+    ascending = false
+    selection = []
+  }
+
+  private func editDateRange() {
+    let calendar = WorkbenchFormat.calendar
+    let today = calendar.startOfDay(for: .now)
+    let start = calendar.date(byAdding: .year, value: -1, to: today) ?? today
+    dateEditor = DateDraft(range: dateRange ?? (start...today))
+  }
+
+  private func scopeControl(in document: PortfolioDocument) -> some View {
+    PhoneScopeMenu(document: document, all: BookingJournalScope.all,
+      allTitle: L10n.text("All accounts & portfolios"), selection: scope,
+      account: { .owner(.account($0)) }, portfolio: { .owner(.portfolio($0)) }, group: { .group($0) },
+      includesAccount: { _ in true },
+      includesPortfolio: { visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id)) },
+      select: { scope = $0 }, fieldSymbol: "square.grid.2x2")
+      .accessibilityIdentifier("phone.journal.scope")
   }
 
   private func filters(in document: PortfolioDocument) -> some View {
-    PhoneCard {
-      Picker(L10n.text("Transaction type"), selection: $type) {
-        Text(L10n.text("All types")).tag("")
+    let allTypes = L10n.text("All transaction types")
+    let selectedType = type.isEmpty ? allTypes : BookingKindGroup(rawValue: type)?.title ?? bookingLabel(type)
+    let entirePeriod = L10n.text("Entire period")
+    let customPeriod = L10n.text("Custom period")
+    return PhoneCard {
+      Menu {
+        typeOption(allTypes, value: "")
         Section(L10n.text("Transaction groups")) {
-          ForEach(BookingKindGroup.allCases) { Text($0.title).tag($0.rawValue) }
+          ForEach(BookingKindGroup.allCases) { typeOption($0.title, value: $0.rawValue) }
         }
         Section(L10n.text("Individual transaction types")) {
-          ForEach(Set(document.transactions.map(\.type)).sorted(), id: \.self) { Text(bookingLabel($0)).tag($0) }
+          ForEach(Set(document.transactions.map(\.type)).sorted(), id: \.self) {
+            typeOption(bookingLabel($0), value: $0)
+          }
         }
-      }.padding(12)
-      Divider()
-      Picker(L10n.text("Period"), selection: $filterDates) {
-        Text(L10n.text("Entire period")).tag(false)
-        Text(L10n.text("Custom period")).tag(true)
-      }.padding(12)
-      if filterDates {
-        DatePicker(L10n.text("Start date"), selection: $from, in: ...until, displayedComponents: .date).padding(12)
-        DatePicker(L10n.text("End date"), selection: $until, in: from..., displayedComponents: .date).padding(12)
+      } label: {
+        SelectionFieldLabel(title: selectedType, symbol: "line.3.horizontal.decrease",
+          active: !type.isEmpty, wraps: true)
       }
+      .accessibilityLabel(L10n.text("Transaction type")).accessibilityValue(selectedType)
+      .padding(12)
+      Divider()
+      Menu {
+        Button(action: editDateRange) { Label(customPeriod, systemImage: "calendar") }
+        if dateRange != nil {
+          Button(L10n.text("Clear date filter")) { dateRange = nil }
+        }
+      } label: {
+        SelectionFieldLabel(title: dateLabel ?? entirePeriod,
+          symbol: "calendar", active: dateRange != nil, wraps: true)
+      }
+      .accessibilityLabel(L10n.text("Period")).accessibilityValue(dateLabel ?? entirePeriod)
+      .accessibilityIdentifier("phone.journal.period")
+      .padding(12)
       Divider()
       Picker(L10n.text("Sort by"), selection: $sort) {
         ForEach(JournalSort.allCases.filter { !hidden || ($0 != .amount && $0 != .shares) }) {
@@ -233,11 +270,16 @@ struct PhoneBookingList: View {
         }
       }.padding(12).accessibilityIdentifier("phone.journal.sort")
       Toggle(L10n.text("Ascending"), isOn: $ascending).padding(12)
-      if scope != .all || !type.isEmpty || filterDates || !query.isEmpty || sort != .date || ascending {
-        Button(L10n.text("Reset filters")) {
-          query = ""; type = ""; scope = .all; filterDates = false; sort = .date; ascending = false; selection = []
-        }.padding(12)
+      if hasActiveFilters {
+        Button(L10n.text("Reset filters"), action: resetFilters)
+          .padding(12).accessibilityIdentifier("phone.journal.reset-filters")
       }
+    }
+  }
+
+  private func typeOption(_ title: String, value: String) -> some View {
+    Button { type = value } label: {
+      if type == value { Label(title, systemImage: "checkmark") } else { Text(title) }
     }
   }
 
@@ -268,6 +310,7 @@ struct PhoneBookingRows: View {
   let push: (PhoneRoute) -> Void
   var selection: Binding<Set<String>>? = nil
   var groupByMonth = false
+  var showsTypeFirst = false
   @State private var limit = 40
 
   private struct Month: Identifiable {
@@ -320,7 +363,8 @@ struct PhoneBookingRows: View {
           let type = bookingLabel(row.type)
           let security = model.security(row.securityId)?.name
           let day = WorkbenchFormat.dayLabel(row.date)
-          PhoneRow(title: security ?? type, detail: security == nil ? day : "\(day) · \(type)",
+          PhoneRow(title: showsTypeFirst ? type : security ?? type,
+            detail: showsTypeFirst || security == nil ? day : "\(day) · \(type)",
             symbol: selection != nil ? (selected ? "checkmark.circle.fill" : "circle")
               : (row.ownerType == "portfolio" ? "chart.line.uptrend.xyaxis" : "banknote"),
             value: WorkbenchFormat.money(row.amount, row.currency), next: selection == nil)

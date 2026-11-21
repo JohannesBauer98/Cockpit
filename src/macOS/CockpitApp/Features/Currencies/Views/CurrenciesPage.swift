@@ -1,7 +1,6 @@
 import AppContracts
 import AppInterface
 import AppKit
-import Charts
 import DesignSystem
 import Foundation
 import PortfolioCore
@@ -10,10 +9,17 @@ import UniformTypeIdentifiers
 
 package struct CurrenciesPage: View {
   @ObservedObject package var model: FeatureModel
-  @State private var series: [CurrencyRateSeries]?
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
+  @State private var index: RatesIndex?
   @State private var pair: CurrencyPair?
   @State private var window: CurrencyHistoryWindow = .year
-  @State private var tab: CurrencyTab = .history
+  @State private var tab: CurrencyTab
+  private let initialConversionDate: Date?
+
+  private struct RatesIndex {
+    let input: [ExchangeRate]
+    let series: [CurrencyRateSeries]
+  }
 
   package var body: some View {
     let rates = model.document.exchangeRates ?? []
@@ -24,11 +30,9 @@ package struct CurrenciesPage: View {
       if model.exchangeRatesUpdating {
         ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Loading ECB rates"))
       }
-      MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Currencies"))) {
-        Button(action: model.updateExchangeRates) {
-          Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
-        }.disabled(model.exchangeRatesUpdating)
-      }
+      Button(action: model.updateExchangeRates) {
+        Label(L10n.text("Update ECB rates"), systemImage: "arrow.clockwise")
+      }.disabled(model.exchangeRatesUpdating)
     }
     Picker(L10n.text("Currency view"), selection: $tab) {
       ForEach(CurrencyTab.allCases) { item in
@@ -36,7 +40,8 @@ package struct CurrenciesPage: View {
       }
     }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
     Group {
-      if let series {
+      if !previewsReportLoading, let index, index.input == rates {
+        let series = index.series
         let base = model.document.baseCurrency
         let preferred = CurrencyRateSeries.preferred(in: series, base: base)
         let selected = series.first { $0.id == pair } ?? series.first { $0.id == preferred }
@@ -44,7 +49,7 @@ package struct CurrenciesPage: View {
           CurrencyConverterPanel(
             initialPair: selected?.id ?? CurrencyPair(base: base, quote: base),
             currencies: Set(series.flatMap { [$0.id.base, $0.id.quote] } + [base]).sorted(),
-            rates: rates)
+            rates: rates, initialDate: initialConversionDate ?? .now)
         } else if let selected {
           history(selected, series: series)
         } else {
@@ -59,10 +64,38 @@ package struct CurrenciesPage: View {
             }
           }
         }
+      } else if tab == .history {
+        Panel {
+          VStack(alignment: .leading, spacing: 12) {
+            HStack {
+              Text(L10n.text("Currency pair"))
+              LoadingBar(width: 80)
+              Spacer()
+              quotePeriod
+            }
+            Divider()
+            LoadingBar(width: 140, height: 14)
+            ChartLoadingPlaceholder(height: CurrencyHistoryChart.plotHeight)
+          }.padding(14)
+        }
+        Panel {
+          VStack(alignment: .leading, spacing: 9) {
+            PanelTitle(L10n.text("Historical Quotes")).padding([.horizontal, .top], 14)
+            ReportTableLoading(titles: [L10n.text("Date"), L10n.text("Base Currency"),
+              L10n.text("Quote currency"), L10n.text("Exchange rate")], rowCount: 6, rowHeight: 25)
+          }
+        }
       } else {
         Panel {
-          ProgressView(L10n.text("Loading currency pairs"))
-            .frame(maxWidth: .infinity, minHeight: 145)
+          VStack(alignment: .leading, spacing: 12) {
+            PanelTitle(L10n.text("Currency Converter"))
+            HStack {
+              LoadingBar(width: 130)
+              Spacer()
+              LoadingBar(width: 130)
+            }.frame(height: 44)
+              .accessibilityRepresentation { Text(L10n.text("Loading currency pairs")) }
+          }.padding(14)
         }
       }
     }
@@ -71,8 +104,16 @@ package struct CurrenciesPage: View {
         CurrencyRateSeries.index(rates)
       }.value
       guard !Task.isCancelled else { return }
-      series = indexed
+      index = RatesIndex(input: rates, series: indexed)
     }
+  }
+
+  private var quotePeriod: some View {
+    Picker(L10n.text("Quote period"), selection: $window) {
+      ForEach(CurrencyHistoryWindow.allCases) { option in
+        Text(option.title).tag(option)
+      }
+    }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 300)
   }
 
   @ViewBuilder private func history(
@@ -89,11 +130,7 @@ package struct CurrenciesPage: View {
             ForEach(series) { item in Text(item.id.label).tag(item.id) }
           }.frame(maxWidth: 215)
           Spacer()
-          Picker(L10n.text("Quote period"), selection: $window) {
-            ForEach(CurrencyHistoryWindow.allCases) { option in
-              Text(option.title).tag(option)
-            }
-          }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 300)
+          quotePeriod
         }
         Divider()
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -161,7 +198,11 @@ package struct CurrenciesPage: View {
     } catch { model.error = error.localizedDescription }
   }
 
-  package init(model: FeatureModel) {
+  package init(
+    model: FeatureModel, initialTab: CurrencyTab = .history, initialConversionDate: Date? = nil
+  ) {
     self.model = model
+    _tab = State(initialValue: initialTab)
+    self.initialConversionDate = initialConversionDate
   }
 }

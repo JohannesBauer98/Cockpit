@@ -1,4 +1,5 @@
 import AnalysisState
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -8,6 +9,26 @@ struct PhoneTradeFilters {
   var status = TradeStatusFilter.all
   var outcome = TradeOutcomeFilter.all
   var search = ""
+  var sort = PhoneTradeSort.reportOrder
+  var ascending = false
+}
+
+enum PhoneTradeSort: String, CaseIterable, Identifiable {
+  case reportOrder = "Default", security = "Security / Portfolio", start = "Start date", status = "Status"
+  case result = "Result", returnRate = "Return"
+  var id: Self { self }
+  var financial: Bool { self == .result || self == .returnRate }
+
+  func column(names: [String: String]) -> TableColumnSort<TradeReportRow>? {
+    switch self {
+    case .reportOrder: nil
+    case .security: .text(rawValue, { (names[$0.securityId] ?? $0.securityId) + " / " + (names[$0.portfolioId] ?? $0.portfolioId) })
+    case .start: .text(rawValue, { $0.start })
+    case .status: .text(rawValue, { $0.statusTitle })
+    case .result: .decimal(rawValue, financial: true, { $0.profitLoss })
+    case .returnRate: .number(rawValue, financial: true, { $0.returnPercent })
+    }
+  }
 }
 
 struct PhoneTradeSelection: Hashable {
@@ -28,6 +49,7 @@ struct PhoneTrades: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Binding var filters: PhoneTradeFilters
   @State private var result: TradeCollection?
   @State private var completed: Query?
@@ -50,15 +72,21 @@ struct PhoneTrades: View {
     let all = completed == query ? (result.map(TradeReportRow.rows) ?? []).filter {
       securities.contains($0.securityId) && portfolios.contains($0.portfolioId)
     } : []
-    let rows = all.filter {
+    let filtered = all.filter {
       $0.matches(filters.status, hidden ? .all : filters.outcome,
         search: WorkbenchFormat.trimmed(filters.search), names: names)
     }
+    let order = filters.sort.column(names: names).map { [filters.ascending ? $0 : $0.reversedOrder] } ?? []
+    let rows = sortedTableRows(filtered, using: order, hidingFinancialValues: hidden)
     VStack(alignment: .leading, spacing: 15) {
-      PhoneAction(title: model.period.title, symbol: "calendar", prominent: false) { push(.reportSettings) }
+      PhoneReportScopeControls { push(.reportSettings) }
       controls
-      if completed != query {
-        ProgressView(L10n.text("Calculating Series")).padding(13)
+      if previewsReportLoading || completed != query {
+        PhoneMetricPair(first: PhoneMetric(title: L10n.text("Open trades"), value: "", isLoading: true),
+          second: PhoneMetric(title: L10n.text("Closed trades"), value: "", isLoading: true))
+        PhoneSection(L10n.text("Trade Positions")) {
+          PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 58, loadingLabel: L10n.text("Calculating Series")) }
+        }
       } else if let error {
         PhoneMessages(title: L10n.text("Report Failed"), messages: [error], symbol: "exclamationmark.triangle")
       } else {
@@ -111,11 +139,14 @@ struct PhoneTrades: View {
     .onChange(of: filters.status) { limit = 40 }
     .onChange(of: filters.outcome) { limit = 40 }
     .onChange(of: filters.search) { limit = 40 }
+    .onChange(of: filters.sort) { limit = 40 }
+    .onChange(of: filters.ascending) { limit = 40 }
   }
 
   private var controls: some View {
     PhoneCard {
       VStack(alignment: .leading, spacing: 10) {
+        PhoneReportPeriodControl()
         Picker(L10n.text("Trade Status"), selection: $filters.status) {
           ForEach(TradeStatusFilter.allCases) { item in
             Text(item == .open ? L10n.text("Open", key: "trade.open") : L10n.legacyText(item.rawValue))
@@ -126,12 +157,26 @@ struct PhoneTrades: View {
         Picker(L10n.text("Result"), selection: $filters.outcome) {
           ForEach(TradeOutcomeFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
         }.pickerStyle(.menu).disabled(hidden)
+        Menu {
+          Picker(L10n.text("Sort by"), selection: Binding(
+            get: { hidden && filters.sort.financial ? .reportOrder : filters.sort },
+            set: { filters.sort = $0 })) {
+            ForEach(PhoneTradeSort.allCases.filter { !hidden || !$0.financial }) {
+              Text(L10n.text($0.rawValue)).tag($0)
+            }
+          }
+          if filters.sort != .reportOrder && (!hidden || !filters.sort.financial) {
+            Toggle(L10n.text("Ascending"), isOn: $filters.ascending)
+          }
+        } label: {
+          PhoneCompactLabel(title: L10n.text("Sort by"), symbol: "arrow.up.arrow.down", menuChevron: true)
+        }.accessibilityIdentifier("phone.trade.sort")
       }.padding(13)
     }
   }
 
   private func tradeRow(_ row: TradeReportRow, names: [String: String]) -> some View {
-    let status = row.end.map(WorkbenchFormat.dayLabel) ?? L10n.text("Open", key: "trade.open")
+    let status = row.end.map(WorkbenchFormat.dayLabel) ?? row.statusTitle
     return PhoneRow(title: names[row.securityId] ?? L10n.text("Security"),
       detail: [names[row.portfolioId], status].compactMap { $0 }.joined(separator: " · "),
       symbol: "arrow.left.arrow.right", value: WorkbenchFormat.money(row.profitLoss, row.currency), next: true)
@@ -147,27 +192,43 @@ struct PhoneTradeDetails: View {
     if selected.stamp == model.stamp {
       let trade = selected.row
       let names = ledgerNames(model.document)
-      let ids = Set(trade.transactionIDs)
+      let bookings = trade.originalTransactions(in: model.document)
       PhoneCard {
         PhoneRow(title: names[trade.securityId] ?? L10n.text("Security"),
-          detail: names[trade.portfolioId], symbol: "chart.line.uptrend.xyaxis")
-        PhoneRow(title: L10n.text("Direction"), value: trade.isLong ? "Long" : "Short", sensitive: false)
-        PhoneRow(title: L10n.text("Start date"), value: WorkbenchFormat.dayLabel(trade.start))
-        PhoneRow(title: L10n.text("End"), value: trade.end.map(WorkbenchFormat.dayLabel) ?? L10n.text("Open", key: "trade.open"))
-        PhoneRow(title: L10n.text("Duration"), value: L10n.text("%@ days", String(trade.holdingDays)))
-        PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(trade.shares))
-        PhoneRow(title: L10n.text("Entry"), value: WorkbenchFormat.money(trade.entry, trade.currency))
-        PhoneRow(title: L10n.text("Current / Exit"), value: WorkbenchFormat.money(trade.currentOrExit, trade.currency))
-        PhoneRow(title: L10n.text("Result"), value: WorkbenchFormat.money(trade.profitLoss, trade.currency))
-        PhoneRow(title: L10n.text("Return"), value: WorkbenchFormat.percent(trade.returnPercent, signed: true))
-        PhoneRow(title: L10n.text("IRR"), value: WorkbenchFormat.percent(trade.irr, signed: true))
+          detail: names[trade.portfolioId], symbol: "chart.line.uptrend.xyaxis",
+          value: trade.statusTitle, sensitive: false)
+      }
+      PhoneMetricPair(
+        first: PhoneMetric(title: L10n.text("Result"), value: trade.resultText),
+        second: PhoneMetric(title: L10n.text("Return"),
+          value: WorkbenchFormat.percent(trade.returnPercent, signed: true), sensitive: false))
+      PhoneSection(L10n.text("Position details")) {
+        PhoneCard {
+          PhoneRow(title: L10n.text("Entry"), value: WorkbenchFormat.money(trade.entry, trade.currency))
+          PhoneRow(title: trade.valueTitle, value: WorkbenchFormat.money(trade.currentOrExit, trade.currency))
+          PhoneRow(title: L10n.text("Shares"), value: WorkbenchFormat.number(trade.shares))
+          PhoneRow(title: L10n.text("Holding period"),
+            value: L10n.text("%@ days", String(trade.holdingDays)), sensitive: false)
+          PhoneRow(title: L10n.text("Direction"),
+            value: trade.isLong ? L10n.text("Long") : L10n.text("Short"), sensitive: false)
+          PhoneRow(title: L10n.text("Start date"), value: WorkbenchFormat.dayLabel(trade.start), sensitive: false)
+          if let end = trade.end {
+            PhoneRow(title: L10n.text("End"), value: WorkbenchFormat.dayLabel(end), sensitive: false)
+          }
+          if let irr = trade.irr {
+            PhoneRow(title: L10n.text("IRR"), value: WorkbenchFormat.percent(irr, signed: true), sensitive: false)
+          }
+        }
+      }
+      PhoneSection(L10n.text("Original transactions")) {
+        if !bookings.isEmpty {
+          Text(L10n.text("These are the original amounts. They can differ from the values used for this position."))
+            .font(.footnote).foregroundStyle(.secondary)
+        }
+        PhoneBookingRows(rows: bookings, push: push, showsTypeFirst: true)
       }
       PhoneAction(title: L10n.text("Security Details"), symbol: "chart.line.uptrend.xyaxis", prominent: false) {
         push(.security(trade.securityId))
-      }
-      PhoneSection(L10n.text("Transactions")) {
-        PhoneBookingRows(rows: model.document.transactions.filter { ids.contains($0.id) }
-          .sorted { $0.date < $1.date }, push: push)
       }
     } else {
       PhoneEmpty(title: L10n.text("The portfolio has changed. Reopen the preview."), symbol: "clock.arrow.circlepath")

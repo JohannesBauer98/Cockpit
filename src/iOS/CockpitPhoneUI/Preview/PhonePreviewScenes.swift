@@ -11,19 +11,26 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
-    "market-data", "quote-refresh", "index-currency-repair",
-    "securities-holdings", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
+    "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
+    "transactions-date-filter", "dashboard-chart-settings", "currency-converter",
+    "overview-loading", "allocation-loading",
+    "securities-holdings-loading", "securities-directory-loading", "security-detail-loading",
+    "accounts-loading", "account-detail-loading", "portfolio-detail-loading", "group-detail-loading",
+    "performance-contributions-loading", "performance-income-loading", "performance-securities-loading",
+    "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
+    "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark", "security-edit", "security-new", "account-edit", "portfolio-edit",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-custom", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
   static func make(_ id: String, fixture: URL, directory: URL) throws -> (PhoneModel, PhoneRoute, PhoneImportKind) {
     let model = PhoneModel(directory: directory, sampleURL: fixture, preview: true,
-      showsPreviewHoldings: id == "securities-holdings")
+      showsPreviewHoldings: ["securities-holdings", "securities-holdings-loading"].contains(id),
+      showsPreviewSecuritySelection: id == "security-selection")
     if id == "launch" { return (model, .documents, .backup) }
     model.openSample()
     guard model.isReady, model.error == nil, let account = model.document.accounts.first,
@@ -44,6 +51,8 @@ import PortfolioIO
     if let section = AppSection(rawValue: id) { route = section == .overview ? .home : .section(section) }
     else {
       switch id {
+      case "overview-loading": route = .home
+      case "allocation-loading": route = .section(.allocation)
       case "documents": route = .documents
       case "create": route = .create
       case "menu", "menu-dark": route = .menu
@@ -78,8 +87,19 @@ import PortfolioIO
           }
         }
         route = .home
-      case "securities-holdings": route = .section(.securities)
-      case "security-detail": route = .security(security.id)
+      case "securities-holdings", "securities-holdings-loading", "securities-directory-loading":
+        route = .section(.securities)
+      case "security-selection":
+        _ = model.session.updateDocument("Prepare sample security selection") { document in
+          document.securities[0].feed = "YAHOO"
+          document.securities[0].ticker = "TESTX"
+          document.securities += [
+            Security(id: "preview-selection-second", name: "Example Bond Fund", currency: "EUR"),
+            Security(id: "preview-selection-third", name: "Example World Fund", currency: "EUR"),
+          ]
+        }
+        route = .section(.securities)
+      case "security-detail", "security-detail-loading": route = .security(security.id)
       case "security-detail-long-name":
         _ = model.session.updateDocument("Preview long security name") { document in
           document.securities[0].name = "Berkshire Hathaway Inc. Class B — Synthetic Example"
@@ -105,9 +125,10 @@ import PortfolioIO
         route = .securityEvents(security.id)
       case "security-note": route = .securityNote(security.id, nil)
       case "stock-split": route = .stockSplit(security.id)
-      case "account-detail": route = .account(account.id)
-      case "portfolio-detail": route = .portfolio(portfolio.id)
-      case "group-detail": route = .group(group.id)
+      case "accounts-loading": route = .section(.accounts)
+      case "account-detail", "account-detail-loading": route = .account(account.id)
+      case "portfolio-detail", "portfolio-detail-loading": route = .portfolio(portfolio.id)
+      case "group-detail", "group-detail-loading": route = .group(group.id)
       case "watchlist-detail": route = .watchlist(watchlist.id)
       case "plan-detail": route = .plan(plan.id)
       case "booking-trade-detail": route = .booking(buy.id)
@@ -190,23 +211,61 @@ import PortfolioIO
         }) else { throw ViewInputError(model.error ?? "Could not prepare ranked holdings.") }
         route = .home
       case "overview-ytd": model.period = .yearToDate; route = .home
+      case "overview-custom":
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        model.customStartDate = WorkbenchFormat.day("2025-01-01")!
+        model.period = .custom
+        route = .home
       case "holdings": route = .holdings
       case "holding-detail":
         guard let holding = model.overview?.holdings.first
         else { throw ViewInputError("The synthetic portfolio has no holdings.") }
         route = .holding(PhoneHoldingKey(holding))
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
-      case "chart-profiles":
-        _ = model.session.updateDocument("Preview chart profile", statusMessage: nil) {
-          $0.chartProfiles = [ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"))]
+      case "dashboard-chart-settings":
+        _ = model.session.updateDocument("Preview dashboard chart settings", statusMessage: nil) {
+          $0.chartProfiles = [ChartProfileDraft.create(.assets,
+            name: L10n.text("Portfolio review"), id: "preview-dashboard-chart-profile")]
         }
-        route = .chartProfiles(.assets)
+        route = .dashboardEditor("preview-dashboard", initialWidget: DashboardPosition(column: 0, widget: 1))
+      case "transactions-date-filter":
+        let from = WorkbenchFormat.day("2025-01-01")!
+        let until = WorkbenchFormat.day("2025-06-30")!
+        route = .journal(.owner(.account(account.id)), initialDateRange: from...until)
+      case "currency-converter":
+        let date = "2026-11-13"
+        _ = model.session.updateDocument("Preview currency converter", statusMessage: nil) {
+          $0.exchangeRates = [ExchangeRate(date: date, baseCurrency: "EUR", currency: "USD", rate: "1.1165")]
+        }
+        route = .currencyConverter(WorkbenchFormat.day(date)!)
+      case "chart-profiles":
+        let document = model.document
+        var comparison = ChartProfileDraft.create(
+          .performance, name: "Benchmark", id: "preview-chart-profile")
+        for security in document.securities.filter({ !$0.prices.isEmpty }).prefix(2) {
+          try ChartProfileDraft.add("[b]Security" + security.id, to: &comparison, in: document)
+        }
+        _ = model.session.updateDocument("Preview chart profile", statusMessage: nil) {
+          $0.chartProfiles = [comparison,
+            ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
+              id: "preview-asset-profile")]
+        }
+        route = .chartProfiles(.performance)
       case "benchmark": route = .benchmark
       case "risk-return": route = .riskReturn
-      case "performance-contributions": route = .performanceBreakdown(.contributions)
-      case "performance-income": route = .performanceBreakdown(.income)
-      case "performance-securities": route = .performanceBreakdown(.securities)
-      case "payments-matrix": route = .paymentsMatrix
+      case "performance-contributions", "performance-contributions-loading": route = .performanceBreakdown(.contributions)
+      case "performance-income", "performance-income-loading": route = .performanceBreakdown(.income)
+      case "performance-securities", "performance-securities-loading": route = .performanceBreakdown(.securities)
+      case "trades-loading": route = .section(.trades)
+      case "currency-history-loading": route = .section(.currencies)
+      case "payments-matrix", "payments-matrix-loading": route = .paymentsMatrix
+      case "payments-chart-controls", "payments-chart-loading":
+        model.valuationDate = WorkbenchFormat.day("2025-12-31")!
+        model.period = .year
+        route = .section(.payments)
+      case "allocation-scope":
+        model.reportScopeSelection = .account(account.id)
+        route = .section(.allocation)
       case "trade-detail":
         let trades = try collectClosedTrades(model.document, options: model.options)
         guard let trade = TradeReportRow.rows(trades).first

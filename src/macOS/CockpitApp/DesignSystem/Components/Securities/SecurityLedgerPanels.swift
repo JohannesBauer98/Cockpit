@@ -6,6 +6,7 @@ import SwiftUI
 package struct SecurityPositionsPanel: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let security: Security
   @State private var completed: Key?
   @State private var positions: SecurityLedgerPositions?
@@ -41,9 +42,10 @@ package struct SecurityPositionsPanel: View {
           L10n.text("Holdings by Portfolio"),
           L10n.text("Holdings as of %@", WorkbenchFormat.dayLabel(key.date))
         ).padding([.horizontal, .top], 14)
-        if completed != key {
-          ProgressView(L10n.text("Calculating holdings")).frame(
-            maxWidth: .infinity, minHeight: 80)
+        if previewsReportLoading || completed != key {
+          ReportTableLoading(titles: [L10n.text("Portfolio"), L10n.text("Shares"),
+            L10n.text("Market value"), L10n.text("Cost Basis"), L10n.text("Capital Gain")],
+            rowCount: 4, rowHeight: 30, maxHeight: 240)
         } else if let failure {
           DataWarnings(
             title: L10n.text("Could not calculate holdings"), messages: [failure]

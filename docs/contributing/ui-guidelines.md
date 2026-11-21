@@ -30,10 +30,9 @@ materials and bordered prominence available as fallbacks.
 
 | Area | Where the design applies |
 | --- | --- |
-| Mac workbench | `RootView` uses the native split-view sidebar and unified window toolbar. Use a single solid background across the detail column and group report controls separately from global search, quote status and privacy. All 15 sections and their detail views use this workbench. `PageTitle`, `ContextPageTitle`, `Panel` and `MetricCard` provide the content styling. |
+| Mac workbench | `RootView` uses WorkbenchSplit beneath the unified window toolbar. Use a single solid background across the detail column and group report controls separately from global search, quote status and privacy. All 15 sections and their detail views use this workbench. `PageTitle`, `ContextPageTitle`, `Panel` and `MetricCard` provide the content styling. |
 | Mac overview toolbar and sidebar | The overview toolbar provides data freshness, search, privacy, valuation date and transaction entry. Reporting scope controls belong to their report pages. Fit the sidebar content and brand inside the split column's viewport. Use an 18-point symbol slot and single-line labels with full-name help, including the fixed footer. |
-| Mac sidebar colors | Use the adaptive panel surface, green `WorkbenchStyle.teal` symbols and primary text. Mark the current destination with semibold text and an 18-percent green rounded rectangle, including Settings in the fixed footer. `SidebarSelectionAppearance` suppresses only the native selection paint so the List retains native selection, section disclosures, keyboard handling and accessibility. Keep customization secondary. This styling is macOS-specific; iPhone retains its existing navigation pattern. Capture the overview, dark sidebar and `sidebar-plans` scenes when visual verification is requested. |
-| Mac window dividers | Keep the status bar below `NavigationSplitView` in the workbench stack so it reserves actual window height for the sidebar footer. Let the column backgrounds continue into the toolbar with `.toolbarBackground(.hidden, for: .windowToolbar)`; AppKit's tracking-separator background otherwise extends past a thin split divider. Clip the detail content before applying its background so scrolled content cannot paint over toolbar controls. `SidebarSplitWidth` keeps the thin native divider and its toolbar tracking item attached to the same split view after toolbar updates. Size sidebar content flexibly inside the column and clip horizontal overflow without fixing its height from a `GeometryReader`. Apply this at the shell level for every section. This native-window adjustment is macOS-only; iPhone uses its existing safe-area navigation bars. |
+| Mac sidebar colors | Use the adaptive panel surface, green `WorkbenchStyle.teal` symbols and primary text. Mark the current destination with semibold text and an 18-percent green rounded rectangle, including Settings in the fixed footer. `SidebarActionRow` shares this appearance across destinations and Settings. `WorkbenchSplit` clips each pane to its own viewport below the toolbar; the status bar sits below the split. Keep customization secondary. This styling is macOS-specific; iPhone retains its existing navigation pattern. Capture the overview, dark sidebar and `sidebar-plans` scenes when visual verification is requested. |
 | iPhone navigation | `PhoneRootView` uses the same glass controls for the header and four-tab bar across primary pages, More destinations and pushed details. Use its safe-area bar for the floating tabs. Long localized page titles can move to their own row at accessibility text sizes. Security titles retain their fixed control positions. |
 | File chooser, search and help | Use the platform page and panel components for portfolio selection, new portfolios, loading and search. Guided help keeps its contextual placement and uses shared action styling. File pickers, alerts and external sign-in use their system presentations. |
 | Editors and import review | Use `SheetLayout` or the feature editor on Mac and `PhoneCard` and `PhoneAction` on iPhone. `PhoneTaskLayout` keeps save and import actions above the bottom safe area. The task header provides Cancel and replaces the tab bar for booking and import-review routes. |
@@ -45,47 +44,190 @@ booking and privacy variants provide entry points for the
 
 ## Common patterns
 
+Use the [component catalog and placement audit](ui-components.md) when choosing
+where to put a control or extending an existing component. The catalog lists
+the owning targets, examples, and remaining differences.
+
 - **Charts:** Use [AppCharts](../../src/Shared/App/AppCharts/README.md) on both platforms. Keep the same marks, axis formats, colors, legend and accessible values. The Mac chart inspects a point on hover and pins on click; the iPhone chart uses a tap to pin and a second tap to clear. The iPhone overview also follows a horizontal drag and keeps the last selected point when the finger lifts. Use the directional chart overlay so vertical swipes continue to scroll the page. Wrap wide heatmaps in their shared horizontal scroll and keep data available through VoiceOver.
 
+- **Chart controls:** Use [ChartControls.swift](../../src/Shared/App/AppCharts/ChartControls.swift) on both platforms. Keep controls that affect one chart in its card header, above the plot. Put report-wide scope and periods in the page header when they drive several views. A chart that anchors a report may expose the report period once in its card header, as Overview does. Show the selected period and use the shared From/To editor with Cancel and Done. Keep settings available in loading and empty states. Give secondary chart actions a light green fill and reserve solid green for the selected chart metric and primary confirmation. Stack controls when their labels do not fit.
+
+- **Chart profile editor:** Use the shared [profile controls](../../src/Shared/App/AppCharts/ChartProfileEditorFields.swift) and preview on Mac and iPhone. Preview the unsaved draft for the current reporting period and scope. Use the chart palette for the series list and suppress absolute previews in privacy mode. Put profile actions beside the name and series actions beside their rows. The Mac sheet keeps profile navigation at the left and supports drag ordering; both platforms offer move commands in the row menu. Keep the save and cancel controls reachable while long lists scroll.
+
 - **Pages:** Use `PageTitle` for a fixed heading and `ContextPageTitle` when the heading also selects the current context. Use their action areas for page commands and `MoreActionsMenu` for secondary commands at the scope they affect. Use shared style values for panel insets and page spacing.
+- **Currency converter:** Use the shared amount and result fields with localized currency selectors. Give both fields equal space in the full-width Mac card and stack them on iPhone or when they cannot fit side by side. Keep the exchange date in the header and the saved reference rate below the fields. Mask the amounts and rate in privacy mode.
 - **Tables:** Use the existing `SortableTable`, `TableColumnSort`, and `TableSortHeader` helpers from [TableSorting.swift](../../src/Shared/App/AppCharts/TableSorting.swift) where sorting is needed. Keep selection and row actions consistent with the owning feature. Format financial columns through the shared formatters and privacy components; verify sort behavior with values hidden.
+- **Table selection:** Put the selected count, compact commands, and an accessible Clear Selection button between the filters and table using `SelectionActionBar`. Keep commands scoped to visible selected rows. Use a check alongside the teal row fill in the securities directory, and keep macOS table keyboard and modifier-key selection. On iPhone, retain an explicit selection mode and place the same commands just above its rows.
 - **Dialogs:** Use `SheetLayout` for the shared title, validation message, content, and action footer where it fits the workflow. Keep Cancel and the primary action in that footer, with Escape and Return behavior provided by the shared layout. Reuse the existing [editor host](../../src/macOS/CockpitApp/DesignSystem/NativeEditor.swift) for supported entity editors; new features follow the boundaries in [Add a feature](development.md#add-a-feature).
 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
-- **Transaction entry.** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a compact cash sheet and a wider trade sheet with details and settlement side by side. On Mac, put the optional time field beside the date and show the optional note below the main fields. On iPhone, use the Additional details disclosure for optional time and note to save vertical space. Keep validation and the Cancel/Save footer visible when the form scrolls. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
-- **Journal scope.** Use the Bookings feature's `BookingScopePicker` and `BookingScopeMenu` for a searchable single selection with separate account, portfolio, and group categories. Keep full names and disambiguation, mark the selected row with a check, and preserve existing scope and visibility semantics. On Mac, put search directly above the table after the filters and selection controls. On iPhone, use the existing search and add-action row in the list header.
-- **Transaction import.** In the Mac File menu, open `BookingImportPanel` as a sheet via Import → Transactions. Reuse the same format, destination and preview flow as Import & Export, with preview and commit as separate actions. iPhone uses the corresponding import screens under More → Import & Export because it has no File menu.
-- **Investment plans.** On Mac, use `SortableTable` with alternating native row backgrounds. Size the table for all its rows and clip the panel content to the panel corner radius. The plan listing scrolls with the page on both platforms.
+- **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a compact cash sheet and a wider trade sheet with details and settlement side by side. Put the optional time beside the date and the note below the main fields. Keep validation and the Cancel/Save footer visible while scrolling. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
+- **Investment plan editor:** On Mac, reuse the transaction editor's sheet, cards, and fields. Put the plan name, transaction type, and destinations on the left, with the start, interval, and amounts on the right. Keep the note and automatic generation below the cards and Cancel/Save in the fixed footer. On iPhone, keep the existing vertically grouped task form so the same fields and actions fit a touch screen.
+- **Searchable selection:** On Mac use [SelectionPopover](../../src/macOS/CockpitApp/DesignSystem/SelectionPopover.swift) and its rows for journal scope, reporting scope and assignment selection. Keep full names and disambiguation in the popover. Single choices apply immediately and show a check; multi-selection shows checkboxes, a count and an explicit confirmation. Keep the owning feature's options, eligibility and selection behavior.
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
 
 - **Linked portfolio files:** Keep opening a linked file distinct from importing a backup. Show when saving is in progress, when the file has been written, and when edits stay on the device. Use the existing Mac status bar and the iPhone Portfolio section in Settings. Offer retry on failure and give the recovery entry a clear name in Recent portfolios.
 
+- **Opening a portfolio:** Read SQLite in the background. While it loads, show an indeterminate progress indicator and “Opening portfolio…” without exposing the file path. Keep the current screen mounted and prevent duplicate opens. On success show the new portfolio; on failure return to the previous screen with an error.
+
+### macOS workbenches
+
+Clip shared `Panel` content to its rounded outline before drawing the border.
+Native table backgrounds should end at that outline when a table fills the panel.
+In the sidebar, place the brand directly above the scrollable navigation in the
+column layout. Use a separate resize handle on the divider. Size both workbench
+panes from the available window viewport so the sidebar divider meets the title
+bar separator and long pages cannot move the top edge of either pane.
+Use the petrol fill and bold label for a clicked sidebar selection. Keep a
+separate petrol focus outline when navigating by keyboard.
+
+Use WorkbenchColumns for a table with an inspector or a navigator with detail
+content. Supply exactly two children, wrapping multiple views in a stack. Set
+the minimum primary width from the table columns and use a fixed primary
+width only for navigation. Narrow windows stack the same child views, keeping
+editor state and tasks alive. Bound scrolling inspectors so long content does
+not hide the table or confirmation actions.
+
+The securities directory stays full width when selecting rows; open the separate
+security detail through the row menu or primary table action. In the Mac security
+detail, lead the history chart header with the latest quote, date and source;
+retain the chart's accessible name. Plot only historical quotes; the separate
+latest quote stays in the summary. If no separate latest quote exists, label the
+fallback as the last historical quote.
+Keep daily quote metadata in the same chart panel and retain the historical table.
+Keep the quote summary read-only, without an inline Add/Edit button.
+Keep manual quote updates in the securities directory. The Mac security detail
+header offers booking, investment plan and edit actions. In the editor, group
+editable identity fields under Security Details and show the two quote sources
+side by side. Reveal provider-specific settings when applicable and keep the
+remaining metadata under Additional details. Keep Cancel and Save visible when
+long forms scroll, and use the workbench accent for Save.
+The Mac quote chart offers one month, three months, year to date, trailing year,
+all history and custom dates. Anchor presets to the newest available quote;
+year to date begins on January 1. Custom From/To dates include both endpoints
+and filter the historical series. Keep this selection
+local to the chart, independent of report dates and holdings.
+
+On Mac, keep the reporting scope at the right of the page heading in
+Performance, Allocation, Trades, Payments and Dashboards. In Performance, put
+the period in each tab's chart or table header. Use a single trailing row in
+the return chart for the active profile, Chart Profiles and the period. Stack
+within the card at narrower widths and on iPhone. For Payments, keep the
+shared period with the controls below the title so it stays available in
+the chart, matrix, calendar and transaction views.
+
+In dashboard editing, put the shared chart profile manager in the return or
+asset chart widget's settings. Explain that its Save action affects other
+charts using the profile. Let users choose the widget's profile separately
+and keep the dashboard draft when the manager closes.
+Use a separate inspector panel on Mac. Show the selected widget's name and
+column, and group chart settings into General, Chart Profile, and Appearance.
+Allow long labels and selected values to wrap. Keep widget removal in the
+footer, outside the scrollable settings. Use the same field groups on iPhone
+and confirm removal from the widget sheet before changing the dashboard draft.
+
+Put the account balance, valuation date, and balance history in one card.
+Use a step line for daily balances, holding each value until the next day
+with a change. On Mac, keep Open Transactions as the primary detail action and
+group edit and import commands in the secondary menu.
+
+Show a journal inspector only for one visible selected transaction. Use
+`TransactionInspector` for original amounts and linked counterparts. Give it
+a separate panel beside the journal table when there is room, using the same
+[`InspectorPanel`](../../src/macOS/CockpitApp/DesignSystem/InspectorPanel.swift),
+summary strip, and detail rows as Trades. Show the security or owner and
+booking type first. Group amount and shares where applicable, and keep linked
+transactions separate from the selected entry. Let details scroll independently
+of Edit. Read-only report previews can keep their existing outer scroll container.
+Keep bulk actions and CSV export attached to the visible selection; never infer
+linkage from dates or amounts. Reports link their original transaction IDs and explain
+when those amounts differ from weighted/converted report totals.
+
+Keep the Mac Trades table focused on security, portfolio, status, start,
+result, and return. Use the shared securities table selection marker. Show
+direction, holding period, and closing date in the inspector. Keep original
+transactions separate from the calculated results; open a booking in the
+shared read-only transaction inspector. The iPhone trade detail uses the
+same grouping and links to its standard transaction detail screen.
+
+In the Mac journal, show the visible count next to the page title. Put scope,
+transaction type, period, reset, and export above the table on one line when
+there is room. Use the same field style for the three selectors. Put search
+directly above the results, below the filters and selection actions. Offer Reset Filters when a filter
+or search is active. Show the applied custom date range on the period field;
+the popover applies both dates together and can clear just the date filter.
+On iPhone, use the shared From/To sheet for the journal and only apply the
+range after confirmation. Show the applied range in the period field and
+offer a date-only reset in its menu.
+
+Import task selection reveals one form. Keep backups separate from imports.
+On Mac, File → Import → Transactions opens the shared transaction import form
+in a sheet. Review the preview before confirming import.
+On Mac, align the four equal-width task tiles with the panels below. Use four
+columns when they fit and two or one at smaller widths. On iPhone, keep the
+existing touch navigation for the same import, export, and backup workflows.
+In PDF review, distinguish included files, the inspected transaction, and
+duplicate inclusion. Keep the applied count and revision guards at confirmation.
+Use the existing petrol `WorkbenchStyle.accent` for custom selection fills and
+borders, consistent with the workbench control tint. Set the Mac root accent as
+well as its tint so controls using the accent environment share the same palette.
+Settings categories begin directly with their panels, without a repeated scope
+caption above them. Keep scope explanations in individual controls when needed.
+The portfolio file chooser uses a single list with Open/Locate and secondary
+actions on each row, without a separate detail panel.
+Accounts and portfolios use full-width overview/detail navigation without a
+second account navigator. Watchlist navigation reserves 250 points for names
+and counts. Classification charts retain their original arrangement above the
+full-width actual/target comparison.
+
+The [macOS redesign report](macos-workbench-redesign.md) maps the concepts to
+the implementation and records pending manual UI verification.
+
 ## iPhone patterns
 
 Keep Overview, Performance, Securities and More in the bottom navigation.
 Keep tab captions close to their icons and preserve full button hit targets.
-Put Transactions in the Portfolio group under More. The Performance tab
-opens the existing return report. Put its
-period control in the chart card, alongside chart profiles, and show the
-return metrics below the chart. Use compact rows with a title, secondary context
-and at most one trailing figure, then open a dedicated detail page. Group
+Put Transactions in the Portfolio group under More. Put the screen title
+at the leading edge of the header and keep Search and privacy at the trailing
+edge, in that order. Use compact rows with a title, secondary context and at
+most one trailing figure, then open a dedicated detail page. Group
 edit fields vertically and keep their validation state when a commit fails.
 Dismiss the keyboard before changing the active screen.
 Show file destinations before asking for files, then preview and commit
 separately. Use `PhoneCard`, `PhoneRow` and `PhoneAction` for these patterns,
 and the same `FinancialValue` and `FinancialContent` as on Mac.
 
+Use the shared `WorkbenchStyle` palette, `PhoneCard` for the bordered surface,
+and `PhonePanelHeading` to keep the title with the card it describes. Use
+`PhoneSegmentedControl` to switch related views, with a petrol fill and an
+accessible selected state. Stack the options when the labels do not fit or
+when accessibility text sizes are active.
+
+Keep the report scope above its content. Put the period inside the Performance
+chart card next to the profile selector and the settings button; let the controls
+wrap at narrow widths. Place return metrics below the chart and keep the legend
+compact without shortening the full series names announced by VoiceOver.
+In Payments, put payment type and period above the view switcher because they
+affect all views. Put the total and grouping inside the chart card.
+In Allocation, switch between actual and target in one card. Keep the chart
+area visible while loading; other sections can use quiet placeholders.
+On the position detail, lead with the security name and valuation date,
+then market value and gain. Group shares, quote and cost basis in a separate
+card with compact rows.
+
 Use `PhoneSelectionMenu` for long selections such as a benchmark security:
 let the selected name wrap at large text sizes and announce it as the
 control's accessibility value. Use the brighter phone accent on dark
 surfaces for selected navigation and icon labels.
+Use `PhoneScopeMenu` for grouped journal and reporting scopes. Keep the
+account, portfolio and group choices in the same order and mark the current
+choice with a check.
 
-Keep the iPhone overview focused on the portfolio value. Use an abbreviated
-period button with the full period available to accessibility, remember the
-last period, and put scope selection in Report settings. Show a non-default
-scope as text. Rank the overview's visible holdings by market value in a
+Keep the iPhone overview focused on the entire portfolio. Use the shared
+abbreviated period menu with the full period available to accessibility and
+remember the last period. Rank the overview's visible holdings by market value in a
 common currency at the report date. Put positions that cannot be valued
 or converted last. Use alphabetical order while financial values are hidden.
 Keep Language and Data freshness under More → Manage App → Settings. Put
@@ -94,7 +236,10 @@ recently opened file at launch and leave the chooser available if it cannot be
 opened.
 
 Keep the iPhone securities directory focused on securities in the portfolio.
-Use its search field for local records and keep manual entry available.
+Use its search field for local records, and offer online discovery as a
+separate action alongside manual entry. Use the shared provider defaults,
+validate the query, show possible duplicates, and open an editable draft
+before adding a result.
 Prepare directory rows off the main thread and render them as needed while
 scrolling. Keep provider credentials in Quotes & providers in Settings.
 Put the price chart first on a security detail, followed by compact,
@@ -117,8 +262,20 @@ both forms with the shared `SecurityQuoteDraft`.
 
 For dashboard layouts, use labeled move actions in the column and widget menus
 on iPhone. Display columns in order down the page. Use the shared widget
-settings and chart profile fields in the platform editor, preview with the
-live dashboard renderer, and commit the whole draft with one Save action.
+settings and chart profile fields in the platform editor. Preview the selected
+widget using the live dashboard renderer. Keep Cancel
+in the task header and pin Save with `PhoneTaskLayout` so both remain reachable
+as the layout scrolls. Save the
+whole draft at once. Limit newly added columns to eight and preserve imported
+layouts with more columns.
+
+Put the shared report scope and settings shortcut at the top of the iPhone
+report. Keep the period with the content it controls and available while the
+report is loading or has no data. For account balance history, keep period
+selection inside the balance card and keep the account's own reporting scope.
+Use the same searchable `PhoneScopeMenu` for reports and bookings, with grouped
+options and a distinct all-items choice. The home overview and its holdings
+always use the entire portfolio; reports retain the selected scope.
 
 Account and securities account details use their own report scope. Opening a
 detail must not change the main overview’s scope. Show the linked cash account
@@ -127,8 +284,9 @@ current account, portfolio or group selected. On iPhone, use an expandable row
 for position metrics and a separate action to open the security.
 
 For bulk actions on iPhone, enter selection mode explicitly. Mark selected
-rows visually and through accessibility, show the count next to the actions,
-and limit the actions to the displayed selection. In the iPhone journal, offer
+rows visually and through accessibility, show the count and a dedicated Clear
+selection button next to the actions in `PhoneBulkSelectionBar`, and limit the
+actions to the displayed selection. In the iPhone journal, offer
 export only for an explicit selection. Show the affected row count and any
 linked entries before deletion. Keep financial search fields, sorting and
 exports from exposing values while privacy is on.
@@ -191,6 +349,39 @@ On iPhone, check touch targets, scrolling and keyboard dismissal, and exercise
 VoiceOver and larger text in addition to the applicable items below. Capture
 iPhone scenes separately from Mac scenes; a macOS render at iPhone width does
 not verify iOS controls or interactions.
+
+## Loading reports and charts
+
+Mount the card, title and controls before computing the report. Use
+[`ChartLoadingPlaceholder`](../../src/Shared/App/AppCharts/ChartLoadingPlaceholder.swift)
+with the same plot height as the loaded chart. Reserve the usual detail strip
+and legend where the chart has them. For a circular chart, use a neutral ring;
+for a table or metric, reserve rows or value slots with neutral bars. Never
+show a fabricated curve, date tick or zero as a placeholder.
+
+Keep a visible loading caption within a chart when it helps. Classification
+comparison uses quiet ring and table placeholders without a page-level caption;
+VoiceOver can still identify the state. Empty and failed reports use their
+own messages after the request completes.
+
+Show placeholders only while the current report request is pending. Keep known
+labels and controls available and replace only unresolved values. Use
+`LoadingValueLabel` for individual values, `ReportTableLoading` for Mac tables,
+and `PhoneLoadingRows` for iPhone lists. Reserve a few neutral rows when the
+result count is unknown. Use `PaymentCalendarGrid.loading` for the payment
+calendar. Keep placeholder cells out of the focus order and announce loading
+through the surrounding section or value. File operations and downloads keep
+their own progress indicators.
+
+On Mac, keep global actions at the trailing edge of the native window toolbar
+and the sidebar button in the leading group beside the window controls,
+regardless of the sidebar's visibility. Keep the workbench split below the
+native title bar. In dashboard editing, pin the page actions, canvas controls,
+inspector tabs, library filters and footer outside their scroll areas. Supply
+the remaining height to the scrollable panes. Narrow windows retain a readable
+inspector and let the widget canvas scroll horizontally.
+These window chrome rules are specific to Mac; iPhone keeps its existing
+navigation and widget settings.
 
 ## UI change checklist
 

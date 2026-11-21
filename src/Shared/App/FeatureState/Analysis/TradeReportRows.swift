@@ -34,6 +34,26 @@ package struct TradeReportRow: Identifiable, Hashable, Sendable {
   package let holdingDays: Int
   package let transactionIDs: [String]
 
+  package var statusTitle: String {
+    end == nil ? L10n.text("Open", key: "trade.open") : L10n.legacyText(TradeStatusFilter.closed.rawValue)
+  }
+
+  package var valueTitle: String {
+    end == nil ? L10n.text("Current value") : L10n.text("Exit value")
+  }
+
+  package var resultText: String {
+    let sign = (WorkbenchFormat.decimal(profitLoss) ?? 0) > 0 ? "+" : ""
+    return sign + WorkbenchFormat.money(profitLoss, currency)
+  }
+
+  package func originalTransactions(in document: PortfolioDocument) -> [PortfolioCore.Transaction] {
+    let ids = Set(transactionIDs)
+    return document.transactions.filter { ids.contains($0.id) }.sorted {
+      $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date
+    }
+  }
+
   package static func rows(_ collection: TradeCollection) -> [Self] {
     let open = collection.openTrades.enumerated().map { index, trade in
       Self(

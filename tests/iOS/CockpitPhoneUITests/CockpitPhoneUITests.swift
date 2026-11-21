@@ -50,6 +50,32 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testJournalDateRangeAppliesOnlyOnConfirmation() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openJournal(app)
+    tap(app.buttons["phone.journal.scope"], in: app)
+    tap(app.buttons["Synthetisches Konto"], in: app)
+    tap(app.buttons["phone.journal.filters"], in: app)
+    let period = app.buttons["phone.journal.period"]
+    XCTAssertEqual(period.value as? String, "Entire period")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertEqual(period.value as? String, "Entire period")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    tap(app.buttons["chart.period.apply"], in: app)
+    XCTAssertNotEqual(period.value as? String, "Entire period")
+    tap(period, in: app)
+    tap(app.buttons["Clear date filter"], in: app)
+    XCTAssertEqual(period.value as? String, "Entire period")
+    XCTAssertTrue(app.buttons["phone.journal.scope"].label.contains("Synthetisches Konto"))
+  }
+
+  @MainActor
   func testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts() {
     continueAfterFailure = false
     let app = launch()
@@ -122,6 +148,11 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.tab.securities"], in: app)
     tap(app.buttons["phone.securities.select"], in: app)
     let security = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetische Beispielaktie")).firstMatch
+    tap(security, in: app)
+    let clear = app.buttons["phone.securities.clear-selection"]
+    tap(clear, in: app)
+    XCTAssertFalse(clear.exists)
+    XCTAssertTrue(app.buttons["phone.securities.select"].exists)
     tap(security, in: app)
     tap(app.buttons["phone.securities.actions"], in: app)
     tap(app.buttons["Set inactive …"], in: app)
@@ -201,12 +232,20 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(period, in: app)
     tap(app.buttons["1 month"], in: app)
     XCTAssertEqual(period.value as? String, "1 month")
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.datePickers["chart.period.to"].firstMatch.exists)
+    tap(app.buttons["chart.period.apply"], in: app)
+    XCTAssertTrue((period.value as? String)?.hasPrefix("Custom period:") == true)
+    tap(period, in: app)
+    tap(app.buttons["1 month"], in: app)
     tap(app.buttons["phone.privacy"], in: app)
     XCTAssertFalse(plot.exists)
     XCTAssertEqual(app.staticTexts["phone.security.chart-value"].label, "Value hidden")
     tap(app.buttons["phone.privacy"], in: app)
     tap(app.buttons["Overview"], in: app)
-    XCTAssertEqual(app.buttons["phone.report.settings"].value as? String, "All Time")
+    XCTAssertEqual(app.buttons["phone.overview.period"].value as? String, "1 year")
   }
 
   @MainActor
@@ -657,6 +696,39 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testOnlineSecuritySearchDefaultsToYahooAndKeepsSelectedProvider() {
+    continueAfterFailure = false
+    let app = launch(marketData: true)
+    importExample(app)
+    tap(app.buttons["phone.tab.securities"], in: app)
+    tap(app.buttons["phone.securities.search-online"], in: app)
+    let provider = app.buttons["phone.discovery.provider"]
+    XCTAssertTrue(provider.waitForExistence(timeout: 10))
+    XCTAssertTrue([provider.label, provider.value as? String ?? ""].joined().contains("Yahoo Finance"))
+    let search = app.textFields["phone.discovery.query"]
+    tap(search, in: app)
+    search.typeText("Synthetic")
+    tap(app.buttons["phone.discovery.search"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetic Yahoo listing"].waitForExistence(timeout: 10))
+    tap(provider, in: app)
+    tap(app.buttons["Portfolio Performance"], in: app)
+    XCTAssertFalse(app.staticTexts["Synthetic Yahoo listing"].exists)
+    tap(app.buttons["phone.discovery.search"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetic PP listing"].waitForExistence(timeout: 10))
+    tap(app.buttons["phone.discovery.use"], in: app)
+    let name = app.textFields["Name"]
+    XCTAssertTrue(name.waitForExistence(timeout: 10))
+    XCTAssertEqual(name.value as? String, "Synthetic PP listing")
+    tap(app.buttons["Quote Source"].firstMatch, in: app)
+    let historical = app.buttons["phone.security.historical-provider"]
+    XCTAssertTrue(historical.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue([historical.label, historical.value as? String ?? ""].joined().contains("Portfolio Performance"))
+    tap(app.buttons["Save"], in: app)
+    let saved = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetic PP listing")).firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   func testManuallyAddedSecurityAndProviderQuotes() {
     continueAfterFailure = false
     let app = launch(marketData: true)
@@ -884,7 +956,7 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   func testPerformanceBenchmarkShowsSharedComparisonChart() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(reportDate: "2025-06-30")
     importExample(app)
     tap(app.buttons["phone.tab.performance"], in: app)
     let period = app.buttons["phone.performance.period"]
@@ -893,6 +965,12 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(chartBeforeMetrics.waitForExistence(timeout: 15))
     XCTAssertTrue(app.buttons["phone.tab.performance"].isSelected)
     XCTAssertFalse(app.buttons["Back"].exists)
+    let profiles = app.buttons["chart.profiles.open"]
+    XCTAssertTrue(profiles.isHittable)
+    XCTAssertEqual(profiles.label, "Chart Profiles")
+    let reportScope = app.buttons["phone.analysis.scope"]
+    XCTAssertTrue(reportScope.exists)
+    XCTAssertLessThan(reportScope.frame.maxY, period.frame.minY)
     XCTAssertLessThan(period.frame.maxY, chartBeforeMetrics.frame.minY)
     XCTAssertLessThan(chartBeforeMetrics.frame.maxY, metrics.frame.minY)
     tap(app.buttons["phone.performance.benchmark"], in: app)
@@ -924,16 +1002,19 @@ final class CockpitPhoneUITests: XCTestCase {
     let drawdown = app.descendants(matching: .any).matching(NSPredicate(
       format: "label BEGINSWITH %@", "Maximum Drawdown")).firstMatch
     XCTAssertTrue(drawdown.exists)
-    let measure = app.buttons["phone.risk.measure"]
-    tap(measure, in: app)
+    let settings = app.buttons["phone.risk.chart-settings"]
+    tap(settings, in: app)
+    tap(app.buttons["Risk Measure"], in: app)
     tap(app.buttons["Semivolatility"], in: app)
-    XCTAssertTrue(measure.label.contains("Semivolatility"))
+    XCTAssertTrue((settings.value as? String)?.contains("Semivolatility") == true)
     XCTAssertTrue(chart.waitForExistence(timeout: 10))
-    tap(app.buttons["phone.risk.benchmark"], in: app)
+    tap(settings, in: app)
+    tap(app.buttons["Benchmark"], in: app)
     tap(app.buttons["Synthetische Beispielaktie"], in: app)
     XCTAssertTrue(chart.waitForExistence(timeout: 15))
-    XCTAssertTrue(app.buttons["phone.risk.benchmark"].label.contains("Synthetische Beispielaktie"))
-    tap(app.switches["Unit Risk Line"], in: app)
+    XCTAssertTrue((settings.value as? String)?.contains("Synthetische Beispielaktie") == true)
+    tap(settings, in: app)
+    tap(app.buttons["Unit Risk Line"], in: app)
     let screenshot = XCTAttachment(screenshot: app.screenshot())
     screenshot.name = "iPhone risk and return chart"
     screenshot.lifetime = .keepAlways
@@ -943,7 +1024,7 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   func testPerformanceBreakdownsOpenIncomeAndSecurityDetails() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(reportDate: "2025-06-30")
     importExample(app)
     tap(app.buttons["phone.tab.performance"], in: app)
     tap(app.buttons["phone.performance.contributions"], in: app)
@@ -975,6 +1056,9 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.section.trades"], in: app)
+    let sort = app.buttons["phone.trade.sort"]
+    tap(sort, in: app)
+    tap(app.buttons["Start date"], in: app)
     tap(app.buttons["Open"], in: app)
     tap(app.buttons["phone.trade.open"].firstMatch, in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Trade details")
@@ -1016,34 +1100,34 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   func testPaymentCalendarMatrixCSVAndLinkedBooking() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(reportDate: "2025-06-30")
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.payments"], in: app)
     let chart = app.descendants(matching: .any).matching(NSPredicate(
       format: "label == %@", "Payment History")).firstMatch
     XCTAssertTrue(chart.waitForExistence(timeout: 15), app.debugDescription)
-    tap(app.buttons["More actions for Payments"], in: app)
+    tap(app.buttons["phone.payments.chart-settings"], in: app)
     tap(app.buttons["Cumulative by Year"], in: app)
     let cumulative = app.descendants(matching: .any).matching(NSPredicate(
       format: "label == %@", "Cumulative Payments by Year")).firstMatch
     XCTAssertTrue(cumulative.waitForExistence(timeout: 10))
 
-    tap(app.segmentedControls.buttons["Matrix"], in: app)
+    tap(app.buttons["Matrix"], in: app)
     tap(app.buttons["Export CSV"], in: app)
     _ = saveExportInLocalFiles(app, prefix: "Cockpit-Payments-Test")
     let saved = app.descendants(matching: .any).matching(identifier: "phone.csv.saved").firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 15), app.debugDescription)
     XCTAssertTrue(saved.label.contains("Cockpit-Payments.csv"), saved.label)
 
-    tap(app.segmentedControls.buttons["Calendar"], in: app)
+    tap(app.buttons["Calendar"], in: app)
     tap(app.buttons["phone.payments.year"], in: app)
     tap(app.buttons["2025"], in: app)
     let cell = app.descendants(matching: .any).matching(NSPredicate(
       format: "label CONTAINS %@", "12,34")).firstMatch
     XCTAssertTrue(cell.waitForExistence(timeout: 10), app.debugDescription)
 
-    tap(app.segmentedControls.buttons["Transactions"], in: app)
+    tap(app.buttons["Transactions"], in: app)
     let booking = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Dividend", "12,34")).firstMatch
     tap(booking, in: app)
@@ -1114,7 +1198,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(result.label.contains("95,00"), result.label)
     tap(app.buttons["Swap currencies"], in: app)
     XCTAssertTrue(result.label.contains("105,26"), result.label)
-    let amount = app.textFields["Amount"]
+    let amount = app.textFields["currency.converter.amount"]
     tap(amount, in: app)
     amount.typeText(".1234")
     XCTAssertTrue(app.staticTexts["Enter an amount with up to two decimal places."].waitForExistence(timeout: 10),
@@ -1124,11 +1208,11 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   func testOverviewChartFollowsHorizontalDragAndAllowsVerticalScrolling() {
     continueAfterFailure = false
-    let app = launch()
+    let app = launch(reportDate: "2025-06-30")
     importExample(app)
-    let period = app.buttons["phone.report.settings"]
+    let period = app.buttons["phone.overview.period"]
     XCTAssertTrue(period.waitForExistence(timeout: 15))
-    XCTAssertEqual(period.value as? String, "All Time")
+    XCTAssertEqual(period.value as? String, "1 year")
     XCTAssertFalse(app.buttons["Portfolios"].exists)
     XCTAssertFalse(app.buttons["Entire Portfolio"].exists)
 
@@ -1163,13 +1247,18 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    tap(app.buttons["phone.report.settings"], in: app)
-    tap(app.buttons["phone.report.period"], in: app)
+    let period = app.buttons["phone.overview.period"]
+    tap(period, in: app)
     tap(app.buttons["Year to date"], in: app)
-    tap(app.buttons["Overview"], in: app)
+    tap(period, in: app)
+    tap(app.buttons["Custom period"], in: app)
+    XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.datePickers["chart.period.to"].firstMatch.exists)
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertEqual(period.value as? String, "Year to date")
 
     let selectedPeriod = app.buttons.matching(NSPredicate(format: "identifier == %@ AND value == %@",
-      "phone.report.settings", "Year to date")).firstMatch
+      "phone.overview.period", "Year to date")).firstMatch
     XCTAssertTrue(selectedPeriod.waitForExistence(timeout: 15), app.debugDescription)
     app.terminate()
     app.launch()
@@ -1204,7 +1293,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let all = app.buttons["phone.overview.holdings"]
     XCTAssertTrue(all.waitForExistence(timeout: 15))
     XCTAssertTrue(app.otherElements["Asset Mix"].exists)
-    XCTAssertFalse(app.staticTexts["Capital Gain"].exists)
+    XCTAssertTrue(app.staticTexts["Capital Gain"].exists)
     tap(all, in: app)
     XCTAssertTrue(app.buttons["Overview"].isSelected)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Holdings")
@@ -1726,6 +1815,9 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
     assertJournalAmount("24,78", in: app)
+    tap(app.buttons["phone.journal.reset-filters"], in: app)
+    XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("All accounts & portfolios"))
+    XCTAssertFalse(app.buttons["phone.journal.reset-filters"].exists)
   }
 
   @MainActor
@@ -1851,6 +1943,16 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.allocation"], in: app)
+    let scope = app.buttons["phone.allocation.scope"]
+    tap(scope, in: app)
+    let search = app.textFields["phone.scope.search"]
+    tap(search, in: app)
+    search.typeText("Konto")
+    XCTAssertFalse(app.buttons["Synthetisches Depot"].exists)
+    tap(app.buttons["Synthetisches Konto"], in: app)
+    XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
+    tap(scope, in: app)
+    tap(app.buttons["Entire Portfolio"], in: app)
     app.buttons["Classifications"].tap()
     tap(app.buttons["New Classification"], in: app)
     let taxonomy = app.textFields["Classification Name"]
@@ -1882,8 +1984,14 @@ final class CockpitPhoneUITests: XCTestCase {
     selectTaxonomyAsset("Synthetisches Konto", in: app)
     XCTAssertTrue(app.textFields["Weight for Synthetisches Konto in percent"].exists)
     tap(app.buttons["Save"], in: app)
-    XCTAssertTrue(app.staticTexts["Current Distribution"].waitForExistence(timeout: 10))
-    XCTAssertTrue(app.staticTexts["Desired Distribution"].exists)
+    let actual = app.buttons["Actual"]
+    let desired = app.buttons["Target"]
+    XCTAssertTrue(actual.waitForExistence(timeout: 10))
+    XCTAssertTrue(actual.isSelected)
+    tap(desired, in: app)
+    let targetChart = app.descendants(matching: .any).matching(NSPredicate(
+      format: "label == %@", "Desired Distribution")).firstMatch
+    XCTAssertTrue(targetChart.waitForExistence(timeout: 15))
 
     tap(app.buttons["Rebalancing"], in: app)
     tap(app.buttons["Calculate"], in: app)
@@ -1920,7 +2028,8 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(taxonomy, in: app)
     taxonomy.typeText(" adjusted\n")
     tap(app.buttons["Save"], in: app)
-    let renamed = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Equity target adjusted")).firstMatch
+    let renamed = app.buttons.matching(NSPredicate(format: "identifier == %@ AND value == %@",
+      "phone.allocation.classification", "Equity target adjusted")).firstMatch
     XCTAssertTrue(renamed.waitForExistence(timeout: 10))
     tap(app.buttons["Edit Classification"], in: app)
     tap(app.buttons["Delete Classification"], in: app)
@@ -1936,46 +2045,66 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.dashboards"], in: app)
-    tap(app.buttons["Chart Profiles"], in: app)
-    tap(app.buttons["New Profile"], in: app)
-    let profile = app.textFields["Profile Name"]
-    tap(profile, in: app)
-    profile.typeText(" Mobile")
-    let profileName = profile.value as? String ?? ""
-    XCTAssertTrue(profileName.contains("Mobile"))
-    tap(app.buttons["Actions for Net Inflows"], in: app)
-    app.buttons["Move series up"].tap()
-    tap(app.buttons["phone.profiles.save"], in: app)
-
+    XCTAssertFalse(app.buttons["chart.profiles.open"].exists)
     tap(app.buttons["Add Dashboard"], in: app)
     let dashboard = app.textFields["Name"]
     tap(dashboard, in: app)
     dashboard.typeText("Mobile dashboard\n")
     tap(app.buttons["phone.dashboard.widget.0.0"], in: app)
-    let label = app.textFields["Label"]
-    XCTAssertTrue(label.waitForExistence(timeout: 10))
-    label.tap()
+    XCTAssertTrue(app.staticTexts["General"].exists)
+    XCTAssertTrue(app.staticTexts["Chart Profile"].exists)
+    tap(app.buttons["chart.profiles.open"], in: app)
+    tap(app.buttons["New Profile"], in: app)
+    XCTAssertTrue(app.staticTexts["Preview"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["phone.dashboard.profile.cancel"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["phone.dashboard.profile.cancel"].isHittable)
+    let profile = app.textFields["Profile Name"]
+    tap(profile, in: app)
+    profile.typeText(" Mobile")
+    let profileName = profile.value as? String ?? ""
+    XCTAssertTrue(profileName.contains("Mobile"))
+    dismissEditorKeyboard(in: app)
+    tap(app.buttons["Actions for Net Inflows"], in: app)
+    app.buttons["Move series up"].tap()
+    XCTAssertTrue(app.buttons["phone.profiles.save"].isHittable)
+    tap(app.buttons["phone.profiles.save"], in: app)
+
+    let label = app.textFields["dashboard.widget.label"]
+    XCTAssertTrue(label.waitForExistence(timeout: 10), app.debugDescription)
+    tap(label, in: app)
     label.typeText("Configured value chart")
     let picker = app.buttons["chart.profile.picker"].firstMatch
     tap(picker, in: app)
     app.buttons[profileName].tap()
-    app.buttons["Done"].tap()
+    let widgetPreview = app.buttons["phone.dashboard.widget.preview"]
+    tap(widgetPreview, in: app)
+    XCTAssertTrue(widgetPreview.isSelected)
+    XCTAssertTrue(app.staticTexts["Configured value chart"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    tap(app.buttons["Done"], in: app)
+    XCTAssertEqual(dashboard.value as? String, "Mobile dashboard")
 
     tap(app.buttons["Add Column"], in: app)
     app.scrollViews.firstMatch.swipeDown()
     tap(app.buttons["phone.dashboard.widget.menu.0.0"], in: app)
     app.buttons["To End of Column 2"].tap()
     XCTAssertTrue(app.buttons["phone.dashboard.widget.1.0"].exists)
+    XCTAssertTrue(app.buttons["phone.dashboard.save"].isHittable)
     tap(app.buttons["phone.dashboard.save"], in: app)
     XCTAssertTrue(app.staticTexts["Configured value chart"].waitForExistence(timeout: 15))
     tap(app.buttons["Edit Dashboard"], in: app)
     XCTAssertFalse(app.buttons["phone.dashboard.widget.0.0"].exists)
     tap(app.buttons["phone.dashboard.widget.1.0"], in: app)
-    XCTAssertEqual(app.textFields["Label"].value as? String, "Configured value chart")
+    XCTAssertEqual(app.textFields["dashboard.widget.label"].value as? String, "Configured value chart")
     XCTAssertTrue(app.buttons["chart.profile.picker"].firstMatch.waitForExistence(timeout: 10))
     let selection = [picker.label, picker.value as? String ?? ""].joined(separator: " ")
     XCTAssertTrue(selection.contains(profileName), selection)
     XCTAssertFalse(selection.contains("Automatic"), selection)
+    tap(app.buttons["phone.dashboard.widget.remove"], in: app)
+    tap(app.sheets.buttons["phone.dashboard.widget.confirm-remove"].firstMatch, in: app)
+    XCTAssertTrue(app.buttons["phone.dashboard.save"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["phone.dashboard.widget.1.0"].exists)
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertTrue(app.staticTexts["Configured value chart"].waitForExistence(timeout: 10))
   }
 
   @MainActor
@@ -1983,11 +2112,15 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
-    tap(app.buttons["phone.report.settings"], in: app)
+    tap(app.buttons["phone.tab.performance"], in: app)
+    tap(app.buttons["phone.analysis.settings"], in: app)
     let scope = app.buttons["phone.report.scope"].firstMatch
     tap(scope, in: app)
     app.buttons["Synthetisches Konto"].tap()
     XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
+    tap(app.buttons["Overview"], in: app)
+    XCTAssertTrue(app.staticTexts["Capital Gain"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["phone.holding.11111111-1111-4111-8111-111111111111"].waitForExistence(timeout: 15))
 
     openAccounts(app)
     let portfolio = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Depot")).firstMatch
@@ -2004,6 +2137,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(balance.waitForExistence(timeout: 10))
     XCTAssertTrue(balance.label.contains("306,12"), balance.label)
     XCTAssertTrue(app.staticTexts["Balance History"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["phone.ledger.period"].exists)
 
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     let accountScope = app.buttons["phone.journal.scope"].firstMatch
@@ -2310,7 +2444,7 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   private func launch(language: String = "en", importFixtures: [String: String] = [:],
                       marketData: Bool = false, ppAccount: Bool = false, openExample: Bool = false,
-                      observeFileLoading: Bool = false) -> XCUIApplication {
+                      observeFileLoading: Bool = false, reportDate: String? = nil) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--phone-test-session", UUID().uuidString, "-interfaceLanguage", language,
                            "-AppleLanguages", "(\(language))"]
@@ -2318,7 +2452,9 @@ final class CockpitPhoneUITests: XCTestCase {
     if ppAccount { app.launchArguments.append("--phone-test-pp-account") }
     if openExample { app.launchArguments.append("--phone-test-open-example") }
     if observeFileLoading { app.launchArguments.append("--phone-test-observe-file-loading") }
-    app.launchEnvironment = importFixtures
+    var environment = importFixtures
+    environment["COCKPIT_TEST_REPORT_DATE"] = reportDate
+    app.launchEnvironment = environment
     app.launch()
     return app
   }
