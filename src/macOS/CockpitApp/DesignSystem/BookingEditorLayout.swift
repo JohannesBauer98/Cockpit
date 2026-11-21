@@ -41,13 +41,15 @@ struct BookingCard<Content: View>: View {
 
 struct BookingEditorLayout<Content: View>: View {
   let title: String
-  let subtitle: String
+  var subtitle: String? = nil
+  var symbol = "receipt"
   let validation: String?
   let error: String?
   let actionTitle: String
   let cancel: () -> Void
   let submit: () -> Void
   let submitAndNew: (() -> Void)?
+  var showsValidationSuccess = true
   var contentHeight: CGFloat = 570
   var width: CGFloat = 900
   @ViewBuilder var content: () -> Content
@@ -57,15 +59,16 @@ struct BookingEditorLayout<Content: View>: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 16) {
-        Image(systemName: "receipt").font(.system(size: 28, weight: .medium))
+        Image(systemName: symbol).font(.system(size: 28, weight: .medium))
           .foregroundStyle(WorkbenchStyle.teal).frame(width: 60, height: 60)
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
+          .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 5) {
           Text(title).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
-          Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+          if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
         }
         Spacer()
-      }.padding(24)
+      }.padding(18)
       if hidesFinancialValues {
         FinancialPrivacyNotice(minHeight: 220)
       } else {
@@ -75,14 +78,14 @@ struct BookingEditorLayout<Content: View>: View {
               measuredContentHeight = $0
             }
         }
-        .textFieldStyle(.roundedBorder).controlSize(.large)
+        .textFieldStyle(.roundedBorder).controlSize(.regular)
         .frame(height: min(measuredContentHeight ?? contentHeight, contentHeight))
         if let message = error ?? validation {
           Label(message, systemImage: error == nil ? "info.circle" : "exclamationmark.circle")
             .font(.subheadline).foregroundStyle(error == nil ? .secondary : WorkbenchStyle.negative)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(
               .bottom, 12)
-        } else {
+        } else if showsValidationSuccess {
           Label(L10n.text("All required fields completed"), systemImage: "checkmark.circle.fill")
             .font(.subheadline).foregroundStyle(WorkbenchStyle.teal)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(
@@ -91,16 +94,16 @@ struct BookingEditorLayout<Content: View>: View {
       }
       Divider()
       HStack(spacing: 12) {
+        Spacer()
+        Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         if let submitAndNew {
           Button(L10n.text("Save & New"), action: submitAndNew)
             .disabled(validation != nil || hidesFinancialValues)
         }
-        Spacer()
-        Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction)
           .cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
           .disabled(validation != nil || hidesFinancialValues)
-      }.controlSize(.large).padding(20)
+      }.controlSize(.regular).padding(20)
     }
     .frame(width: width)
     .background(WorkbenchStyle.panel)

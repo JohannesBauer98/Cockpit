@@ -58,7 +58,10 @@ struct PhoneSectionPage: View {
 
   var body: some View {
     switch section {
-    case .securities: PhoneSecuritiesDirectory(showingHoldings: $showsSecuritiesHoldings, push: push)
+    case .securities:
+      PhoneSecuritiesDirectory(showingHoldings: $showsSecuritiesHoldings, push: push,
+        initialSelection: model.showsPreviewSecuritySelection
+          ? Set(model.document.securities.prefix(2).map(\.id)) : [])
     case .accounts: PhoneLedgerList(push: push)
     case .groups: entities(.group)
     case .watchlists: PhoneWatchlists(push: push)

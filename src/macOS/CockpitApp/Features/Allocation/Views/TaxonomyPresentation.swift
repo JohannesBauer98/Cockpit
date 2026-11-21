@@ -6,7 +6,7 @@ import PortfolioCore
 import SwiftUI
 
 package struct TaxonomyDistributionPanel: View {
-  package let allocation: TaxonomyAllocation
+  package let allocation: TaxonomyAllocation?
   package let taxonomy: Taxonomy
   package var isTarget = false
 
@@ -23,7 +23,7 @@ package struct TaxonomyDistributionPanel: View {
     }
   }
 
-  package init(allocation: TaxonomyAllocation, taxonomy: Taxonomy, isTarget: Bool = false) {
+  package init(allocation: TaxonomyAllocation?, taxonomy: Taxonomy, isTarget: Bool = false) {
     self.allocation = allocation
     self.taxonomy = taxonomy
     self.isTarget = isTarget

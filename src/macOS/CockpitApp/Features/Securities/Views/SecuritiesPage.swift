@@ -9,10 +9,12 @@ import SwiftUI
 package struct SecuritiesPage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Binding package var focusedId: String?
   package let edit: (NativeEditor) -> Void
+  private let initialQuotePeriod: ReportPeriod
   @State private var search = ""
-  @State private var tab = "list"
+  @State private var tab: String
   @State private var onlyInactive = false
   @State private var watchlist = ""
   @State private var discovering = false
@@ -45,7 +47,9 @@ package struct SecuritiesPage: View {
     if let focusedId, let security = model.document.securities.first(where: { $0.id == focusedId })
     {
       SecurityDetail(
-        security: security, model: model, back: { self.focusedId = nil }, edit: edit)
+        security: security, model: model, back: { self.focusedId = nil }, edit: edit,
+        initialPeriod: initialQuotePeriod)
+        .id(security.id)
     } else {
       PageTitle(
         title: L10n.text("Securities"),
@@ -101,10 +105,19 @@ package struct SecuritiesPage: View {
               ReportScopePicker(model: model)
             }
             .padding([.horizontal, .top], 14)
-            HoldingsTable(
-              holdings: model.overview?.holdings ?? [], document: model.document,
-              fillsAvailableHeight: true,
-              onSecurity: { focusedId = $0 })
+            if previewsReportLoading || (model.busy && model.overview == nil) {
+              ReportTableLoading(titles: HoldingsTable.loadingColumns, rowCount: 6, rowHeight: 37)
+                .frame(maxHeight: .infinity, alignment: .top)
+            } else if let overview = model.overview {
+              HoldingsTable(
+                holdings: overview.holdings, document: model.document,
+                fillsAvailableHeight: true,
+                onSecurity: { focusedId = $0 })
+            } else {
+              EmptyPanel(L10n.text("Report unavailable"),
+                L10n.text("Change the period or reporting scope."), symbol: "chart.bar")
+                .frame(maxHeight: .infinity, alignment: .top)
+            }
           }
         }
         .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
@@ -182,7 +195,8 @@ package struct SecuritiesPage: View {
   private func securityTable(_ rows: [Security]) -> some View {
     Table(rows, selection: $selectedIds, sortOrder: $sortOrder) {
       TableColumn(L10n.text("Security"), sortUsing: .text("name", { $0.name })) { row in
-        HStack {
+        HStack(spacing: 8) {
+          TableSelectionMark(selected: selectedIds.contains(row.id))
           SymbolTile(name: row.name, code: row.ticker)
           VStack(alignment: .leading, spacing: 2) {
             Text(row.name).fontWeight(.medium).lineLimit(1)
@@ -191,7 +205,7 @@ package struct SecuritiesPage: View {
             }
           }
         }
-      }.width(min: 175, ideal: 250)
+      }.width(min: 193, ideal: 265)
       TableColumn("Ticker", sortUsing: .text("ticker", { $0.ticker })) { row in
         Text(row.ticker ?? "—")
       }.width(min: 52, ideal: 70)
@@ -236,14 +250,10 @@ package struct SecuritiesPage: View {
   @ViewBuilder private func selectionBar(_ rows: [Security]) -> some View {
     let selected = selectedSecurities(selectedIds, visible: rows)
     if !selected.isEmpty {
-      HStack {
-        Label(L10n.text("%@ selected", String(selected.count)), systemImage: "checkmark.circle")
-          .font(.caption).foregroundStyle(.secondary)
-        Spacer()
+      SelectionActionBar(count: selected.count, clear: { selectedIds = [] }) {
         SelectionQuoteUpdateMenu(
-          model: model, securities: selected, title: L10n.text("Update quotes for selection"))
-        Menu(L10n.text("Edit selection")) { selectionActions(selected) }
-        Button(L10n.text("Clear selection")) { selectedIds = [] }.buttonStyle(.link)
+          model: model, securities: selected, title: L10n.text("Update quotes"), compact: true)
+        MoreActionsMenu(L10n.text("Edit selection"), filled: true) { selectionActions(selected) }
       }
     } else if let watchlist = selectedWatchlist {
       let members = selectedSecurities(
@@ -252,7 +262,7 @@ package struct SecuritiesPage: View {
         Text(watchlist.name).font(.caption).foregroundStyle(.secondary)
         Spacer()
         SelectionQuoteUpdateMenu(
-          model: model, securities: members, title: L10n.text("Update watchlist quotes"))
+          model: model, securities: members, title: L10n.text("Update watchlist quotes"), compact: true)
       }
     }
   }
@@ -320,11 +330,16 @@ package struct SecuritiesPage: View {
   }
 
   package init(
-    model: FeatureModel, focusedId: Binding<String?>, edit: @escaping (NativeEditor) -> Void
+    model: FeatureModel, focusedId: Binding<String?>, edit: @escaping (NativeEditor) -> Void,
+    initialSelection: Set<String> = [], initialQuotePeriod: ReportPeriod = .year,
+    startsWithHoldings: Bool = false
   ) {
     self.model = model
     self._focusedId = focusedId
     self.edit = edit
+    _selectedIds = State(initialValue: initialSelection)
+    _tab = State(initialValue: startsWithHoldings ? "positions" : "list")
+    self.initialQuotePeriod = initialQuotePeriod
   }
 }
 
@@ -359,7 +374,7 @@ package struct SecurityDetail: View {
   @ObservedObject package var model: FeatureModel
   package let back: () -> Void
   package let edit: (NativeEditor) -> Void
-  @State private var interval = "year"
+  @State private var chartWindow: QuoteChartWindow
 
   private struct Quote: Identifiable {
     var id: String { price.date }
@@ -378,21 +393,13 @@ package struct SecurityDetail: View {
         .link)
     PageTitle(
       title: security.name,
-      subtitle: [security.isin, security.ticker, security.currency].compactMap { $0 }.joined(
+      subtitle: [security.isin, security.ticker, security.currency,
+        security.wkn.map { "WKN: \($0)" }].compactMap { $0 }.joined(
         separator: " · ")
     ) {
       HStack {
         SecurityBookingMenu(security: security, model: model, edit: edit)
         SecurityPlanButton(securityId: security.id, model: model, edit: edit)
-        let historical = canUpdateHistoricalQuotes(security)
-        let latest = canUpdateLatestQuote(security)
-        if historical || latest {
-          QuoteUpdateMenu(
-            historical: historical, latest: latest, disabled: model.busy || model.quoteUpdating
-          ) {
-            model.updateQuotes(securityId: security.id, mode: $0)
-          }
-        }
         Button {
           edit(.security(security))
         } label: {
@@ -400,37 +407,22 @@ package struct SecurityDetail: View {
         }
       }
     }
-    Panel {
-      VStack(alignment: .leading, spacing: 10) {
-        HStack(spacing: 22) {
-          let newest = lastPrice(security)
-          LabeledContent(L10n.text("Quote as of")) {
-            Text(WorkbenchFormat.quote(newest?.value, security.currency))
-          }.fixedSize(horizontal: true, vertical: false)
-          Text(WorkbenchFormat.dayLabel(newest?.date))
-          if let wkn = security.wkn { Text("WKN: \(wkn)") }
-          StatusPill(active: security.retired != true)
-        }.font(.subheadline).monospacedDigit()
-        if !hidesFinancialValues, let note = security.note, !note.isEmpty {
-          Text(note).foregroundStyle(.secondary).textSelection(.enabled)
-        }
-      }.padding(13)
+    if !hidesFinancialValues, let note = security.note, !note.isEmpty {
+      Text(note).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled)
     }
-    latestPanel
-    SecurityPositionsPanel(model: model, security: security)
     QuoteUpdateProgress(model: model)
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(
-          title: L10n.text("Quote History"),
-          subtitle: L10n.text("Historical quotes in %@", security.currency)
-        ) {
-          Picker(L10n.text("Quote period"), selection: $interval) {
-            Text(L10n.text("1Y")).tag("year")
-            Text(L10n.text("All Time", key: "period.all")).tag("all")
-          }.pickerStyle(.segmented).labelsHidden().frame(width: 110)
+        ChartPanelHeader {
+          latestQuoteSummary
+        } controls: {
+          quotePeriodPicker
         }
+        Text(security.prices.isEmpty ? L10n.text("No historical quotes")
+          : L10n.text("Historical quotes in %@", security.currency))
+          .font(.caption).foregroundStyle(.secondary)
         quoteChart
+        latestQuoteDetails
         let feed = security.feed ?? "MANUAL"
         if feed != "MANUAL" {
           HStack {
@@ -451,6 +443,7 @@ package struct SecurityDetail: View {
         }
       }.padding(14)
     }
+    SecurityPositionsPanel(model: model, security: security)
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         let quotes = historicalQuotes
@@ -496,98 +489,111 @@ package struct SecurityDetail: View {
     SecurityEventsPanel(security: security, model: model)
   }
 
-  private var latestPanel: some View {
-    Panel {
-      VStack(alignment: .leading, spacing: 8) {
-        let feed = latestQuoteFeed(for: security)
-        let label = quoteProviderTitle(feed)
-        PanelTitle(
-          title: L10n.text("Latest Quote"),
-          subtitle: L10n.text("Separately stored quote · %@", label)
-        ) {
-          Button {
-            edit(.price(security, security.latest, target: .latest))
-          } label: {
-            Label(
-              security.latest == nil
-                ? L10n.text("Add latest quote") : L10n.text("Edit latest quote"),
-              systemImage: security.latest == nil ? "plus" : "pencil")
-          }
+  // Display only: a separate latest quote never becomes a historical record.
+  private var displayedQuote: Price? {
+    security.latest ?? historicalQuotes.first?.price
+  }
+
+  private var displayedQuoteLabel: String {
+    security.latest == nil ? L10n.text("Last historical quote") : L10n.text("Latest Quote")
+  }
+
+  private var latestQuoteSummary: some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Text(displayedQuoteLabel).font(.caption).foregroundStyle(.secondary)
+      if let quote = displayedQuote {
+        Text(WorkbenchFormat.quote(quote.value, security.currency))
+          .font(.title2.weight(.semibold)).monospacedDigit()
+        Text(WorkbenchFormat.dayLabel(quote.date) + " · "
+          + quoteProviderTitle(security.latest == nil
+            ? security.feed ?? "MANUAL" : latestQuoteFeed(for: security)))
+          .font(.caption).foregroundStyle(.secondary)
+      } else {
+        Text(L10n.text("No quotes")).foregroundStyle(.secondary)
+      }
+    }.accessibilityElement(children: .combine)
+      .accessibilityIdentifier("security.chart-latest-quote")
+  }
+
+  private var quotePeriodPicker: some View {
+    ChartPeriodControl(
+      title: L10n.text("Quote period"), periods: ReportPeriod.quoteChoices,
+      period: $chartWindow.period, dates: chartWindow.customDates
+    ) { chartWindow.customDates = $0 }
+    .accessibilityIdentifier("security.chart-period")
+  }
+
+  private var quoteDateRange: ClosedRange<Date>? {
+    chartWindow.range(ending: Self.latestChartDate(security))
+  }
+
+  private static func latestChartDate(_ security: Security) -> Date? {
+    (security.prices + [security.latest].compactMap { $0 })
+      .compactMap { WorkbenchFormat.day($0.date) }.max()
+  }
+
+  @ViewBuilder private var latestQuoteDetails: some View {
+    if security.latest != nil, let details = security.latestDetails {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), alignment: .leading)], alignment: .leading) {
+        if let high = details.high {
+          LabeledContent(L10n.text("Daily high")) {
+            Text(WorkbenchFormat.quote(high, security.currency))
+          }.fixedSize(horizontal: true, vertical: false)
         }
-        if let latest = security.latest {
-          HStack(spacing: 10) {
-            Text(WorkbenchFormat.quote(latest.value, security.currency))
-              .font(.headline).monospacedDigit()
-            Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
-          }.accessibilityElement(children: .combine)
-          if let details = security.latestDetails {
-            HStack(spacing: 16) {
-              if let high = details.high {
-                LabeledContent(L10n.text("Daily high")) {
-                  Text(WorkbenchFormat.quote(high, security.currency))
-                }.fixedSize(horizontal: true, vertical: false)
-              }
-              if let low = details.low {
-                LabeledContent(L10n.text("Daily low")) {
-                  Text(WorkbenchFormat.quote(low, security.currency))
-                }.fixedSize(horizontal: true, vertical: false)
-              }
-              if let volume = details.volume {
-                LabeledContent(L10n.text("Volume")) {
-                  Text(WorkbenchFormat.number(volume))
-                }.fixedSize(horizontal: true, vertical: false)
-              }
-            }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
-          }
-          if security.prices.contains(where: { $0.date == latest.date }) {
-            Text(L10n.text("A historical quote is also saved for this date."))
-              .font(.caption).foregroundStyle(.secondary)
-          }
-        } else {
-          Text(L10n.text("No separate latest quote is available.")).font(.caption).foregroundStyle(
-            .secondary)
+        if let low = details.low {
+          LabeledContent(L10n.text("Daily low")) {
+            Text(WorkbenchFormat.quote(low, security.currency))
+          }.fixedSize(horizontal: true, vertical: false)
         }
-        if feed == "PP" && security.feed != "PP" && !model.ppSignedIn {
-          Button(L10n.text("PP sign-in")) { model.selection = .settings }
-            .buttonStyle(.link)
-            .help(L10n.text("A PP ID is required for quotes outside the free offering."))
+        if let volume = details.volume {
+          LabeledContent(L10n.text("Volume")) {
+            Text(WorkbenchFormat.number(volume))
+          }.fixedSize(horizontal: true, vertical: false)
         }
-      }.padding(14)
+      }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
+    }
+    if let latest = security.latest, security.prices.contains(where: { $0.date == latest.date }) {
+      Text(L10n.text("A historical quote is also saved for this date."))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if latestQuoteFeed(for: security) == "PP", security.feed != "PP", !model.ppSignedIn {
+      Button(L10n.text("PP sign-in")) { model.selection = .settings }
+        .buttonStyle(.link)
+        .help(L10n.text("A PP ID is required for quotes outside the free offering."))
     }
   }
 
+  private func chartPoint(_ price: Price) -> PriceHistoryChart.Point? {
+    guard let day = WorkbenchFormat.day(price.date),
+      let decimal = WorkbenchFormat.decimal(price.value) else { return nil }
+    let value = NSDecimalNumber(decimal: decimal).doubleValue
+    guard value.isFinite else { return nil }
+    return PriceHistoryChart.Point(date: day, value: value,
+      detail: WorkbenchFormat.quote(price.value, security.currency))
+  }
+
   private var quoteChart: some View {
-    let quotes = historicalQuotes
-    let end = WorkbenchFormat.day(quotes.first?.price.date) ?? Date()
-    let from =
-      WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso)
-      ?? ""
-    let points: [PriceHistoryChart.Point] = quotes.reversed().compactMap { quote in
-      guard interval == "all" || quote.price.date >= from,
-        let day = WorkbenchFormat.day(quote.price.date),
-        let decimal = WorkbenchFormat.decimal(quote.price.value)
-      else { return nil }
-      let value = NSDecimalNumber(decimal: decimal).doubleValue
-      guard value.isFinite else { return nil }
-      return PriceHistoryChart.Point(
-        date: day, value: value, detail: WorkbenchFormat.quote(quote.price.value, security.currency)
-      )
-    }
+    let range = quoteDateRange
+    let points = historicalQuotes.reversed().compactMap { chartPoint($0.price) }
+      .filter { range?.contains($0.date) ?? true }
     return PriceHistoryChart(
       points: points, valueLabel: L10n.text("Quote"),
-      chartLabel: L10n.text("Historical Quote Chart"), height: 215
+      chartLabel: L10n.text("Quote History"), height: 250
     )
     .id(security.id)
-    .id(interval)
+    .id(chartWindow.period)
+    .id(range)
   }
 
   package init(
     security: Security, model: FeatureModel, back: @escaping () -> Void,
-    edit: @escaping (NativeEditor) -> Void
+    edit: @escaping (NativeEditor) -> Void, initialPeriod: ReportPeriod = .year
   ) {
     self.security = security
     self.model = model
     self.back = back
     self.edit = edit
+    let end = Self.latestChartDate(security) ?? WorkbenchFormat.calendar.startOfDay(for: Date())
+    _chartWindow = State(initialValue: QuoteChartWindow(period: initialPeriod, ending: end))
   }
 }

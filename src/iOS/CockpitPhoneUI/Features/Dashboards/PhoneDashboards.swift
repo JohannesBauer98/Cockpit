@@ -14,17 +14,13 @@ struct PhoneDashboards: View {
   }
 
   var body: some View {
+    PhoneReportScopeControls { push(.reportSettings) }
     PhoneCard {
       if let dashboard {
         Picker(L10n.text("Dashboard"), selection: Binding(get: { dashboard.id }, set: { selectedID = $0 })) {
           ForEach(model.document.dashboards) { Text($0.name).tag($0.id) }
         }.padding(13)
       }
-      Button {
-        push(.reportSettings)
-      } label: {
-        PhoneRow(title: model.reportScopeSelection.title(in: model.document), symbol: "scope", next: true)
-      }.buttonStyle(.plain)
       if let dashboard {
         Button {
           push(.dashboardEditor(dashboard.id))
@@ -32,11 +28,6 @@ struct PhoneDashboards: View {
           PhoneRow(title: L10n.text("Edit Dashboard"), symbol: "pencil", next: true)
         }.buttonStyle(.plain)
       }
-      Button {
-        push(.chartProfiles(.assets))
-      } label: {
-        PhoneRow(title: L10n.text("Chart Profiles"), symbol: "slider.horizontal.3", next: true)
-      }.buttonStyle(.plain)
       Button {
         push(.dashboardEditor(nil))
       } label: {
@@ -154,7 +145,7 @@ struct PhoneDashboardWidgets: View {
                 .font(.caption2).foregroundStyle(.secondary)
             }
             if evaluation == nil {
-              ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Calculating"))
+              DashboardWidgetLoading(kind: kind, configuration: widget.configuration)
             } else if let result = evaluation?.reports[position] {
               DashboardReportView(report: result.report, kind: kind,
                 configuration: widget.configuration, currency: model.document.baseCurrency, onSecurity: onSecurity)

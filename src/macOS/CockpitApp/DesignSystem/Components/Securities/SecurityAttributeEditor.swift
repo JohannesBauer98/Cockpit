@@ -13,7 +13,9 @@ package struct SecurityAttributeEditor: View {
   @State private var error: String?
 
   package var body: some View {
-    Section(L10n.text("Price Limits and Reminders")) {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(L10n.text("Price Limits and Reminders"))
+        .font(.headline).accessibilityAddTraits(.isHeader)
       if !draft.definitions.isEmpty {
         Picker(L10n.text("Attribute"), selection: $selected) {
           Text(L10n.text("Please select")).tag("")

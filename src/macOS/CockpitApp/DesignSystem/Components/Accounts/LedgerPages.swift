@@ -53,9 +53,16 @@ package func tableHeight(_ count: Int, rowHeight: CGFloat = 30, maxHeight: CGFlo
 }
 
 package struct BookingTable: View {
+  package static var loadingColumns: [String] {
+    [L10n.text("Date"), L10n.text("Transaction type"), L10n.text("Account / Portfolio"),
+      L10n.text("Security"), L10n.text("Shares"), L10n.text("Amount")]
+  }
+
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let rows: [PortfolioCore.Transaction]
   package let document: PortfolioDocument
+  package var compact = false
+  private let minimumHeight: CGFloat
   package var selection: Binding<Set<String>>? = nil
   package var order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil
   package var counterpartNames: [String: String] = [:]
@@ -85,11 +92,11 @@ package struct BookingTable: View {
             Text(time).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(time)
           }
         }.monospacedDigit()
-      }.width(min: 73, ideal: 90)
+      }.width(min: 73, ideal: compact ? 78 : 90)
       TableColumn(
         L10n.text("Transaction type"), sortUsing: .text("type", { bookingLabel($0.type) })
       ) { row in Text(bookingLabel(row.type)) }.width(
-        min: 80, ideal: 125)
+        min: 80, ideal: compact ? 90 : 125)
       TableColumn(L10n.text("Account / Portfolio"), sortUsing: .text("owner", { owners[$0] })) {
         row in
         VStack(alignment: .leading, spacing: 2) {
@@ -100,7 +107,7 @@ package struct BookingTable: View {
               .accessibilityLabel(L10n.text("Counterpart account or portfolio %@", counterpart))
           }
         }
-      }.width(min: 90, ideal: 135)
+      }.width(min: 90, ideal: compact ? 105 : 135)
       TableColumn(
         L10n.text("Security"),
         sortUsing: .text("security", { $0.securityId.flatMap { securities[$0] } })
@@ -111,17 +118,17 @@ package struct BookingTable: View {
             Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(note)
           }
         }
-      }.width(min: 112, ideal: 210)
+      }.width(min: 112, ideal: compact ? 125 : 210)
       TableColumn(
         L10n.text("Shares"), sortUsing: .decimal("shares", financial: false, { $0.shares })
       ) { row in
         Text(WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares))
           .monospacedDigit()
-      }.width(min: 55, ideal: 72)
+      }.width(min: 55, ideal: compact ? 55 : 72)
       TableColumn(L10n.text("Amount"), sortUsing: .decimal("amount", { $0.amount })) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
           .monospacedDigit().fontWeight(.medium)
-      }.width(min: 83, ideal: 110)
+      }.width(min: 83, ideal: compact ? 95 : 110)
       TableColumn(" ") { row in
         MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction"))) {
           Button(L10n.text("Edit transaction")) { edit(row) }
@@ -142,7 +149,7 @@ package struct BookingTable: View {
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) { edit(row) }
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(height: tableHeight(rows.count, rowHeight: 36))
+    .frame(height: max(minimumHeight, tableHeight(rows.count, rowHeight: 36)))
   }
 
   package init(
@@ -150,7 +157,8 @@ package struct BookingTable: View {
     selection: Binding<Set<String>>? = nil,
     order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil,
     counterpartNames: [String: String] = [:], duplicate: ((String) -> Void)? = nil,
-    edit: @escaping (PortfolioCore.Transaction) -> Void
+    edit: @escaping (PortfolioCore.Transaction) -> Void, compact: Bool = false,
+    minimumHeight: CGFloat = 0
   ) {
     self.rows = rows
     self.document = document
@@ -159,5 +167,7 @@ package struct BookingTable: View {
     self.counterpartNames = counterpartNames
     self.duplicate = duplicate
     self.edit = edit
+    self.compact = compact
+    self.minimumHeight = minimumHeight
   }
 }

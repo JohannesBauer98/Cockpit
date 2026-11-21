@@ -17,12 +17,10 @@ package struct BookingPage: View {
   package let duplicate: (String, DocumentStamp) -> Void
   package let onFirstBooking: () -> Void
   package let onImport: () -> Void
-  @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var search = ""
-  @State private var filterDates = false
-  @State private var from = Date.now.addingTimeInterval(-31_536_000)
-  @State private var until = Date.now
+  @State private var showsKinds = false
+  @State private var dateRange: ClosedRange<Date>?
   @State private var selection: Set<String> = []
   @State private var order = [
     TableColumnSort<PortfolioCore.Transaction>.text("date", { $0.date }).reversedOrder
@@ -41,7 +39,9 @@ package struct BookingPage: View {
     let document = model.document
     let stamp = DocumentStamp(model)
     let journal = BookingJournal(document)
-    let dates = filterDates ? WorkbenchFormat.iso(from)...WorkbenchFormat.iso(until) : nil
+    let dates = dateRange.map {
+      WorkbenchFormat.iso($0.lowerBound)...WorkbenchFormat.iso($0.upperBound)
+    }
     let rows = journal.rows(
       scope: scope, kind: type, dates: dates, search: search,
       includeFinancialDetails: !hidesFinancialValues)
@@ -49,59 +49,23 @@ package struct BookingPage: View {
       rows, using: currentBookingSortOrder(order, document: document),
       hidingFinancialValues: hidesFinancialValues)
     let selected = visibleBookingSelection(selection, rows: ordered)
-    PageTitle(
-      title: L10n.text("Transactions"),
-      subtitle: L10n.text("Deposits, purchases, sales and other transactions.")
-    ) {
-      if let target = scope.target, let owner = target.resolve(in: document) {
-        Button(owner.detailLabel) { openDetail(target) }
-      }
-      if document.accounts.isEmpty && document.portfolios.isEmpty {
-        Button(action: onFirstBooking) {
-          Label(L10n.text("Create account"), systemImage: "building.columns")
-        }.cockpitProminentButtonStyle()
-      } else {
-        Button {
-          create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
-        } label: {
-          Label(L10n.text("Record Transaction"), systemImage: "plus")
-        }.cockpitProminentButtonStyle()
-      }
-    }
+    let inspected = selected.count == 1 ? selected.first : nil
+    let minimumPaneHeight: CGFloat = inspected == nil ? 0 : 400
+    let inspectorHeight = max(minimumPaneHeight, tableHeight(rows.count, rowHeight: 36))
+    journalHeading(document, count: rows.count)
     Panel {
       VStack(alignment: .leading, spacing: 9) {
-        PanelTitle(
-          title: L10n.text("Transaction Journal"),
-          subtitle: L10n.text("%@ visible transactions", String(rows.count))
-        ) {
-          MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction Journal"))) {
-            Menu(L10n.text("Export")) {
-              Button(L10n.text("Current view as CSV …")) {
-                export(ordered, document: document, filename: "Buchungsansicht.csv")
-              }.disabled(ordered.isEmpty)
-              Button(L10n.text("Selection as CSV …")) {
-                export(selected, document: document, filename: "Buchungsauswahl.csv")
-              }.disabled(selected.isEmpty)
-            }
-          }.disabled(rows.isEmpty)
-        }.padding([.top, .horizontal], 14)
-        filters(document).padding(.horizontal, 14)
-        if filterDates {
-          HStack {
-            DatePicker(
-              L10n.text("From"), selection: $from, in: ...until, displayedComponents: .date)
-            DatePicker(L10n.text("To"), selection: $until, in: from..., displayedComponents: .date)
-          }.padding(.horizontal, 14)
-        }
+        filters(document, ordered: ordered, selected: selected)
         if !selected.isEmpty {
-          selectionBar(selected, journal: journal, stamp: stamp).padding(.horizontal, 14)
+          selectionBar(selected, journal: journal, stamp: stamp)
         }
-        SearchField(
-          placeholder: hidesFinancialValues
-            ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
-          value: $search, maxWidth: .infinity
-        ).padding(.horizontal, 14)
-        if rows.isEmpty {
+        journalSearch
+      }
+      .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+    Group {
+      if rows.isEmpty {
+        Panel {
           if document.transactions.isEmpty {
             EmptyPanel(
               title: L10n.text("No transactions yet"),
@@ -119,13 +83,28 @@ package struct BookingPage: View {
               Button(L10n.text("Reset filters"), action: resetFilters)
             }
           }
-        } else {
-          BookingTable(
-            rows: rows, document: document, selection: $selection, order: $order,
-            counterpartNames: journal.counterpartNames(for: rows),
-            duplicate: { duplicate($0, stamp) }, edit: edit
-          )
-          .accessibilityHint(L10n.text("Use Shift or Command to select multiple transactions."))
+        }
+      } else {
+        WorkbenchColumns(
+          minimumPrimaryWidth: 615, secondaryWidth: inspected == nil ? 0 : 338,
+          spacing: inspected == nil ? 0 : WorkbenchStyle.pageSpacing
+        ) {
+          Panel {
+            BookingTable(
+              rows: rows, document: document, selection: $selection, order: $order,
+              counterpartNames: journal.counterpartNames(for: rows),
+              duplicate: { duplicate($0, stamp) }, edit: edit, compact: inspected != nil,
+              minimumHeight: minimumPaneHeight
+            )
+            .accessibilityHint(L10n.text("Use Shift or Command to select multiple transactions."))
+          }
+          if let inspected {
+            TransactionInspector(transaction: inspected, document: document, scrolls: true, edit: edit)
+              .frame(height: inspectorHeight)
+              .id(inspected.id)
+          } else {
+            Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+          }
         }
       }
     }
@@ -155,76 +134,173 @@ package struct BookingPage: View {
     }
   }
 
+  private func journalHeading(_ document: PortfolioDocument, count: Int) -> some View {
+    let heading = HStack(spacing: 10) {
+      Text(L10n.text("Transactions"))
+        .font(.system(size: 26, weight: .semibold)).tracking(-0.5)
+        .accessibilityAddTraits(.isHeader)
+      Text(count == 1 ? L10n.text("1 transaction")
+        : L10n.text("%@ transactions", count.formatted(.number.locale(AppLanguage.current.locale))))
+        .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .background(.quaternary, in: Capsule())
+        .accessibilityIdentifier("journal.result-count")
+    }
+    let actions = HStack {
+      if let target = scope.target, let owner = target.resolve(in: document) {
+        Button(owner.detailLabel) { openDetail(target) }
+      }
+      if document.accounts.isEmpty && document.portfolios.isEmpty {
+        Button(action: onFirstBooking) {
+          Label(L10n.text("Create account"), systemImage: "building.columns")
+        }.cockpitProminentButtonStyle()
+      } else {
+        Button {
+          create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
+        } label: {
+          Label(L10n.text("Record Transaction"), systemImage: "plus")
+        }.cockpitProminentButtonStyle()
+      }
+    }
+    return ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        heading
+        Spacer(minLength: 12)
+        actions
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        heading
+        actions
+      }
+    }
+    .accessibilityElement(children: .contain)
+  }
+
   private func resetFilters() {
     search = ""
     scope = .all
     type = ""
-    filterDates = false
+    dateRange = nil
   }
 
-  @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .top, spacing: 16) {
-        scopeFilter(document).frame(minWidth: 280, idealWidth: 420, maxWidth: .infinity)
-        kindFilter(document).frame(width: 220)
-        periodFilter.frame(width: 190)
+  private var hasActiveFilters: Bool {
+    scope != .all || !type.isEmpty || dateRange != nil || !WorkbenchFormat.trimmed(search).isEmpty
+  }
+
+  private var journalSearch: some View {
+    SearchField(
+      placeholder: hidesFinancialValues
+        ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
+      value: $search, maxWidth: .infinity
+    ).frame(height: 30)
+  }
+
+  private func filters(
+    _ document: PortfolioDocument, ordered: [PortfolioCore.Transaction],
+    selected: [PortfolioCore.Transaction]
+  ) -> some View {
+    let scopePicker = BookingScopePicker(document: document, scope: $scope)
+    let kinds = kindFilter(document)
+    let period = BookingPeriodFilter(range: $dateRange)
+    let actions = HStack(spacing: 8) {
+      if hasActiveFilters {
+        Button(L10n.text("Reset filters"), action: resetFilters)
+          .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
+          .fixedSize()
+          .accessibilityIdentifier("journal.reset-filters")
       }
-      VStack(alignment: .leading, spacing: 12) {
-        scopeFilter(document)
-        HStack(alignment: .top, spacing: 16) {
-          kindFilter(document)
-          periodFilter
-        }
+      journalActions(document, ordered: ordered, selected: selected)
+    }
+    let filterFields = ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        scopePicker.frame(minWidth: 200, idealWidth: 210)
+        kinds.frame(minWidth: 158, idealWidth: 168)
+        period.frame(minWidth: dateRange == nil ? 154 : 215, idealWidth: dateRange == nil ? 172 : 225)
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        scopePicker
+        kinds
+        period
+      }
+    }
+    return ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        scopePicker.frame(width: 210)
+        kinds.frame(width: 168)
+        period.frame(width: dateRange == nil ? 172 : 225)
+        Spacer(minLength: 0)
+        actions
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        filterFields
+        actions.frame(maxWidth: .infinity, alignment: .trailing)
       }
     }
   }
 
-  private func scopeFilter(_ document: PortfolioDocument) -> some View {
-    VStack(alignment: .leading, spacing: 5) {
-      Text(L10n.text("Accounts & Portfolios")).font(.caption).foregroundStyle(.secondary)
-      BookingScopePicker(document: document, scope: $scope)
-    }
-  }
-
-  private var periodFilter: some View {
-    VStack(alignment: .leading, spacing: 5) {
-      Text(L10n.text("Period")).font(.caption).foregroundStyle(.secondary)
-      Picker(L10n.text("Period"), selection: $filterDates) {
-        Text(L10n.text("Entire period")).tag(false)
-        Text(L10n.text("Custom period")).tag(true)
-      }.labelsHidden().controlSize(.large).frame(height: 48)
-    }
+  private func journalActions(
+    _ document: PortfolioDocument, ordered: [PortfolioCore.Transaction],
+    selected: [PortfolioCore.Transaction]
+  ) -> some View {
+    MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction Journal"))) {
+      Menu(L10n.text("Export")) {
+        Button(L10n.text("Current view as CSV …")) {
+          export(ordered, document: document, filename: "Buchungsansicht.csv")
+        }.disabled(ordered.isEmpty)
+        Button(L10n.text("Selection as CSV …")) {
+          export(selected, document: document, filename: "Buchungsauswahl.csv")
+        }.disabled(selected.isEmpty)
+      }
+    }.disabled(ordered.isEmpty)
   }
 
   private func kindFilter(_ document: PortfolioDocument) -> some View {
-    VStack(alignment: .leading, spacing: 5) {
-      Text(L10n.text("Transaction type")).font(.caption).foregroundStyle(.secondary)
-      Picker(L10n.text("Type"), selection: $type) {
-        Text(L10n.text("All")).tag("")
-        Section(L10n.text("Transaction groups")) {
-          ForEach(BookingKindGroup.allCases) { group in Text(group.title).tag(group.rawValue) }
-        }
-        Section(L10n.text("Individual transaction types")) {
-          let kinds = Set(document.transactions.map(\.type)).sorted {
-            bookingLabel($0) < bookingLabel($1)
-          }
-          if bookingCreationType(type) != nil && !kinds.contains(type) {
-            Text(bookingLabel(type)).tag(type)
-          }
-          ForEach(kinds, id: \.self) { Text(bookingLabel($0)).tag($0) }
-        }
-      }.labelsHidden().controlSize(.large).frame(height: 48)
+    let all = L10n.text("All transaction types")
+    let title = type.isEmpty ? all : BookingKindGroup(rawValue: type)?.title ?? bookingLabel(type)
+    let kinds = Set(document.transactions.map(\.type)).union(
+      bookingCreationType(type).map { [$0] } ?? []
+    ).sorted { bookingLabel($0) < bookingLabel($1) }
+    return Button {
+      showsKinds = true
+    } label: {
+      SelectionFieldLabel(title: title, symbol: "line.3.horizontal.decrease", active: !type.isEmpty)
     }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L10n.text("Transaction type"))
+    .accessibilityValue(title)
+    .accessibilityIdentifier("journal.kind")
+    .help(title)
+    .popover(isPresented: $showsKinds, arrowEdge: .bottom) {
+      SelectionPopover(title: L10n.text("Transaction type"), width: 330) {
+        EmptyView()
+      } filters: {
+        EmptyView()
+      } rows: {
+        kindOption(all, value: "")
+        SelectionGroupHeading(L10n.text("Transaction groups"))
+        ForEach(BookingKindGroup.allCases) { group in kindOption(group.title, value: group.rawValue) }
+        if !kinds.isEmpty {
+          SelectionGroupHeading(L10n.text("Individual transaction types"))
+          ForEach(kinds, id: \.self) { kind in kindOption(bookingLabel(kind), value: kind) }
+        }
+      } footer: {
+        EmptyView()
+      }
+    }
+  }
+
+  private func kindOption(_ title: String, value: String) -> some View {
+    SelectionOptionRow(title: title, symbol: value.isEmpty ? "line.3.horizontal.decrease" : "list.bullet",
+      selected: type == value, action: {
+        type = value
+        showsKinds = false
+      }) { EmptyView() }
   }
 
   private func selectionBar(
     _ rows: [PortfolioCore.Transaction], journal: BookingJournal, stamp: DocumentStamp
   ) -> some View {
-    HStack {
-      Label(L10n.text("%@ selected", String(rows.count)), systemImage: "checkmark.circle")
-        .font(.caption).foregroundStyle(.secondary)
-      Spacer()
-      Button(L10n.text("Clear selection")) { selection = [] }.buttonStyle(.link)
+    SelectionActionBar(count: rows.count, clear: { selection = [] }) {
       if let row = rows.first, rows.count == 1 {
         let supported = BookingCopyDraft.supports(row, in: model.document)
         Button(L10n.text("Duplicate …")) { duplicate(row.id, stamp) }
@@ -282,7 +358,8 @@ package struct BookingPage: View {
     create: @escaping (BookingContext) -> Void, edit: @escaping (PortfolioCore.Transaction) -> Void,
     openDetail: @escaping (LedgerDetailTarget) -> Void,
     duplicate: @escaping (String, DocumentStamp) -> Void, onFirstBooking: @escaping () -> Void,
-    onImport: @escaping () -> Void
+    onImport: @escaping () -> Void, initialSelection: Set<String> = [],
+    initialDateRange: ClosedRange<Date>? = nil
   ) {
     self.model = model
     self._scope = scope
@@ -293,5 +370,7 @@ package struct BookingPage: View {
     self.duplicate = duplicate
     self.onFirstBooking = onFirstBooking
     self.onImport = onImport
+    _selection = State(initialValue: initialSelection)
+    _dateRange = State(initialValue: initialDateRange)
   }
 }

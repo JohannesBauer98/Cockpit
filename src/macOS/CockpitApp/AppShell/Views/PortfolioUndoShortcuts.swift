@@ -61,7 +61,8 @@ struct PortfolioUndoShortcuts: NSViewRepresentable {
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
-      guard shortcutsEnabled, let model, model.databaseReady, let window, event.window === window,
+      guard shortcutsEnabled, let model, model.databaseReady, !model.isOpeningDatabase,
+        let window, event.window === window,
         window.isKeyWindow, window.attachedSheet == nil, NSApp.modalWindow == nil,
         event.charactersIgnoringModifiers?.lowercased() == "z"
       else { return event }

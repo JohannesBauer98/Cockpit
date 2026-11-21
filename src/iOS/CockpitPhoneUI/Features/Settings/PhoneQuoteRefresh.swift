@@ -7,11 +7,14 @@ import SwiftUI
 struct PhoneQuoteRefresh: View {
   @EnvironmentObject private var model: PhoneModel
   let securities: [Security]
+  var showsAction = true
 
   var body: some View {
     let related = securities.contains { model.quoteSecurityIDs.contains($0.id) }
     let hasSource = securities.contains(where: { hasQuoteSource($0) })
-    if hasSource || (related && (model.quoteUpdating || model.quoteStatus != nil || !model.quoteWarnings.isEmpty)) {
+    if (showsAction && hasSource)
+      || (related && (model.quoteUpdating || model.quoteStatus != nil || !model.quoteWarnings.isEmpty))
+    {
       PhoneCard {
         if model.quoteUpdating {
           ProgressView(
@@ -19,18 +22,9 @@ struct PhoneQuoteRefresh: View {
             .padding(13)
           Button(L10n.text("Cancel"), role: .cancel) { model.cancelQuoteUpdate() }
             .padding([.horizontal, .bottom], 13)
-        } else if hasSource {
+        } else if showsAction && hasSource {
           Menu {
-            if securities.contains(where: { hasQuoteSource($0, mode: .historical) }) {
-              Button(L10n.text("Historical quotes")) { model.updateQuotes(securities, mode: .historical) }
-            }
-            if securities.contains(where: { hasQuoteSource($0, mode: .latest) }) {
-              Button(L10n.text("Latest quote")) { model.updateQuotes(securities, mode: .latest) }
-            }
-            if securities.contains(where: { hasQuoteSource($0, mode: .historical) })
-              && securities.contains(where: { hasQuoteSource($0, mode: .latest) }) {
-              Button(L10n.text("Historical and latest quotes")) { model.updateQuotes(securities, mode: .both) }
-            }
+            PhoneQuoteUpdateOptions(securities: securities) { model.updateQuotes(securities, mode: $0) }
           } label: {
             PhoneRow(title: L10n.text("Update quotes"), symbol: "arrow.clockwise", next: true)
           }.accessibilityIdentifier("phone.quotes.update")
@@ -49,6 +43,21 @@ struct PhoneQuoteRefresh: View {
           }
         }
       }
+    }
+  }
+}
+
+struct PhoneQuoteUpdateOptions: View {
+  let securities: [Security]
+  let update: (QuoteUpdateMode) -> Void
+
+  var body: some View {
+    let historical = securities.contains { hasQuoteSource($0, mode: .historical) }
+    let latest = securities.contains { hasQuoteSource($0, mode: .latest) }
+    if historical { Button(L10n.text("Historical quotes")) { update(.historical) } }
+    if latest { Button(L10n.text("Latest quote")) { update(.latest) } }
+    if historical && latest {
+      Button(L10n.text("Historical and latest quotes")) { update(.both) }
     }
   }
 }

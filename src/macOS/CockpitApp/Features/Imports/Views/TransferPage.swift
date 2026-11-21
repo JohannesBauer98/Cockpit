@@ -12,31 +12,69 @@ import UniformTypeIdentifiers
 package struct TransferPage: View {
   @ObservedObject package var model: FeatureModel
   @State private var restore = false
+  @State private var task = ImportTask.statements
+
+  private enum ImportTask: String, CaseIterable, Identifiable {
+    case statements = "Statements & transactions"
+    case portfolio = "Portfolio Performance XML"
+    case positions = "Positions CSV"
+    case securities = "Securities CSV"
+    var id: Self { self }
+    var title: String {
+      switch self {
+      case .statements: L10n.text("Statements & transactions")
+      case .portfolio: L10n.text("Portfolio Performance XML")
+      case .positions: L10n.text("Positions CSV")
+      case .securities: L10n.text("Securities CSV")
+      }
+    }
+    var symbol: String {
+      switch self {
+      case .statements: "doc.text.magnifyingglass"
+      case .portfolio: "briefcase"
+      case .positions: "chart.bar.doc.horizontal"
+      case .securities: "list.bullet.rectangle"
+      }
+    }
+  }
   @State private var restoreStamp: DocumentStamp?
 
   package var body: some View {
     PageTitle(
       L10n.text("Import & Export"),
       L10n.text("Exchange portfolios, transactions and security data locally."))
-    Panel {
-      VStack(alignment: .leading, spacing: 12) {
-        ActionLine(
-          symbol: "doc.badge.plus", title: L10n.text("Import portfolio"),
-          detail: L10n.text(
-            "Import securities, accounts, portfolios, transactions and settings from a PP XML file."
-          )
-        ) {
-          Button(L10n.text("Choose XML file …"), action: model.chooseImport)
-            .cockpitProminentButtonStyle()
-        }
-        DataWarnings(title: L10n.text("Import notes"), messages: model.document.warnings)
-      }.padding(WorkbenchStyle.panelInset)
+    ViewThatFits(in: .horizontal) {
+      taskGrid(columns: 4)
+      taskGrid(columns: 2)
+      taskGrid(columns: 1)
     }
-    BookingImportPanel(model: model, kind: .pdf)
-    FinancialContent {
-      Panel { PositionCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
-      Panel { SecurityCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
-        .id(model.documentIdentity)
+    switch task {
+    case .portfolio:
+      Panel {
+        VStack(alignment: .leading, spacing: 12) {
+          ActionLine(
+            symbol: "doc.badge.plus", title: L10n.text("Import portfolio"),
+            detail: L10n.text(
+              "Import securities, accounts, portfolios, transactions and settings from a PP XML file."
+            )
+          ) {
+            Button(L10n.text("Choose XML file …"), action: model.chooseImport)
+              .cockpitProminentButtonStyle()
+          }
+          DataWarnings(title: L10n.text("Import notes"), messages: model.document.warnings)
+        }.padding(WorkbenchStyle.panelInset)
+      }
+    case .statements:
+      BookingImportPanel(model: model, kind: .pdf)
+    case .positions:
+      FinancialContent {
+        Panel { PositionCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
+      }
+    case .securities:
+      FinancialContent {
+        Panel { SecurityCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
+          .id(model.documentIdentity)
+      }
     }
     Panel {
       VStack(alignment: .leading, spacing: 11) {
@@ -56,7 +94,11 @@ package struct TransferPage: View {
         ) {
           Button(L10n.text("Export CSV …"), action: exportBookings)
         }
-        Divider()
+      }.padding(WorkbenchStyle.panelInset)
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle(L10n.text("Backup & recovery"))
         ActionLine(
           symbol: "externaldrive", title: L10n.text("Database backup"),
           detail: L10n.text("Create a SQLite backup of the local portfolio.")
@@ -83,6 +125,40 @@ package struct TransferPage: View {
         )
       )
     }
+  }
+
+  private func taskGrid(columns: Int) -> some View {
+    let gap: CGFloat = 12
+    let minimum: CGFloat = 164
+    return LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: minimum), spacing: gap),
+      count: columns), spacing: gap) {
+      ForEach(ImportTask.allCases) { item in
+        let selected = task == item
+        let shape = RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+        Button { task = item } label: {
+          VStack(spacing: 8) {
+            Image(systemName: item.symbol).font(.title2)
+              .foregroundStyle(WorkbenchStyle.accent)
+              .accessibilityHidden(true)
+            Text(item.title).font(.headline).multilineTextAlignment(.center)
+              .lineLimit(2, reservesSpace: true)
+          }
+          .padding(12)
+          .frame(maxWidth: .infinity, minHeight: 88)
+          .background(selected ? WorkbenchStyle.accent.opacity(0.12) : WorkbenchStyle.panel, in: shape)
+          .overlay {
+            shape.strokeBorder(selected ? WorkbenchStyle.accent : WorkbenchStyle.panelBorder,
+              lineWidth: selected ? 2 : 1)
+              .allowsHitTesting(false).accessibilityHidden(true)
+          }
+          .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .help(item.title)
+      }
+    }
+    .frame(minWidth: CGFloat(columns) * minimum + CGFloat(columns - 1) * gap)
   }
 
   private func exportBookings() {

@@ -19,6 +19,7 @@ package struct PerformancePage: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let onSecurity: (String) -> Void
   package let edit: (PortfolioCore.Transaction) -> Void
   @State private var tab: AnalysisTab = .returns
@@ -39,19 +40,20 @@ package struct PerformancePage: View {
   private var key: AnalysisKey {
     AnalysisKey(model, selection: tab.rawValue + selectedBenchmark)
   }
-  private var pending: Bool { completed != key }
+  private var pending: Bool { previewsReportLoading || completed != key }
 
   package var body: some View {
     PageTitle(
       title: "Performance",
       subtitle: L10n.text("Performance, returns and income in the selected period.")
-    ) { ReportScopePicker(model: model) }
+    ) {
+      ReportScopePicker(model: model)
+    }
     HStack {
       Picker(L10n.text("Analysis"), selection: $tab) {
         ForEach(AnalysisTab.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 385)
       Spacer()
-      PeriodPicker(model: model)
     }
     DataWarnings(
       title: L10n.text("Valuation Notes"), messages: valuationWarnings(model.overview))
@@ -73,7 +75,9 @@ package struct PerformancePage: View {
 
   private var returnsPanel: some View {
     let overview = model.overview
+    let isLoading = previewsReportLoading || (model.busy && overview == nil)
     return Group {
+      PerformanceProfilePanel(model: model, selection: $profileId)
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(minimum: 145), spacing: 10), count: 3),
         spacing: 10
@@ -82,58 +86,60 @@ package struct PerformancePage: View {
           title: L10n.text("Internal Rate of Return"),
           value: WorkbenchFormat.percent(overview?.irr, signed: true),
           detail: L10n.text("Money-Weighted Return"), symbol: "chart.xyaxis.line",
-          masksValue: false)
+          masksValue: false, isLoading: isLoading)
         MetricCard(
           title: L10n.text("Time-Weighted Rate of Return"),
           value: WorkbenchFormat.percent(overview?.twr, signed: true),
           detail: L10n.text("Adjusted for external cash flows"), symbol: "waveform.path",
-          masksValue: false)
+          masksValue: false, isLoading: isLoading)
         MetricCard(
           title: L10n.text("Cost Basis", key: "security.costBasisValue"),
           value: WorkbenchFormat.money(
             overview?.invested, overview?.baseCurrency ?? model.document.baseCurrency),
-          detail: L10n.text("Open positions as of the valuation date"), symbol: "wallet.bifold")
+          detail: L10n.text("Open positions as of the valuation date"), symbol: "wallet.bifold",
+          isLoading: isLoading)
       }
-      PerformanceProfilePanel(model: model, selection: $profileId)
-      if !pending, let attribution { attributionPanel(attribution) }
+      if pending || attribution != nil {
+        attributionPanel(pending ? nil : attribution)
+      }
     }
   }
 
-  private func attributionPanel(_ value: PerformanceAttribution) -> some View {
-    Panel {
+  private func attributionPanel(_ value: PerformanceAttribution?) -> some View {
+    let currency = value?.currency ?? model.document.baseCurrency
+    func amount(_ title: String, _ amount: String?) -> some View {
+      metricDetail(title, WorkbenchFormat.money(amount, currency), loading: value == nil)
+    }
+    return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
           L10n.text("Performance Contributions"),
           L10n.text("Income, costs and market movements during the period"))
         LazyVGrid(
-          columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], alignment: .leading,
-          spacing: 11
+          columns: [GridItem(.adaptive(minimum: 220), spacing: 20)], alignment: .leading,
+          spacing: 16
         ) {
-          metricDetail(
-            L10n.text("Opening Value"), WorkbenchFormat.money(value.startValue, value.currency))
-          metricDetail(
-            L10n.text("Closing Value"), WorkbenchFormat.money(value.endValue, value.currency))
-          metricDetail(
-            L10n.text("Net External Inflows"),
-            WorkbenchFormat.money(value.netExternalFlows, value.currency))
-          metricDetail(
-            L10n.text("Gross Income"), WorkbenchFormat.money(value.earningsGross, value.currency))
-          metricDetail(L10n.text("Fees"), WorkbenchFormat.money(value.fees, value.currency))
-          metricDetail(L10n.text("Taxes"), WorkbenchFormat.money(value.taxes, value.currency))
-          metricDetail(
-            L10n.text("Realised Capital Gains"),
-            WorkbenchFormat.money(value.realizedGain, value.currency))
-          metricDetail(
-            L10n.text("Unrealised Capital Gains"),
-            WorkbenchFormat.money(value.unrealizedGain, value.currency)
-          )
-          metricDetail(
-            L10n.text("Currency Effect"), WorkbenchFormat.money(value.currencyGain, value.currency))
-          metricDetail(
-            L10n.text("Asset and Currency Effect"),
-            WorkbenchFormat.money(value.investmentAndCurrencyChange, value.currency))
+          VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("Value & flows")).font(.subheadline.weight(.semibold))
+            amount(L10n.text("Opening Value"), value?.startValue)
+            amount(L10n.text("Closing Value"), value?.endValue)
+            amount(L10n.text("Net External Inflows"), value?.netExternalFlows)
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("Income & costs")).font(.subheadline.weight(.semibold))
+            amount(L10n.text("Gross Income"), value?.earningsGross)
+            amount(L10n.text("Fees"), value?.fees)
+            amount(L10n.text("Taxes"), value?.taxes)
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("Market movements")).font(.subheadline.weight(.semibold))
+            amount(L10n.text("Realised Capital Gains"), value?.realizedGain)
+            amount(L10n.text("Unrealised Capital Gains"), value?.unrealizedGain)
+            amount(L10n.text("Currency Effect"), value?.currencyGain)
+            amount(L10n.text("Asset and Currency Effect"), value?.investmentAndCurrencyChange)
+          }
         }
-        DataWarnings(title: L10n.text("Notes"), messages: value.warnings)
+        DataWarnings(title: L10n.text("Notes"), messages: value?.warnings ?? [])
       }.padding(14)
     }
   }
@@ -141,13 +147,17 @@ package struct PerformancePage: View {
   private var incomePanel: some View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(
-          L10n.text("Income Transactions"),
-          L10n.text("Dividends and interest in the reporting scope")
-        ).padding(
-          [.horizontal, .top], 14)
+        ChartPanelHeader {
+          PanelTitle(
+            L10n.text("Income Transactions"),
+            L10n.text("Dividends and interest in the reporting scope"))
+        } controls: {
+          PeriodPicker(model: model)
+        }.padding([.horizontal, .top], 14)
         if pending {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+          ReportTableLoading(titles: BookingTable.loadingColumns, rowCount: 6, rowHeight: 36)
+        } else if failure != nil {
+          EmptyView()
         } else if income.isEmpty {
           EmptyPanel(
             L10n.text("No Income in This Period"),
@@ -224,14 +234,22 @@ package struct PerformancePage: View {
       }.map(SecurityResult.init)
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(
-          title: L10n.text("Security Performance"),
-          subtitle: L10n.text("Return and income by security")
-        ) {
-          SearchField(placeholder: L10n.text("Search for a security"), value: $search)
+        ChartPanelHeader {
+          PanelTitle(
+            L10n.text("Security Performance"),
+            L10n.text("Return and income by security"))
+        } controls: {
+          HStack(spacing: 8) {
+            SearchField(placeholder: L10n.text("Search for a security"), value: $search)
+            PeriodPicker(model: model)
+          }
         }.padding([.horizontal, .top], 14)
         if pending {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+          ReportTableLoading(titles: [L10n.text("Security"), L10n.text("Closing Value"),
+            L10n.text("Time-Wtd. Return"), L10n.text("IRR"), L10n.text("Dividends"),
+            L10n.text("Fees"), L10n.text("Taxes")], rowCount: 6, rowHeight: 30)
+        } else if failure != nil {
+          EmptyView()
         } else if rows.isEmpty {
           EmptyPanel(
             L10n.text("No Security Performance"),
@@ -294,21 +312,36 @@ package struct PerformancePage: View {
   private var benchmarkPanel: some View {
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(
-          title: "Benchmark", subtitle: L10n.text("Compare with a security’s quote history")
-        ) {
-          Picker(
-            L10n.text("Security"),
-            selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
-          ) {
-            Text(L10n.text("Select Benchmark")).tag("")
-            ForEach(benchmarks) {
-              Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
-            }
-          }.labelsHidden().frame(maxWidth: 215)
+        ChartPanelHeader {
+          PanelTitle("Benchmark", L10n.text("Compare with a security’s quote history"))
+        } controls: {
+          HStack(spacing: 8) {
+            Picker(
+              L10n.text("Security"),
+              selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
+            ) {
+              Text(L10n.text("Select Benchmark")).tag("")
+              ForEach(benchmarks) {
+                Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
+              }
+            }.labelsHidden().frame(width: 215)
+            PeriodPicker(model: model)
+          }
         }
-        if pending {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 130)
+        if pending, !selectedBenchmark.isEmpty {
+          HStack(spacing: 20) {
+            ForEach([
+              L10n.text("Benchmark Return in Period"),
+              L10n.text("Annualized Benchmark Return"),
+              L10n.text("Portfolio, Time-Weighted"),
+            ], id: \.self) { title in
+              VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                LoadingBar().frame(height: 17)
+              }
+            }
+          }
+          ChartLoadingPlaceholder(height: BenchmarkChart.plotHeight, legendItems: 2)
         } else if let benchmark {
           HStack(spacing: 20) {
             metricDetail(
@@ -385,20 +418,23 @@ package struct PerformancePage: View {
 
   package init(
     model: FeatureModel, onSecurity: @escaping (String) -> Void,
-    edit: @escaping (PortfolioCore.Transaction) -> Void
+    edit: @escaping (PortfolioCore.Transaction) -> Void, initialTab: AnalysisTab = .returns
   ) {
     self.model = model
     self.onSecurity = onSecurity
     self.edit = edit
+    _tab = State(initialValue: initialTab)
   }
 }
 
 package struct PerformanceProfilePanel: View {
   @ObservedObject package var model: FeatureModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Binding package var selection: String
   @State private var rendered: DashboardReportResult?
   @State private var completed: AnalysisKey?
   @State private var showingProfiles = false
+  private let plotHeight: CGFloat = 230
 
   private var profiles: [ChartProfile] {
     DashboardChartCatalog(model.document.chartProfiles).profiles(isReturn: true)
@@ -413,37 +449,42 @@ package struct PerformanceProfilePanel: View {
   package var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
-        PanelTitle(
-          title: L10n.text("Return over Time"),
-          subtitle: L10n.text("Time-weighted return and selected comparisons")
-        ) {
-          HStack(spacing: 8) {
-            if !profiles.isEmpty {
-              ChartProfilePicker(profiles: profiles, selection: $selection)
-                .labelsHidden().frame(maxWidth: 250)
+        ChartPanelHeader {
+          PanelTitle(
+            L10n.text("Return over Time"),
+            L10n.text("Time-weighted return and selected comparisons"))
+        } controls: {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+              profileMenu
+              profileActions
             }
-            MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Return over Time"))) {
-              Button { showingProfiles = true } label: {
-                Label(L10n.text("Chart Profiles"), systemImage: "slider.horizontal.3")
-              }
+            VStack(alignment: .leading, spacing: 8) {
+              profileMenu
+              profileActions
             }
           }
         }
-        if profiles.isEmpty {
-          WealthChart(
-            points: model.overview?.timeline ?? [],
-            currency: model.overview?.baseCurrency ?? model.document.baseCurrency,
-            returnSeries: true)
+        if previewsReportLoading {
+          ChartLoadingPlaceholder(height: plotHeight, legendItems: profiles.isEmpty ? 0 : 3)
+        } else if profiles.isEmpty {
+          if model.busy && model.overview == nil {
+            ChartLoadingPlaceholder(height: plotHeight)
+          } else {
+            WealthChart(
+              points: model.overview?.timeline ?? [],
+              currency: model.overview?.baseCurrency ?? model.document.baseCurrency,
+              returnSeries: true, chartHeight: plotHeight)
+          }
         } else {
           if completed != key {
-            ProgressView(L10n.text("Calculating Chart"))
-              .frame(maxWidth: .infinity, minHeight: 110)
+            ChartLoadingPlaceholder(height: plotHeight, legendItems: 3)
           } else if let rendered {
             switch rendered.report {
             case .chart(let output, let isReturn):
               DashboardSeriesChart(
                 output: output, isReturn: isReturn, currency: model.document.baseCurrency,
-                height: 230)
+                height: plotHeight)
             case .unavailable(let message):
               DataWarnings(
                 title: L10n.text("Could Not Calculate Profile"), messages: [message])
@@ -467,6 +508,21 @@ package struct PerformanceProfilePanel: View {
     .onChange(of: profiles.map(\.id)) { _, ids in
       if !ids.contains(selection) { selection = "" }
     }
+  }
+
+  @ViewBuilder private var profileMenu: some View {
+    if !profiles.isEmpty {
+      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true)
+        .frame(maxWidth: 225, alignment: .leading)
+    }
+  }
+
+  private var profileActions: some View {
+    HStack(spacing: 8) {
+      ChartProfilesButton { showingProfiles = true }
+      PeriodPicker(model: model)
+    }
+    .fixedSize(horizontal: true, vertical: false)
   }
 
   private func load() async {
@@ -501,9 +557,11 @@ package struct SecurityResult: Identifiable {
   }
 }
 
-@MainActor package func metricDetail(_ title: String, _ value: String) -> some View {
+@MainActor package func metricDetail(_ title: String, _ value: String, loading: Bool = false) -> some View {
   VStack(alignment: .leading, spacing: 4) {
     Text(title).font(.caption).foregroundStyle(.secondary)
-    FinancialValue(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+    LoadingValueLabel(isLoading: loading, width: 78, height: 9, loadingLabel: L10n.text("Calculating…")) {
+      FinancialValue(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+    }
   }.accessibilityElement(children: .combine)
 }

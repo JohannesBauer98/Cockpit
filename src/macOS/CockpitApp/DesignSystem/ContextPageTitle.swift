@@ -4,17 +4,20 @@ import SwiftUI
 /// Secondary commands stay at the scope they affect, with a stable keyboard/VoiceOver target.
 package struct MoreActionsMenu<Content: View>: View {
   private let title: String
+  private let filled: Bool
   private let content: () -> Content
 
-  package init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+  package init(_ title: String, filled: Bool = false, @ViewBuilder content: @escaping () -> Content) {
     self.title = title
+    self.filled = filled
     self.content = content
   }
 
   package var body: some View {
     Menu(content: content) {
       Label(title, systemImage: "ellipsis").labelStyle(.iconOnly)
-        .frame(width: 28, height: 24)
+        .frame(width: 28, height: filled ? 26 : 24)
+        .background(filled ? WorkbenchStyle.panel : .clear, in: RoundedRectangle(cornerRadius: 6))
         .contentShape(Rectangle())
     }
     .menuStyle(.borderlessButton)

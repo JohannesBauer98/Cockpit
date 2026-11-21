@@ -6,36 +6,45 @@ import SwiftUI
 
 struct PhoneChartProfiles: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.dynamicTypeSize) private var typeSize
   @State private var expected: DocumentStamp
   @State private var profiles: [ChartProfile]
   @State private var set: ChartProfileSet
   @State private var selected: String
   @State private var error: String?
+  private let dashboardDraftProfileIDs: Set<String>
   let onSave: (ChartProfile?) -> Void
-  let close: () -> Void
 
   init(document: PortfolioDocument, stamp: DocumentStamp, initialSet: ChartProfileSet,
-       initialProfileId: String?, onSave: @escaping (ChartProfile?) -> Void, close: @escaping () -> Void) {
+       initialProfileId: String?, dashboardDraftProfileIDs: Set<String> = [],
+       onSave: @escaping (ChartProfile?) -> Void) {
     _expected = State(initialValue: stamp)
     _profiles = State(initialValue: document.chartProfiles ?? [])
     _set = State(initialValue: initialSet)
     _selected = State(initialValue: initialProfileId ?? "")
+    self.dashboardDraftProfileIDs = dashboardDraftProfileIDs
     self.onSave = onSave
-    self.close = close
   }
 
+  private var stale: Bool { model.stamp != expected }
+
   var body: some View {
-    PhoneCard {
+    PhoneTaskLayout {
+      Text(L10n.text("Manage chart profiles for Performance and Dashboards."))
+        .font(.subheadline).foregroundStyle(.secondary)
       ChartProfileEditorFields(profiles: $profiles, set: $set, selected: $selected,
-        error: $error, document: model.document)
-        .padding(13)
+        error: $error, stamp: model.stamp,
+        request: ReportAnalysisRequest(
+          document: model.document, scope: model.reportScopeSelection, options: model.options),
+        dashboardDraftProfileIDs: dashboardDraftProfileIDs)
+    } footer: {
+      if let message = stale ? L10n.text("The project has changed. Reopen chart profiles.") : error {
+        Text(message).font(.subheadline).foregroundStyle(.red)
+          .lineLimit(typeSize.isAccessibilitySize ? 2 : 3)
+      }
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
+        .accessibilityIdentifier("phone.profiles.save").disabled(stale)
     }
-    if let error {
-      Text(error).font(.subheadline).foregroundStyle(.red)
-    }
-    PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
-      .accessibilityIdentifier("phone.profiles.save").disabled(model.stamp != expected)
-    PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
   }
 
   private func save() {
@@ -48,6 +57,10 @@ struct PhoneChartProfiles: View {
     let current = model.stamp
     if model.session.updateDocument("Diagrammprofile gespeichert", statusMessage: nil, {
       try ChartProfileDraft.save(profiles, expected: expected, current: current, to: &$0)
-    }) { onSave(profile) }
+    }) {
+      onSave(profile)
+    } else {
+      error = model.error
+    }
   }
 }

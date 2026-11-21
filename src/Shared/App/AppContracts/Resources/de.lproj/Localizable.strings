@@ -12,6 +12,7 @@
 "%@ additional positions in the chart" = "%@ weitere Positionen im Diagramm";
 "%@ assets · Total covers the entire reporting period" = "%@ Anlagen · Summe umfasst den gesamten Berichtszeitraum";
 "%@ days" = "%@ Tage";
+"%@ investment plans" = "%@ Sparpläne";
 "%@ is required." = "%@ fehlt.";
 "%@ more assets" = "%@ weitere Anlagen";
 "%@ must be accurate to the cent." = "%@ muss auf Cent genau sein.";
@@ -53,6 +54,7 @@
 "%@: Negative income does not appear in the donut chart." = "%@: Negative Erträge erscheinen nicht im Ringdiagramm.";
 "%@: The exchange rate is missing." = "%@: Der Wechselkurs fehlt.";
 "%@: Transactions imported: %@" = "%@: %@ Buchungen importiert";
+"1 investment plan" = "1 Sparplan";
 "1 month" = "1 Monat";
 "1 year" = "1 Jahr";
 "1M" = "1 M";
@@ -143,6 +145,7 @@
 "All holdings" = "Alle Positionen";
 "All securities" = "Alle Wertpapiere";
 "All transactions" = "Alle Buchungen";
+"All transaction types" = "Alle Buchungsarten";
 "All" = "Alle";
 "All-Time High" = "Höchststand";
 "Allocation" = "Allokation";
@@ -171,6 +174,7 @@
 "Annual Total" = "Jahressumme";
 "Annualized Benchmark Return" = "Benchmark annualisiert";
 "Apply all changes" = "Alle Änderungen übernehmen";
+"Apply date filter" = "Anwenden";
 "Apply split" = "Split übernehmen";
 "As of %@ · %@" = "Stand %@ · %@";
 "As of %@ · Excludes reference account" = "Stand %@ · ohne Verrechnungskonto";
@@ -220,7 +224,7 @@
 "CSV with column headers for date, type and amount. You can map other column names." = "CSV mit Spaltenüberschriften für Datum, Typ und Betrag. Abweichende Spalten lassen sich zuordnen.";
 "Calculate Rebalancing" = "Umschichtung berechnen";
 "Calculating Asset Performance" = "Vermögensentwicklung wird berechnet";
-"Calculating Chart" = "Diagramm wird berechnet";
+"Calculating Chart" = "Diagramm wird geladen …";
 "Calculating Payments" = "Zahlungen werden berechnet";
 "Calculating Rebalancing" = "Umschichtung wird berechnet";
 "Calculating Series" = "Datenreihen werden berechnet";
@@ -260,6 +264,12 @@
 "Chart Notes" = "Diagrammhinweise";
 "Chart Profile" = "Diagrammprofil";
 "Chart Profiles" = "Diagrammprofile";
+"Manage Chart Profiles" = "Diagrammprofile verwalten";
+"dashboard.widget.appearance" = "Darstellung";
+"Changes to saved profiles affect every chart that uses them." = "Änderungen an gespeicherten Profilen wirken sich auf alle Diagramme aus, die sie verwenden.";
+"This profile is selected in the dashboard you are editing." = "Dieses Profil ist im gerade bearbeiteten Dashboard ausgewählt.";
+"Account and portfolio actions" = "Aktionen für Konten und Depots";
+"Chart Settings" = "Diagrammeinstellungen";
 "Chart Series" = "Diagrammreihen";
 "Chart Type" = "Diagrammart";
 "Chart" = "Diagramm";
@@ -324,6 +334,7 @@
 "Complete valuation data is unavailable for this period." = "Für diesen Zeitraum sind keine vollständigen Bewertungsdaten vorhanden.";
 "Completeness" = "Vollständigkeit";
 "Converted amount" = "Umgerechneter Betrag";
+"Convert using saved reference rates." = "Umrechnung mit gespeicherten Referenzkursen.";
 "Converter" = "Umrechner";
 "Correct the file before importing this holdings list." = "Korrigiere die Datei, bevor du diese Bestandsliste übernimmst.";
 "Corrected Net Amount" = "Korrigiertes Netto";
@@ -390,6 +401,11 @@
 "Currency view" = "Währungsansicht";
 "Currency" = "Währung";
 "Current / Exit" = "Aktuell / Ausstieg";
+"Current value" = "Aktueller Wert";
+"Exit value" = "Ausstiegswert";
+"Holding period" = "Haltedauer";
+"Long" = "Long";
+"Short" = "Short";
 "Current Assets" = "Aktuelles Vermögen";
 "Current Date" = "Heutiges Datum";
 "Current Drawdown" = "Aktueller Drawdown";
@@ -485,6 +501,7 @@
 "Drawdown Chart" = "Drawdown-Diagramm";
 "Drawdown Start / End" = "Drawdown von / bis";
 "Due Date" = "Fälligkeit";
+"Due dates" = "Fällige Termine";
 "Due dates: %@" = "%@ fällige Termine";
 "Duplicate Transaction" = "Buchung duplizieren";
 "Duplicate transaction …" = "Buchung duplizieren …";
@@ -508,6 +525,7 @@
 "Edit latest quote" = "Letzten Kurs bearbeiten";
 "Edit note from %@" = "Notiz vom %@ bearbeiten";
 "Edit security note" = "Wertpapiernotiz bearbeiten";
+"Edit security" = "Wertpapier bearbeiten";
 "Edit selection" = "Auswahl bearbeiten";
 "Edit the details of the new account transaction." = "Bearbeite die Angaben für die neue Kontobuchung.";
 "Edit transaction" = "Buchung bearbeiten";
@@ -562,6 +580,7 @@
 "Exchange rates exported" = "Wechselkurse exportiert";
 "Exchange rates for the total balance are missing on the valuation date." = "Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag.";
 "Exchange" = "Börsenplatz";
+"Execution" = "Ausführung";
 "Executions" = "Ausführungen";
 "Existing Transaction" = "Vorhandene Buchung";
 "Existing quote" = "Vorhandener Kurs";
@@ -725,6 +744,7 @@
 "Interval: %@" = "Abstand: %@";
 "Invested Capital since Inception" = "Investiertes Kapital seit Beginn";
 "Invested Capital" = "Investiertes Kapital";
+"Investment Plan Overview" = "Sparplanübersicht";
 "Investment Plans" = "Sparpläne";
 "Investment plan" = "Sparplan";
 "Investments require a portfolio filter." = "Für die Investitionen wird ein Depotfilter benötigt.";
@@ -870,6 +890,7 @@
 "No entries in the period." = "Keine Einträge im Zeitraum.";
 "No events recorded for this security." = "Für dieses Wertpapier sind keine Ereignisse erfasst.";
 "No exchange rate is available for %@ on the valuation date." = "Für %@ fehlt zum Stichtag ein Wechselkurs.";
+"No due dates." = "Keine fälligen Termine.";
 "No executions are due." = "Keine fälligen Ausführungen.";
 "No file selected" = "Keine Datei ausgewählt";
 "No historical quotes in the review period." = "Im Prüfzeitraum liegen keine historischen Kurse vor.";
@@ -999,6 +1020,7 @@
 "Portfolio Valuation Notes" = "Bewertungshinweise zum Depot";
 "Portfolio Value Over Time" = "Vermögensentwicklung";
 "Portfolio Value" = "Vermögen";
+"Portfolio with Reference Account" = "Depot mit Referenzkonto";
 "Portfolio and Accounts" = "Depot und Konten";
 "Portfolio details" = "Depotdetails";
 "Portfolio value" = "Depotwert";
@@ -1013,6 +1035,7 @@
 "Potential duplicates: %@. They are initially deselected. Select a purchase only if you want to record it again." = "Mögliche Dubletten: %@. Sie sind zunächst abgewählt. Wähle einen Kauf nur aus, wenn er zusätzlich gebucht werden soll.";
 "Preparing Search" = "Suche wird vorbereitet";
 "Preparing reference rates" = "Referenzkurse werden vorbereitet";
+"Reference rate" = "Referenzkurs";
 "Previous Month" = "Voriger Monat";
 "Previous Net Amount" = "Alter Nettobetrag";
 "Previous Quarter" = "Voriges Quartal";
@@ -1026,6 +1049,14 @@
 "Price Limits and Reminders" = "Kurslimits und Wiedervorlagen";
 "Profile Name" = "Profilname";
 "Profile" = "Profil";
+"Profiles" = "Profile";
+"Untitled Profile" = "Unbenanntes Profil";
+"%@ – Copy" = "%@ – Kopie";
+"Manage chart profiles for Performance and Dashboards." = "Diagrammprofile für Performance und Dashboards verwalten.";
+"Create a profile to choose which series appear in the chart." = "Lege ein Profil an, um die Reihen für das Diagramm auszuwählen.";
+"Turn on a series to preview it." = "Aktiviere eine Reihe, um sie in der Vorschau anzuzeigen.";
+"All available series have been added." = "Alle verfügbaren Reihen sind bereits hinzugefügt.";
+"Hidden" = "Ausgeblendet";
 "Profiles are available in dashboards and the return view." = "Profile stehen im Dashboard und in der Renditeansicht zur Auswahl.";
 "Profitable" = "Mit Gewinn";
 "Provided Latest Quote" = "Mitgelieferter letzter Kurs";
@@ -1043,6 +1074,9 @@
 "Quote Quality" = "Kursqualität";
 "Quote Source for New Security · %@" = "Kursquelle bei Übernahme · %@";
 "Quote Source" = "Kursquelle";
+"Quote sources" = "Kursquellen";
+"Uses the same source as the price history." = "Verwendet dieselbe Quelle wie der Kursverlauf.";
+"Optional ticker override" = "Abweichender Ticker";
 "Quote Update Notes" = "Hinweise zum Kursabruf";
 "Quote as of" = "Kursstand";
 "Quote currency" = "Kurswährung";
@@ -1259,6 +1293,7 @@
 "Some imported chart series could not be loaded." = "Einige importierte Diagrammreihen konnten nicht geladen werden.";
 "Some trade amounts could not be valued for this chart." = "Einige Handelsbeträge sind für dieses Diagramm nicht bewertbar.";
 "Source currency" = "Ausgangswährung";
+"Source amount" = "Ausgangsbetrag";
 "Source" = "Quelle";
 "Standard Deviation of Monthly Values" = "Standardabweichung der Monatswerte";
 "Standard Deviation" = "Standardabweichung";
@@ -1963,6 +1998,7 @@
 "Enter a price or switch to the statement amount." = "Gib einen Kurs ein oder wechsle zur Eingabe des Abrechnungsbetrags.";
 "Enter valid shares, price, charges and exchange rate within the supported range." = "Gib gültige Werte für Stückzahl, Kurs, Kosten und Wechselkurs im unterstützten Bereich ein.";
 "Entire period" = "Gesamter Zeitraum";
+"Clear date filter" = "Zeitraum zurücksetzen";
 "Fees · %@" = "Gebühren · %@";
 "Gross value" = "Kurswert";
 "Note · Optional" = "Notiz · Optional";
@@ -2000,6 +2036,10 @@
 // Sidebar customization
 "Customize Sidebar" = "Seitenleiste anpassen";
 "Sidebar" = "Seitenleiste";
+"Sidebar Width" = "Breite der Seitenleiste";
+"Show Sidebar" = "Seitenleiste einblenden";
+"Hide Sidebar" = "Seitenleiste ausblenden";
+"Toggle Sidebar" = "Seitenleiste ein- oder ausblenden";
 "Arrange groups and choose which destinations appear." = "Ordne Gruppen an und wähle aus, welche Bereiche angezeigt werden.";
 "Drag entries and groups to reorder them." = "Ziehe Einträge und Gruppen an die gewünschte Position.";
 "New Group" = "Neue Gruppe";
@@ -2321,3 +2361,46 @@
 
 "Manage App" = "App verwalten";
 "Loading securities…" = "Wertpapiere werden geladen …";
+
+/* macOS workbenches and contextual inspectors */
+"%@ transactions" = "%@ Buchungen";
+"1 transaction" = "1 Buchung";
+"Backup & recovery" = "Sicherung & Wiederherstellung";
+"Details" = "Details";
+"Details for %@" = "Details zu %@";
+"Edit …" = "Bearbeiten …";
+"Historical Quote" = "Historischer Kurs";
+"Income & costs" = "Erträge & Kosten";
+"Linked transactions" = "Verknüpfte Buchungen";
+"Market movements" = "Marktbewegungen";
+"Original transaction amounts before report weighting and currency conversion." = "Ursprüngliche Buchungsbeträge vor Gewichtung und Währungsumrechnung des Berichts.";
+"Original transactions" = "Ursprüngliche Buchungen";
+"These are the original amounts. They can differ from the values used for this position." = "Das sind die ursprünglichen Beträge. Sie können von den Werten dieser Position abweichen.";
+"Positions CSV" = "Positionen als CSV";
+"Removing this entry keeps the portfolio file on disk." = "Beim Entfernen dieses Eintrags bleibt die Portfoliodatei auf dem Datenträger erhalten.";
+"Review due dates beside the selected plan." = "Prüfe die Fälligkeiten neben dem ausgewählten Sparplan.";
+"Securities CSV" = "Wertpapiere als CSV";
+"Select an investment plan" = "Sparplan auswählen";
+"Statements & transactions" = "Abrechnungen & Buchungen";
+"Value & flows" = "Vermögen & Zahlungsströme";
+
+"No original transactions in this period." = "In diesem Zeitraum gibt es keine Originalbuchungen.";
+
+"Last historical quote" = "Letzter historischer Kurs";
+
+"The start date must be on or before the end date." = "Das Startdatum darf nicht nach dem Enddatum liegen.";
+"Search online" = "Online suchen";
+"Select Scope" = "Bereich auswählen";
+"No results" = "Keine Ergebnisse";
+"Could not save changes" = "Änderungen konnten nicht gespeichert werden";
+"%@ over time" = "%@ im Zeitverlauf";
+"%@ · Net" = "%@ · Netto";
+"Select another period or payment type." = "Wähle einen anderen Zeitraum oder eine andere Zahlungsart.";
+"Time-weighted return and comparisons" = "Zeitgewichtete Rendite und Vergleiche";
+"Holdings and Valuation" = "Bestand & Bewertung";
+"holding.costBasis" = "Einstandswert";
+"Open Security" = "Wertpapier öffnen";
+"Distribution" = "Verteilung";
+"allocation.actual" = "Ist";
+"allocation.target" = "Ziel";
+"allocation.portfolioValue" = "Portfoliowert";

@@ -6,6 +6,7 @@ import SwiftUI
 
 package struct LedgerDetailPage: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @ObservedObject package var model: FeatureModel
   package let owner: LedgerDetailOwner
   package let back: () -> Void
@@ -32,6 +33,7 @@ package struct LedgerDetailPage: View {
 
   package var body: some View {
     let key = key
+    let pending = previewsReportLoading || completed != key
     Button(action: back) {
       Label(L10n.text("All accounts & portfolios"), systemImage: "chevron.left")
     }.buttonStyle(.borderless)
@@ -49,17 +51,15 @@ package struct LedgerDetailPage: View {
       switch owner {
       case .account(let account):
         AccountDetailPanel(
-          model: model, account: account, overview: completed == key ? report?.overview : nil,
-          error: completed == key ? error : nil)
+          model: model, account: account, overview: pending ? nil : report?.overview,
+          error: pending ? nil : error)
       case .portfolio(let portfolio):
-        if completed != key {
-          ProgressView(L10n.text("Calculating values")).frame(
-            maxWidth: .infinity, minHeight: 100)
-        } else if let error {
+        if !pending, let error {
           DataWarnings(title: L10n.text("Could not calculate portfolio values"), messages: [error])
-        } else if let report {
+        } else if pending || report != nil {
           PortfolioDetailPanel(
-            portfolio: portfolio, report: report, document: model.document,
+            portfolio: portfolio, report: pending ? nil : report, document: model.document,
+            options: key.options,
             onSecurity: onSecurity, openAccount: openAccount)
         }
       }
@@ -72,18 +72,22 @@ package struct LedgerDetailPage: View {
     let note = hidesFinancialValues ? nil : note.flatMap(optional)
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
-      Button(L10n.text("Edit details")) { editOwner(from: stamp) }
-      Menu {
-        Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
-        Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
-      } label: {
-        Label(L10n.text("Import transactions"), systemImage: "square.and.arrow.down")
+      HStack(spacing: 8) {
+        MoreActionsMenu(L10n.text("Account and portfolio actions"), filled: true) {
+          Button { editOwner(from: stamp) } label: {
+            Label(L10n.text("Edit details"), systemImage: "pencil")
+          }
+          Divider()
+          Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
+          Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
+        }
+        Button {
+          openBookings(owner.target)
+        } label: {
+          Label(L10n.text("Open transactions"), systemImage: "list.bullet.rectangle")
+        }.buttonStyle(.borderedProminent)
       }
-      Button {
-        openBookings(owner.target)
-      } label: {
-        Label(L10n.text("Open transactions"), systemImage: "list.bullet.rectangle")
-      }.cockpitProminentButtonStyle()
+      .fixedSize()
     }
     if retired || note != nil {
       HStack(alignment: .top, spacing: 10) {
@@ -146,40 +150,47 @@ package struct LedgerDetailPage: View {
 }
 
 package struct AccountDetailPanel: View {
+  private let plotHeight: CGFloat = 225
   @ObservedObject package var model: FeatureModel
   package let account: Account
   package let overview: Overview?
   package let error: String?
 
   package var body: some View {
-    MetricCard(
-      title: L10n.text("Account Balance"),
-      value: WorkbenchFormat.money(
-        overview?.balances.first { $0.accountId == account.id }?.balance, account.currency),
-      detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(model.options.date)),
-      symbol: "wallet.bifold",
-      featured: true)
-    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
     Panel {
-      VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(
-          title: L10n.text("Balance History"),
-          subtitle: L10n.text("Daily balances in %@", account.currency)
-        ) {
+      VStack(alignment: .leading, spacing: 14) {
+        ChartPanelHeader {
+          VStack(alignment: .leading, spacing: 5) {
+            Text(L10n.text("Account Balance"))
+              .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+              .accessibilityAddTraits(.isHeader)
+            LoadingValueLabel(isLoading: overview == nil && error == nil, width: 116, height: 16) {
+              FinancialValue(WorkbenchFormat.money(
+                overview?.balances.first { $0.accountId == account.id }?.balance, account.currency))
+                .font(.system(size: 30, weight: .semibold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.65)
+            }
+            Text(L10n.text("As of %@", WorkbenchFormat.dayLabel(model.options.date)))
+              .font(.caption).foregroundStyle(.secondary)
+          }
+        } controls: {
           PeriodPicker(model: model)
         }
+        Divider()
+        PanelTitle(L10n.text("Balance History"), L10n.text("Daily balances in %@", account.currency))
         if let overview {
           WealthChart(
             points: overview.timeline, currency: account.currency, showCapital: false,
-            valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"))
+            valueLabel: L10n.text("Balance"), chartLabel: L10n.text("Balance History"), chartHeight: plotHeight,
+            carriesBalanceForward: true)
         } else if let error {
           DataWarnings(title: L10n.text("Could not calculate account values"), messages: [error])
         } else {
-          ProgressView(L10n.text("Calculating balance history"))
-            .frame(maxWidth: .infinity, minHeight: 100)
+          ChartLoadingPlaceholder(height: plotHeight)
         }
-      }.padding(15)
+      }.padding(WorkbenchStyle.panelInset)
     }
+    DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(overview))
   }
 
   package init(
@@ -195,36 +206,42 @@ package struct AccountDetailPanel: View {
 package struct PortfolioDetailPanel: View {
   @Environment(\.assetVisibility) private var visibility
   package let portfolio: Portfolio
-  package let report: LedgerDetailReport
+  package let report: LedgerDetailReport?
   package let document: PortfolioDocument
+  private let date: String
+  private let currency: String
   package let onSecurity: (String) -> Void
   package let openAccount: (LedgerDetailTarget) -> Void
 
   package var body: some View {
-    let overview = report.overview
-    let currency = overview.baseCurrency
+    let overview = report?.overview
+    let currency = overview?.baseCurrency ?? self.currency
     let securities = visibility.visibleSecurityIDs(in: document)
-    let positions = report.positions.filter { securities.contains($0.id) }
+    let positions = report?.positions.filter { securities.contains($0.id) } ?? []
     MetricCard(
       title: L10n.text("Portfolio value"),
-      value: WorkbenchFormat.money(overview.securitiesValue, currency),
+      value: WorkbenchFormat.money(overview?.securitiesValue, currency),
       detail: L10n.text(
-        "As of %@ · Excludes reference account", WorkbenchFormat.dayLabel(overview.date)),
-      symbol: "tray.full", featured: true)
+        "As of %@ · Excludes reference account", WorkbenchFormat.dayLabel(overview?.date ?? date)),
+      symbol: "tray.full", featured: true, isLoading: report == nil)
       .overlay(alignment: .topTrailing) {
         PortfolioNotesButton(notes: PortfolioDetailNote.grouped(
-          portfolio: valuationWarnings(overview), referenceAccount: report.referenceWarnings))
+          portfolio: valuationWarnings(overview), referenceAccount: report?.referenceWarnings ?? []))
           .padding(.top, 14).padding(.trailing, 54)
       }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
           L10n.text("Open Positions"),
-          L10n.text(
+          report == nil ? nil : L10n.text(
             "Positions on valuation date: %@ · Report currency: %@", String(positions.count),
             currency)
         ).padding([.top, .horizontal], 14)
-        if positions.isEmpty {
+        if report == nil {
+          ReportTableLoading(titles: [L10n.text("Security"), L10n.text("Shares"),
+            L10n.text("Market value (%@)", currency), L10n.text("Cost basis (%@)", currency),
+            L10n.text("Gain (%@)", currency), L10n.text("Gain (%)")], rowCount: 6, rowHeight: 40)
+        } else if positions.isEmpty {
           EmptyPanel(
             L10n.text("No visible positions"),
             L10n.text(
@@ -248,10 +265,11 @@ package struct PortfolioDetailPanel: View {
           HStack {
             Text(account.name)
             Spacer()
-            FinancialValue(
-              WorkbenchFormat.money(report.referenceBalance?.balance, account.currency)
-            )
-            .monospacedDigit().fontWeight(.medium)
+            LoadingValueLabel(isLoading: report == nil, width: 68, height: 9,
+              loadingLabel: L10n.text("Calculating values")) {
+              FinancialValue(WorkbenchFormat.money(report?.referenceBalance?.balance, account.currency))
+                .monospacedDigit().fontWeight(.medium)
+            }
           }
         } else {
           PanelTitle(
@@ -265,12 +283,15 @@ package struct PortfolioDetailPanel: View {
   }
 
   package init(
-    portfolio: Portfolio, report: LedgerDetailReport, document: PortfolioDocument,
+    portfolio: Portfolio, report: LedgerDetailReport?, document: PortfolioDocument,
+    options: OverviewOptions,
     onSecurity: @escaping (String) -> Void, openAccount: @escaping (LedgerDetailTarget) -> Void
   ) {
     self.portfolio = portfolio
     self.report = report
     self.document = document
+    self.date = options.date
+    self.currency = options.currency ?? document.baseCurrency
     self.onSecurity = onSecurity
     self.openAccount = openAccount
   }
