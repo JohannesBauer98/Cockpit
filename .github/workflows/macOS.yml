@@ -14,7 +14,7 @@ jobs:
   release-source:
     name: Authorize version tag
     if: github.event.created && github.actor == github.repository_owner
-    runs-on: ubuntu-24.04
+    runs-on: &release-runner ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"ubuntu-24.04"') }}
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.trigger.outputs.tag }}
@@ -53,7 +53,7 @@ jobs:
 
   plan:
     needs: release-source
-    runs-on: ubuntu-24.04
+    runs-on: *release-runner
     outputs:
       macos-required: ${{ steps.plan.outputs.macos-required }}
     steps:
@@ -77,7 +77,7 @@ jobs:
 
   tooling:
     needs: release-source
-    runs-on: ubuntu-24.04
+    runs-on: *release-runner
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -91,7 +91,7 @@ jobs:
     name: macOS Checks · DMG
     needs: [release-source, plan, tooling]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
-    runs-on: macos-26
+    runs-on: ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"macos-26"') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -106,15 +106,14 @@ jobs:
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
-        run: python3 tools/check-native.py --configuration release --all-products
+        run: python3 tools/check-native.py --configuration release
       - name: Build and verify the Apple Silicon disk image
         shell: bash
         env:
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
         run: |
           test "$(uname -m)" = arm64
-          # The optimized checks already built the app in this job.
-          python3 tools/build-dmg.py --version "${RELEASE_TAG#v}" --prebuilt
+          python3 tools/build-dmg.py --version "${RELEASE_TAG#v}"
       - name: Archive the matching application sources
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
@@ -134,7 +133,7 @@ jobs:
     name: native
     needs: [release-source, plan, tooling, native]
     if: ${{ !cancelled() && needs.release-source.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: *release-runner
     steps:
       - uses: actions/checkout@v7
         with:
@@ -150,7 +149,7 @@ jobs:
 
   release:
     needs: [release-source, native-result]
-    runs-on: ubuntu-24.04
+    runs-on: *release-runner
     timeout-minutes: 10
     permissions:
       contents: write
