@@ -62,6 +62,7 @@ package struct BookingTable: View {
   package let rows: [PortfolioCore.Transaction]
   package let document: PortfolioDocument
   package var compact = false
+  private let showsActionColumnTitle: Bool
   private let minimumHeight: CGFloat
   package var selection: Binding<Set<String>>? = nil
   package var order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil
@@ -129,14 +130,17 @@ package struct BookingTable: View {
         FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
           .monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: compact ? 95 : 110)
-      TableColumn(" ") { row in
-        MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction"))) {
+      TableColumn(showsActionColumnTitle ? L10n.text("Actions") : " ") { row in
+        MoreActionsMenu(
+          L10n.text("More actions for %@", L10n.text("Transaction")), filled: true, usesGlass: false
+        ) {
           Button(L10n.text("Edit transaction")) { edit(row) }
           if let duplicate, BookingCopyDraft.supports(row, in: document) {
             Button(L10n.text("Duplicate transaction …")) { duplicate(row.id) }
           }
         }
-      }.width(34)
+        .frame(maxWidth: .infinity, alignment: .center)
+      }.width(showsActionColumnTitle ? 60 : 34)
     }
     .contextMenu(forSelectionType: String.self) { ids in
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) {
@@ -158,7 +162,7 @@ package struct BookingTable: View {
     order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil,
     counterpartNames: [String: String] = [:], duplicate: ((String) -> Void)? = nil,
     edit: @escaping (PortfolioCore.Transaction) -> Void, compact: Bool = false,
-    minimumHeight: CGFloat = 0
+    showsActionColumnTitle: Bool = false, minimumHeight: CGFloat = 0
   ) {
     self.rows = rows
     self.document = document
@@ -168,6 +172,7 @@ package struct BookingTable: View {
     self.duplicate = duplicate
     self.edit = edit
     self.compact = compact
+    self.showsActionColumnTitle = showsActionColumnTitle
     self.minimumHeight = minimumHeight
   }
 }
