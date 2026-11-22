@@ -153,14 +153,18 @@ shared read-only transaction inspector. The iPhone trade detail uses the
 same grouping and links to its standard transaction detail screen.
 
 In the Mac journal, show the visible count next to the page title. Put scope,
-transaction type, period, reset, and export above the table on one line when
-there is room. Use the same field style for the three selectors. Put search
-directly above the results, below the filters and selection actions. Offer Reset Filters when a filter
-or search is active. Show the applied custom date range on the period field;
-the popover applies both dates together and can clear just the date filter.
-On iPhone, use the shared From/To sheet for the journal and only apply the
-range after confirmation. Show the applied range in the period field and
-offer a date-only reset in its menu.
+transaction type, period, search, and the labeled Export menu in one row
+when there is room. Let search fill the remaining width. At smaller widths,
+wrap search and export below the filter fields and keep selection actions
+below the toolbar. Offer Reset Filters next to Export when a filter or search
+is active. Use a labeled Actions column with visible ellipsis menus for the
+journal rows. Use a solid `MoreActionsMenu` button for booking rows so its
+symbol stays readable on the table background in Light and Dark appearance.
+Show the applied custom date range on the period field. The popover applies
+both dates together and can clear just the date filter.
+On iPhone, use the dedicated search row and compact filter controls to fit
+the touch layout. Apply the shared From/To sheet range after confirmation,
+show it in the period field, and offer a date-only reset in its menu.
 
 Import task selection reveals one form. Keep backups separate from imports.
 On Mac, File → Import → Transactions opens the shared transaction import form
