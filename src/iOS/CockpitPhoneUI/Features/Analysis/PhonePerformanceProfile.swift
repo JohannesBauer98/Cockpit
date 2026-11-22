@@ -6,6 +6,7 @@ import SwiftUI
 
 struct PhonePerformanceProfile: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Binding var selection: String
   let overview: Overview?
   let openProfiles: () -> Void
@@ -28,30 +29,31 @@ struct PhonePerformanceProfile: View {
     VStack(alignment: .leading, spacing: 10) {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {
+          profileSettings
           profileMenu(profiles).fixedSize(horizontal: true, vertical: false)
           Spacer(minLength: 0)
           periodControl.fixedSize(horizontal: true, vertical: false)
-          profileSettings
         }
-        VStack(alignment: .leading, spacing: 8) {
-          profileMenu(profiles)
+        VStack(alignment: .leading, spacing: 4) {
           ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
+              profileSettings
+              Spacer(minLength: 0)
               periodControl.fixedSize(horizontal: true, vertical: false)
-              profileSettings
             }
-            VStack(alignment: .leading, spacing: 8) {
-              periodControl
+            VStack(alignment: .leading, spacing: 4) {
               profileSettings
+              periodControl
             }
           }
-          .frame(maxWidth: .infinity, alignment: .trailing)
+          profileMenu(profiles)
         }
       }
-      if model.reporting && overview == nil {
+      if previewsReportLoading || (model.reporting && overview == nil) {
         ChartLoadingPlaceholder(height: plotHeight, legendItems: profile == nil ? 0 : 3)
       } else if let overview, profile == nil {
-        WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true, chartHeight: plotHeight)
+        WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: true,
+          chartHeight: plotHeight, showsInspectionHint: false)
       } else if overview == nil {
         PhoneReportState()
       } else if query != completed {
@@ -60,7 +62,7 @@ struct PhonePerformanceProfile: View {
         switch report.report {
         case .chart(let output, let isReturn):
           DashboardSeriesChart(output: output, isReturn: isReturn, currency: model.document.baseCurrency,
-            height: plotHeight, compactLegend: true)
+            height: plotHeight, compactLegend: true, showsInspectionHint: false)
         case .unavailable(let message):
           DataWarnings(title: L10n.text("Could Not Calculate Profile"), messages: [message])
         default:
@@ -70,7 +72,7 @@ struct PhonePerformanceProfile: View {
       }
     }
     .task(id: query) {
-      guard let id = query.profile else { return }
+      guard !previewsReportLoading, let id = query.profile else { return }
       let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
       let result: DashboardReportResult
       do {
@@ -89,15 +91,19 @@ struct PhonePerformanceProfile: View {
 
   @ViewBuilder private func profileMenu(_ profiles: [ChartProfile]) -> some View {
     if !profiles.isEmpty {
-      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true, shortAutomatic: true)
+      ChartProfilePicker(profiles: profiles, selection: $selection, compact: true, plainCompactLabel: true)
     }
   }
 
   private var profileSettings: some View {
-    ChartProfilesButton(iconOnly: true, action: openProfiles)
+    Button(action: openProfiles) {
+      PhoneCompactLabel(title: L10n.text("Chart Profiles"), symbol: "slider.horizontal.3", iconOnly: true)
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("chart.profiles.open")
   }
 
   private var periodControl: some View {
-    PhoneReportPeriodControl().accessibilityIdentifier("phone.performance.period")
+    PhoneReportPeriodControl(appearance: .glass).accessibilityIdentifier("phone.performance.period")
   }
 }

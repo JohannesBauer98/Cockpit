@@ -137,6 +137,7 @@ private struct PhoneExportRequest: Identifiable {
   @State private var showsSecuritiesHoldings = false
   @State private var showsClassifications = false
   private var previewsReportLoading = false
+  private let previewSheet: PhonePreviewSheet?
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
   @State private var selectedPerformanceProfile = ""
@@ -216,13 +217,20 @@ private struct PhoneExportRequest: Identifiable {
   init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup, sceneID: String? = nil) {
     _model = StateObject(wrappedValue: model)
     previewsReportLoading = sceneID?.hasSuffix("-loading") == true
-    _showsClassifications = State(initialValue: sceneID == "allocation-loading")
+    previewSheet = switch sceneID {
+    case "allocation-scope-picker": .allocationScope
+    case "trades-filters": .tradeFilters
+    default: nil
+    }
+    _showsClassifications = State(initialValue: sceneID == "allocation-loading"
+      || sceneID?.hasPrefix("allocation-classifications") == true)
     let ancestor: PhoneRoute = switch route {
     case .security, .quoteHistory, .quoteEditor,
       .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)
     case .booking, .copyBooking, .editBooking, .journal, .newLedgerBooking: .section(.transactions)
     case .benchmark, .riskReturn, .performanceBreakdown, .chartProfiles(.performance): .section(.performance)
-    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings), .section(.transactions): .menu
+    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings), .section(.transactions),
+      .section(.allocation), .section(.dashboards), .section(.trades), .section(.payments): .menu
     default: .home
     }
     let startsAtRoot = [.home, .documents, .menu, .section(.securities), .section(.performance)].contains(route)
@@ -329,6 +337,7 @@ private struct PhoneExportRequest: Identifiable {
     .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environment(\.previewsReportLoading, previewsReportLoading)
+    .environment(\.phonePreviewSheet, previewSheet)
     .environmentObject(model)
     .task {
       #if DEBUG && os(iOS)
@@ -529,6 +538,18 @@ private struct PhoneExportRequest: Identifiable {
     .frame(maxWidth: 550)
     .padding(.horizontal, 16)
     .padding(.vertical, 5)
+    .frame(maxWidth: .infinity)
+    .background {
+      let canvas = PhoneTheme.canvas(scheme)
+      LinearGradient(stops: [
+        .init(color: canvas.opacity(0), location: 0),
+        .init(color: canvas.opacity(0.90), location: 0.34),
+        .init(color: canvas, location: 0.72),
+      ], startPoint: .top, endPoint: .bottom)
+      .ignoresSafeArea(edges: .bottom)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    }
   }
 
   private func tab(_ target: PhoneRoute, title: String, icon: String, selected: Bool) -> some View {
@@ -855,5 +876,20 @@ private struct PhoneExportRequest: Identifiable {
       }
       exportRequest = PhoneExportRequest(kind: kind, document: PhoneExport(data))
     } catch { model.error = error.localizedDescription }
+  }
+}
+
+enum PhonePreviewSheet: Equatable, Sendable {
+  case allocationScope, tradeFilters
+}
+
+private enum PhonePreviewSheetKey: EnvironmentKey {
+  static let defaultValue: PhonePreviewSheet? = nil
+}
+
+extension EnvironmentValues {
+  var phonePreviewSheet: PhonePreviewSheet? {
+    get { self[PhonePreviewSheetKey.self] }
+    set { self[PhonePreviewSheetKey.self] = newValue }
   }
 }

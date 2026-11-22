@@ -79,21 +79,18 @@ struct PhoneBookingList: View {
         let title = L10n.text("Search transactions")
         PhoneSearchField(title: title, prompt: title, text: $query)
         Button { newBooking(in: document) } label: {
-          PhoneCompactLabel(title: L10n.text("New transaction"), symbol: "plus", strong: true, iconOnly: true)
-        }.buttonStyle(.plain).accessibilityIdentifier("phone.booking.new").disabled(hidden)
-      }
-      PhoneControlGroup {
-        scopeControl(in: document)
-        Spacer(minLength: 0)
-        HStack(spacing: 6) {
-          Button { showsFilters.toggle() } label: {
-            PhoneCompactLabel(title: L10n.text("Filters"), symbol: "line.3.horizontal.decrease")
-          }.buttonStyle(.plain)
-            .accessibilityIdentifier("phone.journal.filters")
-            .accessibilityValue(filterSummary)
-            .accessibilityAddTraits(showsFilters ? .isSelected : [])
+          Image(systemName: "plus").font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(minWidth: 28, minHeight: 28)
         }
+        .cockpitProminentButtonStyle()
+        .buttonBorderShape(.circle)
+        .tint(PhoneTheme.ink)
+        .accessibilityLabel(L10n.text("New transaction"))
+        .accessibilityIdentifier("phone.booking.new")
+        .disabled(hidden)
       }
+      journalControls(in: document, canSelect: (selecting || !rows.isEmpty) && !hidden)
       if !filterSummary.isEmpty && !showsFilters {
         Text(filterSummary).font(.caption).foregroundStyle(.secondary)
       }
@@ -116,16 +113,6 @@ struct PhoneBookingList: View {
       if rows.isEmpty && document.transactions.isEmpty {
         PhoneAction(title: L10n.text("Import data"), symbol: "square.and.arrow.down", prominent: false) {
           push(.section(.transfer))
-        }
-      }
-      if (selecting || !rows.isEmpty) && !hidden {
-        HStack {
-          Spacer(minLength: 0)
-          Button(selecting ? L10n.text("Done") : L10n.text("Select transactions")) {
-            selecting.toggle()
-            if !selecting { selection = [] }
-          }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme)).frame(minHeight: 44)
-            .accessibilityIdentifier("phone.journal.select")
         }
       }
       if !selected.isEmpty && !hidden {
@@ -179,6 +166,49 @@ struct PhoneBookingList: View {
       }
   }
 
+  private func journalControls(in document: PortfolioDocument, canSelect: Bool) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        scopeControl(in: document).fixedSize(horizontal: true, vertical: false)
+        Spacer(minLength: 0)
+        filterButton.fixedSize(horizontal: true, vertical: false)
+        if canSelect { selectionButton.fixedSize(horizontal: true, vertical: false) }
+      }
+      VStack(alignment: .leading, spacing: 6) {
+        scopeControl(in: document)
+        PhoneControlGroup {
+          filterButton
+          if canSelect { selectionButton }
+        }
+      }
+    }
+  }
+
+  private var filterButton: some View {
+    Button { showsFilters.toggle() } label: {
+      PhoneCompactLabel(title: L10n.text("Filters"), symbol: "line.3.horizontal.decrease", compact: true)
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("phone.journal.filters")
+    .accessibilityValue(filterSummary)
+    .accessibilityAddTraits(showsFilters ? .isSelected : [])
+  }
+
+  private var selectionButton: some View {
+    Button {
+      selecting.toggle()
+      if !selecting { selection = [] }
+    } label: {
+      Text(L10n.text(selecting ? "Done" : "Select"))
+        .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L10n.text(selecting ? "Done" : "Select transactions"))
+    .accessibilityIdentifier("phone.journal.select")
+  }
+
   private var dateLabel: String? {
     dateRange.map {
       WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.lowerBound)) + " – "
@@ -224,7 +254,10 @@ struct PhoneBookingList: View {
       account: { .owner(.account($0)) }, portfolio: { .owner(.portfolio($0)) }, group: { .group($0) },
       includesAccount: { _ in true },
       includesPortfolio: { visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id)) },
-      select: { scope = $0 }, fieldSymbol: "square.grid.2x2")
+      select: { scope = $0 }) { title in
+        PhoneCompactLabel(title: scope == .all ? L10n.text("Entire Portfolio") : title,
+          symbol: "chevron.down", compact: true)
+      }
       .accessibilityIdentifier("phone.journal.scope")
   }
 

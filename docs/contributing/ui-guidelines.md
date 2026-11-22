@@ -192,6 +192,8 @@ the implementation and records pending manual UI verification.
 ## iPhone patterns
 
 Keep Overview, Performance, Securities and More in the bottom navigation.
+Fade scrolling content into the canvas under the glass tab bar to keep its
+labels readable.
 Keep tab captions close to their icons and preserve full button hit targets.
 Put Transactions in the Portfolio group under More. Put the screen title
 at the leading edge of the header and keep Search and privacy at the trailing
@@ -210,13 +212,19 @@ accessible selected state. Stack the options when the labels do not fit or
 when accessibility text sizes are active.
 
 Keep the report scope above its content. Put the period inside the Performance
-chart card next to the profile selector and the settings button; let the controls
-wrap at narrow widths. Place return metrics below the chart and keep the legend
-compact without shortening the full series names announced by VoiceOver.
+chart card next to the profile selector and the chart profile button; let the
+controls wrap at narrow widths. Group both return metrics in one card below the
+chart. Keep the legend compact and announce full series names in VoiceOver.
+Reveal the inspection values when a point is selected.
 In Payments, put payment type and period above the view switcher because they
-affect all views. Put the total and grouping inside the chart card.
-In Allocation, switch between actual and target in one card. Keep the chart
-area visible while loading; other sections can use quiet placeholders.
+affect all views. Use compact glass controls with visible selections. Put the
+total and grouping inside the chart card and reveal inspection values on selection.
+In Allocation, put the classification selector in the distribution card header
+and keep Actual and Target with the chart. Place classification editing and
+category assignments together below the chart. Put market value sorting beside
+the market distribution title. Keep the chart area visible while loading.
+In Report settings, align field names with their current values in solid cards,
+stack them at accessibility sizes, and use the prominent action for Recalculate.
 On the position detail, lead with the security name and valuation date,
 then market value and gain. Group shares, quote and cost basis in a separate
 card with compact rows.
@@ -231,7 +239,10 @@ choice with a check.
 
 Keep the iPhone overview focused on the entire portfolio. Use the shared
 abbreviated period menu with the full period available to accessibility and
-remember the last period. Rank the overview's visible holdings by market value in a
+remember the last period. Pair the period and settings shortcut in one glass
+surface beside the Portfolio Value / Return switch. Wrap the controls when
+they need more room. Reveal chart inspection values on tap or drag.
+Rank the overview's visible holdings by market value in a
 common currency at the report date. Put positions that cannot be valued
 or converted last. Use alphabetical order while financial values are hidden.
 Keep Language and Data freshness under More → Manage App → Settings. Put
@@ -264,6 +275,9 @@ In `PhoneQuoteSourceForm`, group the historical and latest sources separately.
 Reveal settings only when they apply to the selected provider and validate
 both forms with the shared `SecurityQuoteDraft`.
 
+On Dashboards, pair dashboard selection with a labeled actions menu for editing
+and adding dashboards. Keep the add action visible when the portfolio has no
+dashboards.
 For dashboard layouts, use labeled move actions in the column and widget menus
 on iPhone. Display columns in order down the page. Use the shared widget
 settings and chart profile fields in the platform editor. Preview the selected
@@ -274,12 +288,19 @@ whole draft at once. Limit newly added columns to eight and preserve imported
 layouts with more columns.
 
 Put the shared report scope and settings shortcut at the top of the iPhone
-report. Keep the period with the content it controls and available while the
-report is loading or has no data. For account balance history, keep period
+report. Use a single full-width `PhoneGlassControlPair` with separate scope
+and settings buttons on Dashboards, Trades, Payments and Allocation. Open the
+scope in a searchable sheet with grouped options and a trailing selection
+checkmark. Keep the period with the content it controls and available while
+the report is loading or has no data. For account balance history, keep period
 selection inside the balance card and keep the account's own reporting scope.
 Use the same searchable `PhoneScopeMenu` for reports and bookings, with grouped
 options and a distinct all-items choice. The home overview and its holdings
 always use the entire portfolio; reports retain the selected scope.
+
+On Trades, keep status and period above search. Open result and sorting
+choices from the Filters sheet, with the current values visible and a Done
+action to return to the updated positions.
 
 Account and securities account details use their own report scope. Opening a
 detail must not change the main overview’s scope. Show the linked cash account
@@ -302,6 +323,8 @@ control groups at accessibility text sizes and place row values below the
 description so long names can use the available width. In the journal, keep
 the scope visible, collapse the other filters, group entries by month only when
 sorting by date, and show the journal actions menu only with selected rows.
+On the journal, put scope, filters and the entry to selection mode in one row
+when they fit. Wrap the controls for narrow widths and long scope names.
 On Securities → Holdings, place search and a sliders button in the same row.
 Keep sorting and report settings in that menu, and show the valuation date
 and scope below it. Reports place the chart before links to related analyses;

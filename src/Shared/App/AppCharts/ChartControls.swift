@@ -133,13 +133,13 @@ package struct OverviewChartMetricPicker: View {
   }
 }
 
-package struct ChartPeriodControl: View {
+package struct ChartPeriodControl<Trigger: View>: View {
   let title: String
   let periods: [ReportPeriod]
   @Binding var period: ReportPeriod
   let dates: ClosedRange<Date>
-  let fillsWidth: Bool
   let applyDates: (ClosedRange<Date>) -> Void
+  private let label: (ReportPeriod) -> Trigger
   @State private var editingDates = false
   #if os(macOS)
   @State private var showingChoices = false
@@ -148,15 +148,16 @@ package struct ChartPeriodControl: View {
   package init(
     title: String = L10n.text("Reporting period"),
     periods: [ReportPeriod] = ReportPeriod.reportingChoices,
-    period: Binding<ReportPeriod>, dates: ClosedRange<Date>, fillsWidth: Bool = false,
-    applyDates: @escaping (ClosedRange<Date>) -> Void
+    period: Binding<ReportPeriod>, dates: ClosedRange<Date>,
+    applyDates: @escaping (ClosedRange<Date>) -> Void,
+    @ViewBuilder label: @escaping (ReportPeriod) -> Trigger
   ) {
     self.title = title
     self.periods = periods
     _period = period
     self.dates = dates
-    self.fillsWidth = fillsWidth
     self.applyDates = applyDates
+    self.label = label
   }
 
   package var body: some View {
@@ -174,7 +175,7 @@ package struct ChartPeriodControl: View {
 
   @ViewBuilder private var trigger: some View {
     #if os(macOS)
-    Button { showingChoices.toggle() } label: { triggerLabel }
+    Button { showingChoices.toggle() } label: { label(period) }
       .buttonStyle(.plain)
       .fixedSize()
       .popover(isPresented: $showingChoices, arrowEdge: .bottom) {
@@ -204,12 +205,8 @@ package struct ChartPeriodControl: View {
           else { Text(choice.title) }
         }
       }
-    } label: { triggerLabel }
+    } label: { label(period) }
     #endif
-  }
-
-  private var triggerLabel: some View {
-    ChartControlLabel(period.shortTitle, symbol: "calendar", menu: true, fillsWidth: fillsWidth)
   }
 
   private func choose(_ choice: ReportPeriod) {
@@ -227,6 +224,19 @@ package struct ChartPeriodControl: View {
     let from = WorkbenchFormat.dayLabel(WorkbenchFormat.iso(dates.lowerBound))
     let to = WorkbenchFormat.dayLabel(WorkbenchFormat.iso(dates.upperBound))
     return "\(period.title): \(from) – \(to)"
+  }
+}
+
+extension ChartPeriodControl where Trigger == ChartControlLabel {
+  package init(
+    title: String = L10n.text("Reporting period"),
+    periods: [ReportPeriod] = ReportPeriod.reportingChoices,
+    period: Binding<ReportPeriod>, dates: ClosedRange<Date>, fillsWidth: Bool = false,
+    applyDates: @escaping (ClosedRange<Date>) -> Void
+  ) {
+    self.init(title: title, periods: periods, period: period, dates: dates, applyDates: applyDates) {
+      ChartControlLabel($0.shortTitle, symbol: "calendar", menu: true, fillsWidth: fillsWidth)
+    }
   }
 }
 
