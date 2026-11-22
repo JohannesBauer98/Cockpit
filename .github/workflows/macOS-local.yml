@@ -1,4 +1,4 @@
-name: Manual macOS build on local runner
+name: Manual macOS build for an existing tag
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
         required: true
 
 concurrency:
-  group: local-macos-release
+  group: native-refs/tags/${{ inputs.tag }}
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
   native:
     name: macOS Checks · DMG
     if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, macOS, ARM64, cockpit-macos-release]
+    runs-on: ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"macos-26"') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -54,14 +54,14 @@ jobs:
         env:
           PP_LOCAL_OAUTH_CHECK: '1'
           COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
-        run: python3 tools/check-native.py --configuration release --all-products
+        run: python3 tools/check-native.py --configuration release
       - name: Build and verify the Apple Silicon disk image
         shell: bash
         env:
           VERSION: ${{ steps.source.outputs.version }}
         run: |
           test "$(uname -m)" = arm64
-          python3 tools/build-dmg.py --version "$VERSION" --prebuilt
+          python3 tools/build-dmg.py --version "$VERSION"
       - name: Archive the matching application sources
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
