@@ -2108,6 +2108,7 @@
 "Create a portfolio or bring an exported Cockpit backup from your Mac." = "Erstelle ein Portfolio oder übernimm eine exportierte Cockpit-Sicherung vom Mac.";
 "Create portfolio" = "Portfolio erstellen";
 "Dashboard" = "Dashboard";
+"Dashboard actions" = "Dashboard-Aktionen";
 "Dashboards" = "Dashboards";
 "Data warnings" = "Datenwarnungen";
 "Delete this transaction?" = "Diese Buchung löschen?";
@@ -2300,6 +2301,7 @@
 "Previous step" = "Vorheriger Schritt";
 "Select securities" = "Wertpapiere auswählen";
 "Select transactions" = "Buchungen auswählen";
+"Select" = "Auswählen";
 "Securities activated" = "Wertpapiere aktiviert";
 "Securities deactivated" = "Wertpapiere deaktiviert";
 "Watchlist %@ changed" = "Watchlist %@ geändert";

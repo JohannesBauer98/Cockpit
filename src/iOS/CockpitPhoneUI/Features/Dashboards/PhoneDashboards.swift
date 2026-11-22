@@ -14,31 +14,45 @@ struct PhoneDashboards: View {
   }
 
   var body: some View {
-    PhoneReportScopeControls { push(.reportSettings) }
-    PhoneCard {
-      if let dashboard {
-        Picker(L10n.text("Dashboard"), selection: Binding(get: { dashboard.id }, set: { selectedID = $0 })) {
-          ForEach(model.document.dashboards) { Text($0.name).tag($0.id) }
-        }.padding(13)
-      }
-      if let dashboard {
-        Button {
-          push(.dashboardEditor(dashboard.id))
-        } label: {
-          PhoneRow(title: L10n.text("Edit Dashboard"), symbol: "pencil", next: true)
-        }.buttonStyle(.plain)
-      }
-      Button {
-        push(.dashboardEditor(nil))
-      } label: {
-        PhoneRow(title: L10n.text("Add Dashboard"), symbol: "plus", next: true)
-      }.buttonStyle(.plain)
-    }
+    PhoneReportScopeControls(appearance: .toolbar) { push(.reportSettings) }
     if let dashboard {
+      dashboardControls(dashboard)
       PhoneDashboardWidgets(dashboard: dashboard, onSecurity: { push(.security($0)) }).id(dashboard.id)
     } else {
+      PhoneAction(title: L10n.text("Add Dashboard"), symbol: "plus") { push(.dashboardEditor(nil)) }
       PhoneEmpty(title: L10n.text("No Dashboards"), symbol: "rectangle.3.group",
         detail: L10n.text("Create a dashboard or import a view from Portfolio Performance."))
+    }
+  }
+
+  private func dashboardControls(_ dashboard: Dashboard) -> some View {
+    PhoneGlassControlPair(cornerRadius: 22) {
+      Menu {
+        Picker(L10n.text("Dashboard"), selection: Binding(get: { dashboard.id }, set: { selectedID = $0 })) {
+          ForEach(model.document.dashboards) { Text($0.name).tag($0.id) }
+        }.pickerStyle(.inline)
+      } label: {
+        PhoneChoiceLabel(title: dashboard.name)
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .padding(.horizontal, 14)
+          .contentShape(Rectangle())
+      }
+      .accessibilityLabel(L10n.text("Dashboard")).accessibilityValue(dashboard.name)
+      .accessibilityIdentifier("phone.dashboard.selection")
+    } trailing: {
+      Menu {
+        Button { push(.dashboardEditor(dashboard.id)) } label: {
+          Label(L10n.text("Edit Dashboard"), systemImage: "pencil")
+        }
+        Button { push(.dashboardEditor(nil)) } label: {
+          Label(L10n.text("Add Dashboard"), systemImage: "plus")
+        }
+      } label: {
+        PhoneCompactLabel(title: L10n.text("Dashboard actions"), symbol: "ellipsis", iconOnly: true,
+          usesGlass: false)
+      }
+      .accessibilityLabel(L10n.text("Dashboard actions"))
+      .accessibilityIdentifier("phone.dashboard.actions")
     }
   }
 }

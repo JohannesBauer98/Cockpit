@@ -42,6 +42,17 @@ Use `chart-profiles` on Mac and iPhone to see the profile editor with a
 synthetic benchmark comparison. On Mac, `chart-profiles-dark` shows the same
 editor in Dark appearance.
 
+On iPhone, use `performance-chart-controls`, `transactions`,
+`allocation-classifications` and `report-settings` for the report and journal
+layouts. Each has a corresponding `-dark` scene.
+
+Use `overview-ytd`, `dashboards-glass`, `trades-controls`,
+`payments-chart-controls` and `allocation` to review the compact report
+controls. In the simulator, the `trades-filters` and `allocation-scope-picker`
+scenes open their corresponding sheets. Use `overview-dark`, `dashboards-glass-dark`,
+`trades-controls-dark`, `payments-chart-controls-dark` and
+`allocation-market-values-dark` to review the same controls in Dark appearance.
+
 Use `dashboard-chart-settings` on both platforms for the chart settings
 inspector. On Mac, `dashboard-chart-settings-narrow` and
 `dashboard-chart-settings-dark` cover reduced width and Dark appearance.

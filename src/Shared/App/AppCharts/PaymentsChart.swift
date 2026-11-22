@@ -11,6 +11,7 @@ package struct PaymentsChart: View {
   package let grouping: PaymentGrouping
   package let currency: String
   package let cumulative: Bool
+  private let showsInspectionHint: Bool
   @State private var barSelection = ChartSelection<Date>()
   @State private var cumulativeSelection = ChartSelection<Int>()
 
@@ -141,17 +142,19 @@ package struct PaymentsChart: View {
       .chartYAxisLabel(currency)
       .frame(height: Self.plotHeight(cumulative: false))
       .accessibilityLabel(L10n.text("Payment History"))
-      ChartDetailStrip(
-        title: selected?.label,
-        values: selectedCell.map { cell in
-          let color = cell.decimal.map { WorkbenchChartStyle.signedColor(isNegative: $0 < 0) }
-          return [
-            ChartDetailValue(
-              label: L10n.text("Total", key: "report.sum"), value: cell.formatted(currency),
-              color: color ?? .secondary
-            )
-          ]
-        } ?? [])
+      if showsInspectionHint || selected != nil {
+        ChartDetailStrip(
+          title: selected?.label,
+          values: selectedCell.map { cell in
+            let color = cell.decimal.map { WorkbenchChartStyle.signedColor(isNegative: $0 < 0) }
+            return [
+              ChartDetailValue(
+                label: L10n.text("Total", key: "report.sum"), value: cell.formatted(currency),
+                color: color ?? .secondary
+              )
+            ]
+          } ?? [])
+      }
     }
   }
 
@@ -226,13 +229,15 @@ package struct PaymentsChart: View {
     .frame(height: Self.plotHeight(cumulative: true))
     .accessibilityLabel(L10n.text("Cumulative Payments by Year"))
     let selectedPoints = points.filter { $0.index == selected }
-    ChartDetailStrip(
-      title: selected.map(cumulativeLabel),
-      values: selectedPoints.map {
-        ChartDetailValue(
-          label: String($0.year), value: $0.cell.formatted(currency),
-          color: colorsByYear[$0.year] ?? WorkbenchChartStyle.primary)
-      })
+    if showsInspectionHint || selected != nil {
+      ChartDetailStrip(
+        title: selected.map(cumulativeLabel),
+        values: selectedPoints.map {
+          ChartDetailValue(
+            label: String($0.year), value: $0.cell.formatted(currency),
+            color: colorsByYear[$0.year] ?? WorkbenchChartStyle.primary)
+        })
+    }
   }
 
   private func cumulativeLabel(_ index: Int) -> String {
@@ -242,11 +247,12 @@ package struct PaymentsChart: View {
     return month?.formatted(.dateTime.month(.abbreviated).locale(AppLanguage.current.locale)) ?? ""
   }
 
-  package init(matrix: PaymentMatrix, grouping: PaymentGrouping, currency: String, cumulative: Bool)
-  {
+  package init(matrix: PaymentMatrix, grouping: PaymentGrouping, currency: String, cumulative: Bool,
+               showsInspectionHint: Bool = true) {
     self.matrix = matrix
     self.grouping = grouping
     self.currency = currency
     self.cumulative = cumulative
+    self.showsInspectionHint = showsInspectionHint
   }
 }

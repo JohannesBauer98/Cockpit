@@ -10,9 +10,12 @@ import PortfolioIO
 /// The gallery and simulator use the same screens and public synthetic data.
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
-    "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
+    "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "report-settings-dark", "history", "api-keys", "pp-account",
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
-    "transactions-date-filter", "dashboard-chart-settings", "currency-converter",
+    "transactions-date-filter", "transactions-dark", "dashboard-chart-settings", "currency-converter",
+    "performance-chart-controls", "performance-chart-controls-dark", "allocation-classifications", "allocation-classifications-dark",
+    "dashboards-glass", "dashboards-glass-dark", "trades-controls", "trades-controls-dark", "trades-filters",
+    "allocation-scope-picker", "allocation-market-values-dark", "payments-chart-controls-dark",
     "overview-loading", "allocation-loading",
     "securities-holdings-loading", "securities-directory-loading", "security-detail-loading",
     "accounts-loading", "account-detail-loading", "portfolio-detail-loading", "group-detail-loading",
@@ -58,7 +61,9 @@ import PortfolioIO
       case "menu", "menu-dark": route = .menu
       case "search": route = .search
       case "onboarding": route = .onboarding
-      case "report-settings": route = .reportSettings
+      case "report-settings", "report-settings-dark":
+        model.period = .yearToDate
+        route = .reportSettings
       case "history": route = .history
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
@@ -222,6 +227,17 @@ import PortfolioIO
         else { throw ViewInputError("The synthetic portfolio has no holdings.") }
         route = .holding(PhoneHoldingKey(holding))
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
+      case "dashboards-glass", "dashboards-glass-dark":
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        _ = model.session.updateDocument("Preview dashboard report", statusMessage: nil) { document in
+          document.dashboards = [Dashboard(id: "preview-dashboard", name: L10n.text("Dashboard"),
+            columns: [DashboardColumn(widgets: [
+              DashboardWidget(type: DashboardWidgetKind.heading.rawValue, label: L10n.text("Year to date")),
+              DashboardWidget(type: DashboardWidgetKind.calculation.rawValue,
+                configuration: ["REPORTING_PERIOD": "F2024-12-31_2025-06-30"])
+            ])])]
+        }
+        route = .section(.dashboards)
       case "dashboard-chart-settings":
         _ = model.session.updateDocument("Preview dashboard chart settings", statusMessage: nil) {
           $0.chartProfiles = [ChartProfileDraft.create(.assets,
@@ -232,13 +248,14 @@ import PortfolioIO
         let from = WorkbenchFormat.day("2025-01-01")!
         let until = WorkbenchFormat.day("2025-06-30")!
         route = .journal(.owner(.account(account.id)), initialDateRange: from...until)
+      case "transactions-dark": route = .section(.transactions)
       case "currency-converter":
         let date = "2026-11-13"
         _ = model.session.updateDocument("Preview currency converter", statusMessage: nil) {
           $0.exchangeRates = [ExchangeRate(date: date, baseCurrency: "EUR", currency: "USD", rate: "1.1165")]
         }
         route = .currencyConverter(WorkbenchFormat.day(date)!)
-      case "chart-profiles":
+      case "chart-profiles", "performance-chart-controls", "performance-chart-controls-dark":
         let document = model.document
         var comparison = ChartProfileDraft.create(
           .performance, name: "Benchmark", id: "preview-chart-profile")
@@ -250,21 +267,31 @@ import PortfolioIO
             ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
               id: "preview-asset-profile")]
         }
-        route = .chartProfiles(.performance)
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        model.period = .yearToDate
+        route = id == "chart-profiles" ? .chartProfiles(.performance) : .section(.performance)
       case "benchmark": route = .benchmark
       case "risk-return": route = .riskReturn
       case "performance-contributions", "performance-contributions-loading": route = .performanceBreakdown(.contributions)
       case "performance-income", "performance-income-loading": route = .performanceBreakdown(.income)
       case "performance-securities", "performance-securities-loading": route = .performanceBreakdown(.securities)
       case "trades-loading": route = .section(.trades)
+      case "trades-controls", "trades-controls-dark", "trades-filters":
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        model.period = .yearToDate
+        route = .section(.trades)
       case "currency-history-loading": route = .section(.currencies)
       case "payments-matrix", "payments-matrix-loading": route = .paymentsMatrix
-      case "payments-chart-controls", "payments-chart-loading":
+      case "payments-chart-controls", "payments-chart-controls-dark", "payments-chart-loading":
         model.valuationDate = WorkbenchFormat.day("2025-12-31")!
-        model.period = .year
+        model.period = .yearToDate
         route = .section(.payments)
       case "allocation-scope":
         model.reportScopeSelection = .account(account.id)
+        route = .section(.allocation)
+      case "allocation-scope-picker", "allocation-market-values-dark":
+        route = .section(.allocation)
+      case "allocation-classifications", "allocation-classifications-dark":
         route = .section(.allocation)
       case "trade-detail":
         let trades = try collectClosedTrades(model.document, options: model.options)
