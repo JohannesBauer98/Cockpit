@@ -59,7 +59,6 @@ package struct BookingPage: View {
         if !selected.isEmpty {
           selectionBar(selected, journal: journal, stamp: stamp)
         }
-        journalSearch
       }
       .padding(.horizontal, 14).padding(.vertical, 10)
     }
@@ -86,7 +85,7 @@ package struct BookingPage: View {
         }
       } else {
         WorkbenchColumns(
-          minimumPrimaryWidth: 615, secondaryWidth: inspected == nil ? 0 : 338,
+          minimumPrimaryWidth: 641, secondaryWidth: inspected == nil ? 0 : 338,
           spacing: inspected == nil ? 0 : WorkbenchStyle.pageSpacing
         ) {
           Panel {
@@ -94,6 +93,7 @@ package struct BookingPage: View {
               rows: rows, document: document, selection: $selection, order: $order,
               counterpartNames: journal.counterpartNames(for: rows),
               duplicate: { duplicate($0, stamp) }, edit: edit, compact: inspected != nil,
+              showsActionColumnTitle: true,
               minimumHeight: minimumPaneHeight
             )
             .accessibilityHint(L10n.text("Use Shift or Command to select multiple transactions."))
@@ -192,7 +192,7 @@ package struct BookingPage: View {
       placeholder: hidesFinancialValues
         ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
       value: $search, maxWidth: .infinity
-    ).frame(height: 30)
+    ).frame(minWidth: 220, minHeight: 30)
   }
 
   private func filters(
@@ -209,49 +209,60 @@ package struct BookingPage: View {
           .fixedSize()
           .accessibilityIdentifier("journal.reset-filters")
       }
-      journalActions(document, ordered: ordered, selected: selected)
+      journalExportMenu(document, ordered: ordered, selected: selected)
     }
-    let filterFields = ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        scopePicker.frame(minWidth: 200, idealWidth: 210)
-        kinds.frame(minWidth: 158, idealWidth: 168)
-        period.frame(minWidth: dateRange == nil ? 154 : 215, idealWidth: dateRange == nil ? 172 : 225)
-      }
-      VStack(alignment: .leading, spacing: 8) {
-        scopePicker
-        kinds
-        period
-      }
+    let filterFields = HStack(spacing: 8) {
+      scopePicker.frame(width: 210)
+      kinds.frame(width: 184)
+      period.frame(width: dateRange == nil ? 172 : 225)
+    }
+    let searchAndActions = HStack(spacing: 8) {
+      journalSearch
+      actions
     }
     return ViewThatFits(in: .horizontal) {
       HStack(spacing: 8) {
-        scopePicker.frame(width: 210)
-        kinds.frame(width: 168)
-        period.frame(width: dateRange == nil ? 172 : 225)
-        Spacer(minLength: 0)
-        actions
+        filterFields
+        searchAndActions
       }
       VStack(alignment: .leading, spacing: 8) {
-        filterFields
-        actions.frame(maxWidth: .infinity, alignment: .trailing)
+        ViewThatFits(in: .horizontal) {
+          filterFields
+          VStack(alignment: .leading, spacing: 8) {
+            scopePicker
+            kinds
+            period
+          }
+        }
+        ViewThatFits(in: .horizontal) {
+          searchAndActions
+          VStack(alignment: .trailing, spacing: 8) {
+            journalSearch
+            actions
+          }
+        }
       }
     }
   }
 
-  private func journalActions(
+  private func journalExportMenu(
     _ document: PortfolioDocument, ordered: [PortfolioCore.Transaction],
     selected: [PortfolioCore.Transaction]
   ) -> some View {
-    MoreActionsMenu(L10n.text("More actions for %@", L10n.text("Transaction Journal"))) {
-      Menu(L10n.text("Export")) {
-        Button(L10n.text("Current view as CSV …")) {
-          export(ordered, document: document, filename: "Buchungsansicht.csv")
-        }.disabled(ordered.isEmpty)
-        Button(L10n.text("Selection as CSV …")) {
-          export(selected, document: document, filename: "Buchungsauswahl.csv")
-        }.disabled(selected.isEmpty)
+    Menu {
+      Button(L10n.text("Current view as CSV …")) {
+        export(ordered, document: document, filename: "Buchungsansicht.csv")
       }
-    }.disabled(ordered.isEmpty)
+      Button(L10n.text("Selection as CSV …")) {
+        export(selected, document: document, filename: "Buchungsauswahl.csv")
+      }.disabled(selected.isEmpty)
+    } label: {
+      SelectionFieldLabel(title: L10n.text("Export"), symbol: "square.and.arrow.up")
+    }
+    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+    .accessibilityLabel(L10n.text("Export"))
+    .accessibilityIdentifier("journal.export")
+    .disabled(ordered.isEmpty)
   }
 
   private func kindFilter(_ document: PortfolioDocument) -> some View {

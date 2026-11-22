@@ -26,7 +26,8 @@ import SwiftUI
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
         "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
-        "transactions-date-filter-narrow", "overview-custom-narrow", "overview-table-narrow",
+        "transactions-date-filter-narrow", "journal-toolbar-narrow",
+        "overview-custom-narrow", "overview-table-narrow",
         "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
         "performance-chart-controls-dark", "risk-chart-controls-dark",
         "trade-inspector-narrow", "plan-inline-narrow",
@@ -149,6 +150,8 @@ import SwiftUI
       "journal-inspector-dark", "journal-inspector-cash"]
       .map { Scene(id: $0, section: .transactions) })
     scenes.append(contentsOf: ["transactions-date-filter", "transactions-date-filter-narrow"]
+      .map { Scene(id: $0, section: .transactions) })
+    scenes.append(contentsOf: ["journal-toolbar", "journal-toolbar-narrow", "journal-toolbar-dark"]
       .map { Scene(id: $0, section: .transactions) })
     scenes.append(contentsOf: [Scene(id: "readme-overview", section: .overview),
        Scene(id: "readme-dashboard", section: .dashboards),

@@ -5,28 +5,44 @@ import SwiftUI
 package struct MoreActionsMenu<Content: View>: View {
   private let title: String
   private let filled: Bool
+  private let usesGlass: Bool
   private let content: () -> Content
 
-  package init(_ title: String, filled: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+  package init(
+    _ title: String, filled: Bool = false, usesGlass: Bool = true,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
     self.title = title
     self.filled = filled
+    self.usesGlass = usesGlass
     self.content = content
   }
 
   package var body: some View {
-    Menu(content: content) {
-      Label(title, systemImage: "ellipsis").labelStyle(.iconOnly)
+    let shape = RoundedRectangle(cornerRadius: 6)
+    let menu = Menu(content: content) {
+      Image(systemName: "ellipsis")
+        .font(.body.weight(.semibold))
+        .foregroundStyle(usesGlass ? Color.secondary : Color.primary)
         .frame(width: 28, height: filled ? 26 : 24)
-        .background(filled ? WorkbenchStyle.panel : .clear, in: RoundedRectangle(cornerRadius: 6))
+        .background(filled ? WorkbenchStyle.panel : .clear, in: shape)
         .contentShape(Rectangle())
     }
     .menuStyle(.borderlessButton)
     .menuIndicator(.hidden)
-    .tint(.secondary)
-    .cockpitGlass(in: Capsule(), interactive: true, fallback: Color.clear)
-    .fixedSize()
-    .help(title)
+    .tint(usesGlass ? Color.secondary : Color.primary)
     .accessibilityLabel(title)
+    Group {
+      if usesGlass {
+        menu.cockpitGlass(in: Capsule(), interactive: true, fallback: Color.clear)
+      } else {
+        menu.overlay {
+          shape.strokeBorder(WorkbenchStyle.panelBorder)
+            .allowsHitTesting(false).accessibilityHidden(true)
+        }
+      }
+    }
+    .fixedSize().help(title)
   }
 }
 

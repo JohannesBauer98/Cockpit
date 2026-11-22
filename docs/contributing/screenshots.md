@@ -31,6 +31,8 @@ Use `security-selection` on Mac and iPhone for the selection action bar. On Mac,
 `security-selection-multiple`, `security-selection-dark`, and
 `security-selection-narrow` cover several rows, Dark appearance, and reduced width.
 
+Use `journal-toolbar`, `journal-toolbar-narrow`, and `journal-toolbar-dark`
+for the Mac journal's search, filters, export menu, and row actions.
 Use `transactions-scope` for the grouped account selector and the active
 filter row. Use `transactions-date-filter` on both platforms for a journal
 with a custom range and the reset action. On Mac,
