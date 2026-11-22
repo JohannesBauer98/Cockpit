@@ -114,5 +114,5 @@ Existing screens use AppInterface's compatibility FeatureModel; its callback bin
   [generator](../../tools/cockpit_tools/macos/icon.py). The build checks the
   generated assets in `src/macOS/Resources/`.
 - [Build a release candidate](../../.github/WORKFLOWS.md#package-a-local-release-candidate)
-  or see the [GitHub-hosted release runners](../../.github/WORKFLOWS.md#ci-runners).
+  or see the [release runner settings](../../.github/WORKFLOWS.md#ci-runners).
 - [Find or clean up local files](workspace-storage.md).

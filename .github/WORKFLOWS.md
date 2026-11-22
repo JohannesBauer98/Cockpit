@@ -28,7 +28,7 @@ git push origin refs/tags/v0.5.0
 flowchart TD
     Tag["New vMAJOR.MINOR.PATCH tag<br/>pushed by the owner"]
     Tag --> Auth["Authorize the tag and resolve its commit on main"]
-    Auth --> Plan["Linux planning and tooling<br/>Full verification"]
+    Auth --> Plan["Planning and tooling<br/>Full verification"]
     Plan --> Mac["macOS checks<br/>Optimized checks, DMG and source ZIP"]
     Mac --> Gate["Release gate: native"]
     Gate -->|Success| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
@@ -59,22 +59,18 @@ gh workflow run iOS-iPhone.yml -f ref=main -f checks=simulator
 ```
 
 To retry a failed release, re-run the original tag workflow in GitHub
-Actions. If the hosted runners are unavailable, use the manual workflow below
-to build the existing tag on a Mac.
+Actions. A re-run uses the workflow from the tagged commit. If that workflow
+predates the runner switch, use the manual workflow on `main` to build the
+existing tag with the current runner selection.
 
-## Build an existing tag on a local Mac runner
+## Build an existing tag
 
-Register an Apple Silicon Mac as a [repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
-with the custom label `cockpit-macos-release` and the default labels
-`self-hosted`, `macOS`, and `ARM64`. Use the macOS developer tools described in
-the [development guide](../docs/contributing/development.md). Keep the runner
-online for the duration of the build.
-
-On GitHub, open **Actions → Manual macOS build on local runner → Run workflow**,
+On GitHub, open **Actions → Manual macOS build for an existing tag → Run workflow**,
 keep the branch set to `main`, and enter an existing version tag such as
-`v0.5.3`. Only the repository owner can start the build. It runs on the local
-Mac and uploads the DMG and source ZIP as a single Actions artifact. It does
-not create a tag or publish a GitHub Release.
+`v0.5.4`. Only the repository owner can start the build. It uses the selected
+runner and uploads the DMG and source ZIP as a single Actions artifact.
+To publish the result, download and extract the artifact, then create a release
+for the existing tag and attach both files in GitHub Releases.
 
 ## Package a local release candidate
 
@@ -102,16 +98,23 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 ## CI runners
 
-GitHub creates a fresh hosted virtual machine for each job except the manual
-macOS build for an existing tag.
+Set the repository variable `COCKPIT_RUNNER` under **Settings → Secrets and
+variables → Actions → Variables** before starting a run.
 
-| Jobs | Runner |
+| Value | Runner |
 | --- | --- |
-| Tag authorization, planning, tooling, release gate and publication | `ubuntu-24.04` |
-| macOS checks and packaging, manual iPhone simulator and device checks | `macos-26` (Apple Silicon) |
-| Manual macOS build for an existing tag | `self-hosted`, `macOS`, `ARM64`, `cockpit-macos-release` |
+| `github-hosted` (default) | `macos-26` for macOS and iPhone builds and checks. `ubuntu-24.04` for tag authorization, planning, tooling, the release gate and publication. |
+| `self-hosted` | The registered Apple Silicon Mac for every job. |
 
-Release jobs build on fresh runners without restoring build caches.
+For `self-hosted`, [register an Apple Silicon Mac as a repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
+with the custom label `cockpit-macos-release` and the default labels
+`self-hosted`, `macOS`, and `ARM64`. Use the macOS developer tools described in
+the [development guide](../docs/contributing/development.md). Make `python3`,
+`gh`, and `jq` available on the runner's `PATH`. The iPhone jobs also require
+full Xcode with the iOS SDK and an installed iOS Simulator runtime for the
+simulator suite. Keep the runner online for the duration of the run.
+
+Workflows check out the sources without restoring build caches.
 The manual iPhone simulator job builds once, runs the full suite across two
 disposable simulators, and retains logs and XCTest results for seven days
 on failure.
