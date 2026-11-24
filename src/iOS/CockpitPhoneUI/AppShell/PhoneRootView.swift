@@ -270,14 +270,6 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
-  private var pageSpacing: CGFloat {
-    switch renderedRoute {
-    case .home, .menu, .section(.securities), .section(.transactions), .section(.performance),
-      .section(.allocation), .security, .journal: 14
-    default: 18
-    }
-  }
-
   private var pageTitle: String {
     if case .security(let id) = renderedRoute, let security = model.security(id) { return security.name }
     return renderedRoute.title
@@ -286,6 +278,16 @@ private struct PhoneExportRequest: Identifiable {
   private var isSecurityDetail: Bool {
     if case .security = renderedRoute { return true }
     return false
+  }
+
+  private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
+
+  private var isReportScopeHidden: Bool {
+    switch model.reportScopeSelection {
+    case .account(let id): !assetVisibility.accounts(in: model.document).contains { $0.id == id }
+    case .portfolio(let id): !assetVisibility.portfolios(in: model.document).contains { $0.id == id }
+    case .client, .group: false
+    }
   }
 
   public var body: some View {
@@ -305,9 +307,11 @@ private struct PhoneExportRequest: Identifiable {
         content(renderedRoute).id(renderedRoute)
       } else {
         ScrollView {
-          VStack(alignment: .leading, spacing: pageSpacing) {
+          VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
             content(renderedRoute)
-          }.padding(16).frame(maxWidth: 580)
+          }
+            .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
+            .frame(maxWidth: 580)
             .frame(maxWidth: .infinity)
         }
         .id(renderedRoute)
@@ -334,11 +338,14 @@ private struct PhoneExportRequest: Identifiable {
     .foregroundStyle(.primary)
     .tint(PhoneTheme.accent(scheme))
     .environment(\.locale, AppLanguage.current.locale)
-    .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
+    .environment(\.assetVisibility, assetVisibility)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environment(\.previewsReportLoading, previewsReportLoading)
     .environment(\.phonePreviewSheet, previewSheet)
     .environmentObject(model)
+    .onChange(of: isReportScopeHidden, initial: true) { _, hidden in
+      if hidden { model.reportScopeSelection = .client }
+    }
     .task {
       #if DEBUG && os(iOS)
       let arguments = ProcessInfo.processInfo.arguments
@@ -403,25 +410,27 @@ private struct PhoneExportRequest: Identifiable {
             Button(role: .cancel, action: back) {
               Text(L10n.text("Cancel"))
                 .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
-                .padding(.horizontal, 14).frame(minHeight: 44)
-                .contentShape(Capsule())
+                .padding(.horizontal, 12)
+                .frame(minHeight: PhoneControlMetrics.surfaceHeight)
+                .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
+                .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
             .accessibilityIdentifier("phone.task.cancel")
             Spacer(minLength: 0)
             if model.isReady {
               privacyButton
-                .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
+                .phoneControlGlass(in: Circle())
             }
           }
           headerTitle
-        }.padding(.bottom, 5)
+        }.padding(.bottom, 2)
       } else {
         navigationHeader
       }
     }
-    .padding(.horizontal, 16).padding(.vertical, 8)
+    .padding(.horizontal, 16).padding(.vertical, 4)
   }
 
   private var headerTitle: some View {
@@ -434,8 +443,10 @@ private struct PhoneExportRequest: Identifiable {
   private var privacyButton: some View {
     Button { hidesFinancialValues.toggle() } label: {
       Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
-        .font(.body.weight(.medium)).frame(width: 44, height: 44)
+        .font(.subheadline.weight(.medium))
+        .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
         .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+        .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
         .contentShape(Rectangle())
     }.buttonStyle(.plain)
       .accessibilityIdentifier("phone.privacy")
@@ -444,7 +455,7 @@ private struct PhoneExportRequest: Identifiable {
 
   @ViewBuilder private var navigationHeader: some View {
     if typeSize.isAccessibilitySize && !isSecurityDetail {
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 4) {
         HStack {
           leadingControl
           Spacer(minLength: 0)
@@ -469,12 +480,13 @@ private struct PhoneExportRequest: Identifiable {
   @ViewBuilder private var leadingControl: some View {
     if path.count > 1 {
       Button(action: back) {
-        Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold))
-          .frame(width: 44, height: 44)
-          .contentShape(Circle())
+        Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
+          .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+          .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
+          .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
+          .contentShape(Rectangle())
       }
       .buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
-      .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
     } else if !model.isReady {
       Image(systemName: "chart.xyaxis.line")
         .font(.title3.weight(.semibold))
@@ -498,14 +510,15 @@ private struct PhoneExportRequest: Identifiable {
     if model.isReady {
       HStack(spacing: 0) {
         Button { push(.search) } label: {
-          Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .medium))
-            .frame(width: 44, height: 44)
+          Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
+            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
             .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+            .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
         privacyButton
       }
-      .cockpitGlass(in: Capsule(), fallback: .regularMaterial)
+      .phoneControlGlass(in: Capsule())
     }
   }
 
@@ -533,11 +546,11 @@ private struct PhoneExportRequest: Identifiable {
       tab(.menu, title: L10n.text("More"), icon: "ellipsis", selected: selectedTab == .menu)
         .accessibilityIdentifier("phone.tab.more")
     }
-    .padding(4)
+    .padding(2)
     .cockpitGlass(in: Capsule(), fallback: .regularMaterial)
     .frame(maxWidth: 550)
     .padding(.horizontal, 16)
-    .padding(.vertical, 5)
+    .padding(.vertical, 3)
     .frame(maxWidth: .infinity)
     .background {
       let canvas = PhoneTheme.canvas(scheme)
@@ -559,7 +572,8 @@ private struct PhoneExportRequest: Identifiable {
       path = [target]
     } label: {
       VStack(spacing: 1) {
-        Image(systemName: icon).font(.system(size: 18, weight: selected ? .semibold : .regular))
+        Image(systemName: icon).font(.system(size: 16, weight: selected ? .semibold : .regular))
+          .frame(height: 18)
           .accessibilityHidden(true)
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
           .multilineTextAlignment(.center)
@@ -567,12 +581,13 @@ private struct PhoneExportRequest: Identifiable {
           .minimumScaleFactor(0.82)
           .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       }.foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
-        .padding(.vertical, 5)
-        .frame(maxWidth: .infinity, minHeight: 49)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
         .background(
           selected ? PhoneTheme.accent(scheme).opacity(scheme == .dark ? 0.19 : 0.13) : .clear,
           in: Capsule())
-        .contentShape(Capsule())
+        .frame(minHeight: PhoneControlMetrics.touchSize)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityLabel(title)

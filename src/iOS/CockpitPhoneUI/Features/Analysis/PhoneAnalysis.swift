@@ -116,18 +116,24 @@ struct PhoneOverview: View {
   }
 
   private var chartSettings: some View {
-    PhoneGlassControlPair(cornerRadius: 22) {
-      PhoneReportPeriodControl(appearance: .joined)
-        .accessibilityIdentifier("phone.overview.period")
-    } trailing: {
-      PhoneChartReportSettingsButton(grouped: true) { push(.overviewReportSettings) }
-        .accessibilityIdentifier("phone.report.settings")
-    }
+    PhoneReportPeriodControl(appearance: .compactGlass, openReportSettings: { push(.overviewReportSettings) })
+      .accessibilityIdentifier("phone.overview.period")
   }
 
   private func hero(_ overview: Overview?, isLoading: Bool) -> some View {
     PhoneCard {
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 4) {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 6) {
+            chartMetric.fixedSize(horizontal: true, vertical: false)
+            Spacer(minLength: 0)
+            chartSettings.fixedSize(horizontal: true, vertical: false)
+          }
+          VStack(alignment: .leading, spacing: 4) {
+            chartMetric
+            chartSettings
+          }
+        }
         VStack(alignment: .leading, spacing: 4) {
           Text(showsReturn ? L10n.text("Time-Weighted Rate of Return") : L10n.text("Total Assets"))
             .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
@@ -145,17 +151,6 @@ struct PhoneOverview: View {
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) {
-            chartMetric.fixedSize(horizontal: true, vertical: false)
-            Spacer(minLength: 0)
-            chartSettings.fixedSize(horizontal: true, vertical: false)
-          }
-          VStack(alignment: .leading, spacing: 8) {
-            chartMetric
-            chartSettings
-          }
-        }
         if let overview {
           WealthChart(points: overview.timeline, currency: overview.baseCurrency, returnSeries: showsReturn,
             valueLabel: L10n.text("Total Assets"), chartHeight: chartHeight, allowsTouchScrubbing: true,
@@ -165,19 +160,20 @@ struct PhoneOverview: View {
         } else {
           PhoneReportState(entirePortfolio: true)
         }
-      }.padding(14)
+      }.padding(.horizontal, 14).padding(.vertical, 10)
     }
   }
 }
 
 struct PhoneReportPeriodControl: View {
   enum Appearance {
-    case chart, glass, compactGlass, joined, setting
+    case chart, glass, compactGlass, setting
   }
 
   @EnvironmentObject private var model: PhoneModel
   var fillsWidth = false
   var appearance = Appearance.chart
+  var openReportSettings: (() -> Void)? = nil
 
   var body: some View {
     ChartPeriodControl(
@@ -185,7 +181,7 @@ struct PhoneReportPeriodControl: View {
       applyDates: { dates in
         model.valuationDate = dates.upperBound
         model.customStartDate = dates.lowerBound
-      }
+      }, openReportSettings: openReportSettings
     ) { period in
       switch appearance {
       case .chart:
@@ -195,13 +191,31 @@ struct PhoneReportPeriodControl: View {
       case .compactGlass:
         PhoneCompactLabel(title: period.shortTitle, symbol: "calendar", compact: true, menuChevron: true,
           fillsWidth: fillsWidth, glassCornerRadius: fillsWidth ? 14 : nil)
-      case .joined:
-        PhoneCompactLabel(title: period.shortTitle, symbol: "calendar", compact: true, menuChevron: true,
-          usesGlass: false)
       case .setting:
         PhoneChoiceLabel(title: period.title)
       }
     }
+  }
+}
+
+struct PhoneReportSettingsSheet: View {
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.colorScheme) private var scheme
+
+  var body: some View {
+    VStack(spacing: 4) {
+      PhoneSheetHeader(title: L10n.text("Report settings"), actionTitle: L10n.text("Done")) { dismiss() }
+      ScrollView {
+        VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
+          PhoneReportSettings()
+        }
+        .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
+      }
+    }
+    .background(PhoneTheme.canvas(scheme))
+    #if os(iOS)
+    .presentationDragIndicator(.visible)
+    #endif
   }
 }
 
@@ -285,9 +299,8 @@ private struct PhoneReportSettingRow<Control: View>: View {
         }
       }
     }
-    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-    .padding(.horizontal, 14)
-    .padding(.vertical, 2)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .phoneControlRow(inset: 14)
   }
 
   private var caption: some View {
@@ -298,7 +311,7 @@ private struct PhoneReportSettingRow<Control: View>: View {
     VStack(alignment: .leading, spacing: 2) {
       caption
       control()
-    }.padding(.vertical, 6)
+    }.padding(.vertical, 4)
   }
 }
 
@@ -308,16 +321,10 @@ struct PhonePerformance: View {
   let push: (PhoneRoute) -> Void
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          returnHeading.fixedSize(horizontal: true, vertical: false)
-          Spacer(minLength: 0)
-          reportScope.fixedSize(horizontal: true, vertical: false)
-        }
-        VStack(alignment: .leading, spacing: 6) {
-          reportScope
-          returnHeading
-        }
+      HStack(spacing: 8) {
+        PhonePanelHeading(title: L10n.text("Return over time"), subtitle: model.activeReportScopeTitle)
+        PhoneChartReportSettingsButton { push(.reportSettings) }
+          .accessibilityIdentifier("phone.analysis.settings")
       }
       PhoneCard {
         PhonePerformanceProfile(selection: $selection, overview: model.overview,
@@ -361,13 +368,5 @@ struct PhonePerformance: View {
         }
       }
     }
-  }
-
-  private var returnHeading: some View {
-    PhonePanelHeading(title: L10n.text("Return over time"))
-  }
-
-  private var reportScope: some View {
-    PhoneReportScopeControls(appearance: .glass(compact: true)) { push(.reportSettings) }
   }
 }

@@ -18,6 +18,7 @@ struct PhonePayments: View {
   @State private var cumulative = false
   @State private var consolidateRetired = false
   @State private var year: Int?
+  @State private var showsReportSettings = false
 
   @State private var completed: Query?
   @State private var report: Result?
@@ -55,12 +56,15 @@ struct PhonePayments: View {
   var body: some View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
       mode: mode, gross: gross)
-    VStack(alignment: .leading, spacing: 12) {
-      PhoneReportScopeControls(appearance: .toolbar) { push(.reportSettings) }
+    VStack(alignment: .leading, spacing: 8) {
       PhoneControlGroup {
         paymentModeMenu
         PhoneReportPeriodControl(fillsWidth: true, appearance: .compactGlass)
+          .accessibilityIdentifier("phone.payments.period")
+        PhoneChartReportSettingsButton { showsReportSettings = true }
+          .accessibilityIdentifier("phone.analysis.settings")
       }
+      PhoneReportScopeCaption()
       PhoneSegmentedControl(title: L10n.text("Payment View"), options: Presentation.allCases,
         selection: $view, compact: true) { $0.title }
         .accessibilityIdentifier("phone.payments.presentation")
@@ -81,6 +85,7 @@ struct PhonePayments: View {
         }
       }
     }
+    .sheet(isPresented: $showsReportSettings) { PhoneReportSettingsSheet() }
     .task(id: query) {
       let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
       do {
@@ -130,9 +135,9 @@ struct PhonePayments: View {
 
   private var matrixControls: some View {
     PhoneCard {
-      groupingPicker.padding(13)
+      groupingPicker.phoneControlRow()
       Divider()
-      Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).padding(13)
+      Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).phoneControlRow()
     }
   }
 
@@ -182,7 +187,7 @@ struct PhonePayments: View {
     total: String? = nil, isLoading: Bool = false, @ViewBuilder content: () -> Content
   ) -> some View {
     PhoneCard {
-      VStack(alignment: .leading, spacing: 12) {
+      VStack(alignment: .leading, spacing: 8) {
         PhonePanelHeading(title: L10n.text("%@ over time", mode.title))
         PhoneControlGroup {
           if total != nil || isLoading {
@@ -192,7 +197,7 @@ struct PhonePayments: View {
           chartSettings
         }
         content()
-      }.padding(13)
+      }.padding(.horizontal, 13).padding(.vertical, 8)
     }
   }
 
@@ -263,7 +268,7 @@ struct PhonePayments: View {
           PhoneCard {
             Picker(L10n.text("Year"), selection: Binding(get: { selected }, set: { year = $0 })) {
               ForEach(years, id: \.self) { Text(String($0)).tag($0) }
-            }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.payments.year")
+            }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.payments.year")
             PaymentCalendarGrid(matrix: matrix,
               months: matrix.periods.filter { calendar.component(.year, from: $0.start) == selected },
               currency: report.currency, minimumCellWidth: 106)

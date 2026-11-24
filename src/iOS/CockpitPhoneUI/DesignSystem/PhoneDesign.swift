@@ -19,6 +19,14 @@ enum PhoneTheme {
   }
 }
 
+enum PhoneControlMetrics {
+  static let touchSize: CGFloat = 44
+  static let surfaceHeight: CGFloat = 36
+  static let surfaceInset = (touchSize - surfaceHeight) / 2
+  static let pageVerticalInset: CGFloat = 8
+  static let sectionSpacing: CGFloat = 12
+}
+
 struct PhoneCard<Content: View>: View {
   @Environment(\.colorScheme) private var scheme
   private let lazy: Bool
@@ -82,18 +90,20 @@ struct PhoneSegmentedControl<Option: Hashable>: View {
         }
       }
     }
-    .padding(3)
-    .background(subdued ? Color.primary.opacity(0.06) : WorkbenchStyle.panel, in: trackShape)
-    .overlay {
-      trackShape.strokeBorder(WorkbenchStyle.panelBorder.opacity(0.65))
-        .allowsHitTesting(false).accessibilityHidden(true)
+    .padding(.horizontal, 2)
+    .background {
+      trackShape.fill(subdued ? Color.primary.opacity(0.06) : WorkbenchStyle.panel)
+        .overlay { trackShape.strokeBorder(WorkbenchStyle.panelBorder.opacity(0.65)) }
+        .padding(.vertical, 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(title)
   }
 
   private var trackShape: RoundedRectangle {
-    RoundedRectangle(cornerRadius: subdued && !typeSize.isAccessibilitySize ? 26 : 10)
+    RoundedRectangle(cornerRadius: subdued && !typeSize.isAccessibilitySize ? 20 : 10)
   }
 
   private var stack: some View {
@@ -109,11 +119,12 @@ struct PhoneSegmentedControl<Option: Hashable>: View {
       Text(label(option))
         .font((compact ? Font.footnote : .subheadline).weight(selected ? .semibold : .medium))
         .fixedSize(horizontal: horizontal, vertical: true)
-        .padding(.horizontal, compact ? 6 : 8)
-        .padding(.vertical, 5)
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.horizontal, compact ? 5 : 7)
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
         .foregroundStyle(selected && !subdued ? Color.white : Color.primary)
-        .background(selected ? fill : .clear, in: RoundedRectangle(cornerRadius: subdued && horizontal ? 23 : 8))
+        .background(selected ? fill : .clear, in: RoundedRectangle(cornerRadius: subdued && horizontal ? 18 : 8))
+        .frame(minHeight: PhoneControlMetrics.touchSize)
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
@@ -134,7 +145,7 @@ struct PhoneChoiceLabel: View {
     }
     .font(font)
     .foregroundStyle(PhoneTheme.accent(scheme))
-    .frame(minHeight: 44)
+    .frame(minHeight: PhoneControlMetrics.touchSize)
     .contentShape(Rectangle())
   }
 }
@@ -144,7 +155,7 @@ struct PhoneSection<Content: View>: View {
   let content: Content
   init(_ title: String, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.headline).accessibilityAddTraits(.isHeader)
       content
     }.frame(maxWidth: .infinity, alignment: .leading)
@@ -169,8 +180,9 @@ struct PhoneRow: View {
         Image(systemName: symbol)
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(PhoneTheme.accent(scheme))
-          .frame(width: 34, height: 34)
+          .frame(width: 30, height: 30)
           .background(PhoneTheme.accent(scheme).opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+          .frame(width: 34)
           .accessibilityHidden(true)
       }
       if typeSize.isAccessibilitySize, value != nil || isValueLoading {
@@ -190,8 +202,8 @@ struct PhoneRow: View {
       }
     }
     .padding(.horizontal, 13)
-    .padding(.vertical, compact ? 6 : 10)
-    .frame(minHeight: compact ? 44 : 48)
+    .padding(.vertical, compact ? 4 : 6)
+    .frame(minHeight: PhoneControlMetrics.touchSize)
     .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
   }
@@ -260,7 +272,7 @@ struct PhoneBulkSelectionBar<Actions: View>: View {
         }.buttonStyle(.plain).accessibilityIdentifier(clearID)
       }
     }
-    .padding(.horizontal, 10).padding(.vertical, 4)
+    .padding(.horizontal, 10).padding(.vertical, 2)
     .background(PhoneTheme.accent(scheme).opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
   }
 }
@@ -278,7 +290,7 @@ struct PhoneSelectionMenu<Options: View>: View {
         Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
           .accessibilityHidden(true)
       }
-      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
       .contentShape(Rectangle())
     }
     .accessibilityLabel(title)
@@ -339,33 +351,33 @@ struct PhoneAction: View {
   var prominent = true
   let action: () -> Void
   var body: some View {
-    if prominent {
-      button.cockpitProminentButtonStyle()
-        .buttonBorderShape(.capsule)
-        .tint(PhoneTheme.ink)
-    } else {
-      button.buttonStyle(PhoneSecondaryButtonStyle())
-    }
-  }
-
-  private var button: some View {
     Button(action: action) {
       Label(title, systemImage: symbol)
         .font(.subheadline.weight(.semibold))
-        .foregroundStyle(prominent ? Color.white : Color.primary)
         .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, minHeight: prominent ? 44 : 33)
     }
+    .buttonStyle(PhoneActionButtonStyle(prominent: prominent))
   }
 }
 
-private struct PhoneSecondaryButtonStyle: ButtonStyle {
+private struct PhoneActionButtonStyle: ButtonStyle {
   @Environment(\.isEnabled) private var enabled
+  let prominent: Bool
+
   func makeBody(configuration: Configuration) -> some View {
-    configuration.label.padding(.horizontal, 12).padding(.vertical, 8)
-      .foregroundStyle(Color.primary)
-      .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 13))
-      .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.72 : 1)
+    let label = configuration.label.padding(.horizontal, 12).padding(.vertical, 4)
+      .foregroundStyle(prominent ? Color.white : Color.primary)
+      .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
+    return Group {
+      if prominent {
+        label.cockpitGlass(in: Capsule(), interactive: enabled, fallback: PhoneTheme.ink, tint: PhoneTheme.ink)
+      } else {
+        label.background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 13))
+      }
+    }
+    .frame(minHeight: PhoneControlMetrics.touchSize)
+    .contentShape(Rectangle())
+    .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.72 : 1)
   }
 }
 
@@ -448,7 +460,7 @@ struct PhoneField: View {
   @Binding var value: String
   var decimal = false
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 4) {
       Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
       TextField(label, text: $value)
         .textFieldStyle(.plain)
@@ -475,13 +487,17 @@ struct PhoneSearchField: View {
       if !text.isEmpty {
         Button { text = "" } label: {
           Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-            .frame(width: 44, height: 44)
+            .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Clear search"))
       }
     }
     .padding(.leading, 12).padding(.trailing, text.isEmpty ? 12 : 0)
-    .frame(minHeight: 44)
-    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: rounded ? 22 : 10))
+    .frame(minHeight: PhoneControlMetrics.touchSize)
+    .background {
+      RoundedRectangle(cornerRadius: rounded ? 18 : 10)
+        .fill(Color.primary.opacity(0.06))
+        .padding(.vertical, PhoneControlMetrics.surfaceInset)
+    }
   }
 }
 
@@ -500,7 +516,7 @@ struct PhoneCompactLabel: View {
   var body: some View {
     Group {
       if strong {
-        label.background(PhoneTheme.ink, in: Capsule())
+        label.cockpitGlass(in: Capsule(), interactive: true, fallback: PhoneTheme.ink, tint: PhoneTheme.ink)
       } else if !usesGlass {
         label
       } else if let glassCornerRadius {
@@ -511,6 +527,8 @@ struct PhoneCompactLabel: View {
           fallback: PhoneTheme.accent(scheme).opacity(0.11))
       }
     }
+    .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
+    .contentShape(Rectangle())
     .accessibilityLabel(title)
   }
 
@@ -526,10 +544,9 @@ struct PhoneCompactLabel: View {
     }
       .font((compact ? Font.caption : .subheadline).weight(.semibold))
       .foregroundStyle(strong ? Color.white : PhoneTheme.accent(scheme))
-      .padding(.horizontal, iconOnly ? 0 : compact ? 8 : 12).padding(.vertical, 6)
-      .frame(minWidth: 44, minHeight: 44)
+      .padding(.horizontal, iconOnly ? 0 : compact ? 6 : 10).padding(.vertical, 3)
+      .frame(minWidth: PhoneControlMetrics.surfaceHeight, minHeight: PhoneControlMetrics.surfaceHeight)
       .frame(maxWidth: fillsWidth ? .infinity : nil)
-      .contentShape(Rectangle())
   }
 }
 
@@ -543,14 +560,34 @@ struct PhoneGlassControlPair<Leading: View, Trailing: View>: View {
   var body: some View {
     HStack(spacing: 0) {
       leading()
-      Divider().frame(height: 28)
+      Divider().frame(height: 22)
         .accessibilityHidden(true)
       trailing()
-        .background(PhoneTheme.accent(scheme).opacity(0.08),
-          in: RoundedRectangle(cornerRadius: max(0, cornerRadius - 2)))
-        .padding(2)
+        .background {
+          RoundedRectangle(cornerRadius: max(0, cornerRadius - 2))
+            .fill(PhoneTheme.accent(scheme).opacity(0.08))
+            .padding(.horizontal, 2)
+            .padding(.vertical, PhoneControlMetrics.surfaceInset + 2)
+            .allowsHitTesting(false)
+        }
     }
-    .cockpitGlass(in: RoundedRectangle(cornerRadius: cornerRadius), fallback: .regularMaterial)
+    .phoneControlGlass(in: RoundedRectangle(cornerRadius: cornerRadius))
+  }
+}
+
+extension View {
+  func phoneControlRow(inset: CGFloat = 13) -> some View {
+    padding(.horizontal, inset)
+      .frame(minHeight: PhoneControlMetrics.touchSize)
+  }
+
+  /// Draw the glass inside the control's full touch target.
+  func phoneControlGlass(in shape: some InsettableShape) -> some View {
+    background {
+      Color.clear.cockpitGlass(in: shape, fallback: .regularMaterial)
+        .padding(.vertical, PhoneControlMetrics.surfaceInset)
+        .allowsHitTesting(false)
+    }
   }
 }
 
@@ -568,15 +605,16 @@ struct PhoneSheetHeader: View {
       Button(action: dismiss) {
         Text(actionTitle).font(.subheadline.weight(.semibold))
           .foregroundStyle(PhoneTheme.accent(scheme))
-          .padding(.horizontal, 14)
-          .frame(minHeight: 44)
-          .contentShape(Capsule())
+          .padding(.horizontal, 12)
+          .frame(minHeight: PhoneControlMetrics.surfaceHeight)
+          .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
+          .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
+          .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
     }
     .padding(.horizontal, 16)
-    .padding(.top, 16)
+    .padding(.top, PhoneControlMetrics.pageVerticalInset)
   }
 }
 
@@ -586,8 +624,8 @@ struct PhoneControlGroup<Content: View>: View {
 
   var body: some View {
     let layout = typeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-      : AnyLayout(HStackLayout(spacing: 8))
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+      : AnyLayout(HStackLayout(spacing: 6))
     layout { content() }
   }
 }
@@ -612,15 +650,16 @@ struct PhoneTaskLayout<Content: View, Footer: View>: View {
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 14) { content() }
-        .padding(16).frame(maxWidth: 580).frame(maxWidth: .infinity)
+      VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) { content() }
+        .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
+        .frame(maxWidth: 580).frame(maxWidth: .infinity)
     }
     #if os(iOS)
     .scrollDismissesKeyboard(.interactively)
     #endif
     .phoneBottomBar {
-      VStack(spacing: 8) { footer() }
-        .padding(.horizontal, 16).padding(.vertical, 9)
+      VStack(spacing: 5) { footer() }
+        .padding(.horizontal, 16).padding(.vertical, 4)
         .frame(maxWidth: 580).frame(maxWidth: .infinity)
         .background(PhoneTheme.canvas(scheme))
         .overlay(alignment: .top) { Divider() }
@@ -645,6 +684,7 @@ extension View {
 extension AppSection {
   var phoneTitle: String {
     switch self {
+    case .accounts: L10n.text("Accounts")
     case .performance: L10n.text("Performance")
     case .dashboards: L10n.text("Dashboards")
     case .transfer: L10n.text("Import & Export")

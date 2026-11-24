@@ -63,7 +63,7 @@ struct PhoneAllocation: View {
     options.from = options.date
     let query = current.map { ClassificationQuery(stamp: model.stamp, scope: model.reportScopeSelection,
       options: options, id: $0.id) }
-    return VStack(alignment: .leading, spacing: 14) {
+    return VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       if let current {
         let result: Result<TaxonomyAllocation, Error>? = previewsReportLoading ? nil : model.isPreview
           ? query.map { key in Result { try Self.evaluateClassification(key, document: model.document) } }
@@ -97,7 +97,7 @@ struct PhoneAllocation: View {
             } else if case .failure(let error) = result {
               DataWarnings(title: L10n.text("Could Not Calculate Allocation"), messages: [error.localizedDescription])
             }
-          }.padding(13)
+          }.padding(.horizontal, 13).padding(.vertical, 8)
         }
         PhoneCard {
           PhoneRowLink(title: L10n.text("Edit Classification"), symbol: "pencil") {
@@ -234,7 +234,7 @@ struct PhoneAllocation: View {
       if currencies.count > 1 {
         Picker(L10n.text("Quote currency"), selection: Binding(get: { selected }, set: { currency = $0 })) {
           ForEach(currencies, id: \.self) { Text($0).tag($0) }
-        }.padding(13)
+        }.phoneControlRow()
       }
       if rows.isEmpty {
         EmptyPanel(L10n.text("No Valued Holdings"),
@@ -273,7 +273,7 @@ struct PhoneAllocation: View {
       } else {
         PhonePanelHeading(title: title)
       }
-    }.padding([.top, .horizontal], 13)
+    }.padding(.horizontal, 13).padding(.top, 6)
   }
 
   private var marketSortMenu: some View {

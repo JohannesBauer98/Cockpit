@@ -41,10 +41,10 @@ struct PhoneRiskReport: View {
     } else { nil }
     let series = portfolio.map { [$0] + comparison.series } ?? []
     let points = series.compactMap { $0.point(returns: returns, measure: measure) }
-    VStack(alignment: .leading, spacing: 15) {
+    VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       PhoneReportScopeControls { push(.reportSettings) }
       PhoneCard {
-        PhoneReportPeriodControl().padding([.horizontal, .top], 13)
+        PhoneReportPeriodControl().padding(.horizontal, 13).padding(.top, 6)
         controls(benchmarks, current: current).padding(13)
         if model.reporting && overview == nil {
           ChartLoadingPlaceholder(height: RiskReturnChart.plotHeight).padding(13)
@@ -115,10 +115,10 @@ struct PhoneRiskReport: View {
       assetStatusLabel($0.name, retired: $0.retired)
     }
     let riskMeasure = L10n.legacyText(measure.rawValue)
-    return VStack(alignment: .leading, spacing: 10) {
+    return VStack(alignment: .leading, spacing: 6) {
       Picker(L10n.text("Return"), selection: $returns) {
         ForEach(RiskReturnMetric.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-      }.pickerStyle(.segmented)
+      }.pickerStyle(.segmented).controlSize(.small)
       ChartSettingsMenu(selection: [riskMeasure, selectedBenchmark].compactMap { $0 }.joined(separator: " · ")) {
         Menu(L10n.text("Risk Measure")) {
           ForEach(RiskMeasure.allCases) { option in

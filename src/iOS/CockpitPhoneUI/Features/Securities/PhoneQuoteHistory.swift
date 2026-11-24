@@ -59,8 +59,8 @@ struct PhoneQuoteHistory: View {
               Picker(L10n.text("Sort by"), selection: $sortByPrice) {
                 Text(L10n.text("Date")).tag(false)
                 Text(L10n.text("Quote")).tag(true)
-              }.padding(13)
-              Toggle(L10n.text("Ascending"), isOn: $ascending).padding(13)
+              }.phoneControlRow()
+              Toggle(L10n.text("Ascending"), isOn: $ascending).phoneControlRow()
             }
             ForEach(Array(prices.prefix(limit).enumerated()), id: \.offset) { _, price in
               quoteRow(price, security: security, target: .history)
@@ -119,7 +119,7 @@ struct PhoneQuoteEditor: View {
     FinancialContent(minHeight: 110) {
       PhoneCard {
         PhoneField(label: L10n.text("Quote in %@", security.currency), value: $amount, decimal: true).padding(13)
-        DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).padding(13)
+        DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).phoneControlRow()
         if target == .latest, let details = security.latestDetails,
            details.high != nil || details.low != nil || details.volume != nil {
           Text(L10n.text("Changing the quote preserves the daily high, low and volume."))

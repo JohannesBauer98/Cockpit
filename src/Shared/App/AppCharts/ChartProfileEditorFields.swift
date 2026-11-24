@@ -87,11 +87,19 @@ package struct ChartProfileEditorFields: View {
   }
 
   private var navigation: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    #if os(iOS)
+    let spacing: CGFloat = 8
+    #else
+    let spacing: CGFloat = 12
+    #endif
+    return VStack(alignment: .leading, spacing: spacing) {
       if typeSize.isAccessibilitySize {
         chartTypePicker.pickerStyle(.menu)
       } else {
         chartTypePicker.pickerStyle(.segmented).labelsHidden()
+          #if os(iOS)
+          .controlSize(.small)
+          #endif
       }
       #if os(macOS)
         Text(L10n.text("Profiles")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)

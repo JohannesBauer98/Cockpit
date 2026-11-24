@@ -378,7 +378,7 @@ struct PhoneImportReviewPage: View {
         if !preview.warnings.isEmpty { PhoneMessages(title: L10n.text("Warnings"), messages: preview.warnings, symbol: "exclamationmark.triangle") }
         PhoneCard {
           PhoneRow(title: security.name, symbol: "chart.line.uptrend.xyaxis")
-          Toggle(L10n.text("Replace existing quotes that differ"), isOn: $overwriteQuotes).padding(13)
+          Toggle(L10n.text("Replace existing quotes that differ"), isOn: $overwriteQuotes).phoneControlRow()
           ForEach(preview.prices, id: \.date) { price in
             PhoneRow(title: WorkbenchFormat.dayLabel(price.date), value: WorkbenchFormat.quote(price.value, security.currency))
           }

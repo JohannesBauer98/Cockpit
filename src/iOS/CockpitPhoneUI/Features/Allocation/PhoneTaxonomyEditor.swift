@@ -60,7 +60,7 @@ struct PhoneTaxonomyEditor: View {
         ForEach(taxonomyNodes(root), id: \.0.id) { node, depth in
           Text(String(repeating: "› ", count: min(depth, 5)) + node.name).tag(node.id)
         }
-      }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.taxonomy.category")
+      }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.taxonomy.category")
         .onChange(of: selection) {
           search = ""
           choosingAssets = false
@@ -75,12 +75,12 @@ struct PhoneTaxonomyEditor: View {
         selection = child.id
       } label: {
         Label(L10n.text("Create Subcategory"), systemImage: "plus")
-      }.padding(13)
+      }.phoneControlRow()
       if selection != root.id {
         Button(L10n.text("Remove Subgroup"), role: .destructive) {
           removeTaxonomyCategory(&root, id: selection)
           selection = root.id
-        }.padding(13)
+        }.phoneControlRow()
       }
     }
   }
@@ -91,7 +91,7 @@ struct PhoneTaxonomyEditor: View {
         Text(L10n.text("Active")).tag(AssetVisibility.active)
         Text(L10n.text("Inactive")).tag(AssetVisibility.inactive)
         Text(L10n.text("All")).tag(AssetVisibility.all)
-      }.pickerStyle(.segmented).padding(13)
+      }.pickerStyle(.segmented).controlSize(.small).phoneControlRow()
       if assignments.hiddenCount > 0 {
         Text(L10n.text("Filtering does not change assignments."))
           .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 13)
@@ -140,7 +140,8 @@ struct PhoneTaxonomyEditor: View {
         }
       } label: {
         Label(L10n.text("Add assignments"), systemImage: "plus")
-      }.padding(13).accessibilityIdentifier("phone.taxonomy.add-assignments")
+      }.padding(.horizontal, 13).padding(.vertical, 7)
+        .accessibilityIdentifier("phone.taxonomy.add-assignments")
     }
   }
 

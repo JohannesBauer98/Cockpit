@@ -97,7 +97,7 @@ struct PhoneSecuritiesDirectory: View {
       Picker(L10n.text("View"), selection: $showingHoldings) {
         Text(L10n.text("Security Details")).tag(false)
         Text(L10n.text("Holdings", key: "report.balances")).tag(true)
-      }.pickerStyle(.segmented).accessibilityIdentifier("phone.securities.view")
+      }.pickerStyle(.segmented).controlSize(.small).accessibilityIdentifier("phone.securities.view")
       if showingHoldings {
         PhoneHoldings(push: push)
       } else {

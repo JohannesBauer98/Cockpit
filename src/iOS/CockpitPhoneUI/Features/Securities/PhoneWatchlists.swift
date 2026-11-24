@@ -86,7 +86,7 @@ struct PhoneWatchlistMembers: View {
         PhoneCard {
           Picker(L10n.text("Sort by"), selection: $sort) {
             ForEach(Sort.allCases, id: \.self) { Text($0.title).tag($0) }
-          }.padding(13)
+          }.phoneControlRow()
           ForEach(sort.rows(visible)) { item in
             Divider().padding(.leading, 54)
             Button { push(.security(item.id)) } label: {

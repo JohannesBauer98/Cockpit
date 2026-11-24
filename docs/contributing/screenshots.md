@@ -53,6 +53,11 @@ scenes open their corresponding sheets. Use `overview-dark`, `dashboards-glass-d
 `trades-controls-dark`, `payments-chart-controls-dark` and
 `allocation-market-values-dark` to review the same controls in Dark appearance.
 
+For compact controls on secondary iPhone screens, use `group-detail`,
+`risk-return`, `currency-converter`, `dashboard-editor`,
+`classification-editor`, `booking-new`, `pdf-destinations`,
+`report-settings` and `quote-refresh`.
+
 Use `dashboard-chart-settings` on both platforms for the chart settings
 inspector. On Mac, `dashboard-chart-settings-narrow` and
 `dashboard-chart-settings-dark` cover reduced width and Dark appearance.
