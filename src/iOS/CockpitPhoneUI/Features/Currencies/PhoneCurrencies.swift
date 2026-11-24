@@ -53,7 +53,7 @@ struct PhoneCurrencies: View {
     Picker(L10n.text("Currency view"), selection: $converter) {
       Text(L10n.text("Exchange Rates")).tag(false)
       Text(L10n.text("Converter")).tag(true)
-    }.pickerStyle(.segmented).labelsHidden()
+    }.pickerStyle(.segmented).controlSize(.small).labelsHidden()
     Group {
       if let prepared {
         let series = prepared.series
@@ -95,7 +95,7 @@ struct PhoneCurrencies: View {
     return PhoneCard {
       Picker(L10n.text("Currency pair"), selection: Binding(get: { selected.id }, set: { pair = $0 })) {
         ForEach(series) { Text($0.id.label).tag($0.id) }
-      }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.currency.pair")
+      }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.currency.pair")
       quotePeriod
       CurrencyHistoryChart(rows: rows, pair: selected.id)
         .id(selected.id).id(window).padding(14)
@@ -117,7 +117,7 @@ struct PhoneCurrencies: View {
   private var quotePeriod: some View {
     Picker(L10n.text("Quote period"), selection: $window) {
       ForEach(CurrencyHistoryWindow.allCases) { Text($0.title).tag($0) }
-    }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.currency.window")
+    }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.currency.window")
   }
 
   private func conversion(base: String, quote: String, currencies: [String], rates: RatesIndex) -> some View {

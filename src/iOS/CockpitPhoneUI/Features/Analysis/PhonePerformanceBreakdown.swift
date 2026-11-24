@@ -61,10 +61,10 @@ struct PhonePerformanceBreakdown: View {
 
   var body: some View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options, page: page)
-    VStack(alignment: .leading, spacing: 15) {
+    VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       PhoneReportScopeControls { push(.reportSettings) }
       PhoneCard {
-        PhoneReportPeriodControl().padding(13)
+        PhoneReportPeriodControl().phoneControlRow()
       }
       if page == .securities {
         PhoneField(label: L10n.text("Search for a security"), value: $search)

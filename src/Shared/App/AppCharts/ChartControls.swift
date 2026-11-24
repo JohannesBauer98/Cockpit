@@ -32,14 +32,18 @@ package struct ChartControlLabel: View {
     .font(.subheadline.weight(.semibold))
     .foregroundStyle(WorkbenchStyle.teal)
     .padding(.horizontal, 10)
-    .padding(.vertical, 5)
     #if os(iOS)
-    .frame(minWidth: 44, minHeight: 44)
+    .padding(.vertical, 3)
+    .frame(minWidth: 36, minHeight: 36)
     #else
+    .padding(.vertical, 5)
     .frame(minHeight: 27)
     #endif
     .frame(maxWidth: fillsWidth ? .infinity : nil)
     .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+    #if os(iOS)
+    .frame(minWidth: 44, minHeight: 44)
+    #endif
     .contentShape(Rectangle())
     .accessibilityLabel(title)
   }
@@ -139,6 +143,7 @@ package struct ChartPeriodControl<Trigger: View>: View {
   @Binding var period: ReportPeriod
   let dates: ClosedRange<Date>
   let applyDates: (ClosedRange<Date>) -> Void
+  private let openReportSettings: (() -> Void)?
   private let label: (ReportPeriod) -> Trigger
   @State private var editingDates = false
   #if os(macOS)
@@ -150,6 +155,7 @@ package struct ChartPeriodControl<Trigger: View>: View {
     periods: [ReportPeriod] = ReportPeriod.reportingChoices,
     period: Binding<ReportPeriod>, dates: ClosedRange<Date>,
     applyDates: @escaping (ClosedRange<Date>) -> Void,
+    openReportSettings: (() -> Void)? = nil,
     @ViewBuilder label: @escaping (ReportPeriod) -> Trigger
   ) {
     self.title = title
@@ -157,6 +163,7 @@ package struct ChartPeriodControl<Trigger: View>: View {
     _period = period
     self.dates = dates
     self.applyDates = applyDates
+    self.openReportSettings = openReportSettings
     self.label = label
   }
 
@@ -194,6 +201,13 @@ package struct ChartPeriodControl<Trigger: View>: View {
             .buttonStyle(.borderless)
             .accessibilityAddTraits(choice == period ? .isSelected : [])
           }
+          if let openReportSettings {
+            Divider()
+            Button(L10n.text("Report settings")) {
+              showingChoices = false
+              openReportSettings()
+            }.buttonStyle(.borderless)
+          }
         }.padding(12).frame(minWidth: 166)
       }
     #else
@@ -203,6 +217,12 @@ package struct ChartPeriodControl<Trigger: View>: View {
         Button { choose(choice) } label: {
           if choice == period { Label(choice.title, systemImage: "checkmark") }
           else { Text(choice.title) }
+        }
+      }
+      if let openReportSettings {
+        Divider()
+        Button(action: openReportSettings) {
+          Label(L10n.text("Report settings"), systemImage: "gearshape")
         }
       }
     } label: { label(period) }
@@ -262,7 +282,12 @@ package struct ChartDateRangeEditor: View {
   package var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(title).font(.title2.weight(.semibold))
-        .accessibilityAddTraits(.isHeader).padding(18)
+        .accessibilityAddTraits(.isHeader)
+        #if os(iOS)
+        .padding(.horizontal, 18).padding(.vertical, 8)
+        #else
+        .padding(18)
+        #endif
       Form {
         DatePicker(L10n.text("From"), selection: $start, displayedComponents: .date)
           .accessibilityIdentifier("chart.period.from")
@@ -292,7 +317,11 @@ package struct ChartDateRangeEditor: View {
         .disabled(start > end)
         .accessibilityIdentifier("chart.period.apply")
       }
+      #if os(iOS)
+      .padding(.horizontal, 18).padding(.vertical, 8)
+      #else
       .padding(18)
+      #endif
     }
     .tint(WorkbenchStyle.teal)
   }

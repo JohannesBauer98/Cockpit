@@ -29,11 +29,11 @@ struct PhoneStockSplit: View {
   var body: some View {
     FinancialContent(minHeight: 110) {
       PhoneCard {
-        DatePicker(L10n.text("Valuation date"), selection: $input.date, displayedComponents: .date).padding(13)
+        DatePicker(L10n.text("Valuation date"), selection: $input.date, displayedComponents: .date).phoneControlRow()
         PhoneField(label: L10n.text("New number of shares"), value: $input.newShares, decimal: true).padding(13)
         PhoneField(label: L10n.text("Old number of shares"), value: $input.oldShares, decimal: true).padding(13)
-        Toggle(L10n.text("Adjust share quantities in earlier transactions"), isOn: $input.transactions).padding(13)
-        Toggle(L10n.text("Adjust historical quotes"), isOn: $input.quotes).padding(13)
+        Toggle(L10n.text("Adjust share quantities in earlier transactions"), isOn: $input.transactions).phoneControlRow()
+        Toggle(L10n.text("Adjust historical quotes"), isOn: $input.quotes).phoneControlRow()
         Text(L10n.text("Select only data that still reflects the pre-split share count."))
           .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
       }

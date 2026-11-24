@@ -57,8 +57,13 @@ struct PhoneTrades: View {
   @State private var completed: Query?
   @State private var error: String?
   @State private var limit = 40
-  @State private var showsFilters = false
+  @State private var presentedSheet: Sheet?
   let push: (PhoneRoute) -> Void
+
+  private enum Sheet: Hashable, Identifiable {
+    case filters, reportSettings
+    var id: Self { self }
+  }
 
   private struct Query: Equatable {
     let stamp: DocumentStamp
@@ -81,8 +86,7 @@ struct PhoneTrades: View {
     }
     let order = filters.sort.column(names: names).map { [filters.ascending ? $0 : $0.reversedOrder] } ?? []
     let rows = sortedTableRows(filtered, using: order, hidingFinancialValues: hidden)
-    VStack(alignment: .leading, spacing: 15) {
-      PhoneReportScopeControls(appearance: .toolbar) { push(.reportSettings) }
+    VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       controls
       if previewsReportLoading || completed != query {
         PhoneMetricPair(first: PhoneMetric(title: L10n.text("Open trades"), value: "", isLoading: true),
@@ -144,26 +148,31 @@ struct PhoneTrades: View {
     .onChange(of: filters.search) { limit = 40 }
     .onChange(of: filters.sort) { limit = 40 }
     .onChange(of: filters.ascending) { limit = 40 }
-    .sheet(isPresented: $showsFilters) {
-      filterSheet
-        #if os(iOS)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        #endif
+    .sheet(item: $presentedSheet) { sheet in
+      switch sheet {
+      case .filters:
+        filterSheet
+          #if os(iOS)
+          .presentationDetents([.medium, .large])
+          .presentationDragIndicator(.visible)
+          #endif
+      case .reportSettings:
+        PhoneReportSettingsSheet()
+      }
     }
     .onAppear {
-      if previewSheet == .tradeFilters { showsFilters = true }
+      if previewSheet == .tradeFilters { presentedSheet = .filters }
     }
   }
 
   private var controls: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 6) {
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
           tradeStatus
           periodButton.fixedSize(horizontal: true, vertical: false)
         }
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
           tradeStatus
           periodButton
         }
@@ -172,12 +181,13 @@ struct PhoneTrades: View {
         PhoneSearchField(title: L10n.text("Search Securities or Portfolios"),
           prompt: L10n.text("Search securities or portfolios", key: "Search Securities or Portfolios"),
           text: $filters.search, rounded: true)
-        Button { showsFilters = true } label: {
+        Button { presentedSheet = .filters } label: {
           PhoneCompactLabel(title: L10n.text("Filters"), symbol: "slider.horizontal.3", compact: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("phone.trade.filters")
       }
+      PhoneReportScopeCaption()
     }
   }
 
@@ -189,7 +199,7 @@ struct PhoneTrades: View {
   }
 
   private var periodButton: some View {
-    PhoneReportPeriodControl(appearance: .compactGlass)
+    PhoneReportPeriodControl(appearance: .compactGlass, openReportSettings: { presentedSheet = .reportSettings })
       .accessibilityIdentifier("phone.trade.period")
   }
 
@@ -198,8 +208,8 @@ struct PhoneTrades: View {
   }
 
   private var filterSheet: some View {
-    VStack(spacing: 12) {
-      PhoneSheetHeader(title: L10n.text("Filters"), actionTitle: L10n.text("Done")) { showsFilters = false }
+    VStack(spacing: 6) {
+      PhoneSheetHeader(title: L10n.text("Filters"), actionTitle: L10n.text("Done")) { presentedSheet = nil }
       ScrollView {
         PhoneCard {
           resultMenu
@@ -208,7 +218,7 @@ struct PhoneTrades: View {
           if effectiveSort != .reportOrder {
             Divider().padding(.leading, 54)
             Toggle(L10n.text("Ascending"), isOn: $filters.ascending)
-              .padding(.horizontal, 13).frame(minHeight: 48)
+              .phoneControlRow()
           }
         }.padding(.horizontal, 16).padding(.bottom, 16)
       }

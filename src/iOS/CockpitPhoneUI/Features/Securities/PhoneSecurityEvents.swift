@@ -99,7 +99,7 @@ struct PhoneSecurityNote: View {
             .lineLimit(3...8).padding(10)
             .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
         }.padding(13)
-        DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).padding(13)
+        DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).phoneControlRow()
       }.disabled(validation != nil)
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark") {
         save(.save(date: WorkbenchFormat.iso(date), message: message), description: "Wertpapiernotiz gespeichert")

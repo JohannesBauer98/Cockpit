@@ -7,6 +7,7 @@ import SwiftUI
 struct PhoneDashboards: View {
   @EnvironmentObject private var model: PhoneModel
   @Binding var selectedID: String
+  @State private var showsReportSettings = false
   let push: (PhoneRoute) -> Void
 
   private var dashboard: Dashboard? {
@@ -14,26 +15,37 @@ struct PhoneDashboards: View {
   }
 
   var body: some View {
-    PhoneReportScopeControls(appearance: .toolbar) { push(.reportSettings) }
-    if let dashboard {
-      dashboardControls(dashboard)
-      PhoneDashboardWidgets(dashboard: dashboard, onSecurity: { push(.security($0)) }).id(dashboard.id)
+    let currentDashboard = dashboard
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 6) {
+        if let currentDashboard {
+          dashboardControls(currentDashboard)
+        } else {
+          PhoneAction(title: L10n.text("Add Dashboard"), symbol: "plus") { push(.dashboardEditor(nil)) }
+        }
+        PhoneChartReportSettingsButton { showsReportSettings = true }
+          .accessibilityIdentifier("phone.analysis.settings")
+      }
+      PhoneReportScopeCaption()
+    }
+    .sheet(isPresented: $showsReportSettings) { PhoneReportSettingsSheet() }
+    if let currentDashboard {
+      PhoneDashboardWidgets(dashboard: currentDashboard, onSecurity: { push(.security($0)) }).id(currentDashboard.id)
     } else {
-      PhoneAction(title: L10n.text("Add Dashboard"), symbol: "plus") { push(.dashboardEditor(nil)) }
       PhoneEmpty(title: L10n.text("No Dashboards"), symbol: "rectangle.3.group",
         detail: L10n.text("Create a dashboard or import a view from Portfolio Performance."))
     }
   }
 
   private func dashboardControls(_ dashboard: Dashboard) -> some View {
-    PhoneGlassControlPair(cornerRadius: 22) {
+    PhoneGlassControlPair(cornerRadius: 18) {
       Menu {
         Picker(L10n.text("Dashboard"), selection: Binding(get: { dashboard.id }, set: { selectedID = $0 })) {
           ForEach(model.document.dashboards) { Text($0.name).tag($0.id) }
         }.pickerStyle(.inline)
       } label: {
         PhoneChoiceLabel(title: dashboard.name)
-          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.horizontal, 14)
           .contentShape(Rectangle())
       }
@@ -85,7 +97,7 @@ struct PhoneDashboardWidgets: View {
     } else {
       rendered.flatMap { $0.query == query ? $0 : nil }
     }
-    VStack(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       if let failure = current?.failure {
         PhoneMessages(title: L10n.text("Could Not Calculate Dashboard"), messages: [failure],
           symbol: "exclamationmark.triangle")

@@ -195,6 +195,13 @@ Keep Overview, Performance, Securities and More in the bottom navigation.
 Fade scrolling content into the canvas under the glass tab bar to keep its
 labels readable.
 Keep tab captions close to their icons and preserve full button hit targets.
+Use `PhoneControlMetrics` across routed pages and task layouts for compact
+vertical spacing. Custom buttons, tabs and switchers use a 44-point minimum
+touch target with a typical 36-point visual surface at standard text sizes.
+Let labels grow or stack as needed for longer text and Dynamic Type. Use
+`phoneControlRow` for native controls inside cards to avoid extra vertical
+padding around pickers, toggles and action rows. Keep system dialogs and
+pickers in their native presentations.
 Put Transactions in the Portfolio group under More. Put the screen title
 at the leading edge of the header and keep Search and privacy at the trailing
 edge, in that order. Use compact rows with a title, secondary context and at
@@ -211,14 +218,20 @@ and `PhonePanelHeading` to keep the title with the card it describes. Use
 accessible selected state. Stack the options when the labels do not fit or
 when accessibility text sizes are active.
 
-Keep the report scope above its content. Put the period inside the Performance
-chart card next to the profile selector and the chart profile button; let the
-controls wrap at narrow widths. Group both return metrics in one card below the
-chart. Keep the legend compact and announce full series names in VoiceOver.
+In Overview, put Report settings at the end of the period menu. In Performance,
+put scope selection in Report settings and show any active narrower scope below
+the chart heading. Put the period inside the Performance chart card next to the
+profile selector and the chart profile button. Let the controls wrap at narrow
+widths. Group both return metrics in one card below the chart. Keep the legend
+compact and announce full series names in VoiceOver.
 Reveal the inspection values when a point is selected.
-In Payments, put payment type and period above the view switcher because they
-affect all views. Use compact glass controls with visible selections. Put the
-total and grouping inside the chart card and reveal inspection values on selection.
+In Dashboards, put the Report settings gear next to the dashboard selector.
+In Payments, put payment type, period and the Report settings gear in one row
+above the view switcher. In Trades, put Report settings in the period menu.
+Use the shared Report settings sheet for scope selection on these three pages
+and show the name of an active narrower scope beneath the controls. Use compact
+glass controls with visible selections. In Payments, put total and grouping
+inside the chart card and reveal inspection values on selection.
 In Allocation, put the classification selector in the distribution card header
 and keep Actual and Target with the chart. Place classification editing and
 category assignments together below the chart. Put market value sorting beside

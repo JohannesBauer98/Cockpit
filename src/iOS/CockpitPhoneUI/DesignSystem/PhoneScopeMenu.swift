@@ -100,7 +100,7 @@ struct PhoneScopeMenu<Scope: Equatable, Trigger: View>: View {
   private var searchField: some View {
     PhoneSearchField(title: L10n.text("Search"), prompt: L10n.text("Search"), text: $search,
       rounded: showsGlassPicker)
-      .padding(.horizontal, 16).padding(.vertical, 8)
+      .padding(.horizontal, 16).padding(.vertical, 4)
       .accessibilityIdentifier("phone.scope.search")
   }
 
@@ -136,7 +136,7 @@ struct PhoneScopeMenu<Scope: Equatable, Trigger: View>: View {
       PhoneSheetHeader(title: L10n.text("Select Scope"), actionTitle: L10n.text("Cancel")) { showing = false }
       searchField
       ScrollView {
-        LazyVStack(alignment: .leading, spacing: 14) {
+        LazyVStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
           if showsAll {
             PhoneCard { glassChoice(allTitle, all, symbol: "scope") }
           }
@@ -189,8 +189,8 @@ struct PhoneScopeMenu<Scope: Equatable, Trigger: View>: View {
           Image(systemName: "checkmark").foregroundStyle(accent).accessibilityHidden(true)
         }
       }
-      .padding(.horizontal, 13).padding(.vertical, 6)
-      .frame(minHeight: 46)
+      .padding(.vertical, 3)
+      .phoneControlRow()
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
@@ -220,14 +220,6 @@ struct PhoneReportScopeMenu: View {
     return false
   }
 
-  private var hiddenSelection: Bool {
-    switch selection {
-    case .account(let id): !visibility.accounts(in: document).contains { $0.id == id }
-    case .portfolio(let id): !visibility.portfolios(in: document).contains { $0.id == id }
-    case .client, .group: false
-    }
-  }
-
   var body: some View {
     PhoneScopeMenu(document: document, all: ReportScopeSelection.client,
       allTitle: L10n.text("Entire Portfolio"), selection: selection,
@@ -247,9 +239,6 @@ struct PhoneReportScopeMenu: View {
           PhoneChoiceLabel(title: title)
         }
       }
-      .onChange(of: hiddenSelection, initial: true) { _, hidden in
-        if hidden { selection = .client }
-      }
   }
 
   private func toolbarLabel(_ title: String) -> some View {
@@ -261,13 +250,23 @@ struct PhoneReportScopeMenu: View {
       Image(systemName: "chevron.down").font(.caption.weight(.semibold))
         .foregroundStyle(.secondary).accessibilityHidden(true)
     }
-    .padding(.horizontal, 12).padding(.vertical, 6)
-    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    .padding(.horizontal, 12).padding(.vertical, 3)
+    .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
     .contentShape(Rectangle())
   }
 }
 
-/// Report scope stays above chart and table controls so it is easy to find on each report.
+struct PhoneReportScopeCaption: View {
+  @EnvironmentObject private var model: PhoneModel
+
+  var body: some View {
+    if let title = model.activeReportScopeTitle {
+      Text(title).font(.footnote).foregroundStyle(.secondary)
+    }
+  }
+}
+
+/// Keep the scope picker and settings together on reports with a direct scope control.
 struct PhoneReportScopeControls: View {
   @EnvironmentObject private var model: PhoneModel
   var accessibilityID = "phone.analysis.scope"
@@ -311,8 +310,6 @@ struct PhoneChartReportSettingsButton: View {
           usesGlass: false)
       } else {
         ChartControlLabel(L10n.text("Report settings"), symbol: "gearshape", iconOnly: true)
-          .frame(minWidth: 44, minHeight: 44)
-          .contentShape(Rectangle())
       }
     }
     .buttonStyle(.plain)

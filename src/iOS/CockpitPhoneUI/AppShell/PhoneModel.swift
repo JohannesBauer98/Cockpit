@@ -172,6 +172,11 @@ import PortfolioPersistence
 
   var document: PortfolioDocument { session.document }
   var stamp: DocumentStamp { DocumentStamp(session) }
+  var activeReportScopeTitle: String? {
+    guard reportScopeSelection != .client else { return nil }
+    return reportScopeSelection.title(in: document)
+  }
+
   var options: OverviewOptions {
     // Report calculations use the preceding close as the baseline.
     let start = period == .custom

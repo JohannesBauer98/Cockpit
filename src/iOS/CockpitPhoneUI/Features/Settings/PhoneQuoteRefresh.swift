@@ -95,7 +95,7 @@ struct PhoneQuoteRefreshPage: View {
             ForEach(eligible) { Text($0.name).tag(Scope.security($0.id)) }
           }
         }
-      }.pickerStyle(.menu).padding(13)
+      }.pickerStyle(.menu).phoneControlRow()
         .disabled(model.quoteUpdating)
         .accessibilityIdentifier("phone.quotes.scope")
     }

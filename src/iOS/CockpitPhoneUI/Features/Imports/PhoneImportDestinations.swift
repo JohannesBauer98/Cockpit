@@ -88,7 +88,7 @@ struct PhoneImportDestinations: View {
         PhoneCard {
           if kind == .csv && contextualLedger == nil {
             Toggle(L10n.text("Use account and portfolio names from each CSV row"), isOn: $options.namedDestinations)
-              .padding(13)
+              .phoneControlRow()
           }
           if kind.usesDestinations && !isNamed {
             accountPicker(L10n.text("Cash account"), selection: $options.account, rows: accounts)
@@ -99,7 +99,7 @@ struct PhoneImportDestinations: View {
             if kind == .csv {
               Picker(L10n.text("Transfers"), selection: $options.transferMode) {
                 ForEach(BookingCSVTransferMode.allCases) { Text($0.title).tag($0) }
-              }.padding(13)
+              }.phoneControlRow()
               if options.transferMode == .account {
                 accountPicker(L10n.text("Counter account"), selection: $options.secondaryAccount,
                   rows: accounts.filter { $0.id != options.account })
@@ -126,7 +126,7 @@ struct PhoneImportDestinations: View {
             Picker(L10n.text("Security"), selection: $options.security) {
               Text(L10n.text("None")).tag("")
               ForEach(model.document.securities) { Text($0.name).tag($0.id) }
-            }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.import.quote-security")
+            }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.import.quote-security")
           }
         }
       }
@@ -161,14 +161,14 @@ struct PhoneImportDestinations: View {
     Picker(title, selection: selection) {
       Text(L10n.text("None")).tag("")
       ForEach(rows) { Text("\($0.name) · \($0.currency)").tag($0.id) }
-    }.padding(13)
+    }.phoneControlRow()
   }
 
   private func portfolioPicker(_ title: String, selection: Binding<String>, rows: [Portfolio]) -> some View {
     Picker(title, selection: selection) {
       Text(L10n.text("None")).tag("")
       ForEach(rows) { Text($0.name).tag($0.id) }
-    }.padding(13)
+    }.phoneControlRow()
   }
 
   private var fields: [(String, String)] {
@@ -212,7 +212,7 @@ struct PhoneImportDestinations: View {
       } label: {
         Text(L10n.text("CSV columns and separators"))
           .accessibilityIdentifier("phone.import.columns")
-      }.padding(13)
+      }.padding(.horizontal, 13).padding(.vertical, 7)
     }
   }
 

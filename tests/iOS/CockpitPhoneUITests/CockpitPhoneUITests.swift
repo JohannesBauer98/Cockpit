@@ -294,7 +294,9 @@ final class CockpitPhoneUITests: XCTestCase {
     let app = launch(marketData: true)
     importExample(app)
     XCTAssertTrue(app.descendants(matching: .any)["chart.wealth.plot"].firstMatch.waitForExistence(timeout: 15))
-    tap(app.buttons["phone.report.settings"], in: app)
+    tap(app.buttons["phone.overview.period"], in: app)
+    tap(app.buttons["Report settings"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Report settings")
     let recalculate = app.buttons["phone.report.recalculate"]
     tap(recalculate, in: app)
     XCTAssertTrue(recalculate.wait(for: \.isEnabled, toEqual: true, timeout: 15))
@@ -971,9 +973,10 @@ final class CockpitPhoneUITests: XCTestCase {
     let profiles = app.buttons["chart.profiles.open"]
     XCTAssertTrue(profiles.isHittable)
     XCTAssertEqual(profiles.label, "Chart Profiles")
-    let reportScope = app.buttons["phone.analysis.scope"]
-    XCTAssertTrue(reportScope.exists)
-    XCTAssertLessThan(reportScope.frame.maxY, period.frame.minY)
+    let reportSettings = app.buttons["phone.analysis.settings"]
+    XCTAssertFalse(app.buttons["phone.analysis.scope"].exists)
+    XCTAssertTrue(reportSettings.exists)
+    XCTAssertLessThan(reportSettings.frame.maxY, period.frame.minY)
     XCTAssertLessThan(period.frame.maxY, chartBeforeMetrics.frame.minY)
     XCTAssertLessThan(chartBeforeMetrics.frame.maxY, metrics.frame.minY)
     XCTAssertFalse(app.staticTexts["Tap the chart to inspect a value"].exists)
@@ -1062,6 +1065,13 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.section.trades"], in: app)
+    XCTAssertFalse(app.buttons["phone.analysis.settings"].exists)
+    tap(app.buttons["phone.trade.period"], in: app)
+    tap(app.buttons["Report settings"], in: app)
+    let reportScope = app.buttons["phone.report.scope"].firstMatch
+    XCTAssertTrue(reportScope.waitForExistence(timeout: 10))
+    XCTAssertEqual(reportScope.label, "Entire Portfolio")
+    tap(app.buttons["Done"], in: app)
     tap(app.buttons["phone.trade.filters"], in: app)
     let sort = app.buttons["phone.trade.sort"]
     tap(sort, in: app)
@@ -1123,6 +1133,22 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(cumulative.waitForExistence(timeout: 10))
 
     tap(app.buttons["Matrix"], in: app)
+    let settings = app.buttons["phone.analysis.settings"]
+    let period = app.buttons["phone.payments.period"]
+    XCTAssertEqual(settings.frame.midY, period.frame.midY, accuracy: 1)
+    XCTAssertFalse(app.buttons["phone.analysis.scope"].exists)
+    tap(settings, in: app)
+    let reportScope = app.buttons["phone.report.scope"].firstMatch
+    tap(reportScope, in: app)
+    tap(app.buttons["Synthetisches Depot"], in: app)
+    XCTAssertTrue(reportScope.wait(for: \.label, toEqual: "Synthetisches Depot", timeout: 10))
+    tap(app.buttons["Done"], in: app)
+    XCTAssertTrue(app.buttons["Matrix"].isSelected)
+    XCTAssertTrue(app.staticTexts["Synthetisches Depot"].firstMatch.exists)
+    tap(settings, in: app)
+    tap(reportScope, in: app)
+    tap(app.buttons["Entire Portfolio"], in: app)
+    tap(app.buttons["Done"], in: app)
     tap(app.buttons["Export CSV"], in: app)
     _ = saveExportInLocalFiles(app, prefix: "Cockpit-Payments-Test")
     let saved = app.descendants(matching: .any).matching(identifier: "phone.csv.saved").firstMatch
@@ -2135,6 +2161,12 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.dashboard.save"], in: app)
     XCTAssertTrue(app.staticTexts["Configured value chart"].waitForExistence(timeout: 15))
     XCTAssertEqual(app.buttons["phone.dashboard.selection"].value as? String, "Mobile dashboard")
+    XCTAssertFalse(app.buttons["phone.analysis.scope"].exists)
+    tap(app.buttons["phone.analysis.settings"], in: app)
+    let reportScope = app.buttons["phone.report.scope"].firstMatch
+    XCTAssertTrue(reportScope.waitForExistence(timeout: 10))
+    XCTAssertEqual(reportScope.label, "Entire Portfolio")
+    tap(app.buttons["Done"], in: app)
     tap(app.buttons["phone.dashboard.actions"], in: app)
     tap(app.buttons["Edit Dashboard"], in: app)
     XCTAssertFalse(app.buttons["phone.dashboard.widget.0.0"].exists)
@@ -2170,6 +2202,8 @@ final class CockpitPhoneUITests: XCTestCase {
     app.buttons["Synthetisches Konto"].tap()
     XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
     tap(app.buttons["phone.report.recalculate"], in: app)
+    tap(app.buttons["Back"], in: app)
+    XCTAssertTrue(app.staticTexts["Synthetisches Konto"].waitForExistence(timeout: 10))
     tap(app.buttons["Overview"], in: app)
     XCTAssertTrue(app.staticTexts["Capital Gain"].waitForExistence(timeout: 15))
     XCTAssertTrue(app.buttons["phone.holding.11111111-1111-4111-8111-111111111111"].waitForExistence(timeout: 15))
