@@ -143,6 +143,7 @@ enum IOSuites {
     PortfolioGroupIOCheckSuite.self,
     SecurityAttributeCheckSuite.self,
     SecurityEventIOCheckSuite.self,
+    TaxonomyReorderCheckSuite.self,
     TypedGroupWeightCheckSuite.self,
     XMLTriviaCheckSuite.self,
   ]

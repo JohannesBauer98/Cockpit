@@ -1753,6 +1753,9 @@
 "Complete the missing or invalid target weights to display the chart." = "Ergänze fehlende oder ungültige Zielgewichte, um das Diagramm anzuzeigen.";
 
 "Other / Unassigned" = "Weitere / Nicht zugeordnet";
+"Unassigned Positions" = "Nicht zugeordnete Positionen";
+"%@ · %@ unassigned" = "%@ · %@ nicht zugeordnet";
+"The chart also groups positions assigned directly to the top level under Other." = "Das Diagramm zählt unter „Weitere“ auch Positionen, die direkt der obersten Ebene zugeordnet sind.";
 
 "Distribution Unavailable" = "Verteilung nicht verfügbar";
 
@@ -1807,6 +1810,11 @@
 "%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes." = "%@: Der letzte Kurs stammt vom %@ und ist mehr als drei Tage alt. Bitte prüfe die Kursquelle oder ergänze fehlende Kurse.";
 "%@: no quote data is available. Please configure a quote source or add quotes." = "%@: Es sind keine Kursdaten vorhanden. Bitte richte eine Kursquelle ein oder ergänze Kurse.";
 "Classification Name" = "Name der Klassifizierung";
+"Move Category" = "Kategorie verschieben";
+"Move into Category" = "In Kategorie verschieben";
+"Drag a row. Drop in the middle to nest it, or at an edge to reorder." = "Ziehe eine Zeile. Mittig ablegen zum Unterordnen, am Rand zum Sortieren.";
+"Saving classification…" = "Klassifizierung wird gespeichert …";
+"This classification has changed. Reopen the editor to use the latest version." = "Diese Klassifizierung wurde geändert. Öffne den Editor erneut, um den aktuellen Stand zu bearbeiten.";
 "Manage categories, target weights and assignments." = "Kategorien, Zielgewichte und Zuordnungen verwalten.";
 "Categories" = "Kategorien";
 "Edit Category" = "Kategorie bearbeiten";
@@ -1963,6 +1971,10 @@
 
 "Create categories and assign securities or accounts." = "Kategorien anlegen und Wertpapiere oder Konten zuordnen.";
 "Create Subcategory" = "Unterkategorie anlegen";
+"Create Main Category" = "Hauptkategorie anlegen";
+"New Main Category" = "Neue Hauptkategorie";
+"Main categories sit directly under this level." = "Hauptkategorien liegen direkt unter dieser Ebene.";
+"Use “%@” as a Main Category" = "„%@“ als Hauptkategorie übernehmen";
 "Under “%@”" = "Unter „%@“";
 "Assign Securities & Accounts" = "Wertpapiere & Konten zuordnen";
 "Assign existing entries to “%@”." = "Vorhandene Einträge der Kategorie „%@“ zuordnen.";
@@ -2351,6 +2363,9 @@
 "Changes are saved to the selected file in Files." = "Änderungen werden in der ausgewählten Datei gespeichert.";
 "Linked file" = "Verknüpfte Datei";
 "Saving to linked file…" = "Verknüpfte Datei wird gespeichert …";
+"Saving changes to the portfolio file…" = "Änderungen werden in der Datei gespeichert …";
+"Updating portfolio" = "Portfolio wird aktualisiert";
+"Wait for the portfolio update to finish, then try again." = "Warte, bis das Portfolio aktualisiert ist, und versuche es dann erneut.";
 "Saved to linked file" = "In der verknüpften Datei gespeichert";
 "Changes kept on this device" = "Änderungen auf diesem Gerät gesichert";
 "Retry saving to linked file" = "Speichern in der verknüpften Datei wiederholen";

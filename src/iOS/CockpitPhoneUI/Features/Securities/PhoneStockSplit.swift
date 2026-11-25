@@ -47,7 +47,7 @@ struct PhoneStockSplit: View {
         }
         PhoneAction(title: L10n.text("Apply split"), symbol: "arrow.triangle.branch") { applying = true }
           .confirmationDialog(L10n.text("Record stock split"), isPresented: $applying, titleVisibility: .visible) {
-            Button(L10n.text("Apply split")) { apply(candidate) }
+            Button(L10n.text("Apply split")) { Task { await apply(candidate) } }
           }
       }
     }
@@ -69,8 +69,9 @@ struct PhoneStockSplit: View {
     } catch { model.error = error.localizedDescription }
   }
 
-  private func apply(_ candidate: Candidate) {
+  private func apply(_ candidate: Candidate) async {
     guard !hidden, input == candidate.input, model.session.requireCurrentDocument(candidate.stamp) else { return }
-    if model.session.saveDocument(candidate.preview.document, description: "Aktiensplit erfasst") { close() }
+    if await model.session.saveDocumentInBackground(candidate.preview.document,
+      description: "Aktiensplit erfasst", expected: candidate.stamp) { close() }
   }
 }

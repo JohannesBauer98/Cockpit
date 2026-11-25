@@ -139,8 +139,12 @@ struct PhoneBookingList: View {
         titleVisibility: .visible, presenting: deletion) { pending in
           Button(L10n.text("Delete"), role: .destructive) {
             guard !hidden else { return }
-            if model.bookings.deleteTransactions(pending.ids, expectedIdentity: pending.stamp.identity,
-              expectedRevision: pending.stamp.revision) { selection = []; selecting = false }
+            Task {
+              if await model.bookings.deleteTransactionsInBackground(pending.ids, expected: pending.stamp) {
+                selection = []
+                selecting = false
+              }
+            }
           }
         } message: { pending in
           Text(pending.counterpartCount == 0
@@ -509,8 +513,11 @@ struct PhoneBookingDetail: View {
       }.buttonStyle(.borderless).disabled(hidden)
         .confirmationDialog(L10n.text("Delete this transaction?"), isPresented: $deleting, titleVisibility: .visible) {
           Button(L10n.text("Delete transaction"), role: .destructive) {
-            if !hidden, let deletionStamp, model.session.requireCurrentDocument(deletionStamp),
-              model.bookings.deleteTransaction(id) { close() }
+            guard !hidden, let deletionStamp else { return }
+            Task {
+              if model.session.requireCurrentDocument(deletionStamp),
+                await model.bookings.deleteTransactionInBackground(id) { close() }
+            }
           }
         } message: {
           Text(L10n.text("Linked entries are deleted together. You can undo this change."))
@@ -581,6 +588,7 @@ struct PhoneBookingEditor: View {
   @State private var exDate: DividendExDateDraft
   @State private var trade: BookingTradeDraft
   @State private var prepared = false
+  @State private var saving = false
   @State private var showsAdditional: Bool
 
   init(original: PortfolioCore.Transaction?, stamp: DocumentStamp,
@@ -652,14 +660,14 @@ struct PhoneBookingEditor: View {
     } footer: {
       if !hidden {
         PhoneAction(title: L10n.text(copyDraft == nil ? "Save transaction" : "Save as New Transaction"),
-          symbol: "checkmark") { save() }
+          symbol: "checkmark") { Task { await save() } }
           .accessibilityIdentifier("phone.booking.save")
-          .disabled(incomplete)
+          .disabled(incomplete || saving)
         if original == nil && copyDraft == nil {
-          Button(L10n.text("Save & New")) { save(andNew: true) }
+          Button(L10n.text("Save & New")) { Task { await save(andNew: true) } }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(incomplete ? Color.secondary : PhoneTheme.accent(scheme))
-            .frame(minHeight: 44).disabled(incomplete)
+            .frame(minHeight: 44).disabled(incomplete || saving)
         }
       }
     }
@@ -824,13 +832,15 @@ struct PhoneBookingEditor: View {
     }
   }
 
-  private func save(andNew: Bool = false) {
-    guard !hidden, model.session.requireCurrentDocument(expected) else { return }
+  private func save(andNew: Bool = false) async {
+    guard !hidden, !saving, model.session.requireCurrentDocument(expected) else { return }
+    saving = true
+    defer { saving = false }
     do {
       if let copyDraft {
         let transaction = try copyDraft.transaction(ownerId: ownerID, type: type, date: date,
           time: time, amount: amount, note: note, in: model.document, stamp: model.stamp)
-        if model.bookings.saveTransaction(transaction) { close() }
+        if await model.bookings.saveTransactionInBackground(transaction) { close() }
         return
       }
       let booking = try BookingSettlementDraft(ownerType: isPortfolio ? "portfolio" : "account",
@@ -838,7 +848,7 @@ struct PhoneBookingEditor: View {
         shares: shares, securityId: security, note: note, peer: peer, target: targetOwner,
         targetAmount: targetAmount, fee: fee, tax: tax, foreignGross: foreignGross,
         exDate: exDate, trade: trade).prepare(in: model.document, original: original)
-      if model.bookings.saveTransaction(booking.transaction, peerAccountId: nonempty(peer),
+      if await model.bookings.saveTransactionInBackground(booking.transaction, peerAccountId: nonempty(peer),
         targetOwnerId: nonempty(targetOwner), targetAmount: booking.targetAmount) {
         if andNew {
           expected = model.stamp

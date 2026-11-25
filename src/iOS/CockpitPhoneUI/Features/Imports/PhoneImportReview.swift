@@ -170,6 +170,7 @@ struct PhoneImportReviewPage: View {
   @Environment(\.hidesFinancialValues) private var hidden
   let review: PhoneImportReview
   let close: () -> Void
+  @State private var committing = false
   @State private var selected: Set<String>
   @State private var includedDuplicates: Set<String> = []
   @State private var overwriteQuotes = false
@@ -284,17 +285,15 @@ struct PhoneImportReviewPage: View {
     } footer: {
       PhoneAction(title: available == 1 ? L10n.text("Import 1 transaction") : L10n.text("Import %@ transactions", String(available)),
         symbol: "tray.and.arrow.down") {
-        let applied: Bool
-        if case .positions(let preview) = review.source {
-          applied = model.imports.commitPositionCSV(preview, includingDuplicates: include,
-            expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
-        } else {
-          applied = model.imports.commitImport(result, includingDuplicates: include,
-            expectedRevision: review.expected.revision, expectedIdentity: review.expected.identity)
+        commit {
+          if case .positions(let preview) = review.source {
+            return await model.imports.commitPositionCSVInBackground(preview, includingDuplicates: include,
+              expected: review.expected)
+          }
+          return await model.imports.commitImportInBackground(result, includingDuplicates: include, expected: review.expected)
         }
-        if applied { close() }
       }.accessibilityIdentifier("phone.import.commit")
-        .disabled(hidden || available == 0 || !result.errors.isEmpty || model.stamp != review.expected)
+        .disabled(committing || hidden || available == 0 || !result.errors.isEmpty || model.stamp != review.expected)
     }
   }
 
@@ -360,9 +359,8 @@ struct PhoneImportReviewPage: View {
       }
     } footer: {
       PhoneAction(title: L10n.text("Import securities"), symbol: "tray.and.arrow.down") {
-        if model.imports.commitSecurityCSV(preview, expectedRevision: review.expected.revision,
-            expectedIdentity: review.expected.identity) { close() }
-      }.disabled(hidden || model.stamp != review.expected || !preview.errors.isEmpty
+        commit { await model.imports.commitSecurityCSVInBackground(preview, expected: review.expected) }
+      }.disabled(committing || hidden || model.stamp != review.expected || !preview.errors.isEmpty
         || (preview.created.isEmpty && preview.updates.isEmpty))
     }
   }
@@ -385,15 +383,26 @@ struct PhoneImportReviewPage: View {
         }
       } footer: {
         PhoneAction(title: L10n.text("Import quotes"), symbol: "tray.and.arrow.down") {
-          guard !hidden, model.session.requireCurrentDocument(review.expected) else { return }
-          if model.session.updateDocument("Quotes imported", statusMessage: nil, { document in
-            guard let index = document.securities.firstIndex(where: { $0.id == id }) else {
-              throw ViewInputError(L10n.text("The security is missing."))
+          commit {
+            guard !hidden, model.session.requireCurrentDocument(review.expected) else { return false }
+            return await model.session.updateDocumentInBackground("Quotes imported") { document in
+              guard let index = document.securities.firstIndex(where: { $0.id == id }) else {
+                throw ViewInputError(L10n.text("The security is missing."))
+              }
+              applyPriceCSV(candidates, to: &document.securities[index])
             }
-            applyPriceCSV(candidates, to: &document.securities[index])
-          }) { close() }
-        }.disabled(hidden || candidates.isEmpty || model.stamp != review.expected || !preview.errors.isEmpty)
+          }
+        }.disabled(committing || hidden || candidates.isEmpty || model.stamp != review.expected || !preview.errors.isEmpty)
       }
+    }
+  }
+
+  private func commit(_ action: @escaping @MainActor () async -> Bool) {
+    guard !committing else { return }
+    committing = true
+    Task {
+      defer { committing = false }
+      if await action() { close() }
     }
   }
 }

@@ -48,14 +48,6 @@ import UniformTypeIdentifiers
   func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
     model?.requireCurrentDocument(stamp) ?? false
   }
-  @discardableResult func commitReplacement(
-    _ replacement: PortfolioDocument, name: String, description: String,
-    expected: DocumentStamp
-  ) -> Bool {
-    model?.commitReplacement(replacement, name: name, description: description, expected: expected)
-      ?? false
-  }
-  func importXML(_ url: URL) { model?.importXML(url) }
   func exportXML(_ url: URL) { model?.exportXML(url) }
   private static func day(_ value: Date) -> String { ReportDate.day(value) }
   func confirmXMLReplacement(_ imported: PortfolioDocument, from url: URL) -> Bool {
@@ -135,7 +127,7 @@ import UniformTypeIdentifiers
     panel.allowsMultipleSelection = false
     panel.message = L10n.text("Choose a Portfolio Performance XML file")
     if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
-      importXML(url)
+      Task { await model?.importXMLInBackground(url, expected: stamp) }
     }
   }
   func chooseExport() {
@@ -180,15 +172,20 @@ import UniformTypeIdentifiers
       "Choose a Cockpit database backup. You can restore the current state with Undo."
     )
     if panel.runModal() == .OK, let url = panel.url {
-      do {
-        let restored = try PortfolioStore.readBackup(url)
-        guard
-          commitReplacement(
-            restored.document, name: restored.name,
-            description: "Datenbanksicherung wiederhergestellt", expected: stamp)
-        else { return }
-        status = L10n.text("Backup restored")
-      } catch { self.error = error.localizedDescription }
+      Task {
+        do {
+          let restored = try await Task.detached(priority: .userInitiated) {
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            return try PortfolioStore.readBackup(url)
+          }.value
+          guard await model?.commitReplacementInBackground(restored.document, name: restored.name,
+            description: "Datenbanksicherung wiederhergestellt", expected: stamp) == true else { return }
+          status = L10n.text("Backup restored")
+        } catch {
+          if documentStamp == stamp { self.error = error.localizedDescription }
+        }
+      }
     }
   }
 }

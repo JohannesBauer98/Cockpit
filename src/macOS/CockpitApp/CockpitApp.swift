@@ -73,10 +73,10 @@ private struct CockpitApp: App {
       }
       CommandGroup(after: .undoRedo) {
         Group {
-          Button(L10n.text("Undo Last Change"), action: model.undo).disabled(
-            !model.databaseReady || model.isOpeningDatabase || model.history.isEmpty)
-          Button(L10n.text("Redo Change"), action: model.redo).disabled(
-            !model.databaseReady || model.isOpeningDatabase || !model.redoAvailable)
+          Button(L10n.text("Undo Last Change")) { Task { await model.moveHistoryInBackground(redo: false) } }
+            .disabled(!model.databaseReady || model.isOpeningDatabase || model.isSavingPortfolio || model.history.isEmpty)
+          Button(L10n.text("Redo Change")) { Task { await model.moveHistoryInBackground(redo: true) } }
+            .disabled(!model.databaseReady || model.isOpeningDatabase || model.isSavingPortfolio || !model.redoAvailable)
         }
       }
       CommandGroup(after: .toolbar) {
@@ -166,8 +166,11 @@ private struct PortfolioWindowLifecycle: NSViewRepresentable {
   func updateNSView(_ nsView: LifecycleView, context: Context) {}
 
   final class LifecycleView: NSView, NSWindowDelegate {
+    private enum StartupPlacement { case pending, leavingRestoredFullScreen, placed }
+
     private weak var model: AppModel?
     private weak var trackedWindow: NSWindow?
+    private var startupPlacement = StartupPlacement.pending
     // SwiftUI still handles the window delegate callbacks that we do not intercept.
     nonisolated(unsafe) private weak var previousDelegate: (any NSWindowDelegate)?
 
@@ -189,13 +192,28 @@ private struct PortfolioWindowLifecycle: NSViewRepresentable {
       previousDelegate = window?.delegate
       window?.delegate = self
       if let window {
+        window.isRestorable = false
         keepContentBelowTitleBar(window)
         // SwiftUI installs the toolbar alongside the hosted view.
         DispatchQueue.main.async { [weak self, weak window] in
-          guard let window, self?.window === window else { return }
+          guard let self, let window, self.window === window else { return }
           keepContentBelowTitleBar(window)
+          placeStartupWindow(window)
         }
       }
+    }
+
+    private func placeStartupWindow(_ window: NSWindow) {
+      guard startupPlacement == .pending, window === trackedWindow, window.isVisible, window.isKeyWindow,
+        let screen = window.screen else { return }
+      if window.styleMask.contains(.fullScreen) {
+        // An older build may have left a saved full-screen window.
+        startupPlacement = .leavingRestoredFullScreen
+        window.toggleFullScreen(nil)
+        return
+      }
+      startupPlacement = .placed
+      window.setFrame(screen.visibleFrame, display: true)
     }
 
     override func responds(to selector: Selector!) -> Bool {
@@ -205,6 +223,22 @@ private struct PortfolioWindowLifecycle: NSViewRepresentable {
     override func forwardingTarget(for selector: Selector!) -> Any? {
       if let previousDelegate, previousDelegate.responds(to: selector) { return previousDelegate }
       return super.forwardingTarget(for: selector)
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+      previousDelegate?.windowDidBecomeKey?(notification)
+      guard let window = notification.object as? NSWindow else { return }
+      DispatchQueue.main.async { [weak self, weak window] in
+        if let window { self?.placeStartupWindow(window) }
+      }
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+      previousDelegate?.windowDidExitFullScreen?(notification)
+      guard startupPlacement == .leavingRestoredFullScreen, let window = notification.object as? NSWindow,
+        window === trackedWindow else { return }
+      startupPlacement = .pending
+      placeStartupWindow(window)
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {

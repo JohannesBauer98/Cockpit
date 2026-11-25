@@ -8,6 +8,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 package struct PositionCSVImportPanel: View {
+  @State private var committing = false
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
   @State private var session: Session?
@@ -234,18 +235,20 @@ package struct PositionCSVImportPanel: View {
         }
       }
       Button(L10n.text("Import purchases with account debits")) {
-        guard isCurrent else { return }
-        if model.commitPositionCSV(
-          preview, includingDuplicates: includedDuplicates,
-          expectedRevision: session.stamp.revision, expectedIdentity: session.stamp.identity)
-        {
-          self.session = nil
-          self.preview = nil
-          message = L10n.text("Holdings list imported.")
-        } else {
-          message = model.error
+        guard isCurrent, !committing else { return }
+        let duplicates = includedDuplicates
+        committing = true
+        Task {
+          defer { committing = false }
+          if await model.commitPositionCSVInBackground(preview, includingDuplicates: duplicates, expected: session.stamp) {
+            self.session = nil
+            self.preview = nil
+            message = L10n.text("Holdings list imported.")
+          } else {
+            message = model.error
+          }
         }
-      }.disabled(!isCurrent || !preview.errors.isEmpty || selection.transactions.isEmpty)
+      }.disabled(committing || !isCurrent || !preview.errors.isEmpty || selection.transactions.isEmpty)
         .accessibilityIdentifier("positionCSV.commit")
     }
   }

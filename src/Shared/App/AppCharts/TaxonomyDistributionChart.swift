@@ -165,6 +165,12 @@ package struct TaxonomyDistributionChart: View {
           )
           .frame(minHeight: chartAreaHeight)
         }
+        if !isTarget, !allocation.unassignedPositions.isEmpty {
+          Divider().padding(.vertical, 8)
+          TaxonomyUnassignedDisclosure(allocation: allocation,
+            hasDirectRootAssignments: !taxonomy.root.assignments.isEmpty)
+            .id(taxonomy.id)
+        }
       }
     } else {
       layout {
@@ -256,5 +262,75 @@ package struct TaxonomyDistributionChart: View {
     self.taxonomy = taxonomy
     self.isTarget = isTarget
     self.compact = compact
+  }
+}
+
+private struct TaxonomyUnassignedDisclosure: View {
+  let allocation: TaxonomyAllocation
+  let hasDirectRootAssignments: Bool
+  @Environment(\.previewsExpandedUnassignedPositions) private var previewsExpanded
+  @State private var expanded = false
+
+  private var share: Double? {
+    guard let value = WorkbenchFormat.decimal(allocation.unassignedValue),
+      let total = WorkbenchFormat.decimal(allocation.totalValue), total != 0 else { return nil }
+    return NSDecimalNumber(decimal: value / total * 100).doubleValue
+  }
+
+  var body: some View {
+    DisclosureGroup(isExpanded: $expanded) {
+      VStack(alignment: .leading, spacing: 8) {
+        if hasDirectRootAssignments {
+          Text(L10n.text("The chart also groups positions assigned directly to the top level under Other."))
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        ForEach(allocation.unassignedPositions) { position in
+          Divider()
+          positionRow(position)
+        }
+      }.padding(.top, 6)
+    } label: {
+      HStack(spacing: 8) {
+        Text(L10n.text("Unassigned Positions")).fontWeight(.semibold)
+        Spacer(minLength: 0)
+        if let share {
+          Text(WorkbenchFormat.percent(share)).monospacedDigit()
+            .fixedSize(horizontal: true, vertical: false)
+        }
+      }
+      .font(.subheadline)
+      .padding(.vertical, 4)
+    }
+    .accessibilityIdentifier("allocation.unassignedPositions")
+    .onAppear { if previewsExpanded { expanded = true } }
+  }
+
+  private func positionRow(_ position: UnassignedTaxonomyPosition) -> some View {
+    let type = L10n.text(position.kind == .account ? "Account" : "Security")
+    let percent = WorkbenchFormat.decimal(position.remainingWeight)
+      .map { NSDecimalNumber(decimal: $0 / 100).doubleValue }
+    return HStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: 3) {
+        Text(position.name).font(.subheadline)
+        Text(L10n.text("%@ · %@ unassigned", type, WorkbenchFormat.percent(percent)))
+          .font(.caption).foregroundStyle(.secondary)
+      }
+      Spacer(minLength: 0)
+      Text(WorkbenchFormat.money(position.value, allocation.currency))
+        .font(.subheadline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("allocation.unassigned.\(position.id)")
+  }
+}
+
+private enum ExpandedUnassignedPositionsPreview: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  package var previewsExpandedUnassignedPositions: Bool {
+    get { self[ExpandedUnassignedPositionsPreview.self] }
+    set { self[ExpandedUnassignedPositionsPreview.self] = newValue }
   }
 }

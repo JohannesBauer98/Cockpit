@@ -64,6 +64,8 @@ Before implementation, identify the applicable patterns and the expected user-vi
 
 - **Transaction entry:** Use DesignSystem's `BookingEditorLayout`, `BookingCard`, and `BookingField` for a compact cash sheet and a wider trade sheet with details and settlement side by side. Put the optional time beside the date and the note below the main fields. Keep validation and the Cancel/Save footer visible while scrolling. `Save & New` is available for new entries and advances the draft's document stamp only after a successful commit. Preserve existing statement amounts unless the user enables calculation from price. Use `FinancialValue` for summaries and suppress all inputs while privacy mode is active.
 - **Investment plan editor:** On Mac, reuse the transaction editor's sheet, cards, and fields. Put the plan name, transaction type, and destinations on the left, with the start, interval, and amounts on the right. Keep the note and automatic generation below the cards and Cancel/Save in the fixed footer. On iPhone, keep the existing vertically grouped task form so the same fields and actions fit a touch screen.
+- **Classification editor:** On Mac, use the native [category list](../../src/macOS/CockpitApp/Features/Allocation/Views/TaxonomyCategoryList.swift) so a drag can start anywhere on a movable row. Use native insertion feedback for row edges and highlight the row for nesting. Provide the shared [move actions](../../src/Shared/App/AppPresentation/Allocation/TaxonomyCategoryMoveActions.swift) on both platforms. While saving, keep the draft mounted, show indeterminate progress, and disable competing editor actions. Preserve the draft when saving fails so the user can correct it or retry.
+- **Classification levels and coverage:** Keep the Create Main Category action available regardless of selection. Create subcategories under the selected main category or branch. In the current distribution, show a disclosure for unassigned positions with each position's unassigned share and its value in the report currency. Keep the disclosure behind the financial privacy gate.
 - **Searchable selection:** On Mac use [SelectionPopover](../../src/macOS/CockpitApp/DesignSystem/SelectionPopover.swift) and its rows for journal scope, reporting scope and assignment selection. Keep full names and disambiguation in the popover. Single choices apply immediately and show a check; multi-selection shows checkboxes, a count and an explicit confirmation. Keep the owning feature's options, eligibility and selection behavior.
 
 - **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
@@ -73,6 +75,10 @@ Before implementation, identify the applicable patterns and the expected user-vi
 - **Opening a portfolio:** Read SQLite in the background. While it loads, show an indeterminate progress indicator and “Opening portfolio…” without exposing the file path. Keep the current screen mounted and prevent duplicate opens. On success show the new portfolio; on failure return to the previous screen with an error.
 
 ### macOS workbenches
+
+When the main window first becomes active on launch, size it to the usable
+area of its display. Keep the standard window controls and allow manual
+resizing and full screen during the session.
 
 Clip shared `Panel` content to its rounded outline before drawing the border.
 Native table backgrounds should end at that outline when a table fills the panel.
@@ -89,6 +95,8 @@ the minimum primary width from the table columns and use a fixed primary
 width only for navigation. Narrow windows stack the same child views, keeping
 editor state and tasks alive. Bound scrolling inspectors so long content does
 not hide the table or confirmation actions.
+In the Mac account group report, align the chart and members panels to the
+same height when side by side. Keep each panel's natural height when stacked.
 
 The securities directory stays full width when selecting rows; open the separate
 security detail through the row menu or primary table action. In the Mac security
@@ -195,6 +203,9 @@ Keep Overview, Performance, Securities and More in the bottom navigation.
 Fade scrolling content into the canvas under the glass tab bar to keep its
 labels readable.
 Keep tab captions close to their icons and preserve full button hit targets.
+Show portfolio writes in the compact banner below the iPhone header and in the
+Mac status bar. Leave the current view available during a write. The progress
+indicator is indeterminate and follows the local save and linked-file write.
 Use `PhoneControlMetrics` across routed pages and task layouts for compact
 vertical spacing. Custom buttons, tabs and switchers use a 44-point minimum
 touch target with a typical 36-point visual surface at standard text sizes.

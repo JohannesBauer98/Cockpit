@@ -22,6 +22,23 @@ let shortDoc=PortfolioDocument(securities:[Security(id:"shortS",name:"Short",cur
 let shortOpen=try calculateOverview(shortDoc,options:OverviewOptions(date:"2024-06-30",from:"2023-12-31"));try require(shortOpen.holdings.first?.shares=="-10" && shortOpen.holdings.first?.value=="-1000" && shortOpen.holdings.first?.costBasis=="0" && shortOpen.invested=="0" && shortOpen.holdings.first?.gain=="-1000","PP open short valuation")
 let calendarChecks=try isMarketHoliday("2025-12-31",calendar:"de") && isMarketHoliday("2025-01-09",calendar:"nyse") && isMarketHoliday("2024-03-29",calendar:"nyse") && !isMarketHoliday("2025-12-24",calendar:"TARGET2") && !isMarketHoliday("2024-04-01",calendar:"minimum");try require(calendarChecks,"PP calendar variants")
 var allocationDoc=doc;allocationDoc.taxonomies=[Taxonomy(id:"tax",name:"All",root:Classification(id:"root",name:"All",children:[Classification(id:"equity",name:"Aktien",weight:"6000",assignments:[ClassificationAssignment(vehicleId:"s",weight:"10000")]),Classification(id:"cash",name:"Cash",weight:"4000",assignments:[ClassificationAssignment(vehicleId:"a",weight:"10000")])]))];let allocation=try calculateTaxonomyAllocation(allocationDoc,taxonomyId:"tax",options:OverviewOptions(date:"2025-06-30",from:"2024-12-31"));try require(allocation.items.first(where:{$0.categoryId=="equity"})?.actualValue=="938.44" && allocation.items.first(where:{$0.categoryId=="equity"})?.targetValue=="1346.73" && allocation.items.first(where:{$0.categoryId=="cash"})?.difference=="408.29","target allocation math")
+var uncovered = allocationDoc
+uncovered.taxonomies[0].root.children[0].assignments[0].weight = "7500"
+uncovered.taxonomies[0].root.children[1].assignments.removeAll()
+let uncoveredReport = try calculateTaxonomyAllocation(uncovered, taxonomyId: "tax", options: .init(date: "2025-06-30"))
+let unassignedCash = uncoveredReport.unassignedPositions.first { $0.id == "a" }
+let unassignedSecurity = uncoveredReport.unassignedPositions.first { $0.id == "s" }
+try require(unassignedCash?.kind == .account && unassignedCash?.remainingWeight == "10000"
+  && unassignedCash?.value == "1306.11" && unassignedSecurity?.kind == .security
+  && unassignedSecurity?.remainingWeight == "2500" && unassignedSecurity?.value == "234.61"
+  && uncoveredReport.unassignedValue == "1540.72", "Allocation details include fully unassigned cash and the unassigned part of a holding")
+let cashOnlyUncovered = try calculateTaxonomyAllocation(uncovered, taxonomyId: "tax",
+  options: .init(date: "2025-06-30", accountId: "a"))
+try require(cashOnlyUncovered.unassignedPositions.map(\.id) == ["a"], "Unassigned positions honor the selected reporting scope")
+uncovered.taxonomies[0].root.assignments = [ClassificationAssignment(vehicleId: "a", weight: "10000")]
+let coveredAtRoot = try calculateTaxonomyAllocation(uncovered, taxonomyId: "tax", options: .init(date: "2025-06-30"))
+try require(coveredAtRoot.unassignedPositions.map(\.id) == ["s"] && coveredAtRoot.unassignedValue == "234.61",
+  "An asset assigned directly to the root is covered even when it has no top-level chart slice")
 var noQuote=doc;noQuote.securities[0].prices=[];let noQuoteOverview=try calculateOverview(noQuote,options:OverviewOptions(date:"2025-01-02",from:"2024-12-31"));try require(noQuoteOverview.holdings.first?.price=="100" && noQuoteOverview.holdings.first?.value=="1000","PP transaction price fallback")
 let averageDoc=PortfolioDocument(securities:[Security(id:"avgS",name:"A",currency:"EUR",prices:[Price(date:"2024-01-01",value:"15")])],accounts:[Account(id:"avgA",name:"A",currency:"EUR")],portfolios:[Portfolio(id:"avgP",name:"P",referenceAccountId:"avgA")],transactions:[Transaction(id:"ad",ownerType:"account",ownerId:"avgA",type:"DEPOSIT",date:"2024-01-01T00:00",amount:"1000",currency:"EUR",shares:"0"),Transaction(id:"ab1",ownerType:"account",ownerId:"avgA",type:"BUY",date:"2024-01-02T00:00",amount:"100",currency:"EUR",shares:"0"),Transaction(id:"ab2",ownerType:"account",ownerId:"avgA",type:"BUY",date:"2024-01-03T00:00",amount:"120",currency:"EUR",shares:"0"),Transaction(id:"as",ownerType:"account",ownerId:"avgA",type:"SELL",date:"2024-01-04T00:00",amount:"75",currency:"EUR",shares:"0"),Transaction(id:"pb1",ownerType:"portfolio",ownerId:"avgP",type:"BUY",date:"2024-01-02T00:00",amount:"100",currency:"EUR",shares:"10",securityId:"avgS"),Transaction(id:"pb2",ownerType:"portfolio",ownerId:"avgP",type:"BUY",date:"2024-01-03T00:00",amount:"120",currency:"EUR",shares:"10",securityId:"avgS"),Transaction(id:"ps",ownerType:"portfolio",ownerId:"avgP",type:"SELL",date:"2024-01-04T00:00",amount:"75",currency:"EUR",shares:"5",securityId:"avgS")]);let avg=try calculateAttribution(averageDoc,options:OverviewOptions(date:"2024-01-10",from:"2023-12-31",costMethod:"movingAverage"));try require(avg.realizedGain=="20" && avg.unrealizedGain=="60","PP moving-average attribution")
 var malformed=doc;malformed.transactions[0].amount="123junk";var rejectedMalformed=false;do{_ = try calculateOverview(malformed,options:OverviewOptions(date:"2025-06-30",from:"2024-12-31"))}catch{rejectedMalformed=true};var duplicated=doc;duplicated.accounts.append(duplicated.accounts[0]);var rejectedDuplicate=false;do{_ = try calculateOverview(duplicated,options:OverviewOptions(date:"2025-06-30",from:"2024-12-31"))}catch{rejectedDuplicate=true};try require(rejectedMalformed && rejectedDuplicate,"invalid financial input rejected")
@@ -756,7 +773,7 @@ for golden in interestFeeGolden.cases {
   let baseline = try calculateOverview(withoutFee, options: options)
   try require(result.irr == baseline.irr && result.twr == baseline.twr && result.timeline.map(\.invested) == baseline.timeline.map(\.invested), "interest fee chart fix preserves performance/IRR/TWR \(golden.scope)")
 }
-return 938
+return 941
 }
 
 struct CoreCheckSuite: CheckSuite {

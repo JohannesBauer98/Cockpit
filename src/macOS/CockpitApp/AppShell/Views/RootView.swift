@@ -31,6 +31,7 @@ struct RootView: View {
   @Binding var hidesFinancialValues: Bool
   private let showsEmptyWorkbench: Bool
   private let screenshotQuoteWarnings: Bool
+  private let previewWritePhase: PortfolioWritePhase?
   @State private var editor: NativeEditorPresentation?
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
@@ -81,7 +82,7 @@ struct RootView: View {
     screenshotDashboardChartSettings: Bool = false, screenshotDashboardLibrary: Bool = false,
     screenshotTradeSelection: Bool = false, screenshotPlanPreviewThrough: Date? = nil,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
-    screenshotSecuritiesHoldings: Bool = false
+    screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
@@ -99,6 +100,7 @@ struct RootView: View {
     self.screenshotPlanPreviewThrough = screenshotPlanPreviewThrough
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
+    self.previewWritePhase = previewWritePhase
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
@@ -455,7 +457,8 @@ struct RootView: View {
   }
 
   private var statusBar: some View {
-    VStack(spacing: 0) {
+    let writePhase = previewWritePhase ?? model.portfolioWritePhase
+    return VStack(spacing: 0) {
       Divider()
       HStack(spacing: 7) {
         Circle().fill(model.databaseReady ? WorkbenchStyle.teal : Color.secondary)
@@ -463,12 +466,21 @@ struct RootView: View {
         Text(model.databaseReady ? model.projectName : L10n.text("No database open"))
           .fontWeight(.medium).lineLimit(1)
         Spacer(minLength: 8)
-        if model.quoteUpdating {
+        if let phase = writePhase {
+          HStack(spacing: 5) {
+            ProgressView().controlSize(.mini).accessibilityHidden(true)
+            Text(phase.detail).lineLimit(1)
+          }
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(phase.title)
+          .accessibilityValue(phase.detail)
+          .accessibilityIdentifier("mac.portfolio.write-status")
+        } else if model.quoteUpdating {
           ProgressView().controlSize(.mini)
           Text(L10n.text("Fetching quotes"))
         } else if model.busy { ProgressView().controlSize(.mini) }
         if model.databaseReady {
-          if let linkedStatus = model.linkedFileStatus {
+          if let linkedStatus = model.linkedFileStatus, writePhase == nil {
             Label(linkedStatus, systemImage: "icloud").lineLimit(1)
             if model.canRetryLinkedWrite {
               Button(L10n.text("Retry saving to linked file")) { model.retryLinkedWrite() }
@@ -477,7 +489,7 @@ struct RootView: View {
           }
           if hidesFinancialValues {
             Text(FinancialVisibility.hiddenLabel).lineLimit(1)
-          } else if model.linkedFileStatus == nil {
+          } else if model.linkedFileStatus == nil, writePhase == nil {
             Text(model.status.isEmpty ? L10n.text("Saved locally") : model.status).lineLimit(1)
           }
         }

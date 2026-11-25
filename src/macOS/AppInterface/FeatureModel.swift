@@ -37,6 +37,12 @@ import PortfolioPersistence
   }
   package var readLinkedFileStatus: (() -> String?)?
   package var linkedFileStatus: String? { readLinkedFileStatus?() }
+  package var readPortfolioWritePhase: (() -> PortfolioWritePhase?)?
+  package var portfolioWritePhase: PortfolioWritePhase? { readPortfolioWritePhase?() }
+  package var isSavingPortfolio: Bool {
+    if case .saving? = portfolioWritePhase { return true }
+    return false
+  }
   package var readCanRetryLinkedWrite: (() -> Bool)?
   package var canRetryLinkedWrite: Bool { readCanRetryLinkedWrite?() ?? false }
   package var handleRetryLinkedWrite: (() -> Void)?
@@ -267,6 +273,12 @@ import PortfolioPersistence
   @discardableResult package func saveDocument(
     _ updated: PortfolioDocument, description: String = "Änderung", statusMessage: String? = nil
   ) -> Bool { handleSaveDocument?(updated, description, statusMessage) ?? false }
+  package var handleSaveDocumentInBackground: ((PortfolioDocument, String, String?, DocumentStamp) async -> Bool)?
+  @discardableResult package func saveDocumentInBackground(
+    _ updated: PortfolioDocument, description: String, statusMessage: String? = nil, expected: DocumentStamp
+  ) async -> Bool {
+    await handleSaveDocumentInBackground?(updated, description, statusMessage, expected) ?? false
+  }
   package var handleUpdateDocument:
     ((String, String?, (inout PortfolioDocument) throws -> Void) -> Bool)?
   @discardableResult package func updateDocument(
@@ -279,6 +291,14 @@ import PortfolioPersistence
   }
   package var handleSaveTransaction:
     ((PortfolioCore.Transaction, String?, String?, String?) -> Bool)?
+  package var handleSaveTransactionInBackground:
+    ((PortfolioCore.Transaction, String?, String?, String?) async -> Bool)?
+  package func saveTransactionInBackground(
+    _ transaction: PortfolioCore.Transaction, peerAccountId: String? = nil,
+    targetOwnerId: String? = nil, targetAmount: String? = nil
+  ) async -> Bool {
+    await handleSaveTransactionInBackground?(transaction, peerAccountId, targetOwnerId, targetAmount) ?? false
+  }
   @discardableResult package func saveTransaction(
     _ transaction: PortfolioCore.Transaction, peerAccountId: String? = nil,
     targetOwnerId: String? = nil, targetAmount: String? = nil
@@ -286,6 +306,10 @@ import PortfolioPersistence
     handleSaveTransaction?(transaction, peerAccountId, targetOwnerId, targetAmount) ?? false
   }
   package var handleDeleteTransaction: ((String) -> Bool)?
+  package var handleDeleteTransactionInBackground: ((String) async -> Bool)?
+  package func deleteTransactionInBackground(_ id: String) async -> Bool {
+    await handleDeleteTransactionInBackground?(id) ?? false
+  }
   @discardableResult package func deleteTransaction(_ id: String) -> Bool {
     handleDeleteTransaction?(id) ?? false
   }
@@ -294,6 +318,10 @@ import PortfolioPersistence
     _ preview: DeliveryReversalPreview, expected: DocumentStamp
   ) -> Bool { handleCommitDeliveryReversal?(preview, expected) ?? false }
   package var handleDeleteTransactions: ((Set<String>, UUID, Int64) -> Bool)?
+  package var handleDeleteTransactionsInBackground: ((Set<String>, DocumentStamp) async -> Bool)?
+  package func deleteTransactionsInBackground(_ ids: Set<String>, expected: DocumentStamp) async -> Bool {
+    await handleDeleteTransactionsInBackground?(ids, expected) ?? false
+  }
   @discardableResult package func deleteTransactions(
     _ ids: Set<String>, expectedIdentity: UUID, expectedRevision: Int64
   ) -> Bool { handleDeleteTransactions?(ids, expectedIdentity, expectedRevision) ?? false }
@@ -301,6 +329,8 @@ import PortfolioPersistence
   package func undo() { handleUndo?() }
   package var handleRedo: (() -> Void)?
   package func redo() { handleRedo?() }
+  package var handleMoveHistoryInBackground: ((Bool) async -> Void)?
+  package func moveHistoryInBackground(redo: Bool) async { await handleMoveHistoryInBackground?(redo) }
   package var handleRequireCurrentDocument: ((DocumentStamp) -> Bool)?
   package func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
     handleRequireCurrentDocument?(stamp) ?? false
@@ -310,8 +340,18 @@ import PortfolioPersistence
     _ replacement: PortfolioDocument, name: String, description: String,
     expected: DocumentStamp
   ) -> Bool { handleCommitReplacement?(replacement, name, description, expected) ?? false }
+  package var handleCommitReplacementInBackground: ((PortfolioDocument, String, String, DocumentStamp) async -> Bool)?
+  @discardableResult package func commitReplacementInBackground(
+    _ replacement: PortfolioDocument, name: String, description: String, expected: DocumentStamp
+  ) async -> Bool {
+    await handleCommitReplacementInBackground?(replacement, name, description, expected) ?? false
+  }
   package var handleImportXML: ((URL) -> Void)?
   package func importXML(_ url: URL) { handleImportXML?(url) }
+  package var handleImportXMLInBackground: ((URL, DocumentStamp) async -> Void)?
+  package func importXMLInBackground(_ url: URL, expected: DocumentStamp) async {
+    await handleImportXMLInBackground?(url, expected)
+  }
   package var handleExportXML: ((URL) -> Void)?
   package func exportXML(_ url: URL) { handleExportXML?(url) }
   package var handleChooseImport: (() -> Void)?
@@ -366,10 +406,20 @@ import PortfolioPersistence
     handleDuplicateImportIds?(preview) ?? []
   }
   package var handleCommitSecurityCSV: ((SecurityCSVPreview, Int64, UUID) -> Bool)?
+  package var handleCommitSecurityCSVInBackground: ((SecurityCSVPreview, DocumentStamp) async -> Bool)?
+  package func commitSecurityCSVInBackground(_ preview: SecurityCSVPreview, expected: DocumentStamp) async -> Bool {
+    await handleCommitSecurityCSVInBackground?(preview, expected) ?? false
+  }
   @discardableResult package func commitSecurityCSV(
     _ preview: SecurityCSVPreview, expectedRevision: Int64, expectedIdentity: UUID
   ) -> Bool { handleCommitSecurityCSV?(preview, expectedRevision, expectedIdentity) ?? false }
   package var handleCommitPositionCSV: ((PositionCSVPreview, Set<String>, Int64, UUID) -> Bool)?
+  package var handleCommitPositionCSVInBackground: ((PositionCSVPreview, Set<String>, DocumentStamp) async -> Bool)?
+  package func commitPositionCSVInBackground(
+    _ preview: PositionCSVPreview, includingDuplicates: Set<String>, expected: DocumentStamp
+  ) async -> Bool {
+    await handleCommitPositionCSVInBackground?(preview, includingDuplicates, expected) ?? false
+  }
   @discardableResult package func commitPositionCSV(
     _ preview: PositionCSVPreview, includingDuplicates: Set<String> = [], expectedRevision: Int64,
     expectedIdentity: UUID
@@ -378,6 +428,12 @@ import PortfolioPersistence
       ?? false
   }
   package var handleCommitImport: ((ImportPreview, Set<String>, Int64, UUID) -> Bool)?
+  package var handleCommitImportInBackground: ((ImportPreview, Set<String>, DocumentStamp) async -> Bool)?
+  package func commitImportInBackground(
+    _ preview: ImportPreview, includingDuplicates: Set<String>, expected: DocumentStamp
+  ) async -> Bool {
+    await handleCommitImportInBackground?(preview, includingDuplicates, expected) ?? false
+  }
   @discardableResult package func commitImport(
     _ preview: ImportPreview, includingDuplicates: Set<String> = [], expectedRevision: Int64,
     expectedIdentity: UUID

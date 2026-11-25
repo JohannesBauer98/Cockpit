@@ -54,6 +54,7 @@ package struct PriceCSVSheet: View {
   @State private var decimalSeparator = ""
   @State private var replace = false
   @State private var loading = false
+  @State private var committing = false
   @State private var document: DocumentStamp?
   @State private var preview: PriceCSVPreview?
   @State private var error: String?
@@ -147,7 +148,8 @@ package struct PriceCSVSheet: View {
         }
         Spacer()
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button(L10n.text("Import quotes"), action: commit).cockpitProminentButtonStyle()
+        Button(L10n.text("Import quotes")) { Task { await commit() } }.cockpitProminentButtonStyle()
+          .disabled(committing)
           .keyboardShortcut(
             .defaultAction
           )
@@ -249,16 +251,19 @@ package struct PriceCSVSheet: View {
     }
   }
 
-  private func commit() {
-    guard let preview, preview.errors.isEmpty, document == DocumentStamp(model)
+  private func commit() async {
+    guard !committing, let preview, preview.errors.isEmpty, document == DocumentStamp(model)
     else { return }
     let candidates = rows.filter { $0.status == .new || (replace && $0.status == .changed) }.map(
       \.price)
     guard !candidates.isEmpty else { return }
-    if model.updateDocument(
+    let id = securityId
+    committing = true
+    defer { committing = false }
+    if await model.updateDocumentInBackground(
       "\(candidates.count) Kurse importiert",
       { document in
-        guard let index = document.securities.firstIndex(where: { $0.id == securityId }) else {
+        guard let index = document.securities.firstIndex(where: { $0.id == id }) else {
           throw ViewInputError(L10n.text("The security is missing."))
         }
         applyPriceCSV(candidates, to: &document.securities[index])

@@ -1,6 +1,7 @@
 import AppContracts
 import Combine
 import Foundation
+import os
 import PortfolioCore
 import PortfolioIO
 import PortfolioPersistence
@@ -39,8 +40,16 @@ import PortfolioPersistence
   private var store: PortfolioStore?
   private var linkedFile: LinkedPortfolioFile?
   private var linkedWrite: Task<Void, Never>?
+  private let saveQueue = DispatchQueue(label: "Cockpit.PortfolioSave", qos: .userInitiated)
+  @Published package private(set) var isSavingPortfolio = false
+  @Published private var isPublishingLinkedFile = false
   @Published package private(set) var isOpeningDatabase = false
   @Published package private(set) var linkedFileStatus: String?
+  package var portfolioWritePhase: PortfolioWritePhase? {
+    if isSavingPortfolio { return .saving }
+    if isPublishingLinkedFile { return .publishing }
+    return nil
+  }
   private var revision: Int64 = 0
   package var pendingImportDrafts: Set<UUID> = []
   package var documentRevision: Int64 { revision }
@@ -65,7 +74,7 @@ import PortfolioPersistence
     let recoveries = LinkedPortfolioFile.recoveries(in: dataDirectory)
     recentPortfolios = recoveries + saved.filter { entry in !recoveries.contains { $0.url == entry.url } }
   }
-  fileprivate struct LoadedPortfolio {
+  fileprivate struct LoadedPortfolio: Sendable {
     let document: PortfolioDocument
     let info: StoreInfo
     let history: [HistoryEntry]
@@ -115,6 +124,7 @@ import PortfolioPersistence
   package func startPlanClock() { model?.startPlanClock() }
   package func stopPlanClock() { model?.stopPlanClock() }
   package func requireLinkedWriteFinished() -> Bool {
+    guard requireLocalSaveFinished() else { return false }
     guard linkedWrite == nil else {
       error = L10n.text("Wait for the linked file to finish saving before closing or switching portfolios.")
       return false
@@ -130,7 +140,7 @@ import PortfolioPersistence
   package func saveMarketDataActivity() { model?.saveMarketDataActivity() }
   package func runDuePlans() { model?.runDuePlans() }
   package func prepareBackup() -> DatabaseBackupRequest? {
-    guard databaseReady, let store else { return nil }
+    guard databaseReady, let store, requireLocalSaveFinished() else { return nil }
     let linkedSource = linkedFile?.source
     return DatabaseBackupRequest { destination in
       if let linkedSource, PortfolioStore.refersToSameFile(linkedSource, destination) {
@@ -145,9 +155,9 @@ import PortfolioPersistence
     model?.cancelDocumentOperations?()
   }
   private func apply(_ loaded: LoadedPortfolio) {
+    revision = loaded.info.revision
     document = loaded.document
     if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
-    revision = loaded.info.revision
     projectName = loaded.info.name
     history = loaded.history
     redoAvailable = loaded.canRedo
@@ -236,7 +246,7 @@ import PortfolioPersistence
   private func markLinkedWrite() throws { try linkedFile?.markPending() }
 
   package var canRetryLinkedWrite: Bool {
-    linkedWrite == nil && linkedFile?.hasPendingChanges == true
+    !isSavingPortfolio && linkedWrite == nil && linkedFile?.hasPendingChanges == true
   }
 
   package func retryLinkedWrite() {
@@ -245,20 +255,32 @@ import PortfolioPersistence
   }
 
   private func queueLinkedWrite() {
-    guard linkedFile?.hasPendingChanges == true, linkedWrite == nil else { return }
+    guard canRetryLinkedWrite else { return }
+    isPublishingLinkedFile = true
     linkedFileStatus = L10n.text("Saving to linked file…")
     linkedWrite = Task {
-      defer { linkedWrite = nil }
+      defer {
+        linkedWrite = nil
+        isPublishingLinkedFile = false
+      }
       while let link = linkedFile {
         let savedRevision = revision
         do {
-          let updated = try await Task.detached(priority: .utility) { try link.publish() }.value
+          let updated = try await Task.detached(priority: .utility) {
+            let signposter = OSSignposter(subsystem: "Cockpit", category: "Portfolio Persistence")
+            let interval = signposter.beginInterval("Publish Linked Portfolio")
+            defer { signposter.endInterval("Publish Linked Portfolio", interval) }
+            return try link.publish()
+          }.value
           guard linkedFile?.workingFile == link.workingFile else { return }
           linkedFile = updated
           if let index = recentPortfolios.firstIndex(where: { $0.url == activeDatabaseURL }) {
             recentPortfolios[index].linkedBookmark = updated.bookmark
             saveRecentPortfolios()
           }
+          // The local transaction can already have committed before its result reaches the UI.
+          // Leave its recovery marker in place until that save publishes its new revision.
+          if isSavingPortfolio { return }
           if revision == savedRevision {
             try updated.clearPending()
             recentPortfolios.removeAll { $0.url == updated.workingFile }
@@ -330,6 +352,7 @@ import PortfolioPersistence
     endDatabaseSession()
   }
   package func endDatabaseSession() {
+    guard requireLocalSaveFinished() else { return }
     databaseReady = false
     cancelDocumentWork()
     stopPlanClock()
@@ -428,16 +451,10 @@ import PortfolioPersistence
     } catch { self.error = error.localizedDescription }
   }
   @discardableResult package func reload() -> Bool {
-    guard let store else { return false }
+    guard let store, requireLocalSaveFinished() else { return false }
     do {
       apply(try LoadedPortfolio(store: store))
-      if let index = recentPortfolios.firstIndex(where: { $0.url == activeDatabaseURL }
-      ),
-        recentPortfolios[index].name != projectName
-      {
-        recentPortfolios[index].name = projectName
-        saveRecentPortfolios()
-      }
+      updateRecentPortfolioName()
       return true
     } catch {
       endDatabaseSession()
@@ -445,45 +462,155 @@ import PortfolioPersistence
       return false
     }
   }
+
+  private func updateRecentPortfolioName() {
+    if let index = recentPortfolios.firstIndex(where: { $0.url == activeDatabaseURL }),
+      recentPortfolios[index].name != projectName {
+      recentPortfolios[index].name = projectName
+      saveRecentPortfolios()
+    }
+  }
   @discardableResult package func saveDocument(
     _ updated: PortfolioDocument, description: String = "Änderung", statusMessage: String? = nil
   ) -> Bool {
+    guard requireLocalSaveFinished() else { return false }
     guard databaseReady, let store else {
       error = L10n.text("The database is unavailable.")
       return false
     }
-    let savedRevision: Int64
     do {
-      try LedgerCommands.validate(updated)
-      try validatePortfolioGroupReferences(updated)
-      try validateChartProfileReferences(updated)
-      savedRevision = try store.save(
-        updated, name: projectName, description: description, expectedRevision: revision,
-        beforeWrite: markLinkedWrite)
+      let saved = try Self.persistChange(updated, name: projectName, description: description,
+        expectedRevision: revision, store: store, linkedFile: linkedFile, replacesDocument: false)
+      applySavedChange(saved, statusMessage: statusMessage ?? L10n.legacyText(description))
+      if saved != nil { queueLinkedWrite() }
+      return true
     } catch {
       self.error = error.localizedDescription
       return false
     }
-    error = nil
-    status = statusMessage ?? L10n.legacyText(description)
-    guard savedRevision != revision else { return true }
-    document = updated
-    revision = savedRevision
-    queueLinkedWrite()
+  }
+
+  @discardableResult package func saveDocumentInBackground(
+    _ updated: PortfolioDocument, description: String, statusMessage: String? = nil, expected: DocumentStamp
+  ) async -> Bool {
+    await persistInBackground(updated, name: projectName, description: description,
+      statusMessage: statusMessage, expected: expected, replacesDocument: false)
+  }
+
+  @discardableResult package func commitReplacementInBackground(
+    _ updated: PortfolioDocument, name: String, description: String, expected: DocumentStamp
+  ) async -> Bool {
+    guard requireLinkedWriteFinished() else { return false }
+    return await persistInBackground(updated, name: name, description: description,
+      statusMessage: nil, expected: expected, replacesDocument: true)
+  }
+
+  private func requireLocalSaveFinished() -> Bool {
+    guard !isSavingPortfolio else {
+      error = L10n.text("Wait for the portfolio update to finish, then try again.")
+      return false
+    }
+    return true
+  }
+
+  private struct SavedChange: Sendable {
+    let document: PortfolioDocument
+    let name: String
+    let revision: Int64
+    let history: [HistoryEntry]
+    let canRedo: Bool
+    let historyError: String?
+    let replacesDocument: Bool
+  }
+
+  private nonisolated static func persistChange(
+    _ updated: PortfolioDocument, name: String, description: String, expectedRevision: Int64,
+    store: PortfolioStore, linkedFile: LinkedPortfolioFile?, replacesDocument: Bool
+  ) throws -> SavedChange? {
+    let signposter = OSSignposter(subsystem: "Cockpit", category: "Portfolio Persistence")
+    let interval = signposter.beginInterval("Save Portfolio")
+    defer { signposter.endInterval("Save Portfolio", interval) }
+    try validatePortfolioGroupReferences(updated)
+    try validateChartProfileReferences(updated)
+    let displayed = replacesDocument ? try hydrateLegacyMetadata(updated) : updated
+    let savedRevision = try store.save(updated, name: name, description: description,
+      expectedRevision: expectedRevision, beforeWrite: { try linkedFile?.markPending() })
+    guard savedRevision != expectedRevision else { return nil }
     do {
-      history = try store.history()
-      redoAvailable = try store.canRedo()
+      return SavedChange(document: displayed, name: name, revision: savedRevision,
+        history: try store.history(), canRedo: try store.canRedo(), historyError: nil,
+        replacesDocument: replacesDocument)
     } catch {
       // The transaction has committed. A later history read must not report the save as failed.
-      history = []
-      redoAvailable = false
+      return SavedChange(document: displayed, name: name, revision: savedRevision,
+        history: [], canRedo: false, historyError: error.localizedDescription, replacesDocument: replacesDocument)
+    }
+  }
+
+  private func persistInBackground(
+    _ updated: PortfolioDocument, name: String, description: String, statusMessage: String?,
+    expected: DocumentStamp, replacesDocument: Bool
+  ) async -> Bool {
+    guard !Task.isCancelled, requireLocalSaveFinished(), requireCurrentDocument(expected), let store else { return false }
+    let url = store.url
+    let link = linkedFile
+    isSavingPortfolio = true
+    defer {
+      isSavingPortfolio = false
+      queueLinkedWrite()
+    }
+    do {
+      // The worker owns a separate SQLite connection. The session's connection and
+      // its row cache stay on the main actor for legacy synchronous callers.
+      let saved = try await writeOnSaveQueue(url) { store in
+        try Self.persistChange(updated, name: name, description: description,
+          expectedRevision: expected.revision, store: store, linkedFile: link, replacesDocument: replacesDocument)
+      }
+      guard documentIdentity == expected.identity else { return false }
+      // A committed transaction must also update the session if its caller was canceled.
+      applySavedChange(saved, statusMessage: statusMessage ?? L10n.legacyText(description))
+      return true
+    } catch {
+      if documentIdentity == expected.identity { self.error = error.localizedDescription }
+      return false
+    }
+  }
+
+  private func writeOnSaveQueue<Value: Sendable>(
+    _ url: URL, _ write: @escaping @Sendable (PortfolioStore) throws -> Value
+  ) async throws -> Value {
+    try await withCheckedThrowingContinuation { continuation in
+      saveQueue.async {
+        do {
+          let store = try PortfolioStore.openExisting(url)
+          continuation.resume(returning: try write(store))
+        } catch { continuation.resume(throwing: error) }
+      }
+    }
+  }
+
+  private func applySavedChange(_ saved: SavedChange?, statusMessage: String) {
+    error = nil
+    status = statusMessage
+    guard let saved else { return }
+    if saved.replacesDocument {
+      cancelDocumentWork()
+      marketDataActivity = MarketDataActivity()
+      saveMarketDataActivity()
+      projectName = saved.name
+      updateRecentPortfolioName()
+    }
+    revision = saved.revision
+    document = saved.document
+    history = saved.history
+    redoAvailable = saved.canRedo
+    if let historyError = saved.historyError {
       self.error = L10n.text(
         "The change was saved, but its history could not be loaded: %@",
-        error.localizedDescription)
+        historyError)
     }
     if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
     refresh()
-    return true
   }
   @discardableResult package func updateDocument(
     _ description: String = "Änderung", statusMessage: String? = nil,
@@ -511,6 +638,7 @@ import PortfolioPersistence
     }
   }
   package func undo() {
+    guard requireLocalSaveFinished() else { return }
     guard databaseReady, let store else {
       error = L10n.text("The database is unavailable.")
       return
@@ -524,6 +652,7 @@ import PortfolioPersistence
     } catch { self.error = error.localizedDescription }
   }
   package func redo() {
+    guard requireLocalSaveFinished() else { return }
     guard databaseReady, let store else {
       error = L10n.text("The database is unavailable.")
       return
@@ -536,6 +665,46 @@ import PortfolioPersistence
       status = L10n.text("Change redone")
     } catch { self.error = error.localizedDescription }
   }
+  package func moveHistoryInBackground(redo: Bool) async {
+    guard !Task.isCancelled, requireLocalSaveFinished() else { return }
+    guard databaseReady, let store else {
+      error = L10n.text("The database is unavailable.")
+      return
+    }
+    let url = store.url
+    let expected = DocumentStamp(self)
+    let link = linkedFile
+    isSavingPortfolio = true
+    defer {
+      isSavingPortfolio = false
+      queueLinkedWrite()
+    }
+    do {
+      let result: Result<LoadedPortfolio, Error> = try await writeOnSaveQueue(url) { store in
+        try link?.markPending()
+        if redo { try store.redo(expectedRevision: expected.revision) }
+        else { try store.undo(expectedRevision: expected.revision) }
+        return Result { try LoadedPortfolio(store: store) }
+      }
+      guard documentIdentity == expected.identity else { return }
+      switch result {
+      case .success(let loaded):
+        error = nil
+        apply(loaded)
+        updateRecentPortfolioName()
+        status = redo ? L10n.text("Change redone") : L10n.text("Last change undone")
+      case .failure(let error):
+        // The history write committed, but its snapshot could not be read.
+        // Keep the recovery marker and close the session so it cannot display an old revision.
+        isSavingPortfolio = false
+        endDatabaseSession()
+        self.error = error.localizedDescription
+      }
+    } catch {
+      if documentIdentity == expected.identity { self.error = error.localizedDescription }
+    }
+  }
+
   package func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
     guard databaseReady, stamp == DocumentStamp(self) else {
       error = L10n.text(
@@ -549,26 +718,12 @@ import PortfolioPersistence
     _ replacement: PortfolioDocument, name: String, description: String,
     expected: DocumentStamp
   ) -> Bool {
-    guard requireCurrentDocument(expected), let store else { return false }
+    guard requireLocalSaveFinished(), requireCurrentDocument(expected), let store else { return false }
     do {
-      try LedgerCommands.validate(replacement)
-      try validatePortfolioGroupReferences(replacement)
-      try validateChartProfileReferences(replacement)
-      let savedRevision = try store.save(
-        replacement, name: name, description: description, expectedRevision: expected.revision,
-        beforeWrite: markLinkedWrite)
-      if savedRevision == expected.revision {
-        error = nil
-        status = L10n.legacyText(description)
-        return true
-      }
-      cancelDocumentWork()
-      marketDataActivity = MarketDataActivity()
-      saveMarketDataActivity()
-      guard reload() else { return false }
-      error = nil
-      queueLinkedWrite()
-      status = L10n.legacyText(description)
+      let saved = try Self.persistChange(replacement, name: name, description: description,
+        expectedRevision: expected.revision, store: store, linkedFile: linkedFile, replacesDocument: true)
+      applySavedChange(saved, statusMessage: L10n.legacyText(description))
+      if saved != nil { queueLinkedWrite() }
       return true
     } catch {
       self.error = error.localizedDescription
@@ -621,6 +776,19 @@ import PortfolioPersistence
       imported, name: request.url.deletingPathExtension().lastPathComponent,
       description: "PP-XML importiert", expected: request.expected
     ) else { return false }
+    finishXMLImport(imported)
+    return true
+  }
+
+  @discardableResult package func applyXMLImportInBackground(_ request: XMLImportRequest) async -> Bool {
+    guard await commitReplacementInBackground(request.document,
+      name: request.url.deletingPathExtension().lastPathComponent,
+      description: "PP-XML importiert", expected: request.expected) else { return false }
+    finishXMLImport(request.document)
+    return true
+  }
+
+  private func finishXMLImport(_ imported: PortfolioDocument) {
     status = L10n.text("Transactions imported: %@", String(imported.transactions.count))
     if imported.exchangeRates?.isEmpty != false
       && (imported.securities.contains { $0.currency != imported.baseCurrency }
@@ -628,7 +796,6 @@ import PortfolioPersistence
     {
       updateExchangeRates()
     }
-    return true
   }
 
   package func importXML(_ url: URL) {
@@ -637,6 +804,18 @@ import PortfolioPersistence
       if request.replacesData, confirmXMLReplacement?(request.document, url) != true { return }
       applyXMLImport(request)
     } catch { self.error = error.localizedDescription }
+  }
+
+  package func importXMLInBackground(_ url: URL, expected: DocumentStamp) async {
+    guard !Task.isCancelled, requireCurrentDocument(expected) else { return }
+    do {
+      let request = try await prepareXMLImportInBackground(url)
+      guard !Task.isCancelled, requireCurrentDocument(expected) else { return }
+      if request.replacesData, confirmXMLReplacement?(request.document, url) != true { return }
+      await applyXMLImportInBackground(request)
+    } catch {
+      if !Task.isCancelled, expected == DocumentStamp(self) { self.error = error.localizedDescription }
+    }
   }
 
   package func exportXML(_ url: URL) {

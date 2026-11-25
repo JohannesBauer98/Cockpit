@@ -7,7 +7,7 @@ struct PhoneTaxonomyEditor: View {
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
   @State private var original: Taxonomy?
-  @State private var expected: DocumentStamp
+  @State private var project: UUID
   let onSave: (String) -> Void
   let close: () -> Void
   @State private var name: String
@@ -19,10 +19,12 @@ struct PhoneTaxonomyEditor: View {
   @State private var search = ""
   @State private var choosingAssets = false
   @State private var deleting = false
+  @State private var saving = false
+  @State private var isVisible = false
 
   init(original: Taxonomy?, stamp: DocumentStamp, onSave: @escaping (String) -> Void, close: @escaping () -> Void) {
     _original = State(initialValue: original)
-    _expected = State(initialValue: stamp)
+    _project = State(initialValue: stamp.identity)
     self.onSave = onSave
     self.close = close
     let tree = original?.root ?? Classification(id: UUID().uuidString, name: "Gesamt", weight: "10000")
@@ -37,12 +39,22 @@ struct PhoneTaxonomyEditor: View {
   }
 
   var body: some View {
+    if saving && model.session.portfolioWritePhase == nil {
+      PhoneCard {
+        HStack(spacing: 10) {
+          ProgressView().accessibilityHidden(true)
+          Text(L10n.text("Saving classification…")).font(.subheadline.weight(.semibold))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(13)
+      }.accessibilityIdentifier("phone.taxonomy.saving")
+    }
     FinancialContent(minHeight: 96) {
       PhoneCard { PhoneField(label: L10n.text("Classification Name"), value: $name).padding(13) }
       PhoneSection(L10n.text("Category")) { category }
       PhoneSection(L10n.text("Assign Securities & Accounts")) { assignmentSection }
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
-        .disabled(WorkbenchFormat.trimmed(name).isEmpty || model.stamp != expected)
+        .disabled(WorkbenchFormat.trimmed(name).isEmpty)
       if original != nil {
         Button(L10n.text("Delete Classification"), role: .destructive) { deleting = true }
           .buttonStyle(.bordered)
@@ -51,7 +63,11 @@ struct PhoneTaxonomyEditor: View {
           }
       }
     }
+    .disabled(saving)
+    .onAppear { isVisible = true }
+    .onDisappear { isVisible = false }
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
+      .disabled(saving)
   }
 
   private var category: some View {
@@ -70,13 +86,30 @@ struct PhoneTaxonomyEditor: View {
       PhoneField(label: L10n.text("Target Weight in %"),
         value: weight(selected.weight), decimal: true).padding(13)
       Button {
-        let child = Classification(id: UUID().uuidString, name: L10n.text("New Subgroup"), weight: "0")
-        update { $0.children.append(child) }
-        selection = child.id
+        let parent = root.id
+        selection = addTaxonomyCategory(to: &root, under: parent)
       } label: {
-        Label(L10n.text("Create Subcategory"), systemImage: "plus")
-      }.phoneControlRow()
+        Label(L10n.text("Create Main Category"), systemImage: "plus")
+      }.phoneControlRow().accessibilityIdentifier("phone.taxonomy.addMainCategory")
+      if selection == root.id, canUseRootAsMainTaxonomyCategory(root) {
+        Button(L10n.text("Use “%@” as a Main Category", selected.name)) {
+          useRootAsMainTaxonomyCategory(&root, drafts: &weights.drafts)
+          choosingAssets = false
+        }.phoneControlRow().accessibilityIdentifier("phone.taxonomy.useRootAsMainCategory")
+      }
       if selection != root.id {
+        Button {
+          selection = addTaxonomyCategory(to: &root, under: selection)
+        } label: {
+          Label(L10n.text("Create Subcategory"), systemImage: "folder.badge.plus")
+        }.phoneControlRow()
+        Menu {
+          TaxonomyCategoryMoveActions(root: root, categoryID: selection) { placement in
+            placement.move(selection, in: &root)
+          }
+        } label: {
+          Label(L10n.text("Move Category"), systemImage: "arrow.up.arrow.down")
+        }.phoneControlRow().accessibilityIdentifier("phone.taxonomy.moveCategory")
         Button(L10n.text("Remove Subgroup"), role: .destructive) {
           removeTaxonomyCategory(&root, id: selection)
           selection = root.id
@@ -157,21 +190,37 @@ struct PhoneTaxonomyEditor: View {
   }
 
   private func save() {
-    guard !hidden, model.session.requireCurrentDocument(expected) else { return }
     let id = original?.id ?? UUID().uuidString
-    if model.session.updateDocument("Klassifizierung gespeichert", statusMessage: nil, { document in
+    let name = name
+    let root = root
+    let weights = weights
+    performWrite("Klassifizierung gespeichert", update: { taxonomies in
       let value = try weights.validatedTaxonomy(id: id, name: name, root: root)
-      if let index = document.taxonomies.firstIndex(where: { $0.id == id }) {
-        document.taxonomies[index] = value
+      if let index = taxonomies.firstIndex(where: { $0.id == id }) {
+        taxonomies[index] = value
       } else {
-        document.taxonomies.append(value)
+        taxonomies.append(value)
       }
     }) { onSave(id) }
   }
 
   private func delete() {
-    guard !hidden, let original, model.session.requireCurrentDocument(expected) else { return }
-    if model.session.updateDocument("Klassifizierung gelöscht", statusMessage: nil,
-                                    { $0.taxonomies.removeAll { $0.id == original.id } }) { close() }
+    guard let id = original?.id else { return }
+    performWrite("Klassifizierung gelöscht", update: { $0.removeAll { $0.id == id } }, onSuccess: close)
+  }
+
+  private func performWrite(_ description: String, update: @escaping @Sendable (inout [Taxonomy]) throws -> Void,
+                            onSuccess: @escaping @MainActor () -> Void) {
+    guard !hidden, !saving else { return }
+    saving = true
+    choosingAssets = false
+    Task { @MainActor in
+      defer { saving = false }
+      let saved = await model.session.updateTaxonomyInBackground(project: project, original: original,
+        description: description, update)
+      if saved, isVisible {
+        onSuccess()
+      }
+    }
   }
 }
