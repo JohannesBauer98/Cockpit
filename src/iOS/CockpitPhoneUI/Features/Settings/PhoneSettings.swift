@@ -135,11 +135,11 @@ struct PhoneHistory: View {
   @EnvironmentObject private var model: PhoneModel
   var body: some View {
     PhoneAction(title: L10n.text("Undo Last Change"), symbol: "arrow.uturn.backward") {
-      model.session.undo()
-    }.disabled(model.session.history.isEmpty)
+      Task { await model.session.moveHistoryInBackground(redo: false) }
+    }.disabled(model.session.isSavingPortfolio || model.session.history.isEmpty)
     PhoneAction(title: L10n.text("Redo Change"), symbol: "arrow.uturn.forward", prominent: false) {
-      model.session.redo()
-    }.disabled(!model.session.redoAvailable)
+      Task { await model.session.moveHistoryInBackground(redo: true) }
+    }.disabled(model.session.isSavingPortfolio || !model.session.redoAvailable)
     PhoneSection(L10n.text("Recent changes")) {
       if model.session.history.isEmpty { PhoneEmpty(title: L10n.text("No saved changes"), symbol: "clock") }
       else {

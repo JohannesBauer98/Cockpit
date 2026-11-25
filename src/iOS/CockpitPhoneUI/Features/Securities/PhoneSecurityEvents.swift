@@ -131,7 +131,8 @@ struct PhoneSecurityNote: View {
         do {
           try await calculateReport { try validatePortfolioXMLMutation(candidate) }
           guard !Task.isCancelled, !hidden, model.session.requireCurrentDocument(stamp) else { return }
-          if model.session.saveDocument(candidate, description: description) { close() }
+          if await model.session.saveDocumentInBackground(candidate, description: description, expected: stamp),
+            !Task.isCancelled { close() }
         } catch is CancellationError {
           return
         } catch { model.error = error.localizedDescription }

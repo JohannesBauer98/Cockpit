@@ -369,6 +369,7 @@ struct PhoneEntityEditor: View {
   @State private var showInactiveMembers = false
   @State private var retired = false
   @State private var deleting = false
+  @State private var saving = false
   @State private var selectedSecurities: Set<String> = []
   @State private var watchlistSearch = ""
 
@@ -415,15 +416,15 @@ struct PhoneEntityEditor: View {
         PhoneQuoteSourceForm(source: $quoteSource)
         PhoneSecurityAttributeEditor(draft: $securityAttributes, currency: currency)
       }
-      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
-        .disabled(WorkbenchFormat.trimmed(name).isEmpty)
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark") { Task { await save() } }
+        .disabled(saving || WorkbenchFormat.trimmed(name).isEmpty)
       if id != nil, kind != .plan {
         PhoneAction(title: kind == .group ? L10n.text("Delete group") : L10n.text("Delete …"),
           symbol: "trash", prominent: false) { deleting = true }
           .accessibilityIdentifier("phone.entity.delete")
           .confirmationDialog(L10n.text("Delete %@?", kind.title), isPresented: $deleting,
                               titleVisibility: .visible) {
-            Button(L10n.text("Delete"), role: .destructive, action: remove)
+            Button(L10n.text("Delete"), role: .destructive) { Task { await remove() } }
           } message: {
             Text(kind == .group
               ? L10n.text("The accounts, portfolios and their transactions remain in the portfolio.")
@@ -495,8 +496,8 @@ struct PhoneEntityEditor: View {
     }
   }
 
-  private func remove() {
-    guard !hidden, model.session.requireCurrentDocument(expected), let id else { return }
+  private func remove() async {
+    guard !hidden, !saving, model.session.requireCurrentDocument(expected), let id else { return }
     let description = switch kind {
     case .account: "Konto gelöscht"
     case .portfolio: "Depot gelöscht"
@@ -506,7 +507,9 @@ struct PhoneEntityEditor: View {
     case .plan: ""
     }
     guard !description.isEmpty else { return }
-    if model.session.updateDocument(description, statusMessage: nil, { document in
+    saving = true
+    defer { saving = false }
+    if await model.session.saveEditorChangesInBackground(description, { document in
       switch kind {
       case .account: try removeLedgerOwner(.account(id), from: &document)
       case .portfolio: try removeLedgerOwner(.portfolio(id), from: &document)
@@ -591,12 +594,15 @@ struct PhoneEntityEditor: View {
     quoteSource = SecurityQuoteDraft(row)
   }
 
-  private func save() {
-    guard kind != .plan, !hidden, model.session.requireCurrentDocument(expected) else { return }
+  private func save() async {
+    guard kind != .plan, !hidden, !saving, model.session.requireCurrentDocument(expected) else { return }
+    saving = true
+    defer { saving = false }
     do {
       let name = try WorkbenchFormat.validatedName(name)
       let id = id ?? suggested?.id ?? UUID().uuidString
-      let ok = model.session.updateDocument("Updated portfolio details", statusMessage: L10n.text("Saved locally")) { document in
+      let ok = await model.session.saveEditorChangesInBackground("Updated portfolio details",
+        statusMessage: L10n.text("Saved locally")) { document in
         switch kind {
         case .security:
           let current = document.securities.first { $0.id == id }

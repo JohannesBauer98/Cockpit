@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import AppSession
@@ -137,6 +138,8 @@ private struct PhoneExportRequest: Identifiable {
   @State private var showsSecuritiesHoldings = false
   @State private var showsClassifications = false
   private var previewsReportLoading = false
+  private var previewsExpandedUnassignedPositions = false
+  private var previewWritePhase: PortfolioWritePhase?
   private let previewSheet: PhonePreviewSheet?
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
@@ -217,6 +220,8 @@ private struct PhoneExportRequest: Identifiable {
   init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup, sceneID: String? = nil) {
     _model = StateObject(wrappedValue: model)
     previewsReportLoading = sceneID?.hasSuffix("-loading") == true
+    previewsExpandedUnassignedPositions = sceneID == "allocation-classifications-unassigned"
+    previewWritePhase = sceneID == "portfolio-updating" ? .saving : nil
     previewSheet = switch sceneID {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters
@@ -293,6 +298,9 @@ private struct PhoneExportRequest: Identifiable {
   public var body: some View {
     VStack(spacing: 0) {
       header
+      if let phase = previewWritePhase ?? model.session.portfolioWritePhase {
+        writeStatus(phase)
+      }
       if let error = model.error {
         HStack(alignment: .top, spacing: 8) {
           Image(systemName: "exclamationmark.circle")
@@ -341,6 +349,7 @@ private struct PhoneExportRequest: Identifiable {
     .environment(\.assetVisibility, assetVisibility)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environment(\.previewsReportLoading, previewsReportLoading)
+    .environment(\.previewsExpandedUnassignedPositions, previewsExpandedUnassignedPositions)
     .environment(\.phonePreviewSheet, previewSheet)
     .environmentObject(model)
     .onChange(of: isReportScopeHidden, initial: true) { _, hidden in
@@ -400,6 +409,24 @@ private struct PhoneExportRequest: Identifiable {
     .onChange(of: scenePhase) {
       if scenePhase == .active, model.isReady { model.runDuePlans() }
     }
+  }
+
+  private func writeStatus(_ phase: PortfolioWritePhase) -> some View {
+    HStack(spacing: 12) {
+      ProgressView().tint(PhoneTheme.accent(scheme)).accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(phase.title).font(.subheadline.weight(.semibold))
+        Text(phase.detail).font(.caption).foregroundStyle(.secondary)
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+    .padding(.horizontal, 14).padding(.vertical, 9)
+    .cockpitGlass(in: RoundedRectangle(cornerRadius: 18), fallback: .regularMaterial)
+    .frame(maxWidth: 580)
+    .padding(.horizontal, 16).padding(.bottom, 4)
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("phone.portfolio.write-status")
   }
 
   private var header: some View {
@@ -629,6 +656,7 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   @ViewBuilder private func content(_ route: PhoneRoute) -> some View {
+    let closeCurrent = { if self.route == route { back() } }
     switch route {
     case .home, .section(.overview): PhoneOverview(push: push)
     case .menu: PhoneMenu(push: push)
@@ -654,7 +682,11 @@ private struct PhoneExportRequest: Identifiable {
       PhoneImportDestinations(options: $importOptions, flexTargets: $flexTargets,
         kind: importKind, contextualLedger: contextualLedger, choose: { choose(importKind) })
     case .review:
-      if let review = model.importReview { PhoneImportReviewPage(review: review, close: back) }
+      if let review = model.importReview {
+        PhoneImportReviewPage(review: review) {
+          if route == .review, model.importReview?.id == review.id { back() }
+        }
+      }
     case .confirmXML:
       if let request = model.xmlRequest {
         PhoneCard {
@@ -664,8 +696,10 @@ private struct PhoneExportRequest: Identifiable {
           PhoneRow(title: L10n.text("Securities"), value: String(request.document.securities.count), sensitive: false)
         }
         PhoneAction(title: L10n.text("Replace portfolio"), symbol: "arrow.trianglehead.clockwise") {
-          if model.session.applyXMLImport(request) { path = [.home] }
-        }.accessibilityIdentifier("phone.xml.apply")
+          Task {
+            if await model.session.applyXMLImportInBackground(request), route == .confirmXML { path = [.home] }
+          }
+        }.accessibilityIdentifier("phone.xml.apply").disabled(model.session.isSavingPortfolio)
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
           .accessibilityIdentifier("phone.xml.cancel")
       }
@@ -681,11 +715,13 @@ private struct PhoneExportRequest: Identifiable {
         Text(L10n.text("This replaces the open portfolio. You can undo the restore in History."))
           .font(.subheadline).foregroundStyle(.secondary)
         PhoneAction(title: L10n.text("Restore current portfolio"), symbol: "arrow.counterclockwise") {
-          if model.applyBackup(backup) {
-            backupToRestore = nil
-            path = [.home]
+          Task {
+            if await model.applyBackup(backup), route == .confirmBackup {
+              backupToRestore = nil
+              path = [.home]
+            }
           }
-        }.accessibilityIdentifier("phone.backup.apply")
+        }.accessibilityIdentifier("phone.backup.apply").disabled(model.session.isSavingPortfolio)
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
       }
     case .securityEvents(let id):
@@ -698,13 +734,13 @@ private struct PhoneExportRequest: Identifiable {
           return SecurityNoteReference(index: index, event: events[index])
         }
         if index == nil || original != nil {
-          PhoneSecurityNote(securityID: id, original: original, stamp: model.stamp, close: back)
+          PhoneSecurityNote(securityID: id, original: original, stamp: model.stamp, close: closeCurrent)
         } else {
           PhoneEmpty(title: L10n.text("The note has changed or is read-only."), symbol: "note.text")
         }
       }
     case .stockSplit(let id):
-      PhoneStockSplit(securityID: id, close: back)
+      PhoneStockSplit(securityID: id, close: closeCurrent)
     case .quoteHistory(let id):
       PhoneQuoteHistory(securityID: id, push: push)
     case .quoteEditor(let id, let target, let day):
@@ -719,19 +755,19 @@ private struct PhoneExportRequest: Identifiable {
     case .journal(let scope, let initialDateRange):
       PhoneBookingList(initialScope: scope, initialDateRange: initialDateRange, push: push)
     case .newLedgerBooking(let target):
-      PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: back)
+      PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: closeCurrent)
     case .newContextBooking(let context):
       PhoneBookingEditor(original: nil, stamp: model.stamp,
-        defaults: BookingDefaults(model.document, context: context), close: back)
-    case .booking(let id): PhoneBookingDetail(id: id, push: push, close: back)
+        defaults: BookingDefaults(model.document, context: context), close: closeCurrent)
+    case .booking(let id): PhoneBookingDetail(id: id, push: push, close: closeCurrent)
     case .copyBooking(let copy):
-      PhoneBookingEditor(original: nil, stamp: copy.draft.stamp, copyDraft: copy.draft, close: back)
+      PhoneBookingEditor(original: nil, stamp: copy.draft.stamp, copyDraft: copy.draft, close: closeCurrent)
     case .editBooking(let id):
       if let id {
         if let transaction = model.document.transactions.first(where: { $0.id == id }) {
-          PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: back)
+          PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: closeCurrent)
         } else { PhoneEmpty(title: L10n.text("Transaction is no longer available"), symbol: "tray") }
-      } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
+      } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: closeCurrent) }
     case .editEntity(.plan, let id):
       PhonePlanEditor(original: model.document.plans.first { $0.id == id }, stamp: model.stamp,
         close: back, onDelete: { closeDeletedEntity(.plan, id: id) })
@@ -741,8 +777,8 @@ private struct PhoneExportRequest: Identifiable {
           launch: SecurityPlanLaunch(securityId: id, project: model.stamp.identity), close: back, onDelete: back)
       }
     case .editEntity(let kind, let id):
-      PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back,
-        onDelete: { closeDeletedEntity(kind, id: id) })
+      PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: closeCurrent,
+        onDelete: { if self.route == route { closeDeletedEntity(kind, id: id) } })
     case .security, .account, .portfolio, .group, .watchlist, .plan:
       PhoneEntityDetail(route: route, push: push,
         importLedger: { beginImport($0, ledger: $1) })
@@ -777,7 +813,11 @@ private struct PhoneExportRequest: Identifiable {
     case .rebalancing: PhoneRebalancing(initialTaxonomy: selectedTaxonomy, push: push)
     case .taxonomyEditor(let id):
       PhoneTaxonomyEditor(original: model.document.taxonomies.first { $0.id == id },
-        stamp: model.stamp, onSave: { selectedTaxonomy = $0; back() }, close: back)
+        stamp: model.stamp, onSave: { id in
+          guard self.route == route else { return }
+          selectedTaxonomy = id
+          closeCurrent()
+        }, close: closeCurrent)
     case .paymentsMatrix: PhonePayments(push: push, showsMatrix: true)
     }
   }

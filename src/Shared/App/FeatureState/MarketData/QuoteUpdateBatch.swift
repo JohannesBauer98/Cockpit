@@ -8,7 +8,7 @@ package func hasQuoteSource(_ security: Security, mode: QuoteUpdateMode = .both)
     || (mode != .historical && canRequestLatestQuote(for: security))
 }
 
-package struct QuoteUpdateBatch {
+package struct QuoteUpdateBatch: Sendable {
   private let histories: [(Security, QuoteResult)]
   private let latestQuotes: [(Security, LatestQuote)]
   private let warnings: [String]
@@ -88,7 +88,7 @@ package struct QuoteUpdateBatch {
       warnings: messages + currencyIssues.messages)
   }
 
-  package struct Merge {
+  package struct Merge: Sendable {
     package let document: PortfolioDocument
     package let accepted: Set<String>
     package let historyCount: Int

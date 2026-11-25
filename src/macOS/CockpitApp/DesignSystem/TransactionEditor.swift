@@ -31,6 +31,7 @@ package struct TransactionEditor: View {
   @State private var exDate: DividendExDateDraft
   @State private var error: String?
   @State private var deleting = false
+  @State private var saving = false
   @State private var trade = BookingTradeDraft()
   @State private var continuationSession: EditorSession?
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
@@ -499,26 +500,26 @@ package struct TransactionEditor: View {
   }
 
   private func save(andNew: Bool = false) {
-    guard !hidesFinancialValues else { return }
+    guard !hidesFinancialValues, !saving else { return }
     do {
       let prepared = try prepareBooking()
-      finishSave(
-        prepared.transaction, peerAccountId: optional(peer), targetOwnerId: optional(target),
-        targetAmount: prepared.targetAmount, andNew: andNew)
+      let peerAccount = optional(peer)
+      let targetOwner = optional(target)
+      saving = true
+      Task {
+        defer { saving = false }
+        await finishSave(prepared.transaction, peerAccountId: peerAccount, targetOwnerId: targetOwner,
+          targetAmount: prepared.targetAmount, andNew: andNew)
+      }
     } catch { self.error = error.localizedDescription }
   }
 
   private func finishSave(
     _ transaction: PortfolioCore.Transaction, peerAccountId: String? = nil,
     targetOwnerId: String? = nil, targetAmount: String? = nil, andNew: Bool = false
-  ) {
-    if effectiveSession.commit(
-      in: model,
-      {
-        model.saveTransaction(
-          transaction, peerAccountId: peerAccountId, targetOwnerId: targetOwnerId,
-          targetAmount: targetAmount)
-      })
+  ) async {
+    if effectiveSession.isCurrent(in: model), await model.saveTransactionInBackground(
+      transaction, peerAccountId: peerAccountId, targetOwnerId: targetOwnerId, targetAmount: targetAmount)
     {
       if andNew {
         continuationSession = EditorSession(document: DocumentStamp(model))
@@ -540,12 +541,16 @@ package struct TransactionEditor: View {
   }
 
   private func remove() {
-    guard let id = row?.id else { return }
-    if effectiveSession.commit(in: model, { model.deleteTransaction(id) }) {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving, let id = row?.id else { return }
+    saving = true
+    Task {
+      defer { saving = false }
+      if effectiveSession.isCurrent(in: model), await model.deleteTransactionInBackground(id) {
+        dismiss()
+      } else {
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

@@ -14,9 +14,10 @@ import PortfolioIO
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "transactions-date-filter", "transactions-dark", "dashboard-chart-settings", "currency-converter",
     "performance-chart-controls", "performance-chart-controls-dark", "allocation-classifications", "allocation-classifications-dark",
+    "allocation-classifications-unassigned", "classification-editor-main",
     "dashboards-glass", "dashboards-glass-dark", "trades-controls", "trades-controls-dark", "trades-filters",
     "allocation-scope-picker", "allocation-market-values-dark", "payments-chart-controls-dark",
-    "overview-loading", "allocation-loading",
+    "overview-loading", "portfolio-updating", "allocation-loading",
     "securities-holdings-loading", "securities-directory-loading", "security-detail-loading",
     "accounts-loading", "account-detail-loading", "portfolio-detail-loading", "group-detail-loading",
     "performance-contributions-loading", "performance-income-loading", "performance-securities-loading",
@@ -54,7 +55,7 @@ import PortfolioIO
     if let section = AppSection(rawValue: id) { route = section == .overview ? .home : .section(section) }
     else {
       switch id {
-      case "overview-loading": route = .home
+      case "overview-loading", "portfolio-updating": route = .home
       case "allocation-loading": route = .section(.allocation)
       case "documents": route = .documents
       case "create": route = .create
@@ -299,6 +300,19 @@ import PortfolioIO
         else { throw ViewInputError("The synthetic portfolio has no trades.") }
         route = .trade(PhoneTradeSelection(row: trade, stamp: model.stamp))
       case "classification-editor": route = .taxonomyEditor(model.document.taxonomies.first?.id)
+      case "classification-editor-main", "allocation-classifications-unassigned":
+        guard model.session.updateDocument("Prepare classification screenshot", statusMessage: nil, { document in
+          if id == "classification-editor-main" {
+            var root = document.taxonomies[0].root.children[0]
+            root.children.removeAll()
+            root.weight = "10000"
+            document.taxonomies[0].root = root
+          } else {
+            document.taxonomies[0].root.children[0].assignments[0].weight = "9000"
+            document.taxonomies[0].root.children[1].assignments.removeAll()
+          }
+        }) else { throw ViewInputError(model.error ?? "Could not prepare the classification.") }
+        route = id == "classification-editor-main" ? .taxonomyEditor(model.document.taxonomies.first?.id) : .section(.allocation)
       case "rebalancing": route = .rebalancing
       case "plan-run": route = .planRun(plan.id)
       default: throw ViewInputError("Unknown phone scene: \(id)")
@@ -322,6 +336,7 @@ import PortfolioIO
       document.taxonomies = [Taxonomy(id: "preview-assets", name: L10n.text("Asset classes"),
         root: Classification(id: "preview-root", name: "Assets", children: [
           Classification(id: "preview-equity", name: "Equity", weight: "7500",
+            children: [Classification(id: "preview-subcategory", name: L10n.text("Category"), weight: "0")],
             assignments: [ClassificationAssignment(vehicleId: security.id, weight: "10000")]),
           Classification(id: "preview-cash", name: "Cash", weight: "2500",
             assignments: group.accountIds.map { ClassificationAssignment(vehicleId: $0, weight: "10000") })

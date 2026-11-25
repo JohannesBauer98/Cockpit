@@ -72,11 +72,11 @@ struct PortfolioUndoShortcuts: NSViewRepresentable {
 
       let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
       if modifiers == .command, !model.history.isEmpty {
-        if !event.isARepeat { model.undo() }
+        if !event.isARepeat, !model.isSavingPortfolio { Task { await model.moveHistoryInBackground(redo: false) } }
         return nil
       }
       if modifiers == [.command, .shift], model.redoAvailable {
-        if !event.isARepeat { model.redo() }
+        if !event.isARepeat, !model.isSavingPortfolio { Task { await model.moveHistoryInBackground(redo: true) } }
         return nil
       }
       return event

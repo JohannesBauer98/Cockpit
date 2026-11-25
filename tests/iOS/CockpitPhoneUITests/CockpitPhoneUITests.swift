@@ -2028,7 +2028,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(taxonomy, in: app)
     taxonomy.typeText("Equity target\n")
 
-    tap(app.buttons["Create Subcategory"], in: app)
+    tap(app.buttons["phone.taxonomy.addMainCategory"], in: app)
     app.scrollViews.firstMatch.swipeDown()
     let target = app.textFields["Target Weight in %"]
     tap(target, in: app)
@@ -2041,9 +2041,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.textFields["Weight for Synthetische Beispielaktie in percent"].exists)
 
     for _ in 0..<3 { app.scrollViews.firstMatch.swipeDown() }
-    tap(app.buttons["phone.taxonomy.category"], in: app)
-    tap(app.buttons["Gesamt"], in: app)
-    tap(app.buttons["Create Subcategory"], in: app)
+    tap(app.buttons["phone.taxonomy.addMainCategory"], in: app)
     app.scrollViews.firstMatch.swipeDown()
     tap(target, in: app)
     target.typeText(XCUIKeyboardKey.delete.rawValue + "30")

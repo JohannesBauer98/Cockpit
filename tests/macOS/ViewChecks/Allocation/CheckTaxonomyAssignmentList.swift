@@ -100,6 +100,39 @@ struct CheckTaxonomyAssignmentListScenario: ViewCheckSuite {
     try require((try? weights.validatedTaxonomy(id: "test", name: "Classification", root: root)) == nil,
       "The two editors must reject an asset assigned to more than 100% across subgroups")
 
+    var tree = root
+    tree.children[0].children = [Classification(id: "child", name: "Child", weight: "10000")]
+    let growthBranch = tree.children[0]
+    let reserveBranch = tree.children[1]
+    let initialTree = tree
+    for (source, placement) in [("root", TaxonomyCategoryPlacement.inside("reserve")),
+      ("growth", .inside("growth")), ("growth", .inside("child")), ("growth", .before("child")),
+      ("reserve", .after("root")), ("reserve", .inside("missing"))] {
+      try require(!placement.move(source, in: &tree) && tree == initialTree,
+        "Invalid moves leave the root, the branch and its descendants untouched")
+    }
+    try require(TaxonomyCategoryPlacement.after("reserve").move("growth", in: &tree)
+      && tree.children == [reserveBranch, growthBranch], "Reordering keeps each complete category branch")
+    try require(TaxonomyCategoryPlacement.inside("child").move("reserve", in: &tree)
+      && tree.children.map(\.id) == ["growth"]
+      && tree.children[0].children[0].children == [reserveBranch], "Categories can move into a nested destination")
+    try require(TaxonomyCategoryPlacement.before("growth").move("reserve", in: &tree)
+      && tree.children == [reserveBranch, growthBranch], "Dropping at an edge can lift a branch back to the top level")
+
+    var oldRoot = Classification(id: "equity", name: "Equity", weight: "6500",
+      assignments: [ClassificationAssignment(vehicleId: "security", weight: "10000", rank: 7)])
+    var pending = ["equity": "65", "equity/security": "75"]
+    useRootAsMainTaxonomyCategory(&oldRoot, drafts: &pending)
+    let parent = oldRoot.id
+    let added = addTaxonomyCategory(to: &oldRoot, under: parent)
+    let reorganized = try TaxonomyWeights(drafts: pending)
+      .validatedTaxonomy(id: "test", name: "Asset Classes", root: oldRoot)
+    try require(reorganized.root.assignments.isEmpty
+      && reorganized.root.children.map(\.id) == ["equity", added]
+      && reorganized.root.children.map(\.weight) == ["10000", "0"]
+      && reorganized.root.children[0].assignments == [.init(vehicleId: "security", weight: "7500", rank: 7)],
+      "The assigned root becomes a main category and retains the assignment draft beside the new category")
+
     let empty = TaxonomyAssignmentList(document: document, assignments: [])
     try require(empty.entries.isEmpty && empty.totalCount == 0 && empty.hiddenCount == 0,
       "An empty category is distinct from a category whose assignments are hidden")

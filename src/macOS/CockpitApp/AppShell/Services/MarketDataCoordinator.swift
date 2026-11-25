@@ -68,15 +68,6 @@ import UniformTypeIdentifiers
     get { model?.status ?? "" }
     set { model?.status = newValue }
   }
-  @discardableResult func saveDocument(
-    _ updated: PortfolioDocument, description: String = "Änderung", statusMessage: String? = nil
-  ) -> Bool {
-    model?.saveDocument(updated, description: description, statusMessage: statusMessage) ?? false
-  }
-  @discardableResult func updateDocument(
-    _ description: String = "Änderung", statusMessage: String? = nil,
-    _ edit: (inout PortfolioDocument) throws -> Void
-  ) -> Bool { model?.updateDocument(description, statusMessage: statusMessage, edit) ?? false }
   func cancelDocumentWork() {
     quoteTask?.cancel()
     quoteTask = nil
@@ -110,10 +101,11 @@ import UniformTypeIdentifiers
         var saved = true
         if !additions.isEmpty {
           let message = L10n.text("Exchange rates updated")
-          saved = updateDocument(message, statusMessage: message) { document in
+          saved = await model?.updateDocumentInBackground(message, statusMessage: message) { document in
             document.exchangeRates = (document.exchangeRates ?? []) + additions
-          }
+          } ?? false
         }
+        guard identity == documentIdentity else { return }
         marketDataActivity.exchangeRates.finish(
           at: Date(), succeeded: saved, changed: saved && !additions.isEmpty)
         saveMarketDataActivity()
@@ -190,24 +182,33 @@ import UniformTypeIdentifiers
         if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
         return
       }
+      guard !Task.isCancelled, identity == documentIdentity else { return }
       guard revision == requestRevision else {
         quoteWarnings = [L10n.text(
           "The portfolio changed during quote retrieval. Please retry the update.")]
         return
       }
-      let merged = batch.merged(into: document, asOf: today)
+      let input = document
+      let merged = await Task.detached(priority: .userInitiated) { batch.merged(into: input, asOf: today) }.value
+      guard !Task.isCancelled, identity == documentIdentity else { return }
+      guard revision == requestRevision else {
+        quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
+        return
+      }
       let (accepted, historyCount, latestCount) = (merged.accepted, merged.historyCount, merged.latestCount)
       var messages = merged.warnings
       var saved = true
       if !accepted.isEmpty {
-        saved = saveDocument(
+        saved = await model?.saveDocumentInBackground(
           merged.document,
           description:
             "\(historyCount) historische und \(latestCount) aktuelle Kurse für \(accepted.count) Wertpapiere übernommen",
           statusMessage: L10n.text(
             "Quotes saved for %3$@ securities: %1$@ historical, %2$@ latest",
-            String(historyCount), String(latestCount), String(accepted.count))
-        )
+            String(historyCount), String(latestCount), String(accepted.count)),
+          expected: DocumentStamp(identity: identity, revision: requestRevision)
+        ) ?? false
+        guard identity == documentIdentity else { return }
         if !saved { messages.append(L10n.text("The downloaded quotes could not be saved. Please retry the update.")) }
       } else {
         status = L10n.text("No new quotes saved")
@@ -262,7 +263,10 @@ import UniformTypeIdentifiers
         if identity == documentIdentity { status = L10n.text("Dividend retrieval canceled") }
         return
       }
-      let merged = batch.merged(into: document)
+      let expectedRevision = revision
+      let input = document
+      let merged = await Task.detached(priority: .userInitiated) { batch.merged(into: input) }.value
+      guard !Task.isCancelled, identity == documentIdentity else { return }
       dividendWarnings = merged.warnings
       guard merged.accepted > 0 else {
         status = L10n.text("No dividend events changed")
@@ -271,7 +275,6 @@ import UniformTypeIdentifiers
       }
       // Export validation protects existing XML references and unknown event metadata before saving.
       let candidate = merged.document
-      let expectedRevision = revision
       let worker = Task.detached(priority: .userInitiated) {
         try validatePortfolioXMLMutation(candidate)
       }
@@ -292,11 +295,11 @@ import UniformTypeIdentifiers
           )
           return
         }
-        saveDocument(
+        await model?.saveDocumentInBackground(
           candidate,
           description:
             "Dividendenereignisse für \(merged.accepted) Wertpapiere aktualisiert (\(merged.added) ergänzt, \(merged.removed) entfernt)",
-          statusMessage: merged.status
+          statusMessage: merged.status, expected: DocumentStamp(identity: identity, revision: expectedRevision)
         )
       } catch {
         guard identity == documentIdentity else { return }

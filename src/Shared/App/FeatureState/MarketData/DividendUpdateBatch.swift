@@ -13,7 +13,7 @@ import PortfolioMarketData
   package init() {}
 }
 
-package struct DividendUpdateBatch {
+package struct DividendUpdateBatch: Sendable {
   private let downloads: [(Security, [SecurityEvent])]
   private let warnings: [String]
 
@@ -38,7 +38,7 @@ package struct DividendUpdateBatch {
     return Self(downloads: downloads, warnings: warnings)
   }
 
-  package struct Merge {
+  package struct Merge: Sendable {
     package let document: PortfolioDocument
     package let accepted: Int
     package let added: Int
