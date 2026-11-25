@@ -2033,7 +2033,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let target = app.textFields["Target Weight in %"]
     tap(target, in: app)
     target.typeText(XCUIKeyboardKey.delete.rawValue + "70")
-    dismissEditorKeyboard(in: app)
+    tap(app.buttons["phone.field.done"], in: app)
 
     app.scrollViews.firstMatch.swipeUp()
     tap(app.buttons["phone.taxonomy.add-assignments"], in: app)
@@ -2045,7 +2045,7 @@ final class CockpitPhoneUITests: XCTestCase {
     app.scrollViews.firstMatch.swipeDown()
     tap(target, in: app)
     target.typeText(XCUIKeyboardKey.delete.rawValue + "30")
-    dismissEditorKeyboard(in: app)
+    tap(app.buttons["phone.field.done"], in: app)
     app.scrollViews.firstMatch.swipeUp()
     tap(app.buttons["phone.taxonomy.add-assignments"], in: app)
     selectTaxonomyAsset("Synthetisches Konto", in: app)
@@ -2293,7 +2293,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(weight, in: app)
     weight.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue,
       count: (weight.value as? String ?? "").count) + "50")
-    dismissEditorKeyboard(in: app)
+    tap(app.buttons["phone.field.done"], in: app)
     tap(app.buttons["Save"], in: app)
 
     let group = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Weighted savings")).firstMatch
