@@ -103,7 +103,8 @@ struct PhoneRebalancing: View {
           ForEach(RebalancingDraft.Direction.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
         }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.rebalance.cash-flow")
         if draft.direction != .none {
-          PhoneField(label: L10n.text("Amount"), value: $draft.amount, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Amount"), value: $draft.amount, decimal: true, showsKeyboardDone: true)
+            .padding(13)
         }
         if let taxonomy { includedAssets(taxonomy) }
       }

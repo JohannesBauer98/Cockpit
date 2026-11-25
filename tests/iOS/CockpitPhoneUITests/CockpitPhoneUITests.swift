@@ -2077,7 +2077,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount"]
     tap(amount, in: app)
     amount.typeText("20")
-    dismissEditorKeyboard(in: app)
+    tap(app.buttons["phone.field.done"], in: app)
     tap(app.buttons["Calculate"], in: app)
     XCTAssertTrue(app.staticTexts["Proposed changes"].waitForExistence(timeout: 15), app.debugDescription)
 
