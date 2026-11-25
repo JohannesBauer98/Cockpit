@@ -84,7 +84,7 @@ struct PhoneTaxonomyEditor: View {
       PhoneField(label: L10n.text("Category Name"), value: Binding(
         get: { selected.name }, set: { name in update { $0.name = name } })).padding(13)
       PhoneField(label: L10n.text("Target Weight in %"),
-        value: weight(selected.weight), decimal: true).padding(13)
+        value: weight(selected.weight), decimal: true, showsKeyboardDone: true).padding(13)
       Button {
         let parent = root.id
         selection = addTaxonomyCategory(to: &root, under: parent)
@@ -144,7 +144,8 @@ struct PhoneTaxonomyEditor: View {
             }.accessibilityLabel(L10n.text("Remove Assignment"))
           }
           PhoneField(label: L10n.text("Weight for %@ in percent", asset),
-            value: weight(entry.assignment.weight, vehicle: entry.assignment.vehicleId), decimal: true)
+            value: weight(entry.assignment.weight, vehicle: entry.assignment.vehicleId),
+            decimal: true, showsKeyboardDone: true)
         }.padding(.horizontal, 13).padding(.bottom, 13)
         Divider()
       }

@@ -459,16 +459,31 @@ struct PhoneField: View {
   let label: String
   @Binding var value: String
   var decimal = false
+  var showsKeyboardDone = false
+  @FocusState private var focused: Bool
+
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-      TextField(label, text: $value)
-        .textFieldStyle(.plain)
-        #if os(iOS)
-        .keyboardType(decimal ? .decimalPad : .default)
-        #endif
-        .padding(10)
-        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
+      HStack(spacing: 8) {
+        TextField(label, text: $value)
+          .focused($focused)
+          .textFieldStyle(.plain)
+          #if os(iOS)
+          .keyboardType(decimal ? .decimalPad : .default)
+          #endif
+          .padding(10)
+          .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
+        if showsKeyboardDone && focused {
+          Button {
+            focused = false
+          } label: {
+            Text(L10n.text("Done")).frame(minWidth: 44, minHeight: 44)
+          }
+          .buttonStyle(.borderless)
+          .accessibilityIdentifier("phone.field.done")
+        }
+      }
     }
   }
 }

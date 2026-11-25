@@ -472,7 +472,7 @@ struct PhoneEntityEditor: View {
               if selected {
                 PhoneField(label: L10n.text("Weight for %@ in percent", name),
                   value: Binding(get: { groupWeights[member.id] }, set: { groupWeights[member.id] = $0 }),
-                  decimal: true)
+                  decimal: true, showsKeyboardDone: true)
               }
             }.padding(.horizontal, 13).padding(.vertical, 6)
           }
