@@ -304,15 +304,35 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
             cols.append(c)
         }
     }
-    let taxonomyParent = g.graph.root.container("taxonomies"); var taxonomies: [String: XMLNodeModel] = [:], classes: [String: XMLNodeModel] = [:]
-    for n in taxonomyParent.all("taxonomy") { if let id = n.value("id") { taxonomies[id] = n }; n.child("root")?.walk { c in if ["root", "classification"].contains(c.name), let id = c.value("id") { classes[id] = c } } }
+    let taxonomyParent = g.graph.root.container("taxonomies")
+    var taxonomies: [String: XMLNodeModel] = [:], classes: [String: XMLNodeModel] = [:]
+    var originalChildOrder: [String: [String]] = [:]
+    func rememberClassification(_ node: XMLNodeModel) {
+        let id = node.value("id") ?? node.path
+        classes[id] = node
+        let children = node.child("children")?.all("classification") ?? []
+        originalChildOrder[id] = children.map { $0.value("id") ?? $0.path }
+        for child in children { rememberClassification(child) }
+    }
+    for n in taxonomyParent.all("taxonomy") {
+        if let id = n.value("id") { taxonomies[id] = n }
+        if let root = n.child("root") { rememberClassification(root) }
+    }
     let wanted = Set(document.taxonomies.map(\.id)); taxonomyParent.children.removeAll { $0.name == "taxonomy" && !wanted.contains($0.value("id") ?? "") }; var used = Set<String>()
-    func classification(_ model: Classification, parent: XMLNodeModel, root: Bool, rank: Int) throws -> XMLNodeModel {
+    func classification(_ model: Classification, parent: XMLNodeModel, root: Bool,
+                        rank: Int, rewriteRank: Bool = false) throws -> XMLNodeModel {
         guard used.insert(model.id).inserted else { throw PortfolioIOError.invalid("Doppelte Klassifikations-ID") }
         let n = classes[model.id] ?? XMLNodeModel(root ? "root" : "classification"); n.parent?.children.removeAll { $0 === n }; n.name = root ? "root" : "classification"; n.parent = parent
-        n.set("id", model.id); n.set("name", model.name); n.set("color", model.color); n.set("weight", model.weight); if !root && n.child("rank") == nil { n.set("rank", String(rank)) }
+        n.set("id", model.id); n.set("name", model.name); n.set("color", model.color); n.set("weight", model.weight)
+        if !root && (rewriteRank || n.child("rank") == nil) { n.set("rank", String(rank)) }
         n.children.removeAll { $0.name == "parent" }; if !root, let classificationParent = parent.parent { g.link(n, "parent", classificationParent) }
-        let children = n.container("children"); children.children.removeAll { $0.name == "classification" }; for (i, child) in model.children.enumerated() { children.append(try classification(child, parent: children, root: false, rank: i)) }
+        let children = n.container("children")
+        children.children.removeAll { $0.name == "classification" }
+        // Portfolio Performance sorts siblings by rank, independently of XML order.
+        let orderChanged = originalChildOrder[model.id] != model.children.map(\.id)
+        for (index, child) in model.children.enumerated() {
+            children.append(try classification(child, parent: children, root: false, rank: index, rewriteRank: orderChanged))
+        }
         let assignments = n.container("assignments"); var oldAssignments: [String: XMLNodeModel] = [:]
         for a in assignments.all("assignment") { if let link = a.child("investmentVehicle"), let target = g.references[ObjectIdentifier(link)], let id = target.identifier { oldAssignments[id] = a } }
         assignments.children.removeAll { $0.name == "assignment" }

@@ -14,6 +14,7 @@ package struct DashboardSeriesChart: View {
   package let showsMonetaryTrend: Bool
   private let isPreview: Bool
   private let compactLegend: Bool
+  private let showsInspectionHint: Bool
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
@@ -30,7 +31,7 @@ package struct DashboardSeriesChart: View {
   package init(
     output: DashboardChartOutput, isReturn: Bool, currency: String, showYAxis: Bool = true,
     height: CGFloat = 190, showsMonetaryTrend: Bool = false, isPreview: Bool = false,
-    compactLegend: Bool = false
+    compactLegend: Bool = false, showsInspectionHint: Bool = true
   ) {
     self.output = output
     self.isReturn = isReturn
@@ -40,6 +41,7 @@ package struct DashboardSeriesChart: View {
     self.height = height
     self.isPreview = isPreview
     self.compactLegend = compactLegend
+    self.showsInspectionHint = showsInspectionHint
     let layers = output.plotLayers
     self.layers = layers
     if isPreview {
@@ -60,11 +62,18 @@ package struct DashboardSeriesChart: View {
   private var masksAmounts: Bool { hidesFinancialValues && !isReturn }
 
   package var body: some View {
-    if masksAmounts && !showsMonetaryTrend {
-      FinancialPrivacyNotice(minHeight: height)
-    } else {
-      chartContent
+    Group {
+      if masksAmounts && !showsMonetaryTrend {
+        FinancialPrivacyNotice(minHeight: height)
+      } else {
+        chartContent
+      }
     }
+    .onChange(of: dates.first) { _, _ in selection.reset() }
+    .onChange(of: dates.last) { _, _ in selection.reset() }
+    .onChange(of: masksAmounts) { _, _ in selection.reset() }
+    .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
+    .onChange(of: currency) { _, _ in selection.reset() }
   }
 
   @ViewBuilder private var chartContent: some View {
@@ -148,7 +157,7 @@ package struct DashboardSeriesChart: View {
         plot(marks.chartPointerSelection($selection) { proxy, location, _ in
           nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
         })
-        if !compactLegend {
+        if !compactLegend && (showsInspectionHint || !selected.isEmpty) {
           detailStrip(date: date, selected: selected)
         }
       }
@@ -162,7 +171,7 @@ package struct DashboardSeriesChart: View {
         }
       }.font(.caption2)
     }
-    if compactLegend && !isPreview && !dates.isEmpty {
+    if compactLegend && !isPreview && !dates.isEmpty && (showsInspectionHint || !selected.isEmpty) {
       detailStrip(date: date, selected: selected)
     }
     DataWarnings(title: L10n.text("Chart Notes"), messages: output.warnings)
@@ -196,11 +205,6 @@ package struct DashboardSeriesChart: View {
             color: color(entry.layer.series, index: entry.layer.paletteIndex, value: value))
         }
     )
-      .onChange(of: dates.first) { _, _ in selection.reset() }
-      .onChange(of: dates.last) { _, _ in selection.reset() }
-      .onChange(of: masksAmounts) { _, _ in selection.reset() }
-      .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
-      .onChange(of: currency) { _, _ in selection.reset() }
   }
 
   private func axisLabel(_ value: Double) -> String {

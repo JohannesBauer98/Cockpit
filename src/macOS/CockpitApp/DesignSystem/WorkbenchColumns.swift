@@ -2,20 +2,23 @@ import SwiftUI
 
 /// Moves the second child below the first on narrow windows without recreating either view.
 /// Wrap multi-view content in a stack: this layout expects exactly two children.
+/// With equal heights, both children must be able to fill the proposed row height.
 package struct WorkbenchColumns: Layout {
   package var minimumPrimaryWidth: CGFloat
   package var secondaryWidth: CGFloat
   package var spacing: CGFloat
   package var primaryWidth: CGFloat?
+  package var equalHeights: Bool
 
   package init(
     minimumPrimaryWidth: CGFloat = 540, secondaryWidth: CGFloat = 300,
-    spacing: CGFloat = 14, primaryWidth: CGFloat? = nil
+    spacing: CGFloat = 14, primaryWidth: CGFloat? = nil, equalHeights: Bool = false
   ) {
     self.minimumPrimaryWidth = minimumPrimaryWidth
     self.secondaryWidth = secondaryWidth
     self.spacing = spacing
     self.primaryWidth = primaryWidth
+    self.equalHeights = equalHeights
   }
 
   private func proposals(_ proposal: ProposedViewSize)
@@ -56,11 +59,17 @@ package struct WorkbenchColumns: Layout {
     guard subviews.count == 2 else { return }
     let layout = proposals(ProposedViewSize(width: bounds.width, height: proposal.height))
     let first = subviews[0].sizeThatFits(layout.primary)
-    subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: layout.primary)
+    var primary = layout.primary
+    var secondary = layout.secondary
+    if layout.horizontal, equalHeights {
+      primary.height = bounds.height
+      secondary.height = bounds.height
+    }
+    subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: primary)
     subviews[1].place(
       at: CGPoint(
         x: layout.horizontal ? bounds.minX + (layout.primary.width ?? 0) + spacing : bounds.minX,
         y: layout.horizontal ? bounds.minY : bounds.minY + first.height + spacing),
-      anchor: .topLeading, proposal: layout.secondary)
+      anchor: .topLeading, proposal: secondary)
   }
 }

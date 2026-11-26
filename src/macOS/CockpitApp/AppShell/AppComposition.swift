@@ -63,6 +63,7 @@ import PortfolioPersistence
     readDocumentIdentity = { [documentSession] in documentSession.documentIdentity }
     readActiveDatabaseURL = { [documentSession] in documentSession.activeDatabaseURL }
     readLinkedFileStatus = { [documentSession] in documentSession.linkedFileStatus }
+    readPortfolioWritePhase = { [documentSession] in documentSession.portfolioWritePhase }
     readCanRetryLinkedWrite = { [documentSession] in documentSession.canRetryLinkedWrite }
     handleRetryLinkedWrite = { [documentSession] in documentSession.retryLinkedWrite() }
     readDatabaseReady = { [documentSession] in documentSession.databaseReady }
@@ -163,6 +164,10 @@ import PortfolioPersistence
     handleSaveDocument = { [documentSession] updated, description, statusMessage in
       documentSession.saveDocument(updated, description: description, statusMessage: statusMessage)
     }
+    handleSaveDocumentInBackground = { [documentSession] updated, description, statusMessage, expected in
+      await documentSession.saveDocumentInBackground(updated, description: description,
+        statusMessage: statusMessage, expected: expected)
+    }
     handleUpdateDocument = { [documentSession] description, statusMessage, edit in
       documentSession.updateDocument(description, statusMessage: statusMessage, edit)
     }
@@ -173,6 +178,16 @@ import PortfolioPersistence
         targetAmount: targetAmount)
     }
     handleDeleteTransaction = { [bookingsStore] id in bookingsStore.deleteTransaction(id) }
+    handleSaveTransactionInBackground = { [bookingsStore] transaction, peer, owner, amount in
+      await bookingsStore.saveTransactionInBackground(transaction, peerAccountId: peer,
+        targetOwnerId: owner, targetAmount: amount)
+    }
+    handleDeleteTransactionInBackground = { [bookingsStore] id in
+      await bookingsStore.deleteTransactionInBackground(id)
+    }
+    handleDeleteTransactionsInBackground = { [bookingsStore] ids, expected in
+      await bookingsStore.deleteTransactionsInBackground(ids, expected: expected)
+    }
     handleCommitDeliveryReversal = { [documentSession] preview, expected in
       documentSession.commitDeliveryReversal(preview, expected: expected)
     }
@@ -182,6 +197,7 @@ import PortfolioPersistence
     }
     handleUndo = { [documentSession] in documentSession.undo() }
     handleRedo = { [documentSession] in documentSession.redo() }
+    handleMoveHistoryInBackground = { [documentSession] redo in await documentSession.moveHistoryInBackground(redo: redo) }
     handleRequireCurrentDocument = { [documentSession] stamp in
       documentSession.requireCurrentDocument(stamp)
     }
@@ -189,7 +205,14 @@ import PortfolioPersistence
       documentSession.commitReplacement(
         replacement, name: name, description: description, expected: expected)
     }
+    handleCommitReplacementInBackground = { [documentSession] replacement, name, description, expected in
+      await documentSession.commitReplacementInBackground(
+        replacement, name: name, description: description, expected: expected)
+    }
     handleImportXML = { [documentSession] url in documentSession.importXML(url) }
+    handleImportXMLInBackground = { [documentSession] url, expected in
+      await documentSession.importXMLInBackground(url, expected: expected)
+    }
     handleExportXML = { [documentSession] url in documentSession.exportXML(url) }
     handleChooseImport = { [fileDialogs] in fileDialogs.chooseImport() }
     handleChooseExport = { [fileDialogs] in fileDialogs.chooseExport() }
@@ -230,6 +253,15 @@ import PortfolioPersistence
     handleSignOutOfPP = { [ppAccountSession] in ppAccountSession.signOutOfPP() }
     handleRunDuePlans = { [planningStore] in planningStore.runDuePlans() }
     handleDuplicateImportIds = { [importStore] preview in importStore.duplicateImportIds(preview) }
+    handleCommitSecurityCSVInBackground = { [importStore] preview, expected in
+      await importStore.commitSecurityCSVInBackground(preview, expected: expected)
+    }
+    handleCommitPositionCSVInBackground = { [importStore] preview, duplicates, expected in
+      await importStore.commitPositionCSVInBackground(preview, includingDuplicates: duplicates, expected: expected)
+    }
+    handleCommitImportInBackground = { [importStore] preview, duplicates, expected in
+      await importStore.commitImportInBackground(preview, includingDuplicates: duplicates, expected: expected)
+    }
     handleCommitSecurityCSV = { [importStore] preview, expectedRevision, expectedIdentity in
       importStore.commitSecurityCSV(
         preview, expectedRevision: expectedRevision, expectedIdentity: expectedIdentity)

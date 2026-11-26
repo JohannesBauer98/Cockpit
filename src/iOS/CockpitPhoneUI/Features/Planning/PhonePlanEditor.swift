@@ -32,20 +32,20 @@ struct PhonePlanEditor: View {
         Picker(L10n.text("Transaction type"), selection: $draft.type) {
           ForEach(planTypes, id: \.0) { Text($0.1).tag($0.0) }
           if !planTypes.contains(where: { $0.0 == draft.type }) { Text(draft.type).tag(draft.type) }
-        }.padding(13).accessibilityIdentifier("phone.plan.type")
+        }.phoneControlRow().accessibilityIdentifier("phone.plan.type")
         if draft.isPurchase {
           Picker(L10n.text("Security"), selection: $draft.security) {
             Text(L10n.text("Please select")).tag("")
             ForEach(visibility.securities(in: model.document, retaining: [draft.security])) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
             }
-          }.padding(13).accessibilityIdentifier("phone.plan.security")
+          }.phoneControlRow().accessibilityIdentifier("phone.plan.security")
           Picker(L10n.text("Portfolio"), selection: $draft.portfolio) {
             Text(L10n.text("Please select")).tag("")
             ForEach(visibility.portfolios(in: model.document, retaining: [draft.portfolio])) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
             }
-          }.padding(13).accessibilityIdentifier("phone.plan.portfolio")
+          }.phoneControlRow().accessibilityIdentifier("phone.plan.portfolio")
         }
         Picker(L10n.text("Account"), selection: $draft.account) {
           Text(draft.isPurchase ? L10n.text("Inbound delivery without an account transaction")
@@ -53,7 +53,7 @@ struct PhonePlanEditor: View {
           ForEach(model.document.accounts.filter { visibility.includes(retired: $0.retired) || $0.id == draft.account }) {
             Text("\($0.name) · \($0.currency)").tag($0.id)
           }
-        }.padding(13).accessibilityIdentifier("phone.plan.account")
+        }.phoneControlRow().accessibilityIdentifier("phone.plan.account")
         PhoneField(label: L10n.text("Amount in account currency"), value: $draft.amount, decimal: true).padding(13)
         if draft.isPurchase {
           PhoneField(label: L10n.text("Fees included in amount"), value: $draft.fees, decimal: true).padding(13)
@@ -61,15 +61,15 @@ struct PhonePlanEditor: View {
         PhoneField(label: L10n.text("Taxes included in amount"), value: $draft.taxes, decimal: true).padding(13)
       }
       PhoneCard {
-        DatePicker(L10n.text("Start date"), selection: $draft.date, displayedComponents: .date).padding(13)
-        Stepper(L10n.text("Interval: %@", String(draft.interval)), value: $draft.interval, in: 1...99).padding(13)
+        DatePicker(L10n.text("Start date"), selection: $draft.date, displayedComponents: .date).phoneControlRow()
+        Stepper(L10n.text("Interval: %@", String(draft.interval)), value: $draft.interval, in: 1...99).phoneControlRow()
         Picker(L10n.text("Time unit"), selection: $draft.weekly) {
           Text(L10n.text("Months")).tag(false)
           Text(L10n.text("Weeks")).tag(true)
-        }.padding(13)
+        }.phoneControlRow()
         PhoneField(label: L10n.text("Note"), value: $draft.note).padding(13)
         Toggle(L10n.text("Generate due transactions automatically"), isOn: $draft.autoGenerate)
-          .padding(13).accessibilityIdentifier("phone.plan.automatic")
+          .phoneControlRow().accessibilityIdentifier("phone.plan.automatic")
         if draft.autoGenerate {
           Text(L10n.text("When you open a portfolio or return to the app, and daily while it stays active."))
             .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)

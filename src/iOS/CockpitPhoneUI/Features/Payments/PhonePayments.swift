@@ -18,6 +18,7 @@ struct PhonePayments: View {
   @State private var cumulative = false
   @State private var consolidateRetired = false
   @State private var year: Int?
+  @State private var showsReportSettings = false
 
   @State private var completed: Query?
   @State private var report: Result?
@@ -55,14 +56,17 @@ struct PhonePayments: View {
   var body: some View {
     let query = Query(stamp: model.stamp, scope: model.reportScopeSelection, options: model.options,
       mode: mode, gross: gross)
-    VStack(alignment: .leading, spacing: 15) {
-      PhoneReportScopeControls { push(.reportSettings) }
+    VStack(alignment: .leading, spacing: 8) {
       PhoneControlGroup {
         paymentModeMenu
-        PhoneReportPeriodControl(fillsWidth: true)
+        PhoneReportPeriodControl(fillsWidth: true, appearance: .compactGlass)
+          .accessibilityIdentifier("phone.payments.period")
+        PhoneChartReportSettingsButton { showsReportSettings = true }
+          .accessibilityIdentifier("phone.analysis.settings")
       }
+      PhoneReportScopeCaption()
       PhoneSegmentedControl(title: L10n.text("Payment View"), options: Presentation.allCases,
-        selection: $view) { $0.title }
+        selection: $view, compact: true) { $0.title }
         .accessibilityIdentifier("phone.payments.presentation")
       PhoneDividendRefresh(securityID: nil)
       if previewsReportLoading || completed != query {
@@ -81,6 +85,7 @@ struct PhonePayments: View {
         }
       }
     }
+    .sheet(isPresented: $showsReportSettings) { PhoneReportSettingsSheet() }
     .task(id: query) {
       let request = ReportAnalysisRequest(document: model.document, scope: query.scope, options: query.options)
       do {
@@ -110,7 +115,7 @@ struct PhonePayments: View {
     case .chart:
       paymentChartCard(isLoading: true) {
         ChartLoadingPlaceholder(height: PaymentsChart.plotHeight(cumulative: showsCumulative),
-          legendItems: showsCumulative ? 2 : 0)
+          showsDetails: false, legendItems: showsCumulative ? 2 : 0)
       }
     case .matrix:
       matrixControls
@@ -130,9 +135,9 @@ struct PhonePayments: View {
 
   private var matrixControls: some View {
     PhoneCard {
-      groupingPicker.padding(13)
+      groupingPicker.phoneControlRow()
       Divider()
-      Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).padding(13)
+      Toggle(L10n.text("Group Inactive Assets"), isOn: $consolidateRetired).phoneControlRow()
     }
   }
 
@@ -156,7 +161,8 @@ struct PhonePayments: View {
       }
     } label: {
       let title = mode.usesGross && !gross ? L10n.text("%@ · Net", mode.title) : mode.title
-      ChartControlLabel(title, symbol: "banknote", menu: true, fillsWidth: true)
+      PhoneCompactLabel(title: title, symbol: "banknote", menuChevron: true,
+        fillsWidth: true, glassCornerRadius: 14)
     }
     .accessibilityLabel(L10n.text("Payment Type"))
     .accessibilityValue(mode.usesGross
@@ -181,25 +187,33 @@ struct PhonePayments: View {
     total: String? = nil, isLoading: Bool = false, @ViewBuilder content: () -> Content
   ) -> some View {
     PhoneCard {
-      VStack(alignment: .leading, spacing: 12) {
+      VStack(alignment: .leading, spacing: 8) {
         PhonePanelHeading(title: L10n.text("%@ over time", mode.title))
         PhoneControlGroup {
           if total != nil || isLoading {
             PhoneMetric(title: L10n.text("Total"), value: total ?? "", isLoading: isLoading,
               valueFont: .title2.weight(.semibold))
           }
-          ChartSettingsMenu(selection: groupingTitle) {
-            groupingPicker
-            if grouping != .year {
-              Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
-            }
-          }
-          .accessibilityIdentifier("phone.payments.chart-settings")
-          .frame(maxWidth: total == nil && !isLoading ? .infinity : nil, alignment: .trailing)
+          chartSettings
         }
         content()
-      }.padding(13)
+      }.padding(.horizontal, 13).padding(.vertical, 8)
     }
+  }
+
+  private var chartSettings: some View {
+    Menu {
+      groupingPicker
+      if grouping != .year {
+        Toggle(L10n.text("Cumulative by Year"), isOn: $cumulative)
+      }
+    } label: {
+      PhoneCompactLabel(title: groupingTitle, symbol: "slider.horizontal.3", compact: true,
+        menuChevron: true, glassCornerRadius: 14)
+    }
+    .accessibilityLabel(L10n.text("Chart Settings"))
+    .accessibilityValue(groupingTitle)
+    .accessibilityIdentifier("phone.payments.chart-settings")
   }
 
   private func makeMatrix(_ report: PaymentReport, from: String, to: String) -> PaymentMatrix {
@@ -228,7 +242,7 @@ struct PhonePayments: View {
       case .chart:
         paymentChartCard(total: matrix.total.formatted(report.currency)) {
           PaymentsChart(matrix: matrix, grouping: grouping, currency: report.currency,
-            cumulative: showsCumulative)
+            cumulative: showsCumulative, showsInspectionHint: false)
         }
       case .matrix:
         matrixControls
@@ -254,7 +268,7 @@ struct PhonePayments: View {
           PhoneCard {
             Picker(L10n.text("Year"), selection: Binding(get: { selected }, set: { year = $0 })) {
               ForEach(years, id: \.self) { Text(String($0)).tag($0) }
-            }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.payments.year")
+            }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.payments.year")
             PaymentCalendarGrid(matrix: matrix,
               months: matrix.periods.filter { calendar.component(.year, from: $0.start) == selected },
               currency: report.currency, minimumCellWidth: 106)

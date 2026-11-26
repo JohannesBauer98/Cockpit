@@ -27,11 +27,12 @@ package struct SelectionFieldLabel: View {
         .foregroundStyle(.secondary).accessibilityHidden(true)
     }
     .padding(.horizontal, 9)
-    .padding(.vertical, 4)
-    #if os(macOS)
-    .frame(minHeight: 30)
+    #if os(iOS)
+    .padding(.vertical, 3)
+    .frame(minHeight: 36)
     #else
-    .frame(minHeight: 44)
+    .padding(.vertical, 4)
+    .frame(minHeight: 30)
     #endif
     .background(active ? WorkbenchStyle.teal.opacity(0.12) : WorkbenchStyle.panel,
       in: RoundedRectangle(cornerRadius: 6))
@@ -41,6 +42,9 @@ package struct SelectionFieldLabel: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+    #if os(iOS)
+    .frame(minHeight: 44)
+    #endif
     .contentShape(Rectangle())
   }
 }

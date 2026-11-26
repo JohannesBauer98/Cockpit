@@ -226,7 +226,7 @@ package struct SecurityNoteSheet: View {
         throw ViewInputError(
           L10n.text("The portfolio changed. Review the note again."))
       }
-      if model.saveDocument(candidate, description: request.description) {
+      if await model.saveDocumentInBackground(candidate, description: request.description, expected: request.stamp) {
         dismiss()
       } else {
         error = model.error
@@ -312,11 +312,13 @@ package struct StockSplitSheet: View {
       error = L10n.text("The portfolio changed. Check the impact again.")
       return
     }
-    if model.saveDocument(preview.document, description: "Aktiensplit erfasst") {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    Task {
+      if await model.saveDocumentInBackground(preview.document, description: "Aktiensplit erfasst", expected: document) {
+        dismiss()
+      } else {
+        error = model.error
+        model.error = nil
+      }
     }
   }
 

@@ -29,11 +29,11 @@ struct PhoneStockSplit: View {
   var body: some View {
     FinancialContent(minHeight: 110) {
       PhoneCard {
-        DatePicker(L10n.text("Valuation date"), selection: $input.date, displayedComponents: .date).padding(13)
+        DatePicker(L10n.text("Valuation date"), selection: $input.date, displayedComponents: .date).phoneControlRow()
         PhoneField(label: L10n.text("New number of shares"), value: $input.newShares, decimal: true).padding(13)
         PhoneField(label: L10n.text("Old number of shares"), value: $input.oldShares, decimal: true).padding(13)
-        Toggle(L10n.text("Adjust share quantities in earlier transactions"), isOn: $input.transactions).padding(13)
-        Toggle(L10n.text("Adjust historical quotes"), isOn: $input.quotes).padding(13)
+        Toggle(L10n.text("Adjust share quantities in earlier transactions"), isOn: $input.transactions).phoneControlRow()
+        Toggle(L10n.text("Adjust historical quotes"), isOn: $input.quotes).phoneControlRow()
         Text(L10n.text("Select only data that still reflects the pre-split share count."))
           .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
       }
@@ -47,7 +47,7 @@ struct PhoneStockSplit: View {
         }
         PhoneAction(title: L10n.text("Apply split"), symbol: "arrow.triangle.branch") { applying = true }
           .confirmationDialog(L10n.text("Record stock split"), isPresented: $applying, titleVisibility: .visible) {
-            Button(L10n.text("Apply split")) { apply(candidate) }
+            Button(L10n.text("Apply split")) { Task { await apply(candidate) } }
           }
       }
     }
@@ -69,8 +69,9 @@ struct PhoneStockSplit: View {
     } catch { model.error = error.localizedDescription }
   }
 
-  private func apply(_ candidate: Candidate) {
+  private func apply(_ candidate: Candidate) async {
     guard !hidden, input == candidate.input, model.session.requireCurrentDocument(candidate.stamp) else { return }
-    if model.session.saveDocument(candidate.preview.document, description: "Aktiensplit erfasst") { close() }
+    if await model.session.saveDocumentInBackground(candidate.preview.document,
+      description: "Aktiensplit erfasst", expected: candidate.stamp) { close() }
   }
 }

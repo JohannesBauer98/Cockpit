@@ -56,7 +56,7 @@ package struct GroupedAccountsPage: View {
       }
       if pending || overview != nil {
         summary(overview)
-        WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 460) {
+        WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 460, equalHeights: true) {
           history(overview)
           memberPanel(selected, overview: overview, pending: pending)
         }
@@ -142,8 +142,7 @@ package struct GroupedAccountsPage: View {
         title: L10n.text("Group assets"),
         value: WorkbenchFormat.money(value?.totalValue, currency),
         detail: L10n.text("As of %@", WorkbenchFormat.dayLabel(value?.date ?? model.options.date)),
-        symbol: "rectangle.3.group",
-        featured: true, isLoading: value == nil)
+        symbol: "rectangle.3.group", isLoading: value == nil)
       MetricCard(
         title: L10n.text("Accounts"),
         value: WorkbenchFormat.money(value?.cashValue, currency),
@@ -182,7 +181,9 @@ package struct GroupedAccountsPage: View {
         } else {
           ChartLoadingPlaceholder(height: 225, legendItems: returnChart ? 0 : 2)
         }
-      }.padding(14)
+      }
+      .padding(14)
+      .frame(maxHeight: .infinity, alignment: .topLeading)
     }
   }
 
@@ -268,9 +269,11 @@ package struct GroupedAccountsPage: View {
             }
             .width(min: 115, ideal: 165)
           }.tableStyle(.inset(alternatesRowBackgrounds: true))
-            .frame(height: tableHeight(rows.count, rowHeight: 25, maxHeight: 250))
+            .frame(minHeight: 68, idealHeight: tableHeight(rows.count, rowHeight: 25, maxHeight: 250),
+              maxHeight: .infinity)
         }
       }
+      .frame(maxHeight: .infinity, alignment: .topLeading)
     }
   }
 

@@ -16,7 +16,28 @@ public struct TaxonomyAllocation: Codable, Sendable, Equatable {
   public var totalValue: String?
   public var items: [CategoryAllocation]
   public var warnings: [String]
+  fileprivate var storedUnassignedPositions: [UnassignedTaxonomyPosition]?
+  public var unassignedPositions: [UnassignedTaxonomyPosition] { storedUnassignedPositions ?? [] }
+  public var unassignedValue: String?
+
+  private enum CodingKeys: String, CodingKey {
+    case currency, totalValue, items, warnings, unassignedValue
+    case storedUnassignedPositions = "unassignedPositions"
+  }
 }
+
+public struct UnassignedTaxonomyPosition: Codable, Sendable, Equatable, Identifiable {
+  public enum Kind: String, Codable, Sendable { case account, security }
+
+  public let id: String
+  public let name: String
+  public let kind: Kind
+  /// The unassigned proportion of the position, in hundredths of a percent.
+  public let remainingWeight: String
+  /// Value of that proportion in the report currency, if the position can be valued.
+  public let value: String?
+}
+
 func taxonomyVehicleValues(
   _ document: PortfolioDocument, options: OverviewOptions, overview: Overview, rates: RateBook,
   currency: String
@@ -180,7 +201,23 @@ public func calculateTaxonomyAllocation(
   if vehicles.contains(where: { key, value in (value ?? 0) != 0 && (weights[key] ?? 0) < 10000 }) {
     warnings.append("Einige Wertpapiere oder Konten sind nur teilweise zugeordnet.")
   }
+  var unassigned: [UnassignedTaxonomyPosition] = []
+  var unassignedValue: Decimal? = 0
+  func addUnassigned(_ id: String, name: String, kind: UnassignedTaxonomyPosition.Kind) {
+    let remaining = 10000 - (weights[id] ?? 0)
+    guard remaining > 0, let position = vehicles[id], position != .some(0) else { return }
+    let amount = position.map { rounded($0 * remaining / 10000) }
+    unassigned.append(UnassignedTaxonomyPosition(id: id, name: name, kind: kind,
+      remainingWeight: decimalString(remaining), value: amount.map(decimalString)))
+    unassignedValue = amount.flatMap { value in unassignedValue.map { $0 + value } }
+  }
+  for account in overview.balances { addUnassigned(account.accountId, name: account.name, kind: .account) }
+  var reportedSecurities: Set<String> = []
+  for holding in overview.holdings where reportedSecurities.insert(holding.securityId).inserted {
+    addUnassigned(holding.securityId, name: holding.name, kind: .security)
+  }
   return TaxonomyAllocation(
     currency: currency, totalValue: overview.totalValue, items: items,
-    warnings: Array(Set(warnings)).sorted())
+    warnings: Array(Set(warnings)).sorted(), storedUnassignedPositions: unassigned,
+    unassignedValue: unassignedValue.map(decimalString))
 }

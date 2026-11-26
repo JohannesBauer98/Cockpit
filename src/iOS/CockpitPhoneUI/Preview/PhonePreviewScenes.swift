@@ -10,10 +10,14 @@ import PortfolioIO
 /// The gallery and simulator use the same screens and public synthetic data.
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
-    "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "history", "api-keys", "pp-account",
+    "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "report-settings-dark", "history", "api-keys", "pp-account",
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
-    "transactions-date-filter", "dashboard-chart-settings", "currency-converter",
-    "overview-loading", "allocation-loading",
+    "transactions-date-filter", "transactions-dark", "dashboard-chart-settings", "currency-converter",
+    "performance-chart-controls", "performance-chart-controls-dark", "allocation-classifications", "allocation-classifications-dark",
+    "allocation-classifications-unassigned", "classification-editor-main",
+    "dashboards-glass", "dashboards-glass-dark", "trades-controls", "trades-controls-dark", "trades-filters",
+    "allocation-scope-picker", "allocation-market-values-dark", "payments-chart-controls-dark",
+    "overview-loading", "portfolio-updating", "allocation-loading",
     "securities-holdings-loading", "securities-directory-loading", "security-detail-loading",
     "accounts-loading", "account-detail-loading", "portfolio-detail-loading", "group-detail-loading",
     "performance-contributions-loading", "performance-income-loading", "performance-securities-loading",
@@ -51,14 +55,16 @@ import PortfolioIO
     if let section = AppSection(rawValue: id) { route = section == .overview ? .home : .section(section) }
     else {
       switch id {
-      case "overview-loading": route = .home
+      case "overview-loading", "portfolio-updating": route = .home
       case "allocation-loading": route = .section(.allocation)
       case "documents": route = .documents
       case "create": route = .create
       case "menu", "menu-dark": route = .menu
       case "search": route = .search
       case "onboarding": route = .onboarding
-      case "report-settings": route = .reportSettings
+      case "report-settings", "report-settings-dark":
+        model.period = .yearToDate
+        route = .reportSettings
       case "history": route = .history
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
@@ -222,6 +228,17 @@ import PortfolioIO
         else { throw ViewInputError("The synthetic portfolio has no holdings.") }
         route = .holding(PhoneHoldingKey(holding))
       case "dashboard-editor": route = .dashboardEditor("preview-dashboard")
+      case "dashboards-glass", "dashboards-glass-dark":
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        _ = model.session.updateDocument("Preview dashboard report", statusMessage: nil) { document in
+          document.dashboards = [Dashboard(id: "preview-dashboard", name: L10n.text("Dashboard"),
+            columns: [DashboardColumn(widgets: [
+              DashboardWidget(type: DashboardWidgetKind.heading.rawValue, label: L10n.text("Year to date")),
+              DashboardWidget(type: DashboardWidgetKind.calculation.rawValue,
+                configuration: ["REPORTING_PERIOD": "F2024-12-31_2025-06-30"])
+            ])])]
+        }
+        route = .section(.dashboards)
       case "dashboard-chart-settings":
         _ = model.session.updateDocument("Preview dashboard chart settings", statusMessage: nil) {
           $0.chartProfiles = [ChartProfileDraft.create(.assets,
@@ -232,13 +249,14 @@ import PortfolioIO
         let from = WorkbenchFormat.day("2025-01-01")!
         let until = WorkbenchFormat.day("2025-06-30")!
         route = .journal(.owner(.account(account.id)), initialDateRange: from...until)
+      case "transactions-dark": route = .section(.transactions)
       case "currency-converter":
         let date = "2026-11-13"
         _ = model.session.updateDocument("Preview currency converter", statusMessage: nil) {
           $0.exchangeRates = [ExchangeRate(date: date, baseCurrency: "EUR", currency: "USD", rate: "1.1165")]
         }
         route = .currencyConverter(WorkbenchFormat.day(date)!)
-      case "chart-profiles":
+      case "chart-profiles", "performance-chart-controls", "performance-chart-controls-dark":
         let document = model.document
         var comparison = ChartProfileDraft.create(
           .performance, name: "Benchmark", id: "preview-chart-profile")
@@ -250,21 +268,31 @@ import PortfolioIO
             ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
               id: "preview-asset-profile")]
         }
-        route = .chartProfiles(.performance)
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        model.period = .yearToDate
+        route = id == "chart-profiles" ? .chartProfiles(.performance) : .section(.performance)
       case "benchmark": route = .benchmark
       case "risk-return": route = .riskReturn
       case "performance-contributions", "performance-contributions-loading": route = .performanceBreakdown(.contributions)
       case "performance-income", "performance-income-loading": route = .performanceBreakdown(.income)
       case "performance-securities", "performance-securities-loading": route = .performanceBreakdown(.securities)
       case "trades-loading": route = .section(.trades)
+      case "trades-controls", "trades-controls-dark", "trades-filters":
+        model.valuationDate = WorkbenchFormat.day("2025-06-30")!
+        model.period = .yearToDate
+        route = .section(.trades)
       case "currency-history-loading": route = .section(.currencies)
       case "payments-matrix", "payments-matrix-loading": route = .paymentsMatrix
-      case "payments-chart-controls", "payments-chart-loading":
+      case "payments-chart-controls", "payments-chart-controls-dark", "payments-chart-loading":
         model.valuationDate = WorkbenchFormat.day("2025-12-31")!
-        model.period = .year
+        model.period = .yearToDate
         route = .section(.payments)
       case "allocation-scope":
         model.reportScopeSelection = .account(account.id)
+        route = .section(.allocation)
+      case "allocation-scope-picker", "allocation-market-values-dark":
+        route = .section(.allocation)
+      case "allocation-classifications", "allocation-classifications-dark":
         route = .section(.allocation)
       case "trade-detail":
         let trades = try collectClosedTrades(model.document, options: model.options)
@@ -272,6 +300,19 @@ import PortfolioIO
         else { throw ViewInputError("The synthetic portfolio has no trades.") }
         route = .trade(PhoneTradeSelection(row: trade, stamp: model.stamp))
       case "classification-editor": route = .taxonomyEditor(model.document.taxonomies.first?.id)
+      case "classification-editor-main", "allocation-classifications-unassigned":
+        guard model.session.updateDocument("Prepare classification screenshot", statusMessage: nil, { document in
+          if id == "classification-editor-main" {
+            var root = document.taxonomies[0].root.children[0]
+            root.children.removeAll()
+            root.weight = "10000"
+            document.taxonomies[0].root = root
+          } else {
+            document.taxonomies[0].root.children[0].assignments[0].weight = "9000"
+            document.taxonomies[0].root.children[1].assignments.removeAll()
+          }
+        }) else { throw ViewInputError(model.error ?? "Could not prepare the classification.") }
+        route = id == "classification-editor-main" ? .taxonomyEditor(model.document.taxonomies.first?.id) : .section(.allocation)
       case "rebalancing": route = .rebalancing
       case "plan-run": route = .planRun(plan.id)
       default: throw ViewInputError("Unknown phone scene: \(id)")
@@ -295,6 +336,7 @@ import PortfolioIO
       document.taxonomies = [Taxonomy(id: "preview-assets", name: L10n.text("Asset classes"),
         root: Classification(id: "preview-root", name: "Assets", children: [
           Classification(id: "preview-equity", name: "Equity", weight: "7500",
+            children: [Classification(id: "preview-subcategory", name: L10n.text("Category"), weight: "0")],
             assignments: [ClassificationAssignment(vehicleId: security.id, weight: "10000")]),
           Classification(id: "preview-cash", name: "Cash", weight: "2500",
             assignments: group.accountIds.map { ClassificationAssignment(vehicleId: $0, weight: "10000") })

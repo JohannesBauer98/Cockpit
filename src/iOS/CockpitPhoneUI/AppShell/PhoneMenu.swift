@@ -78,7 +78,7 @@ struct PhoneSectionPage: View {
 
   private func entities(_ entity: PhoneEntity) -> some View {
     let rows = entity.rows(model.document)
-    return VStack(alignment: .leading, spacing: 15) {
+    return VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       PhoneAction(title: L10n.text("Add %@", entity.title), symbol: "plus") { push(.editEntity(entity, nil)) }
       if rows.isEmpty { PhoneEmpty(title: L10n.text("Nothing here yet"), symbol: entity.icon) }
       else {

@@ -172,6 +172,11 @@ import PortfolioPersistence
 
   var document: PortfolioDocument { session.document }
   var stamp: DocumentStamp { DocumentStamp(session) }
+  var activeReportScopeTitle: String? {
+    guard reportScopeSelection != .client else { return nil }
+    return reportScopeSelection.title(in: document)
+  }
+
   var options: OverviewOptions {
     // Report calculations use the preceding close as the baseline.
     let start = period == .custom
@@ -263,10 +268,11 @@ import PortfolioPersistence
         var saved = true
         if !additions.isEmpty {
           let message = L10n.text("Exchange rates updated")
-          saved = session.updateDocument(message, statusMessage: message) { document in
+          saved = await session.updateDocumentInBackground(message, statusMessage: message) { document in
             document.exchangeRates = (document.exchangeRates ?? []) + additions
           }
         }
+        guard stamp.identity == expected.identity else { return }
         marketDataActivity.exchangeRates.finish(
           at: Date(), succeeded: saved, changed: saved && !additions.isEmpty)
         saveMarketDataActivity()
@@ -317,7 +323,14 @@ import PortfolioPersistence
           quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
           return
         }
-        let merged = batch.merged(into: document, asOf: today)
+        let input = document
+        let merged = try await calculateReport { batch.merged(into: input, asOf: today) }
+        guard expected == stamp else {
+          if expected.identity == stamp.identity {
+            quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
+          }
+          return
+        }
         var warnings = merged.warnings
         var saved = true
         if merged.accepted.isEmpty {
@@ -326,7 +339,9 @@ import PortfolioPersistence
           let message = L10n.text(
             "Quotes saved for %3$@ securities: %1$@ historical, %2$@ latest",
             String(merged.historyCount), String(merged.latestCount), String(merged.accepted.count))
-          saved = session.saveDocument(merged.document, description: message, statusMessage: message)
+          saved = await session.saveDocumentInBackground(merged.document, description: message,
+            statusMessage: message, expected: expected)
+          guard stamp.identity == expected.identity else { return }
           if saved {
             quoteStatus = message
           } else {
@@ -377,7 +392,9 @@ import PortfolioPersistence
           securities, key: key, using: dividendDownloads,
           isCurrent: { stamp.identity == identity }, didFinish: { dividendProgress += 1 })
         let expected = stamp
-        let merged = batch.merged(into: document)
+        let input = document
+        let merged = try await calculateReport { batch.merged(into: input) }
+        guard stamp.identity == identity else { return }
         dividendWarnings = merged.warnings
         guard merged.accepted > 0 else {
           dividendStatus = L10n.text("No dividend events changed")
@@ -390,7 +407,8 @@ import PortfolioPersistence
           error = L10n.text("The portfolio changed during validation. Please retrieve the dividend events again.")
           return
         }
-        if session.saveDocument(merged.document, description: merged.status, statusMessage: merged.status) {
+        if await session.saveDocumentInBackground(merged.document, description: merged.status,
+          statusMessage: merged.status, expected: expected), stamp.identity == identity {
           dividendStatus = merged.status
         }
       } catch is CancellationError {
@@ -616,8 +634,8 @@ import PortfolioPersistence
     }
   }
 
-  func applyBackup(_ request: BackupRestoreRequest) -> Bool {
-    guard canReplaceSession(), session.commitReplacement(request.document, name: request.name,
+  func applyBackup(_ request: BackupRestoreRequest) async -> Bool {
+    guard canReplaceSession(), await session.commitReplacementInBackground(request.document, name: request.name,
       description: "Datenbanksicherung wiederhergestellt", expected: request.expected)
     else { return false }
     status = L10n.text("Backup restored")
@@ -652,7 +670,8 @@ import PortfolioPersistence
   private func loadXMLRequest(_ url: URL) async throws {
     let request = try await session.prepareXMLImportInBackground(url)
     guard session.requireCurrentDocument(request.expected) else { return }
-    acceptXMLRequest(request)
+    if request.replacesData { xmlRequest = request }
+    else { await session.applyXMLImportInBackground(request) }
   }
 
   #if DEBUG

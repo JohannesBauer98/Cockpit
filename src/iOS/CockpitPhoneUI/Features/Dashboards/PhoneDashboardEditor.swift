@@ -341,7 +341,8 @@ private struct PhoneDashboardLibrary: View {
       List {
         Picker(L10n.text("Category"), selection: $category) {
           ForEach(DashboardLibraryCategory.allCases, id: \.self) { Text($0.title).tag($0) }
-        }.pickerStyle(.segmented)
+        }.pickerStyle(.segmented).controlSize(.small)
+          .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
         ForEach(DashboardLibraryCategory.widgets(matching: query, category: category)) { kind in
           Button { add(kind) } label: { Label(kind.label, systemImage: "plus.circle") }
             .accessibilityIdentifier("phone.dashboard.library.\(kind.rawValue)")

@@ -141,9 +141,8 @@ struct PhoneEntityDetail: View {
       Button(L10n.text("CSV transactions")) { importLedger(.csv, target) }
       Button(L10n.text("PDF statements")) { importLedger(.pdf, target) }
     } label: {
-      Label(L10n.text("Import transactions"), systemImage: "square.and.arrow.down")
-        .frame(minHeight: 44)
-    }.buttonStyle(.bordered)
+      PhoneCompactLabel(title: L10n.text("Import transactions"), symbol: "square.and.arrow.down")
+    }
   }
 
   @ViewBuilder private func security(_ row: Security) -> some View {
@@ -163,8 +162,8 @@ struct PhoneEntityDetail: View {
           .sorted { $0.date > $1.date }, push: push)
       } label: {
         Label(L10n.text("Transactions"), systemImage: "list.bullet.rectangle")
-          .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
-      }.padding(.horizontal, 13).padding(.vertical, 4)
+          .font(.subheadline.weight(.semibold)).frame(minHeight: PhoneControlMetrics.touchSize)
+      }.padding(.horizontal, 13)
       Divider().padding(.leading, 54)
       PhoneRowLink(title: L10n.text("Edit"), symbol: "pencil") { push(.editEntity(.security, row.id)) }
     }
@@ -260,12 +259,13 @@ private struct PhoneSecurityActionLabel: View {
       .font(.subheadline.weight(.semibold))
       .multilineTextAlignment(.center)
       .padding(.horizontal, 12)
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity, minHeight: 44)
+      .padding(.vertical, 4)
+      .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
       .foregroundStyle(primary ? .white : accent)
       .background(primary ? (scheme == .dark ? PhoneTheme.ink : accent) : PhoneTheme.surface(scheme), in: shape)
       .overlay { shape.strokeBorder(primary ? .clear : accent) }
-      .contentShape(shape)
+      .frame(minHeight: PhoneControlMetrics.touchSize)
+      .contentShape(Rectangle())
   }
 }
 
@@ -299,7 +299,7 @@ private struct PhoneSecurityChart: View {
     let shown = inspected ?? lastPrice(security)
 
     PhoneCard {
-      VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 6) {
         PhoneControlGroup {
           VStack(alignment: .leading, spacing: 4) {
             Text(L10n.text("Price history")).font(.headline).accessibilityAddTraits(.isHeader)
@@ -325,7 +325,8 @@ private struct PhoneSecurityChart: View {
               .id(range)
           }
         }
-      }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
+      }.padding(.horizontal, 13).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
     .onChange(of: hidden) { inspectedDate = nil }
     .onChange(of: range) { inspectedDate = nil }
@@ -368,6 +369,7 @@ struct PhoneEntityEditor: View {
   @State private var showInactiveMembers = false
   @State private var retired = false
   @State private var deleting = false
+  @State private var saving = false
   @State private var selectedSecurities: Set<String> = []
   @State private var watchlistSearch = ""
 
@@ -395,12 +397,12 @@ struct PhoneEntityEditor: View {
           PhoneField(label: "ISIN", value: $isin).padding(13)
           PhoneField(label: tickerLabel, value: $ticker).padding(13)
           PhoneField(label: "WKN", value: $wkn).padding(13)
-          Toggle(L10n.text("Active"), isOn: Binding(get: { !retired }, set: { retired = !$0 })).padding(13)
+          Toggle(L10n.text("Active"), isOn: Binding(get: { !retired }, set: { retired = !$0 })).phoneControlRow()
         }
         if kind == .portfolio { accountPicker }
         if kind == .account || kind == .portfolio {
           Toggle(L10n.text(kind == .account ? "Account active" : "Active"),
-            isOn: Binding(get: { !retired }, set: { retired = !$0 })).padding(13)
+            isOn: Binding(get: { !retired }, set: { retired = !$0 })).phoneControlRow()
         }
         if [.security, .account, .portfolio].contains(kind) {
           PhoneField(label: L10n.text("Note"), value: $note).padding(13)
@@ -414,15 +416,15 @@ struct PhoneEntityEditor: View {
         PhoneQuoteSourceForm(source: $quoteSource)
         PhoneSecurityAttributeEditor(draft: $securityAttributes, currency: currency)
       }
-      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
-        .disabled(WorkbenchFormat.trimmed(name).isEmpty)
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark") { Task { await save() } }
+        .disabled(saving || WorkbenchFormat.trimmed(name).isEmpty)
       if id != nil, kind != .plan {
         PhoneAction(title: kind == .group ? L10n.text("Delete group") : L10n.text("Delete …"),
           symbol: "trash", prominent: false) { deleting = true }
           .accessibilityIdentifier("phone.entity.delete")
           .confirmationDialog(L10n.text("Delete %@?", kind.title), isPresented: $deleting,
                               titleVisibility: .visible) {
-            Button(L10n.text("Delete"), role: .destructive, action: remove)
+            Button(L10n.text("Delete"), role: .destructive) { Task { await remove() } }
           } message: {
             Text(kind == .group
               ? L10n.text("The accounts, portfolios and their transactions remain in the portfolio.")
@@ -438,7 +440,7 @@ struct PhoneEntityEditor: View {
     Picker(L10n.text("Reference Account"), selection: $account) {
       Text(L10n.text("None")).tag("")
       ForEach(model.document.accounts) { Text($0.name).tag($0.id) }
-    }.padding(13)
+    }.phoneControlRow()
   }
 
   private var groupMembers: some View {
@@ -470,7 +472,7 @@ struct PhoneEntityEditor: View {
               if selected {
                 PhoneField(label: L10n.text("Weight for %@ in percent", name),
                   value: Binding(get: { groupWeights[member.id] }, set: { groupWeights[member.id] = $0 }),
-                  decimal: true)
+                  decimal: true, showsKeyboardDone: true)
               }
             }.padding(.horizontal, 13).padding(.vertical, 6)
           }
@@ -494,8 +496,8 @@ struct PhoneEntityEditor: View {
     }
   }
 
-  private func remove() {
-    guard !hidden, model.session.requireCurrentDocument(expected), let id else { return }
+  private func remove() async {
+    guard !hidden, !saving, model.session.requireCurrentDocument(expected), let id else { return }
     let description = switch kind {
     case .account: "Konto gelöscht"
     case .portfolio: "Depot gelöscht"
@@ -505,7 +507,9 @@ struct PhoneEntityEditor: View {
     case .plan: ""
     }
     guard !description.isEmpty else { return }
-    if model.session.updateDocument(description, statusMessage: nil, { document in
+    saving = true
+    defer { saving = false }
+    if await model.session.saveEditorChangesInBackground(description, { document in
       switch kind {
       case .account: try removeLedgerOwner(.account(id), from: &document)
       case .portfolio: try removeLedgerOwner(.portfolio(id), from: &document)
@@ -590,12 +594,15 @@ struct PhoneEntityEditor: View {
     quoteSource = SecurityQuoteDraft(row)
   }
 
-  private func save() {
-    guard kind != .plan, !hidden, model.session.requireCurrentDocument(expected) else { return }
+  private func save() async {
+    guard kind != .plan, !hidden, !saving, model.session.requireCurrentDocument(expected) else { return }
+    saving = true
+    defer { saving = false }
     do {
       let name = try WorkbenchFormat.validatedName(name)
       let id = id ?? suggested?.id ?? UUID().uuidString
-      let ok = model.session.updateDocument("Updated portfolio details", statusMessage: L10n.text("Saved locally")) { document in
+      let ok = await model.session.saveEditorChangesInBackground("Updated portfolio details",
+        statusMessage: L10n.text("Saved locally")) { document in
         switch kind {
         case .security:
           let current = document.securities.first { $0.id == id }

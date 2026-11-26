@@ -54,8 +54,8 @@ struct PhoneSettings: View {
     }
     PhoneSection(L10n.text("Display", key: "phone.settings.display")) {
       PhoneCard {
-        Toggle(L10n.text("Hide Values"), isOn: $hidden).padding(13)
-        Toggle(L10n.text("Show Inactive Items"), isOn: $showsInactiveAssets).padding(13)
+        Toggle(L10n.text("Hide Values"), isOn: $hidden).phoneControlRow()
+        Toggle(L10n.text("Show Inactive Items"), isOn: $showsInactiveAssets).phoneControlRow()
       }
     }
     PhoneSection(L10n.text("Portfolio")) {
@@ -67,7 +67,7 @@ struct PhoneSettings: View {
             guard let expected, model.session.requireCurrentDocument(expected), draft.save(in: model.session) else { return }
             self.draft = SettingsDraft(document: model.document)
             self.expected = model.stamp
-          }.disabled(draft.currency == model.document.baseCurrency).padding(13)
+          }.disabled(draft.currency == model.document.baseCurrency).phoneControlRow()
         }
         button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
         button(L10n.text("History"), "clock.arrow.circlepath", .history)
@@ -75,7 +75,7 @@ struct PhoneSettings: View {
           PhoneRow(title: L10n.text("Linked file"), detail: status, symbol: "icloud")
           if model.session.canRetryLinkedWrite {
             Button(L10n.text("Retry saving to linked file")) { model.session.retryLinkedWrite() }
-              .padding(.horizontal, 13).frame(minHeight: 44)
+              .phoneControlRow()
           }
         }
       }
@@ -135,11 +135,11 @@ struct PhoneHistory: View {
   @EnvironmentObject private var model: PhoneModel
   var body: some View {
     PhoneAction(title: L10n.text("Undo Last Change"), symbol: "arrow.uturn.backward") {
-      model.session.undo()
-    }.disabled(model.session.history.isEmpty)
+      Task { await model.session.moveHistoryInBackground(redo: false) }
+    }.disabled(model.session.isSavingPortfolio || model.session.history.isEmpty)
     PhoneAction(title: L10n.text("Redo Change"), symbol: "arrow.uturn.forward", prominent: false) {
-      model.session.redo()
-    }.disabled(!model.session.redoAvailable)
+      Task { await model.session.moveHistoryInBackground(redo: true) }
+    }.disabled(model.session.isSavingPortfolio || !model.session.redoAvailable)
     PhoneSection(L10n.text("Recent changes")) {
       if model.session.history.isEmpty { PhoneEmpty(title: L10n.text("No saved changes"), symbol: "clock") }
       else {
@@ -164,7 +164,7 @@ struct PhoneAPIKeys: View {
     PhoneCard {
       Picker(L10n.text("Provider"), selection: $provider) {
         ForEach(QuoteAPIProvider.allCases) { Text($0.title).tag($0) }
-      }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.keys.provider")
+      }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.keys.provider")
       Divider()
       PhoneRow(title: saved ? L10n.text("API key saved") : L10n.text("No API key saved"),
         symbol: saved ? "key.fill" : "key")

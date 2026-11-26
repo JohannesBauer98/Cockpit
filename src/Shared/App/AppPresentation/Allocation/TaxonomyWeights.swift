@@ -2,7 +2,7 @@ import AppContracts
 import Foundation
 import PortfolioCore
 
-package struct TaxonomyWeights {
+package struct TaxonomyWeights: Sendable {
   package var drafts: [String: String]
 
   package init(drafts: [String: String] = [:]) { self.drafts = drafts }
@@ -88,4 +88,98 @@ package func updateTaxonomyCategory(_ node: inout Classification, id: String,
 package func removeTaxonomyCategory(_ node: inout Classification, id: String) {
   node.children.removeAll { $0.id == id }
   for index in node.children.indices { removeTaxonomyCategory(&node.children[index], id: id) }
+}
+
+package func addTaxonomyCategory(to root: inout Classification, under parent: String) -> String {
+  let name = L10n.text(parent == root.id ? "New Main Category" : "New Subgroup")
+  let child = Classification(id: UUID().uuidString, name: name, weight: "0")
+  updateTaxonomyCategory(&root, id: parent) { $0.children.append(child) }
+  return child.id
+}
+
+package func canUseRootAsMainTaxonomyCategory(_ root: Classification) -> Bool {
+  root.children.isEmpty && !root.assignments.isEmpty
+}
+
+package func useRootAsMainTaxonomyCategory(_ root: inout Classification, drafts: inout [String: String]) {
+  guard canUseRootAsMainTaxonomyCategory(root) else { return }
+  var category = root
+  // The old root's weight was implicit. Keep its existing share on the new level.
+  category.weight = "10000"
+  drafts.removeValue(forKey: TaxonomyWeights.key(category: category.id))
+  root = Classification(id: UUID().uuidString, name: L10n.text("Entire Portfolio"), weight: "10000",
+    children: [category])
+}
+
+package enum TaxonomyCategoryPlacement: Equatable, Sendable {
+  case before(String), after(String), inside(String)
+
+  private var targetID: String {
+    switch self {
+    case .before(let id), .after(let id), .inside(let id): id
+    }
+  }
+
+  private func parentID(in root: Classification) -> String? {
+    switch self {
+    case .inside(let id): taxonomyCategory(root, id: id)?.id
+    case .before(let id), .after(let id): taxonomyCategoryParent(root, id: id)?.id
+    }
+  }
+
+  package func canMove(_ id: String, in root: Classification) -> Bool {
+    guard id != root.id, let source = taxonomyCategory(root, id: id),
+      parentID(in: root) != nil else { return false }
+    return taxonomyCategory(source, id: targetID) == nil
+  }
+
+  @discardableResult package func move(_ id: String, in root: inout Classification) -> Bool {
+    guard canMove(id, in: root), let source = taxonomyCategory(root, id: id),
+      let parent = parentID(in: root) else { return false }
+    var updated = root
+    removeTaxonomyCategory(&updated, id: id)
+    // Resolve relative to the target after removal so moving down among siblings
+    // cannot shift the insertion point by one.
+    updateTaxonomyCategory(&updated, id: parent) { node in
+      switch self {
+      case .inside: node.children.append(source)
+      case .before(let anchor), .after(let anchor):
+        guard let index = node.children.firstIndex(where: { $0.id == anchor }) else { return }
+        node.children.insert(source, at: self == .after(anchor) ? index + 1 : index)
+      }
+    }
+    guard updated != root else { return false }
+    root = updated
+    return true
+  }
+}
+
+private func taxonomyCategory(_ node: Classification, id: String) -> Classification? {
+  if node.id == id { return node }
+  for child in node.children {
+    if let match = taxonomyCategory(child, id: id) { return match }
+  }
+  return nil
+}
+
+package func taxonomyCategoryParent(_ node: Classification, id: String) -> Classification? {
+  if node.children.contains(where: { $0.id == id }) { return node }
+  for child in node.children {
+    if let parent = taxonomyCategoryParent(child, id: id) { return parent }
+  }
+  return nil
+}
+
+package extension DocumentEditing {
+  func updateTaxonomyInBackground(
+    project: UUID, original: Taxonomy?, description: String,
+    _ update: @escaping @Sendable (inout [Taxonomy]) throws -> Void
+  ) async -> Bool {
+    let conflict = L10n.text("This classification has changed. Reopen the editor to use the latest version.")
+    guard databaseReady, documentIdentity == project else { error = conflict; return false }
+    return await updateDocumentInBackground(description) { document in
+      if let original, !document.taxonomies.contains(original) { throw ViewInputError(conflict) }
+      try update(&document.taxonomies)
+    }
+  }
 }
