@@ -173,14 +173,19 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(title.waitForExistence(timeout: 15))
     XCTAssertEqual(title.label, "Berkshire Hathaway Inc. Class B — Synthetic Example")
     let back = app.buttons["Back"].frame
+    let search = app.buttons["Search"].frame
     let privacy = app.buttons["phone.privacy"]
     let eye = privacy.frame
+    let record = app.buttons["phone.record-transaction"]
+    XCTAssertTrue(record.exists)
+    let plus = record.frame
     XCTAssertLessThanOrEqual(title.frame.height, back.height)
     XCTAssertGreaterThanOrEqual(title.frame.minX, back.maxX)
-    XCTAssertLessThanOrEqual(title.frame.maxX, eye.minX)
+    XCTAssertLessThanOrEqual(title.frame.maxX, search.minX)
+    XCTAssertGreaterThanOrEqual(plus.minX, eye.maxX)
 
     let viewport = CGRect(x: back.maxX + 8, y: back.minY,
-      width: eye.minX - back.maxX - 16, height: back.height)
+      width: search.minX - back.maxX - 16, height: back.height)
     let screenWidth = app.frame.width
     func titlePixels(in screenshot: XCUIScreenshot) -> Data? {
       guard let image = screenshot.image.cgImage else { return nil }
@@ -202,6 +207,7 @@ final class CockpitPhoneUITests: XCTestCase {
     }
     XCTAssertNotNil(moved, "The long name should move inside its one-line viewport")
     XCTAssertEqual(privacy.frame, eye)
+    XCTAssertEqual(record.frame, plus)
     XCTAssertEqual(app.buttons["Back"].frame, back)
     for (name, screenshot) in [("Long title before moving", first), ("Long title after moving", moved ?? first)] {
       let attachment = XCTAttachment(screenshot: screenshot)
@@ -996,6 +1002,26 @@ final class CockpitPhoneUITests: XCTestCase {
     screenshot.lifetime = .keepAlways
     add(screenshot)
     XCTAssertEqual(picker.value as? String, "Synthetische Beispielaktie")
+  }
+
+  @MainActor
+  func testGlobalRecordTransactionOpensFromRiskReportAndReturnsOnCancel() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["--phone-scene", "risk-return", "-interfaceLanguage", "en"]
+    app.launch()
+    let title = app.staticTexts["phone.page.title"]
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "Risk and Return", timeout: 15))
+    let record = app.buttons["phone.record-transaction"]
+    tap(record, in: app)
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "New transaction", timeout: 10))
+    XCTAssertFalse(record.exists)
+    tap(app.buttons["phone.task.cancel"], in: app)
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "Risk and Return", timeout: 10))
+    XCTAssertTrue(record.isHittable)
+    tap(app.buttons["Back"], in: app)
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "Performance", timeout: 10))
+    XCTAssertTrue(record.isHittable)
   }
 
   @MainActor

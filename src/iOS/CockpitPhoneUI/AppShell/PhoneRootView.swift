@@ -544,6 +544,18 @@ private struct PhoneExportRequest: Identifiable {
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
         privacyButton
+        Button { push(.newContextBooking(BookingContext())) } label: {
+          Image(systemName: "plus").font(.system(size: 15, weight: .medium))
+            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+            .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+            .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.text("Record Transaction"))
+        .accessibilityIdentifier("phone.record-transaction")
+        .disabled(model.session.isOpeningDatabase
+          || (model.document.accounts.isEmpty && model.document.portfolios.isEmpty))
       }
       .phoneControlGlass(in: Capsule())
     }

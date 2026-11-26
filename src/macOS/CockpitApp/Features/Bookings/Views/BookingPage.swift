@@ -132,45 +132,34 @@ package struct BookingPage: View {
   }
 
   private func journalHeading(_ document: PortfolioDocument, count: Int) -> some View {
-    let heading = HStack(spacing: 10) {
-      Text(L10n.text("Transactions"))
-        .font(.system(size: 26, weight: .semibold)).tracking(-0.5)
-        .accessibilityAddTraits(.isHeader)
+    PageTitle(
+      title: L10n.text("Transactions"),
+      subtitle: L10n.text("Search and manage transactions across accounts and portfolios.")
+    ) {
       Text(count == 1 ? L10n.text("1 transaction")
         : L10n.text("%@ transactions", count.formatted(.number.locale(AppLanguage.current.locale))))
         .font(.caption.weight(.medium)).foregroundStyle(.secondary)
         .padding(.horizontal, 8).padding(.vertical, 4)
         .background(.quaternary, in: Capsule())
         .accessibilityIdentifier("journal.result-count")
-    }
-    let actions = HStack {
-      if let target = scope.target, let owner = target.resolve(in: document) {
-        Button(owner.detailLabel) { openDetail(target) }
-      }
-      if document.accounts.isEmpty && document.portfolios.isEmpty {
-        Button(action: onFirstBooking) {
-          Label(L10n.text("Create account"), systemImage: "building.columns")
-        }.cockpitProminentButtonStyle()
-      } else {
-        Button {
-          create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
-        } label: {
-          Label(L10n.text("Record Transaction"), systemImage: "plus")
-        }.cockpitProminentButtonStyle()
-      }
-    }
-    return ViewThatFits(in: .horizontal) {
-      HStack(spacing: 12) {
-        heading
-        Spacer(minLength: 12)
-        actions
-      }
-      VStack(alignment: .leading, spacing: 8) {
-        heading
-        actions
+    } actions: {
+      HStack {
+        if let target = scope.target, let owner = target.resolve(in: document) {
+          Button(owner.detailLabel) { openDetail(target) }
+        }
+        if document.accounts.isEmpty && document.portfolios.isEmpty {
+          Button(action: onFirstBooking) {
+            Label(L10n.text("Create account"), systemImage: "building.columns")
+          }.cockpitProminentButtonStyle()
+        } else {
+          Button {
+            create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
+          } label: {
+            Label(L10n.text("Record Transaction"), systemImage: "plus")
+          }.cockpitProminentButtonStyle()
+        }
       }
     }
-    .accessibilityElement(children: .contain)
   }
 
   private func resetFilters() {

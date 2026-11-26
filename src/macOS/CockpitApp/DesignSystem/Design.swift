@@ -7,9 +7,10 @@ import SwiftUI
 
 let workbenchPageTitleFont = Font.system(size: 29, weight: .semibold)
 
-package struct PageTitle<Actions: View>: View {
+package struct PageTitle<TitleAccessory: View, Actions: View>: View {
   package let title: String
   package let subtitle: String
+  private let titleAccessory: () -> TitleAccessory
   @ViewBuilder package var actions: () -> Actions
 
   package var body: some View {
@@ -29,21 +30,35 @@ package struct PageTitle<Actions: View>: View {
 
   package var heading: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(title).font(workbenchPageTitleFont).tracking(-0.6)
-        .accessibilityAddTraits(.isHeader)
+      HStack(spacing: 10) {
+        Text(title).font(workbenchPageTitleFont).tracking(-0.6)
+          .accessibilityAddTraits(.isHeader)
+        titleAccessory()
+      }
       Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
     }
   }
 
-  package init(title: String, subtitle: String, @ViewBuilder actions: @escaping () -> Actions) {
+  package init(
+    title: String, subtitle: String,
+    @ViewBuilder titleAccessory: @escaping () -> TitleAccessory,
+    @ViewBuilder actions: @escaping () -> Actions
+  ) {
     self.title = title
     self.subtitle = subtitle
+    self.titleAccessory = titleAccessory
     self.actions = actions
   }
 }
 
-extension PageTitle where Actions == EmptyView {
+extension PageTitle where TitleAccessory == EmptyView {
+  package init(title: String, subtitle: String, @ViewBuilder actions: @escaping () -> Actions) {
+    self.init(title: title, subtitle: subtitle, titleAccessory: { EmptyView() }, actions: actions)
+  }
+}
+
+extension PageTitle where TitleAccessory == EmptyView, Actions == EmptyView {
   package init(_ title: String, _ subtitle: String) {
     self.init(title: title, subtitle: subtitle) { EmptyView() }
   }
