@@ -6,21 +6,11 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-struct EstateRecord: Identifiable {
-  let owner: RealEstateProperty
-  let entry: RealEstateEntry
-  var id: UUID { entry.id }
-  var relation: RealEstateEntry? { owner.entries.first { $0.id == entry.relatedID } }
-  func reference(_ key: String) -> RealEstateEntry? {
-    guard let raw = entry.values[key], let id = UUID(uuidString: raw) else { return nil }
-    return owner.entries.first { $0.id == id }
-  }
-}
-
 struct EstateRecordsPage: View {
   let section: RealEstateSection
   let properties: [RealEstateProperty]
   let document: PortfolioDocument
+  let stamp: DocumentStamp
   let date: Date
   @Binding var objectID: UUID?
   let open: (EstateRecord) -> Void
@@ -37,6 +27,10 @@ struct EstateRecordsPage: View {
   let savePlanning: (RealEstateProperty) -> Void
   var planningPreview: RealEstatePlanningPreview? = nil
 
+  @StateObject private var recordLoader = EstateReportLoader<EstateRecordsRequest, [EstateRecord]>()
+  @StateObject var financingLoader = EstateReportLoader<EstateReportKey, EstateFinancingValues>()
+  @StateObject var projectionLoader = EstateReportLoader<EstateReportKey, RealEstateProjection>()
+  @StateObject var valuationLoader = EstateReportLoader<EstateRecordsRequest, RealEstateHoldingsHistory>()
   @State var search = ""
   @State var kind: RealEstateKind?
   @State var status: String?
@@ -60,43 +54,29 @@ struct EstateRecordsPage: View {
   var monthOfReport: String { String(end.prefix(7)) }
   var scoped: [RealEstateProperty] { properties.filter { objectID == nil || $0.id == objectID } }
 
-  var records: [EstateRecord] {
-    let kinds = section == .cashFlow ? RealEstateKind.allCases.filter(\.isCashFlow) : section.kinds
-    let transactionNames = Dictionary(document.transactions.map { ($0.id, $0.ownerId) }, uniquingKeysWith: { first, _ in first })
-    let accountNames = Dictionary(document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    let query = WorkbenchFormat.trimmed(search)
-    return scoped.flatMap { property in
-      property.entries.compactMap { entry -> EstateRecord? in
-        guard kinds.contains(entry.kind), kind == nil || kind == entry.kind else { return nil }
-        let row = EstateRecord(owner: property, entry: entry)
-        guard status == nil || status == statusKey(row) || status == category(row) else { return nil }
-        if section == .journal || section == .cashFlow || section == .values {
-          guard (start...end).contains(entry.day) else { return nil }
-        }
-        if !query.isEmpty {
-          let name = hidden && entry.kind == .document ? nil : entry.name
-          let core = [property.name, name, entry.kind.title, row.relation?.name, category(row)]
-          let details = hidden ? [] : [entry.values["note"], entry.values["source"], fileTitle(entry),
-            entry.transactionID.flatMap { transactionNames[$0] }.flatMap { accountNames[$0] }]
-          guard (core + details).compactMap({ $0 }).contains(where: { $0.localizedCaseInsensitiveContains(query) })
-          else { return nil }
-        }
-        return row
-      }
-    }.sorted {
-      if section == .construction { return ($0.entry.day, $0.entry.name) < ($1.entry.day, $1.entry.name) }
-      return ($0.entry.day, $0.entry.name) > ($1.entry.day, $1.entry.name)
-    }
+  var reportKey: EstateReportKey { .init(document: stamp, day: day, propertyID: objectID) }
+  var recordsRequest: EstateRecordsRequest {
+    let hasPeriod = [.journal, .cashFlow, .values].contains(section)
+    return .init(report: .init(document: stamp, day: day, from: hasPeriod ? start : nil, propertyID: objectID),
+      section: section, end: hasPeriod ? end : day, kind: kind, status: status,
+      query: WorkbenchFormat.trimmed(search), hidden: hidden)
   }
 
   var body: some View {
-    let rows = records
+    let request = recordsRequest
+    let report = recordLoader.phase(for: request)
+    let rows = report.value ?? []
+    let usesNativePlanning = section == .planning && scoped.contains(where: \.usesNativePlanning)
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
       if section != .planning || scoped.count != 1 || scoped.first?.usesNativePlanning != true {
         filters
       }
       if section == .units { unitsControl }
-      if section == .cashFlow {
+      if !usesNativePlanning && report.isLoading {
+        EstateReportLoading()
+      } else if !usesNativePlanning, let error = report.error {
+        EstateReportError(message: error)
+      } else if section == .cashFlow {
         cashFlow(rows, showsTable: true)
       } else if section == .journal {
         table(rows)
@@ -104,10 +84,14 @@ struct EstateRecordsPage: View {
       } else if section == .documents {
         documentSection(rows)
       } else if section == .planning, scoped.count == 1, let property = scoped.first, property.usesNativePlanning {
-        EstateNativePlanning(property: property.withNativePlanningInputs, properties: properties,
-          document: document, day: day, open: open, add: add, switchPage: switchPage, save: savePlanning,
-          objectID: $objectID, tab: $planningTab, preview: planningPreview)
-          .id(property.id)
+        EstateCalculatedReport(key: reportKey, document: stamp, interval: "Planning inputs", calculate: {
+          property.withNativePlanningInputs
+        }) { phase in
+          EstateNativePlanning(property: phase.value ?? property, properties: properties,
+            document: document, day: day, stamp: stamp, preparing: phase.isLoading, open: open, add: add,
+            switchPage: switchPage, save: savePlanning, objectID: $objectID, tab: $planningTab, preview: planningPreview)
+            .id(property.id)
+        }
       } else if section == .planning, scoped.contains(where: \.usesNativePlanning) {
         reportPanel(L10n.text("Property planning")) {
           Text(L10n.text("Choose a property to view its forecast.")).foregroundStyle(.secondary)
@@ -143,6 +127,13 @@ struct EstateRecordsPage: View {
           DisclosureGroup(L10n.text("Workbook source")) {
             EstateWorkbookSource(sheets: sheets, source: selected.sourceName ?? "")
           }
+        }
+      }
+    }
+    .task(id: request) { [document, scoped] in
+      if !usesNativePlanning {
+        await recordLoader.load(request, document: stamp, interval: "Property records") {
+          try request.rows(properties: scoped, document: document)
         }
       }
     }
@@ -269,27 +260,6 @@ struct EstateRecordsPage: View {
     }
   }
 
-  private func statusKey(_ row: EstateRecord) -> String {
-    let entry = row.entry
-    if entry.kind == .unit { return row.owner.unitUse(entry, at: day) }
-    if entry.kind == .lease { return entry.effectiveStatus(at: day).rawValue }
-    if entry.kind == .maintenance { return entry.values["status"] ?? "scheduled" }
-    if entry.planned { return "planned" }
-    if entry.kind == .loan {
-      guard row.owner.balance(for: entry, at: day, in: document) == 0 else { return "active" }
-      let hadPrincipal = row.owner.entries.contains { history in
-        history.relatedID == entry.id && !history.planned && history.day <= day
-          && (history.kind == .balance || history.kind.isDebtMovement) && (history.number("amount") ?? 0) > 0
-      }
-      return hadPrincipal ? "settled" : "undrawn"
-    }
-    return "confirmed"
-  }
-
-  private func category(_ row: EstateRecord) -> String? {
-    row.entry.values[section == .values ? "source" : "category"]
-  }
-
   private func table(_ rows: [EstateRecord], forecast: Bool = false, lease: Bool = false) -> some View {
     let schema = columns(forecast: forecast, lease: lease)
     let title = forecast ? L10n.text("Annual forecast") : lease ? L10n.text("Leases") : tableTitle
@@ -351,7 +321,7 @@ struct EstateRecordsPage: View {
     let name = EstateCell(text: entry.name, label: entry.kind.title)
     let owner = EstateCell(text: row.owner.name, label: row.relation?.name)
     let value = EstateCell.money(entry.cashAmount ?? entry.number("amount"), currency: row.owner.currency)
-    let tag = statusKey(row)
+    let tag = estateRecordStatus(row, at: day, document: document)
     let stateText = tag == "upcoming" ? L10n.text("Starts on %@", WorkbenchFormat.dayLabel(entry.day)) : statusLabel(tag)
     let state = EstateCell(text: stateText,
       pill: ["active", "rented", "confirmed", "completed"].contains(tag), sortKey: tag == "upcoming" ? entry.day : nil)
@@ -402,7 +372,7 @@ struct EstateRecordsPage: View {
   }
 
   func fileTitle(_ entry: RealEstateEntry) -> String? {
-    entry.values["file"].map { URL(fileURLWithPath: $0).lastPathComponent }
+    estateRecordFileTitle(entry)
   }
 
   func rowActions(_ row: EstateRecord) -> some View {

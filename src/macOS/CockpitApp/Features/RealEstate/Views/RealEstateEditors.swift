@@ -90,6 +90,7 @@ struct EstateEntryEditor: View {
   @State var entry: RealEstateEntry
   let property: RealEstateProperty
   let document: PortfolioDocument
+  var reportStamp: DocumentStamp? = nil
   var isNew = false
   var confirmingLoan = false
   var saveBatch: (([RealEstateEntry]) async throws -> Bool)? = nil
@@ -127,12 +128,11 @@ struct EstateEntryEditor: View {
   }
 
   private var candidates: [PortfolioCore.Transaction] {
+    let used = Set((document.realEstate ?? []).flatMap(\.entries)
+      .filter { $0.id != entry.id }.compactMap(\.transactionID))
     let matching = document.transactions.filter { tx in
-      guard tx.ownerType == "account", tx.currency == property.currency,
-        tx.date.prefix(10) == entry.day else { return false }
-      return !((document.realEstate ?? []).flatMap(\.entries).contains {
-        $0.transactionID == tx.id && $0.id != entry.id
-      })
+      tx.ownerType == "account" && tx.currency == property.currency && tx.date.prefix(10) == entry.day
+        && !used.contains(tx.id)
     }
     if let selected = entry.transactionID,
       !matching.contains(where: { $0.id == selected }),
@@ -227,6 +227,23 @@ struct EstateEntryEditor: View {
     return copy
   }
 
+  private func projectionPreview<Content: View>(_ draft: RealEstateEntry, at day: String, horizon: Int,
+    additions: [RealEstateEntry] = [], refinancing: Decimal? = nil, marketGrowth: Decimal? = nil,
+    @ViewBuilder content: @escaping (RealEstateProjection) -> Content
+  ) -> some View {
+    let stamp = reportStamp ?? DocumentStamp(identity: property.id, revision: 0)
+    let key = EstateEditorPreviewRequest(report: .init(document: stamp, day: day, propertyID: property.id),
+      horizon: horizon, entries: ([draft] + additions).map(EstateEditorPreviewRequest.Entry.init))
+    let input = draft.kind == .scenario ? property : replacing(draft, additions: additions)
+    return EstateCalculatedReport(key: key, document: stamp, interval: "Property editor forecast", calculate: { [document] in
+      input.projection(in: document, at: day, horizon: horizon, refinancingRate: refinancing, marketGrowth: marketGrowth)
+    }) { phase in
+      if let plan = phase.value { content(plan) }
+      else if let error = phase.error { EstateReportError(message: error) }
+      else { ProgressView(L10n.text("Calculating…")).controlSize(.small) }
+    }
+  }
+
   private func loanEditor(_ all: [EstateField]) -> some View {
     WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 315) {
       VStack(alignment: .leading, spacing: 12) {
@@ -247,15 +264,16 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Planning impact")) {
           if let draft = normalized {
-            let plan = replacing(draft).projection(in: document, at: journalDate, horizon: 5)
-            let fullYear = plan.years.first { $0.months.count == 12 && $0.months.allSatisfy { $0.rent > 0 } }
-              ?? plan.years.first { $0.id >= String(journalDate.prefix(4)) }
-            valueLine("Loan commitments", plan.commitments, property.currency)
-            valueLine("Monthly payment", draft.number("monthly"), property.currency)
-            if let fullYear {
-              LabeledContent(L10n.text("Year"), value: fullYear.id)
-              valueLine("Outstanding debt", fullYear.debt, property.currency)
-              valueLine("Interest", fullYear.interest, property.currency)
+            projectionPreview(draft, at: journalDate, horizon: 5) { plan in
+              let fullYear = plan.years.first { $0.months.count == 12 && $0.months.allSatisfy { $0.rent > 0 } }
+                ?? plan.years.first { $0.id >= String(journalDate.prefix(4)) }
+              valueLine("Loan commitments", plan.commitments, property.currency)
+              valueLine("Monthly payment", draft.number("monthly"), property.currency)
+              if let fullYear {
+                LabeledContent(L10n.text("Year"), value: fullYear.id)
+                valueLine("Outstanding debt", fullYear.debt, property.currency)
+                valueLine("Interest", fullYear.interest, property.currency)
+              }
             }
           } else { validationPrompt }
         }
@@ -294,14 +312,15 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Total investment")) {
           if let draft = normalized {
-            let plan = replacing(draft).projection(in: document, at: journalDate, horizon: 1)
-            valueLine("Purchase price", draft.number("amount"), property.currency)
-            valueLine("Closing costs", draft.number("fees"), property.currency)
-            Divider()
-            valueLine("Total investment", draft.number("amount").map { $0 + (draft.number("fees") ?? 0) }, property.currency)
-            valueLine("Loan commitments", plan.commitments, property.currency)
-            valueLine("Initial equity", plan.initialCapital, property.currency)
-            valueLine("Funding buffer", plan.purchaseFundingBuffer, property.currency)
+            projectionPreview(draft, at: journalDate, horizon: 1) { plan in
+              valueLine("Purchase price", draft.number("amount"), property.currency)
+              valueLine("Closing costs", draft.number("fees"), property.currency)
+              Divider()
+              valueLine("Total investment", draft.number("amount").map { $0 + (draft.number("fees") ?? 0) }, property.currency)
+              valueLine("Loan commitments", plan.commitments, property.currency)
+              valueLine("Initial equity", plan.initialCapital, property.currency)
+              valueLine("Funding buffer", plan.purchaseFundingBuffer, property.currency)
+            }
           } else { validationPrompt }
         }
         BookingCard(L10n.text("Asset allocation and assumptions")) {
@@ -388,13 +407,14 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Acquisition funding")) {
           if let draft = normalized {
-            let plan = replacing(draft, additions: contributions).projection(in: document, at: journalDate, horizon: 1)
-            valueLine("Total investment", plan.investment, property.currency)
-            valueLine("Loan commitments", plan.commitments, property.currency)
-            valueLine("Initial equity", plan.initialCapital, property.currency)
-            valueLine("Target cash buffer", plan.cashBuffer, property.currency)
-            Divider()
-            valueLine("Funding buffer", plan.purchaseFundingBuffer, property.currency)
+            projectionPreview(draft, at: journalDate, horizon: 1, additions: contributions) { plan in
+              valueLine("Total investment", plan.investment, property.currency)
+              valueLine("Loan commitments", plan.commitments, property.currency)
+              valueLine("Initial equity", plan.initialCapital, property.currency)
+              valueLine("Target cash buffer", plan.cashBuffer, property.currency)
+              Divider()
+              valueLine("Funding buffer", plan.purchaseFundingBuffer, property.currency)
+            }
           } else { validationPrompt }
         }
         BookingCard(L10n.text("Equity in the payment schedule")) {
@@ -436,16 +456,17 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Cash-flow impact")) {
           if let draft = normalized, draft.values["taxReviewed"] == "yes" {
-            let plan = replacing(draft).projection(in: document, at: max(draft.day, journalDate), horizon: 5)
-            if let year = plan.years.first(where: { ($0.depreciation ?? 0) > 0 }),
-              let payment = plan.years.first(where: { $0.id > year.id }) {
-              LabeledContent(L10n.text("Tax year"), value: year.id)
-              valueLine("Depreciation", year.depreciation, property.currency)
-              valueLine("Taxable income", year.taxableIncome, property.currency)
-              valueLine("Estimated tax effect", year.estimatedTaxForYear, property.currency)
-              Divider()
-              LabeledContent(L10n.text("Payment year"), value: payment.id)
-              valueLine("After estimated taxes", payment.cashAfterTax, property.currency)
+            projectionPreview(draft, at: max(draft.day, journalDate), horizon: 5) { plan in
+              if let year = plan.years.first(where: { ($0.depreciation ?? 0) > 0 }),
+                let payment = plan.years.first(where: { $0.id > year.id }) {
+                LabeledContent(L10n.text("Tax year"), value: year.id)
+                valueLine("Depreciation", year.depreciation, property.currency)
+                valueLine("Taxable income", year.taxableIncome, property.currency)
+                valueLine("Estimated tax effect", year.estimatedTaxForYear, property.currency)
+                Divider()
+                LabeledContent(L10n.text("Payment year"), value: payment.id)
+                valueLine("After estimated taxes", payment.cashAfterTax, property.currency)
+              }
             }
           } else {
             Text(L10n.text("Complete and review the assumptions to preview the tax cash flow."))
@@ -479,16 +500,17 @@ struct EstateEntryEditor: View {
           if let draft = normalized {
             let first = Int(journalDate.prefix(4)) ?? 0
             let end = Int(draft.day.prefix(4)) ?? first
-            let plan = property.projection(in: document, at: journalDate, horizon: max(31, end - first + 2),
-              refinancingRate: draft.number("refinanceRate"), marketGrowth: draft.number("growth"))
-            let result = plan.estimateSale(draft)
-            LabeledContent(L10n.text("Sale month"), value: WorkbenchFormat.dayLabel(result.saleMonth))
-            valueLine("Estimated sale value", result.value, property.currency)
-            valueLine("Outstanding debt", result.debt, property.currency)
-            valueLine("Sale costs", result.fees, property.currency)
-            Divider()
-            valueLine("Net sale proceeds", result.proceeds, property.currency)
-            valueLine("Gain before taxes", result.gain, property.currency)
+            projectionPreview(draft, at: journalDate, horizon: max(31, end - first + 2),
+              refinancing: draft.number("refinanceRate"), marketGrowth: draft.number("growth")) { plan in
+              let result = plan.estimateSale(draft)
+              LabeledContent(L10n.text("Sale month"), value: WorkbenchFormat.dayLabel(result.saleMonth))
+              valueLine("Estimated sale value", result.value, property.currency)
+              valueLine("Outstanding debt", result.debt, property.currency)
+              valueLine("Sale costs", result.fees, property.currency)
+              Divider()
+              valueLine("Net sale proceeds", result.proceeds, property.currency)
+              valueLine("Gain before taxes", result.gain, property.currency)
+            }
           } else { validationPrompt }
         }
         BookingCard(L10n.text("Net sale proceeds pending")) {

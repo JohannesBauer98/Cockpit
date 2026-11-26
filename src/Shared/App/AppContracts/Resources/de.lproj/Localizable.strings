@@ -2105,6 +2105,7 @@
 "By asset" = "Nach Anlage";
 "CSV transactions" = "CSV-Buchungen";
 "Calculating…" = "Wird berechnet …";
+"Could not calculate report" = "Bericht konnte nicht berechnet werden";
 "Cash account" = "Geldkonto";
 "Cash accounts" = "Geldkonten";
 "Choose a UTF-8 file of at most 32 MB." = "Wähle eine UTF-8-Datei mit höchstens 32 MB.";

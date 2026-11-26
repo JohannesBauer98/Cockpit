@@ -71,7 +71,7 @@ import SwiftUI
     scenes.append(contentsOf: [
       "estate-overview", "estate-overview-privacy", "estate-overview-incomplete", "estate-overview-dark",
       "estate-overview-classification", "estate-overview-fx-history",
-      "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark",
+      "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark", "estate-holdings-loading",
       "estate-property", "estate-units",
       "estate-rental", "estate-journal", "estate-financing", "estate-construction", "estate-valuations",
       "estate-financing-complete", "estate-construction-confirmed",
@@ -740,7 +740,7 @@ import SwiftUI
           document.portfolios.first.map { .portfolio($0.id) }
         } else { nil }
       let estateSection: RealEstateSection? = switch scene.id {
-      case "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark", "estate-property",
+      case "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark", "estate-holdings-loading", "estate-property",
         "estate-workbook-update", "estate-activation", "estate-workbook-actual": .inventory
       case "estate-units": .units
       case "estate-rental": .rental

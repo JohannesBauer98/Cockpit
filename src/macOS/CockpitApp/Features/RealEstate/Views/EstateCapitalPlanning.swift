@@ -114,9 +114,9 @@ extension EstateNativePlanning {
     let entries = property.entries.filter { $0.kind == .scenario }.sorted { $0.day < $1.day }
     let a = entries.first { $0.id == scenarioA } ?? entries.first
     let b = entries.first { $0.id == scenarioB } ?? entries.dropFirst().first
-    let estimates = [a, b].enumerated().map { index, item -> EstateScenarioValues? in
-      item.map { scenarioValues($0, exampleRate: index == 0 ? "3.50" : "4.50") }
-    }
+    let request = EstateScenarioRequest(report: .init(document: stamp, day: day, propertyID: property.id),
+      a: a?.id, b: b?.id, exampleTerms: exampleScenarios, exampleTax: exampleTax,
+      drawMethod: drawMethod.isEmpty ? nil : drawMethod, refinancing: WorkbenchFormat.decimal(refinancing))
     return VStack(alignment: .leading, spacing: 13) {
       HStack {
         scenarioPicker("Variant A", choice: $scenarioA, item: a, entries: entries)
@@ -126,45 +126,59 @@ extension EstateNativePlanning {
         Button(RealEstateKind.scenario.addTitle, systemImage: "plus") { add(.scenario, property, nil) }
           .estatePrimaryActionStyle().disabled(hidden)
       }
-      WorkbenchColumns(minimumPrimaryWidth: 455, secondaryWidth: 320) {
-        VStack(alignment: .leading, spacing: 13) {
-          scenarioChart(estimates)
-          scenarioComparison(a: estimates[0], b: estimates[1])
-        }
+      EstateCalculatedReport(key: request, document: stamp, interval: "Property scenarios", calculate: { [property, document] in
+        let modeled = request.exampleTax ? property.withIllustrativeTax(at: request.report.day) : property
+        let first = a.map { EstateScenarioValues.calculate($0, property: modeled, document: document, request: request, exampleRate: "3.50") }
+        try Task.checkCancellation()
+        let second = b.map { EstateScenarioValues.calculate($0, property: modeled, document: document, request: request, exampleRate: "4.50") }
+        return [first, second]
+      }) { phase in
+        if let estimates = phase.value { scenariosResult(estimates, hasEntries: !entries.isEmpty) }
+        else if let error = phase.error { EstateReportError(message: error) }
+        else { EstateReportLoading() }
+      }
+    }
+  }
 
-        VStack(alignment: .leading, spacing: 13) {
-          reportPanel(L10n.text("Scenario assumptions")) {
-            ForEach(estimates.indices, id: \.self) { index in
-              if let item = estimates[index] {
-                Text(item.entry.name).fontWeight(.semibold)
-                assumption("Market value growth", item.entry.number("growth"), annual: true)
-                assumption("Refinancing rate", item.rate, annual: true)
-                if exampleScenarios { assumption("Sale costs (%)", 3) }
-                else { assumption("Sale costs (%)", item.entry.number("saleCostRate")) }
-                Button(L10n.text("Edit %@", item.entry.name), systemImage: "pencil") {
-                  open(EstateRecord(owner: property, entry: item.entry))
-                }.estateActionStyle().disabled(hidden)
-                Divider()
-              }
-            }
-            if exampleScenarios {
-              Label(L10n.text("Example terms · preview only"), systemImage: "info.circle").foregroundStyle(WorkbenchStyle.gold)
-            }
-            Button(L10n.text(exampleScenarios ? "Back to working assumptions" : "Show example terms")) {
-              exampleScenarios.toggle()
-            }.estateActionStyle().disabled(entries.isEmpty)
-          }
-          if estimates.contains(where: { $0?.before.proceeds == nil }) {
-            reportPanel(L10n.text("Net sale proceeds pending"),
-              subtitle: L10n.text("Enter sale costs and refinancing terms through the sale month.")) {
-              Button(L10n.text("Review loans")) { switchPage(.financing) }.estateActionStyle()
+  private func scenariosResult(_ estimates: [EstateScenarioValues?], hasEntries: Bool) -> some View {
+    WorkbenchColumns(minimumPrimaryWidth: 455, secondaryWidth: 320) {
+      VStack(alignment: .leading, spacing: 13) {
+        scenarioChart(estimates)
+        scenarioComparison(a: estimates[0], b: estimates[1])
+      }
+
+      VStack(alignment: .leading, spacing: 13) {
+        reportPanel(L10n.text("Scenario assumptions")) {
+          ForEach(estimates.indices, id: \.self) { index in
+            if let item = estimates[index] {
+              Text(item.entry.name).fontWeight(.semibold)
+              assumption("Market value growth", item.entry.number("growth"), annual: true)
+              assumption("Refinancing rate", item.rate, annual: true)
+              if exampleScenarios { assumption("Sale costs (%)", 3) }
+              else { assumption("Sale costs (%)", item.entry.number("saleCostRate")) }
+              Button(L10n.text("Edit %@", item.entry.name), systemImage: "pencil") {
+                open(EstateRecord(owner: property, entry: item.entry))
+              }.estateActionStyle().disabled(hidden)
+              Divider()
             }
           }
-          reportPanel(L10n.text("Calculation details"),
-            subtitle: L10n.text("Sale taxes are separate. The estimated tax column includes operating tax cash flows.")) {
-            Text(L10n.text("Net proceeds = sale value − sale costs − debt"))
-            Text(L10n.text("Gain = net proceeds + available cash − contributed equity"))
+          if exampleScenarios {
+            Label(L10n.text("Example terms · preview only"), systemImage: "info.circle").foregroundStyle(WorkbenchStyle.gold)
           }
+          Button(L10n.text(exampleScenarios ? "Back to working assumptions" : "Show example terms")) {
+            exampleScenarios.toggle()
+          }.estateActionStyle().disabled(!hasEntries)
+        }
+        if estimates.contains(where: { $0?.before.proceeds == nil }) {
+          reportPanel(L10n.text("Net sale proceeds pending"),
+            subtitle: L10n.text("Enter sale costs and refinancing terms through the sale month.")) {
+            Button(L10n.text("Review loans")) { switchPage(.financing) }.estateActionStyle()
+          }
+        }
+        reportPanel(L10n.text("Calculation details"),
+          subtitle: L10n.text("Sale taxes are separate. The estimated tax column includes operating tax cash flows.")) {
+          Text(L10n.text("Net proceeds = sale value − sale costs − debt"))
+          Text(L10n.text("Gain = net proceeds + available cash − contributed equity"))
         }
       }
     }
@@ -192,18 +206,6 @@ extension EstateNativePlanning {
       if item == nil { Text(L10n.text("None")).tag(UUID?.none) }
       ForEach(entries) { Text($0.name).tag(Optional($0.id)) }
     }.fixedSize()
-  }
-
-  private func scenarioValues(_ entry: RealEstateEntry, exampleRate: String) -> EstateScenarioValues {
-    var scenario = entry
-    if exampleScenarios { scenario.values["saleCostRate"] = "3" }
-    let rate = exampleScenarios ? WorkbenchFormat.decimal(exampleRate) : entry.number("refinanceRate")
-    let duration = (Int(entry.day.prefix(4)) ?? 0) - (Int(day.prefix(4)) ?? 0)
-    let plan = modeledProperty.projection(in: document, at: day, horizon: max(31, duration + 2),
-      drawMethod: drawMethod.isEmpty ? nil : drawMethod,
-      refinancingRate: rate ?? WorkbenchFormat.decimal(refinancing), marketGrowth: entry.number("growth"))
-    return .init(entry: entry, before: plan.estimateSale(scenario),
-      after: plan.estimateSale(scenario, afterTax: true), rate: rate)
   }
 
   private func scenarioComparison(a: EstateScenarioValues?, b: EstateScenarioValues?) -> some View {
@@ -247,9 +249,32 @@ extension EstateNativePlanning {
   }
 }
 
-private struct EstateScenarioValues {
+private struct EstateScenarioRequest: Hashable, Sendable {
+  let report: EstateReportKey
+  let a: UUID?
+  let b: UUID?
+  let exampleTerms: Bool
+  let exampleTax: Bool
+  let drawMethod: String?
+  let refinancing: Decimal?
+}
+
+private struct EstateScenarioValues: Sendable {
   let entry: RealEstateEntry
   let before: RealEstateScenarioEstimate
   let after: RealEstateScenarioEstimate
   let rate: Decimal?
+
+  static func calculate(_ entry: RealEstateEntry, property: RealEstateProperty, document: PortfolioDocument,
+    request: EstateScenarioRequest, exampleRate: String
+  ) -> Self {
+    var scenario = entry
+    if request.exampleTerms { scenario.values["saleCostRate"] = "3" }
+    let rate = request.exampleTerms ? WorkbenchFormat.decimal(exampleRate) : entry.number("refinanceRate")
+    let day = request.report.day
+    let duration = (Int(entry.day.prefix(4)) ?? 0) - (Int(day.prefix(4)) ?? 0)
+    let plan = property.projection(in: document, at: day, horizon: max(31, duration + 2),
+      drawMethod: request.drawMethod, refinancingRate: rate ?? request.refinancing, marketGrowth: entry.number("growth"))
+    return .init(entry: entry, before: plan.estimateSale(scenario), after: plan.estimateSale(scenario, afterTax: true), rate: rate)
+  }
 }

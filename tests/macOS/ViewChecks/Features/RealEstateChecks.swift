@@ -1,4 +1,5 @@
 import Foundation
+import AppContracts
 import FeatureRealEstate
 import PortfolioCore
 import PortfolioIO
@@ -7,7 +8,7 @@ import PortfolioPersistence
 struct RealEstateChecks: ViewCheckSuite {
   static let name = "features.real-estate"
 
-  @MainActor static func run() throws {
+  @MainActor static func run() async throws {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: folder) }
     let url = folder.appendingPathComponent("real-estate.sqlite")
@@ -65,6 +66,8 @@ struct RealEstateChecks: ViewCheckSuite {
     try checkConstructionInterestOnPlannedLoan()
     try checkFinancingInterestTotals()
     try checkFinancingBalances()
+    try checkHoldingsHistory()
+    try await checkReportLoading()
     try checkPlanningPresentation()
     try checkCapitalTimingAndSale()
     try checkEditorValidation()
@@ -72,7 +75,7 @@ struct RealEstateChecks: ViewCheckSuite {
       try checkLocalWorkbook(at: workbook, in: folder)
       count += 8
     }
-    count += 62
+    count += 68
   }
 
 
@@ -641,6 +644,91 @@ struct RealEstateChecks: ViewCheckSuite {
       incomplete.missingBalances.map(\.id) == [kfw.id],
       incomplete.history.first(where: { $0.day == "2026-11-20" })?.total == 106_750 else {
       throw CheckFailure(description: "A broken transaction link interrupts only the affected series from its own date")
+    }
+  }
+
+  private static func checkHoldingsHistory() throws {
+    let loan = RealEstateEntry(kind: .loan, name: "Loan", day: "2026-10-01")
+    let holding = RealEstateProperty(name: "Foreign property", currency: "USD", sharePercent: "50", status: .sold, entries: [
+      .init(kind: .acquisition, name: "Purchase", day: "2026-10-01"), loan,
+      .init(kind: .valuation, name: "Valuation", day: "2026-10-01", values: ["amount": "350000"]),
+      .init(kind: .balance, name: "Statement", day: "2026-10-01", values: ["amount": "100000"], relatedID: loan.id),
+      .init(kind: .draw, name: "Included in statement", day: "2026-10-01",
+        values: ["amount": "100000"], relatedID: loan.id, transactionID: "superseded"),
+      .init(kind: .payment, name: "Broken link", day: "2026-10-03",
+        values: ["amount": "2000"], relatedID: loan.id, transactionID: "missing"),
+      .init(kind: .balance, name: "New statement", day: "2026-10-04", values: ["amount": "98000"], relatedID: loan.id),
+      .init(kind: .payment, name: "Linked payment", day: "2026-10-05",
+        values: ["amount": "3000"], relatedID: loan.id, transactionID: "payment"),
+      .init(kind: .valuation, name: "Forecast", day: "2026-10-06", planned: true, values: ["amount": "999999"]),
+      .init(kind: .sale, name: "Sale", day: "2026-10-08")
+    ])
+    var document = PortfolioDocument()
+    document.realEstate = [holding]
+    document.exchangeRates = [.init(date: "2026-10-02", baseCurrency: "USD", currency: "EUR", rate: "0.9")]
+    document.transactions = [.init(id: "payment", ownerType: "account", ownerId: "cash", type: "REMOVAL",
+      date: "2026-10-05", amount: "3000", currency: "USD", shares: "0")]
+    let history = try RealEstateHoldingsHistory(document: document, through: "2026-10-08", from: "2026-10-02")
+    guard history.points.allSatisfy({ point in
+      let reference = RealEstateSummary(document: document, at: point.day, from: point.day)
+      return point.value == reference.value && point.debt == reference.debt && point.equity == reference.equity
+    }), history.points.first?.debt == 45_000, history.points.last?.value == 0,
+      history.points.first(where: { $0.day == "2026-10-03" })?.debt == nil,
+      history.points.first(where: { $0.day == "2026-10-05" })?.debt == 42_750 else {
+      throw CheckFailure(description: "Indexed history must preserve date cutoffs, missing links, confirmed statements, FX and sale")
+    }
+    let values = try RealEstateHoldingsHistory(document: document, through: "2026-10-08", from: nil, valueOnly: true)
+    guard values.points.first?.value == nil, values.points.allSatisfy({ $0.debt == nil }),
+      values.points.first(where: { $0.day == "2026-10-04" })?.value == 157_500 else {
+      throw CheckFailure(description: "The valuation chart must preserve FX gaps and avoid debt work")
+    }
+  }
+
+  @MainActor private static func checkReportLoading() async throws {
+    let loader = EstateReportLoader<Int, Int>(capacity: 2)
+    let first = DocumentStamp(identity: UUID(), revision: 1)
+    await loader.load(1, document: first, interval: "Test cache") { 10 }
+    await loader.load(2, document: first, interval: "Test cache") { 20 }
+    await loader.load(1, document: first, interval: "Test cache") { 99 }
+    await loader.load(3, document: first, interval: "Test cache") { 30 }
+    guard loader.phase(for: 1).value == 10, loader.phase(for: 2).isLoading, loader.phase(for: 3).value == 30 else {
+      throw CheckFailure(description: "Report loading must reuse current results and evict the least recently used entry")
+    }
+
+    let next = DocumentStamp(identity: first.identity, revision: 2)
+    await loader.load(4, document: next, interval: "Test revision") { 40 }
+    guard loader.phase(for: 1).isLoading, loader.phase(for: 4).value == 40 else {
+      throw CheckFailure(description: "A document revision must invalidate its previous cached reports")
+    }
+
+    let started = DispatchSemaphore(value: 0)
+    let release = DispatchSemaphore(value: 0)
+    let obsolete = Task {
+      await loader.load(5, document: next, interval: "Test superseded request") {
+        started.signal()
+        _ = release.wait(timeout: .now() + 5)
+        return 50
+      }
+    }
+    let didStart = await withCheckedContinuation { continuation in
+      DispatchQueue.global().async {
+        continuation.resume(returning: started.wait(timeout: .now() + 5) == .success)
+      }
+    }
+    let other = DocumentStamp(identity: UUID(), revision: next.revision)
+    await loader.load(6, document: other, interval: "Test document switch") { 60 }
+    obsolete.cancel()
+    release.signal()
+    await obsolete.value
+    guard didStart, loader.phase(for: 4).isLoading, loader.phase(for: 5).isLoading,
+      loader.phase(for: 6).value == 60 else {
+      throw CheckFailure(description: "Canceled reports cannot publish into a different portfolio with the same revision")
+    }
+    await loader.load(7, document: other, interval: "Test failed request") {
+      throw CheckFailure(description: "Controlled report failure")
+    }
+    guard !loader.phase(for: 7).isLoading, loader.phase(for: 7).error != nil, loader.phase(for: 6).value == 60 else {
+      throw CheckFailure(description: "A failed report ends loading and leaves neighboring cached results available")
     }
   }
 
