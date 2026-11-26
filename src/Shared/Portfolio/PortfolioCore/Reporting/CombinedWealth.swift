@@ -9,7 +9,11 @@ public struct CombinedWealth: Sendable {
 
   public var financialAssets: Decimal? { Self.sum(securities, cash) }
   public var grossAssets: Decimal? { Self.sum(financialAssets, estate.value) }
-  public var netWorth: Decimal? { Self.sum(financialAssets, estate.equity) }
+  public var outstandingDebt: Decimal? { Self.sum(estate.debt, estate.constructionDebt) }
+  public var propertyContribution: Decimal? {
+    Self.sum(estate.equity, estate.constructionDebt.map { -$0 })
+  }
+  public var netWorth: Decimal? { Self.sum(financialAssets, propertyContribution) }
 
   public init(overview: Overview, document: PortfolioDocument) {
     self.init(overview: overview, document: document, fx: try? PortfolioFX(document))
@@ -48,7 +52,8 @@ public struct CombinedWealth: Sendable {
     let entries = (document.realEstate ?? []).flatMap(\.entries)
     let estateEvents: Set<RealEstateKind> = [.acquisition, .sale, .valuation, .balance, .draw, .payment, .payoff]
     let firstFinancialBooking = document.transactions.map { localDay($0.date) }.min()
-    let dates = Set(amounts.keys).union(from.map { [$0] } ?? []).union(entries.lazy.filter { entry in
+    let statusDates = (document.realEstate ?? []).flatMap { [$0.archivedOn, $0.handoverDay].compactMap { $0 } }.filter { $0 <= end }
+    let dates = Set(amounts.keys).union(statusDates).union(from.map { [$0] } ?? []).union(entries.lazy.filter { entry in
       !entry.planned && estateEvents.contains(entry.kind) && entry.day < end && (from.map { $0 <= entry.day } ?? true)
     }.map(\.day))
     var result: [Point] = []
@@ -59,7 +64,8 @@ public struct CombinedWealth: Sendable {
       if let quoted = amounts[day] { amount = quoted }
       else if firstFinancialBooking == nil || firstFinancialBooking.map({ day < $0 }) == true { amount = 0 }
       else { amount = nil }
-      result.append(Point(day: day, financialAssets: amount, propertyEquity: estate.equity))
+      result.append(Point(day: day, financialAssets: amount,
+        propertyEquity: Self.sum(estate.equity, estate.constructionDebt.map { -$0 })))
     }
     return result
   }
@@ -123,6 +129,16 @@ public struct CombinedWealth: Sendable {
       }
       if (value.map { $0 != 0 } == true || debt.map { $0 != 0 } == true) && missingRate(property.currency) {
         gaps.append(.init(kind: .exchangeRate, target: .property(property.id, loan: false), name: property.name,
+          day: day, currencyPair: pair(property.currency)))
+      }
+    }
+    for property in document.realEstate ?? [] where property.isBeforeHandover(at: day) {
+      let debt = property.constructionLoanDebt(at: day, in: document)
+      if debt == nil {
+        gaps.append(.init(kind: .balance, target: .property(property.id, loan: true), name: property.name,
+          day: day, currencyPair: nil))
+      } else if debt != 0 && missingRate(property.currency) {
+        gaps.append(.init(kind: .exchangeRate, target: .property(property.id, loan: true), name: property.name,
           day: day, currencyPair: pair(property.currency)))
       }
     }

@@ -28,16 +28,10 @@ extension FocusedValues {
 }
 
 struct RootView: View {
-  private enum Workspace: String {
-    case portfolio, combined, realEstate
-
-    var title: String {
-      switch self {
-      case .portfolio: L10n.text("Securities & accounts")
-      case .combined: L10n.text("Combined overview")
-      case .realEstate: L10n.text("Real estate")
-      }
-    }
+  private struct SidebarDraft {
+    let workspace: SidebarWorkspace
+    var layout: SidebarLayout
+    let revision: Int
   }
 
   @ObservedObject var model: FeatureModel
@@ -59,11 +53,11 @@ struct RootView: View {
   @State private var editingValuationDate = false
   @State private var searchDestination: WorkbenchSearchDestination?
   @ObservedObject private var sidebarPreferences: SidebarPreferences
-  @State private var sidebarDraft: SidebarLayout?
-  @State private var sidebarDraftRevision = 0
+  @State private var sidebarDraft: SidebarDraft?
   @State private var sidebarConflict = false
   @State private var showsSidebar: Bool
-  @State private var workspace: Workspace
+  @State private var selectedWorkspace: SidebarWorkspace
+  @State private var showsWorkspaceSettings = false
   @State private var estateSection: RealEstateSection
   @State private var estatePlanningTab: RealEstatePlanningTab
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
@@ -98,7 +92,7 @@ struct RootView: View {
     screenshotPaymentsMatrix: Bool = false, screenshotPerformanceTab: AnalysisTab = .returns,
     showsEmptyWorkbench: Bool = false,
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
-    startsWithSidebar: Bool = true,
+    startsWithSidebar: Bool = true, startsWithWorkspaceSettings: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
     screenshotAdditionalSecuritySelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
@@ -107,7 +101,7 @@ struct RootView: View {
     screenshotTradeSelection: Bool = false, screenshotPlanPreviewThrough: Date? = nil,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
     screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil,
-    screenshotEstateSection: RealEstateSection? = nil, screenshotCombined: Bool = false,
+    screenshotEstateSection: RealEstateSection? = nil, initialWorkspace: SidebarWorkspace = .combined,
     screenshotEstateObjectID: UUID? = nil, screenshotEstateEditorKind: RealEstateKind? = nil,
     screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstatePlanningTab: RealEstatePlanningTab = .forecast,
     screenshotEstatePlanningPreview: RealEstatePlanningPreview? = nil
@@ -138,14 +132,29 @@ struct RootView: View {
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
     _bookingScope = State(initialValue: screenshotBookingScope)
     self.sidebarPreferences = sidebarPreferences
-    _sidebarDraft = State(initialValue: startsEditingSidebar ? sidebarPreferences.layout : nil)
+    _sidebarDraft = State(initialValue: startsEditingSidebar ? SidebarDraft(workspace: initialWorkspace,
+      layout: sidebarPreferences.layout(for: initialWorkspace), revision: sidebarPreferences.revision(for: initialWorkspace)) : nil)
     _showsSidebar = State(initialValue: startsWithSidebar || startsEditingSidebar)
-    _workspace = State(initialValue: screenshotCombined ? .combined : screenshotEstateSection == nil ? .portfolio : .realEstate)
+    _selectedWorkspace = State(initialValue: initialWorkspace)
+    _showsWorkspaceSettings = State(initialValue: startsWithWorkspaceSettings)
     _estateSection = State(initialValue: screenshotEstateSection ?? .inventory)
     _estatePlanningTab = State(initialValue: screenshotEstatePlanningTab)
   }
 
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
+  private var workspace: SidebarWorkspace { showsEmptyWorkbench ? .portfolio : selectedWorkspace }
+  private var workspaceLayout: SidebarLayout { sidebarPreferences.layout(for: workspace) }
+  private var currentSidebarDraft: SidebarDraft? { sidebarDraft?.workspace == workspace ? sidebarDraft : nil }
+  private var displaysSettings: Bool { workspace == .portfolio ? model.selection == .settings : showsWorkspaceSettings }
+
+  private var sidebarSelection: SidebarDestination {
+    if displaysSettings { return .settings }
+    switch workspace {
+    case .portfolio: return .section(model.selection)
+    case .combined: return .workspace(.combined)
+    case .realEstate: return .estate(estateSection)
+    }
+  }
 
   var body: some View {
     Group {
@@ -175,6 +184,10 @@ struct RootView: View {
       searching = false
       editingValuationDate = false
       sidebarDraft = nil
+      sidebarConflict = false
+      estateGapObject = nil
+      estateGapKind = nil
+      selectWorkspace(.combined)
     }
     .onChange(of: model.databaseReady) { _, ready in
       if !ready {
@@ -191,7 +204,8 @@ struct RootView: View {
     }
     .onChange(of: model.selection) { _, section in
       if section != .transfer { contextualImport = nil }
-      workspace = .portfolio
+      // Opening a document resets its depot selection to Overview without navigating away from the workbench landing page.
+      if !showsEmptyWorkbench, section != .overview { selectWorkspace(.portfolio) }
     }
     .onChange(of: assetVisibility) { _, current in
       if let focusedSecurity,
@@ -236,8 +250,9 @@ struct RootView: View {
     }
     .alert(L10n.text("The sidebar layout has changed."), isPresented: $sidebarConflict) {
       Button(L10n.text("Reload Layout")) {
-        sidebarDraft = sidebarPreferences.layout
-        sidebarDraftRevision = sidebarPreferences.revision
+        guard currentSidebarDraft != nil else { return }
+        sidebarDraft = SidebarDraft(workspace: workspace, layout: workspaceLayout,
+          revision: sidebarPreferences.revision(for: workspace))
       }
       Button(L10n.text("Cancel"), role: .cancel) {}
     } message: {
@@ -276,72 +291,27 @@ struct RootView: View {
     VStack(spacing: 0) {
       sidebarBrand
         .fixedSize(horizontal: false, vertical: true)
-      if sidebarDraft != nil {
-        SidebarEditor(
+      if currentSidebarDraft != nil {
+        SidebarEditor(workspace: workspace,
           layout: Binding(
-            get: { sidebarDraft ?? sidebarPreferences.layout },
-            set: { if sidebarDraft != nil { sidebarDraft = $0 } }
+            get: { currentSidebarDraft?.layout ?? workspaceLayout },
+            set: { if currentSidebarDraft != nil { sidebarDraft?.layout = $0 } }
           ),
           cancel: { sidebarDraft = nil }, done: saveSidebarDraft,
-          openSettings: { model.selection = .settings })
-      } else if workspace == .realEstate {
-        estateNavigation
-      } else if workspace == .combined {
-        VStack(alignment: .leading, spacing: 4) {
-          Label(Workspace.combined.title, systemImage: "square.grid.2x2")
-            .fontWeight(.semibold)
-            .padding(.horizontal, 7).frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-            .background(WorkbenchStyle.teal.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
-            .accessibilityAddTraits(.isSelected)
-          Button(Workspace.portfolio.title, systemImage: "chart.line.uptrend.xyaxis") { workspace = .portfolio }
-            .buttonStyle(.plain).padding(.horizontal, 7).frame(height: 28)
-          Button(Workspace.realEstate.title, systemImage: "house") { workspace = .realEstate }
-            .buttonStyle(.plain).padding(.horizontal, 7).frame(height: 28)
-          Spacer(minLength: 0)
-        }.padding(.horizontal, 10)
+          openSettings: { openSidebarDestination(.settings) })
+          .id(workspace)
       } else {
-        SidebarNavigation(
-          selection: $model.selection, layout: sidebarPreferences.layout,
-          expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
+        SidebarNavigation(selection: Binding(get: { sidebarSelection }, set: openSidebarDestination),
+          layout: workspaceLayout, expand: setSidebarGroupExpanded, customize: beginSidebarCustomization) { destination in
+            if destination == .estate(.planning), sidebarSelection == destination {
+              estatePlanningNavigation
+            }
+          }
+          .id(workspace)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(WorkbenchStyle.panel)
-  }
-
-  private var estateNavigation: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 9) {
-        VStack(alignment: .leading, spacing: 3) {
-          Text(L10n.text("Portfolio")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            .padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
-          Button { workspace = .combined } label: {
-            HStack(spacing: 7) {
-              Image(systemName: "square.grid.2x2").foregroundStyle(WorkbenchStyle.teal).frame(width: 18)
-              Text(Workspace.combined.title)
-              Spacer(minLength: 0)
-            }.padding(.horizontal, 6).frame(height: 28).contentShape(Rectangle())
-          }.buttonStyle(.plain)
-          estateNavigationRow(.inventory)
-        }
-        estateNavigationGroup(L10n.text("Administration"), [.units, .rental, .journal, .documents])
-        estateNavigationGroup(L10n.text("Financing and analysis"), [.financing, .construction, .values, .cashFlow, .planning])
-      }.padding(.horizontal, 10)
-    }
-  }
-
-  private func estateNavigationGroup(_ title: String, _ sections: [RealEstateSection]) -> some View {
-    VStack(alignment: .leading, spacing: 3) {
-      Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-        .padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
-      ForEach(sections) { section in
-        estateNavigationRow(section)
-        if section == .planning, estateSection == .planning,
-          model.document.realEstate?.contains(where: \.usesNativePlanning) == true {
-          estatePlanningNavigation
-        }
-      }
-    }
   }
 
   private var estatePlanningNavigation: some View {
@@ -369,26 +339,6 @@ struct RootView: View {
       Rectangle().fill(WorkbenchStyle.teal.opacity(0.2)).frame(width: 1)
     }
     .padding(.leading, 13)
-  }
-
-  private func estateNavigationRow(_ section: RealEstateSection) -> some View {
-    Button {
-      estateSection = section
-    } label: {
-      HStack(spacing: 7) {
-        Image(systemName: section.icon).foregroundStyle(WorkbenchStyle.teal).frame(width: 18)
-        Text(section == .units ? L10n.text("Units") : section.title).lineLimit(1)
-        Spacer(minLength: 0)
-      }
-      .padding(.horizontal, 6).frame(height: 28)
-      .fontWeight(estateSection == section ? .semibold : .regular)
-      .background(WorkbenchStyle.teal.opacity(estateSection == section ? 0.18 : 0),
-        in: RoundedRectangle(cornerRadius: 6))
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .help(section.title)
-    .accessibilityAddTraits(estateSection == section ? [.isSelected] : [])
   }
 
   private var detail: some View {
@@ -450,9 +400,9 @@ struct RootView: View {
       .truncationMode(.tail)
       Spacer(minLength: 0)
       Menu {
-        Button(Workspace.combined.title, systemImage: "square.grid.2x2") { workspace = .combined }
-        Button(Workspace.portfolio.title, systemImage: "chart.line.uptrend.xyaxis") { workspace = .portfolio }
-        Button(Workspace.realEstate.title, systemImage: "house") { workspace = .realEstate }
+        ForEach([SidebarWorkspace.combined, .portfolio, .realEstate], id: \.self) { destination in
+          Button(destination.title, systemImage: destination.icon) { selectWorkspace(destination) }
+        }
       } label: {
         Image(systemName: "chevron.up.chevron.down")
           .foregroundStyle(WorkbenchStyle.teal)
@@ -464,52 +414,87 @@ struct RootView: View {
     }.padding(.horizontal, 14).padding(.vertical, 10)
   }
 
-  private var sidebarWidth: Double { sidebarDraft?.width ?? sidebarPreferences.layout.width }
+  private var sidebarWidth: Double { currentSidebarDraft?.layout.width ?? workspaceLayout.width }
 
   private func toggleSidebar() { showsSidebar.toggle() }
 
+  private func selectWorkspace(_ destination: SidebarWorkspace) {
+    if destination != workspace {
+      sidebarDraft = nil
+      sidebarConflict = false
+    }
+    showsWorkspaceSettings = false
+    selectedWorkspace = destination
+  }
+
+  private func openSidebarDestination(_ destination: SidebarDestination) {
+    switch destination {
+    case .section(.settings):
+      if workspace == .portfolio { model.selection = .settings }
+      else { showsWorkspaceSettings = true }
+    case .section(let section):
+      selectWorkspace(.portfolio)
+      model.selection = section
+    case .estate(let section):
+      selectWorkspace(.realEstate)
+      estateSection = section
+    case .workspace(let workspace):
+      selectWorkspace(workspace)
+    }
+  }
+
   private func beginSidebarCustomization() {
-    workspace = .portfolio
     showsSidebar = true
-    guard sidebarDraft == nil else { return }
-    sidebarDraftRevision = sidebarPreferences.revision
-    sidebarDraft = sidebarPreferences.layout
+    guard currentSidebarDraft == nil else { return }
+    sidebarDraft = SidebarDraft(workspace: workspace, layout: workspaceLayout,
+      revision: sidebarPreferences.revision(for: workspace))
   }
 
   private func saveSidebarDraft() {
-    guard let draft = sidebarDraft else { return }
+    guard let draft = currentSidebarDraft else { return }
     do {
-      guard try sidebarPreferences.save(draft, revision: sidebarDraftRevision) else {
+      guard try sidebarPreferences.save(draft.layout, for: draft.workspace, revision: draft.revision) else {
         sidebarConflict = true
         return
       }
-      if !sidebarPreferences.layout.isVisible(model.selection) {
-        model.selection = sidebarPreferences.layout.firstVisibleSection
-      }
       sidebarDraft = nil
+      if !workspaceLayout.isVisible(sidebarSelection) {
+        switch workspace {
+        case .portfolio:
+          openSidebarDestination(workspaceLayout.firstVisibleDestination)
+        case .realEstate:
+          let next = workspaceLayout.groups.lazy.flatMap(\.destinations).first {
+            if case .estate = $0 { return workspaceLayout.isVisible($0) }
+            return false
+          }
+          openSidebarDestination(next ?? .settings)
+        case .combined:
+          break
+        }
+      }
     } catch {
       model.error = L10n.text("Could not save the sidebar layout.")
     }
   }
 
   private func setSidebarGroupExpanded(_ id: String, _ expanded: Bool) {
-    var layout = sidebarPreferences.layout
+    var layout = workspaceLayout
     layout.setExpanded(expanded, groupID: id)
     saveSidebarPreference(layout)
   }
 
   private func setSidebarWidth(_ width: Double) {
-    if sidebarDraft != nil {
-      sidebarDraft?.width = width
+    if currentSidebarDraft != nil {
+      sidebarDraft?.layout.width = width
     } else {
-      var layout = sidebarPreferences.layout
+      var layout = workspaceLayout
       layout.width = width
       saveSidebarPreference(layout)
     }
   }
 
   private func saveSidebarPreference(_ layout: SidebarLayout) {
-    do { try sidebarPreferences.save(layout) }
+    do { try sidebarPreferences.save(layout, for: workspace) }
     catch { model.error = L10n.text("Could not save the sidebar layout.") }
   }
 
@@ -530,7 +515,7 @@ struct RootView: View {
         .accessibilityIdentifier("toolbar.sidebar-toggle")
         VStack(alignment: .leading, spacing: 0) {
           Text(model.projectName).font(.subheadline.weight(.semibold))
-          Text(workspace == .realEstate ? estateSection.title
+          Text(displaysSettings ? AppSection.settings.title : workspace == .realEstate ? estateSection.title
             : workspace == .combined ? workspace.title : model.selection.title)
             .font(.caption).foregroundStyle(.secondary)
         }
@@ -596,6 +581,7 @@ struct RootView: View {
   }
 
   private var showsValuationDate: Bool {
+    if displaysSettings { return false }
     if workspace != .portfolio { return true }
     return [.overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
       .dashboards].contains(model.selection)
@@ -647,6 +633,14 @@ struct RootView: View {
   }
 
   @ViewBuilder private var workspaceContent: some View {
+    if workspace != .portfolio && showsWorkspaceSettings {
+      settingsPage
+    } else {
+      workspacePage
+    }
+  }
+
+  @ViewBuilder private var workspacePage: some View {
     switch workspace {
     case .portfolio:
       sectionContent
@@ -656,16 +650,16 @@ struct RootView: View {
           estateGapObject = nil
           estateGapKind = nil
           estateSection = .inventory
-          workspace = .realEstate
+          selectWorkspace(.realEstate)
         }, openPortfolio: {
           focusedSecurity = nil
           ledgerDetail = nil
           model.selection = .overview
-          workspace = .portfolio
+          selectWorkspace(.portfolio)
         }, openGap: openValuationGap, openAllocation: {
           opensClassifications = true
           model.selection = .allocation
-          workspace = .portfolio
+          selectWorkspace(.portfolio)
         })
     case .realEstate:
       RealEstateWorkbench(access: model, document: model.document, section: estateSection,
@@ -751,13 +745,16 @@ struct RootView: View {
         TransferPage(model: model)
       }
     case .settings:
-      SettingsPage(
-        model: model, showsInactiveAssets: $showsInactiveAssets,
-        customizeSidebar: beginSidebarCustomization)
+      settingsPage
     }
   }
 
+  private var settingsPage: some View {
+    SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets, customizeSidebar: beginSidebarCustomization)
+  }
+
   private func openSecurity(_ id: String) {
+    selectWorkspace(.portfolio)
     focusedSecurity = id
     model.selection = .securities
   }
@@ -766,7 +763,7 @@ struct RootView: View {
     if let date = WorkbenchFormat.day(gap.day) { model.valuationDate = date }
     if gap.kind == .exchangeRate {
       model.selection = .currencies
-      workspace = .portfolio
+      selectWorkspace(.portfolio)
       return
     }
     switch gap.target {
@@ -776,21 +773,20 @@ struct RootView: View {
         .contains { $0.kind == .loan } ?? false
       estateGapKind = loan ? (hasLoan ? .balance : .loan) : .valuation
       estateSection = loan ? .financing : .values
-      workspace = .realEstate
+      selectWorkspace(.realEstate)
     case .security(let id):
       openSecurity(id)
-      workspace = .portfolio
     case .account(let id):
       openLedgerDetail(.account(id))
-      workspace = .portfolio
     case .portfolio:
       model.selection = .overview
-      workspace = .portfolio
+      selectWorkspace(.portfolio)
     }
   }
 
   private func openBookings(_ target: LedgerDetailTarget) {
     guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    selectWorkspace(.portfolio)
     bookingScope = .owner(target)
     bookingType = ""
     model.selection = .transactions
@@ -798,6 +794,7 @@ struct RootView: View {
 
   private func openLedgerDetail(_ target: LedgerDetailTarget) {
     guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    selectWorkspace(.portfolio)
     ledgerDetail = target
     model.selection = .accounts
   }
@@ -858,7 +855,10 @@ struct RootView: View {
   }
 
   private var searchSections: [WorkbenchSearchSection] {
-    AppSection.allCases.map { WorkbenchSearchSection($0, title: $0.title) }
+    let sections = AppSection.allCases.map { WorkbenchSearchSection($0, title: $0.title) }
+    let destinations = SidebarWorkspace.allCases.map(SidebarDestination.workspace)
+      + RealEstateSection.allCases.map(SidebarDestination.estate)
+    return sections + destinations.map { WorkbenchSearchSection(id: $0.id, title: $0.title, icon: $0.icon) }
   }
 
   private func finishSearch() {
@@ -867,15 +867,17 @@ struct RootView: View {
     guard model.databaseReady, let destination else { return }
     switch destination {
     case .section(let key):
-      guard let section = AppSection(rawValue: key) else { return }
-      if section == .securities { focusedSecurity = nil }
-      if section == .accounts { ledgerDetail = nil }
-      if section == .transfer { contextualImport = nil }
-      if section == .transactions {
-        bookingScope = .all
-        bookingType = ""
+      guard let destination = SidebarDestination(id: key) else { return }
+      if case .section(let section) = destination {
+        if section == .securities { focusedSecurity = nil }
+        if section == .accounts { ledgerDetail = nil }
+        if section == .transfer { contextualImport = nil }
+        if section == .transactions {
+          bookingScope = .all
+          bookingType = ""
+        }
       }
-      model.selection = section
+      openSidebarDestination(destination)
     case .security(let id):
       openSecurity(id)
     case .account(let id):

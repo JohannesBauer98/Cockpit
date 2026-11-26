@@ -43,14 +43,16 @@ struct EstateNativePlanning: View {
   @State private var baselineIndex = -1
   @State private var replaceBaseline = false
   @State private var closeMonth = false
+  @State private var closingReview: RealEstateClosingReview?
   @Environment(\.hidesFinancialValues) var hidden
+  @Environment(\.previewsReportLoading) var previewsLoading
 
   var currency: String { property.currency }
   private var availableDay: String { min(day, WorkbenchFormat.iso(.now)) }
 
   private var projectionRequest: EstateProjectionRequest? {
     let key = EstateReportKey(document: stamp, day: day, propertyID: property.id)
-    if preparing || (tab == .capital && showScenarios) { return nil }
+    if preparing || tab == .annualCashFlow || (tab == .capital && showScenarios) { return nil }
     if tab == .comparison { return .init(report: key, horizon: 31, useActual: false) }
     let currentYear = Int(day.prefix(4)) ?? 0
     let firstRentYear = property.entries.filter { $0.kind == .rentPlan }.map(\.day).min()
@@ -62,11 +64,13 @@ struct EstateNativePlanning: View {
 
   var body: some View {
     let request = projectionRequest
-    let phase = request.map { projectionLoader.phase(for: $0) }
+    let phase: EstateReportPhase<RealEstateProjection>? = previewsLoading ? .loading : request.map { projectionLoader.phase(for: $0) }
     let hasOpenRefinancing = phase?.value.flatMap(refinancingDate) != nil
     VStack(alignment: .leading, spacing: 13) {
       planningHeader
-      if tab == .taxes || tab == .workbook {
+      if tab == .annualCashFlow {
+        planningPicker
+      } else if tab == .taxes {
         HStack {
           planningPicker
           Spacer()
@@ -85,21 +89,22 @@ struct EstateNativePlanning: View {
           }
         }
       }
-      if !preparing && tab == .capital && showScenarios {
+      if tab == .annualCashFlow {
+        annualCashFlow
+      } else if tab == .capital && showScenarios {
         scenarios()
-      } else if let plan = phase?.value {
+      } else if let error = phase?.error {
+        EstateReportError(message: error)
+      } else {
+        let plan = phase?.value
         switch tab {
         case .forecast: forecast(plan)
+        case .annualCashFlow: EmptyView()
         case .comparison: comparison(plan)
         case .inputs: inputs(plan)
         case .capital: capital(plan)
         case .taxes: taxes(plan)
-        case .workbook: workbook(plan)
         }
-      } else if let error = phase?.error {
-        EstateReportError(message: error)
-      } else {
-        EstateReportLoading()
       }
     }
     .task(id: request) { [property, document] in
@@ -115,6 +120,7 @@ struct EstateNativePlanning: View {
       case .liquidity: showMonths = true
       case .scenarios: showScenarios = true
       case .exampleTax: exampleTax = true
+      case .annualStatement, .annualRecorded: break
       case nil: break
       }
     }
@@ -148,12 +154,12 @@ struct EstateNativePlanning: View {
     case .forecast:
       return L10n.text(showMonths ? "Monthly cash flows and their calculation" :
         "Market value, debt and cash flow calculated by month")
+    case .annualCashFlow: return L10n.text("Whole property · %@", currency)
     case .comparison: return L10n.text("Compare recorded payments and the plan for identical months")
     case .capital: return L10n.text(showScenarios ? "Compare holding periods, refinancing and property values" :
       "Track funding needs and equity contributions over time")
     case .inputs: return L10n.text("Edit the inputs that drive the monthly calculation.")
     case .taxes: return L10n.text("Depreciation, taxable income and estimated payments")
-    case .workbook: return L10n.text("Review the original figures and their destinations in Cockpit")
     }
   }
 
@@ -187,6 +193,8 @@ struct EstateNativePlanning: View {
             Button(L10n.text("Edit planning inputs"), systemImage: "slider.horizontal.3") { tab = .inputs }
               .estatePrimaryActionStyle()
           }
+        case .annualCashFlow:
+          inputButton(.rentPlan)
         case .capital:
           if showScenarios {
             Button(L10n.text("Back to capital requirement"), systemImage: "chevron.left") { showScenarios = false }
@@ -196,7 +204,7 @@ struct EstateNativePlanning: View {
           }
         case .taxes:
           inputButton(.tax, prominent: true)
-        case .comparison, .inputs, .workbook:
+        case .comparison, .inputs:
           EmptyView()
         }
       }
@@ -212,9 +220,17 @@ struct EstateNativePlanning: View {
   }
 
   private var primaryTabs: some View {
-    let primary: [RealEstatePlanningTab] = [.forecast, .comparison, .capital, .inputs]
+    let primary: [RealEstatePlanningTab] = [.forecast, .annualCashFlow, .comparison, .capital, .inputs]
     return EstatePlanningSegments(title: L10n.text("Planning view"), selection: $tab, values: primary) {
       $0.navigationTitle
+    }
+  }
+
+  private var annualCashFlow: some View {
+    EstateAnnualCashFlowPage(property: property, document: document, day: day, bookingDay: availableDay, stamp: stamp,
+      initialView: preview, selectedYear: $selectedYear, onTax: { edit(.tax) },
+      onLoans: { switchPage(.financing) }, onJournal: { switchPage(.journal) }) { year, years, recordedOnly in
+      monthlyLiquidity(year, allYears: years, recordedOnly: recordedOnly)
     }
   }
 
@@ -231,8 +247,8 @@ struct EstateNativePlanning: View {
     }
   }
 
-  @ViewBuilder private func forecast(_ plan: RealEstateProjection) -> some View {
-    let allYears = plan.years
+  @ViewBuilder private func forecast(_ plan: RealEstateProjection?) -> some View {
+    let allYears = plan?.years ?? []
     let start = allYears.firstIndex {
       $0.id >= String(day.prefix(4)) && $0.months.count == 12 && $0.months.allSatisfy { $0.rent > 0 }
     } ?? allYears.firstIndex { $0.id >= String(day.prefix(4)) } ?? 0
@@ -240,21 +256,21 @@ struct EstateNativePlanning: View {
     let first = min(start, selected) + max(0, selected - start - horizon + 1)
     let years = Array(allYears.dropFirst(first).prefix(horizon))
     let year = allYears.indices.contains(selected) ? allYears[selected] : nil
-    let modelStart = plan.months.first.map { String($0.end.prefix(7)) + "-01" }
+    let modelStart = plan?.months.first.map { String($0.end.prefix(7)) + "-01" }
     let domain = pointDomain(years)
     if !refinancing.isEmpty {
       Text(L10n.text("The scenario keeps the monthly installment and assumes this rate after the fixed period."))
         .font(.caption).foregroundStyle(.secondary)
     }
-    if showMonths, let year {
+    if showMonths && (year != nil || plan == nil) {
       monthlyLiquidity(year, allYears: allYears)
     } else {
-      if let year { forecastMetrics(year) }
+      if year != nil || plan == nil { forecastMetrics(year, loading: plan == nil) }
       forecastPanels(plan, years: years, year: year, allYears: allYears, modelStart: modelStart, domain: domain)
     }
   }
 
-  private func forecastPanels(_ plan: RealEstateProjection, years: [RealEstatePlanYear], year: RealEstatePlanYear?,
+  private func forecastPanels(_ plan: RealEstateProjection?, years: [RealEstatePlanYear], year: RealEstatePlanYear?,
     allYears: [RealEstatePlanYear], modelStart: String?, domain: ClosedRange<Date>?
   ) -> some View {
     WorkbenchColumns(minimumPrimaryWidth: 460, secondaryWidth: 350, spacing: 13) {
@@ -266,9 +282,9 @@ struct EstateNativePlanning: View {
             badge: modelStart.map { L10n.text("Model starts %@", WorkbenchFormat.dayLabel($0)) },
             series: ["Expected market value", "Calculated remaining debt", "Net property value"].map { L10n.text($0) },
             unavailable: Set(years.filter { $0.debt == nil || $0.value == nil }.map(\.end)),
-            note: L10n.text("Market value less outstanding debt"), select: selectYear))
+            note: L10n.text("Market value less outstanding debt"), select: selectYear), loading: plan == nil)
         liquidityBasisControls
-        if cashBasis == .after && plan.issues.contains(.unreviewedTax) {
+        if cashBasis == .after && plan?.issues.contains(.unreviewedTax) == true {
           taxPending()
         } else {
           EstateTimeChart(title: L10n.text("Liquidity by year"),
@@ -278,48 +294,58 @@ struct EstateNativePlanning: View {
             }, style: .bars, dateDomain: domain,
             periods: .init(ends: years.map(\.end), selected: year?.end, series: cashBasis.series,
               unavailable: Set(years.filter { cashBasis.isMissing(before: $0.cashFlow, after: $0.cashAfterTax) }.map(\.end)),
-              select: selectYear))
+              select: selectYear), loading: plan == nil)
         }
-        if let year {
-          EstateForecastYears(years: years, selectedYear: year.id, currency: currency, basis: cashBasis) {
+        if year != nil || plan == nil {
+          EstateForecastYears(years: years, selectedYear: year?.id ?? selectedYear,
+            currency: currency, basis: cashBasis, loading: plan == nil) {
             selectedYear = $0
           }
         }
       }
 
       VStack(alignment: .leading, spacing: 13) {
-        if let year { yearInspector(year, allYears: allYears, modelStart: modelStart) }
-        if let date = refinancingDate(plan) { refinancingNotice(date) }
-        if let year { assumptions(year, plan: plan) }
+        if let year, let plan {
+          yearInspector(year, allYears: allYears, modelStart: modelStart)
+          if let date = refinancingDate(plan) { refinancingNotice(date) }
+          assumptions(year, plan: plan)
+        } else if plan == nil {
+          reportPanel(L10n.text("Calculation details")) {
+            EstatePendingValues(["Effective rent", "Operating costs", "Reserve contributions", "Interest", "Principal", "Cash flow before tax"])
+          }
+          reportPanel(L10n.text("Assumptions used")) {
+            EstatePendingValues(["Annual rent growth", "Vacancy", "Market value growth"])
+          }
+        } else if let date = plan.flatMap(refinancingDate) { refinancingNotice(date) }
       }
     }
   }
 
-  private func forecastMetrics(_ year: RealEstatePlanYear) -> some View {
+  private func forecastMetrics(_ year: RealEstatePlanYear?, loading: Bool) -> some View {
     ViewThatFits(in: .horizontal) {
-      HStack(spacing: 10) { forecastCards(year) }
+      HStack(spacing: 10) { forecastCards(year, loading: loading) }
       LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-        forecastCards(year)
+        forecastCards(year, loading: loading)
       }
     }
   }
 
-  @ViewBuilder private func forecastCards(_ year: RealEstatePlanYear) -> some View {
-    forecastMetric("Property market value", year: year.id, amount: year.value, symbol: "house",
-      detail: L10n.text("Valuation and growth assumption"))
-    forecastMetric("Outstanding debt", year: year.id, amount: year.debt, symbol: "building.columns",
-      detail: L10n.text("Calculated from loan movements"))
-    forecastMetric("Net property value", year: year.id, amount: year.equity, symbol: "chart.line.uptrend.xyaxis",
-      detail: L10n.text("Market value less outstanding debt"))
-    forecastMetric("Cash flow", year: year.id, amount: year.cashFlow, symbol: "arrow.left.arrow.right",
-      detail: L10n.text("Before tax, after principal and reserves"), showsLoss: true)
+  @ViewBuilder private func forecastCards(_ year: RealEstatePlanYear?, loading: Bool) -> some View {
+    forecastMetric("Property market value", year: year?.id, amount: year?.value, symbol: "house",
+      detail: L10n.text("Valuation and growth assumption"), loading: loading)
+    forecastMetric("Outstanding debt", year: year?.id, amount: year?.debt, symbol: "building.columns",
+      detail: L10n.text("Calculated from loan movements"), loading: loading)
+    forecastMetric("Net property value", year: year?.id, amount: year?.equity, symbol: "chart.line.uptrend.xyaxis",
+      detail: L10n.text("Market value less outstanding debt"), loading: loading)
+    forecastMetric("Cash flow", year: year?.id, amount: year?.cashFlow, symbol: "arrow.left.arrow.right",
+      detail: L10n.text("Before tax, after principal and reserves"), showsLoss: true, loading: loading)
   }
 
-  private func forecastMetric(_ key: String, year: String, amount: Decimal?, symbol: String,
-    detail: String, showsLoss: Bool = false) -> some View
+  private func forecastMetric(_ key: String, year: String?, amount: Decimal?, symbol: String,
+    detail: String, showsLoss: Bool = false, loading: Bool) -> some View
   {
-    MetricCard(title: L10n.text(key) + " · " + year, value: estateForecastMoney(amount, currency), detail: detail,
-      symbol: symbol, valueColor: showsLoss && (amount ?? 0) < 0 ? WorkbenchStyle.negative : .primary)
+    MetricCard(title: year.map { L10n.text(key) + " · " + $0 } ?? L10n.text(key), value: estateForecastMoney(amount, currency), detail: detail,
+      symbol: symbol, isLoading: loading, valueColor: showsLoss && (amount ?? 0) < 0 ? WorkbenchStyle.negative : .primary)
       .frame(minWidth: 150)
   }
 
@@ -487,57 +513,77 @@ struct EstateNativePlanning: View {
     }
   }
 
-  private func monthlyLiquidity(_ year: RealEstatePlanYear, allYears: [RealEstatePlanYear]) -> some View {
-    let month = year.months.first(where: { $0.end == monthEnd }) ?? year.months.first
+  private func monthlyLiquidity(_ year: RealEstatePlanYear?, allYears: [RealEstatePlanYear], recordedOnly: Bool = false) -> some View {
+    let months = year?.months ?? []
+    let month = months.first(where: { $0.end == monthEnd }) ?? months.first
+    let loading = year == nil
+    let basis = recordedOnly ? EstateCashBasis.before : cashBasis
     return VStack(alignment: .leading, spacing: 13) {
       HStack {
-        liquidityBasisControls
-        yearPicker(allYears, chosen: year)
+        if !recordedOnly { liquidityBasisControls }
+        if let year { yearPicker(allYears, chosen: year) }
       }
       HStack {
-        metric("Cash flow before tax", year.cashFlow, "arrow.left.arrow.right", L10n.text("Before tax, after principal and reserves"))
-        metric("Estimated tax payment or refund", year.tax, "doc.text", L10n.text("In the modeled payment year"))
-        metric("After estimated taxes", year.cashAfterTax, "chart.bar", L10n.text(year.cashAfterTax == nil
-          ? "Tax or financing inputs pending" : "Includes estimated tax cash flows"))
+        metric("Cash flow before tax", year?.cashFlow, "arrow.left.arrow.right", L10n.text("Before tax, after principal and reserves"), loading: loading)
+        if !recordedOnly {
+          metric("Estimated tax payment or refund", year?.tax, "doc.text", L10n.text("In the modeled payment year"), loading: loading)
+          metric("After estimated taxes", year?.cashAfterTax, "chart.bar", L10n.text(!loading && year?.cashAfterTax == nil
+            ? "Tax or financing inputs pending" : "Includes estimated tax cash flows"), loading: loading)
+        }
       }
       WorkbenchColumns(minimumPrimaryWidth: 470, secondaryWidth: 320) {
         VStack(alignment: .leading, spacing: 13) {
-          if cashBasis == .after && year.months.allSatisfy({ $0.taxPayment == nil }) { taxPending() }
+          if !loading && basis == .after && months.allSatisfy({ $0.taxPayment == nil }) { taxPending() }
           else {
             EstateTimeChart(title: L10n.text("Payments by month"),
               subtitle: L10n.text("Choose a month to inspect its payment breakdown."),
-              currency: currency, points: year.months.flatMap { m in
-                estatePoints(day: m.end, values: cashBasis.values(before: m.operatingCash, after: m.cashAfterTax))
-              }, style: .bars, periods: .init(ends: year.months.map(\.end), selected: month?.end,
-                monthly: true, series: cashBasis.series,
-                unavailable: Set(year.months.filter { cashBasis.isMissing(before: $0.operatingCash, after: $0.cashAfterTax) }.map(\.end)),
-                select: { monthEnd = $0 }))
+              currency: currency, points: months.flatMap { m in
+                estatePoints(day: m.end, values: basis.values(before: m.operatingCash, after: m.cashAfterTax))
+              }, style: .bars, periods: .init(ends: months.map(\.end), selected: month?.end,
+                monthly: true, series: basis.series,
+                unavailable: Set(months.filter { basis.isMissing(before: $0.operatingCash, after: $0.cashAfterTax) }.map(\.end)),
+                select: { monthEnd = $0 }), loading: loading)
           }
-          monthsTable(year.months, selected: month?.end)
+          monthsTable(months, selected: month?.end, loading: loading)
         }
 
-        if let month {
+        if loading {
+          reportPanel(L10n.text("Calculation details")) {
+            EstatePendingValues(["Effective rent", "Operating costs", "Interest", "Principal", "Cash flow before tax"])
+          }
+        } else if let month {
           VStack(alignment: .leading, spacing: 13) {
             reportPanel(L10n.text("Calculation details") + " · " + estateMonthLabel(month.end)) {
-              valueLine("Effective rent", month.rent, currency)
-              valueLine("Operating costs", -month.operatingCosts, currency)
-              valueLine("Reserve contributions", -month.reserves, currency)
+              if month.hasUnavailableBookings {
+                Label(L10n.text("Check the linked property payments."), systemImage: "exclamationmark.triangle")
+                  .foregroundStyle(.secondary)
+              }
+              valueLine("Effective rent", month.hasUnavailableBookings ? nil : month.rent, currency)
+              valueLine("Operating costs", month.hasUnavailableBookings ? nil : -month.operatingCosts, currency)
+              valueLine("Reserve contributions", month.hasUnavailableBookings ? nil : -month.reserves, currency)
               valueLine("Interest", month.interest.map { -$0 }, currency)
               valueLine("Principal", month.principal.map { -$0 }, currency)
               valueLine("Construction-period interest", month.constructionInterest.map { -$0 }, currency)
               valueLine("Commitment interest", month.commitmentInterest.map { -$0 }, currency)
               Divider()
               valueLine("Cash flow before tax", month.operatingCash, currency)
-              valueLine("Estimated tax payment or refund", month.taxPayment, currency)
-              valueLine("After estimated taxes", month.cashAfterTax, currency)
-              Divider()
-              valueLine("Purchase payments", month.purchasePayments.map { -$0 }, currency)
-              valueLine("Disbursements", month.drawdowns, currency)
-              Button(RealEstatePlanningTab.capital.title) { tab = .capital }.estateActionStyle()
+              if recordedOnly {
+                valueLine("Booked tax payment or refund", month.taxPayment, currency)
+                valueLine("Cash flow after booked taxes", month.cashAfterTax, currency)
+              } else {
+                valueLine("Estimated tax payment or refund", month.taxPayment, currency)
+                valueLine("After estimated taxes", month.cashAfterTax, currency)
+                Divider()
+                valueLine("Purchase payments", month.purchasePayments.map { -$0 }, currency)
+                valueLine("Disbursements", month.drawdowns, currency)
+                Button(RealEstatePlanningTab.capital.title) { tab = .capital }.estateActionStyle()
+              }
             }
-            reportPanel(L10n.text("Purchase and loan drawdowns"),
-              subtitle: L10n.text("Purchase payments and drawdowns are included in capital requirements.")) {
-              Button(RealEstatePlanningTab.taxes.title) { tab = .taxes }.estateActionStyle()
+            if !recordedOnly {
+              reportPanel(L10n.text("Purchase and loan drawdowns"),
+                subtitle: L10n.text("Purchase payments and drawdowns are included in capital requirements.")) {
+                Button(RealEstatePlanningTab.taxes.title) { tab = .taxes }.estateActionStyle()
+              }
             }
           }
         }
@@ -545,7 +591,7 @@ struct EstateNativePlanning: View {
     }
   }
 
-  private func monthsTable(_ months: [RealEstatePlanMonth], selected: String?) -> some View {
+  private func monthsTable(_ months: [RealEstatePlanMonth], selected: String?, loading: Bool) -> some View {
     EstateTable(title: L10n.text("Monthly calculation"),
       subtitle: L10n.text("Cash amounts during the month and balance at month end."),
       headers: ["Month", "Effective rent", "Interest", "Principal", "Cash flow before tax",
@@ -555,17 +601,18 @@ struct EstateNativePlanning: View {
           let construction = m.constructionInterest, let commitment = m.commitmentInterest { interest + construction + commitment }
           else { nil }
         return EstateTableRow(id: planRowID(m.end), cells: [
-          .init(text: estateMonthLabel(m.end), sortKey: m.end), .money(m.rent, currency: currency),
+          .init(text: estateMonthLabel(m.end), sortKey: m.end),
+          .money(m.hasUnavailableBookings ? nil : m.rent, currency: currency),
           .money(financingInterest.map { -$0 }, currency: currency), .money(m.principal.map { -$0 }, currency: currency),
           .money(m.operatingCash, currency: currency, label: L10n.text(m.isRecorded ? "Recorded" : "Forecast")),
           .money(m.taxPayment, currency: currency), .money(m.cashAfterTax, currency: currency)
         ])
       }, financialColumns: [1,2,3,4,5,6], selection: Binding(
         get: { selected.map(planRowID) },
-        set: { id in if let month = months.first(where: { planRowID($0.end) == id }) { monthEnd = month.end } }))
+        set: { id in if let month = months.first(where: { planRowID($0.end) == id }) { monthEnd = month.end } }), loading: loading)
   }
 
-  @ViewBuilder private func comparison(_ plan: RealEstateProjection) -> some View {
+  @ViewBuilder private func comparison(_ plan: RealEstateProjection?) -> some View {
     let history = property.planningHistory ?? []
     let source = history.indices.contains(baselineIndex) ? history[baselineIndex] : property.planningBaseline
     var comparisonProperty: RealEstateProperty {
@@ -573,23 +620,25 @@ struct EstateNativePlanning: View {
       copy.planningBaseline = source
       return copy
     }
-    let available = plan.years.filter { $0.id <= String(availableDay.prefix(4)) }
+    let available = (plan?.years ?? []).filter { $0.id <= String(availableDay.prefix(4)) }
     let selected = available.first { $0.id == throughYear } ?? available.last
     let cutoff = selected?.months.last(where: { $0.end <= availableDay })?.end
     let request = cutoff.map {
       EstateComparisonRequest(report: .init(document: stamp, day: $0, propertyID: property.id),
         baselineIndex: baselineIndex)
     }
-    let phase = request.map { comparisonLoader.phase(for: $0) }
+    let phase: EstateReportPhase<EstateComparisonReport>? = previewsLoading ? .loading : request.map { comparisonLoader.phase(for: $0) }
     let values = phase?.value
     let comparison = values?.total
     let planTotal = comparison.flatMap { comparableTotal($0.plan) }
     let actualTotal = comparison?.actual.flatMap(comparableTotal)
     let delta = actualTotal.flatMap { actual in planTotal.map { actual - $0 } }
     HStack {
-      Picker(L10n.text("Year"), selection: Binding(get: { selected?.id ?? "" }, set: { throughYear = $0 })) {
-        ForEach(available) { Text($0.id).tag($0.id) }
-      }.fixedSize()
+      if selected != nil {
+        Picker(L10n.text("Year"), selection: Binding(get: { selected?.id ?? "" }, set: { throughYear = $0 })) {
+          ForEach(available) { Text($0.id).tag($0.id) }
+        }.fixedSize()
+      }
       if let cutoff {
         Text(L10n.text("Through %@", WorkbenchFormat.dayLabel(cutoff))).foregroundStyle(.secondary)
       }
@@ -603,9 +652,14 @@ struct EstateNativePlanning: View {
         }.fixedSize()
       }
       Button(L10n.text("Approve comparison plan"), systemImage: "checkmark.seal") { replaceBaseline = true }
-        .disabled(hidden || plan.months.isEmpty)
-      Button(L10n.text("Close reporting months"), systemImage: "calendar.badge.checkmark") { closeMonth = true }
-        .disabled(hidden || cutoff == nil || comparison?.actual == nil ||
+        .disabled(hidden || plan?.months.isEmpty != false)
+      Button(L10n.text("Close reporting months"), systemImage: "calendar.badge.checkmark") {
+        guard let cutoff, let first = plan?.months.first else { return }
+        closingReview = RealEstateClosingReview(property: property, from: String(first.end.prefix(7)) + "-01",
+          through: cutoff, in: document)
+        closeMonth = true
+      }
+        .disabled(hidden || cutoff == nil || plan?.months.isEmpty != false ||
           (property.planningClosedThrough.map { $0 >= (cutoff ?? "") } ?? false))
     }
     .task(id: request) { [document, comparisonProperty] in
@@ -618,6 +672,7 @@ struct EstateNativePlanning: View {
     }
     .confirmationDialog(L10n.text("Save this calculation as the comparison plan?"), isPresented: $replaceBaseline) {
       Button(L10n.text("Approve comparison plan")) {
+        guard let plan else { return }
         var updated = property
         if let previous = updated.planningBaseline { updated.planningHistory = history + [previous] }
         baselineIndex = -1
@@ -628,14 +683,27 @@ struct EstateNativePlanning: View {
       Text(L10n.text("This replaces the previous comparison plan. Later edits only update the working forecast."))
     }
     .confirmationDialog(L10n.text("Close the reporting period?"), isPresented: $closeMonth) {
-      Button(L10n.text("Close reporting months")) {
-        guard let cutoff else { return }
-        var updated = property
-        updated.planningClosedThrough = cutoff
-        save(updated)
+      if closingReview?.brokenLinks.isEmpty == true {
+        Button(L10n.text("Close reporting months")) {
+          guard let cutoff else { return }
+          var updated = property
+          updated.planningClosedThrough = cutoff
+          save(updated)
+        }
+      } else {
+        ForEach(Array((closingReview?.brokenLinks ?? []).prefix(3))) { entry in
+          Button(L10n.text("Repair %@", entry.name)) {
+            open(EstateRecord(owner: property, entry: entry))
+          }
+        }
+        Button(RealEstateSection.journal.title) { switchPage(.journal) }
       }
     } message: {
-      Text(L10n.text("After reconciliation, months through this date use the recorded property journal. Months without postings count as zero."))
+      if let review = closingReview {
+        Text(L10n.text("%lld months without postings · %lld open rent items · %lld broken links",
+          review.emptyMonths.count, review.unpaidRents, review.brokenLinks.count)
+          + "\n" + L10n.text("Months without postings count as zero. Repair broken links before closing."))
+      }
     }
     if let values, let comparison, let cutoff, let selected {
       HStack {
@@ -662,11 +730,8 @@ struct EstateNativePlanning: View {
       } else {
         let month = committedMonths.first(where: { $0.end == comparisonMonth })
         let detail = month.flatMap { values.months[$0.end] } ?? comparison
-        EstateTimeChart(title: L10n.text("Cash flow within the same period"),
-          subtitle: L10n.text("Recorded payments versus the plan before personal taxes."),
-          currency: currency, points: comparisonPoints(committedMonths, values: values.months), style: .bars,
-          periods: .init(ends: committedMonths.map(\.end), selected: month?.end, monthly: true,
-            series: [L10n.text("Planned"), L10n.text("Confirmed")], select: { comparisonMonth = $0 }))
+        comparisonChart(months: committedMonths, points: comparisonPoints(committedMonths, values: values.months),
+          selected: month?.end, loading: false)
         HStack {
           if let month {
             Button(L10n.text("Show full reporting period"), systemImage: "calendar") { comparisonMonth = "" }
@@ -683,8 +748,20 @@ struct EstateNativePlanning: View {
           actualInspector(detail)
         }
       }
-    } else if phase?.isLoading == true {
-      EstateReportLoading()
+    } else if plan == nil || phase?.isLoading == true {
+      HStack {
+        metric("Forecast before tax", nil, "flag", L10n.text("Working assumptions"), loading: true)
+        metric("Recorded before tax", nil, "list.bullet.rectangle", WorkbenchFormat.dayLabel(cutoff ?? day), loading: true)
+        metric("Actual minus plan", nil, "arrow.left.arrow.right", L10n.text("Same reporting months"), loading: true)
+        metric("Outstanding debt", nil, "building.columns", L10n.text("Confirmed balances"), loading: true)
+      }
+      comparisonChart(months: [], points: [], selected: nil, loading: true)
+      WorkbenchColumns(minimumPrimaryWidth: 425, secondaryWidth: 310) {
+        categoryTable(nil)
+        reportPanel(L10n.text("Recorded payments"), subtitle: categoryTitle(selectedCategory)) {
+          ReportTableLoading(titles: [L10n.text("Date"), L10n.text("Amount")], rowCount: 3, rowHeight: 28)
+        }
+      }
     } else if let error = phase?.error {
       EstateReportError(message: error)
     } else {
@@ -709,6 +786,16 @@ struct EstateNativePlanning: View {
     open(EstateRecord(owner: property, entry: entry))
   }
 
+  private func comparisonChart(months: [RealEstatePlanMonth], points: [EstatePoint],
+    selected: String?, loading: Bool
+  ) -> some View {
+    EstateTimeChart(title: L10n.text("Cash flow within the same period"),
+      subtitle: L10n.text("Recorded payments versus the plan before personal taxes."),
+      currency: currency, points: points, style: .bars,
+      periods: .init(ends: months.map(\.end), selected: selected, monthly: true,
+        series: [L10n.text("Planned"), L10n.text("Confirmed")], select: { comparisonMonth = $0 }), loading: loading)
+  }
+
   private func comparisonPoints(_ months: [RealEstatePlanMonth], values: [String: RealEstatePlanActual]) -> [EstatePoint] {
     months.flatMap { month -> [EstatePoint] in
       guard let data = values[month.end] else { return [] }
@@ -723,13 +810,24 @@ struct EstateNativePlanning: View {
     values.count == RealEstatePlanActual.categories.count ? values.values.reduce(0,+) : nil
   }
 
-  private func categoryTable(_ data: RealEstatePlanActual) -> some View {
+  private func categoryTable(_ data: RealEstatePlanActual?) -> some View {
     let categories = RealEstatePlanActual.categories
+    let ordered = categories.indices.sorted { lhs, rhs in
+      func magnitude(_ index: Int) -> Decimal {
+        let category = categories[index]
+        guard let expected = data?.plan[category], let actual = data?.actual?[category] else { return -1 }
+        return abs(actual - expected)
+      }
+      let larger = magnitude(lhs)
+      let smaller = magnitude(rhs)
+      return larger == smaller ? lhs < rhs : larger > smaller
+    }
     return EstateTable(title: L10n.text("Difference by category"), subtitle: L10n.text("Open a category to view recorded payments."),
       headers: ["Category", "Planned", "Confirmed", "Actual minus plan"].map { L10n.text($0) },
-      rows: categories.enumerated().map { index, category in
-        let expected = data.plan[category]
-        let actual = data.actual?[category]
+      rows: (data == nil ? [] : ordered).map { index in
+        let category = categories[index]
+        let expected = data?.plan[category]
+        let actual = data?.actual?[category]
         return EstateTableRow(id: planRowID("2026-01-0" + String(index + 1)), cells: [
           .init(text: categoryTitle(category)), .money(expected, currency: currency),
           .money(actual, currency: currency), .money(actual.flatMap { a in expected.map { a - $0 } }, currency: currency)
@@ -738,7 +836,7 @@ struct EstateNativePlanning: View {
         if let index = categories.indices.first(where: { planRowID("2026-01-0" + String($0+1)) == id }) {
           selectedCategory = categories[index]
         }
-      })
+      }, loading: data == nil)
   }
 
   private func actualInspector(_ data: RealEstatePlanActual) -> some View {
@@ -776,42 +874,48 @@ struct EstateNativePlanning: View {
     return L10n.text(key)
   }
 
-  private func inputs(_ plan: RealEstateProjection) -> some View {
+  private func inputs(_ plan: RealEstateProjection?) -> some View {
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
       HStack {
-        metric("Total investment", plan.investment, "house", L10n.text("Acquisition"))
-        metric("Loan commitments", plan.commitments, "building.columns", L10n.text("Planned financing"))
-        metric("Capital contribution", plan.initialCapital, "wallet.bifold", L10n.text("Initial equity"))
-        metric("Funding buffer", plan.purchaseFundingBuffer, "arrow.left.arrow.right", L10n.text("Before construction and operating costs"))
+        metric("Total investment", plan?.investment, "house", L10n.text("Acquisition"), loading: plan == nil)
+        metric("Loan commitments", plan?.commitments, "building.columns", L10n.text("Planned financing"), loading: plan == nil)
+        metric("Capital contribution", plan?.initialCapital, "wallet.bifold", L10n.text("Initial equity"), loading: plan == nil)
+        metric("Funding buffer", plan?.purchaseFundingBuffer, "arrow.left.arrow.right", L10n.text("Before construction and operating costs"), loading: plan == nil)
       }
       WorkbenchColumns(minimumPrimaryWidth: 460, secondaryWidth: 320) {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 225), spacing: 12)], alignment: .leading, spacing: 12) {
-          inputTile("Acquisition", "Price, closing costs and completion", "house", amount: plan.investment) { edit(.acquisition) }
+          inputTile("Acquisition", "Price, closing costs and completion", "house", amount: plan?.investment, loading: plan == nil) { edit(.acquisition) }
           inputTile("Rent forecast", "Rent, vacancy and operating costs", "key") { edit(.rentPlan) }
-          inputTile("Property financing", "Commitments, interest and repayments", "building.columns", amount: plan.commitments) {
+          inputTile("Property financing", "Commitments, interest and repayments", "building.columns", amount: plan?.commitments, loading: plan == nil) {
             switchPage(.financing)
           }
           inputTile("Construction phase", "Milestones, drawdowns and construction interest", "hammer") {
             switchPage(.construction)
           }
-          inputTile("Capital contribution", "Opening equity and additional contributions", "wallet.bifold", amount: plan.initialCapital) {
+          inputTile("Capital contribution", "Opening equity and additional contributions", "wallet.bifold", amount: plan?.initialCapital, loading: plan == nil) {
             tab = .capital
           }
           inputTile("Taxes and depreciation", "Tax year, depreciation and payment month", "doc.text") { tab = .taxes }
-          inputTile("Workbook reconciliation", "Original workbook and migration results", "tablecells") { tab = .workbook }
         }
 
-        issues(plan)
+        if let plan { issues(plan) }
+        else {
+          reportPanel(L10n.text("Planning checks")) {
+            ReportTableLoading(titles: [L10n.text("Details")], rowCount: 3, rowHeight: 28)
+          }
+        }
       }
     }
   }
 
-  private func inputTile(_ title: String, _ description: String, _ symbol: String, amount: Decimal? = nil,
+  private func inputTile(_ title: String, _ description: String, _ symbol: String, amount: Decimal? = nil, loading: Bool = false,
     action: @escaping () -> Void
   ) -> some View {
     reportPanel(L10n.text(title), subtitle: L10n.text(description)) {
-      if let amount {
-        FinancialValue(estateMoney(amount, currency)).font(.headline.monospacedDigit())
+      if loading || amount != nil {
+        LoadingValueLabel(isLoading: loading && !hidden, width: 78, height: 9, loadingLabel: L10n.text("Calculating…")) {
+          FinancialValue(estateMoney(amount, currency)).font(.headline.monospacedDigit())
+        }
       }
       Button(action: action) {
         Label(L10n.text("Open %@", L10n.text(title)), systemImage: symbol)
@@ -836,55 +940,6 @@ struct EstateNativePlanning: View {
         Button(title, systemImage: "pencil") { edit(kind) }.estateActionStyle()
       }
     }.disabled(hidden)
-  }
-
-  @ViewBuilder private func workbook(_ plan: RealEstateProjection) -> some View {
-    if let sheets = property.sourceSheets {
-      reportPanel(L10n.text("Workbook reconciliation"), subtitle: property.sourceName) {
-        Text(L10n.text("The workbook stores sources for review. The working forecast uses the editable Cockpit inputs."))
-          .foregroundStyle(.secondary)
-        ForEach(sheets) { sheet in
-          LabeledContent(sheet.id, value: workbookDestination(sheet.id))
-        }
-      }
-      let rows = property.entries.filter { $0.kind == .annualPlan }
-      let years = Dictionary(uniqueKeysWithValues: plan.years.map { ($0.id,$0) })
-      EstateTable(title: L10n.text("Loan balance reconciliation"),
-        subtitle: L10n.text("Calculated year-end balance and both archived workbook sources."),
-        headers: ["Year", "Cockpit model", "Financing plan", "Annual cash-flow sheet", "Referenced year", "Workbook difference"].map { L10n.text($0) },
-        rows: rows.sorted { $0.day < $1.day }.compactMap { row in
-          let year = String(row.day.prefix(4))
-          guard let source = EstateWorkbookDebtChoice.archived(for: row, in: property),
-            source.financing != nil || source.cashFlow != nil else { return nil }
-          let difference = source.cashFlow.flatMap { cash in source.financing.map { cash - $0 } }
-          return EstateTableRow(id: row.id, cells: [
-            .init(text: year), .money(years[year]?.debt, currency: currency),
-            .money(source.financing, currency: currency), .money(source.cashFlow, currency: currency),
-            .init(text: source.lookupYear ?? "—"), .money(difference, currency: currency)
-          ])
-        }, financialColumns: [1,2,3,5])
-      DisclosureGroup(L10n.text("Workbook source")) {
-        EstateWorkbookSource(sheets: sheets, source: property.sourceName ?? "")
-      }
-    } else {
-      reportPanel(L10n.text("Workbook reconciliation")) {
-        Text(L10n.text("No workbook source is attached to this property."))
-      }
-    }
-  }
-
-  private func workbookDestination(_ sheet: String) -> String {
-    switch sheet {
-    case "Eingaben": L10n.text("Planning inputs")
-    case "Finanzierungsplan": L10n.text("Property financing")
-    case "Bereitstellungszinsen", "Bauzeitzinsen": L10n.text("Construction phase")
-    case "Mietverlauf": L10n.text("Rental management")
-    case "Abschreibungsplan", "Werbungskosten-Ist": L10n.text("Taxes and depreciation")
-    case "Kapitalbedarf", "Szenarien", "Szenarien-Ist": L10n.text("Capital and scenarios")
-    case "Kapitalbedarf-Ist", "Jahres-Cashflow-Ist": L10n.text("Plan and actual")
-    case "Jahres-Cashflow": L10n.text("Forecast")
-    default: L10n.text("Workbook source")
-    }
   }
 
   private func issues(_ plan: RealEstateProjection) -> some View {
@@ -932,8 +987,8 @@ struct EstateNativePlanning: View {
     }.estateActionStyle()
   }
 
-  func metric(_ key: String, _ amount: Decimal?, _ symbol: String, _ detail: String) -> some View {
-    MetricCard(title: L10n.text(key), value: estateMoney(amount, currency), detail: detail, symbol: symbol)
+  func metric(_ key: String, _ amount: Decimal?, _ symbol: String, _ detail: String, loading: Bool = false) -> some View {
+    MetricCard(title: L10n.text(key), value: estateMoney(amount, currency), detail: detail, symbol: symbol, isLoading: loading)
   }
 }
 

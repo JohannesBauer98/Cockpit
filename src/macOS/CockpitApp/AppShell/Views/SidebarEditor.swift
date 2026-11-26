@@ -5,6 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SidebarEditor: View {
+  let workspace: SidebarWorkspace
   @Binding var layout: SidebarLayout
   let cancel: () -> Void
   let done: () -> Void
@@ -32,7 +33,7 @@ struct SidebarEditor: View {
 
   private enum DragItem: Hashable {
     case group(String)
-    case entry(AppSection)
+    case entry(SidebarDestination)
 
     static let type = UTType(exportedAs: "de.johannes.cockpit.sidebar-item", conformingTo: .data)
   }
@@ -50,7 +51,7 @@ struct SidebarEditor: View {
     .sheet(item: $dialog) { dialog in
       switch dialog {
       case .manage:
-        SidebarEntryManager(layout: $layout) { self.dialog = nil }
+        SidebarEntryManager(workspace: workspace, layout: $layout) { self.dialog = nil }
       case .name(let group):
         SidebarGroupNameSheet(group: group) { name in
           if let group { layout.renameGroup(group.id, to: name) }
@@ -139,7 +140,7 @@ struct SidebarEditor: View {
       .modifier(target(.group(group.id), group: group.id))
       if expanded {
         Divider()
-        if group.sections.isEmpty {
+        if group.destinations.isEmpty {
           Text(L10n.text("Drop entries here"))
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -147,13 +148,13 @@ struct SidebarEditor: View {
             .padding(8)
             .modifier(target(.group(group.id), group: group.id))
         }
-        ForEach(group.sections) { section in entry(section, group: group) }
+        ForEach(group.destinations) { section in entry(section, group: group) }
       }
     }
     .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
   }
 
-  private func entry(_ section: AppSection, group: SidebarLayout.Group) -> some View {
+  private func entry(_ section: SidebarDestination, group: SidebarLayout.Group) -> some View {
     let visible = layout.isVisible(section)
     return HStack(spacing: 6) {
       grip(.entry(section), title: section.title, icon: section.icon)
@@ -175,7 +176,7 @@ struct SidebarEditor: View {
       .help(L10n.text(visible ? "Hide %@" : "Show %@", section.title))
       .accessibilityLabel(L10n.text(visible ? "Hide %@" : "Show %@", section.title))
       actionMenu(section.title, item: .entry(section)) {
-        orderActions(section, in: group.sections) {
+        orderActions(section, in: group.destinations) {
           layout.move(section, to: group.id, relativeTo: $0, after: $1)
         }
         Menu(L10n.text("Move to Group")) {

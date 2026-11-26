@@ -40,12 +40,16 @@ struct EstateTable: View {
   var open: ((UUID) -> Void)?
   var actions: ((UUID) -> AnyView)?
   var compact = false
+  var loading = false
 
   var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 0) {
         PanelTitle(title, subtitle).padding(WorkbenchStyle.panelInset)
-        if rows.isEmpty {
+        if loading {
+          ReportTableLoading(titles: headers.count == 6 ? headers + [L10n.text("Actions")] : headers,
+            rowCount: 4, rowHeight: 36)
+        } else if rows.isEmpty {
           Text(L10n.text("No matching records")).foregroundStyle(.secondary)
             .padding([.horizontal, .bottom], WorkbenchStyle.panelInset)
         } else {
@@ -222,6 +226,7 @@ struct EstateForecastYears: View {
   let selectedYear: String
   let currency: String
   var basis: EstateCashBasis = .before
+  var loading = false
   let select: (String) -> Void
 
   var body: some View {
@@ -232,34 +237,44 @@ struct EstateForecastYears: View {
       VStack(alignment: .leading, spacing: 0) {
         PanelTitle(L10n.text("Annual values"), L10n.text("Choose a year to inspect its calculation."))
           .padding(WorkbenchStyle.panelInset)
-        SortableTable(years, selection: selection) { catalog in
-          TableColumn(L10n.text("Year"), sortUsing: catalog.text("year") { $0.id }) { year in
-            Button(year.id) { select(year.id) }
-              .buttonStyle(.plain)
-              .fontWeight(year.id == selectedYear ? .semibold : .regular)
-          }.width(min: 60, ideal: 105)
-          TableColumn(L10n.text("Effective rent"), sortUsing: catalog.decimal("rent") { decimal($0.rent) }) { year in
-            amount(year.rent)
-          }.width(min: 82, ideal: 140)
-          TableColumn(L10n.text("Outstanding debt"), sortUsing: catalog.decimal("debt") { decimal($0.debt) }) { year in
-            amount(year.debt)
-          }.width(min: 82, ideal: 140)
-          TableColumn(L10n.text(basis == .after ? "After estimated taxes" : "Cash flow before tax"),
-            sortUsing: catalog.decimal("cashFlow") { decimal(basis == .after ? $0.cashAfterTax : $0.cashFlow) }) { year in
-            VStack(alignment: .trailing, spacing: 2) {
-              amount(basis == .after ? year.cashAfterTax : year.cashFlow, showsLoss: true)
-              if basis == .compare {
-                amount(year.cashAfterTax, showsLoss: true)
-                  .font(.caption).accessibilityLabel(L10n.text("After estimated taxes"))
-              }
-            }
-          }.width(min: 122, ideal: 170)
+        if loading {
+          ReportTableLoading(titles: ["Year", "Effective rent", "Outstanding debt",
+            basis == .after ? "After estimated taxes" : "Cash flow before tax"].map { L10n.text($0) },
+            rowCount: 4, rowHeight: basis == .compare ? 40 : 29, maxHeight: 185)
+        } else {
+          annualTable(selection)
         }
-        .tableStyle(.inset(alternatesRowBackgrounds: true))
-        .frame(height: tableHeight(years.count, rowHeight: basis == .compare ? 40 : 29, maxHeight: 185))
-        .accessibilityLabel(L10n.text("Annual values"))
       }
     }
+  }
+
+  private func annualTable(_ selection: Binding<String?>) -> some View {
+    SortableTable(years, selection: selection) { catalog in
+      TableColumn(L10n.text("Year"), sortUsing: catalog.text("year") { $0.id }) { year in
+        Button(year.id) { select(year.id) }
+          .buttonStyle(.plain)
+          .fontWeight(year.id == selectedYear ? .semibold : .regular)
+      }.width(min: 60, ideal: 105)
+      TableColumn(L10n.text("Effective rent"), sortUsing: catalog.decimal("rent") { decimal($0.rent) }) { year in
+        amount(year.rent)
+      }.width(min: 82, ideal: 140)
+      TableColumn(L10n.text("Outstanding debt"), sortUsing: catalog.decimal("debt") { decimal($0.debt) }) { year in
+        amount(year.debt)
+      }.width(min: 82, ideal: 140)
+      TableColumn(L10n.text(basis == .after ? "After estimated taxes" : "Cash flow before tax"),
+        sortUsing: catalog.decimal("cashFlow") { decimal(basis == .after ? $0.cashAfterTax : $0.cashFlow) }) { year in
+        VStack(alignment: .trailing, spacing: 2) {
+          amount(basis == .after ? year.cashAfterTax : year.cashFlow, showsLoss: true)
+          if basis == .compare {
+            amount(year.cashAfterTax, showsLoss: true)
+              .font(.caption).accessibilityLabel(L10n.text("After estimated taxes"))
+          }
+        }
+      }.width(min: 122, ideal: 170)
+    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(years.count, rowHeight: basis == .compare ? 40 : 29, maxHeight: 185))
+    .accessibilityLabel(L10n.text("Annual values"))
   }
 
   private func amount(_ value: Decimal?, showsLoss: Bool = false) -> some View {

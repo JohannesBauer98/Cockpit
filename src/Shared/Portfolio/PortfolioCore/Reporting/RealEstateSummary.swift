@@ -4,6 +4,7 @@ public struct RealEstateSummary: Sendable {
   public let value: Decimal?
   public let debt: Decimal?
   public let cashFlow: Decimal?
+  public let constructionDebt: Decimal?
 
   public var equity: Decimal? { value.flatMap { value in debt.map { value - $0 } } }
 
@@ -13,10 +14,11 @@ public struct RealEstateSummary: Sendable {
 
   init(document: PortfolioDocument, at day: String, from: String?, fx: PortfolioFX?) {
     let properties = (document.realEstate ?? []).filter { $0.belongsToHoldings(at: day) }
-    func total(_ select: (RealEstateProperty) -> Decimal?) -> Decimal? {
+    func total(_ scope: [RealEstateProperty] = properties, _ select: (RealEstateProperty) -> Decimal?) -> Decimal? {
       var sum: Decimal = 0
-      for property in properties {
+      for property in scope {
         guard let amount = select(property) else { return nil }
+        if amount == 0 { continue }
         if property.currency == document.baseCurrency { sum += amount }
         else {
           guard let raw = try? fx?.convert(decimalString(amount), from: property.currency,
@@ -30,10 +32,23 @@ public struct RealEstateSummary: Sendable {
     value = total { $0.value(at: day) }
     debt = total { property in property.debt(at: day, in: document) }
     cashFlow = from.flatMap { start in total { $0.cashFlow(from: start, through: day, in: document) } }
+    constructionDebt = total((document.realEstate ?? []).filter { $0.isBeforeHandover(at: day) }) { property in
+      property.constructionLoanDebt(at: day, in: document)
+    }
   }
 }
 
 extension RealEstateProperty {
+  func constructionLoanDebt(at day: String, in document: PortfolioDocument) -> Decimal? {
+    let loans = entries.filter { $0.kind == .loan && $0.day <= day && hasConfirmedPrincipal(for: $0, through: day) }
+    var total: Decimal = 0
+    for loan in loans {
+      guard let balance = observedLoanBalance(for: loan, through: day, in: document) else { return nil }
+      total += balance
+    }
+    return total * fraction
+  }
+
   public func debt(at day: String, in document: PortfolioDocument) -> Decimal? {
     let movements = entries.filter { !$0.planned && $0.kind.isDebtMovement && $0.day <= day }
     guard movements.allSatisfy({ entry in
@@ -44,7 +59,7 @@ extension RealEstateProperty {
       }
       return entry.hasCurrentLink(in: document, currency: currency)
     }) else { return nil }
-    return debt(at: day)
+    return debtFromLoans(at: day, in: document)
   }
 
   /// Annualized contractual cold rent divided by the latest full market value.

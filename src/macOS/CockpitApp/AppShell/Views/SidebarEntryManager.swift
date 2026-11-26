@@ -3,6 +3,7 @@ import DesignSystem
 import SwiftUI
 
 struct SidebarEntryManager: View {
+  let workspace: SidebarWorkspace
   @Binding var layout: SidebarLayout
   let close: () -> Void
 
@@ -33,7 +34,7 @@ struct SidebarEntryManager: View {
       Divider()
       ScrollView {
         VStack(spacing: 0) {
-          ForEach(AppSection.allCases) { section in
+          ForEach(SidebarLayout.destinations(for: workspace)) { section in
             row(section)
             Divider()
           }
@@ -53,13 +54,13 @@ struct SidebarEntryManager: View {
     .frame(width: 575)
     .alert(L10n.text("Restore the default sidebar?"), isPresented: $confirmingReset) {
       Button(L10n.text("Cancel"), role: .cancel) {}
-      Button(L10n.text("Restore Default"), role: .destructive) { layout = .standard }
+      Button(L10n.text("Restore Default"), role: .destructive) { layout = SidebarLayout.defaultLayout(for: workspace) }
     } message: {
       Text(L10n.text("Choose Done in the sidebar to save the default layout."))
     }
   }
 
-  private func row(_ section: AppSection) -> some View {
+  private func row(_ section: SidebarDestination) -> some View {
     HStack(spacing: 12) {
       Group {
         if section == .settings {

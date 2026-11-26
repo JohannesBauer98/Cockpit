@@ -20,14 +20,16 @@ struct EstateRecordsPage: View {
   let openFile: (String) -> Void
   let switchPage: (RealEstateSection) -> Void
   let activateUnit: (EstateRecord) -> Void
+  let confirmLoan: (EstateRecord) -> Void
   let confirmBalance: (EstateRecord) -> Void
   let confirmDrawdown: (EstateRecord) -> Void
+  let recordInstallmentPayment: (EstateRecord) -> Void
   let createLease: (EstateRecord) -> Void
   let chooseDebtSource: (EstateRecord) -> Void
   let savePlanning: (RealEstateProperty) -> Void
   var planningPreview: RealEstatePlanningPreview? = nil
 
-  @StateObject private var recordLoader = EstateReportLoader<EstateRecordsRequest, [EstateRecord]>()
+  @StateObject private var recordLoader = EstateReportLoader<EstateRecordsRequest, EstateRecordsResult>()
   @StateObject var financingLoader = EstateReportLoader<EstateReportKey, EstateFinancingValues>()
   @StateObject var projectionLoader = EstateReportLoader<EstateReportKey, RealEstateProjection>()
   @StateObject var valuationLoader = EstateReportLoader<EstateRecordsRequest, RealEstateHoldingsHistory>()
@@ -37,10 +39,14 @@ struct EstateRecordsPage: View {
   @State var period: ReportPeriod = .month
   @State var range: ClosedRange<Date>?
   @State var yearly = false
+  @State var cashBucket: String?
+  @State var constructionMonth: String?
+  @State var exportError: String?
   @Binding var planningTab: RealEstatePlanningTab
-  var comparePlan: Bool { planningTab == .comparison }
   @State var selectedID: UUID?
   @Environment(\.hidesFinancialValues) var hidden
+  @Environment(\.previewsReportLoading) var previewsLoading
+  @Environment(\.previewsEstateProjectionLoading) var previewsProjectionLoading
 
   var day: String { WorkbenchFormat.iso(date) }
   var month: String { String(day.prefix(7)) }
@@ -64,84 +70,93 @@ struct EstateRecordsPage: View {
 
   var body: some View {
     let request = recordsRequest
-    let report = recordLoader.phase(for: request)
-    let rows = report.value ?? []
-    let usesNativePlanning = section == .planning && scoped.contains(where: \.usesNativePlanning)
+    let report = previewsLoading ? .loading : recordLoader.phase(for: request)
+    let rows = report.value?.rows ?? []
+    let annualCashFlow = section == .planning && planningTab == .annualCashFlow
+    let usesNativePlanning = section == .planning
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      if section != .planning || scoped.count != 1 || scoped.first?.usesNativePlanning != true {
+      if scoped.count != 1 || !usesNativePlanning {
         filters
       }
       if section == .units { unitsControl }
-      if !usesNativePlanning && report.isLoading {
-        EstateReportLoading()
-      } else if !usesNativePlanning, let error = report.error {
+      if !usesNativePlanning, let error = report.error {
         EstateReportError(message: error)
       } else if section == .cashFlow {
-        cashFlow(rows, showsTable: true)
+        cashFlow(rows, showsTable: true, loading: report.isLoading)
       } else if section == .journal {
-        table(rows)
-        cashFlow(rows, showsTable: false)
+        table(rows, loading: report.isLoading)
+        cashFlow(rows, showsTable: false, loading: report.isLoading)
       } else if section == .documents {
-        documentSection(rows)
-      } else if section == .planning, scoped.count == 1, let property = scoped.first, property.usesNativePlanning {
-        EstateCalculatedReport(key: reportKey, document: stamp, interval: "Planning inputs", calculate: {
-          property.withNativePlanningInputs
-        }) { phase in
-          EstateNativePlanning(property: phase.value ?? property, properties: properties,
-            document: document, day: day, stamp: stamp, preparing: phase.isLoading, open: open, add: add,
-            switchPage: switchPage, save: savePlanning, objectID: $objectID, tab: $planningTab, preview: planningPreview)
-            .id(property.id)
+        documentSection(rows, loading: report.isLoading)
+      } else if usesNativePlanning, scoped.count == 1, let property = scoped.first {
+        if property.needsPlanningMigration {
+          EstateCalculatedReport(key: reportKey, document: stamp, interval: "Planning inputs", calculate: {
+            property.withNativePlanningInputs
+          }) { phase in
+            if let error = phase.error { EstateReportError(message: error) }
+            else if let migrated = phase.value {
+              if migrated.entries != property.entries {
+                reportPanel(L10n.text("Save migrated planning inputs")) {
+                  Text(L10n.text("Save the recovered inputs in Cockpit to use them in every planning report."))
+                    .foregroundStyle(.secondary)
+                  Button(L10n.text("Save migrated planning inputs")) { savePlanning(migrated) }
+                    .estateActionStyle().disabled(hidden)
+                }
+              }
+              nativePlanning(migrated, preparing: false)
+            } else {
+              reportPanel(L10n.text("Planning inputs")) { EstatePendingValues(["Details"]) }
+            }
+          }
+        } else {
+          nativePlanning(property, preparing: false)
         }
-      } else if section == .planning, scoped.contains(where: \.usesNativePlanning) {
-        reportPanel(L10n.text("Property planning")) {
-          Text(L10n.text("Choose a property to view its forecast.")).foregroundStyle(.secondary)
+      } else if usesNativePlanning {
+        reportPanel(annualCashFlow ? planningTab.title : L10n.text("Property planning")) {
+          Text(L10n.text(annualCashFlow ? "Choose a property to view its annual cash flow."
+            : "Choose a property to view its forecast.")).foregroundStyle(.secondary)
           ForEach(scoped) { property in Button(property.name) { objectID = property.id } }
         }
       } else {
         switch section {
-        case .units: unitsReport(rows)
-        case .rental: rentalReport(rows)
-        case .financing: financingReport(rows)
-        case .construction: constructionReport(rows)
-        case .values: valuationsReport(rows)
-        case .planning: planningReport(rows)
+        case .units: unitsReport(rows, loading: report.isLoading)
+        case .rental: rentalReport(rows, loading: report.isLoading)
+        case .financing: financingReport()
+        case .construction: constructionReport(rows, installments: report.value?.installments,
+          bookings: report.value?.constructionBookings ?? [:], loading: report.isLoading)
+        case .values: valuationsReport(rows, loading: report.isLoading)
         default: EmptyView()
         }
-        if section == .planning && !comparePlan {
-          let forecasts = rows.filter { $0.entry.kind == .annualPlan }
-          let assumptions = rows.filter { $0.entry.kind != .annualPlan }
-          if !forecasts.isEmpty || assumptions.isEmpty {
-            table(forecasts, forecast: true)
-          }
-          if !assumptions.isEmpty { table(assumptions) }
-        } else if section == .rental {
+        if section == .rental {
           let leases = rows.filter { $0.entry.kind == .lease }
           let other = rows.filter { $0.entry.kind != .lease }
-          if !leases.isEmpty || other.isEmpty { table(leases, lease: true) }
+          if !leases.isEmpty || other.isEmpty { table(leases, lease: true, loading: report.isLoading) }
           if !other.isEmpty { table(other) }
         } else if section != .planning {
-          table(rows)
+          table(rows, loading: report.isLoading)
         }
-        if section == .planning, let selected = scoped.first, scoped.count == 1,
-          let sheets = selected.sourceSheets {
-          DisclosureGroup(L10n.text("Workbook source")) {
-            EstateWorkbookSource(sheets: sheets, source: selected.sourceName ?? "")
-          }
-        }
+
       }
     }
-    .task(id: request) { [document, scoped] in
+    .task(id: usesNativePlanning ? nil : request) { [document, scoped] in
       if !usesNativePlanning {
         await recordLoader.load(request, document: stamp, interval: "Property records") {
-          try request.rows(properties: scoped, document: document)
+          try request.result(properties: scoped, document: document)
         }
       }
     }
     .onChange(of: hidden) { _, hidden in if hidden { search = "" } }
-    .onChange(of: rows.map(\.id)) { _, ids in
-      if let selectedID, !ids.contains(selectedID) { self.selectedID = nil }
+    .onChange(of: report.value?.rows.map(\.id)) { _, ids in
+      if let ids, let selectedID, !ids.contains(selectedID) { self.selectedID = nil }
     }
-    .onChange(of: objectID) { _, _ in status = nil }
+    .onChange(of: objectID) { _, _ in status = nil; constructionMonth = nil }
+  }
+
+  private func nativePlanning(_ property: RealEstateProperty, preparing: Bool) -> some View {
+    EstateNativePlanning(property: property, properties: properties, document: document, day: day, stamp: stamp,
+      preparing: preparing, open: open, add: add, switchPage: switchPage, save: savePlanning, objectID: $objectID,
+      tab: $planningTab, preview: planningPreview)
+      .id(property.id)
   }
 
   private var filters: some View {
@@ -260,17 +275,17 @@ struct EstateRecordsPage: View {
     }
   }
 
-  private func table(_ rows: [EstateRecord], forecast: Bool = false, lease: Bool = false) -> some View {
-    let schema = columns(forecast: forecast, lease: lease)
-    let title = forecast ? L10n.text("Annual forecast") : lease ? L10n.text("Leases") : tableTitle
+  private func table(_ rows: [EstateRecord], lease: Bool = false, loading: Bool = false) -> some View {
+    let schema = columns(lease: lease)
+    let title = lease ? L10n.text("Leases") : tableTitle
     return EstateTable(title: title, headers: schema.titles,
-      rows: rows.map { tableRow($0, forecast: forecast, lease: lease) },
+      rows: rows.map { tableRow($0, lease: lease) },
       financialColumns: schema.amounts, selection: $selectedID, open: { id in
         if let row = rows.first(where: { $0.id == id }) { open(row) }
       }, actions: { id in
         guard let row = rows.first(where: { $0.id == id }) else { return AnyView(EmptyView()) }
         return AnyView(rowActions(row))
-      })
+      }, loading: loading)
   }
 
   private var tableTitle: String {
@@ -286,7 +301,7 @@ struct EstateRecordsPage: View {
     }
   }
 
-  private func columns(forecast: Bool, lease: Bool) -> (titles: [String], amounts: Set<Int>) {
+  private func columns(lease: Bool) -> (titles: [String], amounts: Set<Int>) {
     let object = L10n.text("Property")
     let status = L10n.text("Status")
     let name = L10n.text("Name")
@@ -303,19 +318,17 @@ struct EstateRecordsPage: View {
     case .rental where lease:
       return ([name, object, L10n.text("Start date"), L10n.text("Base rent"), L10n.text("Utilities"), status], [3, 4])
     case .financing:
-      return ([name, object, status, L10n.text("Interest rate (%)"), amount, L10n.text("Outstanding debt")], [3, 4, 5])
+      return ([date, name, object, status, amount, L10n.text("Outstanding debt")], [4, 5])
     case .construction:
-      return ([name, object, L10n.text("Due date"), L10n.text("Share of disbursement (%)"), amount, status], [3, 4])
+      return ([date, name, object, status, amount, L10n.text("Share of disbursement (%)")], [4, 5])
     case .values:
-      return ([date, object, L10n.text("Source"), L10n.text("Ownership (%)"), L10n.text("Property value"), status], [3, 4])
-    case .planning where forecast:
-      return ([name, object, date, L10n.text("Expected rent"), L10n.text("Expected loan balance"), L10n.text("Net cash flow")], [3, 4, 5])
+      return ([date, name, object, status, L10n.text("Property value"), L10n.text("Ownership (%)")], [4, 5])
     default:
       return ([name, object, type, date, status, amount], [5])
     }
   }
 
-  private func tableRow(_ row: EstateRecord, forecast: Bool, lease: Bool) -> EstateTableRow {
+  private func tableRow(_ row: EstateRecord, lease: Bool) -> EstateTableRow {
     let entry = row.entry
     let dateCell = EstateCell(text: WorkbenchFormat.dayLabel(entry.day), sortKey: entry.day)
     let name = EstateCell(text: entry.name, label: entry.kind.title)
@@ -343,25 +356,23 @@ struct EstateRecordsPage: View {
       cells = [name, owner, dateCell, .money(entry.number("amount"), currency: row.owner.currency),
         .money(entry.number("utilities"), currency: row.owner.currency), state]
     case .financing:
-      let balance = row.owner.balance(for: entry, at: day, in: document)
-      let balanceHint = entry.kind == .loan && balance == nil ? L10n.text("Confirmed balance pending") : nil
-      cells = [name, owner, state, numberCell(entry, "rate"), value,
+      let balance = entry.kind == .loan ? row.owner.observedLoanBalance(for: entry, through: day, in: document) : nil
+      let balanceHint = entry.kind == .loan && balance == nil ? L10n.text("Loan balance unavailable") : nil
+      let loanLabel = if entry.kind == .balance { L10n.text("Statement reconciliation") }
+      else if entry.kind == .loan && !hidden && entry.number("rate") != nil {
+        entry.kind.title + " · " + WorkbenchFormat.number(entry.values["rate"]) + " %"
+      } else { entry.kind.title }
+      cells = [dateCell, .init(text: entry.name, label: loanLabel), owner, state, value,
         .money(balance, currency: row.owner.currency, label: balanceHint)]
     case .construction:
       let conflict = entry.kind == .milestone && entry.planned
         && (row.owner.plannedConstructionEnd.map { entry.day > $0 } ?? false)
-      cells = [name, owner, dateCell, numberCell(entry, "rate"), value,
-        conflict ? .init(text: L10n.text("Review date"), pill: false) : state]
+      cells = [dateCell, name, owner, conflict ? .init(text: L10n.text("Review date")) : state,
+        value, numberCell(entry, "rate")]
     case .values:
-      cells = [dateCell, owner, .init(text: entry.values["source"] ?? entry.name),
-        .init(text: WorkbenchFormat.number(row.owner.sharePercent) + " %", rawAmount: row.owner.sharePercent, sensitive: true),
-        .money(entry.number("amount").map { $0 * row.owner.fraction }, currency: row.owner.currency), state]
-    case .planning where forecast:
-      let choice = EstateWorkbookDebtChoice.archived(for: entry, in: row.owner)
-      let balance = choice?.source(for: entry) == .unresolved ? nil : entry.number("balance")
-      cells = [name, owner, dateCell, .money(entry.number("rent"), currency: row.owner.currency),
-        .money(balance, currency: row.owner.currency, label: choice?.label(for: entry)),
-        .money(entry.number("amount"), currency: row.owner.currency, label: cashFlowLabel(row))]
+      cells = [dateCell, .init(text: entry.name, label: entry.values["source"]), owner, state,
+        .money(entry.number("amount").map { $0 * row.owner.fraction }, currency: row.owner.currency),
+        .init(text: WorkbenchFormat.number(row.owner.sharePercent) + " %", rawAmount: row.owner.sharePercent, sensitive: true)]
     default: cells = [name, owner, .init(text: entry.kind.title), dateCell, state, value]
     }
     return EstateTableRow(id: row.id, cells: cells)
@@ -384,6 +395,9 @@ struct EstateRecordsPage: View {
       if let path = row.entry.values["file"] {
         Button(L10n.text("Open File")) { openFile(path) }
       }
+      if row.entry.transactionID != nil && !row.entry.hasCurrentLink(in: document, currency: row.owner.currency) {
+        Button(L10n.text("Repair payment link")) { open(row) }
+      }
       if row.entry.kind == .lease {
         Button(L10n.text("Record rent payment")) { add(.rent, row.owner, row.id) }
         Button(L10n.text("Change rent")) { add(.rentChange, row.owner, row.id) }
@@ -396,10 +410,10 @@ struct EstateRecordsPage: View {
         Button(L10n.text("Confirm disbursement")) { confirmDrawdown(row) }
       }
       if row.entry.kind == .loan {
-        Button(L10n.text(row.entry.planned ? "Confirm loan and balance" : "Confirmed loan balance")) {
-          confirmBalance(row)
-        }
+        if row.entry.planned { Button(L10n.text("Confirm loan")) { confirmLoan(row) } }
+        Button(L10n.text("Record disbursement")) { add(.draw, row.owner, row.id) }
         Button(L10n.text("Loan payment")) { add(.payment, row.owner, row.id) }.disabled(row.entry.planned)
+        Button(RealEstateKind.balance.addTitle) { confirmBalance(row) }
       }
       Button(L10n.text("Remove"), role: .destructive) { remove(row) }
     } label: {

@@ -22,13 +22,14 @@ extension FocusedValues {
   }
 }
 
-struct SidebarNavigation: View {
-  @Binding var selection: AppSection
+struct SidebarNavigation<Children: View>: View {
+  @Binding var selection: SidebarDestination
   let layout: SidebarLayout
   let expand: (String, Bool) -> Void
   let customize: () -> Void
-  @FocusState private var focusedSection: AppSection?
-  @State private var clickedSection: AppSection?
+  @ViewBuilder var children: (SidebarDestination) -> Children
+  @FocusState private var focusedSection: SidebarDestination?
+  @State private var clickedSection: SidebarDestination?
 
   var body: some View {
     VStack(spacing: 0) {
@@ -42,7 +43,7 @@ struct SidebarNavigation: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 13) {
           ForEach(layout.groups) { group in
-            let visible = group.sections.filter(layout.isVisible)
+            let visible = group.destinations.filter(layout.isVisible)
             if !visible.isEmpty {
               DisclosureGroup(isExpanded: Binding(
                 get: { !layout.collapsed.contains(group.id) },
@@ -50,26 +51,29 @@ struct SidebarNavigation: View {
               )) {
                 VStack(spacing: 2) {
                   ForEach(visible) { section in
-                    SidebarActionRow(title: section.title, symbol: section.icon,
-                      isSelected: selection == section) {
-                        clickedSection = section
-                        selection = section
-                      }
-                      .focusable()
-                      .focusEffectDisabled()
-                      .focused($focusedSection, equals: section)
-                      .overlay {
-                        if focusedSection == section && clickedSection != section {
-                          RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
-                            .allowsHitTesting(false).accessibilityHidden(true)
+                    VStack(spacing: 2) {
+                      SidebarActionRow(title: section.title, symbol: section.icon,
+                        isSelected: selection == section) {
+                          clickedSection = section
+                          selection = section
                         }
-                      }
-                      .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
-                      .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
-                      .onKeyPress(.return) { activateFromKeyboard(section); return .handled }
-                      .onKeyPress(.space) { activateFromKeyboard(section); return .handled }
-                      .guidanceTarget("section-" + section.rawValue)
-                      .id(section)
+                        .focusable()
+                        .focusEffectDisabled()
+                        .focused($focusedSection, equals: section)
+                        .overlay {
+                          if focusedSection == section && clickedSection != section {
+                            RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
+                              .allowsHitTesting(false).accessibilityHidden(true)
+                          }
+                        }
+                        .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
+                        .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
+                        .onKeyPress(.return) { activateFromKeyboard(section); return .handled }
+                        .onKeyPress(.space) { activateFromKeyboard(section); return .handled }
+                        .guidanceTarget("section-" + section.id)
+                        .id(section)
+                      children(section)
+                    }
                   }
                 }.padding(.top, 3)
               } label: {
@@ -95,7 +99,7 @@ struct SidebarNavigation: View {
 
   private func moveFocus(by offset: Int) {
     let visible = layout.groups.filter { !layout.collapsed.contains($0.id) }
-      .flatMap { $0.sections.filter(layout.isVisible) }
+      .flatMap { $0.destinations.filter(layout.isVisible) }
     let next = visible.firstIndex(of: focusedSection ?? selection).map { $0 + offset }
       ?? (offset > 0 ? 0 : visible.count - 1)
     guard visible.indices.contains(next) else { return }
@@ -103,7 +107,7 @@ struct SidebarNavigation: View {
     activateFromKeyboard(visible[next])
   }
 
-  private func activateFromKeyboard(_ section: AppSection) {
+  private func activateFromKeyboard(_ section: SidebarDestination) {
     clickedSection = nil
     selection = section
   }

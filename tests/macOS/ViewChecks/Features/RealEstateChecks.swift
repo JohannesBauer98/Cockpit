@@ -62,6 +62,11 @@ struct RealEstateChecks: ViewCheckSuite {
     try checkWorkbookActual()
     try checkOwnershipSaleAndClassification()
     try checkNativeProjection(in: folder)
+    try checkAnnualCashFlow()
+    try checkAnnualCashFlowPeriods()
+    try checkReleaseRealEstateWorkflows(in: folder)
+    try checkInstallmentPaymentFunding()
+    try checkMixedPropertyPortfolio()
     try checkConfirmedConstructionDrawdown()
     try checkConstructionInterestOnPlannedLoan()
     try checkFinancingInterestTotals()
@@ -73,9 +78,218 @@ struct RealEstateChecks: ViewCheckSuite {
     try checkEditorValidation()
     if let workbook = ProcessInfo.processInfo.environment["COCKPIT_LUMA9_WORKBOOK"] {
       try checkLocalWorkbook(at: workbook, in: folder)
-      count += 8
+      count += 9
     }
-    count += 68
+    count += 94
+  }
+
+  private static func checkInstallmentPaymentFunding() throws {
+    let day = "2027-04-01"
+    let loan = RealEstateEntry(kind: .loan, name: "Bank", day: "2026-09-01", values: ["amount": "280000"])
+    let milestone = RealEstateEntry(kind: .milestone, name: "Shell and roof", day: day, planned: true,
+      values: ["amount": "120400"])
+    let planned = RealEstateEntry(kind: .draw, name: "Scheduled draw", day: day, planned: true,
+      values: ["amount": "100000", "milestoneID": milestone.id.uuidString], relatedID: loan.id)
+    let property = RealEstateProperty(name: "Installment", status: .planning, entries: [loan, milestone, planned])
+    let document = PortfolioDocument()
+    typealias Payment = RealEstateInstallmentPayment
+    func payment(in property: RealEstateProperty) -> Payment {
+      Payment(property: property, milestone: milestone, document: document, day: day)
+    }
+    let direct = try payment(in: property).prepare(paid: 120_400, funding: .direct(loanID: loan.id, amount: 100_000),
+      latestDay: day, paymentName: "Purchase payment", drawName: "Draw")
+    try Payment.validateLinks(in: direct.property)
+    let directEntries = direct.property.confirmed(.draw, through: day)
+    guard directEntries.map(\.id) == [planned.id], direct.balance == 100_000, direct.available == 180_000,
+      direct.paid - direct.funded == 20_400, direct.outstanding == 0,
+      payment(in: direct.property).installment.outstandingPayment == 0,
+      payment(in: direct.property).installment.disbursed == 100_000 else {
+      throw CheckFailure(description: "The direct payment must record both movements and confirm the matching scheduled draw")
+    }
+    do {
+      _ = try payment(in: direct.property).prepare(paid: 120_400, funding: .equity,
+        latestDay: day, paymentName: "Duplicate", drawName: "Draw")
+      throw CheckFailure(description: "A fully paid installment must reject a second payment")
+    } catch Payment.InputError.paymentAmount {}
+
+    let advance = RealEstateEntry(kind: .draw, name: "Advance", day: "2027-03-30",
+      values: ["amount": "100000"], relatedID: loan.id)
+    var received = property
+    received.entries = [loan, milestone, advance]
+    let linked = try payment(in: received).prepare(paid: 60_000, funding: .existing(drawID: advance.id),
+      latestDay: day, paymentName: "Purchase payment", drawName: "Draw")
+    try Payment.validateLinks(in: linked.property)
+    let remaining = payment(in: linked.property)
+    guard linked.property.confirmed(.draw, through: day).map(\.id) == [advance.id],
+      linked.balance == 100_000, linked.available == 180_000, linked.funded == 60_000,
+      linked.outstanding == 60_400, remaining.existingDraws.first?.available == 40_000,
+      remaining.installment.disbursed == 100_000 else {
+      throw CheckFailure(description: "Allocating a recorded advance must preserve debt and reserve only the amount used")
+    }
+    let equity = try remaining.prepare(paid: 60_400, funding: .equity, latestDay: day,
+      paymentName: "Own funds", drawName: "Draw")
+    guard equity.funded == 0, equity.outstanding == 0,
+      equity.property.confirmed(.draw, through: day).map(\.id) == [advance.id] else {
+      throw CheckFailure(description: "A payment from own funds must leave loan movements unchanged")
+    }
+    var legacy = linked.property
+    let legacyPayment = RealEstateEntry(kind: .purchasePayment, name: "Legacy payment", day: day,
+      values: ["amount": "40400", "milestoneID": milestone.id.uuidString])
+    legacy.entries.append(legacyPayment)
+    guard payment(in: legacy).existingDraws.isEmpty else {
+      throw CheckFailure(description: "Legacy payments must reserve funding already attributed to their milestone")
+    }
+    var reducedCredit = property
+    reducedCredit.entries.append(.init(kind: .draw, name: "Later draw", day: "2027-06-01",
+      values: ["amount": "200000"], relatedID: loan.id))
+    do {
+      _ = try payment(in: reducedCredit).prepare(paid: 120_400, funding: .direct(loanID: loan.id, amount: 100_000),
+        latestDay: day, paymentName: "Purchase payment", drawName: "Draw")
+      throw CheckFailure(description: "A backdated draw must respect credit already used by later confirmed entries")
+    } catch Payment.InputError.creditExceeded {}
+  }
+
+  @MainActor private static func checkReleaseRealEstateWorkflows(in folder: URL) throws {
+    let day = "2026-11-26"
+    let loan = RealEstateEntry(kind: .loan, name: "KfW", day: "2026-09-01", values: ["amount": "150000"])
+    let bank = RealEstateEntry(kind: .loan, name: "Bank", day: loan.day, values: ["amount": "280000"])
+    let acquisition = RealEstateEntry(kind: .acquisition, name: "Purchase", day: loan.day, values: ["amount": "430000"])
+    let milestone = RealEstateEntry(kind: .milestone, name: "First installment", day: day, planned: true, values: ["rate": "25"])
+    let draw = RealEstateEntry(kind: .draw, name: "Draw", day: day,
+      values: ["amount": "107500", "milestoneID": milestone.id.uuidString], relatedID: loan.id)
+    let payment = RealEstateEntry(kind: .purchasePayment, name: "Installment", day: day,
+      values: ["amount": "90000", "milestoneID": milestone.id.uuidString])
+    let project = RealEstateProperty(name: "Construction with finance", status: .planning, entries: [
+      acquisition, loan, bank, milestone, draw, payment,
+      .init(kind: .balance, name: "Undrawn bank loan", day: day, values: ["amount": "0"], relatedID: bank.id)
+    ])
+    var document = PortfolioDocument()
+    document.realEstate = [project]
+    let finance = RealEstateFinancingReport(properties: [project], document: document, at: day)
+    let overview = try CombinedWealthReport(document: document, day: day).wealth
+    guard finance.commitments == 430_000, finance.remainingCredit == 322_500, finance.current.total == 107_500,
+      overview.estate.value == 0, overview.outstandingDebt == 107_500, overview.netWorth == -107_500 else {
+      throw CheckFailure(description: "A native construction draw should affect debt, not the purchase or its credit limit")
+    }
+    let installment = RealEstateConstructionInstallment(milestone: milestone, property: project, through: day, in: document)
+    guard installment.expected == 107_500, installment.paid == 90_000, installment.disbursed == 107_500,
+      installment.outstandingPayment == 17_500, installment.fundingGap == 0 else {
+      throw CheckFailure(description: "A drawdown and a supplier payment must be tracked independently")
+    }
+    let partial = EstateInstallmentProgress(milestone: milestone, property: project, through: day, in: document)
+    guard partial.paymentStatus == .partial, partial.drawPercent == 100, let percent = partial.paymentPercent,
+      abs(percent - 90_000.0 / 107_500 * 100) < 0.000_001 else {
+      throw CheckFailure(description: "The installment row must show payment and draw progress independently")
+    }
+    var drawOnly = project
+    drawOnly.entries.removeAll { $0.id == payment.id }
+    let funded = EstateInstallmentProgress(milestone: milestone, property: drawOnly, through: day, in: document)
+    var settled = payment
+    settled.values["amount"] = "107500"
+    drawOnly.entries.append(settled)
+    let paid = EstateInstallmentProgress(milestone: milestone, property: drawOnly, through: day, in: document)
+    guard funded.paymentStatus == .open, funded.paymentPercent == 0, funded.drawPercent == 100,
+      paid.paymentStatus == .paid, paid.paymentPercent == 100 else {
+      throw CheckFailure(description: "A fully funded installment stays open until its purchase payment is booked")
+    }
+    let next = RealEstateEntry(kind: .milestone, name: "Next installment", day: "2027-04-01", planned: true,
+      values: ["rate": "75"])
+    let scheduled = EstateInstallmentProgress(milestone: next, property: project, through: day, in: document)
+    guard scheduled.paymentStatus == .scheduled, scheduled.paymentPercent == 0, scheduled.drawPercent == 0 else {
+      throw CheckFailure(description: "A future milestone without a payment must appear as scheduled")
+    }
+    drawOnly.entries[drawOnly.entries.count - 1].transactionID = "missing"
+    let unverified = EstateInstallmentProgress(milestone: milestone, property: drawOnly, through: day, in: document)
+    guard unverified.paymentStatus == .unavailable, unverified.paymentPercent == nil, unverified.drawPercent == 100 else {
+      throw CheckFailure(description: "An unresolved payment link must not turn the installment into an unpaid zero")
+    }
+    let start = "2026-02-01"
+    let unit = RealEstateEntry(kind: .unit, name: "Unit", day: start)
+    let lease = RealEstateEntry(kind: .lease, name: "Part-month lease", day: "2026-02-15",
+      values: ["amount": "800", "parking": "100", "utilities": "100", "dueDay": "3"], relatedID: unit.id)
+    let receipt = RealEstateEntry(kind: .rent, name: "Part payment", day: "2026-02-16",
+      values: ["amount": "275", "period": "2026-02"], relatedID: lease.id)
+    let reserve = RealEstateEntry(kind: .reserve, name: "Reserve", day: receipt.day, values: ["amount": "25"])
+    let tax = RealEstateEntry(kind: .taxPayment, name: "Tax", day: "2027-07-15",
+      values: ["amount": "70", "taxYear": "2026", "direction": "payment"])
+    var rental = RealEstateProperty(name: "Native rental", debtFree: true, entries: [unit, lease, receipt, reserve, tax])
+    let overdue = RealEstateRentPosition.monthly("2026-02", through: "2026-02-28", property: rental, in: document).first
+    guard overdue?.scheduled == 500, overdue?.remaining == 225, overdue?.dueOn == lease.day else {
+      throw CheckFailure(description: "Partial months and partial payments must reconcile")
+    }
+    let overlapping = RealEstateEntry(kind: .lease, name: "Overlapping lease", day: "2026-02-28",
+      values: ["amount": "200"], relatedID: unit.id)
+    if case .success = Result(catching: { try RealEstateStore.normalize(overlapping, in: rental, document: document) }) {
+      throw CheckFailure(description: "Overlapping leases must be rejected from the regular editor")
+    }
+    let closure = RealEstateClosingReview(property: rental, from: "2026-01-01", through: "2026-02-28", in: document)
+    let report = RealEstateAnnualCashFlow(property: rental, document: document, at: tax.day, recordedOnly: true)
+    let book = report.years.first
+    let movements = rental.entries.map { RealEstateMovement(entry: $0, property: rental) }
+    let years = RealEstateCashTotals.aggregate(movements, in: document, bucketLength: 4, includeReserves: true)
+    guard closure.emptyMonths == ["2026-01"], closure.unpaidRents == 1, closure.brokenLinks.isEmpty,
+      book?.beforeTax == 250, book?.bookedTax(.paymentYear) == nil, book?.afterBookedTax(.taxYear) == 180,
+      report.years.last?.bookedTax(.paymentYear) == -70,
+      estateCashFlowCSV(years, currency: "EUR").contains("\"2026\",\"EUR\",\"275\",\"0\",\"0\",\"0\",\"\",\"-25\",\"275\",\"250\"") else {
+      throw CheckFailure(description: "Closing checks, actual tax timing and cash-flow export must reconcile")
+    }
+    rental.status = .archived
+    rental.archivedOn = "2027-08-01"
+    rental.entries.append(.init(kind: .valuation, name: "Market value", day: start, values: ["amount": "125000"]))
+    document.realEstate = [project, rental]
+    let history = try RealEstateHoldingsHistory(document: document, through: "2027-09-01", from: start)
+    guard history.points.first?.value == 125_000,
+      history.points.first(where: { $0.day == rental.archivedOn })?.value == 0 else {
+      throw CheckFailure(description: "Archiving must preserve values before the archive date")
+    }
+    let url = folder.appendingPathComponent("release-real-estate.sqlite")
+    let store = try PortfolioStore.createNew(url)
+    try store.save(document, name: "Release records")
+    guard try PortfolioStore.openExisting(url).snapshot().document.realEstate == document.realEstate else {
+      throw CheckFailure(description: "Construction payments, booked taxes and archive dates must survive reopening")
+    }
+    let backup = folder.appendingPathComponent("release-real-estate-backup.sqlite")
+    try store.backup(to: backup)
+    guard try PortfolioStore.openExisting(backup).snapshot().document.realEstate == document.realEstate else {
+      throw CheckFailure(description: "Retain the release records when restoring a separate SQLite backup")
+    }
+  }
+
+  private static func checkMixedPropertyPortfolio() throws {
+    let today = "2026-12-31"
+    let account = Account(id: "combined-cash", name: "Checking", currency: "EUR")
+    let depot = Portfolio(id: "combined-depot", name: "Depot", referenceAccountId: account.id)
+    let stock = Security(id: "combined-stock", name: "Synthetic share", currency: "EUR",
+      prices: [.init(date: "2026-01-01", value: "100"), .init(date: today, value: "125")])
+    var document = PortfolioDocument(securities: [stock], accounts: [account], portfolios: [depot], transactions: [
+      .init(id: "checking-deposit", ownerType: "account", ownerId: account.id, type: "DEPOSIT",
+        date: "2021-01-01", amount: "50000", currency: "EUR", shares: "0"),
+      .init(id: "stock-opening", ownerType: "portfolio", ownerId: depot.id, type: "DELIVERY_INBOUND",
+        date: "2026-01-01", amount: "2000", currency: "EUR", shares: "20", securityId: stock.id)
+    ])
+    let months = (2021...2026).flatMap { year in
+      (1...12).map { month in String(format: "%04d-%02d-01", year, month) }
+    }
+    document.realEstate = (0..<24).map { index in
+      let valuation = RealEstateEntry(kind: .valuation, name: "Market value", day: "2021-01-01",
+        values: ["amount": "200000"])
+      let incoming = months.map { day in
+        RealEstateEntry(kind: .rent, name: "Rent", day: day, values: ["amount": "700"])
+      }
+      let outgoing = months.map { day in
+        RealEstateEntry(kind: .expense, name: "Expense", day: day, values: ["amount": "200"])
+      }
+      return RealEstateProperty(name: "Property \(index)", debtFree: true, entries: [valuation] + incoming + outgoing)
+    }
+    let start = ContinuousClock.now
+    let overview = try CombinedWealthReport(document: document, day: today)
+    let history = try overview.history(from: "2026-01-01")
+    guard overview.wealth.securities == 2_500, overview.wealth.cash == 50_000,
+      overview.wealth.netWorth == 4_852_500, overview.wealth.estate.cashFlow == 12_000,
+      history.points.last?.netWorth == overview.wealth.netWorth, overview.gaps.isEmpty else {
+      throw CheckFailure(description: "Keep complete totals and history in a mixed portfolio with 3,456 property postings")
+    }
+    print("Synthetic mixed portfolio (24 properties, 3,456 postings): \(start.duration(to: .now))")
   }
 
 
@@ -94,6 +308,7 @@ struct RealEstateChecks: ViewCheckSuite {
     let plan = RealEstateProjection(property: property, document: document, at: "2026-12-31", horizon: 2, useActual: false)
     guard let first = plan.months.first, first.rent == 810, first.interest == 600, first.principal == 400,
       first.operatingCash == -250, first.debt == 119_600, first.drawdowns == 120_000,
+      first.loanCashFlow[loan.id]?.interest == 600, first.loanCashFlow[loan.id]?.principal == 400,
       first.purchasePayments == 122_000, first.liquidity == -2_250,
       plan.purchaseFundingBuffer == 1_000, plan.years.first?.debt == parse("115065.78"),
       plan.years.last?.debt == nil,
@@ -141,6 +356,102 @@ struct RealEstateChecks: ViewCheckSuite {
       first.lowerBound.timeIntervalSince(date) > -500, second.upperBound.timeIntervalSince(date) < 500 else {
       throw CheckFailure(description: "Monthly and annual bars must retain a visible width and separate adjacent series")
     }
+  }
+
+  private static func checkAnnualCashFlowPeriods() throws {
+    let start = "2026-01-01"
+    let loan = RealEstateEntry(kind: .loan, name: "Long-term loan", day: start, planned: true,
+      values: ["amount": "48000", "rate": "0", "monthly": "100"])
+    let draw = RealEstateEntry(kind: .draw, name: "Opening disbursement", day: start, planned: true,
+      values: ["amount": "48000"], relatedID: loan.id)
+    let document = PortfolioDocument()
+    var property = RealEstateProperty(name: "Financed property", status: .planning, entries: [loan, draw])
+    let forecast = RealEstateAnnualCashFlow(property: property, document: document, at: start)
+    guard forecast.years.count == 40, forecast.years.first?.id == "2026",
+      forecast.payoffMonth == "2065-12-31", forecast.years.last?.id == "2065", forecast.years.last?.plan.debt == 0
+    else { throw CheckFailure(description: "Annual cash flow must include the final repayment even beyond the standard horizon") }
+
+    property.entries[0].values["amount"] = "700"
+    property.entries[1].values["amount"] = "300"
+    property.entries.append(.init(kind: .draw, name: "Later disbursement", day: "2031-01-01", planned: true,
+      values: ["amount": "400"], relatedID: loan.id))
+    let staggered = RealEstateAnnualCashFlow(property: property, document: document, at: start)
+    guard staggered.years.first?.plan.debt == 0, staggered.payoffMonth == "2031-04-30",
+      staggered.years.last?.plan.months.count == 12
+    else { throw CheckFailure(description: "An interim zero must not cut off later disbursements, and the payoff year remains complete") }
+
+    property.entries[0].values["fixedUntil"] = "2026-01-31"
+    let unresolved = RealEstateAnnualCashFlow(property: property, document: document, at: start)
+    guard unresolved.payoffMonth == nil, unresolved.years.count == 34, unresolved.years.last?.plan.debt == nil
+    else { throw CheckFailure(description: "Do not infer a payoff date when refinancing is unresolved") }
+
+    let cutOff = "2026-11-26"
+    let rental = RealEstateProperty(name: "Recorded history", debtFree: true, entries: [
+      .init(kind: .rent, name: "First recorded rent", day: "2014-06-01", values: ["amount": "700"]),
+      .init(kind: .rent, name: "Latest recorded rent", day: "2026-11-01", values: ["amount": "720"]),
+      .init(kind: .rent, name: "Future rent", day: "2026-12-01", values: ["amount": "720"])
+    ])
+    let history = RealEstateAnnualCashFlow(property: rental, document: document, at: cutOff, recordedOnly: true)
+    guard history.years.count == 13, history.years.first?.id == "2014", history.years.last?.plan.end == cutOff,
+      history.years.last?.rent == 720, history.payoffMonth == nil
+    else { throw CheckFailure(description: "Show recorded payments across the complete history through the requested cutoff") }
+  }
+
+  private static func checkAnnualCashFlow() throws {
+    var document = PortfolioDocument()
+    let rent = RealEstateEntry(kind: .rentPlan, name: "Projected rent", day: "2026-01-01", planned: true,
+      values: ["amount": "1000", "vacancy": "10", "operatingAnnual": "1200", "recoverableAnnual": "2400",
+        "reservesAnnual": "600"])
+    let tax = RealEstateEntry(kind: .tax, name: "Tax estimate", day: "2026-01-01", planned: true,
+      values: ["taxReviewed": "yes", "rate": "25", "depreciationBasis": "12000", "depreciationMode": "linear",
+        "depreciationRate": "10", "depreciationStart": "2026-01-01", "taxMonth": "7"])
+    let planned = RealEstateProperty(name: "Native plan", debtFree: true, entries: [rent, tax])
+    let report = RealEstateAnnualCashFlow(property: planned, document: document, at: "2026-12-31", horizon: 2)
+    guard let first = report.years.first, let second = report.years.last,
+      first.id == "2026", second.id == "2027", first.grossRent == 12_000, first.vacancyLoss == 1_200,
+      first.rent == 10_800, first.recoveries == 2_160, first.operatingCosts == 1_440,
+      first.grossOperatingCosts == 3_600, first.reserves == 600, first.beforeTax == 8_760,
+      first.plan.taxableIncome == 8_160, first.taxEffect(.taxYear) == -2_040,
+      first.taxEffect(.paymentYear) == 0, second.taxEffect(.paymentYear) == -2_040,
+      first.afterTax(.taxYear) == 6_720, second.afterTax(.paymentYear) == 6_720,
+      second.cumulative(.paymentYear) == 15_480, second.cumulative(.taxYear) == 13_440
+    else { throw CheckFailure(description: "Native annual figures must reconcile to the months and preserve both tax dates") }
+
+    let lease = RealEstateEntry(kind: .lease, name: "Lease", day: "2026-10-01", values: ["amount": "500"])
+    let leaseOnly = RealEstateProperty(name: "Lease and no imported source", debtFree: true, entries: [lease])
+    let leaseReport = RealEstateAnnualCashFlow(property: leaseOnly, document: document, at: "2026-11-15", horizon: 1)
+    guard leaseReport.years.first?.rent == 1_500, leaseReport.years.first?.plan.debt == 0,
+      leaseReport.years.first?.afterTax(.paymentYear) == nil
+    else { throw CheckFailure(description: "A property with a lease and no workbook or tax estimate must show its annual rent") }
+
+    let loan = RealEstateEntry(kind: .loan, name: "Confirmed loan", day: "2026-01-01", values: ["amount": "10000"])
+    var recorded = RealEstateProperty(name: "Native journal", entries: [
+      loan,
+      .init(kind: .balance, name: "Statement", day: "2026-01-01", values: ["amount": "10000"], relatedID: loan.id),
+      .init(kind: .rent, name: "Rent", day: "2026-01-05", values: ["amount": "1000", "parking": "50", "utilities": "150"]),
+      .init(kind: .expense, name: "Costs", day: "2026-01-05", values: ["amount": "230"]),
+      .init(kind: .reserve, name: "Reserve", day: "2026-01-05", values: ["amount": "100"]),
+      .init(kind: .payment, name: "Installment", day: "2026-01-05", values: ["amount": "120", "interest": "40"], relatedID: loan.id),
+      .init(kind: .constructionInterest, name: "Commitment", day: "2026-01-06",
+        values: ["amount": "15", "category": "commitment"], relatedID: loan.id),
+      .init(kind: .constructionInterest, name: "Construction", day: "2026-01-06", values: ["amount": "20"]),
+      .init(kind: .rent, name: "Future booking", day: "2026-01-21", values: ["amount": "900"]),
+      .init(kind: .rent, name: "Planned payment", day: "2026-01-07", planned: true, values: ["amount": "400"])
+    ])
+    document.realEstate = [recorded]
+    let booked = RealEstateAnnualCashFlow(property: recorded, document: document, at: "2026-01-15", recordedOnly: true)
+    guard let year = booked.years.first, year.plan.end == "2026-01-15", year.beforePrincipalAndTax == 795, year.beforeTax == 675,
+      year.plan.debt == 9_880, year.recoveries == 150, year.operatingCosts == 80, year.grossOperatingCosts == 230,
+      year.loanTotal(loan.id, \.interest) == 40, year.loanTotal(loan.id, \.principal) == 120,
+      year.loanTotal(loan.id, \.commitmentInterest) == 15, year.loanTotal(nil, \.constructionInterest) == 20,
+      year.afterTax(.paymentYear) == nil
+    else { throw CheckFailure(description: "Booked totals must use the cutoff, distinguish unassigned interest and omit estimated tax") }
+
+    recorded.entries[2].transactionID = "missing"
+    let unavailable = RealEstateAnnualCashFlow(property: recorded, document: document, at: "2026-01-15", recordedOnly: true)
+    guard unavailable.years.first?.hasUnavailableBookings == true, unavailable.years.first?.beforeTax == nil,
+      unavailable.years.first?.loanTotal(loan.id, \.principal) == nil
+    else { throw CheckFailure(description: "A broken account link must leave the affected annual values open") }
   }
 
   private static func checkCapitalTimingAndSale() throws {
@@ -254,6 +565,19 @@ struct RealEstateChecks: ViewCheckSuite {
     else { throw CheckFailure(description: "Expected LUMA9 inputs, native forecast, disputed source balances and a clean actual journal") }
 
     let financed = years["2028"]
+    var inputsOnly = property
+    inputsOnly.sourceSheets = nil
+    inputsOnly.sourceName = nil
+    inputsOnly.entries.removeAll { $0.kind == .annualPlan }
+    var nativeDocument = document
+    nativeDocument.realEstate = [inputsOnly]
+    let annual = RealEstateAnnualCashFlow(property: inputsOnly, document: nativeDocument, at: "2026-11-26", horizon: 35)
+    guard ["2026", "2027", "2028"].allSatisfy({ id in
+      let row = annual.years.first { $0.id == id }
+      return row?.beforeTax == years[id]?.cashFlow && row?.plan.debt == years[id]?.debt && row?.afterTax(.paymentYear) == nil
+    }), annual.years.first(where: { $0.id == "2027" })?.grossRent != nil,
+      let financingGap = annual.years.first(where: { $0.id == "2057" }), financingGap.plan.debt == nil
+    else { throw CheckFailure(description: "LUMA9 annual cash flow must ignore archived workbook values without hiding gaps") }
     if let reference = ProcessInfo.processInfo.environment["COCKPIT_LUMA9_REFERENCE"] {
       let values = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: URL(fileURLWithPath: reference)))
       let actual: [String: Decimal?] = ["investment": plan.investment, "buffer": plan.purchaseFundingBuffer,
@@ -378,6 +702,18 @@ struct RealEstateChecks: ViewCheckSuite {
       next.value(at: day) == 410_000, next.debt(at: day) == 200_000,
       next.confirmed(.unit, through: day).count == 1, next.confirmed(.lease, through: "2027-09-03").count == 1
     else { throw CheckFailure(description: "Activate and date acquisition, balances, units and lease together") }
+    var tracked = property
+    for index in tracked.entries.indices where tracked.entries[index].kind == .loan {
+      tracked.entries[index].tracksLoanFromStart = true
+    }
+    tracked.entries.append(.init(kind: .draw, name: "First draw", day: loans[0].day,
+      values: ["amount": "100000"], relatedID: loans[0].id))
+    var trackedDraft = EstateActivation(property: tracked, day: day)
+    trackedDraft.marketValue = "410000"
+    let activated = try trackedDraft.prepare(through: day, in: PortfolioDocument())
+    guard activated.debt(at: day) == 100_000, activated.confirmed(.balance, through: day).isEmpty else {
+      throw CheckFailure(description: "Handover uses known balances without recording duplicate statements")
+    }
     let store = try PortfolioStore.createNew(folder.appendingPathComponent("activation.sqlite"))
     var doc = PortfolioDocument()
     doc.realEstate = [property]
@@ -527,6 +863,15 @@ struct RealEstateChecks: ViewCheckSuite {
       baseline.months.first(where: { $0.end == "2026-11-30" })?.plannedDrawdowns == 107_500 else {
       throw CheckFailure(description: "An actual advance funds the linked milestone once and preserves the plan-only comparison")
     }
+    var closed = property
+    closed.planningClosedThrough = "2026-10-31"
+    closed.entries[0].values["fees"] = "23650"
+    let historical = RealEstateProjection(property: closed, document: document, at: day, horizon: 2)
+    guard let september = historical.months.first, september.isRecorded,
+      september.scheduledPurchaseInstallments == 0, september.scheduledClosingCosts == 23_650,
+      historical.months.first(where: { $0.end == "2026-11-30" })?.scheduledPurchaseInstallments == 107_500 else {
+      throw CheckFailure(description: "The monthly funding report keeps scheduled installments and costs when booked figures replace the forecast")
+    }
     property.entries[property.entries.count - 1].values["amount"] = "53750"
     let partial = RealEstateProjection(property: property, document: document, at: day, horizon: 2)
     guard partial.months.first(where: { $0.end == "2026-11-30" })?.plannedDrawdowns == 53_750 else {
@@ -629,12 +974,39 @@ struct RealEstateChecks: ViewCheckSuite {
       complete.history.first(where: { $0.day == "2026-11-01" })?.total == 107_500 else {
       throw CheckFailure(description: "A zero balance completes the total and repayments do not restore unused credit")
     }
+    let kfwContract = EstateLoanContract(owner: property, loan: kfw, at: day, in: document, fixedRateEnd: nil)
+    let bankContract = EstateLoanContract(owner: property, loan: bank, at: day, in: document, fixedRateEnd: nil)
+    guard let share = kfwContract.drawnShare, abs(share - 107_500.0 / 150_000) < 0.000_001,
+      bankContract.drawnShare == 0 else {
+      throw CheckFailure(description: "The contract meter shows recorded draws and ignores planned draws and later repayments")
+    }
 
     var legacy = property
     legacy.entries.removeAll { $0.id == draw.id }
     let statementOnly = RealEstateFinancingReport(properties: [legacy], document: document, at: day)
-    guard statementOnly.remainingCredit == nil, statementOnly.current.total == 106_750 else {
+    let legacyContract = EstateLoanContract(owner: legacy, loan: kfw, at: day, in: document, fixedRateEnd: nil)
+    guard statementOnly.remainingCredit == nil, statementOnly.current.total == 106_750,
+      legacyContract.drawnShare == nil else {
       throw CheckFailure(description: "A legacy statement without draw history cannot establish the unused credit")
+    }
+
+    var tracked = property
+    tracked.entries.removeAll { $0.kind == .balance }
+    for index in tracked.entries.indices where tracked.entries[index].kind == .loan {
+      tracked.entries[index].tracksLoanFromStart = true
+    }
+    let computed = RealEstateFinancingReport(properties: [tracked], document: document, at: day)
+    guard computed.current.byLoan == [kfw.id: 106_750, bank.id: 0], computed.current.total == 106_750,
+      computed.remainingCredit == 322_500, computed.missingBalances.isEmpty,
+      computed.history.first(where: { $0.day == kfw.day })?.total == 0,
+      tracked.debt(at: day, in: document) == 106_750 else {
+      throw CheckFailure(description: "An undrawn loan starts at zero and draws and principal update all views without a statement")
+    }
+    tracked.constructionCompletionDay = "2027-09-01"
+    let firstDraw = RealEstateProjection(property: tracked, document: document, at: draw.day, horizon: 2)
+    guard firstDraw.months.first?.loanBalances[kfw.id] == 107_500,
+      firstDraw.months.first?.loanBalances[bank.id] == 0 else {
+      throw CheckFailure(description: "A tracked loan projection also starts at zero and picks up the first confirmed draw")
     }
 
     property.entries.append(.init(kind: .payment, name: "Broken link", day: day,
@@ -729,6 +1101,16 @@ struct RealEstateChecks: ViewCheckSuite {
     }
     guard !loader.phase(for: 7).isLoading, loader.phase(for: 7).error != nil, loader.phase(for: 6).value == 60 else {
       throw CheckFailure(description: "A failed report ends loading and leaves neighboring cached results available")
+    }
+
+    let chart = EstateReportLoader<Int, [Int]>()
+    guard chart.phase(for: 1).isLoading, loader.phase(for: 6).value == 60 else {
+      throw CheckFailure(description: "A pending chart must leave completed data available")
+    }
+    await chart.load(1, document: other, interval: "Test empty chart") { [] }
+    guard chart.phase(for: 1).value == [], !chart.phase(for: 1).isLoading,
+      chart.phase(for: 1).error == nil, loader.phase(for: 6).value == 60 else {
+      throw CheckFailure(description: "An empty chart result must replace its loading state without clearing completed data")
     }
   }
 

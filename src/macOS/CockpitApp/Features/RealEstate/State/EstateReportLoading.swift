@@ -204,11 +204,58 @@ struct EstatePropertyReport: Sendable {
 struct EstateFinancingValues: Sendable {
   let debt: RealEstateFinancingReport
   let payments: RealEstateCashTotals?
+  let contracts: [EstateLoanContract]
 
   init(properties: [RealEstateProperty], document: PortfolioDocument, at day: String) throws {
     debt = RealEstateFinancingReport(properties: properties, document: document, at: day)
     try Task.checkCancellation()
     payments = RealEstateCashTotals.financingPayments(properties, from: String(day.prefix(7)) + "-01", through: day, in: document)
+    contracts = try properties.flatMap { property -> [EstateLoanContract] in
+      try Task.checkCancellation()
+      let loans = property.entries.filter { $0.kind == .loan }
+      guard !loans.isEmpty else { return [] }
+      let terms = property.withNativePlanningInputs
+      return try loans.map { loan in
+        try Task.checkCancellation()
+        return EstateLoanContract(owner: property, loan: loan, at: day, in: document,
+          fixedRateEnd: terms.entries.first(where: { $0.id == loan.id })?.projectedFixedRateEnd)
+      }
+    }
+  }
+}
+
+package struct EstateLoanContract: Identifiable, Sendable {
+  let owner: RealEstateProperty
+  let loan: RealEstateEntry
+  let commitment: Decimal?
+  let drawn: Decimal?
+  let remaining: Decimal?
+  let balance: Decimal?
+  let statementDay: String?
+  let paid: RealEstateCashTotals?
+  let fixedRateEnd: String?
+
+  package var id: UUID { loan.id }
+
+  /// Only show the share when the ledger accounts for the available credit.
+  package var drawnShare: Double? {
+    guard let commitment, commitment > 0, let drawn, let remaining,
+      drawn + remaining == commitment, drawn > 0 || balance == 0 else { return nil }
+    return NSDecimalNumber(decimal: drawn / commitment).doubleValue
+  }
+
+  package init(owner: RealEstateProperty, loan: RealEstateEntry, at day: String, in document: PortfolioDocument,
+    fixedRateEnd: String?
+  ) {
+    self.owner = owner
+    self.loan = loan
+    commitment = loan.number("amount")
+    drawn = owner.confirmedDrawdowns(for: loan, through: day, in: document)
+    remaining = loan.planned ? nil : owner.remainingCredit(for: loan, through: day, in: document)
+    balance = owner.observedLoanBalance(for: loan, through: day, in: document)
+    statementDay = owner.confirmed(.balance, through: day).last { $0.relatedID == loan.id }?.day
+    paid = RealEstateCashTotals.financingPayments([owner], through: day, loanID: loan.id, in: document)
+    self.fixedRateEnd = fixedRateEnd
   }
 }
 

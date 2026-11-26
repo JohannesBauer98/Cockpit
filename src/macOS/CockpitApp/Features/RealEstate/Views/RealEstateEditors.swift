@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppKit
 import AppPresentation
@@ -9,6 +10,7 @@ struct PropertyEditor: View {
   @State var property: RealEstateProperty
   let new: Bool
   let hasHistory: Bool
+  let originalStatus: RealEstateStatus
   let save: (RealEstateProperty) async throws -> Bool
   @Environment(\.dismiss) private var dismiss
   @State private var error: String?
@@ -80,6 +82,13 @@ struct PropertyEditor: View {
       }
       guard draft.status != .sold || draft.entries.contains(where: { $0.kind == .sale && !$0.planned })
       else { throw EstateInputError(L10n.text("Record a sale before marking the property as sold.")) }
+      if draft.status == .archived {
+        if draft.archivedOn == nil && [.owned, .sold].contains(originalStatus) {
+          draft.archivedOn = WorkbenchFormat.iso(.now)
+        }
+      } else {
+        draft.archivedOn = nil
+      }
       if try await save(draft) { dismiss() }
       else { error = L10n.text("Could not save the property.") }
     } catch { self.error = error.localizedDescription }
@@ -156,6 +165,10 @@ struct EstateEntryEditor: View {
       width: planEditor ? 925 : accounting.isEmpty ? 615 : 840
     ) {
       VStack(alignment: .leading, spacing: 14) {
+        if planEditor {
+          Text(L10n.text("Amounts in %@. Percentages and time periods are labeled at the relevant field.", property.currency))
+            .font(.caption).foregroundStyle(.secondary)
+        }
         if entry.kind == .acquisition {
           acquisitionEditor(grouped)
         } else if entry.kind == .loan || entry.kind == .refinance {
@@ -227,9 +240,11 @@ struct EstateEntryEditor: View {
     return copy
   }
 
+  @Environment(\.previewsReportLoading) private var previewsLoading
+
   private func projectionPreview<Content: View>(_ draft: RealEstateEntry, at day: String, horizon: Int,
     additions: [RealEstateEntry] = [], refinancing: Decimal? = nil, marketGrowth: Decimal? = nil,
-    @ViewBuilder content: @escaping (RealEstateProjection) -> Content
+    @ViewBuilder content: @escaping (RealEstateProjection?, Bool) -> Content
   ) -> some View {
     let stamp = reportStamp ?? DocumentStamp(identity: property.id, revision: 0)
     let key = EstateEditorPreviewRequest(report: .init(document: stamp, day: day, propertyID: property.id),
@@ -238,9 +253,9 @@ struct EstateEntryEditor: View {
     return EstateCalculatedReport(key: key, document: stamp, interval: "Property editor forecast", calculate: { [document] in
       input.projection(in: document, at: day, horizon: horizon, refinancingRate: refinancing, marketGrowth: marketGrowth)
     }) { phase in
-      if let plan = phase.value { content(plan) }
+      if previewsLoading { content(nil, true) }
       else if let error = phase.error { EstateReportError(message: error) }
-      else { ProgressView(L10n.text("Calculating…")).controlSize(.small) }
+      else { content(phase.value, phase.isLoading) }
     }
   }
 
@@ -250,6 +265,13 @@ struct EstateEntryEditor: View {
         BookingCard(L10n.text("Loan agreement")) {
           detailFields([])
           fields(all, ["amount", "rate", "monthly", "initial", "repaymentStart", "interestOnly", "years"])
+          if entry.kind == .loan {
+            Toggle(L10n.text("Track from the first disbursement"), isOn: $entry.tracksLoanFromStart)
+            Text(L10n.text(entry.tracksLoanFromStart
+              ? "The opening balance is zero. Record each disbursement and principal repayment as it happens."
+              : "For a loan already in progress, enter a dated opening balance if the early disbursements are missing."))
+              .font(.caption).foregroundStyle(.secondary)
+          }
         }
         BookingCard(L10n.text("Fixed rate and refinancing")) {
           fields(all, ["fixedUntil", "fixedYears"])
@@ -264,23 +286,28 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Planning impact")) {
           if let draft = normalized {
-            projectionPreview(draft, at: journalDate, horizon: 5) { plan in
-              let fullYear = plan.years.first { $0.months.count == 12 && $0.months.allSatisfy { $0.rent > 0 } }
-                ?? plan.years.first { $0.id >= String(journalDate.prefix(4)) }
-              valueLine("Loan commitments", plan.commitments, property.currency)
+            projectionPreview(draft, at: journalDate, horizon: 5) { plan, loading in
+              let fullYear = plan?.years.first { $0.months.count == 12 && $0.months.allSatisfy { $0.rent > 0 } }
+                ?? plan?.years.first { $0.id >= String(journalDate.prefix(4)) }
+              valueLine("Loan commitments", plan?.commitments, property.currency, loading: loading)
               valueLine("Monthly payment", draft.number("monthly"), property.currency)
-              if let fullYear {
-                LabeledContent(L10n.text("Year"), value: fullYear.id)
-                valueLine("Outstanding debt", fullYear.debt, property.currency)
-                valueLine("Interest", fullYear.interest, property.currency)
+              if fullYear != nil || loading {
+                estateValueLine("Year", fullYear?.id ?? "—", loading: loading)
+                valueLine("Outstanding debt", fullYear?.debt, property.currency, loading: loading)
+                valueLine("Interest", fullYear?.interest, property.currency, loading: loading)
               }
             }
           } else { validationPrompt }
         }
-        BookingCard(L10n.text("Confirmed balances")) {
-          valueLine("Outstanding debt", property.balance(for: entry, at: journalDate), property.currency)
-          Text(L10n.text("Use the loan action to enter a balance from a statement."))
-            .font(.caption).foregroundStyle(.secondary)
+        if entry.kind == .loan {
+          BookingCard(L10n.text("Outstanding debt")) {
+            let current = normalized.flatMap { draft in
+              replacing(draft).observedLoanBalance(for: draft, through: journalDate, in: document)
+            }
+            valueLine("Outstanding debt", current, property.currency)
+            Text(L10n.text("Use a statement balance for an existing loan or to reconcile its recorded balance."))
+              .font(.caption).foregroundStyle(.secondary)
+          }
         }
       }
     }
@@ -312,14 +339,14 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Total investment")) {
           if let draft = normalized {
-            projectionPreview(draft, at: journalDate, horizon: 1) { plan in
+            projectionPreview(draft, at: journalDate, horizon: 1) { plan, loading in
               valueLine("Purchase price", draft.number("amount"), property.currency)
               valueLine("Closing costs", draft.number("fees"), property.currency)
               Divider()
               valueLine("Total investment", draft.number("amount").map { $0 + (draft.number("fees") ?? 0) }, property.currency)
-              valueLine("Loan commitments", plan.commitments, property.currency)
-              valueLine("Initial equity", plan.initialCapital, property.currency)
-              valueLine("Funding buffer", plan.purchaseFundingBuffer, property.currency)
+              valueLine("Loan commitments", plan?.commitments, property.currency, loading: loading)
+              valueLine("Initial equity", plan?.initialCapital, property.currency, loading: loading)
+              valueLine("Funding buffer", plan?.purchaseFundingBuffer, property.currency, loading: loading)
             }
           } else { validationPrompt }
         }
@@ -407,13 +434,13 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Acquisition funding")) {
           if let draft = normalized {
-            projectionPreview(draft, at: journalDate, horizon: 1, additions: contributions) { plan in
-              valueLine("Total investment", plan.investment, property.currency)
-              valueLine("Loan commitments", plan.commitments, property.currency)
-              valueLine("Initial equity", plan.initialCapital, property.currency)
-              valueLine("Target cash buffer", plan.cashBuffer, property.currency)
+            projectionPreview(draft, at: journalDate, horizon: 1, additions: contributions) { plan, loading in
+              valueLine("Total investment", plan?.investment, property.currency, loading: loading)
+              valueLine("Loan commitments", plan?.commitments, property.currency, loading: loading)
+              valueLine("Initial equity", plan?.initialCapital, property.currency, loading: loading)
+              valueLine("Target cash buffer", plan?.cashBuffer, property.currency, loading: loading)
               Divider()
-              valueLine("Funding buffer", plan.purchaseFundingBuffer, property.currency)
+              valueLine("Funding buffer", plan?.purchaseFundingBuffer, property.currency, loading: loading)
             }
           } else { validationPrompt }
         }
@@ -440,6 +467,12 @@ struct EstateEntryEditor: View {
     WorkbenchColumns(minimumPrimaryWidth: 440, secondaryWidth: 320) {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Tax estimate and payment year")) {
+          BookingField(L10n.text("Effective date")) {
+            DatePicker(L10n.text("Effective date"), selection: Binding(
+              get: { WorkbenchFormat.day(entry.day) ?? .now },
+              set: { entry.day = WorkbenchFormat.iso($0) }
+            ), displayedComponents: .date)
+          }
           fields(all, ["rate", "taxMonth", "depreciationStart", "depreciationMode"])
           Toggle(L10n.text("Tax assumptions reviewed"), isOn: Binding(
             get: { entry.values["taxReviewed"] == "yes" },
@@ -456,8 +489,10 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Cash-flow impact")) {
           if let draft = normalized, draft.values["taxReviewed"] == "yes" {
-            projectionPreview(draft, at: max(draft.day, journalDate), horizon: 5) { plan in
-              if let year = plan.years.first(where: { ($0.depreciation ?? 0) > 0 }),
+            projectionPreview(draft, at: max(draft.day, journalDate), horizon: 5) { plan, loading in
+              if loading {
+                EstatePendingValues(["Tax year", "Depreciation", "Taxable income", "Estimated tax effect", "Payment year", "After estimated taxes"])
+              } else if let plan, let year = plan.years.first(where: { ($0.depreciation ?? 0) > 0 }),
                 let payment = plan.years.first(where: { $0.id > year.id }) {
                 LabeledContent(L10n.text("Tax year"), value: year.id)
                 valueLine("Depreciation", year.depreciation, property.currency)
@@ -501,15 +536,15 @@ struct EstateEntryEditor: View {
             let first = Int(journalDate.prefix(4)) ?? 0
             let end = Int(draft.day.prefix(4)) ?? first
             projectionPreview(draft, at: journalDate, horizon: max(31, end - first + 2),
-              refinancing: draft.number("refinanceRate"), marketGrowth: draft.number("growth")) { plan in
-              let result = plan.estimateSale(draft)
-              LabeledContent(L10n.text("Sale month"), value: WorkbenchFormat.dayLabel(result.saleMonth))
-              valueLine("Estimated sale value", result.value, property.currency)
-              valueLine("Outstanding debt", result.debt, property.currency)
-              valueLine("Sale costs", result.fees, property.currency)
+              refinancing: draft.number("refinanceRate"), marketGrowth: draft.number("growth")) { plan, loading in
+              let result = plan?.estimateSale(draft)
+              estateValueLine("Sale month", WorkbenchFormat.dayLabel(result?.saleMonth ?? draft.day), loading: loading)
+              valueLine("Estimated sale value", result?.value, property.currency, loading: loading)
+              valueLine("Outstanding debt", result?.debt, property.currency, loading: loading)
+              valueLine("Sale costs", result?.fees, property.currency, loading: loading)
               Divider()
-              valueLine("Net sale proceeds", result.proceeds, property.currency)
-              valueLine("Gain before taxes", result.gain, property.currency)
+              valueLine("Net sale proceeds", result?.proceeds, property.currency, loading: loading)
+              valueLine("Gain before taxes", result?.gain, property.currency, loading: loading)
             }
           } else { validationPrompt }
         }
@@ -623,7 +658,7 @@ struct EstateEntryEditor: View {
     }
     if !draft.planned && draft.kind.isDebtMovement,
       let loan = rows.entries.first(where: { $0.id == draft.relatedID && $0.kind == .loan }) {
-      valueLine("Balance after payment", rows.balance(for: loan, at: draft.day), property.currency)
+      valueLine("Balance after payment", rows.observedLoanBalance(for: loan, through: draft.day, in: document), property.currency)
     }
     if draft.kind == .expense, let amount = draft.number("amount") {
       valueLine("Nonrecoverable portion", amount - (draft.number("eligible") ?? 0) -
@@ -668,9 +703,30 @@ struct EstateEntryEditor: View {
     if entry.kind == .lease {
       referencePicker("contactID", title: L10n.text("Tenant contact"), rows: property.entries.filter { $0.kind == .contact })
     }
-    if entry.kind == .draw {
+    if entry.kind == .draw || entry.kind == .purchasePayment {
       referencePicker("milestoneID", title: L10n.text("Construction milestone"), rows: property.entries.filter { $0.kind == .milestone })
+    }
+    if entry.kind == .purchasePayment && entry.values["installmentFunding"] == "loan" {
+      let draw = property.entries.first { $0.id.uuidString == entry.values["recordID"] }
+      let loan = property.entries.first { $0.id == draw?.relatedID }
+      LabeledContent(L10n.text("Allocated drawdown")) {
+        VStack(alignment: .trailing, spacing: 3) {
+          if let loan { Text(loan.name) }
+          FinancialValue(estateMoney(entry.number("fundedAmount"), property.currency))
+        }
+      }
+      Button(L10n.text("Remove drawdown allocation")) {
+        entry.values["recordID"] = nil
+        entry.values["fundedAmount"] = nil
+        entry.values["installmentFunding"] = "unassigned"
+      }.estateActionStyle()
+    }
+    if entry.kind == .draw {
       Text(L10n.text("Link a milestone to credit this drawdown against its planned funding."))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if entry.kind == .balance {
+      Text(L10n.text("Enter the statement balance as of the end of this date. Later disbursements and principal repayments update it."))
         .font(.caption).foregroundStyle(.secondary)
     }
     if entry.kind == .maintenance {

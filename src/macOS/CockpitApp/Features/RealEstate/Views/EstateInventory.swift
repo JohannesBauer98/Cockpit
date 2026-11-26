@@ -113,13 +113,13 @@ struct EstateInventory: View {
         EstateTimeChart(title: L10n.text("Property holdings over time"),
           subtitle: L10n.text("Confirmed valuations and outstanding debt"), currency: document.baseCurrency,
           points: trend.value.map { estateHistoryPoints($0) } ?? [], style: .step,
-          loading: trend.isLoading, failure: trend.error)
+          loading: trend.isLoading, failure: trend.error, loadingLegendItems: 3)
         EstateBreakdownChart(title: L10n.text("Financing by property"),
           subtitle: L10n.text("Properties with known values and nonnegative equity"),
           firstLabel: L10n.text("Equity"), secondLabel: L10n.text("Outstanding debt"), unit: document.baseCurrency,
           rows: (report.value?.financing ?? []).map {
             .init(id: $0.id.uuidString, name: $0.name, first: $0.equity, second: $0.debt)
-          }, loading: report.isLoading)
+          }, loading: report.isLoading, failure: report.error)
       }
     }
     .task(id: key) { [document] in
@@ -205,11 +205,16 @@ struct EstatePropertyDetail: View {
           }
         }
       }
-      if let sheets = property.sourceSheets {
-        DisclosureGroup(L10n.text("Workbook source")) {
-          EstateWorkbookSource(sheets: sheets, source: property.sourceName ?? "")
+      let next = nextSteps(report.value)
+      if !next.isEmpty {
+        reportPanel(L10n.text("Next steps")) {
+          ForEach(next, id: \.0) { title, section in
+            Button(L10n.text(title), systemImage: section.icon) { selectSection(section) }.estateActionStyle()
+          }
         }
-        if sheets.contains(where: { $0.id.hasSuffix("-Ist") }) {
+      }
+      if property.sourceSheets?.contains(where: { $0.id.hasSuffix("-Ist") }) == true {
+        Menu(L10n.text("Excel migration")) {
           Button(L10n.text("Record a payment from Excel"), systemImage: "tablecells") {
             openWorkbookActual()
           }.disabled(hidden)
@@ -221,6 +226,25 @@ struct EstatePropertyDetail: View {
         EstatePropertyReport(property: property, document: document, at: key.day)
       }
     }
+  }
+
+  private func nextSteps(_ report: EstatePropertyReport?) -> [(String, RealEstateSection)] {
+    guard let report, property.status == .owned || property.status == .planning else { return [] }
+    var items: [(String, RealEstateSection)] = []
+    if property.status == .planning {
+      if !property.entries.contains(where: { $0.kind == .acquisition }) { items.append(("Enter acquisition and price", .planning)) }
+      if property.entries.contains(where: { $0.kind == .milestone && $0.planned }) {
+        items.append(("Review upcoming installments", .construction))
+      }
+    } else {
+      if report.values.value == nil { items.append(("Record the first valuation", .values)) }
+      if report.values.debt == nil { items.append(("Review confirmed loan balances", .financing)) }
+    }
+    if !property.entries.contains(where: { $0.kind == .unit }) { items.append(("Add the first unit", .units)) }
+    if !property.entries.contains(where: { $0.kind == .lease || $0.kind == .rentPlan }) {
+      items.append(("Set up rent and operating costs", .planning))
+    }
+    return items
   }
 
   private func metrics(_ report: EstateReportPhase<EstatePropertyReport>) -> some View {
@@ -252,15 +276,12 @@ struct EstatePropertyDetail: View {
   }
 
   @ViewBuilder private func chart(_ report: EstateReportPhase<EstatePropertyReport>) -> some View {
-    if property.status == .planning && property.usesNativePlanning {
+    if property.status == .planning {
       let years = report.value?.forecast?.years ?? []
       EstateTimeChart(title: L10n.text("Forecast value and debt"), subtitle: L10n.text("Calculated year-end values"),
         currency: property.currency, points: estateNativeForecast(years), yearDates: true,
-        incomplete: years.contains { $0.debt == nil || $0.value == nil }, loading: report.isLoading, failure: report.error)
-    } else if property.status == .planning {
-      let archive = estateForecast(property.entries, property: property)
-      EstateTimeChart(title: L10n.text("Forecast value and debt"), subtitle: L10n.text("Editable annual forecasts"),
-        currency: property.currency, points: archive.points, incomplete: archive.incomplete)
+        incomplete: years.contains { $0.debt == nil || $0.value == nil }, loading: report.isLoading, failure: report.error,
+        loadingLegendItems: 3)
     } else {
       let phase = history.phase(for: key)
       EstateTimeChart(title: L10n.text("Value history"), subtitle: WorkbenchFormat.dayLabel(key.day),

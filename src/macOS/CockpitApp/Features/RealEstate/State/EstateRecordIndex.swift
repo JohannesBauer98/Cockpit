@@ -13,6 +13,12 @@ struct EstateRecord: Identifiable, Sendable {
   }
 }
 
+struct EstateRecordsResult: Sendable {
+  let rows: [EstateRecord]
+  let installments: EstateConstructionInstallments?
+  let constructionBookings: [String: EstateConstructionBookings]
+}
+
 struct EstateRecordsRequest: Hashable, Sendable {
   let report: EstateReportKey
   let section: RealEstateSection
@@ -22,8 +28,10 @@ struct EstateRecordsRequest: Hashable, Sendable {
   let query: String
   let hidden: Bool
 
-  func rows(properties: [RealEstateProperty], document: PortfolioDocument) throws -> [EstateRecord] {
-    let kinds = Set(section == .cashFlow ? RealEstateKind.allCases.filter(\.isCashFlow) : section.kinds)
+  func result(properties: [RealEstateProperty], document: PortfolioDocument) throws -> EstateRecordsResult {
+    let kinds = Set(section == .cashFlow
+      ? RealEstateKind.allCases.filter { $0.isOperatingCashFlow || $0 == .draw || $0 == .reserve }
+      : section.kinds)
     let searchesAccounts = !query.isEmpty && !hidden
     let accountNames = searchesAccounts ? Dictionary(document.accounts.map { ($0.id, $0.name) },
       uniquingKeysWith: { first, _ in first }) : [:]
@@ -61,10 +69,17 @@ struct EstateRecordsRequest: Hashable, Sendable {
       }
     }
     try Task.checkCancellation()
-    return rows.sorted {
+    rows.sort {
       if section == .construction { return ($0.entry.day, $0.entry.name) < ($1.entry.day, $1.entry.name) }
       return ($0.entry.day, $0.entry.name) > ($1.entry.day, $1.entry.name)
     }
+    let hasConstructionProject = section == .construction && properties.count == 1
+    let installments = hasConstructionProject
+      ? try EstateConstructionInstallments(milestones: rows.filter { $0.entry.kind == .milestone },
+        through: report.day, in: document) : nil
+    let bookings = hasConstructionProject
+      ? try EstateConstructionBookings.byMonth(rows, through: report.day, in: document) : [:]
+    return EstateRecordsResult(rows: rows, installments: installments, constructionBookings: bookings)
   }
 }
 

@@ -18,7 +18,7 @@ struct EstateActivationSheet: View {
   private var property: RealEstateProperty { draft.original }
 
   var body: some View {
-    let prepared = Result { try draft.prepare(through: today) }
+    let prepared = Result { try draft.prepare(through: today, in: document) }
     let validation = switch prepared {
     case .success: saving ? L10n.text("Saving…") : nil as String?
     case .failure(let failure): failure.localizedDescription
@@ -52,10 +52,14 @@ struct EstateActivationSheet: View {
       Toggle(L10n.text("Debt-free confirmed"), isOn: $draft.debtFree)
       if !draft.debtFree {
         ForEach(draft.loans) { loan in
-          BookingField(loan.name + " · " + L10n.text("Confirmed loan balance")) {
-            TextField(L10n.text("Confirmed loan balance"), text: Binding(
-              get: { draft.balances[loan.id] ?? "" }, set: { draft.balances[loan.id] = $0 }))
-              .accessibilityLabel(loan.name + " · " + L10n.text("Confirmed loan balance"))
+          if let balance = draft.balanceAtHandover(for: loan, in: document), (draft.balances[loan.id] ?? "").isEmpty {
+            LabeledContent(loan.name) { FinancialValue(estateMoney(balance, property.currency)).monospacedDigit() }
+          } else {
+            BookingField(loan.name + " · " + L10n.text("Confirmed loan balance")) {
+              TextField(L10n.text("Confirmed loan balance"), text: Binding(
+                get: { draft.balances[loan.id] ?? "" }, set: { draft.balances[loan.id] = $0 }))
+                .accessibilityLabel(loan.name + " · " + L10n.text("Confirmed loan balance"))
+            }
           }
         }
         if draft.loans.isEmpty {
@@ -121,7 +125,7 @@ struct EstateActivationSheet: View {
     saving = true
     defer { saving = false }
     do {
-      if try await save(draft.prepare(through: today)) { dismiss() }
+      if try await save(draft.prepare(through: today, in: document)) { dismiss() }
       else { error = L10n.text("Could not save the property.") }
     } catch { self.error = error.localizedDescription }
   }

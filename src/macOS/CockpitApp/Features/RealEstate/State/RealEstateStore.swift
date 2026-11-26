@@ -15,6 +15,11 @@ import PortfolioCore
     guard property.sourceName == nil || !properties.contains(where: {
       $0.id != property.id && $0.sourceSheets != nil && $0.sourceSheets == property.sourceSheets
     }) else { throw EstateInputError(L10n.text("This workbook is already in the portfolio.")) }
+    do {
+      try RealEstateInstallmentPayment.validateLinks(in: property)
+    } catch {
+      throw EstateInputError(L10n.text("Review the linked purchase payment before changing this disbursement."))
+    }
     for entry in property.entries {
       if let relatedID = entry.relatedID,
         !property.entries.contains(where: { $0.id == relatedID && $0.kind == entry.kind.relationKind }) {
@@ -101,6 +106,12 @@ import PortfolioCore
         }) ?? true
       else { throw EstateInputError(L10n.text("Complete the calculation and payment assumptions before confirming taxes.")) }
     }
+    if entry.kind == .taxPayment {
+      guard !entry.planned, let year = entry.number("taxYear"), (1...9999).contains(year),
+        year == Decimal(NSDecimalNumber(decimal: year).intValue),
+        ["payment", "refund"].contains(entry.values["direction"] ?? "")
+      else { throw EstateInputError(L10n.text("Enter a whole tax year and select payment or refund.")) }
+    }
     if entry.kind == .annualPlan, let previous = property.entries.first(where: { $0.id == entry.id }) {
       if entry.number("balance") != previous.number("balance") {
         let source: EstateWorkbookDebtSource = entry.number("balance") == nil ? .unresolved : .manual
@@ -113,6 +124,14 @@ import PortfolioCore
     }
     if let end = entry.values["until"], end < entry.day {
       throw EstateInputError(L10n.text("The end date must be on or after the start date."))
+    }
+    if entry.kind == .lease, !entry.planned, let unitID = entry.relatedID,
+      property.entries.contains(where: {
+        $0.id != entry.id && $0.kind == .lease && !$0.planned && $0.relatedID == unitID
+          && $0.day <= (entry.values["until"] ?? "9999-12-31")
+          && entry.day <= ($0.values["until"] ?? "9999-12-31")
+      }) {
+      throw EstateInputError(L10n.text("A confirmed lease already covers these dates for this unit."))
     }
     if entry.kind.requiresRelation, entry.relatedID == nil {
       throw EstateInputError(L10n.text("Select the related record."))
