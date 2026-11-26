@@ -11,12 +11,16 @@ struct EstateNativePlanning: View {
   let properties: [RealEstateProperty]
   let document: PortfolioDocument
   let day: String
+  let stamp: DocumentStamp
+  let preparing: Bool
   let open: (EstateRecord) -> Void
   let add: (RealEstateKind, RealEstateProperty, UUID?) -> Void
   let switchPage: (RealEstateSection) -> Void
   let save: (RealEstateProperty) -> Void
   @Binding var objectID: UUID?
   @Binding var tab: RealEstatePlanningTab
+  @StateObject private var comparisonLoader = EstateReportLoader<EstateComparisonRequest, EstateComparisonReport>()
+  @StateObject private var projectionLoader = EstateReportLoader<EstateProjectionRequest, RealEstateProjection>()
   @State private var horizon = 10
   let preview: RealEstatePlanningPreview?
   @State var selectedYear = ""
@@ -44,14 +48,22 @@ struct EstateNativePlanning: View {
   var currency: String { property.currency }
   private var availableDay: String { min(day, WorkbenchFormat.iso(.now)) }
 
-  var body: some View {
+  private var projectionRequest: EstateProjectionRequest? {
+    let key = EstateReportKey(document: stamp, day: day, propertyID: property.id)
+    if preparing || (tab == .capital && showScenarios) { return nil }
+    if tab == .comparison { return .init(report: key, horizon: 31, useActual: false) }
     let currentYear = Int(day.prefix(4)) ?? 0
     let firstRentYear = property.entries.filter { $0.kind == .rentPlan }.map(\.day).min()
       .flatMap { Int($0.prefix(4)) } ?? currentYear
-    let projectionYears = max(31, horizon + max(0, firstRentYear - currentYear) + 1)
-    let plan = modeledProperty.projection(in: document, at: day, horizon: projectionYears,
-      drawMethod: drawMethod.isEmpty ? nil : drawMethod,
-      refinancingRate: WorkbenchFormat.decimal(refinancing))
+    let years = max(31, horizon + max(0, firstRentYear - currentYear) + 1)
+    return .init(report: key, horizon: years, exampleTax: exampleTax,
+      drawMethod: drawMethod.isEmpty ? nil : drawMethod, refinancing: WorkbenchFormat.decimal(refinancing))
+  }
+
+  var body: some View {
+    let request = projectionRequest
+    let phase = request.map { projectionLoader.phase(for: $0) }
+    let hasOpenRefinancing = phase?.value.flatMap(refinancingDate) != nil
     VStack(alignment: .leading, spacing: 13) {
       planningHeader
       if tab == .taxes || tab == .workbook {
@@ -65,23 +77,36 @@ struct EstateNativePlanning: View {
           HStack(spacing: 10) {
             primaryTabs.fixedSize()
             Spacer(minLength: 10)
-            if tab == .forecast && !showMonths { forecastControls(hasOpenRefinancing: refinancingDate(plan) != nil) }
+            if tab == .forecast && !showMonths { forecastControls(hasOpenRefinancing: hasOpenRefinancing) }
           }
           VStack(alignment: .leading, spacing: 8) {
             planningPicker
-            if tab == .forecast && !showMonths { forecastControls(hasOpenRefinancing: refinancingDate(plan) != nil) }
+            if tab == .forecast && !showMonths { forecastControls(hasOpenRefinancing: hasOpenRefinancing) }
           }
         }
       }
-      switch tab {
-      case .forecast: forecast(plan)
-      case .comparison: comparison()
-      case .inputs: inputs(plan)
-      case .capital:
-        if showScenarios { scenarios() }
-        else { capital(plan) }
-      case .taxes: taxes(plan)
-      case .workbook: workbook(plan)
+      if !preparing && tab == .capital && showScenarios {
+        scenarios()
+      } else if let plan = phase?.value {
+        switch tab {
+        case .forecast: forecast(plan)
+        case .comparison: comparison(plan)
+        case .inputs: inputs(plan)
+        case .capital: capital(plan)
+        case .taxes: taxes(plan)
+        case .workbook: workbook(plan)
+        }
+      } else if let error = phase?.error {
+        EstateReportError(message: error)
+      } else {
+        EstateReportLoading()
+      }
+    }
+    .task(id: request) { [property, document] in
+      if let request {
+        await projectionLoader.load(request, document: request.report.document, interval: "Planning forecast") {
+          request.calculate(property: property, document: document)
+        }
       }
     }
     .labeledContentStyle(EstateReportValueStyle())
@@ -540,8 +565,7 @@ struct EstateNativePlanning: View {
         set: { id in if let month = months.first(where: { planRowID($0.end) == id }) { monthEnd = month.end } }))
   }
 
-  @ViewBuilder private func comparison() -> some View {
-    let plan = property.projection(in: document, at: day, horizon: 31, useActual: false)
+  @ViewBuilder private func comparison(_ plan: RealEstateProjection) -> some View {
     let history = property.planningHistory ?? []
     let source = history.indices.contains(baselineIndex) ? history[baselineIndex] : property.planningBaseline
     var comparisonProperty: RealEstateProperty {
@@ -552,10 +576,13 @@ struct EstateNativePlanning: View {
     let available = plan.years.filter { $0.id <= String(availableDay.prefix(4)) }
     let selected = available.first { $0.id == throughYear } ?? available.last
     let cutoff = selected?.months.last(where: { $0.end <= availableDay })?.end
-    let comparison = cutoff.flatMap { final in selected.map {
-      RealEstatePlanActual(property: comparisonProperty, document: document, months: $0.months,
-        from: $0.id + "-01-01", through: final)
-    }}
+    let request = cutoff.map {
+      EstateComparisonRequest(report: .init(document: stamp, day: $0, propertyID: property.id),
+        baselineIndex: baselineIndex)
+    }
+    let phase = request.map { comparisonLoader.phase(for: $0) }
+    let values = phase?.value
+    let comparison = values?.total
     let planTotal = comparison.flatMap { comparableTotal($0.plan) }
     let actualTotal = comparison?.actual.flatMap(comparableTotal)
     let delta = actualTotal.flatMap { actual in planTotal.map { actual - $0 } }
@@ -581,6 +608,14 @@ struct EstateNativePlanning: View {
         .disabled(hidden || cutoff == nil || comparison?.actual == nil ||
           (property.planningClosedThrough.map { $0 >= (cutoff ?? "") } ?? false))
     }
+    .task(id: request) { [document, comparisonProperty] in
+      if let request, let selected {
+        await comparisonLoader.load(request, document: request.report.document, interval: "Plan and actual") {
+          try EstateComparisonReport(property: comparisonProperty, document: document,
+            year: selected, through: request.report.day)
+        }
+      }
+    }
     .confirmationDialog(L10n.text("Save this calculation as the comparison plan?"), isPresented: $replaceBaseline) {
       Button(L10n.text("Approve comparison plan")) {
         var updated = property
@@ -602,15 +637,14 @@ struct EstateNativePlanning: View {
     } message: {
       Text(L10n.text("After reconciliation, months through this date use the recorded property journal. Months without postings count as zero."))
     }
-    if let comparison, let cutoff, let selected {
+    if let values, let comparison, let cutoff, let selected {
       HStack {
         metric("Forecast before tax", planTotal, "flag", source.map {
           L10n.text("Approved %@", WorkbenchFormat.dayLabel($0.approvedOn))
         } ?? L10n.text("Working assumptions"))
         metric("Recorded before tax", actualTotal, "list.bullet.rectangle", WorkbenchFormat.dayLabel(cutoff))
         metric("Actual minus plan", delta, "arrow.left.arrow.right", L10n.text("Same reporting months"))
-        let debt = property.fraction > 0 ? property.debt(at: cutoff, in: document).map { $0 / property.fraction } : nil
-        metric("Outstanding debt", debt, "building.columns", L10n.text("Confirmed balances"))
+        metric("Outstanding debt", values.debt, "building.columns", L10n.text("Confirmed balances"))
       }
       if !(property.planningClosedThrough.map { $0 >= cutoff } ?? false) {
         Label(L10n.text("Current postings are provisional until the reporting months are closed."),
@@ -627,14 +661,10 @@ struct EstateNativePlanning: View {
         }
       } else {
         let month = committedMonths.first(where: { $0.end == comparisonMonth })
-        let start = month.map { String($0.end.prefix(7)) + "-01" }
-        let detail = if let month, let start {
-          RealEstatePlanActual(property: comparisonProperty, document: document,
-            months: [month], from: start, through: month.end)
-        } else { comparison }
+        let detail = month.flatMap { values.months[$0.end] } ?? comparison
         EstateTimeChart(title: L10n.text("Cash flow within the same period"),
           subtitle: L10n.text("Recorded payments versus the plan before personal taxes."),
-          currency: currency, points: comparisonPoints(committedMonths, property: comparisonProperty), style: .bars,
+          currency: currency, points: comparisonPoints(committedMonths, values: values.months), style: .bars,
           periods: .init(ends: committedMonths.map(\.end), selected: month?.end, monthly: true,
             series: [L10n.text("Planned"), L10n.text("Confirmed")], select: { comparisonMonth = $0 }))
         HStack {
@@ -653,6 +683,10 @@ struct EstateNativePlanning: View {
           actualInspector(detail)
         }
       }
+    } else if phase?.isLoading == true {
+      EstateReportLoading()
+    } else if let error = phase?.error {
+      EstateReportError(message: error)
     } else {
       reportPanel(L10n.text("Plan and actual")) {
         Text(L10n.text("Select a reporting year with completed calendar months."))
@@ -675,10 +709,9 @@ struct EstateNativePlanning: View {
     open(EstateRecord(owner: property, entry: entry))
   }
 
-  private func comparisonPoints(_ months: [RealEstatePlanMonth], property: RealEstateProperty) -> [EstatePoint] {
-    months.flatMap { month in
-      let start = String(month.end.prefix(7)) + "-01"
-      let data = RealEstatePlanActual(property: property, document: document, months: [month], from: start, through: month.end)
+  private func comparisonPoints(_ months: [RealEstatePlanMonth], values: [String: RealEstatePlanActual]) -> [EstatePoint] {
+    months.flatMap { month -> [EstatePoint] in
+      guard let data = values[month.end] else { return [] }
       return estatePoints(day: month.end, values: [
         (L10n.text("Planned"), comparableTotal(data.plan)),
         (L10n.text("Confirmed"), data.actual.flatMap(comparableTotal))

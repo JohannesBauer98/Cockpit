@@ -70,8 +70,12 @@ public struct RealEstateEntry: Codable, Sendable, Equatable, Identifiable {
   }
 
   public func hasCurrentLink(in document: PortfolioDocument, currency: String) -> Bool {
+    hasCurrentLink(currency: currency) { id in document.transactions.first { $0.id == id } }
+  }
+
+  func hasCurrentLink(currency: String, transaction: (String) -> Transaction?) -> Bool {
     guard let transactionID else { return true }
-    guard let tx = document.transactions.first(where: { $0.id == transactionID }),
+    guard let tx = transaction(transactionID),
       let cashAmount, tx.ownerType == "account", tx.currency == currency,
       tx.date.prefix(10) == day, let amount = try? decimal(tx.amount)
     else { return false }

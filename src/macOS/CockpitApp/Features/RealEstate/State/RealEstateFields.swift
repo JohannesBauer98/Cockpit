@@ -3,7 +3,7 @@ import AppPresentation
 import Foundation
 import PortfolioCore
 
-package enum RealEstateSection: String, CaseIterable, Identifiable {
+package enum RealEstateSection: String, CaseIterable, Identifiable, Sendable {
   case inventory, units, rental, journal, financing, construction, values, cashFlow, planning, documents
   package var id: Self { self }
 

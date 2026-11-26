@@ -267,6 +267,7 @@ private struct EstateProjectionCalculator {
     }
     var result: [RealEstatePlanMonth] = []
     for offset in 0..<months {
+      if Task.isCancelled { break }
       guard let start = estateCalendar.date(byAdding: .month, value: offset, to: start),
         let next = estateCalendar.date(byAdding: .month, value: 1, to: start),
         let last = estateCalendar.date(byAdding: .day, value: -1, to: next) else { break }

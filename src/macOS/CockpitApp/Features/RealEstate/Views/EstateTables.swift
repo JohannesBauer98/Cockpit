@@ -13,10 +13,11 @@ struct EstateCell {
   var pill: Bool?
   var label: String?
   var sortKey: String?
+  var loading = false
 
-  static func money(_ amount: Decimal?, currency: String, label: String? = nil) -> Self {
+  static func money(_ amount: Decimal?, currency: String, label: String? = nil, loading: Bool = false) -> Self {
     .init(text: estateMoney(amount, currency), rawAmount: amount.map { NSDecimalNumber(decimal: $0).stringValue },
-      sensitive: true, label: label)
+      sensitive: true, label: label, loading: loading)
   }
 
   static let blank = Self(text: "—")
@@ -140,7 +141,10 @@ private struct EstateTableCell: View {
   var body: some View {
     VStack(alignment: cell.sensitive ? .trailing : .leading, spacing: 2) {
       if cell.sensitive {
-        FinancialValue(cell.text).monospacedDigit()
+        LoadingValueLabel(isLoading: cell.loading && !hidden, width: 68, height: 8,
+          loadingLabel: L10n.text("Calculating…")) {
+          FinancialValue(cell.text).monospacedDigit()
+        }
       } else if let active = cell.pill {
         StatusPill(active: active, title: cell.text).help(cell.text)
       } else {

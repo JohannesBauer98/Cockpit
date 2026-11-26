@@ -11,24 +11,60 @@ func estateMoney(_ value: Decimal?, _ currency: String) -> String {
 }
 
 struct EstateHoldingMetrics: View {
-  let document: PortfolioDocument
+  let totals: RealEstateSummary?
+  let currency: String
   let day: String
+  let loading: Bool
 
   var body: some View {
-    let totals = RealEstateSummary(document: document, at: day, from: String(day.prefix(7)) + "-01")
-    let equity = totals.equity
     HStack {
-      MetricCard(title: L10n.text("Property value"), value: estateMoney(totals.value, document.baseCurrency),
-        detail: WorkbenchFormat.dayLabel(day), symbol: "house")
-      MetricCard(title: L10n.text("Outstanding debt"), value: estateMoney(totals.debt, document.baseCurrency),
-        detail: L10n.text("Confirmed balances"), symbol: "building.columns")
-      MetricCard(title: L10n.text("Property equity"), value: estateMoney(equity, document.baseCurrency),
-        detail: WorkbenchFormat.dayLabel(day), symbol: "chart.line.uptrend.xyaxis")
+      MetricCard(title: L10n.text("Property value"), value: estateMoney(totals?.value, currency),
+        detail: WorkbenchFormat.dayLabel(day), symbol: "house", isLoading: loading)
+      MetricCard(title: L10n.text("Outstanding debt"), value: estateMoney(totals?.debt, currency),
+        detail: L10n.text("Confirmed balances"), symbol: "building.columns", isLoading: loading)
+      MetricCard(title: L10n.text("Property equity"), value: estateMoney(totals?.equity, currency),
+        detail: WorkbenchFormat.dayLabel(day), symbol: "chart.line.uptrend.xyaxis", isLoading: loading)
     }
-    if equity == nil {
+    if let totals, totals.equity == nil {
       Label(L10n.text("One or more property values, loan balances or FX rates are missing."),
         systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
     }
+  }
+}
+
+struct EstateReportError: View {
+  let message: String
+  @Environment(\.hidesFinancialValues) private var hidden
+
+  var body: some View {
+    if hidden {
+      Label(L10n.text("Could not calculate report"), systemImage: "exclamationmark.triangle")
+        .foregroundStyle(.secondary)
+    } else {
+      DataWarnings(title: L10n.text("Could not calculate report"), messages: [message])
+    }
+  }
+}
+
+struct EstateReportLoading: View {
+  var body: some View {
+    Panel {
+      ChartLoadingPlaceholder(height: 165, showsDetails: false).padding(WorkbenchStyle.panelInset)
+    }
+  }
+}
+
+struct EstateCalculatedReport<Key: Hashable & Sendable, Value: Sendable, Content: View>: View {
+  let key: Key
+  let document: DocumentStamp
+  let interval: StaticString
+  let calculate: @Sendable () throws -> Value
+  @ViewBuilder let content: (EstateReportPhase<Value>) -> Content
+  @StateObject private var loader = EstateReportLoader<Key, Value>()
+
+  var body: some View {
+    content(loader.phase(for: key))
+      .task(id: key) { await loader.load(key, document: document, interval: interval, calculate: calculate) }
   }
 }
 

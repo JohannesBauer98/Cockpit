@@ -53,7 +53,9 @@ public struct RealEstateFinancingReport: Sendable {
         ($0.kind.isDebtMovement || [.loan, .balance, .acquisition, .sale].contains($0.kind))
     }.map(\.day)
     let dates = Set(eventDays + [day]).sorted()
-    let history = dates.map { date in
+    var history: [Balances] = []
+    for date in dates {
+      if Task.isCancelled { break }
       let active = activeLoans(at: date)
       var byLoan: [UUID: Decimal] = [:]
       for loan in active {
@@ -64,9 +66,10 @@ public struct RealEstateFinancingReport: Sendable {
       }
       let complete = byLoan.count == active.count && withoutLoanRecords(at: date, active: active).isEmpty
       let hasFinancingContext = !active.isEmpty || properties.contains { $0.belongsToHoldings(at: date) }
-      return Balances(day: date, byLoan: byLoan,
-        total: complete && hasFinancingContext ? byLoan.values.reduce(0, +) : nil)
+      history.append(Balances(day: date, byLoan: byLoan,
+        total: complete && hasFinancingContext ? byLoan.values.reduce(0, +) : nil))
     }
+    if history.last?.day != day { history.append(Balances(day: day, byLoan: [:], total: nil)) }
 
     func currentTotal(_ amount: (Loan) -> Decimal?) -> Decimal? {
       guard !active.isEmpty else { return nil }

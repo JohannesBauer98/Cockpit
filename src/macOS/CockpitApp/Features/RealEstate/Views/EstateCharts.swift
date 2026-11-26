@@ -45,6 +45,8 @@ struct EstateTimeChart: View {
   var dateDomain: ClosedRange<Date>?
   var periods: Periods?
   var barSpacing: TimeInterval?
+  var loading = false
+  var failure: String?
   @State private var hiddenSeries: Set<String> = []
   @State private var selection = ChartSelection<Date>()
 
@@ -60,7 +62,12 @@ struct EstateTimeChart: View {
           }
         }
         FinancialContent(minHeight: periods == nil ? 160 : 118) {
-          if points.isEmpty && periods?.dates.isEmpty != false {
+          if loading {
+            ChartLoadingPlaceholder(height: periods == nil ? 165 : style == .bars ? 152 : 185)
+          } else if let failure {
+            ContentUnavailableView(L10n.text("Could not calculate report"), systemImage: "exclamationmark.triangle",
+              description: Text(failure)).frame(minHeight: 160)
+          } else if points.isEmpty && periods?.dates.isEmpty != false {
             ContentUnavailableView(incomplete ? L10n.text("Some values are unavailable") :
               L10n.text("No data for this period"), systemImage: "chart.xyaxis.line")
               .frame(minHeight: 160)
@@ -69,7 +76,7 @@ struct EstateTimeChart: View {
             if periods != nil || style == .bars { forecastLegend }
             if periods == nil { detail }
           }
-          if incomplete && periods == nil && !points.isEmpty {
+          if !loading && incomplete && periods == nil && !points.isEmpty {
             Label(L10n.text("Some values are unavailable"), systemImage: "exclamationmark.triangle")
               .font(.caption).foregroundStyle(.secondary)
           }
@@ -418,13 +425,16 @@ struct EstateBreakdownChart: View {
   var secondLabel: String?
   var unit = ""
   let rows: [Row]
+  var loading = false
 
   var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 14) {
         PanelTitle(title, subtitle)
         FinancialContent(minHeight: 126) {
-          if rows.isEmpty {
+          if loading {
+            ChartLoadingPlaceholder(height: 126, showsDetails: false)
+          } else if rows.isEmpty {
             Text(L10n.text("No data for this period")).foregroundStyle(.secondary)
           } else {
             let full = rows.map { $0.first + $0.second }.max() ?? 0

@@ -24,6 +24,9 @@ package struct RealEstateWorkbench: View {
   @State private var category: String?
   @State private var chartPeriod: ReportPeriod = .year
   @State private var chartDates: ClosedRange<Date>?
+  @StateObject private var inventoryReport = EstateReportLoader<EstateReportKey, EstateInventoryReport>()
+  @StateObject private var holdingsHistoryReport = EstateReportLoader<EstateReportKey, RealEstateHoldingsHistory>()
+  @StateObject private var propertyReport = EstateReportLoader<EstateReportKey, EstatePropertyReport>()
   @State private var choosingAssignment = false
   @State private var editor: Editor?
   @State private var deletion: PendingDeletion?
@@ -77,17 +80,25 @@ package struct RealEstateWorkbench: View {
   }
 
   private var day: String { WorkbenchFormat.iso(date) }
-  private var month: String { String(day.prefix(7)) }
-  private var monthStart: String { month + "-01" }
+  private var stamp: DocumentStamp { DocumentStamp(access) }
 
   package var body: some View {
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
       if !showsNativePlanning { header }
       if section == .inventory {
-        if let selected { propertyDetail(selected) }
-        else { inventory }
+        if let selected {
+          EstatePropertyDetail(property: selected, document: document,
+            key: EstateReportKey(document: stamp, day: day, propertyID: selected.id), snapshot: propertyReport,
+            history: holdingsHistoryReport, back: { objectID = nil },
+            editRecord: { editRecord(EstateRecord(owner: selected, entry: $0)) }, selectSection: selectSection,
+            openWorkbookActual: { open(selected, .workbookActual) })
+        } else {
+          EstateInventory(document: document, stamp: stamp, date: date, search: $search, filter: $filter,
+            category: $category, chartPeriod: $chartPeriod, chartDates: $chartDates, snapshot: inventoryReport,
+            history: holdingsHistoryReport, open: { objectID = $0 }, actions: { AnyView(propertyActions($0)) })
+        }
       } else {
-        EstateRecordsPage(section: section, properties: properties, document: document, date: date,
+        EstateRecordsPage(section: section, properties: properties, document: document, stamp: stamp, date: date,
           objectID: $objectID, open: editRecord, add: add, moveOut: moveOut, remove: requestRemoval,
           openFile: openFile, switchPage: selectSection, activateUnit: activateUnit,
           confirmBalance: confirmBalance, confirmDrawdown: confirmDrawdown, createLease: createLease,
@@ -138,7 +149,7 @@ package struct RealEstateWorkbench: View {
         }
       case .record(let row, let confirmingLoan):
         let new = !edit.property.entries.contains { $0.id == row.id }
-        EstateEntryEditor(entry: row, property: edit.property, document: document, isNew: new,
+        EstateEntryEditor(entry: row, property: edit.property, document: document, reportStamp: stamp, isNew: new,
           confirmingLoan: confirmingLoan, saveBatch: { rows in
             var property = edit.property
             for row in rows {
@@ -228,7 +239,7 @@ package struct RealEstateWorkbench: View {
   private var header: some View {
     PageTitle(title: selected.flatMap { section == .inventory ? $0.name : nil } ?? section.title,
       subtitle: selected.map { section == .inventory
-        ? [statusLabel($0), $0.category, WorkbenchFormat.dayLabel(day)].filter { !$0.isEmpty }.joined(separator: " · ")
+        ? [$0.status.title, $0.category, WorkbenchFormat.dayLabel(day)].filter { !$0.isEmpty }.joined(separator: " · ")
         : WorkbenchFormat.dayLabel(day)
       } ?? WorkbenchFormat.dayLabel(day)) {
       HStack {
@@ -307,137 +318,6 @@ package struct RealEstateWorkbench: View {
     }.padding(14).frame(width: 380)
   }
 
-  private var inventory: some View {
-    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      EstateHoldingMetrics(document: document, day: day)
-      inventoryFilters
-      let visible = properties.filter(matches)
-      if properties.isEmpty {
-        Panel {
-          ContentUnavailableView(L10n.text("Add your first property"), systemImage: "house")
-        }
-      } else {
-        EstateTable(title: L10n.text("My properties"),
-          headers: ["Property", "Status", "Property value", "Outstanding debt", "Equity", "Cash flow"].map { L10n.text($0) },
-          rows: visible.map(inventoryRow), financialColumns: [2, 3, 4, 5],
-          open: { objectID = $0 }, actions: { id in
-            guard let owner = visible.first(where: { $0.id == id }) else { return AnyView(EmptyView()) }
-            return AnyView(propertyActions(owner))
-          })
-        inventoryCharts
-      }
-    }
-  }
-
-  private var inventoryFilters: some View {
-    let hasFilters = !search.isEmpty || category != nil || filter != "all"
-    let onReset: (() -> Void)? = hasFilters ? { resetInventory() } : nil
-    return EstateFilterPanel(searchLabel: L10n.text("Search properties"), search: $search, reset: onReset) {
-      inventoryStatusFilter
-      inventoryCategoryFilter
-    }
-  }
-
-  private var inventoryStatusFilter: some View {
-    let statuses = [RealEstateStatus.planning, .archived, .sold]
-    return EstateChoice<String>(title: L10n.text("Status"), symbol: "line.3.horizontal.decrease",
-      selection: $filter, values: ["all", "financed", "free"] + statuses.map(\.rawValue)) { value in
-        switch value {
-        case "financed": L10n.text("Financed")
-        case "free": L10n.text("Debt-free")
-        default: RealEstateStatus(rawValue: value)?.title ?? L10n.text("Active properties")
-        }
-      }
-  }
-
-  private var inventoryCategoryFilter: some View {
-    let categories = Set(properties.map(\.category).filter { !$0.isEmpty }).sorted()
-    let values: [String?] = [nil] + categories.map { Optional($0) }
-    return EstateChoice<String?>(title: L10n.text("Type"), symbol: "building.2", selection: $category,
-      values: values) { $0 ?? L10n.text("All property types") }
-  }
-
-  private func resetInventory() {
-    search = ""
-    category = nil
-    filter = "all"
-  }
-
-  private var inventoryCharts: some View {
-    let through = chartPeriod == .custom ? chartDates.map { WorkbenchFormat.iso($0.upperBound) } ?? day : day
-    let start = chartPeriod == .custom ? chartDates?.lowerBound : chartPeriod.startDate(ending: date)
-    let held = properties.filter { $0.belongsToHoldings(at: day) }
-    let fx = try? PortfolioFX(document)
-    let valuationDay = day
-    let currency = document.baseCurrency
-    let breakdown = held.compactMap { owner -> EstateBreakdownChart.Row? in
-      guard let value = owner.value(at: day), let debt = owner.debt(at: day, in: document), value >= debt else { return nil }
-      func converted(_ amount: Decimal) -> Decimal? {
-        if owner.currency == currency { return amount }
-        guard let raw = try? fx?.convert(NSDecimalNumber(decimal: amount).stringValue,
-          from: owner.currency, to: currency, date: valuationDay)
-        else { return nil }
-        return WorkbenchFormat.decimal(raw)
-      }
-      guard let equity = converted(value - debt), let balance = converted(debt) else { return nil }
-      return .init(id: owner.id.uuidString, name: owner.name, first: equity, second: balance)
-    }
-    return VStack(alignment: .leading, spacing: 10) {
-      HStack {
-        Spacer()
-        ChartPeriodControl(period: $chartPeriod, dates: chartDates ?? (date...date), applyDates: { chartDates = $0 }) {
-          SelectionFieldLabel(title: $0.title, symbol: "calendar")
-        }
-      }
-      WorkbenchColumns(minimumPrimaryWidth: 442, secondaryWidth: 325, equalHeights: true) {
-        EstateTimeChart(title: L10n.text("Property holdings over time"),
-          subtitle: L10n.text("Confirmed valuations and outstanding debt"), currency: document.baseCurrency,
-          points: holdingsHistory(document, through: through, from: start.map { WorkbenchFormat.iso($0) }),
-          style: .step)
-        EstateBreakdownChart(title: L10n.text("Financing by property"),
-          subtitle: L10n.text("Properties with known values and nonnegative equity"),
-          firstLabel: L10n.text("Equity"), secondLabel: L10n.text("Outstanding debt"),
-          unit: document.baseCurrency, rows: breakdown)
-      }
-    }
-  }
-
-  private func inventoryRow(_ property: RealEstateProperty) -> EstateTableRow {
-    let value = property.status == .planning ? nil : property.value(at: day)
-    let debt = property.status == .planning ? nil : property.debt(at: day, in: document)
-    let equity = value.flatMap { v in debt.map { v - $0 } }
-    let cash = property.status == .planning ? nil : property.cashFlow(from: monthStart, through: day, in: document)
-    return EstateTableRow(id: property.id, cells: [
-      .init(text: property.name, label: property.category),
-      .init(text: statusLabel(property), pill: property.status == .owned && debt != nil),
-      .money(value, currency: property.currency), .money(debt, currency: property.currency),
-      .money(equity, currency: property.currency), .money(cash, currency: property.currency)
-    ], icon: "house")
-  }
-
-  private func matches(_ property: RealEstateProperty) -> Bool {
-    let query = WorkbenchFormat.trimmed(search)
-    guard (category == nil || category == property.category),
-      query.isEmpty || property.name.localizedCaseInsensitiveContains(query)
-        || property.address.localizedCaseInsensitiveContains(query) || property.category.localizedCaseInsensitiveContains(query)
-    else { return false }
-    switch filter {
-    case "all": return [.owned, .planning].contains(property.status)
-    case "free": return property.status == .owned && property.debt(at: day, in: document) == 0
-    case "financed": return property.status == .owned && property.confirmed(.loan, through: day).count > 0
-        && property.debt(at: day, in: document) != 0
-    default: return property.status.rawValue == filter
-    }
-  }
-
-  private func statusLabel(_ property: RealEstateProperty) -> String {
-    guard property.status == .owned else { return property.status.title }
-    if let debt = property.debt(at: day, in: document) {
-      return L10n.text(debt == 0 ? "Debt-free" : "Financed")
-    }
-    return L10n.text("Balance unconfirmed")
-  }
-
   private func propertyActions(_ property: RealEstateProperty) -> some View {
     Menu {
       Button(L10n.text("Open property")) { objectID = property.id }
@@ -446,96 +326,6 @@ package struct RealEstateWorkbench: View {
     } label: {
       Image(systemName: "ellipsis.circle")
     }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel(L10n.text("Actions"))
-  }
-
-  private func propertyDetail(_ property: RealEstateProperty) -> some View {
-    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      Button(L10n.text("Back to holdings"), systemImage: "chevron.left") { objectID = nil }
-        .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
-      if property.status == .planning {
-        let plan = property.projection(in: document, at: day, horizon: 10)
-        let loans = property.entries.filter { $0.kind == .loan && $0.planned }.compactMap { $0.number("amount") }
-        let forecast = property.entries.first { $0.kind == .rentPlan }
-        HStack {
-          MetricCard(title: L10n.text("Total investment"), value: estateMoney(plan.investment, property.currency),
-            detail: L10n.text("Purchase price and closing costs"), symbol: "house")
-          MetricCard(title: L10n.text("Loan commitments"), value: estateMoney(loans.isEmpty ? nil : loans.reduce(0, +), property.currency),
-            detail: L10n.text("Planned"), symbol: "building.columns")
-          MetricCard(title: L10n.text("Monthly base and parking rent"),
-            value: estateMoney(forecast?.number("amount").map { $0 + (forecast?.number("parking") ?? 0) }, property.currency),
-            detail: L10n.text("Planned"), symbol: "key")
-          MetricCard(title: L10n.text("Funding buffer"), value: estateMoney(plan.purchaseFundingBuffer, property.currency),
-            detail: L10n.text("Before construction and operating costs"), symbol: "wallet.bifold")
-        }
-      } else {
-        let value = property.value(at: day)
-        let debt = property.debt(at: day, in: document)
-        HStack {
-          MetricCard(title: L10n.text("Property value"), value: estateMoney(value, property.currency),
-            detail: WorkbenchFormat.dayLabel(property.confirmed(.valuation, through: day).last?.day),
-            symbol: "house")
-          MetricCard(title: L10n.text("Outstanding debt"), value: estateMoney(debt, property.currency),
-            detail: L10n.text("Confirmed balances"), symbol: "building.columns")
-          MetricCard(title: L10n.text("Equity"), value: estateMoney(value.flatMap { amount in debt.map { amount - $0 } }, property.currency),
-            detail: statusLabel(property), symbol: "chart.line.uptrend.xyaxis")
-          MetricCard(title: L10n.text("Cash flow"), value: estateMoney(
-            property.cashFlow(from: monthStart, through: day, in: document), property.currency),
-            detail: month, symbol: "wallet.bifold")
-        }
-      }
-      WorkbenchColumns(minimumPrimaryWidth: 445, secondaryWidth: 310, equalHeights: true) {
-        if property.status == .planning && property.usesNativePlanning {
-          let plan = property.projection(in: document, at: day, horizon: 10)
-          EstateTimeChart(title: L10n.text("Forecast value and debt"), subtitle: L10n.text("Calculated year-end values"),
-            currency: property.currency, points: estateNativeForecast(plan.years), yearDates: true,
-            incomplete: plan.years.contains { $0.debt == nil || $0.value == nil })
-        } else if property.status == .planning {
-          let archive = estateForecast(property.entries, property: property)
-          EstateTimeChart(title: L10n.text("Forecast value and debt"), subtitle: L10n.text("Editable annual forecasts"),
-            currency: property.currency, points: archive.points, incomplete: archive.incomplete)
-        } else {
-          EstateTimeChart(title: L10n.text("Value history"), subtitle: WorkbenchFormat.dayLabel(day),
-            currency: property.currency, points: propertyHistory(property), style: .step)
-        }
-        reportPanel(L10n.text("Property details"), subtitle: property.address) {
-          LabeledContent(L10n.text("Status"), value: statusLabel(property))
-          if let day = property.handoverDay {
-            LabeledContent(L10n.text("Handover date"), value: WorkbenchFormat.dayLabel(day))
-          }
-          LabeledContent(L10n.text("Ownership (%)")) {
-            FinancialValue(WorkbenchFormat.number(property.sharePercent) + " %")
-          }
-          if let yield = property.grossRentalYield(at: day) {
-            LabeledContent(L10n.text("Gross rental yield")) {
-              FinancialValue(WorkbenchFormat.percent(NSDecimalNumber(decimal: yield).doubleValue))
-            }
-          }
-          if let acquisition = property.entries.first(where: { $0.kind == .acquisition }) {
-            Button(L10n.text("Acquisition")) { editRecord(EstateRecord(owner: property, entry: acquisition)) }.disabled(hidden)
-          }
-          if let sale = property.entries.first(where: { $0.kind == .sale }) {
-            Button(L10n.text("Sale")) { editRecord(EstateRecord(owner: property, entry: sale)) }.disabled(hidden)
-          }
-        }
-      }
-      reportPanel(L10n.text("Management")) {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), alignment: .leading)], alignment: .leading) {
-          ForEach(RealEstateSection.allCases.filter { $0 != .inventory }) { item in
-            Button(item.title, systemImage: item.icon) { selectSection(item) }.help(item.title)
-          }
-        }
-      }
-      if let sheets = property.sourceSheets {
-        DisclosureGroup(L10n.text("Workbook source")) {
-          EstateWorkbookSource(sheets: sheets, source: property.sourceName ?? "")
-        }
-        if sheets.contains(where: { $0.id.hasSuffix("-Ist") }) {
-          Button(L10n.text("Record a payment from Excel"), systemImage: "tablecells") {
-            open(property, .workbookActual)
-          }.disabled(hidden)
-        }
-      }
-    }
   }
 
   private func editRecord(_ row: EstateRecord) {
@@ -593,13 +383,6 @@ package struct RealEstateWorkbench: View {
       values: forecast.entry.values.filter { ["amount", "parking", "utilities"].contains($0.key) },
       relatedID: available.count == 1 ? available.first?.id : nil)
     open(forecast.owner, .record(lease))
-  }
-
-  private func propertyHistory(_ property: RealEstateProperty) -> [EstatePoint] {
-    var input = document
-    input.realEstate = [property]
-    input.baseCurrency = property.currency
-    return holdingsHistory(input, through: day)
   }
 
   private func openFile(_ path: String) {

@@ -98,6 +98,10 @@ debt and remaining credit. Label a partial debt total as a subtotal, show
 known loan lines through data gaps, and put the named balance actions next
 to the chart. Use the existing balance editor for those actions.
 
+Keep the property directory, filters and row actions usable while current
+amounts load. Load its history independently. Keep an object detail and
+planning controls available while its forecast or editor preview updates.
+
 When the main window first becomes active on launch, size it to the usable
 area of its display. Keep the standard window controls and allow manual
 resizing and full screen during the session.

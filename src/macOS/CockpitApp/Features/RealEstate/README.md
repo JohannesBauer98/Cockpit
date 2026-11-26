@@ -7,6 +7,13 @@ and to property reports.
 
 ## Holding values and cash flow
 
+The directory, property details and charts load their calculations in the
+background. Returning to a recent view reuses its results for the same
+document revision, property and period. Editing the portfolio invalidates
+those results. Changing the holdings history period does not reload the
+directory. Instruments can time the independent work in the Cockpit
+**Real Estate Reports** signpost category.
+
 Enter an estimated or appraised whole-property value. On an owned property,
 confirm that it is debt-free or enter each actual loan and its latest
 statement balance. Movements after the balance date update outstanding
