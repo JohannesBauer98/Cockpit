@@ -85,12 +85,13 @@ PHONE_OVERVIEW = (
     'testOverviewRanksHoldingsByComparableValueAndRespectsPrivacy',
     'testOverviewOpensAllHoldingsAndOffersFirstAccount',
 )
+PHONE_TRANSACTION_LAUNCH = ('testGlobalRecordTransactionOpensFromRiskReportAndReturnsOnCancel',)
 PHONE_ANALYSIS = (
     'testPerformanceBenchmarkShowsSharedComparisonChart',
     'testRiskReportShowsSharedScatterAndDrawdown',
     'testPerformanceBreakdownsOpenIncomeAndSecurityDetails',
     'testTradeFiltersAndLinkedBookingsAfterClosingPosition',
-)
+) + PHONE_TRANSACTION_LAUNCH
 PHONE_LEDGER = (
     'testNewDepositAppearsInTheJournal',
     'testJournalDateRangeAppliesOnlyOnConfirmation',
@@ -104,7 +105,7 @@ PHONE_BOOKINGS = (
     'testDuplicateCashBookingAndReverseDelivery',
     'testForeignCurrencyTransferOpensBothLegsAndUndoRestoresThem',
     'testSecuritiesTransferLinksPortfoliosAndProtectsTheDestination',
-)
+) + PHONE_TRANSACTION_LAUNCH
 PHONE_CURRENCIES = ('testCurrencyHistoryAndConverterUseDownloadedRates',)
 PHONE_FRESHNESS = ('testMarketFreshnessShowsTheQuoteDateUsedForValuation',)
 PHONE_SECURITY_DISCOVERY = ('testOnlineSecuritySearchDefaultsToYahooAndKeepsSelectedProvider',)
@@ -187,7 +188,8 @@ PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/PhoneSearch.swift', f'{SHARED_APP}/AppPresentation/WorkbenchSearchIndex.swift'),
      ('testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts',)),
     ((f'{PHONE_UI}/AppShell/PhoneCSVExport.swift',), ('testJournalExportsSelectionAndDeletesSelectedRows',)),
-    ((f'{PHONE_UI}/AppShell/PhoneRootView.swift',), PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML),
+    ((f'{PHONE_UI}/AppShell/PhoneRootView.swift',),
+     PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_TRANSACTION_LAUNCH),
     ((f'{PHONE_UI}/AppShell/PhoneBackupPicker.swift', f'{PHONE_UI}/AppShell/PhoneDocuments.swift',
       f'{SHARED_APP}/AppSession/**', f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
      PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_PDF),
