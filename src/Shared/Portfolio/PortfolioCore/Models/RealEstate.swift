@@ -24,6 +24,8 @@ public enum RealEstateKind: String, Codable, Sendable, CaseIterable {
     default: false
     }
   }
+
+  public var isOperatingCashFlow: Bool { isCashFlow && self != .draw }
 }
 
 public struct RealEstateEntry: Codable, Sendable, Equatable, Identifiable {
@@ -109,12 +111,18 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
   public var debtFree: Bool
   public var note: String
   public var entries: [RealEstateEntry]
+  public var constructionCompletionDay: String?
+  public var handoverDay: String?
   public var sourceName: String?
   public var sourceSheets: [RealEstateSourceSheet]?
+  public var planningBaseline: RealEstatePlanningBaseline?
+  public var planningHistory: [RealEstatePlanningBaseline]?
+  public var planningClosedThrough: String?
 
   public init(id: UUID = UUID(), name: String, address: String = "", category: String = "",
     currency: String = "EUR", sharePercent: String = "100", status: RealEstateStatus = .owned,
-    debtFree: Bool = false, note: String = "", entries: [RealEstateEntry] = []
+    debtFree: Bool = false, note: String = "", entries: [RealEstateEntry] = [],
+    constructionCompletionDay: String? = nil
   ) {
     self.id = id
     self.name = name
@@ -126,6 +134,7 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
     self.debtFree = debtFree
     self.note = note
     self.entries = entries
+    self.constructionCompletionDay = constructionCompletionDay
   }
 
   public var fraction: Decimal { ((try? decimal(sharePercent)) ?? 0) / 100 }
@@ -153,13 +162,19 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
     }
   }
 
-  public func balance(for loan: RealEstateEntry, at day: String) -> Decimal? {
+  public func balance(for loan: RealEstateEntry, at day: String, in document: PortfolioDocument? = nil) -> Decimal? {
     guard loan.kind == .loan, !loan.planned, loan.day <= day else { return nil }
     let balances = confirmed(.balance, through: day).filter { $0.relatedID == loan.id }
     guard let balance = balances.last, let opening = balance.number("amount") else { return nil }
     let movements = entries.filter {
       $0.relatedID == loan.id && $0.kind.isDebtMovement && !$0.planned
         && $0.day > balance.day && $0.day <= day
+    }
+    if let document, !movements.allSatisfy({ movement in
+      guard let principal = movement.number("amount"), principal >= 0 else { return false }
+      return movement.hasCurrentLink(in: document, currency: currency)
+    }) {
+      return nil
     }
     let result = movements.reduce(opening) { total, entry in
       let principal = entry.number("amount") ?? 0
@@ -176,7 +191,7 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
   }
 
   public func cashFlow(from: String, through day: String, in document: PortfolioDocument) -> Decimal? {
-    let relevant = entries.filter { !$0.planned && $0.kind.isCashFlow && $0.day >= from && $0.day <= day }
+    let relevant = entries.filter { !$0.planned && $0.kind.isOperatingCashFlow && $0.day >= from && $0.day <= day }
     guard relevant.allSatisfy({ $0.hasCurrentLink(in: document, currency: currency) }) else { return nil }
     return relevant.compactMap(\.cashAmount).reduce(0, +) * fraction
   }

@@ -135,6 +135,7 @@ package struct MetricCard: View {
   package let symbol: String
   package var featured = false
   package var detailColor: Color = .secondary
+  package var valueColor: Color = .primary
   package var masksValue = true
   package var isLoading = false
 
@@ -156,6 +157,7 @@ package struct MetricCard: View {
           if masksValue { FinancialValue(value) } else { Text(value) }
         }
         .font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+        .foregroundStyle(valueColor)
         .minimumScaleFactor(0.60)
       }
       Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
@@ -181,7 +183,8 @@ package struct MetricCard: View {
 
   package init(
     title: String, value: String, detail: String, symbol: String, featured: Bool = false,
-    detailColor: Color = .secondary, masksValue: Bool = true, isLoading: Bool = false
+    detailColor: Color = .secondary, masksValue: Bool = true, isLoading: Bool = false,
+    valueColor: Color = .primary
   ) {
     self.title = title
     self.value = value
@@ -191,6 +194,7 @@ package struct MetricCard: View {
     self.detailColor = detailColor
     self.masksValue = masksValue
     self.isLoading = isLoading
+    self.valueColor = valueColor
   }
 }
 

@@ -16,6 +16,7 @@ package enum WorkbenchStyle {
   package static let teal = adaptive(light: (0.12, 0.40, 0.37), dark: (0.43, 0.76, 0.69))
   package static let gold = adaptive(light: (0.50, 0.34, 0.17), dark: (0.87, 0.69, 0.43))
   package static let blue = adaptive(light: (0.26, 0.40, 0.65), dark: (0.55, 0.69, 0.92))
+  package static let purple = adaptive(light: (0.49, 0.37, 0.59), dark: (0.75, 0.59, 0.85))
   package static let negative = adaptive(light: (0.70, 0.22, 0.24), dark: (1.0, 0.56, 0.55))
   package static let palette: [Color] = [teal, gold, blue, .mint, .indigo, .orange, .purple, .pink]
   package static let panel = adaptive(light: (1, 1, 1), dark: (0.135, 0.15, 0.16))
