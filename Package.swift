@@ -48,7 +48,11 @@ let featureTargets: [Target] = featureNames.map { name in
   let path = "\(featureRoot)/\(name)"
   let store = portableStores[name]
   let portable: [Target.Dependency] = store.map { [.byName(name: $0.target)] } ?? []
-  let imports: [Target.Dependency] = name == "Imports" ? ["AppSession"] : []
+  let imports: [Target.Dependency] = switch name {
+  case "Imports": ["AppSession"]
+  case "RealEstate": ["AppPresentation"]
+  default: []
+  }
   return .target(
     name: "Feature\(name)", dependencies: macAppDependencies + ["DesignSystem"] + portable + imports,
     path: path, exclude: recursiveDocumentation(path))

@@ -77,6 +77,13 @@ Before implementation, identify the applicable patterns and the expected user-vi
 
 ### macOS workbenches
 
+Put the workspace selector beside the Cockpit brand. Keep combined net worth
+and the securities workbench reachable from the property workspace. Use the
+same sidebar selection, panel, metric and form patterns for property records.
+Keep confirmed holding values separate from forecasts. Use FinancialContent
+for property charts and workbook cells and FinancialValue for row amounts.
+Keep reference dates and reporting currency visible on combined reports.
+
 When the main window first becomes active on launch, size it to the usable
 area of its display. Keep the standard window controls and allow manual
 resizing and full screen during the session.
