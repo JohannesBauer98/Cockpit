@@ -22,6 +22,7 @@ import SwiftUI
     let section: AppSection?
     var size: NSSize {
       if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
+      if id == "risk-return" { return NSSize(width: 1360, height: 1100) }
       let narrow = [
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
@@ -29,7 +30,7 @@ import SwiftUI
         "transactions-date-filter-narrow", "journal-toolbar-narrow",
         "overview-custom-narrow", "overview-table-narrow",
         "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
-        "performance-chart-controls-dark", "risk-chart-controls-dark",
+        "performance-chart-controls-dark", "risk-chart-controls-dark", "performance-securities-narrow",
         "trade-inspector-narrow", "plan-inline-narrow", "group-panels-narrow",
         "currency-converter-narrow",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
@@ -73,9 +74,11 @@ import SwiftUI
     scenes.append(Scene(id: "performance-chart-controls", section: .performance))
     scenes.append(Scene(id: "performance-income-controls", section: .performance))
     scenes.append(Scene(id: "performance-securities-controls", section: .performance))
+    scenes.append(Scene(id: "performance-securities-narrow", section: .performance))
     scenes.append(contentsOf: ["performance-income-loading", "performance-securities-loading"]
       .map { Scene(id: $0, section: .performance) })
     scenes.append(Scene(id: "risk-chart-controls-dark", section: .performance))
+    scenes.append(Scene(id: "risk-return", section: .performance))
     scenes.append(Scene(id: "benchmark-chart-controls", section: .performance))
     scenes.append(Scene(id: "payments-chart-controls-dark", section: .payments))
     scenes.append(Scene(id: "payments-chart-loading", section: .payments))
@@ -359,6 +362,10 @@ import SwiftUI
         document.chartProfiles = [ChartProfileDraft.create(
           .performance, name: "Benchmark", id: "screenshot-performance-profile")]
       }
+      if scene.id == "performance-securities-narrow", !document.securities.isEmpty {
+        document.securities[0].name = "Cockpit Example Global Equity UCITS ETF USD Accumulating"
+        document.securities[0].ticker = "EXEQ"
+      }
       if scene.id.hasPrefix("chart-profiles") {
         var comparison = ChartProfileDraft.create(
           .performance, name: "Benchmark", id: "screenshot-chart-profile")
@@ -562,13 +569,14 @@ import SwiftUI
       let sidebar = SidebarPreferences(initial: sidebarLayout(for: scene.id))
       let bookingDateRange: ClosedRange<Date>? = scene.id.hasPrefix("transactions-date-filter")
         ? WorkbenchFormat.day("2025-01-01")!...WorkbenchFormat.day("2025-12-31")! : nil
-      let bookingScope: BookingJournalScope = scene.id == "transactions-scope"
+      let bookingScope: BookingJournalScope = ["transactions-scope", "journal-toolbar-narrow"].contains(scene.id)
         ? document.accounts.first.map { .owner(.account($0.id)) } ?? .all : .all
       let performanceTab: AnalysisTab = switch scene.id {
-      case "risk-chart-controls-dark": .risk
+      case "risk-chart-controls-dark", "risk-return": .risk
       case "benchmark-chart-controls": .benchmark
       case "performance-income-controls", "performance-income-loading": .income
-      case "performance-securities-controls", "performance-securities-loading": .securities
+      case "performance-securities-controls", "performance-securities-loading",
+        "performance-securities-narrow": .securities
       default: .returns
       }
       let ledgerDetail: LedgerDetailTarget? =

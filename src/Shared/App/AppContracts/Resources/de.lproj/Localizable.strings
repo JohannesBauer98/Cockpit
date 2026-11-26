@@ -1188,6 +1188,7 @@
 "Search Term" = "Suchbegriff";
 "Search Cockpit (⌘K)" = "In Cockpit suchen (⌘K)";
 "Search Cockpit" = "In Cockpit suchen";
+"Search and manage transactions across accounts and portfolios." = "Buchungen aus Konten und Depots suchen und verwalten.";
 "Search by name or coin ID. A CoinGecko demo key is optional." = "Suche nach Name oder Coin-ID. Ein CoinGecko-Demo-Schlüssel ist optional.";
 "Search catalogs from different data providers." = "Suche in den Katalogen verschiedener Datenanbieter.";
 "Search for a name, ticker or transaction note." = "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.";
