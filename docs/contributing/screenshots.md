@@ -32,7 +32,8 @@ Use `security-selection` on Mac and iPhone for the selection action bar. On Mac,
 `security-selection-narrow` cover several rows, Dark appearance, and reduced width.
 
 Use `journal-toolbar`, `journal-toolbar-narrow`, and `journal-toolbar-dark`
-for the Mac journal's search, filters, export menu, and row actions.
+for the Mac journal's title, subtitle, result count, filters, and actions.
+The narrow scene selects an account so both header actions are visible.
 Use `transactions-scope` for the grouped account selector and the active
 filter row. Use `transactions-date-filter` on both platforms for a journal
 with a custom range and the reset action. On Mac,
@@ -110,6 +111,11 @@ On Mac, `currency-converter-dark`, `currency-converter-narrow` and
 Use `performance-chart-controls`, `performance-income-controls`,
 `performance-securities-controls`, `risk-chart-controls-dark`, and
 `benchmark-chart-controls` to review the Mac scope and period placement.
+Use `performance-securities-narrow` to review a long security name, its symbol
+tile and the numeric columns in the Mac Security Performance table.
+Use `risk-return` on Mac and iPhone to review the data series below the
+chart and the Record Transaction plus outside the Overview. On iPhone,
+`risk-return-dark` covers the same route in Dark appearance.
 
 Use `securities-holdings-loading`, `payments-chart-loading`,
 `payments-matrix-loading`, `performance-securities-loading`, `trades-loading`
