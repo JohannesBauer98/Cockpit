@@ -30,7 +30,7 @@ import SwiftUI
         "overview-custom-narrow", "overview-table-narrow",
         "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
         "performance-chart-controls-dark", "risk-chart-controls-dark",
-        "trade-inspector-narrow", "plan-inline-narrow",
+        "trade-inspector-narrow", "plan-inline-narrow", "group-panels-narrow",
         "currency-converter-narrow",
         "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
@@ -67,6 +67,7 @@ import SwiftUI
     scenes.append(Scene(id: "overview-custom-narrow", section: .overview))
     scenes.append(Scene(id: "overview-table-narrow", section: .overview))
     scenes.append(Scene(id: "overview-loading", section: .overview))
+    scenes.append(Scene(id: "portfolio-updating", section: .overview))
     scenes.append(Scene(id: "performance-chart-controls-loading", section: .performance))
     scenes.append(Scene(id: "performance-chart-controls-dark", section: .performance))
     scenes.append(Scene(id: "performance-chart-controls", section: .performance))
@@ -91,6 +92,8 @@ import SwiftUI
     scenes.append(contentsOf: ["account-balance-chart-loading", "accounts-loading", "portfolio-detail-loading"]
       .map { Scene(id: $0, section: .accounts) })
     scenes.append(Scene(id: "group-report-loading", section: .groups))
+    scenes.append(contentsOf: ["group-panels", "group-panels-narrow", "group-panels-dark"]
+      .map { Scene(id: $0, section: .groups) })
     scenes.append(Scene(id: "currency-history-loading", section: .currencies))
     scenes.append(Scene(id: "securities-holdings-loading", section: .securities))
     scenes.append(Scene(id: "security-detail-loading", section: .securities))
@@ -116,7 +119,8 @@ import SwiftUI
       Scene(id: $0, section: .groups)
     })
     scenes.append(contentsOf: ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark", "allocation-comparison-loading",
-       "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive"].map {
+       "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive",
+       "allocation-comparison-unassigned"].map {
       Scene(id: $0, section: .allocation)
     })
     scenes.append(contentsOf: ["portfolio-detail", "portfolio-positions", "portfolio-positions-dark", "portfolio-positions-privacy",
@@ -130,7 +134,8 @@ import SwiftUI
       Scene(id: $0, section: .payments)
     })
     scenes.append(contentsOf: ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
-       "classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].map {
+       "classification-editor-accounts", "classification-editor-inactive", "classification-editor-all",
+       "classification-editor-reorder", "classification-editor-saving", "classification-editor-main"].map {
       Scene(id: $0, section: .allocation)
     })
     scenes.append(contentsOf: ["classification-picker", "classification-picker-dark"].map {
@@ -431,6 +436,15 @@ import SwiftUI
             Classification(id: "screenshot-accounts", name: L10n.text("Accounts"), weight: "3000",
               assignments: document.accounts.map { ClassificationAssignment(vehicleId: $0.id, weight: "10000") }),
           ]))]
+        if scene.id == "classification-editor-reorder" {
+          document.taxonomies[0].root.children[0].children = [
+            Classification(id: "screenshot-subcategory", name: L10n.text("Category") + " 1", weight: "5000"),
+            Classification(id: "screenshot-second-subcategory", name: L10n.text("Category") + " 2", weight: "5000"),
+          ]
+        } else if scene.id == "classification-editor-main" {
+          document.taxonomies[0].root = document.taxonomies[0].root.children[0]
+          document.taxonomies[0].root.weight = "10000"
+        }
       }
       if scene.id.hasPrefix("allocation-comparison") {
         // Include zero-value categories and enough rows to catch clipped table footers.
@@ -442,6 +456,11 @@ import SwiftUI
           document.taxonomies[0].root.children[1].weight = "2000"
         } else if scene.id == "allocation-comparison-excessive" {
           document.taxonomies[0].root.children[1].weight = "4000"
+        } else if scene.id == "allocation-comparison-unassigned" {
+          for index in document.taxonomies[0].root.children[0].assignments.indices {
+            document.taxonomies[0].root.children[0].assignments[index].weight = "9000"
+          }
+          document.taxonomies[0].root.children[1].assignments.removeAll()
         }
       }
       if scene.section == .groups, document.portfolioGroups?.isEmpty != false {
@@ -591,7 +610,8 @@ import SwiftUI
         screenshotBookingScope: bookingScope,
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
           ? WorkbenchFormat.day("2026-11-13") : nil,
-        screenshotSecuritiesHoldings: scene.id == "securities-holdings-loading")
+        screenshotSecuritiesHoldings: scene.id == "securities-holdings-loading",
+        previewWritePhase: scene.id == "portfolio-updating" ? .saving : nil)
         .overlay {
           if scene.id.hasPrefix("chart-profiles") {
             Color.black.opacity(0.18)
@@ -715,15 +735,16 @@ import SwiftUI
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
           if scene.id.hasPrefix("classification-") {
+            let securitiesSelected = ["classification-editor-assignments", "classification-editor-reorder"].contains(scene.id)
             Color.black.opacity(0.18)
             TaxonomySheet(
               row: document.taxonomies.first, model: model,
-              selectedCategory: scene.id == "classification-editor-assignments" ? "screenshot-securities"
+              selectedCategory: securitiesSelected ? "screenshot-securities"
                 : ["classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].contains(scene.id)
                   ? "screenshot-accounts" : nil,
               assignmentVisibility: scene.id == "classification-editor-inactive" ? .inactive
                 : scene.id == "classification-editor-all" || scene.id.hasPrefix("classification-picker") ? .all : .active,
-              onSave: { _ in })
+              previewsSaving: scene.id == "classification-editor-saving", onSave: { _ in })
               .environment(\.hidesFinancialValues, scene.id == "classification-editor-privacy")
               .clipShape(RoundedRectangle(cornerRadius: 18))
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
@@ -751,6 +772,7 @@ import SwiftUI
         }
         .environment(\.colorScheme, scene.id.hasSuffix("-dark") ? .dark : .light)
         .environment(\.previewsReportLoading, scene.id.hasSuffix("-loading"))
+        .environment(\.previewsExpandedUnassignedPositions, scene.id == "allocation-comparison-unassigned")
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
       // Match the live window's proposed viewport; safe-area guide footers must not

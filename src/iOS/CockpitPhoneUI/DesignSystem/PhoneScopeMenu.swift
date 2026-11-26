@@ -5,7 +5,9 @@ import PortfolioCore
 import SwiftUI
 
 /// The journal and reports use different scope types but present the same searchable picker.
-struct PhoneScopeMenu<Scope: Equatable>: View {
+struct PhoneScopeMenu<Scope: Equatable, Trigger: View>: View {
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.phonePreviewSheet) private var previewSheet
   let document: PortfolioDocument
   let all: Scope
   let allTitle: String
@@ -17,7 +19,8 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
   let includesPortfolio: (Portfolio) -> Bool
   let select: (Scope) -> Void
   var portfolioSection: String = L10n.text("Portfolios")
-  var fieldSymbol: String? = nil
+  var showsGlassPicker = false
+  @ViewBuilder let label: (String) -> Trigger
   @State private var showing = false
   @State private var search = ""
 
@@ -27,12 +30,14 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
     let scope: Scope
   }
 
-  private var sections: [(String, [Choice])] {
-    [(L10n.text("Accounts"), choices(document.accounts.filter(includesAccount).map {
+  private typealias ScopeSection = (title: String, symbol: String, choices: [Choice])
+
+  private var sections: [ScopeSection] {
+    [(L10n.text("Accounts"), "banknote", choices(document.accounts.filter(includesAccount).map {
       Choice(id: $0.id, name: assetStatusLabel($0.name, retired: $0.retired), scope: account($0.id))
-    })), (portfolioSection, choices(document.portfolios.filter(includesPortfolio).map {
+    })), (portfolioSection, "briefcase", choices(document.portfolios.filter(includesPortfolio).map {
       Choice(id: $0.id, name: assetStatusLabel($0.name, retired: $0.retired), scope: portfolio($0.id))
-    })), (L10n.text("Account Groups"), choices((document.portfolioGroups ?? []).map {
+    })), (L10n.text("Account Groups"), "square.stack.3d.up", choices((document.portfolioGroups ?? []).map {
       Choice(id: $0.id, name: $0.name, scope: group($0.id))
     }))]
   }
@@ -51,7 +56,7 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
   }
 
   private var title: String {
-    sections.lazy.flatMap { $0.1 }.first { $0.scope == selection }?.name ?? allTitle
+    sections.lazy.flatMap { $0.choices }.first { $0.scope == selection }?.name ?? allTitle
   }
 
   var body: some View {
@@ -59,49 +64,109 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
       search = ""
       showing = true
     } label: {
-      if let fieldSymbol {
-        SelectionFieldLabel(title: title, symbol: fieldSymbol, active: selection != all, wraps: true)
-      } else {
-        PhoneCompactLabel(title: title, symbol: "scope", menuChevron: true)
-      }
+      label(title)
     }
     .buttonStyle(.plain)
     .accessibilityLabel(title)
     .sheet(isPresented: $showing) {
-      NavigationStack {
-        let query = WorkbenchFormat.trimmed(search)
-        let matching = sections.map { name, options in
-          (name, options.filter { query.isEmpty || $0.name.localizedStandardContains(query) })
-        }
-        let showsAll = query.isEmpty || allTitle.localizedStandardContains(query)
-        VStack(spacing: 0) {
-          PhoneSearchField(title: L10n.text("Search"), prompt: L10n.text("Search"), text: $search)
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            .accessibilityIdentifier("phone.scope.search")
-          List {
-            if showsAll { choice(allTitle, all) }
-            ForEach(matching.indices, id: \.self) { index in
-              if !matching[index].1.isEmpty {
-                Section(matching[index].0) {
-                  ForEach(matching[index].1) { item in choice(item.name, item.scope) }
-                }
-              }
-            }
-            if !showsAll && matching.allSatisfy({ $0.1.isEmpty }) {
-              Text(L10n.text("No results")).foregroundStyle(.secondary)
+      if showsGlassPicker {
+        glassPicker
+          #if os(iOS)
+          .presentationDetents([.fraction(0.62), .large])
+          .presentationDragIndicator(.visible)
+          #endif
+      } else {
+        standardPicker
+      }
+    }
+    .onAppear {
+      if showsGlassPicker && previewSheet == .allocationScope { showing = true }
+    }
+  }
+
+  private var filteredSections: [ScopeSection] {
+    let query = WorkbenchFormat.trimmed(search)
+    return sections.compactMap { section in
+      let matches = section.choices.filter { query.isEmpty || $0.name.localizedStandardContains(query) }
+      return matches.isEmpty ? nil : (section.title, section.symbol, matches)
+    }
+  }
+
+  private var showsAll: Bool {
+    let query = WorkbenchFormat.trimmed(search)
+    return query.isEmpty || allTitle.localizedStandardContains(query)
+  }
+
+  private var searchField: some View {
+    PhoneSearchField(title: L10n.text("Search"), prompt: L10n.text("Search"), text: $search,
+      rounded: showsGlassPicker)
+      .padding(.horizontal, 16).padding(.vertical, 4)
+      .accessibilityIdentifier("phone.scope.search")
+  }
+
+  private var standardPicker: some View {
+    NavigationStack {
+      let matching = filteredSections
+      VStack(spacing: 0) {
+        searchField
+        List {
+          if showsAll { choice(allTitle, all) }
+          ForEach(matching.indices, id: \.self) { index in
+            Section(matching[index].title) {
+              ForEach(matching[index].choices) { item in choice(item.name, item.scope) }
             }
           }
-          .scrollDismissesKeyboard(.interactively)
+          if !showsAll && matching.isEmpty { noResults }
         }
-        .navigationTitle(L10n.text("Select Scope"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-          ToolbarItem(placement: .cancellationAction) {
-            Button(L10n.text("Cancel")) { showing = false }
-          }
+        .scrollDismissesKeyboard(.interactively)
+      }
+      .navigationTitle(L10n.text("Select Scope"))
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(L10n.text("Cancel")) { showing = false }
         }
       }
     }
+  }
+
+  private var glassPicker: some View {
+    let matching = filteredSections
+    return VStack(spacing: 4) {
+      PhoneSheetHeader(title: L10n.text("Select Scope"), actionTitle: L10n.text("Cancel")) { showing = false }
+      searchField
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
+          if showsAll {
+            PhoneCard { glassChoice(allTitle, all, symbol: "scope") }
+          }
+          ForEach(matching.indices, id: \.self) { index in
+            let section = matching[index]
+            VStack(alignment: .leading, spacing: 6) {
+              Text(section.title).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 6)
+              PhoneCard {
+                ForEach(section.choices) { item in
+                  glassChoice(item.name, item.scope, symbol: section.symbol)
+                  if item.id != section.choices.last?.id {
+                    Divider().padding(.leading, 38)
+                  }
+                }
+              }
+            }
+          }
+          if !showsAll && matching.isEmpty { noResults }
+        }
+        .padding(.horizontal, 16).padding(.bottom, 16)
+      }
+      .scrollDismissesKeyboard(.interactively)
+    }
+    .background(PhoneTheme.canvas(scheme))
+  }
+
+  private var noResults: some View {
+    Text(L10n.text("No results")).foregroundStyle(.secondary)
   }
 
   private func choice(_ title: String, _ scope: Scope) -> some View {
@@ -110,19 +175,49 @@ struct PhoneScopeMenu<Scope: Equatable>: View {
       else { Text(title) }
     }.accessibilityAddTraits(selection == scope ? .isSelected : [])
   }
+
+  private func glassChoice(_ title: String, _ scope: Scope, symbol: String) -> some View {
+    let selected = selection == scope
+    let accent = PhoneTheme.accent(scheme)
+    return Button { select(scope); showing = false } label: {
+      HStack(spacing: 10) {
+        Image(systemName: symbol).foregroundStyle(accent).accessibilityHidden(true)
+        Text(title).font(.subheadline.weight(selected ? .semibold : .medium))
+          .fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 0)
+        if selected {
+          Image(systemName: "checkmark").foregroundStyle(accent).accessibilityHidden(true)
+        }
+      }
+      .padding(.vertical, 3)
+      .phoneControlRow()
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(selected ? .isSelected : [])
+    .background {
+      if selected {
+        RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner).fill(accent.opacity(0.09))
+          .allowsHitTesting(false)
+      }
+    }
+  }
 }
 
 struct PhoneReportScopeMenu: View {
+  enum Appearance {
+    case field, glass(compact: Bool), toolbar, setting
+  }
+
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.colorScheme) private var scheme
   let document: PortfolioDocument
   @Binding var selection: ReportScopeSelection
+  var appearance = Appearance.field
 
-  private var hiddenSelection: Bool {
-    switch selection {
-    case .account(let id): !visibility.accounts(in: document).contains { $0.id == id }
-    case .portfolio(let id): !visibility.portfolios(in: document).contains { $0.id == id }
-    case .client, .group: false
-    }
+  private var hasGlassPicker: Bool {
+    if case .toolbar = appearance { return true }
+    return false
   }
 
   var body: some View {
@@ -132,38 +227,90 @@ struct PhoneReportScopeMenu: View {
       group: ReportScopeSelection.group, includesAccount: { visibility.includes(retired: $0.retired) },
       includesPortfolio: { visibility.includes(retired: $0.retired) },
       select: { selection = $0 },
-      portfolioSection: L10n.text("Portfolios with Reference Accounts"),
-      fieldSymbol: "square.grid.2x2")
-      .onChange(of: hiddenSelection, initial: true) { _, hidden in
-        if hidden { selection = .client }
+      portfolioSection: L10n.text("Portfolios with Reference Accounts"), showsGlassPicker: hasGlassPicker) { title in
+        switch appearance {
+        case .field:
+          SelectionFieldLabel(title: title, symbol: "square.grid.2x2", active: selection != .client, wraps: true)
+        case .glass(let compact):
+          PhoneCompactLabel(title: title, symbol: "scope", compact: compact, menuChevron: true)
+        case .toolbar:
+          toolbarLabel(title)
+        case .setting:
+          PhoneChoiceLabel(title: title)
+        }
       }
+  }
+
+  private func toolbarLabel(_ title: String) -> some View {
+    HStack(spacing: 10) {
+      Image(systemName: "square.grid.2x2")
+        .foregroundStyle(PhoneTheme.accent(scheme)).accessibilityHidden(true)
+      Text(title).fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+      Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary).accessibilityHidden(true)
+    }
+    .padding(.horizontal, 12).padding(.vertical, 3)
+    .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
+    .contentShape(Rectangle())
   }
 }
 
-/// Report scope stays above chart and table controls so it is easy to find on each report.
-struct PhoneReportScopeControls: View {
+struct PhoneReportScopeCaption: View {
   @EnvironmentObject private var model: PhoneModel
-  var accessibilityID = "phone.analysis.scope"
-  let openSettings: () -> Void
 
   var body: some View {
-    PhoneControlGroup {
-      PhoneReportScopeMenu(document: model.document, selection: $model.reportScopeSelection)
-        .accessibilityIdentifier(accessibilityID)
-      PhoneChartReportSettingsButton(action: openSettings)
-        .accessibilityIdentifier("phone.analysis.settings")
+    if let title = model.activeReportScopeTitle {
+      Text(title).font(.footnote).foregroundStyle(.secondary)
     }
   }
 }
 
+/// Keep the scope picker and settings together on reports with a direct scope control.
+struct PhoneReportScopeControls: View {
+  @EnvironmentObject private var model: PhoneModel
+  var accessibilityID = "phone.analysis.scope"
+  var appearance = PhoneReportScopeMenu.Appearance.field
+  let openSettings: () -> Void
+
+  var body: some View {
+    if case .toolbar = appearance {
+      PhoneGlassControlPair {
+        scopeMenu
+      } trailing: {
+        settingsButton(grouped: true)
+      }
+    } else {
+      PhoneControlGroup {
+        scopeMenu
+        settingsButton(grouped: false)
+      }
+    }
+  }
+
+  private var scopeMenu: some View {
+    PhoneReportScopeMenu(document: model.document, selection: $model.reportScopeSelection,
+      appearance: appearance).accessibilityIdentifier(accessibilityID)
+  }
+
+  private func settingsButton(grouped: Bool) -> some View {
+    PhoneChartReportSettingsButton(grouped: grouped, action: openSettings)
+      .accessibilityIdentifier("phone.analysis.settings")
+  }
+}
+
 struct PhoneChartReportSettingsButton: View {
+  var grouped = false
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
-      ChartControlLabel(L10n.text("Report settings"), symbol: "gearshape", iconOnly: true)
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
+      if grouped {
+        PhoneCompactLabel(title: L10n.text("Report settings"), symbol: "gearshape", iconOnly: true,
+          usesGlass: false)
+      } else {
+        ChartControlLabel(L10n.text("Report settings"), symbol: "gearshape", iconOnly: true)
+      }
     }
     .buttonStyle(.plain)
     .accessibilityLabel(L10n.text("Report settings"))

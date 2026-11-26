@@ -32,9 +32,11 @@ struct PhoneAllocation: View {
     let id: String
   }
   var body: some View {
-    PhoneReportScopeControls(accessibilityID: "phone.allocation.scope") { push(.reportSettings) }
+    PhoneReportScopeControls(accessibilityID: "phone.allocation.scope", appearance: .toolbar) {
+      push(.reportSettings)
+    }
     PhoneSegmentedControl(title: L10n.text("View"), options: [false, true],
-      selection: $showsClassifications) { L10n.text($0 ? "Classifications" : "Market Values") }
+      selection: $showsClassifications, subdued: true) { L10n.text($0 ? "Classifications" : "Market Values") }
       .accessibilityIdentifier("phone.allocation.presentation")
     if showsClassifications {
       classifications
@@ -46,12 +48,11 @@ struct PhoneAllocation: View {
     } else if model.reporting || previewsReportLoading {
       PhoneMetricPair(first: PhoneMetric(title: L10n.text("Securities"), value: "", isLoading: true),
         second: PhoneMetric(title: L10n.text("Cash"), value: "", isLoading: true))
-      PhoneSection(L10n.text("Market Value Distribution")) {
-        PhoneCard {
-          LoadingChartRing(height: 224).padding(12)
-            .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
-          PhoneLoadingRows(count: 6)
-        }
+      PhoneCard {
+        marketHeader(canSort: false)
+        LoadingChartRing(height: 224).padding(12)
+          .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+        PhoneLoadingRows(count: 6)
       }
     } else { PhoneReportState() }
   }
@@ -62,41 +63,48 @@ struct PhoneAllocation: View {
     options.from = options.date
     let query = current.map { ClassificationQuery(stamp: model.stamp, scope: model.reportScopeSelection,
       options: options, id: $0.id) }
-    return VStack(alignment: .leading, spacing: 14) {
+    return VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       if let current {
         let result: Result<TaxonomyAllocation, Error>? = previewsReportLoading ? nil : model.isPreview
           ? query.map { key in Result { try Self.evaluateClassification(key, document: model.document) } }
           : completed == query ? evaluated : nil
         let allocation = result.flatMap { try? $0.get() }
         PhoneCard {
-          PhoneControlGroup {
-            Menu {
-              ForEach(model.document.taxonomies) { option in
-                Button { taxonomy = option.id } label: {
-                  if current.id == option.id { Label(option.name, systemImage: "checkmark") }
-                  else { Text(option.name) }
-                }
+          VStack(alignment: .leading, spacing: 8) {
+            let title = L10n.text(showsTargetDistribution ? "Desired Distribution" : "Current Distribution")
+            ViewThatFits(in: .horizontal) {
+              HStack(spacing: 10) {
+                PhonePanelHeading(title: title).fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                classificationPicker(current).fixedSize(horizontal: true, vertical: false)
               }
-            } label: {
-              VStack(alignment: .leading, spacing: 3) {
-                Text(L10n.text("Classification")).font(.caption).foregroundStyle(.secondary)
-                HStack(spacing: 6) {
-                  Text(current.name).fixedSize(horizontal: false, vertical: true)
-                  Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
-                }.foregroundStyle(WorkbenchStyle.teal)
-              }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+              VStack(alignment: .leading, spacing: 0) {
+                PhonePanelHeading(title: title)
+                classificationPicker(current)
+              }
             }
-            .accessibilityLabel(L10n.text("Classification")).accessibilityValue(current.name)
-            .accessibilityIdentifier("phone.allocation.classification")
-            Button { push(.taxonomyEditor(current.id)) } label: {
-              ChartControlLabel(L10n.text("Edit Classification"), symbol: "pencil", iconOnly: true)
+            PhoneSegmentedControl(title: L10n.text("Distribution"), options: [false, true],
+              selection: $showsTargetDistribution, subdued: true) {
+              L10n.text($0 ? "Target" : "Actual", key: $0 ? "allocation.target" : "allocation.actual")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L10n.text("Edit Classification"))
-          }.padding(13)
-          Divider().padding(.horizontal, 13)
-          DisclosureGroup(L10n.text("Categories and Assignments")) {
+            .frame(maxWidth: 220)
+            .accessibilityIdentifier("phone.allocation.distribution-mode")
+            if result == nil || allocation != nil {
+              TaxonomyDistributionChart(allocation: allocation, taxonomy: current, isTarget: showsTargetDistribution,
+                compact: true)
+                .id(showsTargetDistribution)
+                .accessibilityIdentifier("phone.allocation.distribution-chart")
+            } else if case .failure(let error) = result {
+              DataWarnings(title: L10n.text("Could Not Calculate Allocation"), messages: [error.localizedDescription])
+            }
+          }.padding(.horizontal, 13).padding(.vertical, 8)
+        }
+        PhoneCard {
+          PhoneRowLink(title: L10n.text("Edit Classification"), symbol: "pencil") {
+            push(.taxonomyEditor(current.id))
+          }
+          Divider().padding(.leading, 54)
+          DisclosureGroup {
             let names = ledgerNames(model.document)
             let invisible = visibility.hiddenSecurityIDs(in: model.document)
               .union(visibility.hiddenPortfolioIDs(in: model.document))
@@ -108,24 +116,9 @@ struct PhoneAllocation: View {
                   value: WorkbenchFormat.percent(percent), sensitive: false).padding(.leading, CGFloat(min(5, depth + 1)) * 8)
               }
             }
-          }.padding(13)
-        }
-        PhoneCard {
-          VStack(alignment: .leading, spacing: 10) {
-            PhonePanelHeading(title: L10n.text("Distribution"))
-            PhoneSegmentedControl(title: L10n.text("Distribution"), options: [false, true],
-              selection: $showsTargetDistribution) {
-              L10n.text($0 ? "Target" : "Actual", key: $0 ? "allocation.target" : "allocation.actual")
-            }.accessibilityIdentifier("phone.allocation.distribution-mode")
-            if result == nil || allocation != nil {
-              TaxonomyDistributionChart(allocation: allocation, taxonomy: current, isTarget: showsTargetDistribution,
-                compact: true)
-                .id(showsTargetDistribution)
-                .accessibilityIdentifier("phone.allocation.distribution-chart")
-            } else if case .failure(let error) = result {
-              DataWarnings(title: L10n.text("Could Not Calculate Allocation"), messages: [error.localizedDescription])
-            }
-          }.padding(13)
+          } label: {
+            PhoneRow(title: L10n.text("Categories and Assignments"), symbol: "square.stack.3d.up")
+          }.padding(.trailing, 13)
         }
         if case .success(let allocation) = result {
           PhoneCard {
@@ -183,6 +176,21 @@ struct PhoneAllocation: View {
     }
   }
 
+  private func classificationPicker(_ current: Taxonomy) -> some View {
+    Menu {
+      ForEach(model.document.taxonomies) { option in
+        Button { taxonomy = option.id } label: {
+          if current.id == option.id { Label(option.name, systemImage: "checkmark") }
+          else { Text(option.name) }
+        }
+      }
+    } label: {
+      PhoneChoiceLabel(title: current.name, font: .subheadline)
+    }
+    .accessibilityLabel(L10n.text("Classification")).accessibilityValue(current.name)
+    .accessibilityIdentifier("phone.allocation.classification")
+  }
+
   nonisolated private static func evaluateClassification(_ query: ClassificationQuery,
                                                           document: PortfolioDocument) throws -> TaxonomyAllocation {
     let context = try query.scope.prepare(in: document, options: query.options)
@@ -221,42 +229,66 @@ struct PhoneAllocation: View {
         ? comparison == .orderedDescending : comparison == .orderedAscending
     }
 
-    return PhoneSection(L10n.text("Market Value Distribution")) {
-      PhoneCard {
-        if currencies.count > 1 {
-          Picker(L10n.text("Quote currency"), selection: Binding(get: { selected }, set: { currency = $0 })) {
-            ForEach(currencies, id: \.self) { Text($0).tag($0) }
-          }.padding(13)
-        }
-        if !rows.isEmpty {
-          Menu {
-            Picker(L10n.text("Sort by"), selection: Binding(get: { effectiveSort }, set: { sort = $0 })) {
-              ForEach(hidden ? [MarketSort.security] : MarketSort.allCases) {
-                Text(L10n.text($0.rawValue)).tag($0)
-              }
-            }
-            Toggle(L10n.text("Ascending"), isOn: $ascending)
-          } label: {
-            PhoneCompactLabel(title: L10n.text("Sort by"), symbol: "arrow.up.arrow.down", menuChevron: true)
-          }.padding(12).accessibilityIdentifier("phone.allocation.sort").disabled(hidden)
-        }
-        if rows.isEmpty {
-          EmptyPanel(L10n.text("No Valued Holdings"),
-            L10n.text("This allocation requires securities with a positive market value."), symbol: "chart.pie")
-        } else {
-          AllocationRingChart(slices: remaining > 0 ? slices + [other] : slices, currency: selected,
-            title: L10n.text("Donut chart of market value allocation"), totalLabel: L10n.text("Total Market Value"),
-            height: 224, emphasizesTotal: true).padding(12)
-        }
-        ForEach(visibleRows, id: \.key) { row in
-          Button { push(.security(row.key)) } label: {
-            let percentage = NSDecimalNumber(decimal: row.value / total * 100).doubleValue
-            PhoneRow(title: names[row.key] ?? row.key,
-              detail: hidden ? nil : WorkbenchFormat.percent(percentage),
-              value: row.value.formatted(.currency(code: selected).locale(WorkbenchFormat.locale)), next: true)
-          }.buttonStyle(.plain)
-        }
+    return PhoneCard {
+      marketHeader(canSort: !rows.isEmpty)
+      if currencies.count > 1 {
+        Picker(L10n.text("Quote currency"), selection: Binding(get: { selected }, set: { currency = $0 })) {
+          ForEach(currencies, id: \.self) { Text($0).tag($0) }
+        }.phoneControlRow()
+      }
+      if rows.isEmpty {
+        EmptyPanel(L10n.text("No Valued Holdings"),
+          L10n.text("This allocation requires securities with a positive market value."), symbol: "chart.pie")
+      } else {
+        AllocationRingChart(slices: remaining > 0 ? slices + [other] : slices, currency: selected,
+          title: L10n.text("Donut chart of market value allocation"), totalLabel: L10n.text("Total Market Value"),
+          height: 224, emphasizesTotal: true).padding(12)
+      }
+      ForEach(visibleRows, id: \.key) { row in
+        Button { push(.security(row.key)) } label: {
+          let percentage = NSDecimalNumber(decimal: row.value / total * 100).doubleValue
+          PhoneRow(title: names[row.key] ?? row.key,
+            detail: hidden ? nil : WorkbenchFormat.percent(percentage),
+            value: row.value.formatted(.currency(code: selected).locale(WorkbenchFormat.locale)), next: true)
+        }.buttonStyle(.plain)
       }
     }
+  }
+
+  private func marketHeader(canSort: Bool) -> some View {
+    let title = L10n.text("Market Value Distribution")
+    return Group {
+      if canSort {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) {
+            PhonePanelHeading(title: title).fixedSize(horizontal: true, vertical: false)
+            Spacer(minLength: 0)
+            marketSortMenu.fixedSize(horizontal: true, vertical: false)
+          }
+          VStack(alignment: .leading, spacing: 6) {
+            PhonePanelHeading(title: title)
+            marketSortMenu
+          }
+        }
+      } else {
+        PhonePanelHeading(title: title)
+      }
+    }.padding(.horizontal, 13).padding(.top, 6)
+  }
+
+  private var marketSortMenu: some View {
+    Menu {
+      Picker(L10n.text("Sort by"), selection: Binding(get: { hidden ? .security : sort }, set: { sort = $0 })) {
+        ForEach(hidden ? [MarketSort.security] : MarketSort.allCases) {
+          Text(L10n.text($0.rawValue)).tag($0)
+        }
+      }
+      Toggle(L10n.text("Ascending"), isOn: $ascending)
+    } label: {
+      PhoneCompactLabel(title: L10n.text("Sort by"), symbol: "arrow.up.arrow.down",
+        compact: true, menuChevron: true)
+    }
+    .accessibilityIdentifier("phone.allocation.sort")
+    .disabled(hidden)
   }
 }

@@ -77,14 +77,23 @@ import PortfolioPersistence
   try expect(session.activeDatabaseURL?.resolvingSymlinksInPath() == source.resolvingSymlinksInPath()
     && session.recentPortfolios.first?.linkedBookmark != nil, "The selected file is the linked document")
   let local = Account(id: "local", name: "Local", currency: "EUR")
-  try expect(session.updateDocument { $0.accounts.append(local) }, "Save in the linked workspace")
+  let localSaved = await session.updateDocumentInBackground("Save in linked workspace") { $0.accounts.append(local) }
+  try expect(localSaved, "Save in the linked workspace")
+  let renamed = await session.updateDocumentInBackground("Rename linked account") { $0.accounts[0].name = "New local name" }
+  try expect(renamed, "A local save can follow a pending linked write")
   try await waitForStatus("Saved to linked file")
   try expect(try savedIDs() == ["local"], "A save replaces the selected file with a complete SQLite snapshot")
+  try expect(try PortfolioStore.readBackup(source).document.accounts.first?.name == "New local name"
+    && session.portfolioWritePhase == nil, "The last local revision reaches the linked file and clears its progress status")
 
-  session.undo()
+  await session.moveHistoryInBackground(redo: false)
+  try await waitForStatus("Saved to linked file")
+  try expect(try PortfolioStore.readBackup(source).document.accounts.first?.name == "Local",
+    "Undo restores the previous linked revision")
+  await session.moveHistoryInBackground(redo: false)
   try await waitForStatus("Saved to linked file")
   try expect(try savedIDs().isEmpty, "Undo is also written to the linked file")
-  session.redo()
+  await session.moveHistoryInBackground(redo: true)
   try await waitForStatus("Saved to linked file")
   try expect(try savedIDs() == ["local"], "Redo is also written to the linked file")
 
@@ -94,7 +103,8 @@ import PortfolioPersistence
     try store.save(PortfolioDocument(accounts: [remote]), name: "Remote")
   }
   let conflict = Account(id: "conflict", name: "Conflicting local edit", currency: "EUR")
-  try expect(session.updateDocument { $0.accounts.append(conflict) }, "The edit is durably saved in the workspace")
+  let conflictSaved = await session.updateDocumentInBackground("Save conflicting local edit") { $0.accounts.append(conflict) }
+  try expect(conflictSaved, "The edit is durably saved in the workspace")
   try await waitForStatus("Changes kept on this device")
   try expect(try savedIDs() == ["remote"], "A newer source version is never overwritten")
   let recovery = session.recentPortfolios.first { $0.linkedBookmark == nil }

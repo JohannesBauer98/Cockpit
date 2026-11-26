@@ -321,7 +321,8 @@ struct PhoneGroupReport: View {
     Picker(L10n.text("Chart"), selection: $showsReturn) {
       Text(L10n.text("Portfolio Value")).tag(false)
       Text(L10n.text("Return")).tag(true)
-    }.pickerStyle(.segmented).padding(13).accessibilityIdentifier("phone.group.chart-metric")
+    }.pickerStyle(.segmented).controlSize(.small).phoneControlRow()
+      .accessibilityIdentifier("phone.group.chart-metric")
   }
 
   private func members(overview: Overview?, pending: Bool) -> some View {

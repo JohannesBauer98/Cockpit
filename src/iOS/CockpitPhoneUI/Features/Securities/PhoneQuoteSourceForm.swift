@@ -9,7 +9,7 @@ struct PhoneQuoteSourceForm: View {
   var body: some View {
     PhoneCard {
       DisclosureGroup(L10n.text("Quote Source")) {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
           historical
           Divider()
           latest
@@ -20,13 +20,13 @@ struct PhoneQuoteSourceForm: View {
             }
             ForEach(marketCalendars, id: \.0) { Text($0.1).tag($0.0) }
           }
-        }.padding(.top, 10)
-      }.padding(13)
+        }.padding(.top, 6)
+      }.padding(.horizontal, 13).padding(.vertical, 7)
     }
   }
 
   private var historical: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 6) {
       Text(L10n.text("Historical Quotes")).font(.subheadline.weight(.semibold))
       Picker(L10n.text("Quote Provider"), selection: $source.feed) {
         if !quoteProviders.contains(where: { $0.0 == source.feed }) {
@@ -77,7 +77,7 @@ struct PhoneQuoteSourceForm: View {
   }
 
   private var latest: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 6) {
       Text(L10n.text("Latest Quote")).font(.subheadline.weight(.semibold))
       Picker(L10n.text("Quote Source"), selection: $source.latestQuote.feed) {
         Text(L10n.text("Same as Historical Quotes")).tag("")

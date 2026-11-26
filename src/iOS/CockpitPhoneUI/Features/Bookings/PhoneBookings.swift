@@ -80,27 +80,23 @@ struct PhoneBookingList: View {
         PhoneSearchField(title: title, prompt: title, text: $query)
         Button { newBooking(in: document) } label: {
           PhoneCompactLabel(title: L10n.text("New transaction"), symbol: "plus", strong: true, iconOnly: true)
-        }.buttonStyle(.plain).accessibilityIdentifier("phone.booking.new").disabled(hidden)
-      }
-      PhoneControlGroup {
-        scopeControl(in: document)
-        Spacer(minLength: 0)
-        HStack(spacing: 6) {
-          Button { showsFilters.toggle() } label: {
-            PhoneCompactLabel(title: L10n.text("Filters"), symbol: "line.3.horizontal.decrease")
-          }.buttonStyle(.plain)
-            .accessibilityIdentifier("phone.journal.filters")
-            .accessibilityValue(filterSummary)
-            .accessibilityAddTraits(showsFilters ? .isSelected : [])
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.text("New transaction"))
+        .accessibilityIdentifier("phone.booking.new")
+        .disabled(hidden)
       }
+      journalControls(in: document, canSelect: (selecting || !rows.isEmpty) && !hidden)
       if !filterSummary.isEmpty && !showsFilters {
         Text(filterSummary).font(.caption).foregroundStyle(.secondary)
       }
       if hasActiveFilters && !showsFilters {
-        Button(L10n.text("Reset filters"), action: resetFilters)
+        Button(action: resetFilters) {
+          Text(L10n.text("Reset filters"))
+            .frame(minHeight: PhoneControlMetrics.touchSize)
+            .contentShape(Rectangle())
+        }
           .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
-          .padding(.vertical, 8)
           .accessibilityIdentifier("phone.journal.reset-filters")
       }
       if showsFilters { filters(in: document) }
@@ -116,16 +112,6 @@ struct PhoneBookingList: View {
       if rows.isEmpty && document.transactions.isEmpty {
         PhoneAction(title: L10n.text("Import data"), symbol: "square.and.arrow.down", prominent: false) {
           push(.section(.transfer))
-        }
-      }
-      if (selecting || !rows.isEmpty) && !hidden {
-        HStack {
-          Spacer(minLength: 0)
-          Button(selecting ? L10n.text("Done") : L10n.text("Select transactions")) {
-            selecting.toggle()
-            if !selecting { selection = [] }
-          }.font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme)).frame(minHeight: 44)
-            .accessibilityIdentifier("phone.journal.select")
         }
       }
       if !selected.isEmpty && !hidden {
@@ -153,8 +139,12 @@ struct PhoneBookingList: View {
         titleVisibility: .visible, presenting: deletion) { pending in
           Button(L10n.text("Delete"), role: .destructive) {
             guard !hidden else { return }
-            if model.bookings.deleteTransactions(pending.ids, expectedIdentity: pending.stamp.identity,
-              expectedRevision: pending.stamp.revision) { selection = []; selecting = false }
+            Task {
+              if await model.bookings.deleteTransactionsInBackground(pending.ids, expected: pending.stamp) {
+                selection = []
+                selecting = false
+              }
+            }
           }
         } message: { pending in
           Text(pending.counterpartCount == 0
@@ -177,6 +167,49 @@ struct PhoneBookingList: View {
         ChartDateRangeEditor(dates: draft.range, title: L10n.text("Custom period"),
           applyTitle: L10n.text("Apply date filter")) { dateRange = $0 }
       }
+  }
+
+  private func journalControls(in document: PortfolioDocument, canSelect: Bool) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        scopeControl(in: document).fixedSize(horizontal: true, vertical: false)
+        Spacer(minLength: 0)
+        filterButton.fixedSize(horizontal: true, vertical: false)
+        if canSelect { selectionButton.fixedSize(horizontal: true, vertical: false) }
+      }
+      VStack(alignment: .leading, spacing: 6) {
+        scopeControl(in: document)
+        PhoneControlGroup {
+          filterButton
+          if canSelect { selectionButton }
+        }
+      }
+    }
+  }
+
+  private var filterButton: some View {
+    Button { showsFilters.toggle() } label: {
+      PhoneCompactLabel(title: L10n.text("Filters"), symbol: "line.3.horizontal.decrease", compact: true)
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("phone.journal.filters")
+    .accessibilityValue(filterSummary)
+    .accessibilityAddTraits(showsFilters ? .isSelected : [])
+  }
+
+  private var selectionButton: some View {
+    Button {
+      selecting.toggle()
+      if !selecting { selection = [] }
+    } label: {
+      Text(L10n.text(selecting ? "Done" : "Select"))
+        .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L10n.text(selecting ? "Done" : "Select transactions"))
+    .accessibilityIdentifier("phone.journal.select")
   }
 
   private var dateLabel: String? {
@@ -224,7 +257,10 @@ struct PhoneBookingList: View {
       account: { .owner(.account($0)) }, portfolio: { .owner(.portfolio($0)) }, group: { .group($0) },
       includesAccount: { _ in true },
       includesPortfolio: { visibility.includes(retired: $0.retired) || scope == .owner(.portfolio($0.id)) },
-      select: { scope = $0 }, fieldSymbol: "square.grid.2x2")
+      select: { scope = $0 }) { title in
+        PhoneCompactLabel(title: scope == .all ? L10n.text("Entire Portfolio") : title,
+          symbol: "chevron.down", compact: true)
+      }
       .accessibilityIdentifier("phone.journal.scope")
   }
 
@@ -249,7 +285,7 @@ struct PhoneBookingList: View {
           active: !type.isEmpty, wraps: true)
       }
       .accessibilityLabel(L10n.text("Transaction type")).accessibilityValue(selectedType)
-      .padding(12)
+      .phoneControlRow(inset: 12)
       Divider()
       Menu {
         Button(action: editDateRange) { Label(customPeriod, systemImage: "calendar") }
@@ -262,17 +298,17 @@ struct PhoneBookingList: View {
       }
       .accessibilityLabel(L10n.text("Period")).accessibilityValue(dateLabel ?? entirePeriod)
       .accessibilityIdentifier("phone.journal.period")
-      .padding(12)
+      .phoneControlRow(inset: 12)
       Divider()
       Picker(L10n.text("Sort by"), selection: $sort) {
         ForEach(JournalSort.allCases.filter { !hidden || ($0 != .amount && $0 != .shares) }) {
           Text($0.title).tag($0)
         }
-      }.padding(12).accessibilityIdentifier("phone.journal.sort")
-      Toggle(L10n.text("Ascending"), isOn: $ascending).padding(12)
+      }.phoneControlRow(inset: 12).accessibilityIdentifier("phone.journal.sort")
+      Toggle(L10n.text("Ascending"), isOn: $ascending).phoneControlRow(inset: 12)
       if hasActiveFilters {
         Button(L10n.text("Reset filters"), action: resetFilters)
-          .padding(12).accessibilityIdentifier("phone.journal.reset-filters")
+          .phoneControlRow(inset: 12).accessibilityIdentifier("phone.journal.reset-filters")
       }
     }
   }
@@ -477,8 +513,11 @@ struct PhoneBookingDetail: View {
       }.buttonStyle(.borderless).disabled(hidden)
         .confirmationDialog(L10n.text("Delete this transaction?"), isPresented: $deleting, titleVisibility: .visible) {
           Button(L10n.text("Delete transaction"), role: .destructive) {
-            if !hidden, let deletionStamp, model.session.requireCurrentDocument(deletionStamp),
-              model.bookings.deleteTransaction(id) { close() }
+            guard !hidden, let deletionStamp else { return }
+            Task {
+              if model.session.requireCurrentDocument(deletionStamp),
+                await model.bookings.deleteTransactionInBackground(id) { close() }
+            }
           }
         } message: {
           Text(L10n.text("Linked entries are deleted together. You can undo this change."))
@@ -507,8 +546,8 @@ struct PhoneBookingDetail: View {
         }
       }
     }.font(.subheadline)
-      .padding(.horizontal, 14).padding(.vertical, 10)
-      .frame(minHeight: 48)
+      .padding(.vertical, 4)
+      .phoneControlRow(inset: 14)
       .frame(maxWidth: .infinity, alignment: .leading)
       .contentShape(Rectangle())
       .accessibilityElement(children: .combine)
@@ -549,6 +588,7 @@ struct PhoneBookingEditor: View {
   @State private var exDate: DividendExDateDraft
   @State private var trade: BookingTradeDraft
   @State private var prepared = false
+  @State private var saving = false
   @State private var showsAdditional: Bool
 
   init(original: PortfolioCore.Transaction?, stamp: DocumentStamp,
@@ -615,19 +655,19 @@ struct PhoneBookingEditor: View {
   var body: some View {
     PhoneTaskLayout {
       FinancialContent(minHeight: 110) {
-        VStack(alignment: .leading, spacing: 14) { form }
+        VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) { form }
       }
     } footer: {
       if !hidden {
         PhoneAction(title: L10n.text(copyDraft == nil ? "Save transaction" : "Save as New Transaction"),
-          symbol: "checkmark") { save() }
+          symbol: "checkmark") { Task { await save() } }
           .accessibilityIdentifier("phone.booking.save")
-          .disabled(incomplete)
+          .disabled(incomplete || saving)
         if original == nil && copyDraft == nil {
-          Button(L10n.text("Save & New")) { save(andNew: true) }
+          Button(L10n.text("Save & New")) { Task { await save(andNew: true) } }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(incomplete ? Color.secondary : PhoneTheme.accent(scheme))
-            .frame(minHeight: 44).disabled(incomplete)
+            .frame(minHeight: 44).disabled(incomplete || saving)
         }
       }
     }
@@ -654,7 +694,7 @@ struct PhoneBookingEditor: View {
             Picker(L10n.text("Type"), selection: $type) {
               ForEach(types, id: \.self) { Text(bookingLabel($0)).tag($0) }
             }.pickerStyle(.menu).labelsHidden().accessibilityIdentifier("phone.booking.type")
-          }.padding(.horizontal, 13).frame(minHeight: 48)
+          }.phoneControlRow()
           Divider().padding(.leading, 13)
           LabeledContent(L10n.text("Account or portfolio")) {
             Picker(L10n.text("Account or portfolio"), selection: $owner) {
@@ -666,14 +706,14 @@ struct PhoneBookingEditor: View {
                 ForEach(model.document.portfolios.filter { $0.retired != true }) { Text($0.name).tag("portfolio:" + $0.id) }
               }
             }.pickerStyle(.menu).labelsHidden().accessibilityIdentifier("phone.booking.owner")
-          }.padding(.horizontal, 13).frame(minHeight: 48)
+          }.phoneControlRow()
           .onChange(of: owner) { ownerChanged() }
         } else if let original {
           PhoneRow(title: bookingLabel(type), detail: model.owner(original), symbol: "list.bullet.rectangle")
         }
         Divider().padding(.leading, 13)
         DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date)
-          .padding(.horizontal, 13).frame(minHeight: 48)
+          .phoneControlRow()
         if simpleCashEntry {
           Divider().padding(.leading, 13)
           LabeledContent(L10n.text("Amount")) {
@@ -685,29 +725,29 @@ struct PhoneBookingEditor: View {
                 #endif
               Text(currency).foregroundStyle(.secondary)
             }
-          }.padding(.horizontal, 13).frame(minHeight: 48)
+          }.phoneControlRow()
         }
         if isPortfolio || type == "DIVIDENDS" || !security.isEmpty {
           Divider()
           Picker(L10n.text("Security"), selection: $security) {
             Text(L10n.text("None")).tag("")
             ForEach(model.document.securities) { Text($0.name).tag($0.id) }
-          }.padding(13).accessibilityIdentifier("phone.booking.security")
+          }.phoneControlRow().accessibilityIdentifier("phone.booking.security")
         }
         if isTrade && original == nil {
           Picker(L10n.text("Reference Account"), selection: $peer) {
             Text(L10n.text("None")).tag("")
             ForEach(AssetVisibility.active.accounts(in: model.document)) { Text($0.name).tag($0.id) }
-          }.padding(13)
+          }.phoneControlRow()
             .onChange(of: peer) { if let account = model.document.accounts.first(where: { $0.id == peer }) { currency = account.currency } }
         }
         if type == "DIVIDENDS" {
           if let day = WorkbenchFormat.day(exDate.day) {
             DatePicker(L10n.text("Ex-Date"), selection: Binding(get: { day },
-              set: { exDate.choose(WorkbenchFormat.iso($0)) }), displayedComponents: .date).padding(13)
-            Button(L10n.text("Clear Ex-Date")) { exDate.clear() }.padding(13)
+              set: { exDate.choose(WorkbenchFormat.iso($0)) }), displayedComponents: .date).phoneControlRow()
+            Button(L10n.text("Clear Ex-Date")) { exDate.clear() }.phoneControlRow()
           } else {
-            Button(L10n.text("Set Ex-Date")) { exDate.choose(WorkbenchFormat.iso(date)) }.padding(13)
+            Button(L10n.text("Set Ex-Date")) { exDate.choose(WorkbenchFormat.iso(date)) }.phoneControlRow()
           }
         }
       }
@@ -727,7 +767,7 @@ struct PhoneBookingEditor: View {
     PhoneSection(L10n.text("Settlement")) {
       PhoneCard {
         if isTrade && editableCharges {
-          Toggle(L10n.text("Calculate from price"), isOn: $trade.calculatesFromQuote).padding(13)
+          Toggle(L10n.text("Calculate from price"), isOn: $trade.calculatesFromQuote).phoneControlRow()
         }
         if usesQuote {
           PhoneField(label: L10n.text("Price"), value: $trade.quote, decimal: true).padding(13)
@@ -761,7 +801,7 @@ struct PhoneBookingEditor: View {
             } else {
               ForEach(AssetVisibility.active.accounts(in: model.document).filter { $0.id != ownerID }) { Text($0.name).tag($0.id) }
             }
-          }.padding(13).accessibilityIdentifier("phone.booking.destination")
+          }.phoneControlRow().accessibilityIdentifier("phone.booking.destination")
         }
         if !isPortfolio, let destinationCurrency, currency != destinationCurrency,
            counterpart != nil || (type == "TRANSFER_OUT" && original == nil) {
@@ -792,13 +832,15 @@ struct PhoneBookingEditor: View {
     }
   }
 
-  private func save(andNew: Bool = false) {
-    guard !hidden, model.session.requireCurrentDocument(expected) else { return }
+  private func save(andNew: Bool = false) async {
+    guard !hidden, !saving, model.session.requireCurrentDocument(expected) else { return }
+    saving = true
+    defer { saving = false }
     do {
       if let copyDraft {
         let transaction = try copyDraft.transaction(ownerId: ownerID, type: type, date: date,
           time: time, amount: amount, note: note, in: model.document, stamp: model.stamp)
-        if model.bookings.saveTransaction(transaction) { close() }
+        if await model.bookings.saveTransactionInBackground(transaction) { close() }
         return
       }
       let booking = try BookingSettlementDraft(ownerType: isPortfolio ? "portfolio" : "account",
@@ -806,7 +848,7 @@ struct PhoneBookingEditor: View {
         shares: shares, securityId: security, note: note, peer: peer, target: targetOwner,
         targetAmount: targetAmount, fee: fee, tax: tax, foreignGross: foreignGross,
         exDate: exDate, trade: trade).prepare(in: model.document, original: original)
-      if model.bookings.saveTransaction(booking.transaction, peerAccountId: nonempty(peer),
+      if await model.bookings.saveTransactionInBackground(booking.transaction, peerAccountId: nonempty(peer),
         targetOwnerId: nonempty(targetOwner), targetAmount: booking.targetAmount) {
         if andNew {
           expected = model.stamp

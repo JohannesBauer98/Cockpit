@@ -7,6 +7,11 @@ package struct EditorSession {
   package let document: DocumentStamp
 
   @MainActor package func commit(in model: FeatureModel, _ action: () -> Bool) -> Bool {
+    guard isCurrent(in: model) else { return false }
+    return action()
+  }
+
+  @MainActor package func isCurrent(in model: FeatureModel) -> Bool {
     guard model.databaseReady, document == DocumentStamp(model) else {
       model.error =
         L10n.text(
@@ -14,7 +19,7 @@ package struct EditorSession {
         )
       return false
     }
-    return action()
+    return true
   }
 
   package init(document: DocumentStamp) {

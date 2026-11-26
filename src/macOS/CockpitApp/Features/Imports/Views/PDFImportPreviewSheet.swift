@@ -25,6 +25,7 @@ package struct PDFImportPreviewSheet: View {
   @Environment(\.dismiss) private var dismiss
   @State private var review: PDFImportReview
   @State private var error: String?
+  @State private var committing = false
   @State private var inspectedBooking: String?
 
   package init(
@@ -111,7 +112,8 @@ package struct PDFImportPreviewSheet: View {
         .font(.subheadline).foregroundStyle(.secondary)
         Spacer()
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button(L10n.text("Import transactions", key: "import.applyTransactions"), action: save)
+        Button(L10n.text("Import transactions", key: "import.applyTransactions")) { Task { await save() } }
+          .disabled(committing)
           .keyboardShortcut(.defaultAction)
           .cockpitProminentButtonStyle().disabled(stale || !review.canImport)
       }
@@ -236,11 +238,13 @@ package struct PDFImportPreviewSheet: View {
     error = nil
   }
 
-  private func save() {
-    guard !stale, review.canImport else { return }
-    if model.commitImport(
+  private func save() async {
+    guard !stale, review.canImport, !committing else { return }
+    committing = true
+    defer { committing = false }
+    if await model.commitImportInBackground(
       source, includingDuplicates: review.includedDuplicates,
-      expectedRevision: item.document.revision, expectedIdentity: item.document.identity)
+      expected: item.document)
     {
       onCommit()
       dismiss()

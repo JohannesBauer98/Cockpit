@@ -9,6 +9,7 @@ package struct ChartProfilePicker: View {
   private let compact: Bool
   private let inspector: Bool
   private let shortAutomatic: Bool
+  private let plainCompactLabel: Bool
 
   @ViewBuilder
   package var body: some View {
@@ -31,9 +32,21 @@ package struct ChartProfilePicker: View {
       Menu {
         profileOptions
       } label: {
-        ChartControlLabel(shortAutomatic && selection.isEmpty ? L10n.text("Automatic") : currentTitle,
-          symbol: shortAutomatic ? "square.3.layers.3d" : "chart.xyaxis.line", menu: true)
-          .lineLimit(1)
+        let title = shortAutomatic && selection.isEmpty ? L10n.text("Automatic") : currentTitle
+        if plainCompactLabel {
+          HStack(spacing: 5) {
+            Text(title).fixedSize(horizontal: false, vertical: true)
+            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+              .accessibilityHidden(true)
+          }
+          .font(.footnote.weight(.medium))
+          .foregroundStyle(WorkbenchStyle.teal)
+          .frame(minHeight: 44)
+          .contentShape(Rectangle())
+        } else {
+          ChartControlLabel(title, symbol: shortAutomatic ? "square.3.layers.3d" : "chart.xyaxis.line", menu: true)
+            .lineLimit(1)
+        }
       }
       #if os(macOS)
       .menuStyle(.borderlessButton).menuIndicator(.hidden)
@@ -82,12 +95,14 @@ package struct ChartProfilePicker: View {
   }
 
   package init(
-    profiles: [ChartProfile], selection: Binding<String>, compact: Bool = false, inspector: Bool = false, shortAutomatic: Bool = false
+    profiles: [ChartProfile], selection: Binding<String>, compact: Bool = false, inspector: Bool = false,
+    shortAutomatic: Bool = false, plainCompactLabel: Bool = false
   ) {
     self.profiles = profiles
     self._selection = selection
     self.compact = compact
     self.inspector = inspector
     self.shortAutomatic = shortAutomatic
+    self.plainCompactLabel = plainCompactLabel
   }
 }

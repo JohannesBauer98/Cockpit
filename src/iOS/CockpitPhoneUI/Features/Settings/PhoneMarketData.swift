@@ -133,14 +133,14 @@ struct PhoneIndexCurrencyRepair: View {
         PhoneCard {
           Picker(L10n.text("Index"), selection: Binding(get: { security.id }, set: { selected = $0 })) {
             ForEach(candidates) { Text($0.name).tag($0.id) }
-          }.padding(13).disabled(loading)
+          }.phoneControlRow().disabled(loading)
           Text(L10n.text("Yahoo supplies these indices in USD. EUR reports use the exchange rate for each valuation date."))
             .font(.caption).padding(13)
           Picker(L10n.text("Existing quote values"), selection: $treatment) {
             Text(L10n.text("Reload original USD quotes")).tag(IndexQuoteTreatment.reload)
             Text(L10n.text("Values are already USD")).tag(IndexQuoteTreatment.alreadyUSD)
             Text(L10n.text("Convert from the configured currency")).tag(IndexQuoteTreatment.convert)
-          }.padding(13).disabled(loading).accessibilityIdentifier("phone.index.treatment")
+          }.phoneControlRow().disabled(loading).accessibilityIdentifier("phone.index.treatment")
           PhoneRow(title: L10n.text("Quote currency"), value: security.currency + " → USD")
           PhoneRow(title: L10n.text("Existing historical quotes"), value: String(security.prices.count))
         }

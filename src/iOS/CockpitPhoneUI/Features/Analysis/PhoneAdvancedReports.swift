@@ -16,7 +16,7 @@ struct PhonePlanRun: View {
     if let plan = model.document.plans.first(where: { $0.id == id }) {
       PhoneCard {
         PhoneRow(title: plan.name, symbol: "calendar.badge.clock")
-        DatePicker(L10n.text("Until"), selection: $until, displayedComponents: .date).padding(13)
+        DatePicker(L10n.text("Until"), selection: $until, displayedComponents: .date).phoneControlRow()
           .onChange(of: until) { if preview?.until != WorkbenchFormat.iso(until) { preview = nil } }
       }
       PhoneAction(title: L10n.text("Check due dates"), symbol: "calendar", prominent: false, action: check)
@@ -93,17 +93,18 @@ struct PhoneRebalancing: View {
       if let taxonomy {
         Picker(L10n.text("Taxonomy"), selection: Binding(get: { taxonomy.id }, set: { selected = $0 })) {
           ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
-        }.padding(13)
+        }.phoneControlRow()
       }
       FinancialContent(minHeight: 50) {
         Picker(L10n.text("Calculation"), selection: $draft.method) {
           ForEach(RebalancingMethod.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.rebalance.method")
+        }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.rebalance.method")
         Picker(L10n.text("Cash Flow"), selection: $draft.direction) {
           ForEach(RebalancingDraft.Direction.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.pickerStyle(.menu).padding(13).accessibilityIdentifier("phone.rebalance.cash-flow")
+        }.pickerStyle(.menu).phoneControlRow().accessibilityIdentifier("phone.rebalance.cash-flow")
         if draft.direction != .none {
-          PhoneField(label: L10n.text("Amount"), value: $draft.amount, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Amount"), value: $draft.amount, decimal: true, showsKeyboardDone: true)
+            .padding(13)
         }
         if let taxonomy { includedAssets(taxonomy) }
       }
@@ -163,11 +164,11 @@ struct PhoneRebalancing: View {
       ForEach(visible, id: \.self) { id in
         Toggle(names[id] ?? id, isOn: Binding(get: { !excluded.contains(id) }, set: { include in
           if include { excluded.remove(id) } else { excluded.insert(id) }
-        })).padding(.vertical, 5)
+        })).padding(.vertical, 3)
       }
     } label: {
       Text(L10n.text("%@ of %@ assets included", String(visible.filter { !excluded.contains($0) }.count), String(visible.count)))
-    }.padding(13)
+    }.padding(.horizontal, 13).padding(.vertical, 7)
   }
 
   private func calculate(_ taxonomy: Taxonomy) {

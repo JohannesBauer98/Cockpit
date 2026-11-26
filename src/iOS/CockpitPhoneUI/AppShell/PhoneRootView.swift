@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import AppSession
@@ -137,6 +138,9 @@ private struct PhoneExportRequest: Identifiable {
   @State private var showsSecuritiesHoldings = false
   @State private var showsClassifications = false
   private var previewsReportLoading = false
+  private var previewsExpandedUnassignedPositions = false
+  private var previewWritePhase: PortfolioWritePhase?
+  private let previewSheet: PhonePreviewSheet?
   @State private var selectedTaxonomy = ""
   @State private var selectedDashboard = ""
   @State private var selectedPerformanceProfile = ""
@@ -216,13 +220,22 @@ private struct PhoneExportRequest: Identifiable {
   init(preview model: PhoneModel, route: PhoneRoute, kind: PhoneImportKind = .backup, sceneID: String? = nil) {
     _model = StateObject(wrappedValue: model)
     previewsReportLoading = sceneID?.hasSuffix("-loading") == true
-    _showsClassifications = State(initialValue: sceneID == "allocation-loading")
+    previewsExpandedUnassignedPositions = sceneID == "allocation-classifications-unassigned"
+    previewWritePhase = sceneID == "portfolio-updating" ? .saving : nil
+    previewSheet = switch sceneID {
+    case "allocation-scope-picker": .allocationScope
+    case "trades-filters": .tradeFilters
+    default: nil
+    }
+    _showsClassifications = State(initialValue: sceneID == "allocation-loading"
+      || sceneID?.hasPrefix("allocation-classifications") == true)
     let ancestor: PhoneRoute = switch route {
     case .security, .quoteHistory, .quoteEditor,
       .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)
     case .booking, .copyBooking, .editBooking, .journal, .newLedgerBooking: .section(.transactions)
     case .benchmark, .riskReturn, .performanceBreakdown, .chartProfiles(.performance): .section(.performance)
-    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings), .section(.transactions): .menu
+    case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings), .section(.transactions),
+      .section(.allocation), .section(.dashboards), .section(.trades), .section(.payments): .menu
     default: .home
     }
     let startsAtRoot = [.home, .documents, .menu, .section(.securities), .section(.performance)].contains(route)
@@ -262,14 +275,6 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
-  private var pageSpacing: CGFloat {
-    switch renderedRoute {
-    case .home, .menu, .section(.securities), .section(.transactions), .section(.performance),
-      .section(.allocation), .security, .journal: 14
-    default: 18
-    }
-  }
-
   private var pageTitle: String {
     if case .security(let id) = renderedRoute, let security = model.security(id) { return security.name }
     return renderedRoute.title
@@ -280,9 +285,22 @@ private struct PhoneExportRequest: Identifiable {
     return false
   }
 
+  private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
+
+  private var isReportScopeHidden: Bool {
+    switch model.reportScopeSelection {
+    case .account(let id): !assetVisibility.accounts(in: model.document).contains { $0.id == id }
+    case .portfolio(let id): !assetVisibility.portfolios(in: model.document).contains { $0.id == id }
+    case .client, .group: false
+    }
+  }
+
   public var body: some View {
     VStack(spacing: 0) {
       header
+      if let phase = previewWritePhase ?? model.session.portfolioWritePhase {
+        writeStatus(phase)
+      }
       if let error = model.error {
         HStack(alignment: .top, spacing: 8) {
           Image(systemName: "exclamationmark.circle")
@@ -297,9 +315,11 @@ private struct PhoneExportRequest: Identifiable {
         content(renderedRoute).id(renderedRoute)
       } else {
         ScrollView {
-          VStack(alignment: .leading, spacing: pageSpacing) {
+          VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
             content(renderedRoute)
-          }.padding(16).frame(maxWidth: 580)
+          }
+            .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
+            .frame(maxWidth: 580)
             .frame(maxWidth: .infinity)
         }
         .id(renderedRoute)
@@ -326,10 +346,15 @@ private struct PhoneExportRequest: Identifiable {
     .foregroundStyle(.primary)
     .tint(PhoneTheme.accent(scheme))
     .environment(\.locale, AppLanguage.current.locale)
-    .environment(\.assetVisibility, showsInactiveAssets ? .all : .active)
+    .environment(\.assetVisibility, assetVisibility)
     .environment(\.hidesFinancialValues, hidesFinancialValues || model.hidden)
     .environment(\.previewsReportLoading, previewsReportLoading)
+    .environment(\.previewsExpandedUnassignedPositions, previewsExpandedUnassignedPositions)
+    .environment(\.phonePreviewSheet, previewSheet)
     .environmentObject(model)
+    .onChange(of: isReportScopeHidden, initial: true) { _, hidden in
+      if hidden { model.reportScopeSelection = .client }
+    }
     .task {
       #if DEBUG && os(iOS)
       let arguments = ProcessInfo.processInfo.arguments
@@ -386,6 +411,24 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
+  private func writeStatus(_ phase: PortfolioWritePhase) -> some View {
+    HStack(spacing: 12) {
+      ProgressView().tint(PhoneTheme.accent(scheme)).accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(phase.title).font(.subheadline.weight(.semibold))
+        Text(phase.detail).font(.caption).foregroundStyle(.secondary)
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+    .padding(.horizontal, 14).padding(.vertical, 9)
+    .cockpitGlass(in: RoundedRectangle(cornerRadius: 18), fallback: .regularMaterial)
+    .frame(maxWidth: 580)
+    .padding(.horizontal, 16).padding(.bottom, 4)
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("phone.portfolio.write-status")
+  }
+
   private var header: some View {
     Group {
       if showsTask {
@@ -394,25 +437,27 @@ private struct PhoneExportRequest: Identifiable {
             Button(role: .cancel, action: back) {
               Text(L10n.text("Cancel"))
                 .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
-                .padding(.horizontal, 14).frame(minHeight: 44)
-                .contentShape(Capsule())
+                .padding(.horizontal, 12)
+                .frame(minHeight: PhoneControlMetrics.surfaceHeight)
+                .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
+                .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
             .accessibilityIdentifier("phone.task.cancel")
             Spacer(minLength: 0)
             if model.isReady {
               privacyButton
-                .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
+                .phoneControlGlass(in: Circle())
             }
           }
           headerTitle
-        }.padding(.bottom, 5)
+        }.padding(.bottom, 2)
       } else {
         navigationHeader
       }
     }
-    .padding(.horizontal, 16).padding(.vertical, 8)
+    .padding(.horizontal, 16).padding(.vertical, 4)
   }
 
   private var headerTitle: some View {
@@ -425,8 +470,10 @@ private struct PhoneExportRequest: Identifiable {
   private var privacyButton: some View {
     Button { hidesFinancialValues.toggle() } label: {
       Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
-        .font(.body.weight(.medium)).frame(width: 44, height: 44)
+        .font(.subheadline.weight(.medium))
+        .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
         .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+        .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
         .contentShape(Rectangle())
     }.buttonStyle(.plain)
       .accessibilityIdentifier("phone.privacy")
@@ -435,7 +482,7 @@ private struct PhoneExportRequest: Identifiable {
 
   @ViewBuilder private var navigationHeader: some View {
     if typeSize.isAccessibilitySize && !isSecurityDetail {
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 4) {
         HStack {
           leadingControl
           Spacer(minLength: 0)
@@ -460,12 +507,13 @@ private struct PhoneExportRequest: Identifiable {
   @ViewBuilder private var leadingControl: some View {
     if path.count > 1 {
       Button(action: back) {
-        Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold))
-          .frame(width: 44, height: 44)
-          .contentShape(Circle())
+        Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
+          .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+          .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
+          .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
+          .contentShape(Rectangle())
       }
       .buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
-      .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
     } else if !model.isReady {
       Image(systemName: "chart.xyaxis.line")
         .font(.title3.weight(.semibold))
@@ -489,14 +537,15 @@ private struct PhoneExportRequest: Identifiable {
     if model.isReady {
       HStack(spacing: 0) {
         Button { push(.search) } label: {
-          Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .medium))
-            .frame(width: 44, height: 44)
+          Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
+            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
             .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+            .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
         privacyButton
       }
-      .cockpitGlass(in: Capsule(), fallback: .regularMaterial)
+      .phoneControlGlass(in: Capsule())
     }
   }
 
@@ -524,11 +573,23 @@ private struct PhoneExportRequest: Identifiable {
       tab(.menu, title: L10n.text("More"), icon: "ellipsis", selected: selectedTab == .menu)
         .accessibilityIdentifier("phone.tab.more")
     }
-    .padding(4)
+    .padding(2)
     .cockpitGlass(in: Capsule(), fallback: .regularMaterial)
     .frame(maxWidth: 550)
     .padding(.horizontal, 16)
-    .padding(.vertical, 5)
+    .padding(.vertical, 3)
+    .frame(maxWidth: .infinity)
+    .background {
+      let canvas = PhoneTheme.canvas(scheme)
+      LinearGradient(stops: [
+        .init(color: canvas.opacity(0), location: 0),
+        .init(color: canvas.opacity(0.90), location: 0.34),
+        .init(color: canvas, location: 0.72),
+      ], startPoint: .top, endPoint: .bottom)
+      .ignoresSafeArea(edges: .bottom)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    }
   }
 
   private func tab(_ target: PhoneRoute, title: String, icon: String, selected: Bool) -> some View {
@@ -538,7 +599,8 @@ private struct PhoneExportRequest: Identifiable {
       path = [target]
     } label: {
       VStack(spacing: 1) {
-        Image(systemName: icon).font(.system(size: 18, weight: selected ? .semibold : .regular))
+        Image(systemName: icon).font(.system(size: 16, weight: selected ? .semibold : .regular))
+          .frame(height: 18)
           .accessibilityHidden(true)
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
           .multilineTextAlignment(.center)
@@ -546,12 +608,13 @@ private struct PhoneExportRequest: Identifiable {
           .minimumScaleFactor(0.82)
           .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       }.foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
-        .padding(.vertical, 5)
-        .frame(maxWidth: .infinity, minHeight: 49)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
         .background(
           selected ? PhoneTheme.accent(scheme).opacity(scheme == .dark ? 0.19 : 0.13) : .clear,
           in: Capsule())
-        .contentShape(Capsule())
+        .frame(minHeight: PhoneControlMetrics.touchSize)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityLabel(title)
@@ -593,6 +656,7 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   @ViewBuilder private func content(_ route: PhoneRoute) -> some View {
+    let closeCurrent = { if self.route == route { back() } }
     switch route {
     case .home, .section(.overview): PhoneOverview(push: push)
     case .menu: PhoneMenu(push: push)
@@ -618,7 +682,11 @@ private struct PhoneExportRequest: Identifiable {
       PhoneImportDestinations(options: $importOptions, flexTargets: $flexTargets,
         kind: importKind, contextualLedger: contextualLedger, choose: { choose(importKind) })
     case .review:
-      if let review = model.importReview { PhoneImportReviewPage(review: review, close: back) }
+      if let review = model.importReview {
+        PhoneImportReviewPage(review: review) {
+          if route == .review, model.importReview?.id == review.id { back() }
+        }
+      }
     case .confirmXML:
       if let request = model.xmlRequest {
         PhoneCard {
@@ -628,8 +696,10 @@ private struct PhoneExportRequest: Identifiable {
           PhoneRow(title: L10n.text("Securities"), value: String(request.document.securities.count), sensitive: false)
         }
         PhoneAction(title: L10n.text("Replace portfolio"), symbol: "arrow.trianglehead.clockwise") {
-          if model.session.applyXMLImport(request) { path = [.home] }
-        }.accessibilityIdentifier("phone.xml.apply")
+          Task {
+            if await model.session.applyXMLImportInBackground(request), route == .confirmXML { path = [.home] }
+          }
+        }.accessibilityIdentifier("phone.xml.apply").disabled(model.session.isSavingPortfolio)
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
           .accessibilityIdentifier("phone.xml.cancel")
       }
@@ -645,11 +715,13 @@ private struct PhoneExportRequest: Identifiable {
         Text(L10n.text("This replaces the open portfolio. You can undo the restore in History."))
           .font(.subheadline).foregroundStyle(.secondary)
         PhoneAction(title: L10n.text("Restore current portfolio"), symbol: "arrow.counterclockwise") {
-          if model.applyBackup(backup) {
-            backupToRestore = nil
-            path = [.home]
+          Task {
+            if await model.applyBackup(backup), route == .confirmBackup {
+              backupToRestore = nil
+              path = [.home]
+            }
           }
-        }.accessibilityIdentifier("phone.backup.apply")
+        }.accessibilityIdentifier("phone.backup.apply").disabled(model.session.isSavingPortfolio)
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: back)
       }
     case .securityEvents(let id):
@@ -662,13 +734,13 @@ private struct PhoneExportRequest: Identifiable {
           return SecurityNoteReference(index: index, event: events[index])
         }
         if index == nil || original != nil {
-          PhoneSecurityNote(securityID: id, original: original, stamp: model.stamp, close: back)
+          PhoneSecurityNote(securityID: id, original: original, stamp: model.stamp, close: closeCurrent)
         } else {
           PhoneEmpty(title: L10n.text("The note has changed or is read-only."), symbol: "note.text")
         }
       }
     case .stockSplit(let id):
-      PhoneStockSplit(securityID: id, close: back)
+      PhoneStockSplit(securityID: id, close: closeCurrent)
     case .quoteHistory(let id):
       PhoneQuoteHistory(securityID: id, push: push)
     case .quoteEditor(let id, let target, let day):
@@ -683,19 +755,19 @@ private struct PhoneExportRequest: Identifiable {
     case .journal(let scope, let initialDateRange):
       PhoneBookingList(initialScope: scope, initialDateRange: initialDateRange, push: push)
     case .newLedgerBooking(let target):
-      PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: back)
+      PhoneBookingEditor(original: nil, stamp: model.stamp, initialTarget: target, close: closeCurrent)
     case .newContextBooking(let context):
       PhoneBookingEditor(original: nil, stamp: model.stamp,
-        defaults: BookingDefaults(model.document, context: context), close: back)
-    case .booking(let id): PhoneBookingDetail(id: id, push: push, close: back)
+        defaults: BookingDefaults(model.document, context: context), close: closeCurrent)
+    case .booking(let id): PhoneBookingDetail(id: id, push: push, close: closeCurrent)
     case .copyBooking(let copy):
-      PhoneBookingEditor(original: nil, stamp: copy.draft.stamp, copyDraft: copy.draft, close: back)
+      PhoneBookingEditor(original: nil, stamp: copy.draft.stamp, copyDraft: copy.draft, close: closeCurrent)
     case .editBooking(let id):
       if let id {
         if let transaction = model.document.transactions.first(where: { $0.id == id }) {
-          PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: back)
+          PhoneBookingEditor(original: editableTransaction(transaction, in: model.document), stamp: model.stamp, close: closeCurrent)
         } else { PhoneEmpty(title: L10n.text("Transaction is no longer available"), symbol: "tray") }
-      } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: back) }
+      } else { PhoneBookingEditor(original: nil, stamp: model.stamp, close: closeCurrent) }
     case .editEntity(.plan, let id):
       PhonePlanEditor(original: model.document.plans.first { $0.id == id }, stamp: model.stamp,
         close: back, onDelete: { closeDeletedEntity(.plan, id: id) })
@@ -705,8 +777,8 @@ private struct PhoneExportRequest: Identifiable {
           launch: SecurityPlanLaunch(securityId: id, project: model.stamp.identity), close: back, onDelete: back)
       }
     case .editEntity(let kind, let id):
-      PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: back,
-        onDelete: { closeDeletedEntity(kind, id: id) })
+      PhoneEntityEditor(kind: kind, id: id, stamp: model.stamp, close: closeCurrent,
+        onDelete: { if self.route == route { closeDeletedEntity(kind, id: id) } })
     case .security, .account, .portfolio, .group, .watchlist, .plan:
       PhoneEntityDetail(route: route, push: push,
         importLedger: { beginImport($0, ledger: $1) })
@@ -741,7 +813,11 @@ private struct PhoneExportRequest: Identifiable {
     case .rebalancing: PhoneRebalancing(initialTaxonomy: selectedTaxonomy, push: push)
     case .taxonomyEditor(let id):
       PhoneTaxonomyEditor(original: model.document.taxonomies.first { $0.id == id },
-        stamp: model.stamp, onSave: { selectedTaxonomy = $0; back() }, close: back)
+        stamp: model.stamp, onSave: { id in
+          guard self.route == route else { return }
+          selectedTaxonomy = id
+          closeCurrent()
+        }, close: closeCurrent)
     case .paymentsMatrix: PhonePayments(push: push, showsMatrix: true)
     }
   }
@@ -855,5 +931,20 @@ private struct PhoneExportRequest: Identifiable {
       }
       exportRequest = PhoneExportRequest(kind: kind, document: PhoneExport(data))
     } catch { model.error = error.localizedDescription }
+  }
+}
+
+enum PhonePreviewSheet: Equatable, Sendable {
+  case allocationScope, tradeFilters
+}
+
+private enum PhonePreviewSheetKey: EnvironmentKey {
+  static let defaultValue: PhonePreviewSheet? = nil
+}
+
+extension EnvironmentValues {
+  var phonePreviewSheet: PhonePreviewSheet? {
+    get { self[PhonePreviewSheetKey.self] }
+    set { self[PhonePreviewSheetKey.self] = newValue }
   }
 }

@@ -126,6 +126,18 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       Account(id: "original", name: "Original", currency: "EUR")
     ])
     try require(model.saveDocument(saved), "The composed session saves the isolated document")
+    let beforeSave = DocumentStamp(model)
+    var edited = saved
+    edited.accounts[0].name = "Background update"
+    let applied = await model.saveDocumentInBackground(edited, description: "Background update", expected: beforeSave)
+    try require(applied && model.document.accounts == edited.accounts
+      && model.documentRevision == beforeSave.revision + 1 && model.portfolioWritePhase == nil,
+      "A background save publishes the committed document and clears its progress status")
+    let rejected = await model.saveDocumentInBackground(saved, description: "Stale update", expected: beforeSave)
+    try require(!rejected && model.document.accounts == edited.accounts,
+      "A stale background save cannot replace a newer revision")
+    let restored = await model.saveDocumentInBackground(saved, description: "Restore fixture", expected: DocumentStamp(model))
+    try require(restored, "The current revision can still be saved after rejecting a stale write")
     let input = directory.appendingPathComponent("replacement.xml")
     try exportPortfolioXML(
       PortfolioDocument(accounts: [Account(id: "replacement", name: "Replacement", currency: "EUR")]

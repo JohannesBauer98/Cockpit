@@ -121,11 +121,8 @@ package struct BookingPage: View {
       titleVisibility: .visible, presenting: deletion
     ) { pending in
       Button(L10n.text("Delete"), role: .destructive) {
-        if model.deleteTransactions(
-          pending.ids, expectedIdentity: pending.stamp.identity,
-          expectedRevision: pending.stamp.revision)
-        {
-          selection = []
+        Task {
+          if await model.deleteTransactionsInBackground(pending.ids, expected: pending.stamp) { selection = [] }
         }
       }
       Button(L10n.text("Cancel"), role: .cancel) {}

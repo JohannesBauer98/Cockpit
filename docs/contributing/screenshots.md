@@ -42,6 +42,39 @@ Use `chart-profiles` on Mac and iPhone to see the profile editor with a
 synthetic benchmark comparison. On Mac, `chart-profiles-dark` shows the same
 editor in Dark appearance.
 
+On iPhone, use `performance-chart-controls`, `transactions`,
+`allocation-classifications` and `report-settings` for the report and journal
+layouts. Each has a corresponding `-dark` scene.
+
+Use `overview-ytd`, `dashboards-glass`, `trades-controls`,
+`payments-chart-controls` and `allocation` to review the compact report
+controls. In the simulator, the `trades-filters` and `allocation-scope-picker`
+scenes open their corresponding sheets. Use `overview-dark`, `dashboards-glass-dark`,
+`trades-controls-dark`, `payments-chart-controls-dark` and
+`allocation-market-values-dark` to review the same controls in Dark appearance.
+
+For compact controls on secondary iPhone screens, use `group-detail`,
+`risk-return`, `currency-converter`, `dashboard-editor`,
+`classification-editor`, `booking-new`, `pdf-destinations`,
+`report-settings` and `quote-refresh`.
+
+On Mac, use `classification-editor-reorder` for the category tree and move
+controls, and `classification-editor-saving` for the editor's saving overlay.
+For an interactive check, drag a category by its name and by its grip. Try a
+row edge to reorder siblings and a row center to nest a category or return it
+to the top level. The screenshot scene shows both hierarchy levels.
+On iPhone, select a category in `classification-editor` to see the Move Category menu.
+Use `classification-editor-main` on both platforms for the actions available when
+the top level already holds direct assignments. For a partly assigned security
+and an unassigned account, use `allocation-comparison-unassigned` on Mac and
+`allocation-classifications-unassigned` on iPhone.
+
+Use `portfolio-updating` on iPhone and Mac for the file update status with the
+current report visible. The scene uses the public fixture and a fixed status.
+
+Use `group-panels`, `group-panels-dark` and `group-panels-narrow` on Mac for
+the account group summary and the side-by-side or stacked report panels.
+
 Use `dashboard-chart-settings` on both platforms for the chart settings
 inspector. On Mac, `dashboard-chart-settings-narrow` and
 `dashboard-chart-settings-dark` cover reduced width and Dark appearance.

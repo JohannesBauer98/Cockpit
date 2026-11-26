@@ -23,6 +23,7 @@ package struct EntityEditor: View {
   @State private var retired = false
   @State private var error: String?
   @State private var deleting = false
+  @State private var saving = false
   @State private var correctingCurrency = false
   @State private var showsLatestTickerOverride = false
 
@@ -464,7 +465,11 @@ package struct EntityEditor: View {
   }
 
   private func save() {
-    let success = updateDocument("\(entity.0) gespeichert") { document in
+    Task { await saveChanges() }
+  }
+
+  private func saveChanges() async {
+    await updateDocument("\(entity.0) gespeichert") { document in
       let name = try WorkbenchFormat.validatedName(name)
       switch editor {
       case .security(let original, let suggested):
@@ -504,28 +509,32 @@ package struct EntityEditor: View {
       default: break
       }
     }
-    complete(success)
   }
 
   private func remove() {
     guard let id = entity.1 else { return }
-    let success = updateDocument("\(entity.0) gelöscht") { document in
-      switch editor {
-      case .security: try removeSecurity(id, from: &document)
-      case .account:
-        try removeLedgerOwner(.account(id), from: &document)
-      case .portfolio:
-        try removeLedgerOwner(.portfolio(id), from: &document)
-      default: break
+    Task {
+      await updateDocument("\(entity.0) gelöscht") { document in
+        switch editor {
+        case .security: try removeSecurity(id, from: &document)
+        case .account:
+          try removeLedgerOwner(.account(id), from: &document)
+        case .portfolio:
+          try removeLedgerOwner(.portfolio(id), from: &document)
+        default: break
+        }
       }
     }
-    complete(success)
   }
 
   private func updateDocument(
     _ description: String, _ edit: (inout PortfolioDocument) throws -> Void
-  ) -> Bool {
-    session.commit(in: model) { model.updateDocument(description, edit) }
+  ) async {
+    guard !saving else { return }
+    saving = true
+    defer { saving = false }
+    guard session.isCurrent(in: model) else { complete(false); return }
+    complete(await model.saveEditorChangesInBackground(description, edit))
   }
 
   private func complete(_ saved: Bool) {

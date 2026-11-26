@@ -89,7 +89,8 @@ package struct SettingsPage: View {
         L10n.text("Undo the last change?"), isPresented: $undo,
         titleVisibility: .visible
       ) {
-        Button(L10n.text("Undo"), role: .destructive, action: model.undo)
+        Button(L10n.text("Undo"), role: .destructive) { Task { await model.moveHistoryInBackground(redo: false) } }
+          .disabled(model.isSavingPortfolio)
         Button(L10n.text("Cancel"), role: .cancel) {}
       } message: {
         Text(

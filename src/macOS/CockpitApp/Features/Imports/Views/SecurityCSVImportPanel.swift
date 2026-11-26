@@ -24,6 +24,7 @@ package struct SecurityCSVImportSession {
 
 /// File selection and preview are bound to the same database identity/revision.
 package struct SecurityCSVImportPanel: View {
+  @State private var committing = false
   @ObservedObject package var model: FeatureModel
   @State private var session: SecurityCSVImportSession?
   @State private var text = ""
@@ -170,20 +171,24 @@ package struct SecurityCSVImportPanel: View {
             message = L10n.text("The portfolio has changed. Read the file again.")
             return
           }
-          if model.commitSecurityCSV(
-            preview, expectedRevision: captured.revision, expectedIdentity: captured.identity)
-          {
-            self.preview = nil
-            session = nil
-            text = ""
-            filename = ""
-            message = L10n.text("Security data imported.")
-            mappingEdited = false
-          } else {
-            message = model.error
+          guard !committing else { return }
+          committing = true
+          Task {
+            defer { committing = false }
+            if await model.commitSecurityCSVInBackground(preview,
+              expected: DocumentStamp(identity: captured.identity, revision: captured.revision)) {
+              self.preview = nil
+              session = nil
+              text = ""
+              filename = ""
+              message = L10n.text("Security data imported.")
+              mappingEdited = false
+            } else {
+              message = model.error
+            }
           }
         }.disabled(
-          !current || !preview.errors.isEmpty
+          committing || !current || !preview.errors.isEmpty
             || (preview.created.isEmpty && preview.updates.isEmpty))
       }
       if let message { Text(message).font(.caption) }

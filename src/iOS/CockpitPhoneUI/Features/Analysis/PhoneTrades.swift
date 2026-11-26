@@ -47,15 +47,23 @@ struct PhoneTradeSelection: Hashable {
 
 struct PhoneTrades: View {
   @EnvironmentObject private var model: PhoneModel
+  @Environment(\.colorScheme) private var scheme
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   @Environment(\.previewsReportLoading) private var previewsReportLoading
+  @Environment(\.phonePreviewSheet) private var previewSheet
   @Binding var filters: PhoneTradeFilters
   @State private var result: TradeCollection?
   @State private var completed: Query?
   @State private var error: String?
   @State private var limit = 40
+  @State private var presentedSheet: Sheet?
   let push: (PhoneRoute) -> Void
+
+  private enum Sheet: Hashable, Identifiable {
+    case filters, reportSettings
+    var id: Self { self }
+  }
 
   private struct Query: Equatable {
     let stamp: DocumentStamp
@@ -78,8 +86,7 @@ struct PhoneTrades: View {
     }
     let order = filters.sort.column(names: names).map { [filters.ascending ? $0 : $0.reversedOrder] } ?? []
     let rows = sortedTableRows(filtered, using: order, hidingFinancialValues: hidden)
-    VStack(alignment: .leading, spacing: 15) {
-      PhoneReportScopeControls { push(.reportSettings) }
+    VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
       controls
       if previewsReportLoading || completed != query {
         PhoneMetricPair(first: PhoneMetric(title: L10n.text("Open trades"), value: "", isLoading: true),
@@ -141,38 +148,113 @@ struct PhoneTrades: View {
     .onChange(of: filters.search) { limit = 40 }
     .onChange(of: filters.sort) { limit = 40 }
     .onChange(of: filters.ascending) { limit = 40 }
+    .sheet(item: $presentedSheet) { sheet in
+      switch sheet {
+      case .filters:
+        filterSheet
+          #if os(iOS)
+          .presentationDetents([.medium, .large])
+          .presentationDragIndicator(.visible)
+          #endif
+      case .reportSettings:
+        PhoneReportSettingsSheet()
+      }
+    }
+    .onAppear {
+      if previewSheet == .tradeFilters { presentedSheet = .filters }
+    }
   }
 
   private var controls: some View {
-    PhoneCard {
-      VStack(alignment: .leading, spacing: 10) {
-        PhoneReportPeriodControl()
-        Picker(L10n.text("Trade Status"), selection: $filters.status) {
-          ForEach(TradeStatusFilter.allCases) { item in
-            Text(item == .open ? L10n.text("Open", key: "trade.open") : L10n.legacyText(item.rawValue))
-              .tag(item)
-          }
-        }.pickerStyle(.segmented).accessibilityIdentifier("phone.trade.status")
-        PhoneField(label: L10n.text("Search Securities or Portfolios"), value: $filters.search)
-        Picker(L10n.text("Result"), selection: $filters.outcome) {
-          ForEach(TradeOutcomeFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-        }.pickerStyle(.menu).disabled(hidden)
-        Menu {
-          Picker(L10n.text("Sort by"), selection: Binding(
-            get: { hidden && filters.sort.financial ? .reportOrder : filters.sort },
-            set: { filters.sort = $0 })) {
-            ForEach(PhoneTradeSort.allCases.filter { !hidden || !$0.financial }) {
-              Text(L10n.text($0.rawValue)).tag($0)
-            }
-          }
-          if filters.sort != .reportOrder && (!hidden || !filters.sort.financial) {
-            Toggle(L10n.text("Ascending"), isOn: $filters.ascending)
-          }
-        } label: {
-          PhoneCompactLabel(title: L10n.text("Sort by"), symbol: "arrow.up.arrow.down", menuChevron: true)
-        }.accessibilityIdentifier("phone.trade.sort")
-      }.padding(13)
+    VStack(alignment: .leading, spacing: 6) {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 6) {
+          tradeStatus
+          periodButton.fixedSize(horizontal: true, vertical: false)
+        }
+        VStack(alignment: .leading, spacing: 4) {
+          tradeStatus
+          periodButton
+        }
+      }
+      PhoneControlGroup {
+        PhoneSearchField(title: L10n.text("Search Securities or Portfolios"),
+          prompt: L10n.text("Search securities or portfolios", key: "Search Securities or Portfolios"),
+          text: $filters.search, rounded: true)
+        Button { presentedSheet = .filters } label: {
+          PhoneCompactLabel(title: L10n.text("Filters"), symbol: "slider.horizontal.3", compact: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("phone.trade.filters")
+      }
+      PhoneReportScopeCaption()
     }
+  }
+
+  private var tradeStatus: some View {
+    PhoneSegmentedControl(title: L10n.text("Trade Status"), options: TradeStatusFilter.allCases,
+      selection: $filters.status, subdued: true, compact: true) { item in
+      item == .open ? L10n.text("Open", key: "trade.open") : L10n.legacyText(item.rawValue)
+    }.accessibilityIdentifier("phone.trade.status")
+  }
+
+  private var periodButton: some View {
+    PhoneReportPeriodControl(appearance: .compactGlass, openReportSettings: { presentedSheet = .reportSettings })
+      .accessibilityIdentifier("phone.trade.period")
+  }
+
+  private var effectiveSort: PhoneTradeSort {
+    hidden && filters.sort.financial ? .reportOrder : filters.sort
+  }
+
+  private var filterSheet: some View {
+    VStack(spacing: 6) {
+      PhoneSheetHeader(title: L10n.text("Filters"), actionTitle: L10n.text("Done")) { presentedSheet = nil }
+      ScrollView {
+        PhoneCard {
+          resultMenu
+          Divider().padding(.leading, 54)
+          sortMenu
+          if effectiveSort != .reportOrder {
+            Divider().padding(.leading, 54)
+            Toggle(L10n.text("Ascending"), isOn: $filters.ascending)
+              .phoneControlRow()
+          }
+        }.padding(.horizontal, 16).padding(.bottom, 16)
+      }
+    }
+    .background(PhoneTheme.canvas(scheme))
+  }
+
+  private var resultMenu: some View {
+    let title = L10n.text("Result")
+    let value = L10n.legacyText((hidden ? TradeOutcomeFilter.all : filters.outcome).rawValue)
+    return Menu {
+      Picker(title, selection: $filters.outcome) {
+        ForEach(TradeOutcomeFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+      }.pickerStyle(.inline)
+    } label: {
+      PhoneRow(title: title, symbol: "line.3.horizontal.decrease",
+        value: value, sensitive: false, next: true)
+    }
+    .accessibilityLabel(title).accessibilityValue(value)
+    .disabled(hidden)
+  }
+
+  private var sortMenu: some View {
+    let title = L10n.text("Sort by")
+    let value = L10n.text(effectiveSort.rawValue)
+    return Menu {
+      Picker(title, selection: Binding(get: { effectiveSort }, set: { filters.sort = $0 })) {
+        ForEach(PhoneTradeSort.allCases.filter { !hidden || !$0.financial }) {
+          Text(L10n.text($0.rawValue)).tag($0)
+        }
+      }.pickerStyle(.inline)
+    } label: {
+      PhoneRow(title: title, symbol: "arrow.up.arrow.down", value: value, sensitive: false, next: true)
+    }
+    .accessibilityLabel(title).accessibilityValue(value)
+    .accessibilityIdentifier("phone.trade.sort")
   }
 
   private func tradeRow(_ row: TradeReportRow, names: [String: String]) -> some View {

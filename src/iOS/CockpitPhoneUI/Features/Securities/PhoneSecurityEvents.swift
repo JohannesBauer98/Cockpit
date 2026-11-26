@@ -99,7 +99,7 @@ struct PhoneSecurityNote: View {
             .lineLimit(3...8).padding(10)
             .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
         }.padding(13)
-        DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).padding(13)
+        DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).phoneControlRow()
       }.disabled(validation != nil)
       PhoneAction(title: L10n.text("Save"), symbol: "checkmark") {
         save(.save(date: WorkbenchFormat.iso(date), message: message), description: "Wertpapiernotiz gespeichert")
@@ -131,7 +131,8 @@ struct PhoneSecurityNote: View {
         do {
           try await calculateReport { try validatePortfolioXMLMutation(candidate) }
           guard !Task.isCancelled, !hidden, model.session.requireCurrentDocument(stamp) else { return }
-          if model.session.saveDocument(candidate, description: description) { close() }
+          if await model.session.saveDocumentInBackground(candidate, description: description, expected: stamp),
+            !Task.isCancelled { close() }
         } catch is CancellationError {
           return
         } catch { model.error = error.localizedDescription }

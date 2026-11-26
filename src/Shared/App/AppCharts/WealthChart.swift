@@ -15,6 +15,7 @@ package struct WealthChart: View {
   package var chartHeight: CGFloat = 225
   private let allowsTouchScrubbing: Bool
   private let carriesBalanceForward: Bool
+  private let showsInspectionHint: Bool
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
@@ -102,11 +103,13 @@ package struct WealthChart: View {
         .frame(height: chartHeight)
         .accessibilityLabel(returnSeries ? L10n.text("Time-Weighted Rate of Return") : chartLabel)
         .accessibilityIdentifier("chart.wealth.plot")
-        ChartDetailStrip(
-          title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
-          values: masksAmounts ? [] : selectedPoint.map(detailValues) ?? [],
-          allowsTouchScrubbing: allowsTouchScrubbing)
-          .accessibilityIdentifier("chart.wealth.detail")
+        if showsInspectionHint || selectedPoint != nil {
+          ChartDetailStrip(
+            title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
+            values: masksAmounts ? [] : selectedPoint.map(detailValues) ?? [],
+            allowsTouchScrubbing: allowsTouchScrubbing)
+            .accessibilityIdentifier("chart.wealth.detail")
+        }
         if !returnSeries && showCapital {
           HStack(spacing: 14) {
             Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
@@ -150,7 +153,8 @@ package struct WealthChart: View {
     points: [TimelinePoint], currency: String, returnSeries: Bool = false, showCapital: Bool = true,
     valueLabel: String = L10n.text("Portfolio Value"),
     chartLabel: String = L10n.text("Portfolio Value Over Time"), chartHeight: CGFloat = 225,
-    allowsTouchScrubbing: Bool = false, carriesBalanceForward: Bool = false
+    allowsTouchScrubbing: Bool = false, carriesBalanceForward: Bool = false,
+    showsInspectionHint: Bool = true
   ) {
     self.points = points
     self.currency = currency
@@ -161,5 +165,6 @@ package struct WealthChart: View {
     self.chartHeight = chartHeight
     self.allowsTouchScrubbing = allowsTouchScrubbing
     self.carriesBalanceForward = carriesBalanceForward
+    self.showsInspectionHint = showsInspectionHint
   }
 }

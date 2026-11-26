@@ -1017,6 +1017,7 @@ package struct BookingPreviewSheet: View {
   @Environment(\.dismiss) private var dismiss
   @State private var include: Set<String> = []
   @State private var error: String?
+  @State private var committing = false
 
   private var count: Int {
     preview.source.transactions.count - preview.duplicates.count + include.count
@@ -1053,7 +1054,8 @@ package struct BookingPreviewSheet: View {
           .foregroundStyle(.secondary)
         Spacer()
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button(L10n.text("Import transactions", key: "import.applyTransactions"), action: save)
+        Button(L10n.text("Import transactions", key: "import.applyTransactions")) { Task { await save() } }
+          .disabled(committing)
           .keyboardShortcut(.defaultAction).buttonStyle(
             .borderedProminent
           )
@@ -1119,10 +1121,11 @@ package struct BookingPreviewSheet: View {
       height: tableHeight(preview.source.transactions.count, maxHeight: 290))
   }
 
-  private func save() {
-    if model.commitImport(
-      preview.source, includingDuplicates: include, expectedRevision: preview.document.revision,
-      expectedIdentity: preview.document.identity)
+  private func save() async {
+    guard !committing else { return }
+    committing = true
+    defer { committing = false }
+    if await model.commitImportInBackground(preview.source, includingDuplicates: include, expected: preview.document)
     {
       onCommit()
       dismiss()

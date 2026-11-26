@@ -21,15 +21,22 @@ package struct TaxonomySheet: View {
   @State private var assignmentVisibility: AssetVisibility
   @State private var error: String?
   @State private var deleting = false
+  @State private var saving = false
+  @State private var project: UUID
+  @State private var original: Taxonomy?
+  private let previewsSaving: Bool
 
   package init(
     row: Taxonomy?, model: FeatureModel, selectedCategory: String? = nil,
-    assignmentVisibility: AssetVisibility = .active,
+    assignmentVisibility: AssetVisibility = .active, previewsSaving: Bool = false,
     onSave: @escaping (String) -> Void
   ) {
     self.row = row
     self.model = model
     self.onSave = onSave
+    self.previewsSaving = previewsSaving
+    _project = State(initialValue: model.documentIdentity)
+    _original = State(initialValue: row)
     _assignmentVisibility = State(initialValue: assignmentVisibility)
     let root = row?.root ?? Classification(id: UUID().uuidString, name: "Gesamt", weight: "10000")
     _name = State(initialValue: row?.name ?? "")
@@ -41,6 +48,7 @@ package struct TaxonomySheet: View {
     taxonomyNodes(node, depth: depth)
   }
   private var selected: Classification { nodes(root).first { $0.0.id == selection }?.0 ?? root }
+  private var showsProgress: Bool { saving || previewsSaving }
 
   package var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -78,10 +86,16 @@ package struct TaxonomySheet: View {
       Divider()
       footer
     }
+    .disabled(showsProgress)
+    .accessibilityHidden(showsProgress)
     .frame(width: 940)
     .background(WorkbenchStyle.panel)
     .tint(WorkbenchStyle.teal)
-    .onAppear { if !hidesFinancialValues { focusedField = .name } }
+    .overlay {
+      if showsProgress { savingOverlay }
+    }
+    .interactiveDismissDisabled(showsProgress)
+    .onAppear { if !hidesFinancialValues, !showsProgress { focusedField = .name } }
     .onChange(of: selection) { _, _ in pickerPresented = false }
     .onChange(of: hidesFinancialValues) { _, hidden in
       if hidden { pickerPresented = false }
@@ -89,6 +103,21 @@ package struct TaxonomySheet: View {
     .confirmationDialog(L10n.text("Delete Classification?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive) { remove() }
     }
+  }
+
+  private var savingOverlay: some View {
+    ZStack {
+      Color.black.opacity(0.13).accessibilityHidden(true)
+      HStack(spacing: 12) {
+        ProgressView().controlSize(.small).accessibilityHidden(true)
+        Text(L10n.text("Saving classification…")).font(.headline)
+      }
+      .padding(18)
+      .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 12))
+      .shadow(color: .black.opacity(0.14), radius: 12, y: 4)
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("classification.saving")
   }
 
   private var header: some View {
@@ -114,37 +143,36 @@ package struct TaxonomySheet: View {
   private var categoryTree: some View {
     VStack(alignment: .leading, spacing: 12) {
       Text(L10n.text("Categories")).font(.headline).padding(.horizontal, 12)
-      List(selection: $selection) {
-        ForEach(nodes(root), id: \.0.id) { node, depth in
-          HStack(spacing: 8) {
-            Image(systemName: depth == 0 ? "list.bullet.indent" : "circle.fill")
-              .font(.system(size: depth == 0 ? 14 : 8))
-              .foregroundStyle(WorkbenchStyle.teal)
-              .accessibilityHidden(true)
-            Text(node.name).lineLimit(1).help(node.name)
-              .fontWeight(node.id == selection ? .semibold : .regular)
-          }
-          .padding(.leading, CGFloat(depth) * 12)
-          .padding(.vertical, 4)
-          .tag(node.id)
-          .accessibilityIdentifier("classification.category.\(node.id)")
-        }
-      }
-      .listStyle(.sidebar).scrollContentBackground(.hidden)
-      .accessibilityLabel(L10n.text("Categories"))
+      Text(L10n.text("Drag a row. Drop in the middle to nest it, or at an edge to reorder."))
+        .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 12)
+      TaxonomyCategoryList(rows: nodes(root).map { node, depth in
+        TaxonomyCategoryList.Row(id: node.id, title: node.name, depth: depth)
+      }, selection: $selection,
+      canMove: { id, placement in !showsProgress && !hidesFinancialValues && placement.canMove(id, in: root) },
+      move: { id, placement in move(id, to: placement) })
+      .frame(maxHeight: .infinity)
+      .padding(.horizontal, 10)
       Divider().padding(.horizontal, 12)
       VStack(spacing: 8) {
         Image(systemName: "folder.badge.plus")
           .font(.title2).foregroundStyle(WorkbenchStyle.teal).accessibilityHidden(true)
-        Button(action: addCategory) {
-          Label(L10n.text("Create Subcategory"), systemImage: "plus")
+        Button { addCategory(under: root.id) } label: {
+          Label(L10n.text("Create Main Category"), systemImage: "plus")
             .frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        .accessibilityIdentifier("classification.addCategory")
-        Text(L10n.text("Under “%@”", selected.name))
-          .font(.caption).foregroundStyle(.secondary).lineLimit(2)
-          .multilineTextAlignment(.center)
+        .accessibilityIdentifier("classification.addMainCategory")
+        if selection != root.id {
+          Button { addCategory(under: selection) } label: {
+            Label(L10n.text("Create Subcategory"), systemImage: "folder.badge.plus")
+              .frame(maxWidth: .infinity)
+          }
+          .controlSize(.large)
+          .accessibilityIdentifier("classification.addCategory")
+          Text(L10n.text("Under “%@”", selected.name))
+            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            .multilineTextAlignment(.center)
+        }
       }
       .padding(12)
       .frame(maxWidth: .infinity)
@@ -165,6 +193,11 @@ package struct TaxonomySheet: View {
           Text(L10n.text("Edit Category")).font(.headline)
           Spacer()
           if selection != root.id {
+            Menu(L10n.text("Move Category")) {
+              TaxonomyCategoryMoveActions(root: root, categoryID: selection) { placement in
+                _ = move(selection, to: placement)
+              }
+            }.accessibilityIdentifier("classification.moveCategory")
             Button(role: .destructive) {
               removeCategory(selection, from: &root)
               selection = root.id
@@ -191,11 +224,23 @@ package struct TaxonomySheet: View {
           .frame(width: 140)
         }
         if selection == root.id {
-          Text(L10n.text("The selected category is the top level."))
+          Text(L10n.text("Main categories sit directly under this level."))
             .font(.caption).foregroundStyle(.secondary)
+          if canUseRootAsMainTaxonomyCategory(root) {
+            Button(L10n.text("Use “%@” as a Main Category", selected.name)) {
+              useRootAsMainTaxonomyCategory(&root, drafts: &drafts)
+              pickerPresented = false
+            }.accessibilityIdentifier("classification.useRootAsMainCategory")
+          }
         }
       }
     }
+  }
+
+  private func move(_ id: String, to placement: TaxonomyCategoryPlacement) -> Bool {
+    guard !showsProgress, !hidesFinancialValues, placement.move(id, in: &root) else { return false }
+    selection = id
+    return true
   }
 
   private func categoryPath(_ node: Classification, to id: String) -> [String]? {
@@ -394,10 +439,8 @@ package struct TaxonomySheet: View {
     TaxonomyWeights.key(category: category, vehicle: vehicle)
   }
 
-  private func addCategory() {
-    let child = Classification(id: UUID().uuidString, name: L10n.text("New Subgroup"), weight: "0")
-    update { $0.children.append(child) }
-    selection = child.id
+  private func addCategory(under parent: String) {
+    selection = addTaxonomyCategory(to: &root, under: parent)
     focusedField = .category
   }
 
@@ -415,31 +458,48 @@ package struct TaxonomySheet: View {
   }
 
   private func save() {
-    let id = row?.id ?? UUID().uuidString
-    if model.updateDocument(
-      "Klassifizierung gespeichert",
-      { document in
-        let taxonomy = try TaxonomyWeights(drafts: drafts).validatedTaxonomy(id: id, name: name, root: root)
-        upsert(taxonomy, in: &document.taxonomies)
-      })
-    {
+    let id = original?.id ?? UUID().uuidString
+    let name = name
+    let root = root
+    let weights = TaxonomyWeights(drafts: drafts)
+    performWrite {
+      await model.updateTaxonomyInBackground(project: project, original: original,
+        description: "Klassifizierung gespeichert") { taxonomies in
+        let taxonomy = try weights.validatedTaxonomy(id: id, name: name, root: root)
+        upsert(taxonomy, in: &taxonomies)
+      }
+    } onSuccess: {
       onSave(id)
       dismiss()
-    } else {
-      error = model.error
-      model.error = nil
     }
   }
 
   private func remove() {
-    guard let row else { return }
-    if model.updateDocument(
-      "Klassifizierung gelöscht", { $0.taxonomies.removeAll { $0.id == row.id } })
-    {
+    guard let original else { return }
+    let id = original.id
+    performWrite {
+      await model.updateTaxonomyInBackground(project: project, original: original,
+        description: "Klassifizierung gelöscht") { $0.removeAll { $0.id == id } }
+    } onSuccess: {
       dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    }
+  }
+
+  private func performWrite(_ write: @escaping @MainActor () async -> Bool,
+                            onSuccess: @escaping @MainActor () -> Void) {
+    guard !showsProgress, !hidesFinancialValues else { return }
+    saving = true
+    error = nil
+    pickerPresented = false
+    focusedField = nil
+    Task { @MainActor in
+      defer { saving = false }
+      if await write() {
+        onSuccess()
+      } else {
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }
