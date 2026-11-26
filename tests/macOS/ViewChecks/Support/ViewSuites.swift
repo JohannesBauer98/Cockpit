@@ -20,6 +20,7 @@
     CheckDashboardOpeningPaymentsScenario.self,
     CheckSavedChartProfileEditorScenario.self,
     TableSortingScenario.self,
+    RealEstateChecks.self,
     CheckPDFImportReviewScenario.self,
     CheckDividendPresentationScenario.self,
     CheckHistoricalSecurityPositionsScenario.self,

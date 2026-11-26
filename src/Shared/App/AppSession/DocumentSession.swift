@@ -824,6 +824,10 @@ import PortfolioPersistence
       return
     }
     do {
+      guard document.realEstate?.isEmpty != false else {
+        error = L10n.text("PP XML cannot preserve real estate data. Save a Cockpit backup instead.")
+        return
+      }
       try exportPortfolioXML(document).write(to: url, atomically: true, encoding: .utf8)
       status = L10n.text("PP XML exported")
     } catch { self.error = error.localizedDescription }

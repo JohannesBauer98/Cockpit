@@ -7,6 +7,7 @@ import FeatureAccounts
 import FeatureAllocation
 import FeatureAnalysis
 import FeatureImports
+import FeatureRealEstate
 import FeatureWalkthrough
 import PortfolioIO
 import PortfolioMarketData
@@ -48,6 +49,8 @@ import SwiftUI
     // Build each group separately to keep Swift's type checking bounded.
     var scenes: [Scene] = [Scene(id: "launch", section: nil),
       Scene(id: "portfolio-list", section: nil), Scene(id: "portfolio-opening", section: nil)]
+    scenes.append(contentsOf: ["estate-overview", "estate-holdings", "estate-financing", "estate-holdings-privacy"]
+      .map { Scene(id: $0, section: .overview) })
     scenes.append(contentsOf: WalkthroughStep.allCases.map {
       Scene(id: "walkthrough-" + $0.rawValue, section: nil)
     })
@@ -522,6 +525,7 @@ import SwiftUI
           document.securities[index].latestDetails = nil
         }
       }
+      if scene.id.hasPrefix("estate-") { RealEstateExample.add(to: &document) }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
       let model = ["launch", "portfolio-opening", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
@@ -531,7 +535,8 @@ import SwiftUI
         model.documentSession.closeDatabase()
       }
       let formatter = ISO8601DateFormatter()
-      model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
+      model.valuationDate = formatter.date(from: scene.id.hasPrefix("estate-")
+        ? "2026-10-31T12:00:00Z" : "2025-12-31T12:00:00Z")!
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
       if scene.id == "overview-custom-narrow" { model.period = .custom }
       if scene.id.hasPrefix("payments-matrix") {
@@ -619,7 +624,10 @@ import SwiftUI
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
           ? WorkbenchFormat.day("2026-11-13") : nil,
         screenshotSecuritiesHoldings: scene.id == "securities-holdings-loading",
-        previewWritePhase: scene.id == "portfolio-updating" ? .saving : nil)
+        previewWritePhase: scene.id == "portfolio-updating" ? .saving : nil,
+        screenshotEstateSection: scene.id == "estate-financing" ? .financing
+          : scene.id.hasPrefix("estate-holdings") ? .inventory : nil,
+        screenshotCombined: scene.id == "estate-overview")
         .overlay {
           if scene.id.hasPrefix("chart-profiles") {
             Color.black.opacity(0.18)
