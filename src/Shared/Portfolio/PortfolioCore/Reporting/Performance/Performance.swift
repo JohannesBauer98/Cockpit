@@ -207,6 +207,7 @@ func calculatePerformance(_ doc: PortfolioDocument, options: OverviewOptions, ra
     guard validDay(first), days(first, today) <= 50000 else { return actual }
     var date = first
     while date <= today {
+      try Task.checkCancellation()
       actual.timeline.append(TimelinePoint(date: date, value: 0, invested: 0, returnPercent: 0))
       date = plusDay(date)
     }
@@ -375,6 +376,7 @@ func calculateReportingPerformance(_ doc: PortfolioDocument, options: OverviewOp
   if previous != 0 { flows.append((start, -asDouble(previous))) }
   var date = plusDay(start)
   while date <= options.date {
+    try Task.checkCancellation()
     var inbound: Decimal = 0
     var outbound: Decimal = 0
     var gross: Decimal = 0

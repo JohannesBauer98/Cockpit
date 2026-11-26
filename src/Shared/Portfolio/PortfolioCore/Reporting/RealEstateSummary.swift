@@ -8,8 +8,11 @@ public struct RealEstateSummary: Sendable {
   public var equity: Decimal? { value.flatMap { value in debt.map { value - $0 } } }
 
   public init(document: PortfolioDocument, at day: String, from: String) {
+    self.init(document: document, at: day, from: from, fx: try? PortfolioFX(document))
+  }
+
+  init(document: PortfolioDocument, at day: String, from: String?, fx: PortfolioFX?) {
     let properties = (document.realEstate ?? []).filter { $0.belongsToHoldings(at: day) }
-    let fx = try? PortfolioFX(document)
     func total(_ select: (RealEstateProperty) -> Decimal?) -> Decimal? {
       var sum: Decimal = 0
       for property in properties {
@@ -26,7 +29,7 @@ public struct RealEstateSummary: Sendable {
     }
     value = total { $0.value(at: day) }
     debt = total { property in property.debt(at: day, in: document) }
-    cashFlow = total { $0.cashFlow(from: from, through: day, in: document) }
+    cashFlow = from.flatMap { start in total { $0.cashFlow(from: start, through: day, in: document) } }
   }
 }
 

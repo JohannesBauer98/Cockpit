@@ -42,13 +42,43 @@ package enum RealEstateSection: String, CaseIterable, Identifiable {
     case .inventory: [.acquisition, .sale]
     case .units: [.unit, .maintenance]
     case .rental: [.lease, .contact, .rentChange, .vacancy, .deposit]
-    case .journal: [.rent, .expense, .refund, .settlement, .reserve, .recurring]
+    case .journal: [.rent, .expense, .refund, .settlement, .payment, .payoff, .draw,
+      .constructionInterest, .reserve, .recurring]
     case .financing: [.loan, .balance, .payment, .draw, .payoff, .refinance]
-    case .construction: [.milestone, .constructionInterest]
+    case .construction: [.milestone, .draw, .constructionInterest]
     case .values: [.valuation]
     case .cashFlow: []
     case .planning: [.rentPlan, .annualPlan, .capital, .tax, .scenario]
     case .documents: [.document]
+    }
+  }
+}
+
+package enum RealEstatePlanningPreview {
+  case liquidity, scenarios, exampleTax
+}
+
+package enum RealEstatePlanningTab: String, CaseIterable {
+  case forecast, comparison, capital, inputs, taxes, workbook
+
+  package var title: String {
+    let key = switch self {
+    case .forecast: "Forecast"
+    case .comparison: "Plan and actual"
+    case .capital: "Capital and scenarios"
+    case .inputs: "Planning inputs"
+    case .taxes: "Taxes and depreciation"
+    case .workbook: "Workbook reconciliation"
+    }
+    return L10n.text(key)
+  }
+
+  package var navigationTitle: String {
+    switch self {
+    case .comparison: L10n.text("Plan & Actual")
+    case .inputs: L10n.text("Inputs")
+    case .workbook: L10n.text("Workbook migration")
+    default: title
     }
   }
 }
@@ -106,6 +136,60 @@ extension RealEstateStatus {
 }
 
 extension RealEstateKind {
+  var addTitle: String {
+    switch self {
+    case .unit: L10n.text("Add unit")
+    case .maintenance: L10n.text("Add maintenance")
+    case .lease: L10n.text("Add lease")
+    case .loan: L10n.text("Add loan")
+    case .valuation: L10n.text("Record valuation")
+    case .document: L10n.text("Link document")
+    default: L10n.text("Record %@", title)
+    }
+  }
+
+  var dateTitle: String {
+    if isCashFlow { return L10n.text("Payment date") }
+    switch self {
+    case .balance, .valuation: return L10n.text("Valuation Date")
+    case .lease, .vacancy, .rentChange: return L10n.text("Start date")
+    case .milestone, .maintenance: return L10n.text("Due date")
+    case .acquisition: return L10n.text("Purchase / notary date")
+    default: return L10n.text("Date")
+    }
+  }
+
+  var alwaysPlanned: Bool { [.rentPlan, .annualPlan, .recurring, .scenario].contains(self) }
+
+  func choices(for field: String) -> [(String, String)]? {
+    switch (self, field) {
+    case (.acquisition, "drawMethod"):
+      return [("milestones", L10n.text("By milestone")), ("linear", L10n.text("Monthly in equal parts")),
+        ("atCompletion", L10n.text("At completion"))]
+    case (.tax, "taxMonth"):
+      return (1...12).map { (String($0), estateMonthLabel(String(format: "2028-%02d-01", $0))) }
+    case (.tax, "taxReviewed"):
+      return [("yes", L10n.text("Confirmed"))]
+    case (.tax, "depreciationMode"):
+      return [("linear", L10n.text("Linear")), ("declining", L10n.text("Declining balance"))]
+    case (.unit, "use"):
+      return [("vacant", L10n.text("Vacancy")), ("owner", L10n.text("Owner use"))]
+    case (.maintenance, "status"), (.milestone, "status"):
+      return [("scheduled", L10n.text("Planned")), ("ordered", L10n.text("Commissioned")),
+        ("completed", L10n.text("Completed"))]
+    case (.constructionInterest, "category"):
+      return [("construction", L10n.text("Construction-period interest")),
+        ("commitment", L10n.text("Commitment interest"))]
+    case (.annualPlan, "cashFlowBasis"):
+      return [(RealEstateCashFlowBasis.beforeTaxes.rawValue, L10n.text("Before personal taxes")),
+        (RealEstateCashFlowBasis.afterTaxes.rawValue, L10n.text("After estimated taxes"))]
+    case (.annualPlan, "principalBasis"):
+      return [(RealEstatePrincipalBasis.included.rawValue, L10n.text("Includes principal")),
+        (RealEstatePrincipalBasis.excluded.rawValue, L10n.text("Excludes principal"))]
+    default: return nil
+    }
+  }
+
   var title: String {
     switch self {
     case .unit: L10n.text("Unit")
@@ -152,7 +236,7 @@ extension RealEstateKind {
 
   var requiresRelation: Bool {
     switch self {
-    case .balance, .draw, .payment, .payoff, .rentChange: true
+    case .balance, .draw, .payment, .payoff, .rentChange, .refinance: true
     default: false
     }
   }
@@ -174,9 +258,16 @@ extension RealEstateKind {
     case .contact:
       return ["address": "Address", "email": "Email", "phone": "Phone"].sorted(by: { $0.key < $1.key })
         .map { EstateField($0.key, $0.value) }
-    case .acquisition, .sale:
-      return [EstateField("amount", self == .acquisition ? "Purchase price" : "Sale price", .number, required: true),
-        EstateField("fees", "Closing costs", .number), source]
+    case .acquisition:
+      return [EstateField("amount", "Purchase price", .number), EstateField("fees", "Closing costs", .number),
+        EstateField("unitPrice", "Home purchase price", .number), EstateField("parkingPrice", "Parking purchase price", .number),
+        EstateField("transferTax", "Transfer tax", .number), EstateField("notary", "Notary", .number),
+        EstateField("registry", "Land registry", .number), EstateField("broker", "Broker fee", .number),
+        EstateField("otherClosing", "Other closing costs", .number), EstateField("buildingShare", "Building share (%)", .number),
+        EstateField("valueGrowth", "Annual value growth (%)", .signed), EstateField("drawMethod", "Disbursement schedule"), source,
+        EstateField("file", "Local file", .file), EstateField("completion", "Planned completion", .date)]
+    case .sale:
+      return [EstateField("amount", "Sale price", .number, required: true), EstateField("fees", "Closing costs", .number), source]
     case .lease:
       return [baseRent, parking, utilities, EstateField("dueDay", "Due day of month", .number), end]
     case .rentChange, .rent: return [baseRent, parking, utilities] + (self == .rent ? [EstateField("period", "Rent month (YYYY-MM)")] : [])
@@ -184,35 +275,67 @@ extension RealEstateKind {
     case .deposit, .reserve: return [amount, EstateField("direction", "Direction", .direction), source]
     case .expense:
       return [amount, EstateField("eligible", "Recoverable portion", .number),
-        EstateField("reserve", "Reserve portion", .number), EstateField("category", "Category")]
+        EstateField("reserve", "Reserve portion", .number), EstateField("deductible", "Deductible amount", .number),
+        EstateField("category", "Category"),
+        EstateField("file", "Local file", .file)]
     case .refund: return [amount, source]
     case .settlement:
       return [amount, EstateField("direction", "Direction", .direction), EstateField("period", "Billing period"),
         EstateField("eligible", "Recoverable costs", .number), EstateField("advance", "Advance payments", .number)]
     case .recurring: return [amount, EstateField("interval", "Frequency"), end, EstateField("category", "Category")]
     case .maintenance: return [EstateField("amount", "Budget", .number), EstateField("provider", "Contractor"),
-      EstateField("status", "Status"), end]
+      EstateField("status", "Status"), end, EstateField("file", "Local file", .file)]
     case .loan, .refinance: return [EstateField("amount", "Loan commitment", .number, required: true), rate,
       EstateField("initial", "Initial principal repayment (%)", .number),
-      EstateField("fixedUntil", "Fixed rate until", .date), EstateField("years", "Term in years", .number),
-      EstateField("interestOnly", "Interest-only years", .number), EstateField("monthly", "Monthly payment", .number)]
-    case .balance, .draw, .valuation: return [EstateField("amount", self == .valuation ? "Full market value" : "Principal", .number, required: true), source]
+      EstateField("fixedUntil", "Fixed rate until", .date), EstateField("fixedYears", "Fixed-rate years", .number),
+      EstateField("years", "Term in years", .number), EstateField("repaymentStart", "Repayment schedule starts", .date),
+      EstateField("interestOnly", "Interest-only years", .number), EstateField("monthly", "Monthly payment", .number),
+      EstateField("commitmentFreeMonths", "Commitment-free months", .number),
+      EstateField("commitmentRate", "Monthly commitment interest (%)", .number)]
+    case .balance, .draw, .valuation:
+      let title = self == .balance ? "Outstanding debt" : self == .valuation ? "Full market value" : "Principal"
+      return [EstateField("amount", title, .number, required: true), source,
+        EstateField("file", "Local file", .file)]
     case .payment, .payoff: return [EstateField("amount", "Principal", .number, required: true), interest, fees, source]
     case .milestone: return [EstateField("amount", "Expected disbursement", .number),
       EstateField("rate", "Share of disbursement (%)", .number), EstateField("status", "Status"), source]
     case .constructionInterest: return [amount, EstateField("category", "Interest type"), source]
     case .rentPlan: return [baseRent, parking, utilities, EstateField("vacancy", "Vacancy (%)", .number),
-      EstateField("growth", "Annual rent growth (%)", .number)]
+      EstateField("growth", "Annual rent growth (%)", .signed),
+      EstateField("recoverableAnnual", "Annual recoverable costs", .number), EstateField("operatingAnnual", "Annual owner costs", .number),
+      EstateField("reservesAnnual", "Annual reserve contributions", .number), EstateField("costGrowth", "Annual cost growth (%)", .signed)]
     case .annualPlan: return [EstateField("amount", "Net cash flow", .signed), EstateField("rent", "Expected rent", .number),
-      EstateField("value", "Expected market value", .number), EstateField("balance", "Expected loan balance", .number), source]
-    case .capital: return [amount, EstateField("direction", "Direction", .direction), source]
+      EstateField("value", "Expected market value", .number), EstateField("balance", "Expected loan balance", .number),
+      EstateField("cashFlowBasis", "Cash flow basis"), EstateField("principalBasis", "Principal in cash flow"),
+      EstateField("beforeTaxForecast", "Before-tax cash flow on the same repayment basis", .signed), source]
+    case .capital: return [amount, EstateField("cashBuffer", "Target cash buffer", .number),
+      EstateField("direction", "Direction", .direction), source]
     case .tax: return [EstateField("amount", "Estimated tax effect", .signed), EstateField("method", "Depreciation method"),
-      EstateField("depreciation", "Depreciation", .number), EstateField("rate", "Model tax rate (%)", .number), source]
+      EstateField("depreciation", "Depreciation", .number), EstateField("rate", "Model tax rate (%)", .number),
+      EstateField("taxReviewed", "Tax assumptions reviewed"), EstateField("depreciationMode", "Calculation method"),
+      EstateField("depreciationBasis", "Depreciable basis", .number), EstateField("depreciationRate", "Depreciation rate (%)", .number),
+      EstateField("depreciationStart", "Depreciation starts", .date),
+      EstateField("parkingBasis", "Parking depreciation basis", .number),
+      EstateField("parkingAfARate", "Parking depreciation rate (%)", .number),
+      EstateField("specialBasis", "Confirmed special depreciation basis", .number),
+      EstateField("specialRate", "Special depreciation rate (%)", .number),
+      EstateField("specialYears", "Special depreciation years", .number),
+      EstateField("taxMonth", "Payment month next year (1–12)", .number), source]
     case .scenario: return [EstateField("amount", "Estimated sale value", .number), EstateField("balance", "Expected loan balance", .number),
       EstateField("fees", "Sale costs", .number), EstateField("capital", "Capital invested", .number),
-      EstateField("growth", "Annual value growth (%)", .signed), source]
+      EstateField("saleCostRate", "Sale costs (%)", .number), EstateField("refinanceRate", "Refinancing rate (%)", .number),
+      EstateField("holdingYears", "Holding period in years", .number),
+      EstateField("growth", "Annual value growth (%)", .signed), EstateField("financeRate", "MIRR financing rate (%)", .number),
+      EstateField("reinvestRate", "MIRR reinvestment rate (%)", .number), source]
     case .document: return [EstateField("file", "Local file", .file, required: true), EstateField("category", "Category")]
     }
+  }
+}
+
+extension RealEstateEntry {
+  func acceptsRelation(_ related: RealEstateEntry) -> Bool {
+    let canUsePlannedLoan = kind == .draw || kind == .constructionInterest
+    return related.kind == kind.relationKind && (planned || !related.planned || canUsePlannedLoan)
   }
 }
 

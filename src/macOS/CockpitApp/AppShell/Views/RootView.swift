@@ -42,6 +42,9 @@ struct RootView: View {
 
   @ObservedObject var model: FeatureModel
   @Binding var hidesFinancialValues: Bool
+  @State private var estateGapObject: UUID?
+  @State private var estateGapKind: RealEstateKind?
+  @State private var opensClassifications = false
   private let showsEmptyWorkbench: Bool
   private let screenshotQuoteWarnings: Bool
   private let previewWritePhase: PortfolioWritePhase?
@@ -62,6 +65,7 @@ struct RootView: View {
   @State private var showsSidebar: Bool
   @State private var workspace: Workspace
   @State private var estateSection: RealEstateSection
+  @State private var estatePlanningTab: RealEstatePlanningTab
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
   private let screenshotAllocationComparison: Bool
@@ -77,6 +81,11 @@ struct RootView: View {
   private let screenshotQuotePeriod: ReportPeriod
   private let screenshotBookingDateRange: ClosedRange<Date>?
   private let screenshotConversionDate: Date?
+  private let screenshotEstateObjectID: UUID?
+  private let screenshotEstateEditorKind: RealEstateKind?
+  private let screenshotEstateWorkbook: RealEstateProperty?
+
+  private let screenshotEstatePlanningPreview: RealEstatePlanningPreview?
 
   private struct BookingImportPresentation: Identifiable {
     let project: UUID
@@ -98,7 +107,10 @@ struct RootView: View {
     screenshotTradeSelection: Bool = false, screenshotPlanPreviewThrough: Date? = nil,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
     screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil,
-    screenshotEstateSection: RealEstateSection? = nil, screenshotCombined: Bool = false
+    screenshotEstateSection: RealEstateSection? = nil, screenshotCombined: Bool = false,
+    screenshotEstateObjectID: UUID? = nil, screenshotEstateEditorKind: RealEstateKind? = nil,
+    screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstatePlanningTab: RealEstatePlanningTab = .forecast,
+    screenshotEstatePlanningPreview: RealEstatePlanningPreview? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
@@ -117,6 +129,10 @@ struct RootView: View {
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     self.previewWritePhase = previewWritePhase
+    self.screenshotEstateObjectID = screenshotEstateObjectID
+    self.screenshotEstateEditorKind = screenshotEstateEditorKind
+    self.screenshotEstateWorkbook = screenshotEstateWorkbook
+    self.screenshotEstatePlanningPreview = screenshotEstatePlanningPreview
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
@@ -126,6 +142,7 @@ struct RootView: View {
     _showsSidebar = State(initialValue: startsWithSidebar || startsEditingSidebar)
     _workspace = State(initialValue: screenshotCombined ? .combined : screenshotEstateSection == nil ? .portfolio : .realEstate)
     _estateSection = State(initialValue: screenshotEstateSection ?? .inventory)
+    _estatePlanningTab = State(initialValue: screenshotEstatePlanningTab)
   }
 
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
@@ -294,26 +311,84 @@ struct RootView: View {
 
   private var estateNavigation: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 3) {
-        ForEach(RealEstateSection.allCases) { section in
-          Button {
-            estateSection = section
-          } label: {
+      VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 3) {
+          Text(L10n.text("Portfolio")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            .padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
+          Button { workspace = .combined } label: {
             HStack(spacing: 7) {
-              Image(systemName: section.icon).foregroundStyle(WorkbenchStyle.teal).frame(width: 18)
-              Text(section.title).lineLimit(1)
+              Image(systemName: "square.grid.2x2").foregroundStyle(WorkbenchStyle.teal).frame(width: 18)
+              Text(Workspace.combined.title)
               Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 6).frame(height: 28)
-            .fontWeight(estateSection == section ? .semibold : .regular)
-            .background(WorkbenchStyle.teal.opacity(estateSection == section ? 0.18 : 0),
-              in: RoundedRectangle(cornerRadius: 6))
-          }
-          .buttonStyle(.plain)
-          .accessibilityAddTraits(estateSection == section ? [.isSelected] : [])
+            }.padding(.horizontal, 6).frame(height: 28).contentShape(Rectangle())
+          }.buttonStyle(.plain)
+          estateNavigationRow(.inventory)
         }
+        estateNavigationGroup(L10n.text("Administration"), [.units, .rental, .journal, .documents])
+        estateNavigationGroup(L10n.text("Financing and analysis"), [.financing, .construction, .values, .cashFlow, .planning])
       }.padding(.horizontal, 10)
     }
+  }
+
+  private func estateNavigationGroup(_ title: String, _ sections: [RealEstateSection]) -> some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        .padding(.horizontal, 6).accessibilityAddTraits(.isHeader)
+      ForEach(sections) { section in
+        estateNavigationRow(section)
+        if section == .planning, estateSection == .planning,
+          model.document.realEstate?.contains(where: \.usesNativePlanning) == true {
+          estatePlanningNavigation
+        }
+      }
+    }
+  }
+
+  private var estatePlanningNavigation: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      ForEach(RealEstatePlanningTab.allCases, id: \.self) { tab in
+        Button {
+          estatePlanningTab = tab
+        } label: {
+          Text(tab.navigationTitle)
+            .font(.subheadline.weight(estatePlanningTab == tab ? .semibold : .regular))
+            .lineLimit(1)
+            .padding(.horizontal, 7)
+            .frame(maxWidth: .infinity, minHeight: 26, alignment: .leading)
+            .background(WorkbenchStyle.teal.opacity(estatePlanningTab == tab ? 0.18 : 0),
+              in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(estatePlanningTab == tab ? [.isSelected] : [])
+        .help(tab.title)
+      }
+    }
+    .padding(.leading, 7)
+    .overlay(alignment: .leading) {
+      Rectangle().fill(WorkbenchStyle.teal.opacity(0.2)).frame(width: 1)
+    }
+    .padding(.leading, 13)
+  }
+
+  private func estateNavigationRow(_ section: RealEstateSection) -> some View {
+    Button {
+      estateSection = section
+    } label: {
+      HStack(spacing: 7) {
+        Image(systemName: section.icon).foregroundStyle(WorkbenchStyle.teal).frame(width: 18)
+        Text(section == .units ? L10n.text("Units") : section.title).lineLimit(1)
+        Spacer(minLength: 0)
+      }
+      .padding(.horizontal, 6).frame(height: 28)
+      .fontWeight(estateSection == section ? .semibold : .regular)
+      .background(WorkbenchStyle.teal.opacity(estateSection == section ? 0.18 : 0),
+        in: RoundedRectangle(cornerRadius: 6))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .help(section.title)
+    .accessibilityAddTraits(estateSection == section ? [.isSelected] : [])
   }
 
   private var detail: some View {
@@ -577,10 +652,32 @@ struct RootView: View {
       sectionContent
     case .combined:
       EstateCombinedOverview(document: model.document, day: WorkbenchFormat.iso(model.valuationDate),
-        revision: model.documentRevision) { workspace = .realEstate }
+        revision: model.documentRevision, openProperties: {
+          estateGapObject = nil
+          estateGapKind = nil
+          estateSection = .inventory
+          workspace = .realEstate
+        }, openPortfolio: {
+          focusedSecurity = nil
+          ledgerDetail = nil
+          model.selection = .overview
+          workspace = .portfolio
+        }, openGap: openValuationGap, openAllocation: {
+          opensClassifications = true
+          model.selection = .allocation
+          workspace = .portfolio
+        })
     case .realEstate:
       RealEstateWorkbench(access: model, document: model.document, section: estateSection,
-        date: model.valuationDate, selectSection: { estateSection = $0 })
+        date: model.valuationDate, planningTab: $estatePlanningTab, selectSection: { estateSection = $0 },
+        initialObjectID: screenshotEstateObjectID ?? estateGapObject,
+        initialEditorKind: screenshotEstateEditorKind ?? estateGapKind,
+        initialWorkbook: screenshotEstateWorkbook,
+        planningPreview: screenshotEstatePlanningPreview,
+        consumeInitialEditor: {
+          estateGapObject = nil
+          estateGapKind = nil
+        })
     }
   }
 
@@ -625,7 +722,7 @@ struct RootView: View {
     case .allocation:
       AllocationPage(
         model: model, onSecurity: openSecurity,
-        showsClassifications: screenshotAllocationComparison)
+        showsClassifications: screenshotAllocationComparison || opensClassifications)
     case .plans:
       PlansPage(
         model: model, initialSelection: screenshotInspectorSelection,
@@ -663,6 +760,33 @@ struct RootView: View {
   private func openSecurity(_ id: String) {
     focusedSecurity = id
     model.selection = .securities
+  }
+
+  private func openValuationGap(_ gap: CombinedWealth.Gap) {
+    if let date = WorkbenchFormat.day(gap.day) { model.valuationDate = date }
+    if gap.kind == .exchangeRate {
+      model.selection = .currencies
+      workspace = .portfolio
+      return
+    }
+    switch gap.target {
+    case .property(let id, let loan):
+      estateGapObject = id
+      let hasLoan = model.document.realEstate?.first(where: { $0.id == id })?.entries
+        .contains { $0.kind == .loan } ?? false
+      estateGapKind = loan ? (hasLoan ? .balance : .loan) : .valuation
+      estateSection = loan ? .financing : .values
+      workspace = .realEstate
+    case .security(let id):
+      openSecurity(id)
+      workspace = .portfolio
+    case .account(let id):
+      openLedgerDetail(.account(id))
+      workspace = .portfolio
+    case .portfolio:
+      model.selection = .overview
+      workspace = .portfolio
+    }
   }
 
   private func openBookings(_ target: LedgerDetailTarget) {

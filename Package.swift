@@ -50,7 +50,7 @@ let featureTargets: [Target] = featureNames.map { name in
   let portable: [Target.Dependency] = store.map { [.byName(name: $0.target)] } ?? []
   let imports: [Target.Dependency] = switch name {
   case "Imports": ["AppSession"]
-  case "RealEstate": ["AppPresentation"]
+  case "RealEstate": ["AppPresentation", "AppCharts"]
   default: []
   }
   return .target(
