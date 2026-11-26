@@ -32,6 +32,7 @@ package struct PerformancePage: View {
   @State private var search = ""
   @State private var completed: AnalysisKey?
   @State private var failure: String?
+  private static let securityRowHeight: CGFloat = 37
 
   private var benchmarks: [Security] { visibility.securities(in: model.document) }
   private var selectedBenchmark: String {
@@ -222,8 +223,10 @@ package struct PerformancePage: View {
   }
 
   private var securityPanel: some View {
-    let securities = visibility.visibleSecurityIDs(in: model.document)
-    let visible = items.filter { securities.contains($0.securityId) }
+    let securities = Dictionary(
+      visibility.securities(in: model.document).map { ($0.id, $0) },
+      uniquingKeysWith: { first, _ in first })
+    let visible = items.filter { securities[$0.securityId] != nil }
     let rows = visible.filter { search.isEmpty || $0.name.localizedStandardContains(search) }
       .sorted { left, right in
         if hidesFinancialValues {
@@ -247,7 +250,7 @@ package struct PerformancePage: View {
         if pending {
           ReportTableLoading(titles: [L10n.text("Security"), L10n.text("Closing Value"),
             L10n.text("Time-Wtd. Return"), L10n.text("IRR"), L10n.text("Dividends"),
-            L10n.text("Fees"), L10n.text("Taxes")], rowCount: 6, rowHeight: 30)
+            L10n.text("Fees"), L10n.text("Taxes")], rowCount: 6, rowHeight: Self.securityRowHeight)
         } else if failure != nil {
           EmptyView()
         } else if rows.isEmpty {
@@ -258,47 +261,7 @@ package struct PerformancePage: View {
                 "Show inactive securities under Settings → General.")
               : L10n.text("No metrics are available for this selection."))
         } else {
-          SortableTable(rows) { sort in
-            TableColumn(L10n.text("Security"), sortUsing: sort.text("security", { $0.value.name }))
-            { row in
-              Button(row.value.name) { onSecurity(row.id) }.buttonStyle(.link).lineLimit(1)
-            }.width(min: 140)
-            TableColumn(
-              L10n.text("Closing Value"), sortUsing: sort.decimal("closing", { $0.value.endValue })
-            ) { row in
-              FinancialValue(
-                WorkbenchFormat.money(row.value.endValue, row.value.currency)
-              ).monospacedDigit()
-            }.width(min: 74, ideal: 100)
-            TableColumn(
-              L10n.text("Time-Wtd. Return"), sortUsing: sort.number("twr", { $0.value.twr })
-            ) { row in
-              Text(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
-            }.width(min: 80, ideal: 96)
-            TableColumn(L10n.text("IRR"), sortUsing: sort.number("irr", { $0.value.irr })) { row in
-              Text(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
-            }.width(min: 67, ideal: 85)
-            TableColumn(
-              L10n.text("Dividends"), sortUsing: sort.decimal("dividends", { $0.value.dividends })
-            ) { row in
-              FinancialValue(
-                WorkbenchFormat.money(row.value.dividends, row.value.currency)
-              ).monospacedDigit()
-            }.width(min: 71, ideal: 92)
-            TableColumn(L10n.text("Fees"), sortUsing: sort.decimal("fees", { $0.value.fees })) {
-              row in
-              FinancialValue(
-                WorkbenchFormat.money(row.value.fees, row.value.currency)
-              ).monospacedDigit()
-            }.width(min: 62, ideal: 76)
-            TableColumn(L10n.text("Taxes"), sortUsing: sort.decimal("taxes", { $0.value.taxes })) {
-              row in
-              FinancialValue(
-                WorkbenchFormat.money(row.value.taxes, row.value.currency)
-              ).monospacedDigit()
-            }.width(min: 56, ideal: 70)
-          }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-            height: tableHeight(rows.count))
+          securityTable(rows, securities: securities)
         }
         DataWarnings(
           title: L10n.text("Security Performance Notes"),
@@ -307,6 +270,58 @@ package struct PerformancePage: View {
         .padding(.horizontal, 14).padding(.bottom, 8)
       }
     }
+  }
+
+  private func securityTable(_ rows: [SecurityResult], securities: [String: Security]) -> some View {
+    SortableTable(rows) { sort in
+      TableColumn(L10n.text("Security"), sortUsing: sort.text("security", { $0.value.name })) { row in
+        Button { onSecurity(row.id) } label: {
+          HStack {
+            SymbolTile(name: row.value.name, code: securities[row.id]?.ticker)
+            Text(row.value.name).fontWeight(.medium).lineLimit(1)
+          }
+        }
+        .buttonStyle(.plain)
+        .help(row.value.name)
+      }.width(min: 170, ideal: 260)
+      TableColumn(
+        L10n.text("Closing Value"), sortUsing: sort.decimal("closing", { $0.value.endValue })
+      ) { row in
+        securityAmount(row.value.endValue, currency: row.value.currency).fontWeight(.medium)
+      }.width(min: 74, ideal: 100).alignment(.trailing)
+      TableColumn(
+        L10n.text("Time-Wtd. Return"), sortUsing: sort.number("twr", { $0.value.twr })
+      ) { row in
+        securityReturn(row.value.twr)
+      }.width(min: 80, ideal: 112).alignment(.trailing)
+      TableColumn(L10n.text("IRR"), sortUsing: sort.number("irr", { $0.value.irr })) { row in
+        securityReturn(row.value.irr)
+      }.width(min: 67, ideal: 85).alignment(.trailing)
+      TableColumn(
+        L10n.text("Dividends"), sortUsing: sort.decimal("dividends", { $0.value.dividends })
+      ) { row in
+        securityAmount(row.value.dividends, currency: row.value.currency)
+      }.width(min: 71, ideal: 92).alignment(.trailing)
+      TableColumn(L10n.text("Fees"), sortUsing: sort.decimal("fees", { $0.value.fees })) { row in
+        securityAmount(row.value.fees, currency: row.value.currency)
+      }.width(min: 62, ideal: 76).alignment(.trailing)
+      TableColumn(L10n.text("Taxes"), sortUsing: sort.decimal("taxes", { $0.value.taxes })) { row in
+        securityAmount(row.value.taxes, currency: row.value.currency)
+      }.width(min: 56, ideal: 70).alignment(.trailing)
+    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(rows.count, rowHeight: Self.securityRowHeight))
+  }
+
+  private func securityAmount(_ amount: String?, currency: String) -> some View {
+    FinancialValue(WorkbenchFormat.money(amount, currency))
+      .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+  }
+
+  private func securityReturn(_ value: Double?) -> some View {
+    Text(WorkbenchFormat.percent(value, signed: true))
+      .foregroundStyle(WorkbenchFormat.percentColor(value))
+      .monospacedDigit().lineLimit(1)
   }
 
   private var benchmarkPanel: some View {

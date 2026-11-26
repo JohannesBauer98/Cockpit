@@ -14,6 +14,7 @@ import PortfolioIO
     "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "transactions-date-filter", "transactions-dark", "dashboard-chart-settings", "currency-converter",
     "performance-chart-controls", "performance-chart-controls-dark", "allocation-classifications", "allocation-classifications-dark",
+    "risk-return-dark",
     "allocation-classifications-unassigned", "classification-editor-main",
     "dashboards-glass", "dashboards-glass-dark", "trades-controls", "trades-controls-dark", "trades-filters",
     "allocation-scope-picker", "allocation-market-values-dark", "payments-chart-controls-dark",
@@ -272,7 +273,7 @@ import PortfolioIO
         model.period = .yearToDate
         route = id == "chart-profiles" ? .chartProfiles(.performance) : .section(.performance)
       case "benchmark": route = .benchmark
-      case "risk-return": route = .riskReturn
+      case "risk-return", "risk-return-dark": route = .riskReturn
       case "performance-contributions", "performance-contributions-loading": route = .performanceBreakdown(.contributions)
       case "performance-income", "performance-income-loading": route = .performanceBreakdown(.income)
       case "performance-securities", "performance-securities-loading": route = .performanceBreakdown(.securities)

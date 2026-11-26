@@ -432,14 +432,14 @@ struct RootView: View {
         }
       }
     }
-    if model.selection == .overview {
-      ToolbarItem(id: "record-transaction", placement: .primaryAction) {
-        Button { createBooking(BookingContext()) } label: {
-          Label(L10n.text("Record Transaction"), systemImage: "plus")
-        }
-        .help(L10n.text("Record Transaction"))
-        .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+    ToolbarItem(id: "record-transaction", placement: .primaryAction) {
+      Button { createBooking(BookingContext()) } label: {
+        Label(L10n.text("Record Transaction"), systemImage: "plus")
       }
+      .help(L10n.text("Record Transaction"))
+      .accessibilityIdentifier("toolbar.record-transaction")
+      .disabled(!model.databaseReady || model.isOpeningDatabase
+        || (model.document.accounts.isEmpty && model.document.portfolios.isEmpty))
     }
   }
 
