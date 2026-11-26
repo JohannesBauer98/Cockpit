@@ -285,13 +285,16 @@ private extension XMLElement {
 
 
 extension RealEstateProperty {
+  var needsPlanningMigration: Bool {
+    sourceSheets != nil && entries.contains {
+      $0.values["nativeInputs"] == nil && [.acquisition, .loan, .rentPlan, .tax, .scenario].contains($0.kind)
+    }
+  }
+
   /// Backfill new editable inputs on portfolios created with earlier importers.
   /// Preserve the stored ID, user edits and any existing archived results.
   var withNativePlanningInputs: RealEstateProperty {
-    guard let sheets = sourceSheets,
-      entries.contains(where: {
-        $0.values["nativeInputs"] == nil && [.acquisition, .loan, .rentPlan, .tax, .scenario].contains($0.kind)
-      }),
+    guard needsPlanningMigration, let sheets = sourceSheets,
       let mapped = try? RealEstateWorkbook.map(sheets: sheets, filename: sourceName ?? "")
     else { return self }
     var result = self
@@ -331,6 +334,6 @@ extension RealEstateProperty {
   {
     RealEstateProjection(property: withNativePlanningInputs, document: document, at: day,
       horizon: horizon, useActual: useActual, drawMethod: drawMethod, refinancingRate: refinancingRate,
-      marketGrowth: marketGrowth)
+      marketGrowth: marketGrowth, includesActivityHistory: true)
   }
 }

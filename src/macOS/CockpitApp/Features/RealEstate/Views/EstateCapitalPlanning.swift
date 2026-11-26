@@ -7,12 +7,14 @@ import PortfolioCore
 import SwiftUI
 
 extension EstateNativePlanning {
-  func capital(_ plan: RealEstateProjection) -> some View {
-    let history = plan.capitalHistory(afterTax: capitalAfterTax)
+  func capital(_ plan: RealEstateProjection?) -> some View {
+    let history = plan?.capitalHistory(afterTax: capitalAfterTax) ?? []
+    let years = plan?.years ?? []
+    let loading = plan == nil
     let last = history.last { $0.contributed != nil }
     let firstTopUp = history.first { ($0.topUp ?? 0) > 0 }
-    let yearEnds = plan.years.prefix(12).map(\.end)
-    let year = plan.years.first { $0.id == selectedYear } ?? plan.years.first
+    let yearEnds = years.prefix(12).map(\.end)
+    let year = years.first { $0.id == selectedYear } ?? years.first
     let yearHistory = history.filter { $0.id.hasPrefix(year?.id ?? "—") }
     let yearTopUps = yearHistory.compactMap(\.topUp)
     let points = yearEnds.flatMap { end in
@@ -27,21 +29,21 @@ extension EstateNativePlanning {
           L10n.text($0 ? "After estimated taxes" : "Before taxes")
         }
         drawSelector
-        refinancingSelector(hasOpenRefinancing: refinancingDate(plan) != nil)
+        refinancingSelector(hasOpenRefinancing: plan.flatMap(refinancingDate) != nil)
         Spacer()
         taxExampleBadge
       }
       HStack {
-        metric("Capital contribution", plan.initialCapital, "wallet.bifold", L10n.text("Initial equity"))
-        metric("Funding buffer", plan.purchaseFundingBuffer, "house", L10n.text("Before construction and operating costs"))
+        metric("Capital contribution", plan?.initialCapital, "wallet.bifold", L10n.text("Initial equity"), loading: loading)
+        metric("Funding buffer", plan?.purchaseFundingBuffer, "house", L10n.text("Before construction and operating costs"), loading: loading)
         metric("First modeled top-up", firstTopUp?.topUp, "calendar",
-          firstTopUp.map { WorkbenchFormat.dayLabel($0.id) } ?? L10n.text("Within the selected projection"))
+          firstTopUp.map { WorkbenchFormat.dayLabel($0.id) } ?? L10n.text("Within the selected projection"), loading: loading)
         metric("Equity contributed", last?.contributed, "chart.line.uptrend.xyaxis",
-          last.map { WorkbenchFormat.dayLabel($0.id) } ?? L10n.text("Some values are unavailable"))
+          last.map { WorkbenchFormat.dayLabel($0.id) } ?? L10n.text(loading ? "Within the selected projection" : "Some values are unavailable"), loading: loading)
       }
       WorkbenchColumns(minimumPrimaryWidth: 455, secondaryWidth: 320) {
         VStack(alignment: .leading, spacing: 13) {
-          if capitalAfterTax && plan.issues.contains(.unreviewedTax) { taxPending() }
+          if capitalAfterTax && plan?.issues.contains(.unreviewedTax) == true { taxPending() }
           else {
             EstateTimeChart(title: L10n.text("Capital requirement and liquidity"),
               subtitle: L10n.text("Cumulative equity and the available cash balance."),
@@ -49,7 +51,7 @@ extension EstateNativePlanning {
               periods: .init(ends: yearEnds, selected: year?.end,
                 series: [L10n.text("Equity contributed"), L10n.text("Available cash")],
                 unavailable: Set(yearEnds.filter { end in history.first { $0.id == end }?.contributed == nil }),
-                select: selectYear))
+                select: selectYear), loading: loading)
           }
           capitalSchedule(firstTopUp: firstTopUp)
           reportPanel(L10n.text("Sale scenarios"),
@@ -61,22 +63,27 @@ extension EstateNativePlanning {
 
         VStack(alignment: .leading, spacing: 13) {
           reportPanel(L10n.text("Acquisition funding")) {
-            valueLine("Total investment", plan.investment, currency)
-            valueLine("Loan commitments", plan.commitments, currency)
-            valueLine("Initial equity", plan.initialCapital, currency)
+            valueLine("Total investment", plan?.investment, currency, loading: loading)
+            valueLine("Loan commitments", plan?.commitments, currency, loading: loading)
+            valueLine("Initial equity", plan?.initialCapital, currency, loading: loading)
             Divider()
-            valueLine("Funding buffer", plan.purchaseFundingBuffer, currency)
+            valueLine("Funding buffer", plan?.purchaseFundingBuffer, currency, loading: loading)
           }
           if let year {
             reportPanel(L10n.text("Annual details") + " · " + year.id) {
-              yearPicker(plan.years, chosen: year)
+              yearPicker(years, chosen: year)
               valueLine("Scheduled equity contributions", year.scheduledCapital, currency)
               valueLine("Modeled top-ups", yearTopUps.count == yearHistory.count ? yearTopUps.reduce(0, +) : nil, currency)
               valueLine("Equity contributed", yearHistory.last?.contributed, currency)
               Button(RealEstatePlanningTab.comparison.title) { tab = .comparison }.estateActionStyle()
             }
           }
-          if let date = refinancingDate(plan) { refinancingNotice(date) }
+          if loading {
+            reportPanel(L10n.text("Annual details")) {
+              EstatePendingValues(["Scheduled equity contributions", "Modeled top-ups", "Equity contributed"])
+            }
+          }
+          if let date = plan.flatMap(refinancingDate) { refinancingNotice(date) }
         }
       }
     }
@@ -126,16 +133,20 @@ extension EstateNativePlanning {
         Button(RealEstateKind.scenario.addTitle, systemImage: "plus") { add(.scenario, property, nil) }
           .estatePrimaryActionStyle().disabled(hidden)
       }
-      EstateCalculatedReport(key: request, document: stamp, interval: "Property scenarios", calculate: { [property, document] in
+      EstateCalculatedReport(key: request, document: stamp, interval: "Property scenarios", enabled: !preparing, calculate: { [property, document] in
         let modeled = request.exampleTax ? property.withIllustrativeTax(at: request.report.day) : property
         let first = a.map { EstateScenarioValues.calculate($0, property: modeled, document: document, request: request, exampleRate: "3.50") }
         try Task.checkCancellation()
         let second = b.map { EstateScenarioValues.calculate($0, property: modeled, document: document, request: request, exampleRate: "4.50") }
         return [first, second]
       }) { phase in
-        if let estimates = phase.value { scenariosResult(estimates, hasEntries: !entries.isEmpty) }
-        else if let error = phase.error { EstateReportError(message: error) }
-        else { EstateReportLoading() }
+        if preparing || previewsLoading || phase.isLoading {
+          scenariosPending(a: a, b: b)
+        } else if let estimates = phase.value {
+          scenariosResult(estimates, hasEntries: !entries.isEmpty)
+        } else if let error = phase.error {
+          scenariosPending(a: a, b: b, failure: error)
+        }
       }
     }
   }
@@ -184,8 +195,27 @@ extension EstateNativePlanning {
     }
   }
 
-  private func scenarioChart(_ estimates: [EstateScenarioValues?]) -> some View {
-    let dates = ["2000-01-01", "2001-01-01"]
+  private func scenariosPending(a: RealEstateEntry?, b: RealEstateEntry?, failure: String? = nil) -> some View {
+    WorkbenchColumns(minimumPrimaryWidth: 455, secondaryWidth: 320) {
+      VStack(alignment: .leading, spacing: 13) {
+        scenarioChart([], loading: failure == nil, failure: failure)
+        if failure == nil {
+          reportPanel(L10n.text("Side-by-side comparison"), subtitle: L10n.text("Settlement at month end")) {
+            ReportTableLoading(titles: [L10n.text("Metric"), a?.name ?? L10n.text("Variant A"),
+              b?.name ?? L10n.text("Variant B")], rowCount: 5, rowHeight: 31)
+          }
+        }
+      }
+      if failure == nil {
+        reportPanel(L10n.text("Scenario assumptions")) {
+          EstatePendingValues(["Market value growth", "Refinancing rate", "Sale costs (%)"])
+        }
+      }
+    }
+  }
+
+  private func scenarioChart(_ estimates: [EstateScenarioValues?], loading: Bool = false, failure: String? = nil) -> some View {
+    let dates = estimates.contains { $0 != nil } ? ["2000-01-01", "2001-01-01"] : []
     let labels = Dictionary(uniqueKeysWithValues: zip(dates, [L10n.text("Variant A"), L10n.text("Variant B")]))
     let names = ["Estimated sale value", "Outstanding debt", "Net sale proceeds"].map { L10n.text($0) }
     let points = zip(dates, estimates).flatMap { date, item in
@@ -196,7 +226,7 @@ extension EstateNativePlanning {
       currency: currency, points: points, style: .bars,
       periods: .init(ends: dates, selected: scenarioSelection, labels: labels, series: names,
         unavailable: Set(zip(dates, estimates).filter { $0.1?.before.proceeds == nil }.map(\.0)),
-        select: { scenarioSelection = $0 }))
+        select: { scenarioSelection = $0 }), loading: loading, failure: failure)
   }
 
   private func scenarioPicker(_ title: String, choice: Binding<UUID?>, item: RealEstateEntry?,

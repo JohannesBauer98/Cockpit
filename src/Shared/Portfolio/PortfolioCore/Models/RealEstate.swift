@@ -5,14 +5,14 @@ public enum RealEstateStatus: String, Codable, Sendable, CaseIterable {
 }
 
 public enum RealEstateKind: String, Codable, Sendable, CaseIterable {
-  case unit, contact, acquisition, sale, lease, rentChange, vacancy, deposit, rent, expense
+  case unit, contact, acquisition, purchasePayment, sale, lease, rentChange, vacancy, deposit, rent, expense
   case refund, settlement, reserve, recurring, maintenance, loan, balance, draw, payment
   case payoff, refinance, milestone, constructionInterest, valuation, rentPlan, annualPlan
-  case capital, tax, scenario, document
+  case capital, tax, taxPayment, scenario, document
 
   public var isCashFlow: Bool {
     switch self {
-    case .rent, .expense, .refund, .settlement, .draw, .payment, .payoff, .constructionInterest:
+    case .rent, .expense, .refund, .settlement, .draw, .payment, .payoff, .constructionInterest, .taxPayment, .purchasePayment:
       true
     default: false
     }
@@ -25,7 +25,7 @@ public enum RealEstateKind: String, Codable, Sendable, CaseIterable {
     }
   }
 
-  public var isOperatingCashFlow: Bool { isCashFlow && self != .draw }
+  public var isOperatingCashFlow: Bool { isCashFlow && self != .draw && self != .taxPayment && self != .purchasePayment }
 }
 
 public struct RealEstateEntry: Codable, Sendable, Equatable, Identifiable {
@@ -59,14 +59,21 @@ public struct RealEstateEntry: Codable, Sendable, Equatable, Identifiable {
 
   public var cashAmount: Decimal? {
     guard kind.isCashFlow else { return nil }
+    if (kind == .taxPayment || kind == .purchasePayment), number("amount") == nil { return nil }
     let amount = number("amount") ?? 0
     switch kind {
     case .rent: return amount + (number("parking") ?? 0) + (number("utilities") ?? 0)
     case .payment, .payoff: return -(amount + (number("interest") ?? 0) + (number("fees") ?? 0))
-    case .expense, .constructionInterest: return -amount
+    case .expense, .constructionInterest, .purchasePayment: return -amount
+    case .taxPayment: return values["direction"] == "refund" ? amount : -amount
     case .settlement: return values["direction"] == "refund" ? -amount : amount
     default: return amount
     }
+  }
+
+  public var reserveCashAmount: Decimal? {
+    guard kind == .reserve, let amount = number("amount") else { return nil }
+    return values["direction"] == "refund" ? amount : -amount
   }
 
   public func hasCurrentLink(in document: PortfolioDocument, currency: String) -> Bool {
@@ -117,6 +124,7 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
   public var entries: [RealEstateEntry]
   public var constructionCompletionDay: String?
   public var handoverDay: String?
+  public var archivedOn: String?
   public var sourceName: String?
   public var sourceSheets: [RealEstateSourceSheet]?
   public var planningBaseline: RealEstatePlanningBaseline?
@@ -149,15 +157,23 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
 
   public func belongsToHoldings(at day: String) -> Bool {
     switch status {
-    case .planning, .archived: return false
-    case .owned, .sold:
+    case .planning: return false
+    case .owned, .sold, .archived:
+      if status == .archived, archivedOn.map({ day < $0 }) != true { return false }
+      if let handoverDay, day < handoverDay { return false }
       if let purchase = entries.filter({ $0.kind == .acquisition && !$0.planned }).map(\.day).min(),
         purchase > day { return false }
       if let sale = entries.filter({ $0.kind == .sale && !$0.planned }).map(\.day).min() {
         return day < sale
       }
-      return status == .owned
+      return status == .owned || status == .archived
     }
+  }
+
+  public func isBeforeHandover(at day: String) -> Bool {
+    if status == .planning { return true }
+    if status == .archived, archivedOn.map({ day < $0 }) != true { return false }
+    return handoverDay.map { day < $0 } ?? false
   }
 
   public func confirmed(_ kind: RealEstateKind, through day: String) -> [RealEstateEntry] {
@@ -167,30 +183,18 @@ public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
   }
 
   public func balance(for loan: RealEstateEntry, at day: String, in document: PortfolioDocument? = nil) -> Decimal? {
-    guard loan.kind == .loan, !loan.planned, loan.day <= day else { return nil }
-    let balances = confirmed(.balance, through: day).filter { $0.relatedID == loan.id }
-    guard let balance = balances.last, let opening = balance.number("amount") else { return nil }
-    let movements = entries.filter {
-      $0.relatedID == loan.id && $0.kind.isDebtMovement && !$0.planned
-        && $0.day > balance.day && $0.day <= day
-    }
-    if let document, !movements.allSatisfy({ movement in
-      guard let principal = movement.number("amount"), principal >= 0 else { return false }
-      return movement.hasCurrentLink(in: document, currency: currency)
-    }) {
-      return nil
-    }
-    let result = movements.reduce(opening) { total, entry in
-      let principal = entry.number("amount") ?? 0
-      return total + (entry.kind == .draw ? principal : -principal)
-    }
-    return result >= 0 ? result : nil
+    loanBalance(for: loan, through: day, in: document)
   }
 
   public func debt(at day: String) -> Decimal? {
-    let loans = confirmed(.loan, through: day)
+    debtFromLoans(at: day, in: nil)
+  }
+
+  func debtFromLoans(at day: String, in document: PortfolioDocument?) -> Decimal? {
+    let loans = entries.filter { $0.kind == .loan && $0.day <= day &&
+      (!$0.planned || hasConfirmedPrincipal(for: $0, through: day)) }
     if loans.isEmpty { return debtFree ? 0 : nil }
-    let balances = loans.compactMap { balance(for: $0, at: day) }
+    let balances = loans.compactMap { balance(for: $0, at: day, in: document) }
     return balances.count == loans.count ? balances.reduce(0, +) * fraction : nil
   }
 

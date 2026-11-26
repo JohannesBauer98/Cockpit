@@ -20,6 +20,7 @@ public struct RealEstateCashTotals: Equatable, Sendable {
   public var interest: Decimal = 0
   public var principal: Decimal = 0
   public var drawdowns: Decimal?
+  public var reserveMovements: Decimal = 0
   public var hasOperatingPayments = false
   public var net: Decimal { income - expenses - interest - principal }
 
@@ -41,9 +42,12 @@ public struct RealEstateCashTotals: Equatable, Sendable {
   /// Buckets use ISO day/month/year keys. A bucket without a valid link or FX
   /// rate is incomplete and must not be displayed as a known zero.
   public static func aggregate(
-    _ rows: [RealEstateMovement], in document: PortfolioDocument, bucketLength: Int
+    _ rows: [RealEstateMovement], in document: PortfolioDocument, bucketLength: Int, includeReserves: Bool = false
   ) -> [String: RealEstateCashTotals?] {
-    let relevant = rows.filter { $0.entry.kind.isCashFlow && !$0.entry.planned }
+    let relevant = rows.filter {
+      !$0.entry.planned && ($0.entry.kind.isOperatingCashFlow || $0.entry.kind == .draw ||
+        (includeReserves && $0.entry.kind == .reserve))
+    }
     let buckets = Dictionary(grouping: relevant) { String($0.entry.day.prefix(max(0, bucketLength))) }
     let fx = try? PortfolioFX(document)
     return buckets.mapValues { movements -> RealEstateCashTotals? in
@@ -51,7 +55,7 @@ public struct RealEstateCashTotals: Equatable, Sendable {
       for movement in movements {
         let entry = movement.entry
         guard entry.hasCurrentLink(in: document, currency: movement.currency),
-          let cash = entry.cashAmount
+          let cash = entry.cashAmount ?? entry.reserveCashAmount
         else { return nil }
         func convert(_ amount: Decimal) -> Decimal? {
           let share = amount * movement.share
@@ -62,6 +66,10 @@ public struct RealEstateCashTotals: Equatable, Sendable {
           return try? decimal(raw)
         }
         guard let amount = convert(cash) else { return nil }
+        if entry.kind == .reserve {
+          total.reserveMovements += amount
+          continue
+        }
         if entry.kind == .draw {
           total.drawdowns = (total.drawdowns ?? 0) + amount
           continue
@@ -137,27 +145,46 @@ public struct RealEstateRentPosition: Sendable {
   public let received: Decimal?
   public var scheduled: Decimal { baseRent + parking + utilities }
   public var remaining: Decimal? { received.map { max(0, scheduled - $0) } }
+  public var credit: Decimal? { received.map { max(0, $0 - scheduled) } }
+  public let dueOn: String
 
   public static func monthly(
     _ month: String, through day: String, property: RealEstateProperty, in document: PortfolioDocument
   ) -> [Self] {
     let monthStart = month + "-01"
-    let cutOff = min(day, month + "-31")
-    guard cutOff >= monthStart else { return [] }
-    let adjustments = property.confirmed(.rentChange, through: cutOff)
+    guard day >= monthStart, let start = estateDate(monthStart),
+      let next = estateCalendar.date(byAdding: .month, value: 1, to: start),
+      let last = estateCalendar.date(byAdding: .day, value: -1, to: next)
+    else { return [] }
+    let monthEnd = estateDay(last)
+    let monthNext = estateDay(next)
+    let daysInMonth = estateDays(from: monthStart, to: monthNext)
+    let adjustments = Dictionary(grouping: property.confirmed(.rentChange, through: monthEnd), by: \.relatedID)
     let receipts = Dictionary(grouping: property.confirmed(.rent, through: day).filter {
       ($0.values["period"] ?? String($0.day.prefix(7))) == month && $0.relatedID != nil
-    }) { $0.relatedID }
-    return property.confirmed(.lease, through: cutOff)
+    }, by: \.relatedID)
+    return property.confirmed(.lease, through: min(day, monthEnd))
       .filter { $0.values["until"].map { $0 >= monthStart } ?? true }
       .map { lease in
-        let lastDay = min(cutOff, lease.values["until"] ?? cutOff)
-        let terms = adjustments.last { $0.relatedID == lease.id && $0.day >= lease.day && $0.day <= lastDay } ?? lease
+        let first = max(monthStart, lease.day)
+        let end = min(monthEnd, lease.values["until"] ?? monthEnd)
+        let changes = (adjustments[lease.id] ?? []).filter { $0.day >= lease.day && $0.day <= end }
+        let boundaries = [first] + Set(changes.map(\.day).filter { $0 > first }).sorted()
+          + [estateNextDay(end) ?? monthNext]
+        let components = zip(boundaries, boundaries.dropFirst()).reduce(into: [Decimal](repeating: 0, count: 3)) { sums, range in
+          let terms = changes.last { $0.day <= range.0 } ?? lease
+          let fraction = Decimal(estateDays(from: range.0, to: range.1)) / Decimal(daysInMonth)
+          for (index, key) in ["amount", "parking", "utilities"].enumerated() {
+            sums[index] += (terms.number(key) ?? 0) * fraction
+          }
+        }
         let payments = receipts[lease.id] ?? []
-        return Self(lease: lease, baseRent: terms.number("amount") ?? 0,
-          parking: terms.number("parking") ?? 0, utilities: terms.number("utilities") ?? 0,
+        let requestedDay = NSDecimalNumber(decimal: lease.number("dueDay") ?? 1).intValue
+        let due = max(first, month + String(format: "-%02d", min(daysInMonth, max(1, requestedDay))))
+        return Self(lease: lease, baseRent: estateRound(components[0]), parking: estateRound(components[1]),
+          utilities: estateRound(components[2]),
           received: payments.allSatisfy { $0.hasCurrentLink(in: document, currency: property.currency) }
-            ? payments.compactMap(\.cashAmount).reduce(0, +) : nil)
+            ? payments.compactMap(\.cashAmount).reduce(0, +) : nil, dueOn: due)
       }
   }
 }

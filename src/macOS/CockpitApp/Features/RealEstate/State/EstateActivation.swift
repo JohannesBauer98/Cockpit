@@ -37,7 +37,13 @@ package struct EstateActivation {
     original.entries.filter { $0.kind == .loan && $0.day <= handoverDay }
   }
 
-  package func prepare(through today: String) throws -> RealEstateProperty {
+  func balanceAtHandover(for loan: RealEstateEntry, in document: PortfolioDocument?) -> Decimal? {
+    var confirmedLoan = loan
+    confirmedLoan.planned = false
+    return original.balance(for: confirmedLoan, at: handoverDay, in: document)
+  }
+
+  package func prepare(through today: String, in document: PortfolioDocument? = nil) throws -> RealEstateProperty {
     guard original.status == .planning else { throw EstateInputError(L10n.text("Only a planned property can be activated.")) }
     guard let acquisition = WorkbenchFormat.day(acquisitionDay), WorkbenchFormat.iso(acquisition) == acquisitionDay,
       let handover = WorkbenchFormat.day(handoverDay), WorkbenchFormat.iso(handover) == handoverDay,
@@ -46,7 +52,7 @@ package struct EstateActivation {
     }
     let price = try WorkbenchFormat.localizedDecimal(self.price, label: L10n.text("Purchase price"))
     let marketValue = try WorkbenchFormat.localizedDecimal(self.marketValue, label: L10n.text("Full market value"))
-    guard !debtFree || !loans.contains(where: { !$0.planned }),
+    guard !debtFree || !loans.contains(where: { !$0.planned || original.hasConfirmedPrincipal(for: $0, through: handoverDay) }),
       debtFree || !loans.isEmpty else {
       throw EstateInputError(L10n.text("Confirm debt-free status or enter each applicable loan balance."))
     }
@@ -71,11 +77,13 @@ package struct EstateActivation {
 
     if !debtFree {
       for loan in loans {
-        let balance = try WorkbenchFormat.localizedDecimal(balances[loan.id] ?? "",
-          label: loan.name + " · " + L10n.text("Outstanding debt"))
         guard let index = result.entries.firstIndex(where: { $0.id == loan.id }) else { continue }
         result.entries[index].planned = false
-        append(.balance, amount: balance, loanID: loan.id, to: &result)
+        let entered = WorkbenchFormat.trimmed(balances[loan.id] ?? "")
+        if !entered.isEmpty || balanceAtHandover(for: loan, in: document) == nil {
+          let balance = try WorkbenchFormat.localizedDecimal(entered, label: loan.name + " · " + L10n.text("Outstanding debt"))
+          append(.balance, amount: balance, loanID: loan.id, to: &result)
+        }
       }
     }
     for index in result.entries.indices where result.entries[index].kind == .unit &&

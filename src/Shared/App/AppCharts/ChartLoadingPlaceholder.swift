@@ -77,14 +77,19 @@ package struct ChartLoadingPlaceholder: View {
   private let showsDetails: Bool
   private let legendItems: Int
   private let showsCaption: Bool
+  private let legendHeight: CGFloat
+  private let legendWithinPlot: Bool
 
   package init(
-    height: CGFloat, showsDetails: Bool = true, legendItems: Int = 0, showsCaption: Bool = true
+    height: CGFloat, showsDetails: Bool = true, legendItems: Int = 0, showsCaption: Bool = true,
+    legendHeight: CGFloat = 14, legendWithinPlot: Bool = false
   ) {
     self.height = height
     self.showsDetails = showsDetails
     self.legendItems = legendItems
     self.showsCaption = showsCaption
+    self.legendHeight = legendHeight
+    self.legendWithinPlot = legendWithinPlot
   }
 
   package var body: some View {
@@ -99,12 +104,7 @@ package struct ChartLoadingPlaceholder: View {
         .accessibilityHidden(true)
         .overlay {
           if showsCaption {
-            HStack(spacing: 8) {
-              ProgressView().controlSize(.small).accessibilityHidden(true)
-              Text(L10n.text("Calculating Chart")).font(.caption).foregroundStyle(.secondary)
-            }
-            .padding(8)
-            .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 6))
+            ChartLoadingCaption()
           }
         }
         HStack {
@@ -113,22 +113,38 @@ package struct ChartLoadingPlaceholder: View {
             LoadingBar(width: 33, height: 6)
           }
         }
+        if legendWithinPlot && legendItems > 0 { legend }
       }
       .frame(height: height)
       if showsDetails {
         RoundedRectangle(cornerRadius: 7).fill(WorkbenchStyle.background).frame(height: 28)
           .accessibilityHidden(true)
       }
-      if legendItems > 0 {
-        HStack(spacing: 14) {
-          ForEach(0..<legendItems, id: \.self) { _ in LoadingBar(width: 78) }
-        }
-        .frame(height: 14)
-      }
+      if !legendWithinPlot && legendItems > 0 { legend }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(L10n.text("Calculating Chart"))
+  }
+
+  private var legend: some View {
+    HStack(spacing: 14) {
+      ForEach(0..<legendItems, id: \.self) { _ in LoadingBar(width: 78) }
+    }
+    .frame(height: legendHeight)
+  }
+}
+
+package struct ChartLoadingCaption: View {
+  package init() {}
+
+  package var body: some View {
+    HStack(spacing: 8) {
+      ProgressView().controlSize(.small).accessibilityHidden(true)
+      Text(L10n.text("Calculating Chart")).font(.caption).foregroundStyle(.secondary)
+    }
+    .padding(8)
+    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 6))
   }
 }
 

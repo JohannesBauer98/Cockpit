@@ -1,7 +1,9 @@
 # Real estate on Mac
 
-Open a Cockpit portfolio and use the workspace menu beside the brand to
-switch to Combined overview, Securities & accounts, or Real estate.
+Open a Cockpit portfolio to start on Combined overview. Use its sidebar or
+the workspace menu beside the brand to open Real estate. Settings and
+Customize Sidebar are in the footer. Changes to the Real estate layout are
+saved separately from the other workspaces.
 The valuation date in the window toolbar applies to the combined figures
 and to property reports.
 
@@ -21,7 +23,8 @@ principal. Enter the ownership percentage separately. The combined report
 applies that percentage and converts property values and balances to the
 portfolio currency at the selected date. A missing market value, loan
 balance or FX rate leaves the affected total open. A sale takes effect on
-its recorded date. A planned or archived property is excluded from holdings.
+its recorded date. Activation with a handover date starts holdings on that
+date. New archives retain the holding up to the date of archiving.
 
 Use the property journal for rent, costs, settlements, repayments and related
 payments. Link an existing account transaction to a property payment when
@@ -32,30 +35,44 @@ cash-flow analysis by property. Operating cash flow includes
 repayments and interest and excludes financing proceeds, reserve transfers,
 security deposits and owner contributions. Gross rental yield annualizes the
 current contractual rent, including parking and excluding utility advances.
+The cash-flow page shows reserve movements beside operating cash flow.
+Select a chart period to open its payments. Use **Export annual cash flow**
+to export the active report interval in portfolio currency.
 
 Set an end date on a lease when it ends. Link rent receipts and rent changes
-to their lease to include them in monthly receivables. Confirm a new dated
-loan balance when replacing a provisional estimate from movements.
+to their lease to include them in monthly receivables. Track new loans from the
+first disbursement to start at zero and build the balance from recorded draws
+and principal repayments. A dated statement acts as the opening balance for
+an existing loan or replaces the balance on that date for reconciliation.
 Reopen the editor after a concurrent portfolio change.
 
 The financing report includes actual construction-period and commitment
-interest in the monthly interest total. In native planning, the loan
-agreements panel also shows interest linked to each loan through the report
-date. Both totals apply the ownership share and use the portfolio currency.
+interest in the monthly interest total. The loan agreements panel shows
+interest linked to each loan through the report date. Both totals apply the
+ownership share and use the portfolio currency.
 
 The financing header shows confirmed commitments, confirmed debt and unused
 credit as of the report date. Unused credit is based on recorded confirmed
 draws. Principal repayments do not restore it. If a statement shows a higher
 balance than the draw history accounts for, the unused credit stays open.
 Confirmed loan lines remain visible when the overall debt is incomplete.
+The history and the selected property's annual projection appear side by side
+on wide windows. Below them, full-width contract rows show the draw share
+when supported by the records and open to reveal the terms and loan actions.
 The balance panel names the affected loans and opens the statement editor
-for each one. A confirmed zero balance completes the total for an undrawn loan.
+for each one. An undrawn loan tracked from the start contributes zero debt.
+A recorded draw can establish a movement-based balance before the first
+statement. Handover uses the balance available for its date and asks for a
+statement amount when that balance cannot be determined. The combined overview
+shows known construction debt before handover alongside the holdings totals.
 
 The start date controls when a confirmed lease or unit becomes active.
 Upcoming records show the effective start date and are available through
 the status filter. Draft units and leases use the planned status.
 
 Use the section filters to choose a property, type and reporting period.
+The rental receivables report prorates contracted rent for partial months
+and dates rent changes within the month.
 The property journal and its payment chart share their filters. Chart totals
 apply ownership shares and convert entries into the portfolio currency.
 Rows in the journal retain the original transaction amounts. Click a
@@ -80,15 +97,32 @@ over a chart to see its values and click to pin a date.
 
 ## Native planning and Excel migration
 
-In **Construction phase**, use **Confirm disbursement** on an existing
-scheduled drawdown. Review the amount and the actual disbursement date
-before saving. A confirmed advance can be recorded against a loan whose
-remaining commitment is still planned. The monthly chart separates planned
-purchase payments, forecast draws and confirmed draws. Link a draw to its
-construction milestone to reduce the projected funding for that installment.
-An optional account link uses the lender's incoming disbursement.
-Confirmed construction and commitment interest can also reference the
-planned loan and appear in the corresponding paid-interest totals.
+In **Construction phase**, expand a milestone and choose **Record payment**.
+Enter the actual payment date and amount, then choose own funds, a direct
+bank payment, or an available recorded drawdown. A direct payment saves the
+purchase payment and associated draw in one undo step. Enter the portion
+paid by the bank when the rest came from own funds. Linking a recorded
+draw attributes funds to the milestone and preserves the recorded principal
+movement. The preview shows the resulting open installment, loan balance,
+and unused credit.
+
+Use **Confirm disbursement** for an advance received separately from
+the purchase payment. Link it to the milestone to reduce projected funding
+for that installment. Older payments without an explicit allocation reserve
+funds against draws already attributed to the same milestone. For corrections,
+edit the recorded purchase payment or draw. Release the allocation from the
+purchase payment before changing its underlying draw in ways that affect
+the allocation. An optional account link can be added on the corresponding
+record. Confirmed advances and construction interest can also reference
+planned loans.
+
+**Construction funding by month** opens on the chart. Switch to **Table**
+to see the monthly figures in the same panel. Both views keep the selected
+month and share the monthly details and recorded payments menu.
+The full-width cumulative drawdowns chart compares planned and confirmed
+amounts with the recorded purchase price. Its dashed reference line uses
+the purchase price from the acquisition record, before closing costs.
+Construction interest appears in the panel below it.
 
 Open **Planning** and select a property. **Planning inputs** links to the
 acquisition sheet, rent and costs, loan agreements, construction milestones,
@@ -117,9 +151,31 @@ before and after estimated taxes in the property's currency.
 before-tax basis. Approving a plan takes a snapshot of the monthly figures.
 Previous approvals remain selectable. Until closure, posted amounts are
 provisional. After closure, recorded cash flow replaces those months in
-the forecast. Reopen the reporting period to adjust or review it.
+the forecast. Review open rents and empty months before closing. Broken
+payment links must be repaired first. Reopen the reporting period to adjust or review it.
 Statement balances and later confirmed principal movements determine actual
 debt. The report links recorded variance categories to the property journal.
+
+Open **Planning → Annual cash flow** on any property. The overview shows
+cash before tax and after estimated tax, including principal and reserves.
+Its year selection also drives the calculation panel and monthly detail.
+**Annual statement** shows the model from its first year through the full
+year of the last projected payoff. When the financing terms leave that
+date open, it shows the standard forecast horizon. Scroll horizontally
+or pick a year to bring its column into view. The statement includes rent
+and vacancy, operating costs and recoveries, debt service by contract,
+depreciation, tax effects and closing balances. It uses the whole
+property in its own currency. The monthly average divides the annual
+amount by 12. A gap in a year leaves the cumulative value open.
+
+The default after-tax series places each estimate in the projected
+payment year. **Tax year** attributes the estimate to the year it
+relates to. The tax calculation shows the two dates together.
+**Recorded payments** shows all years from the first recorded activity
+through the reporting date, capped at the current day. Explicit tax payments and
+refunds support both payment-year and tax-year views. Closed months also
+inform the forecast. Both views work
+from Cockpit records, including on properties without an imported workbook.
 
 The tax worksheet shows configurable building, parking and optional
 special depreciation. Confirm the basis, method, rates and payment month
@@ -137,13 +193,11 @@ MIRR also requires the financing and reinvestment rates.
 
 The importer recognizes the LUMA9 Excel template. It archives cached cell
 values with their worksheet addresses and maps the acquisition, loan, rental,
-construction and capital inputs into native records. **Workbook
-reconciliation** lists the mapped worksheets and compares Cockpit's calculated
-balance with both archived workbook amounts and the referenced financing
-year. The archived values and choices do not drive the native calculation.
-An older import can use its archived inputs to populate newly available
-fields. Explicitly edited aggregate amounts and existing confirmed records
-are retained.
+construction and capital inputs into native records. The import review
+retains the original worksheet data for review. Planning screens use
+Cockpit records. For an older import, use **Save migrated planning inputs**
+to persist recovered fields alongside the current values and existing
+confirmed records.
 
 The source preview includes future columns in sheets marked `-Ist`. Use
 **Record a payment from Excel** to record a reviewed payment with its source
@@ -166,7 +220,8 @@ to revert the complete transition.
 
 Document records currently reference local files. SQLite backups preserve
 those references. Copy the referenced documents separately when moving
-the archive to another computer. Save a native Cockpit backup for transfers
+the archive to another computer, then use **Relink file** for broken links.
+Save a native Cockpit backup for transfers
 with real estate. PP XML does not model these records.
 
 ## Scope and verification
@@ -177,7 +232,29 @@ workbench in this increment. Native files containing real estate require
 a Cockpit build with the new document model.
 
 Use the `estate-*` scenes to review the Mac pages, property detail, privacy
-state, rent editor, workbook update sheet and plan comparison. The
+state, rent editor, workbook update sheet and plan comparison.
+`estate-sidebar-editing`, `estate-sidebar-settings`, and
+`estate-overview-sidebar-editing` show the shared sidebar controls.
+`estate-financing-movements` shows an undrawn loan and a partially drawn loan
+with balances calculated from recorded movements.
+`estate-*-loading` scenes hold chart and table placeholders in place for
+inspection. `estate-construction-partial` pairs a pending financing projection
+with confirmed drawdowns. `estate-construction-installments` and its Dark Mode
+and privacy variants show a funded milestone with its purchase payment still
+open. `estate-construction-installments-partial` shows the teal progress bar
+with a partially drawn installment and the remaining amount.
+`estate-construction-funding` shows the monthly chart, and
+`estate-construction-funding-table` shows the same panel with the table selected.
+Both include linked payments, the cumulative chart with its purchase-price
+line, and construction interest. Use `estate-construction-funding-dark` for
+the dark appearance and the privacy variants for masked values.
+`estate-installment-payment` previews the direct bank payment workflow
+and the resulting installment and loan values.
+`estate-holdings-loading-dark` and
+`estate-holdings-loading-privacy` show the loading layout in Dark Mode
+and with financial values hidden. The `estate-plan-annual*` scenes use
+synthetic native records for the overview, annual statement, confirmed
+payments, an open estimate, loading, Dark Mode and privacy. The
 `features.real-estate` view-check suite covers cash-flow aggregation, rent
 linking, totals, SQLite reopening, workbook reconciliation and the
 comparison basis. The workbook's cached values and the synthetic examples

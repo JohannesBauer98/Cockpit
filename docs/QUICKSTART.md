@@ -4,11 +4,13 @@ Open the disk image and drag **Cockpit** into **Applications**. If you received 
 
 On a new installation, an optional interactive guide explains the app using your own portfolio. With no file open, it shows empty views. You can create or open a file during the guide and continue with it. Use the real controls while the guide stays visible; changes apply to the open portfolio as usual. Skip or finish at any time, and use **Help → Replay Tour** to start it again.
 
+On launch, Cockpit reopens the last available portfolio on **Combined overview**. If the recent file is unavailable, use the portfolio chooser. From the sidebar, open **Securities & accounts** or **Real estate**. The workspace menu beside the brand includes all three destinations. Use **Settings** or **Customize Sidebar** at the bottom of each sidebar. Layouts are saved per workspace.
+
 ## Open an example portfolio
 
 1. Select **New Portfolio File …** and choose a fresh local SQLite file. You can keep the default folder or choose a dedicated test directory.
 2. Choose **File → Import PP XML …** and select an unencrypted Portfolio Performance XML file. The app imports a copy into the active database and preserves the source XML.
-3. Open **Overview** and **Transactions**. Select a report scope to see how the report changes. Open a transaction to inspect its values.
+3. Switch to **Securities & accounts** and open **Overview** or **Transactions**. Select a report scope to see how the report changes. Open a transaction to inspect its values.
 4. Use the **File** menu to save a separate backup or export the current portfolio as PP XML. Choose **Close Portfolio File** to return to the file picker.
 
 For an isolated test session, run the following command from the directory containing the app.

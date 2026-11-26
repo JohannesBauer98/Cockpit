@@ -18,7 +18,8 @@ public struct RealEstateHoldingsHistory: Sendable {
       entry.kind.isDebtMovement || [.acquisition, .sale, .valuation, .balance].contains(entry.kind)
     }.map(\.day)
     guard !eventDays.isEmpty else { points = []; return }
-    let dates = Set(eventDays + [end] + (start.map { [$0] } ?? [])).sorted()
+    let statusDates = properties.flatMap { [$0.archivedOn, $0.handoverDay].compactMap { $0 } }.filter { $0 <= end }
+    let dates = Set(eventDays + statusDates + [end] + (start.map { [$0] } ?? [])).sorted()
     let linkedIDs = Set(entries.compactMap(\.transactionID))
     var transactions: [String: Transaction] = [:]
     if !valueOnly && !linkedIDs.isEmpty {
@@ -29,7 +30,7 @@ public struct RealEstateHoldingsHistory: Sendable {
         }
       }
     }
-    let index = try properties.filter { $0.status != .planning && $0.status != .archived }.map { property in
+    let index = try properties.filter { $0.status != .planning }.map { property in
       try Task.checkCancellation()
       return Holding(property, transactions: transactions, through: end, valueOnly: valueOnly)
     }
@@ -67,6 +68,8 @@ private extension RealEstateHoldingsHistory {
     let status: RealEstateStatus
     let purchase: String?
     let sale: String?
+    let archivedOn: String?
+    let handover: String?
     let valuations: [RealEstateEntry]
     let loans: [RealEstateEntry]
     let balances: [UUID?: LoanHistory]
@@ -76,6 +79,8 @@ private extension RealEstateHoldingsHistory {
       share = property.fraction
       debtFree = property.debtFree
       status = property.status
+      archivedOn = property.archivedOn
+      handover = property.handoverDay
       let entries = property.entries.filter { !$0.planned }.sorted {
         ($0.day, $0.id.uuidString) < ($1.day, $1.id.uuidString)
       }
@@ -93,9 +98,11 @@ private extension RealEstateHoldingsHistory {
     }
 
     func contains(_ day: String) -> Bool {
+      if status == .archived, archivedOn.map({ day < $0 }) != true { return false }
+      if let handover, day < handover { return false }
       if let purchase, purchase > day { return false }
       if let sale { return day < sale }
-      return status == .owned
+      return status == .owned || status == .archived
     }
 
     func value(at day: String) -> Decimal? {
