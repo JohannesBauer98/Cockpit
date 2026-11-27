@@ -6,6 +6,7 @@ import SwiftUI
 
 struct BookPlanMonthSheet: View {
   @ObservedObject var model: FeatureModel
+  @State private var saving = false
   @State var draft: PlanMonthDraft
   @State private var error: String?
   @Environment(\.hidesFinancialValues) private var hidden
@@ -51,20 +52,31 @@ struct BookPlanMonthSheet: View {
         }
       }
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
     .accessibilityIdentifier("investment-plan-month-sheet")
   }
 
   private func save() {
-    guard !hidden, model.databaseReady else { return }
-    let current = DocumentStamp(identity: model.documentIdentity, revision: model.documentRevision)
-    if model.updateDocument(L10n.text("Investment plan month booked"), { document in
-      try draft.apply(to: &document, current: current)
-    }) {
-      didBook(draft.successMessage)
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving else { return }
+    saving = true
+    let identity = model.documentIdentity
+    let draft = draft
+    Task {
+      defer { saving = false }
+      guard identity == model.documentIdentity else { return }
+      guard !hidden, model.databaseReady else { return }
+      let current = DocumentStamp(identity: model.documentIdentity, revision: model.documentRevision)
+      if await model.saveEditorChangesInBackground(L10n.text("Investment plan month booked"), { document in
+        try draft.apply(to: &document, current: current)
+      }) {
+        if identity == model.documentIdentity { didBook(draft.successMessage) }
+        if identity == model.documentIdentity { dismiss() }
+      } else {
+        guard identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

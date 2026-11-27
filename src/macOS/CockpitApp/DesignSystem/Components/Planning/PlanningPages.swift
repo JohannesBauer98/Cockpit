@@ -13,6 +13,7 @@ package struct PlanSheet: View {
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @FocusState private var nameFocused: Bool
+  @State private var saving = false
   @State private var openedDocument: DocumentStamp
   @State private var draft: InvestmentPlanFormDraft
   @State private var error: String?
@@ -67,6 +68,8 @@ package struct PlanSheet: View {
         }
       }
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
     .defaultFocus($nameFocused, true)
     .confirmationDialog(L10n.text("Delete investment plan?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive, action: remove)
@@ -144,24 +147,43 @@ package struct PlanSheet: View {
   }
 
   private func save() {
-    guard !hidesFinancialValues, documentError == nil else { return }
-    if model.updateDocument("Sparplan gespeichert", {
-      try draft.apply(launch: launch, project: model.documentIdentity, to: &$0)
-    }) {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving else { return }
+    saving = true
+    let identity = model.documentIdentity
+    let draft = draft
+    let launch = launch
+    let project = model.documentIdentity
+    Task {
+      defer { saving = false }
+      guard identity == model.documentIdentity else { return }
+      guard !hidesFinancialValues, documentError == nil else { return }
+      if await model.saveEditorChangesInBackground("Sparplan gespeichert", {
+        try draft.apply(launch: launch, project: project, to: &$0)
+      }) {
+        if identity == model.documentIdentity { dismiss() }
+      } else {
+        guard identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 
   private func remove() {
-    guard let row, !hidesFinancialValues, documentError == nil else { return }
-    if model.updateDocument("Sparplan gelöscht", { $0.plans.removeAll { $0.id == row.id } }) {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving else { return }
+    saving = true
+    let identity = model.documentIdentity
+    Task {
+      defer { saving = false }
+      guard identity == model.documentIdentity else { return }
+      guard let row, !hidesFinancialValues, documentError == nil else { return }
+      if await model.saveEditorChangesInBackground("Sparplan gelöscht", { $0.plans.removeAll { $0.id == row.id } }) {
+        if identity == model.documentIdentity { dismiss() }
+      } else {
+        guard identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

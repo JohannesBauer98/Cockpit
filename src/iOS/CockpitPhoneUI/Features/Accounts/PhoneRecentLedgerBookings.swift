@@ -26,6 +26,6 @@ struct PhoneRecentLedgerBookings: View {
       PhoneAction(title: L10n.text("Open all transactions"), symbol: "arrow.up.right", prominent: false) {
         push(.journal(scope))
       }.accessibilityIdentifier("phone.ledger.open-transactions")
-    }.accessibilityIdentifier("phone.ledger.recent-transactions")
+    }
   }
 }

@@ -14,6 +14,7 @@ package struct DashboardEditor: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @Environment(\.previewsReportLoading) private var previewsReportLoading
   @FocusState private var searchFocused: Bool
+  @State private var saving = false
   @State private var identity: UUID
   @State private var name: String
   @State private var columns: [DashboardColumn]
@@ -174,7 +175,7 @@ package struct DashboardEditor: View {
           .accessibilityHidden(true)
       }
     }
-    .disabled(request != nil)
+    .disabled(request != nil || saving)
     .confirmationDialog(L10n.text("Delete dashboard?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive, action: removeDashboard)
     }
@@ -707,7 +708,7 @@ package struct DashboardEditor: View {
   }
 
   private func save() {
-    guard sameProject, validation == nil, !hidesFinancialValues else { return }
+    guard sameProject, validation == nil, !saving, !hidesFinancialValues else { return }
     do {
       let dashboard = draft(
         id: row?.id ?? UUID().uuidString, name: try WorkbenchFormat.validatedName(name))
@@ -718,7 +719,13 @@ package struct DashboardEditor: View {
         validation = LayoutValidation(
           dashboardId: dashboard.id, document: candidate, stamp: DocumentStamp(model))
       } else {
-        finishSave(candidate, id: dashboard.id)
+        let expected = DocumentStamp(model)
+        let document = candidate
+        saving = true
+        Task {
+          defer { saving = false }
+          await finishSave(document, id: dashboard.id, expected: expected)
+        }
       }
     } catch { self.error = error.localizedDescription }
   }
@@ -731,7 +738,7 @@ package struct DashboardEditor: View {
         throw ViewInputError(
           L10n.text("The portfolio changed while the layout was being checked. Save again."))
       }
-      finishSave(candidate, id: request.dashboardId)
+      await finishSave(candidate, id: request.dashboardId, expected: request.stamp)
     } catch {
       guard !Task.isCancelled else { return }
       self.error = error.localizedDescription
@@ -739,26 +746,42 @@ package struct DashboardEditor: View {
     if validation?.id == request.id { validation = nil }
   }
 
-  private func finishSave(_ document: PortfolioDocument, id: String) {
-    if model.saveDocument(
-      document, description: movedLayout ? "Dashboard-Layout gespeichert" : "Dashboard gespeichert")
+  private func finishSave(_ document: PortfolioDocument, id: String, expected: DocumentStamp) async {
+    guard sameProject, expected == DocumentStamp(model), !Task.isCancelled else { return }
+    if await model.saveDocumentInBackground(
+      document, description: movedLayout ? "Dashboard-Layout gespeichert" : "Dashboard gespeichert",
+      expected: expected)
     {
+      guard sameProject, !Task.isCancelled else { return }
       onSave(id)
       onClose()
     } else {
+      guard sameProject, !Task.isCancelled else { return }
       error = model.error
       model.error = nil
     }
   }
 
   private func removeDashboard() {
-    guard sameProject, !hidesFinancialValues, let row else { return }
+    guard sameProject, !saving, validation == nil, !hidesFinancialValues, let row else { return }
     guard model.document.dashboards.first(where: { $0.id == row.id }) == row else {
       error = L10n.text("The dashboard has changed. Open it again.")
       return
     }
-    if model.updateDocument("Dashboard gelöscht", { $0.dashboards.removeAll { $0.id == row.id } }) {
-      onClose()
+    let expected = DocumentStamp(model)
+    saving = true
+    Task {
+      defer { saving = false }
+      guard sameProject, expected == DocumentStamp(model) else { return }
+      if await model.updateDocumentInBackground("Dashboard gelöscht", {
+        $0.dashboards.removeAll { $0.id == row.id }
+      }) {
+        if sameProject { onClose() }
+      } else {
+        guard sameProject else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

@@ -12,6 +12,7 @@ package struct PriceEditor: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.dismiss) private var dismiss
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var saving = false
   @State private var date: Date
   @State private var amount: String
   @State private var error: String?
@@ -103,6 +104,8 @@ package struct PriceEditor: View {
         }
       }
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
   }
 
   private func ask(_ action: Confirmation) {
@@ -112,38 +115,48 @@ package struct PriceEditor: View {
   }
 
   private func submit() {
+    guard !saving, !hidesFinancialValues else { return }
     do {
       save(try manualPrice(amount: amount, date: date))
     } catch { self.error = error.localizedDescription }
   }
 
   private func save(_ replacement: Price?, replacing confirmed: Price? = nil) {
-    var collision: Price?
-    let kind = target == .latest ? "Letzter Kurs" : "Historischer Kurs"
-    if model.updateDocument(
-      "\(kind) \(replacement == nil ? "gelöscht" : "gespeichert")",
-      { document in
-        guard let i = document.securities.firstIndex(where: { $0.id == security.id }) else {
-          throw ViewInputError(L10n.text("The security is missing."))
-        }
-        do {
-          try applyManualPrice(
-            replacement, original: price, target: target, replacing: confirmed,
-            originalDetails: security.latestDetails,
-            to: &document.securities[i])
-        } catch PriceEditError.dateOccupied(let previous) {
-          collision = previous
-          throw PriceEditError.dateOccupied(previous)
-        }
-      })
-    {
-      dismiss()
-    } else if let collision, let replacement {
-      model.error = nil
-      ask(.replace(replacement, previous: collision))
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving else { return }
+    saving = true
+    let identity = model.documentIdentity
+    Task {
+      defer { saving = false }
+      guard identity == model.documentIdentity else { return }
+      guard !hidesFinancialValues, model.databaseReady else { return }
+      var collision: Price?
+      let kind = target == .latest ? "Letzter Kurs" : "Historischer Kurs"
+      if await model.saveEditorChangesInBackground(
+        "\(kind) \(replacement == nil ? "gelöscht" : "gespeichert")",
+        { document in
+          guard let i = document.securities.firstIndex(where: { $0.id == security.id }) else {
+            throw ViewInputError(L10n.text("The security is missing."))
+          }
+          do {
+            try applyManualPrice(
+              replacement, original: price, target: target, replacing: confirmed,
+              originalDetails: security.latestDetails,
+              to: &document.securities[i])
+          } catch PriceEditError.dateOccupied(let previous) {
+            collision = previous
+            throw PriceEditError.dateOccupied(previous)
+          }
+        })
+      {
+        if identity == model.documentIdentity { dismiss() }
+      } else if identity == model.documentIdentity, let collision, let replacement {
+        model.error = nil
+        ask(.replace(replacement, previous: collision))
+      } else {
+        guard identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

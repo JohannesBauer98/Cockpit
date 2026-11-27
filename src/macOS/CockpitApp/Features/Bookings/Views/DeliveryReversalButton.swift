@@ -2,6 +2,7 @@ import AppContracts
 import AppInterface
 import DesignSystem
 import PortfolioCore
+import PortfolioIO
 import SwiftUI
 
 package struct DeliveryReversalButton: View {
@@ -9,6 +10,7 @@ package struct DeliveryReversalButton: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let row: PortfolioCore.Transaction
   @State private var pending: Pending?
+  @State private var saving = false
 
   private struct Pending: Identifiable {
     let preview: DeliveryReversalPreview
@@ -60,15 +62,24 @@ package struct DeliveryReversalButton: View {
         }
         HStack {
           Spacer()
-          Button(L10n.text("Cancel")) { self.pending = nil }.keyboardShortcut(.cancelAction)
+          Button(L10n.text("Cancel")) { self.pending = nil }.keyboardShortcut(.cancelAction).disabled(saving)
           Button(L10n.text("Change Direction")) {
-            if model.commitDeliveryReversal(preview, expected: pending.stamp) {
-              self.pending = nil
+            guard !saving else { return }
+            saving = true
+            Task {
+              defer { saving = false }
+              guard EditorSession(document: pending.stamp).isCurrent(in: model) else { return }
+              if await model.updateDocumentInBackground("Lieferrichtung umgekehrt", { document in
+                document = try applyDeliveryReversal(preview, to: document)
+              }) {
+                self.pending = nil
+              }
             }
-          }.cockpitProminentButtonStyle().disabled(!current || hidesFinancialValues)
+          }.cockpitProminentButtonStyle().disabled(!current || hidesFinancialValues || saving)
             .accessibilityIdentifier("deliveryReversal.commit")
         }
       }.padding(22).frame(minWidth: 420)
+        .interactiveDismissDisabled(saving)
     }
   }
 

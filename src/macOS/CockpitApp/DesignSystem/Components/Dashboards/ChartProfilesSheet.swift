@@ -38,6 +38,7 @@ package struct ChartProfilesSheet: View {
   package let onSave: (ChartProfile?) -> Void
   private let dashboardDraftProfileIDs: Set<String>
   @Environment(\.dismiss) private var dismiss
+  @State private var saving = false
   @State private var profiles: [ChartProfile]
   @State private var set: ChartProfileSet
   @State private var selected: String
@@ -95,6 +96,8 @@ package struct ChartProfilesSheet: View {
       }
       .padding(14)
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
     .frame(width: 760)
     .background(WorkbenchStyle.panel)
     .tint(WorkbenchStyle.accent)
@@ -103,22 +106,27 @@ package struct ChartProfilesSheet: View {
   }
 
   private func save() {
-    guard sameProject, !stale else { return }
+    guard sameProject, !stale, !saving else { return }
+    let profiles = profiles
+    let expected = stamp
     let active = selectedIndex.map { profiles[$0] }
-    if profiles != (model.document.chartProfiles ?? []) {
-      let current = DocumentStamp(model)
-      guard
-        model.updateDocument(
-          "Diagrammprofile gespeichert",
-          {
-            try ChartProfileDraft.save(profiles, expected: stamp, current: current, to: &$0)
-          })
-      else {
-        error = model.error
-        return
+    saving = true
+    Task {
+      defer { saving = false }
+      guard sameProject, expected == DocumentStamp(model) else { return }
+      if profiles != (model.document.chartProfiles ?? []) {
+        guard await model.saveEditorChangesInBackground("Diagrammprofile gespeichert", {
+          try ChartProfileDraft.save(profiles, expected: expected, current: expected, to: &$0)
+        }) else {
+          guard sameProject else { return }
+          error = model.error
+          model.error = nil
+          return
+        }
       }
+      guard sameProject else { return }
+      onSave(active)
+      dismiss()
     }
-    onSave(active)
-    dismiss()
   }
 }

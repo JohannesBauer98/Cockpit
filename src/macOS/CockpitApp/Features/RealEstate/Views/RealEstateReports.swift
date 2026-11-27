@@ -15,20 +15,45 @@ struct EstateHoldingMetrics: View {
   let currency: String
   let day: String
   let loading: Bool
+  let showsConstructionDebt: Bool
 
   var body: some View {
-    HStack {
-      MetricCard(title: L10n.text("Property value"), value: estateMoney(totals?.value, currency),
-        detail: WorkbenchFormat.dayLabel(day), symbol: "house", isLoading: loading)
-      MetricCard(title: L10n.text("Outstanding debt"), value: estateMoney(totals?.debt, currency),
-        detail: L10n.text("Confirmed balances"), symbol: "building.columns", isLoading: loading)
-      MetricCard(title: L10n.text("Property equity"), value: estateMoney(totals?.equity, currency),
-        detail: WorkbenchFormat.dayLabel(day), symbol: "chart.line.uptrend.xyaxis", isLoading: loading)
+    let outstanding = ("Debt in holdings", totals?.debt, "Confirmed balances", "building.columns")
+    let construction = ("Construction debt", totals?.constructionDebt, "Confirmed before handover", "hammer")
+    let value = ("Property value", totals?.value, "Held properties", "house")
+    let equity = ("Property equity", totals?.equity, "Market value less outstanding debt", "chart.line.uptrend.xyaxis")
+    let cash = ("Cash flow from holdings", totals?.cashFlow,
+      L10n.text("Recorded · %@", estateMonthLabel(day)), "wallet.bifold")
+    ViewThatFits(in: .horizontal) {
+      HStack {
+        card(value)
+        card(outstanding)
+        if showsConstructionDebt { card(construction) }
+        card(equity)
+        card(cash)
+      }
+      VStack {
+        HStack {
+          card(value)
+          card(equity)
+          card(cash)
+        }
+        HStack {
+          card(outstanding)
+          if showsConstructionDebt { card(construction) }
+        }
+      }
     }
     if let totals, totals.equity == nil {
       Label(L10n.text("One or more property values, loan balances or FX rates are missing."),
         systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
     }
+  }
+
+  private func card(_ item: (String, Decimal?, String, String)) -> some View {
+    MetricCard(title: L10n.text(item.0), value: estateMoney(item.1, currency),
+      detail: L10n.text(item.2), symbol: item.3, isLoading: loading)
+      .frame(minWidth: 155)
   }
 }
 
@@ -82,6 +107,7 @@ package struct EstateCombinedOverview: View {
   let openProperties: () -> Void
   let openPortfolio: () -> Void
   let openGap: (CombinedWealth.Gap) -> Void
+  let openAllocation: () -> Void
 
   @State private var result: (ValuationRequest, CombinedWealthReport?)?
   @State private var historyResult: (HistoryRequest, CombinedWealthReport.History?)?
@@ -105,7 +131,8 @@ package struct EstateCombinedOverview: View {
 
   package init(document: PortfolioDocument, day: String, revision: Int64,
     openProperties: @escaping () -> Void, openPortfolio: @escaping () -> Void,
-    openGap: @escaping (CombinedWealth.Gap) -> Void, startsWithComponents: Bool = false
+    openGap: @escaping (CombinedWealth.Gap) -> Void, openAllocation: @escaping () -> Void,
+    startsWithComponents: Bool = false
   ) {
     self.document = document
     self.day = day
@@ -113,6 +140,7 @@ package struct EstateCombinedOverview: View {
     self.openProperties = openProperties
     self.openPortfolio = openPortfolio
     self.openGap = openGap
+    self.openAllocation = openAllocation
     _taxonomyID = State(initialValue: document.taxonomies.count == 1 ? document.taxonomies.first?.id : nil)
     _trend = State(initialValue: startsWithComponents ? .components : .net)
   }
@@ -318,6 +346,7 @@ package struct EstateCombinedOverview: View {
       EstateAssetComposition(lines: wealth.map { compositionItems($0, allocation: allocation) },
         grossAssets: wealth?.grossAssets, currency: currency, loading: loading)
         .id(taxonomyID)
+      Button(L10n.text("Open classifications"), systemImage: "chart.pie", action: openAllocation)
       if !loading && wealth != nil && taxonomyID != nil && allocation == nil {
         Text(L10n.text("Classification is unavailable. Showing the default asset composition."))
           .font(.caption).foregroundStyle(.secondary)

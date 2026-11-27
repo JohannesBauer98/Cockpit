@@ -22,12 +22,12 @@ extension FocusedValues {
   }
 }
 
-struct SidebarNavigation<Children: View>: View {
+struct SidebarNavigation: View {
   @Binding var selection: SidebarDestination
+  let workspace: SidebarWorkspace
   let layout: SidebarLayout
   let expand: (String, Bool) -> Void
   let customize: () -> Void
-  @ViewBuilder var children: (SidebarDestination) -> Children
   @FocusState private var focusedSection: SidebarDestination?
   @State private var clickedSection: SidebarDestination?
 
@@ -51,29 +51,26 @@ struct SidebarNavigation<Children: View>: View {
               )) {
                 VStack(spacing: 2) {
                   ForEach(visible) { section in
-                    VStack(spacing: 2) {
-                      SidebarActionRow(title: section.title, symbol: section.icon,
-                        isSelected: selection == section) {
-                          clickedSection = section
-                          selection = section
+                    SidebarActionRow(title: navigationTitle(section), symbol: section.icon,
+                      isSelected: selection == section) {
+                        clickedSection = section
+                        selection = section
+                      }
+                      .focusable()
+                      .focusEffectDisabled()
+                      .focused($focusedSection, equals: section)
+                      .overlay {
+                        if focusedSection == section && clickedSection != section {
+                          RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
+                            .allowsHitTesting(false).accessibilityHidden(true)
                         }
-                        .focusable()
-                        .focusEffectDisabled()
-                        .focused($focusedSection, equals: section)
-                        .overlay {
-                          if focusedSection == section && clickedSection != section {
-                            RoundedRectangle(cornerRadius: 6).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
-                              .allowsHitTesting(false).accessibilityHidden(true)
-                          }
-                        }
-                        .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
-                        .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
-                        .onKeyPress(.return) { activateFromKeyboard(section); return .handled }
-                        .onKeyPress(.space) { activateFromKeyboard(section); return .handled }
-                        .guidanceTarget("section-" + section.id)
-                        .id(section)
-                      children(section)
-                    }
+                      }
+                      .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
+                      .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
+                      .onKeyPress(.return) { activateFromKeyboard(section); return .handled }
+                      .onKeyPress(.space) { activateFromKeyboard(section); return .handled }
+                      .guidanceTarget("section-" + section.id)
+                      .id(section)
                   }
                 }.padding(.top, 3)
               } label: {
@@ -95,6 +92,10 @@ struct SidebarNavigation<Children: View>: View {
       }
     }
     .guidanceTarget("navigation")
+  }
+
+  private func navigationTitle(_ section: SidebarDestination) -> String {
+    workspace == .realEstate && section == .workspace(.combined) ? L10n.text("Back to total wealth") : section.title
   }
 
   private func moveFocus(by offset: Int) {

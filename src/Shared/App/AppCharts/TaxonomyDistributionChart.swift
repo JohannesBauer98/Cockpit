@@ -192,24 +192,16 @@ package struct TaxonomyDistributionChart: View {
     }
   }
 
-  @ViewBuilder private func layout<Ring: View, Legend: View>(ring: () -> Ring, legend: () -> Legend) -> some View {
+  @ViewBuilder private func layout<Ring: View, Legend: View>(
+    @ViewBuilder ring: @escaping () -> Ring, @ViewBuilder legend: @escaping () -> Legend
+  ) -> some View {
     if compact {
       VStack(spacing: 12) {
         ring().frame(maxWidth: 212)
         legend()
       }
     } else {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 18) {
-          ring().frame(width: 210)
-          legend().frame(minWidth: 170)
-        }
-        .frame(minHeight: chartAreaHeight)
-        VStack(spacing: 16) {
-          ring().frame(maxWidth: 224)
-          legend()
-        }
-      }
+      AllocationRingLayout(minimumHeight: chartAreaHeight, ring: ring, legend: legend)
     }
   }
 

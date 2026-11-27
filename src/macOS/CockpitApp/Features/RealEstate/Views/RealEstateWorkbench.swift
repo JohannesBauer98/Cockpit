@@ -14,21 +14,27 @@ package struct RealEstateWorkbench: View {
   let date: Date
   let initialEditorKind: RealEstateKind?
   let initialWorkbook: RealEstateProperty?
-  let planningPreview: RealEstatePlanningPreview?
-  @Binding var planningTab: RealEstatePlanningTab
   let consumeInitialEditor: () -> Void
   let selectSection: (RealEstateSection) -> Void
-  @State private var objectID: UUID?
+  @State private var workspaceSelection: EstateWorkspaceSelection
+  @State private var cashBucket: String?
+  @State private var cashSelection: EstateCashSelection?
+  @State private var cashSave: EstateCashSave?
+  @State private var showsMaintenance: Bool
+  @State private var showsLeases = false
+
+  private var objectID: UUID? {
+    get { workspaceSelection.propertyID }
+    nonmutating set { workspaceSelection.propertyID = newValue }
+  }
   @State private var filter = "all"
   @State private var search = ""
   @State private var category: String?
-  @State private var chartPeriod: ReportPeriod = .year
-  @State private var chartDates: ClosedRange<Date>?
   @StateObject private var inventoryReport = EstateReportLoader<EstateReportKey, EstateInventoryReport>()
   @StateObject private var holdingsHistoryReport = EstateReportLoader<EstateReportKey, RealEstateHoldingsHistory>()
   @StateObject private var propertyReport = EstateReportLoader<EstateReportKey, EstatePropertyReport>()
-  @State private var choosingAssignment = false
   @State private var choosingEntry = false
+  @State private var selectedLoanID: UUID?
   @State private var entryKind: RealEstateKind?
   @State private var installmentOwner: RealEstateProperty?
   @State private var editor: Editor?
@@ -49,17 +55,18 @@ package struct RealEstateWorkbench: View {
     let stamp: DocumentStamp
     let target: Target
     enum Target {
-      case property, record(RealEstateEntry, confirmingLoan: Bool = false)
-      case moveOut(RealEstateEntry), workbook(UUID?), debtSource(RealEstateEntry, EstateWorkbookDebtChoice)
+      case property, record(RealEstateEntry, confirmingLoan: Bool = false, choosesProperty: Bool = false,
+        choosesLoanKind: Bool = false, startsJournalBooking: Bool = false)
+      case moveOut(RealEstateEntry), workbook(UUID?)
       case activation, workbookActual, installmentPayment(RealEstateEntry)
     }
   }
 
   package init(access: any DocumentEditing, document: PortfolioDocument, section: RealEstateSection,
-    date: Date, planningTab: Binding<RealEstatePlanningTab>,
+    date: Date,
     selectSection: @escaping (RealEstateSection) -> Void,
     initialObjectID: UUID? = nil, initialEditorKind: RealEstateKind? = nil,
-    initialWorkbook: RealEstateProperty? = nil, planningPreview: RealEstatePlanningPreview? = nil,
+    initialWorkbook: RealEstateProperty? = nil, initialMaintenance: Bool = false,
     consumeInitialEditor: @escaping () -> Void = {}
   ) {
     self.access = access
@@ -69,54 +76,55 @@ package struct RealEstateWorkbench: View {
     self.selectSection = selectSection
     self.initialEditorKind = initialEditorKind
     self.initialWorkbook = initialWorkbook
-    self.planningPreview = planningPreview
-    _planningTab = planningTab
     self.consumeInitialEditor = consumeInitialEditor
-    _objectID = State(initialValue: initialObjectID)
+    _workspaceSelection = State(initialValue: EstateWorkspaceSelection(propertyID: initialObjectID))
+    _showsMaintenance = State(initialValue: initialMaintenance)
   }
 
   private var properties: [RealEstateProperty] { document.realEstate ?? [] }
   private var selected: RealEstateProperty? { properties.first { $0.id == objectID } }
   private var recordOwner: RealEstateProperty? { selected ?? (properties.count == 1 ? properties.first : nil) }
-  private var showsNativePlanning: Bool {
-    section == .planning && (selected != nil || properties.count == 1)
-  }
-
   private var day: String { WorkbenchFormat.iso(date) }
   private var stamp: DocumentStamp { DocumentStamp(access) }
 
   package var body: some View {
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      if !showsNativePlanning { header }
+      header
       if section == .inventory {
         if let selected {
           EstatePropertyDetail(property: selected, document: document,
             key: EstateReportKey(document: stamp, day: day, propertyID: selected.id), snapshot: propertyReport,
             history: holdingsHistoryReport, back: { objectID = nil },
-            editRecord: { editRecord(EstateRecord(owner: selected, entry: $0)) }, selectSection: selectSection,
+            editRecord: { editRecord(EstateRecord(owner: selected, entry: $0)) },
+            addAcquisition: { add(.acquisition, to: selected, related: nil) }, selectSection: navigate,
             openWorkbookActual: { open(selected, .workbookActual) })
         } else {
           EstateInventory(document: document, stamp: stamp, date: date, search: $search, filter: $filter,
-            category: $category, chartPeriod: $chartPeriod, chartDates: $chartDates, snapshot: inventoryReport,
-            history: holdingsHistoryReport, open: { objectID = $0 }, actions: { AnyView(propertyActions($0)) })
+            category: $category, snapshot: inventoryReport, open: { objectID = $0 },
+            navigate: { section, id in objectID = id; navigate(section) }, actions: { AnyView(propertyActions($0)) })
         }
       } else {
         EstateRecordsPage(section: section, properties: properties, document: document, stamp: stamp, date: date,
-          objectID: $objectID, open: editRecord, add: add, moveOut: moveOut, remove: requestRemoval,
-          openFile: openFile, switchPage: selectSection, activateUnit: activateUnit,
+          objectID: $workspaceSelection.propertyID, open: editRecord, add: add, moveOut: moveOut, remove: requestRemoval,
+          switchPage: navigate, openRentReceipts: openRentReceipts,
           confirmLoan: confirmLoan, confirmBalance: confirmBalance, confirmDrawdown: confirmDrawdown,
-          recordInstallmentPayment: recordInstallmentPayment, createLease: createLease,
-          chooseDebtSource: chooseDebtSource,
-          savePlanning: savePlanning, saveInputs: persist, planningPreview: planningPreview, planningTab: $planningTab).id(section)
+          recordInstallmentPayment: recordInstallmentPayment, journalDates: workspaceSelection.journalDates,
+          journalFilter: workspaceSelection.journalFilter, journalSearch: workspaceSelection.journalSearch,
+          showsMaintenance: $showsMaintenance, showsLeases: $showsLeases, cashBucket: $cashBucket,
+          cashSelection: $cashSelection, cashSave: $cashSave,
+          selectedLoanID: $selectedLoanID).id(section)
       }
     }
     .onChange(of: document.realEstate?.map(\.id)) { _, ids in
       if let objectID, !(ids ?? []).contains(objectID) { self.objectID = nil }
     }
     .onChange(of: hidden) { _, isHidden in
-      if isHidden { search = ""; choosingAssignment = false; choosingEntry = false }
+      if isHidden { search = ""; choosingEntry = false; workspaceSelection.journalSearch = "" }
     }
-    .onChange(of: section) { _, _ in choosingEntry = false }
+    .onChange(of: section) { _, section in
+      choosingEntry = false
+      if section != .journal { resetJournal() }
+    }
     .onChange(of: choosingEntry) { _, choosing in
       if !choosing { installmentOwner = nil }
     }
@@ -126,10 +134,6 @@ package struct RealEstateWorkbench: View {
           open(selected, .activation)
         } else if initialEditorKind == .expense, selected.sourceSheets?.contains(where: { $0.id.hasSuffix("-Ist") }) == true {
           open(selected, .workbookActual)
-        } else if initialEditorKind == .annualPlan, let row = selected.entries.first(where: {
-          EstateWorkbookDebtChoice.archived(for: $0, in: selected)?.source(for: $0) == .unresolved
-        }) {
-          chooseDebtSource(EstateRecord(owner: selected, entry: row))
         } else if initialEditorKind == .balance {
           let loans = selected.entries.filter { $0.kind == .loan && $0.day <= day }
           if loans.count == 1, let loan = loans.first {
@@ -153,35 +157,62 @@ package struct RealEstateWorkbench: View {
           if try await persist(property, stamp: edit.stamp) {
             objectID = property.id
             if isNew {
-              planningTab = .inputs
-              selectSection(.planning)
+              selectSection(.inventory)
             }
             return true
           }
           return false
         }
-      case .record(let row, let confirmingLoan):
+      case .record(let row, let confirmingLoan, let choosesProperty, let choosesLoanKind, let startsJournalBooking):
         let new = !edit.property.entries.contains { $0.id == row.id }
-        EstateEntryEditor(entry: row, property: edit.property, document: document, reportStamp: stamp, isNew: new,
-          confirmingLoan: confirmingLoan, saveBatch: { rows in
-            var property = edit.property
-            for row in rows {
-              if let index = property.entries.firstIndex(where: { $0.id == row.id }) {
-                property.entries[index] = row
-              } else { property.entries.append(row) }
+        let removal: (() async throws -> Bool)? = new ? nil : {
+          try await remove(PendingDeletion(propertyID: edit.property.id, entry: row, stamp: edit.stamp))
+        }
+        if row.kind == .valuation {
+          EstateValuationEditor(property: edit.property, entry: row, document: document, isNew: new, remove: removal) {
+            try await saveRecord($0, in: edit)
+          }.id(edit.id)
+        } else if row.kind == .unit || row.kind == .maintenance {
+          EstateUnitEditor(property: edit.property, entry: row, document: document, reportingDay: day,
+            isNew: new, choices: choosesProperty ? properties : [], remove: removal
+          ) { draft, owner in
+            try await saveRecord(draft, in: edit, owner: owner)
+          }.id(edit.id)
+        } else {
+          let cashContext = section == .cashFlow && RealEstateKind.cashPaymentKinds.contains(row.kind)
+            ? cashPaymentContext : nil
+          let journal = section == .journal && RealEstateSection.journal.kinds.contains(row.kind)
+          let choices = entryChoices(row, owner: edit.property, choosesProperty: choosesProperty,
+            choosesLoanKind: choosesLoanKind, cashContext: new ? cashContext : nil, journal: journal && new)
+          EstateEntryEditor(entry: row, property: edit.property, document: document, reportStamp: edit.stamp, isNew: new,
+            confirmingLoan: confirmingLoan, choices: choices, cashContext: cashContext,
+            journalMode: journal ? (startsJournalBooking ? .choose : .ready) : nil, saveBatch: { rows in
+              var property = edit.property
+              for row in rows {
+                if let index = property.entries.firstIndex(where: { $0.id == row.id }) {
+                  property.entries[index] = row
+                } else { property.entries.append(row) }
+              }
+              return try await persist(property, stamp: edit.stamp)
+            }) { row, owner, another in
+            let saved = try await saveRecord(row, in: edit, owner: owner)
+            if saved {
+              if section == .financing { selectedLoanID = row.kind == .loan ? row.id : row.relatedID }
+              if section == .cashFlow && row.day <= day { cashSave = EstateCashSave(entry: row, propertyID: owner.id) }
+              if another && access.documentIdentity == edit.stamp.identity,
+                let current = access.document.realEstate?.first(where: { $0.id == owner.id }) {
+                if cashContext != nil {
+                  open(current, .record(cashDraft(row.kind, for: current, related: row.relatedID, day: row.day),
+                    choosesProperty: objectID == nil))
+                } else if journal {
+                  open(current, .record(journalDraft(row.kind, for: current, related: row.relatedID, day: row.day),
+                    choosesProperty: objectID == nil))
+                } else { add(row.kind, to: current, related: row.relatedID) }
+              }
             }
-            return try await persist(property, stamp: edit.stamp)
-          }) { row, another in
-          var property = edit.property
-          property.applySetupEntry(row)
-          if row.kind == .sale && !row.planned { property.status = .sold }
-          let saved = try await persist(property, stamp: edit.stamp)
-          if saved && another && access.documentIdentity == edit.stamp.identity,
-            let current = access.document.realEstate?.first(where: { $0.id == property.id }) {
-            add(row.kind, to: current, related: row.relatedID)
-          }
-          return saved
-        }.id(edit.id)
+            return saved
+          }.id(edit.id)
+        }
       case .moveOut(let lease):
         EstateMoveOutEditor(property: edit.property, lease: lease, date: date) { end, vacancy in
           var property = edit.property
@@ -198,18 +229,10 @@ package struct RealEstateWorkbench: View {
         EstateWorkbookReview(property: edit.property, properties: properties, initialTarget: target) { property in
           if try await persist(property, stamp: edit.stamp) {
             objectID = property.id
-            planningTab = .inputs
-            selectSection(.planning)
+            selectSection(.inventory)
             return true
           }
           return false
-        }
-      case .debtSource(let row, let choice):
-        EstateDebtSourceEditor(entry: row, choice: choice, property: edit.property) { updated in
-          var property = edit.property
-          guard let index = property.entries.firstIndex(where: { $0.id == updated.id }) else { return false }
-          property.entries[index] = updated
-          return try await persist(property, stamp: edit.stamp)
         }
       case .activation:
         EstateActivationSheet(draft: EstateActivation(property: edit.property, day: min(day, WorkbenchFormat.iso(.now))),
@@ -234,7 +257,12 @@ package struct RealEstateWorkbench: View {
     .confirmationDialog(L10n.text("Remove this property record?"), isPresented: Binding(
       get: { deletion != nil }, set: { if !$0 { deletion = nil } }
     ), titleVisibility: .visible, presenting: deletion) { pending in
-      Button(L10n.text("Remove"), role: .destructive) { remove(pending) }
+      Button(L10n.text("Remove"), role: .destructive) {
+        Task {
+          do { _ = try await remove(pending) }
+          catch { access.error = error.localizedDescription }
+        }
+      }
       Button(L10n.text("Cancel"), role: .cancel) {}
     } message: { _ in
       Text(L10n.text("Any linked bank transaction remains in the account journal."))
@@ -242,19 +270,60 @@ package struct RealEstateWorkbench: View {
     .onDisappear { importTask?.cancel() }
   }
 
+  private func navigate(_ destination: RealEstateSection) {
+    resetJournal()
+    selectSection(destination)
+  }
+
+  private func resetJournal() {
+    workspaceSelection.journalDates = nil
+    workspaceSelection.journalFilter = .all
+    workspaceSelection.journalSearch = ""
+  }
+
+  private func openRentReceipts(_ property: RealEstateProperty, _ receipts: [RealEstateEntry]) {
+    let dates = receipts.compactMap { WorkbenchFormat.day($0.day) }
+    guard let first = dates.min(), let last = dates.max() else { return }
+    objectID = property.id
+    workspaceSelection.journalDates = first...last
+    workspaceSelection.journalFilter = .receipts(Set(receipts.map(\.id)))
+    workspaceSelection.journalSearch = ""
+    selectSection(.journal)
+  }
+
+  private var pageSubtitle: String {
+    if section == .values { return "" }
+    if section == .inventory {
+      if let selected {
+        let status = selected.isBeforeHandover(at: day) ? L10n.text("Under construction") : selected.status.title
+        return [selected.address, selected.category, status].filter { !$0.isEmpty }.joined(separator: " · ")
+      }
+      let held = properties.filter { $0.belongsToHoldings(at: day) }.count
+      let building = properties.filter { $0.isBeforeHandover(at: day) }.count
+      return (held == 1 ? L10n.text("1 property held") : L10n.text("%lld properties held", held))
+        + " · " + L10n.text("%lld in construction", building)
+    }
+    if section == .construction {
+      let scoped = properties.filter { objectID == nil || $0.id == objectID }
+      let projects = EstateWorkspaceSelection.constructionProjects(scoped)
+      if projects.count == 1, let project = projects.first {
+        let handover = project.plannedConstructionEnd.map {
+          L10n.text("Planned completion") + " " + WorkbenchFormat.dayLabel($0)
+        }
+        return [project.name, handover].compactMap { $0 }.joined(separator: " · ")
+      }
+    }
+    let subtitle = section == .units
+      ? (showsMaintenance ? "Maintenance tasks, due dates and budgets" : "Use and details by property") : section.subtitle
+    return [selected?.name, L10n.text(subtitle)].compactMap { $0 }.joined(separator: " · ")
+  }
+
   private var header: some View {
-    PageTitle(title: selected.flatMap { section == .inventory ? $0.name : nil } ?? section.title,
-      subtitle: selected.map { section == .inventory
-        ? [$0.status.title, $0.category, WorkbenchFormat.dayLabel(day)].filter { !$0.isEmpty }.joined(separator: " · ")
-        : WorkbenchFormat.dayLabel(day)
-      } ?? WorkbenchFormat.dayLabel(day)) {
+    let title = section == .units && showsMaintenance ? L10n.text("Maintenance") : section.title
+    return PageTitle(title: selected.flatMap { section == .inventory ? $0.name : nil } ?? title,
+      subtitle: pageSubtitle) {
       HStack {
-        if section == .planning && properties.isEmpty {
-          Button(L10n.text("Add property"), systemImage: "plus") { createProperty(status: .planning, debtFree: false) }
-            .estatePrimaryActionStyle().disabled(hidden)
-        } else if section == .inventory && selected == nil {
-          if reading { ProgressView().controlSize(.small) }
-          Button(L10n.text("Import Excel…")) { chooseWorkbook(for: nil) }.disabled(hidden || reading)
+        if section == .inventory && selected == nil {
           Menu {
             Button(L10n.text("Existing property")) { createProperty(status: .owned, debtFree: false) }
             Button(L10n.text("New construction")) { createProperty(status: .planning, debtFree: false) }
@@ -275,22 +344,11 @@ package struct RealEstateWorkbench: View {
                 .cockpitProminentButtonStyle().disabled(hidden)
             }
           }
-          if section == .journal {
-            if let owner = selected ?? (properties.count == 1 ? properties.first : nil) {
-              Menu(L10n.text("Record payment")) {
-                ForEach([RealEstateKind.rent, .expense, .payment, .constructionInterest, .taxPayment], id: \.self) { kind in
-                  Button(kind.addTitle) { add(kind, to: owner, related: nil) }
-                }
-              }.fixedSize().disabled(hidden)
-            }
-            Button(L10n.text("Link existing payment")) { choosingAssignment = true }
-              .disabled(hidden || unassignedPayments.isEmpty)
-              .popover(isPresented: $choosingAssignment, arrowEdge: .bottom) { assignmentPicker }
-          }
-          if [.financing, .construction, .values].contains(section) {
+          if [.units, .journal, .financing, .construction, .values, .cashFlow].contains(section)
+            || (section == .rental && !showsLeases) {
             recordButton
           } else if !section.kinds.isEmpty {
-            addMenu.cockpitProminentButtonStyle()
+            addMenu.cockpitProminentButtonStyle().fixedSize()
           }
         }
       }
@@ -302,27 +360,55 @@ package struct RealEstateWorkbench: View {
   }
 
   private var recordButton: some View {
-    Button {
-      let singleKind = section.kinds.count == 1 ? section.kinds.first : nil
-      if let kind = singleKind, let owner = recordOwner {
+    let kinds = recordKinds
+    let singleKind = kinds.count == 1 ? kinds.first : nil
+    let button = Button {
+      if section == .journal, let owner = recordOwner ?? properties.first {
+        open(owner, .record(journalDraft(.rent, for: owner, related: nil, day: day),
+          choosesProperty: recordOwner == nil, startsJournalBooking: true))
+      } else if section == .cashFlow,
+        let owner = recordOwner ?? properties.first(where: { $0.id == cashSelection?.bookingPropertyID })
+          ?? properties.first {
+        open(owner, .record(cashDraft(.rent, for: owner, related: nil, day: cashSelection?.period?.end ?? day),
+          choosesProperty: objectID == nil))
+      } else if section == .financing,
+        let owner = recordOwner ?? properties.first(where: { property in
+          property.entries.contains { $0.id == selectedLoanID && $0.kind == .loan }
+        }) ?? properties.first {
+        open(owner, .record(newRecord(.loan, for: owner, related: nil),
+          choosesProperty: recordOwner == nil, choosesLoanKind: true))
+      } else if let kind = singleKind, let owner = recordOwner {
         add(kind, to: owner, related: nil)
+      } else if section == .units, let kind = singleKind, let owner = properties.first {
+        open(owner, .record(newRecord(kind, for: owner, related: nil), choosesProperty: true))
       } else {
         entryKind = singleKind
         choosingEntry = true
       }
     } label: {
-      Label(L10n.text("Add record"), systemImage: "plus")
+      Label(section == .journal ? L10n.text("Record Transaction")
+        : section == .cashFlow ? L10n.text("Record payment") : singleKind?.addTitle ?? L10n.text("Add record"),
+        systemImage: "plus")
     }
-    .cockpitProminentButtonStyle()
+    return Group {
+      if section == .journal { button.buttonStyle(WorkbenchSolidActionStyle()) }
+      else { button.cockpitProminentButtonStyle() }
+    }
     .fixedSize(horizontal: true, vertical: false)
     .disabled(hidden || properties.isEmpty)
     .popover(isPresented: $choosingEntry, arrowEdge: .bottom) { recordPicker }
   }
 
+  private var recordKinds: [RealEstateKind] {
+    if section == .units { return [showsMaintenance ? .maintenance : .unit] }
+    if section == .rental && !showsLeases { return [.rent] }
+    return section.kinds
+  }
+
   private var recordPicker: some View {
     let milestones = installmentOwner.map { openInstallments(for: $0) } ?? []
     let rowCount = installmentOwner != nil ? milestones.count + 1
-      : entryKind == nil ? section.kinds.count : properties.count
+      : entryKind == nil ? recordKinds.count : properties.count
     let title = installmentOwner != nil ? L10n.text("Construction milestone")
       : entryKind?.addTitle ?? L10n.text("Add record")
     return SelectionPopover(title: title, width: 320,
@@ -350,7 +436,7 @@ package struct RealEstateWorkbench: View {
           }) { EmptyView() }
         }
       } else {
-        ForEach(section.kinds, id: \.self) { kind in
+        ForEach(recordKinds, id: \.self) { kind in
           SelectionOptionRow(title: kind.addTitle, symbol: section.icon, selected: false, action: {
             if let owner = recordOwner { record(kind, for: owner) }
             else { entryKind = kind }
@@ -360,7 +446,7 @@ package struct RealEstateWorkbench: View {
     } footer: {
       if installmentOwner != nil {
         Button(L10n.text("Back"), systemImage: "chevron.left") { installmentOwner = nil }.estateActionStyle()
-      } else if entryKind != nil, section.kinds.count > 1 {
+      } else if entryKind != nil, recordKinds.count > 1 {
         Button(L10n.text("Back"), systemImage: "chevron.left") { entryKind = nil }.estateActionStyle()
       }
     }
@@ -398,38 +484,9 @@ package struct RealEstateWorkbench: View {
         }
       }
     } label: {
-      Label(section == .journal ? L10n.text("Record Transaction") : L10n.text("Add record"), systemImage: "plus")
+      Label(L10n.text("Add record"), systemImage: "plus")
     }
     .disabled(hidden || properties.isEmpty)
-  }
-
-  private var unassignedPayments: [EstateRecord] {
-    properties.filter { objectID == nil || $0.id == objectID }.flatMap { property in
-      property.entries.filter { !$0.planned && $0.kind.isCashFlow && $0.transactionID == nil }
-        .map { EstateRecord(owner: property, entry: $0) }
-    }.sorted { $0.entry.day > $1.entry.day }
-  }
-
-  private var assignmentPicker: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text(L10n.text("Select a property payment")).font(.headline)
-      ScrollView {
-        LazyVStack(alignment: .leading) {
-          ForEach(unassignedPayments) { row in
-            Button {
-              choosingAssignment = false
-              editRecord(row)
-            } label: {
-              HStack {
-                Text(row.owner.name + " · " + row.entry.name)
-                Spacer()
-                FinancialValue(estateMoney(row.entry.cashAmount, row.owner.currency))
-              }
-            }.buttonStyle(.plain)
-          }
-        }
-      }.frame(maxHeight: 220)
-    }.padding(14).frame(width: 380)
   }
 
   private func propertyActions(_ property: RealEstateProperty) -> some View {
@@ -443,32 +500,13 @@ package struct RealEstateWorkbench: View {
   }
 
   private func editRecord(_ row: EstateRecord) {
-    let property = row.owner.withNativePlanningInputs
+    let property = row.owner.withWorkbookTerms
     var entry = property.entries.first { $0.id == row.id } ?? row.entry
     if entry.kind == .acquisition { entry.values["completion"] = property.plannedConstructionEnd }
     open(property, .record(entry))
   }
 
-  private func savePlanning(_ property: RealEstateProperty) {
-    let stamp = DocumentStamp(access)
-    Task {
-      do { _ = try await persist(property.withNativePlanningInputs, stamp: stamp) }
-      catch { access.error = error.localizedDescription }
-    }
-  }
-
   private func moveOut(_ row: EstateRecord) { open(row.owner, .moveOut(row.entry)) }
-
-  private func chooseDebtSource(_ row: EstateRecord) {
-    guard let choice = EstateWorkbookDebtChoice.archived(for: row.entry, in: row.owner) else { return }
-    open(row.owner, .debtSource(row.entry, choice))
-  }
-
-  private func activateUnit(_ row: EstateRecord) {
-    var unit = row.entry
-    unit.planned = false
-    open(row.owner, .record(unit))
-  }
 
   private func confirmBalance(_ row: EstateRecord) {
     var property = row.owner
@@ -483,14 +521,14 @@ package struct RealEstateWorkbench: View {
   }
 
   private func confirmLoan(_ row: EstateRecord) {
-    let property = row.owner.withNativePlanningInputs
+    let property = row.owner.withWorkbookTerms
     guard var loan = property.entries.first(where: { $0.id == row.id && $0.kind == .loan }) else { return }
     loan.planned = false
     open(property, .record(loan))
   }
 
   private func confirmDrawdown(_ row: EstateRecord) {
-    let property = row.owner.withNativePlanningInputs
+    let property = row.owner.withWorkbookTerms
     guard var draft = property.entries.first(where: { $0.id == row.id && $0.kind == .draw && $0.planned })
     else { return }
     draft.planned = false
@@ -501,22 +539,6 @@ package struct RealEstateWorkbench: View {
     guard let property = access.document.realEstate?.first(where: { $0.id == row.owner.id }),
       let milestone = property.entries.first(where: { $0.id == row.id && $0.kind == .milestone }) else { return }
     open(property, .installmentPayment(milestone))
-  }
-
-  private func createLease(_ forecast: EstateRecord) {
-    let start = max(day, forecast.entry.day)
-    let available = forecast.owner.entries.filter { $0.kind == .unit && !$0.planned && $0.day <= start }
-    let lease = RealEstateEntry(kind: .lease, name: RealEstateKind.lease.title, day: start,
-      values: forecast.entry.values.filter { ["amount", "parking", "utilities"].contains($0.key) },
-      relatedID: available.count == 1 ? available.first?.id : nil)
-    open(forecast.owner, .record(lease))
-  }
-
-  private func openFile(_ path: String) {
-    guard !hidden else { return }
-    if !NSWorkspace.shared.open(URL(fileURLWithPath: path)) {
-      access.error = L10n.text("The linked file could not be opened.")
-    }
   }
 
   private func requestRemoval(_ row: EstateRecord) {
@@ -530,6 +552,71 @@ package struct RealEstateWorkbench: View {
   }
 
   private func add(_ kind: RealEstateKind, to property: RealEstateProperty, related: UUID?) {
+    open(property, .record(newRecord(kind, for: property, related: related),
+      choosesLoanKind: section == .financing && RealEstateSection.financing.kinds.contains(kind)))
+  }
+
+  private var cashPaymentContext: EstateCashPaymentContext {
+    let window = cashSelection?.window ?? EstateCashWindow(start: monthStart, end: day, yearly: false)
+    return .init(window: window, reportingDay: day, propertyID: objectID)
+  }
+
+  private var monthStart: String { String(day.prefix(7)) + "-01" }
+
+  private func entryChoices(_ row: RealEstateEntry, owner: RealEstateProperty, choosesProperty: Bool,
+    choosesLoanKind: Bool, cashContext: EstateCashPaymentContext?, journal: Bool
+  ) -> EstateEntryChoices? {
+    let choices = choosesProperty ? properties : [owner]
+    if journal {
+      return .init(properties: choices, preferredLoanID: nil, kinds: RealEstateSection.journal.kinds,
+        draft: { kind, property, related, day in journalDraft(kind, for: property, related: related, day: day) })
+    }
+    if cashContext != nil {
+      return .init(properties: choices, preferredLoanID: nil, kinds: RealEstateKind.cashPaymentKinds,
+        draft: { kind, property, related, day in cashDraft(kind, for: property, related: related, day: day) })
+    }
+    if choosesLoanKind {
+      return .init(properties: choices, preferredLoanID: row.relatedID ?? selectedLoanID,
+        kinds: RealEstateSection.financing.kinds, draft: { kind, property, related, day in
+          var draft = newRecord(kind, for: property, related: related)
+          draft.day = day
+          return draft
+        })
+    }
+    return nil
+  }
+
+  private func journalDraft(_ kind: RealEstateKind, for property: RealEstateProperty, related: UUID?,
+    day: String
+  ) -> RealEstateEntry {
+    if kind.alwaysPlanned {
+      var draft = newRecord(kind, for: property, related: nil)
+      draft.day = day
+      return draft
+    }
+    var draft = cashDraft(kind, for: property, related: related, day: day)
+    if kind == .taxPayment { draft.values["taxYear"] = String(day.prefix(4)) }
+    return draft
+  }
+
+  private func cashDraft(_ kind: RealEstateKind, for property: RealEstateProperty, related: UUID?,
+    day: String
+  ) -> RealEstateEntry {
+    var draft = newRecord(kind, for: property, related: related)
+    draft.day = day
+    draft.planned = false
+    if kind == .reserve || kind == .settlement { draft.values["direction"] = "receipt" }
+    if kind == .constructionInterest { draft.values["category"] = "construction" }
+    if kind == .rent { draft.values["period"] = String(day.prefix(7)) }
+    let matches = property.entries.filter {
+      draft.acceptsRelation($0) && $0.effectiveStatus(at: day) == .active
+    }
+    if let related, matches.contains(where: { $0.id == related }) { draft.relatedID = related }
+    else { draft.relatedID = matches.count == 1 ? matches.first?.id : nil }
+    return draft
+  }
+
+  private func newRecord(_ kind: RealEstateKind, for property: RealEstateProperty, related: UUID?) -> RealEstateEntry {
     let isLoanRecord = kind == .balance || (kind == .loan && section == .financing)
     let planned = kind.alwaysPlanned || kind == .milestone || (property.status == .planning && !kind.isCashFlow && !isLoanRecord)
     var values: [String: String] = [:]
@@ -537,7 +624,7 @@ package struct RealEstateWorkbench: View {
     var draft = RealEstateEntry(kind: kind, name: kind.title, day: day, planned: planned, values: values, relatedID: related)
     if kind == .acquisition { draft.values["completion"] = property.plannedConstructionEnd }
     if kind == .loan && property.isBeforeHandover(at: day) { draft.tracksLoanFromStart = true }
-    open(property, .record(draft))
+    return draft
   }
 
   private func persist(_ property: RealEstateProperty, stamp: DocumentStamp) async throws -> Bool {
@@ -545,21 +632,23 @@ package struct RealEstateWorkbench: View {
     return try await RealEstateStore(document: access).save(property, expected: stamp)
   }
 
-  private func remove(_ pending: PendingDeletion) {
+  private func saveRecord(_ row: RealEstateEntry, in edit: Editor, owner: RealEstateProperty? = nil) async throws -> Bool {
+    var property = owner ?? edit.property
+    property.applyRecord(row)
+    if row.kind == .sale && !row.planned { property.status = .sold }
+    return try await persist(property, stamp: edit.stamp)
+  }
+
+  private func remove(_ pending: PendingDeletion) async throws -> Bool {
     guard !hidden, pending.stamp == DocumentStamp(access),
       var property = properties.first(where: { $0.id == pending.propertyID })
-    else { return }
+    else { return false }
     let entry = pending.entry
-    let stamp = pending.stamp
     if entry.kind == .sale && property.status == .sold {
-      access.error = L10n.text("Change the holding status before removing its sale.")
-      return
+      throw EstateInputError(L10n.text("Change the holding status before removing its sale."))
     }
     property.entries.removeAll { $0.id == entry.id }
-    Task {
-      do { _ = try await persist(property, stamp: stamp) }
-      catch { access.error = error.localizedDescription }
-    }
+    return try await persist(property, stamp: pending.stamp)
   }
 
   private func chooseWorkbook(for property: UUID?) {

@@ -22,12 +22,16 @@ import SwiftUI
     let id: String
     let section: AppSection?
     var size: NSSize {
+      if id == "estate-design-holdings" { return NSSize(width: 1400, height: 915) }
+      if id == "estate-design-holdings-narrow" { return NSSize(width: 1010, height: 1120) }
+      if id.hasPrefix("estate-design-journal") { return NSSize(width: 1400, height: 900) }
+      if id.hasPrefix("estate-design-") { return NSSize(width: 1400, height: 1120) }
       if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
       if id == "risk-return" { return NSSize(width: 1360, height: 1100) }
       if id == "accounts-recent-transactions" { return NSSize(width: 1360, height: 1100) }
-      if id == "estate-planning" || id.hasPrefix("estate-plan-") { return NSSize(width: 1480, height: 1050) }
       if id.hasPrefix("estate-construction-funding") { return NSSize(width: 1512, height: 1660) }
-      if ["estate-overview", "estate-overview-classification", "estate-overview-components"].contains(id) {
+      if id == "estate-overview-classification" { return NSSize(width: 1360, height: 1120) }
+      if ["estate-overview", "estate-overview-components"].contains(id) {
         return NSSize(width: 1360, height: 1350)
       }
       if id == "estate-overview-dark" { return NSSize(width: 1080, height: 1350) }
@@ -52,26 +56,10 @@ import SwiftUI
     }
   }
 
-  private static let estatePlanningScreens: [String: RealEstatePlanningTab] = [
-    "estate-plan-liquidity": .forecast, "estate-plan-comparison": .comparison,
-    "estate-plan-annual": .annualCashFlow, "estate-plan-annual-statement": .annualCashFlow,
-    "estate-plan-annual-recorded": .annualCashFlow, "estate-plan-annual-open": .annualCashFlow,
-    "estate-plan-actual-bookings": .comparison, "estate-plan-capital": .capital,
-    "estate-plan-inputs-empty": .inputs, "estate-plan-scenarios": .capital, "estate-plan-inputs": .inputs, "estate-plan-taxes": .taxes,
-    "estate-plan-example-tax": .taxes,
-    "estate-plan-acquisition-editor": .inputs, "estate-plan-rent-editor": .inputs,
-    "estate-plan-equity-editor": .inputs, "estate-plan-tax-editor": .inputs,
-    "estate-plan-scenario-editor": .capital, "estate-plan-loan-editor": .inputs,
-    "estate-plan-construction-editor": .inputs, "estate-plan-booking-editor": .comparison
-  ]
-
   private static let estateLoadingScenes: [String: String] = {
     let baseScenes = [
       "estate-overview", "estate-holdings", "estate-property", "estate-units", "estate-rental",
-      "estate-journal", "estate-financing", "estate-construction-confirmed", "estate-valuations",
-      "estate-cashflow", "estate-documents", "estate-planning", "estate-plan-liquidity",
-      "estate-plan-comparison", "estate-plan-capital", "estate-plan-scenarios", "estate-plan-taxes",
-      "estate-plan-inputs", "estate-plan-acquisition-editor", "estate-plan-annual"
+      "estate-journal", "estate-financing", "estate-construction-confirmed", "estate-valuations", "estate-cashflow"
     ]
     var variants = Dictionary(uniqueKeysWithValues: baseScenes.map { ($0 + "-loading", $0) })
     variants["estate-holdings-loading-dark"] = "estate-holdings"
@@ -90,14 +78,8 @@ import SwiftUI
     variants["estate-financing-privacy"] = "estate-financing-complete"
     variants["estate-financing-dark"] = "estate-financing-complete"
     variants["estate-valuations-dark"] = "estate-valuations"
-    variants["estate-plan-annual-dark"] = "estate-plan-annual"
-    variants["estate-plan-annual-privacy"] = "estate-plan-annual"
     return variants
   }()
-
-  private static let estatePlanningEditors: [String: RealEstateKind] = [
-    "estate-plan-scenario-editor": .scenario, "estate-plan-booking-editor": .expense
-  ]
 
   private static func constructionInstallmentsExample(includePayments: Bool = false,
     firstDrawAmount: String = "107500"
@@ -135,36 +117,6 @@ import SwiftUI
       entries: entries, constructionCompletionDay: handover)
   }
 
-  private static func annualCashFlowExample(includeTax: Bool) -> RealEstateProperty {
-    let acquisition = "2026-09-01"
-    let handover = "2027-09-01"
-    let propertyName = L10n.text("Example apartment")
-    let bank = RealEstateEntry(kind: .loan, name: L10n.text("Bank loan"), day: acquisition, planned: true,
-      values: ["amount": "230000", "rate": "3.6", "monthly": "1150", "fixedYears": "10"])
-    let second = RealEstateEntry(kind: .loan, name: L10n.text("Promotional loan"), day: acquisition, planned: true,
-      values: ["amount": "100000", "rate": "2.5", "monthly": "470", "fixedYears": "10", "interestOnly": "1"])
-    var property = RealEstateProperty(name: propertyName, status: .planning, entries: [
-      .init(kind: .acquisition, name: L10n.text("Acquisition"), day: acquisition, planned: true,
-        values: ["amount": "370000", "fees": "22000"]),
-      bank, second,
-      .init(kind: .milestone, name: L10n.text("Scheduled installments"), day: "2026-09-25", planned: true,
-        values: ["rate": "25"]),
-      .init(kind: .milestone, name: L10n.text("Final installment"), day: handover, planned: true,
-        values: ["rate": "75"]),
-      .init(kind: .rentPlan, name: L10n.text("Rent forecast"), day: handover, planned: true,
-        values: ["amount": "1250", "parking": "80", "vacancy": "2", "growth": "1.5", "operatingAnnual": "550",
-          "recoverableAnnual": "1650", "reservesAnnual": "480"]),
-      .init(kind: .constructionInterest, name: L10n.text("Construction-period interest"), day: "2026-10-15",
-        values: ["amount": "181.50", "deductible": "181.50"], relatedID: second.id),
-    ], constructionCompletionDay: handover)
-    if includeTax {
-      property.entries.append(.init(kind: .tax, name: L10n.text("Estimated taxes"), day: acquisition, planned: true,
-        values: ["taxReviewed": "yes", "rate": "35", "depreciationBasis": "296000", "depreciationMode": "linear",
-          "depreciationRate": "3", "depreciationStart": handover, "taxMonth": "7"]))
-    }
-    return property
-  }
-
   static let scenes: [Scene] = {
     // Build each group separately to keep Swift's type checking bounded.
     var scenes: [Scene] = [Scene(id: "launch", section: nil),
@@ -177,10 +129,10 @@ import SwiftUI
       "estate-rental", "estate-journal", "estate-financing", "estate-construction", "estate-valuations",
       "estate-financing-complete", "estate-financing-movements", "estate-construction-confirmed",
       "estate-construction-installments", "estate-construction-funding", "estate-installment-payment",
-      "estate-cashflow", "estate-planning", "estate-documents", "estate-rent-editor",
-      "estate-workbook-update", "estate-balance-source", "estate-activation", "estate-workbook-actual",
+      "estate-cashflow", "estate-rent-editor",
+      "estate-workbook-update", "estate-activation", "estate-workbook-actual",
     ].map { Scene(id: $0, section: .overview) })
-    scenes.append(contentsOf: estatePlanningScreens.keys.sorted().map { Scene(id: $0, section: .overview) })
+    scenes.append(contentsOf: estateDesignSections.keys.sorted().map { Scene(id: $0, section: .overview) })
     scenes.append(contentsOf: estateLoadingScenes.keys.sorted().map { Scene(id: $0, section: .overview) })
     scenes.append(contentsOf: WalkthroughStep.allCases.map {
       Scene(id: "walkthrough-" + $0.rawValue, section: nil)
@@ -661,17 +613,22 @@ import SwiftUI
           document.securities[index].latestDetails = nil
         }
       }
-      if estateID.hasPrefix("estate-") { RealEstateExample.add(to: &document) }
-      if estateID == "estate-plan-inputs-empty" {
-        document.realEstate?.append(.init(name: L10n.text("Example property"), status: .planning))
-      } else if estatePlanningScreens[estateID] == .annualCashFlow {
-        document.realEstate?.append(annualCashFlowExample(includeTax: estateID != "estate-plan-annual-open"))
-      } else if ["estate-construction-installments", "estate-construction-funding", "estate-installment-payment"].contains(estateID) {
+      if estateDesignSections[estateID] != nil {
+        var properties = estateDesignProperties()
+        if estateID.hasPrefix("estate-design-loans"), let index = properties.indices.last {
+          let history = estateDesignLoanEntries(for: properties[index])
+          properties[index].entries += history
+        }
+        document.realEstate = properties
+        if estateID.hasPrefix("estate-design-journal") { configureEstateDesignJournal(&document) }
+      } else if estateID.hasPrefix("estate-") {
+        RealEstateExample.add(to: &document)
+      }
+      if ["estate-construction-installments", "estate-construction-funding", "estate-installment-payment"].contains(estateID) {
         document.realEstate?.append(constructionInstallmentsExample(
           includePayments: estateID != "estate-construction-installments",
           firstDrawAmount: scene.id == "estate-construction-installments-partial" ? "60000" : "107500"))
-      } else if estateID == "estate-planning" || estatePlanningScreens[estateID] != nil
-        || ["estate-financing", "estate-financing-complete", "estate-financing-movements",
+      } else if ["estate-financing", "estate-financing-complete", "estate-financing-movements",
           "estate-construction", "estate-construction-confirmed"].contains(estateID) {
         var property = try RealEstateExample.workbook()
         for index in property.entries.indices {
@@ -683,26 +640,9 @@ import SwiftUI
             entry.values["workbookKey"] == "bank"
               ? ["rate": "3.6", "monthly": "1150", "fixedYears": "10"]
               : ["rate": "2.5", "monthly": "560", "fixedYears": "10", "interestOnly": "1"]
-          case .rentPlan: ["vacancy": "2", "growth": "1.5", "operatingAnnual": "550", "reservesAnnual": "480"]
-          case .capital: ["amount": "42500"]
-          case .tax: ["depreciationBasis": "296000"]
           default: [:]
           }
           property.entries[index].values.merge(values) { _, new in new }
-        }
-        if estateID == "estate-plan-tax-editor", let i = property.entries.firstIndex(where: { $0.kind == .tax }) {
-          property.entries[i].values.merge(["rate": "35", "parkingBasis": "30000", "nativeInputs": "1",
-            "depreciationArea": "55", "depreciationStart": "2027-09-01"]) { _, new in new }
-          RealEstateWorkbookDepreciation.declining5Special.apply(to: &property.entries[i])
-        }
-        if !property.entries.contains(where: { $0.kind == .capital }), let purchase = property.acquisitionDate {
-          property.entries.append(.init(kind: .capital, name: L10n.text("Initial equity"),
-            day: purchase, planned: true, values: ["amount": "42500"]))
-        }
-        property.entries.removeAll { $0.kind == .expense && !$0.planned }
-        if ["estate-plan-actual-bookings", "estate-plan-booking-editor"].contains(estateID) {
-          property.entries.append(.init(kind: .expense, name: L10n.text("Example operating expense"),
-            day: "2026-10-21", values: ["amount": "155", "deductible": "155"]))
         }
         if let date = property.plannedConstructionEnd {
           property.entries.append(.init(kind: .milestone, name: L10n.text("Final installment"),
@@ -737,18 +677,6 @@ import SwiftUI
             day: "2026-09-30", values: ["amount": "180.25", "category": "construction"], relatedID: loan.id))
           property.entries.append(.init(kind: .constructionInterest, name: L10n.text("Construction-period interest"),
             day: "2026-10-28", values: ["amount": "225.50", "category": "construction"], relatedID: loan.id))
-        }
-        if let purchase = property.acquisitionDate {
-          for years in [10, 30] {
-            if let start = WorkbenchFormat.day(purchase),
-              let end = WorkbenchFormat.calendar.date(byAdding: .year, value: years, to: start) {
-              let endDay = WorkbenchFormat.iso(end)
-              if !property.entries.contains(where: { $0.kind == .scenario && $0.day == endDay }) {
-                property.entries.append(.init(kind: .scenario, name: L10n.text("Scenario after %lld years", years),
-                  day: endDay, planned: true))
-              }
-            }
-          }
         }
         document.realEstate?.append(property)
       }
@@ -787,14 +715,6 @@ import SwiftUI
         }
         document.realEstate?.append(workbook)
       }
-      if estateID == "estate-balance-source" {
-        var workbook = try RealEstateExample.workbook()
-        if let index = workbook.entries.firstIndex(where: { $0.kind == .annualPlan }),
-          let choice = EstateWorkbookDebtChoice.archived(for: workbook.entries[index], in: workbook) {
-          workbook.entries[index] = choice.applying(.unresolved, to: workbook.entries[index])
-        }
-        document.realEstate?.append(workbook)
-      }
       if ["estate-journal", "estate-cashflow", "estate-units", "estate-rental"].contains(estateID),
         var properties = document.realEstate, let index = properties.indices.first {
         if ["estate-journal", "estate-cashflow"].contains(estateID),
@@ -820,6 +740,9 @@ import SwiftUI
       let formatter = ISO8601DateFormatter()
       model.valuationDate = formatter.date(from: scene.id.hasPrefix("estate-")
         ? "2026-10-31T12:00:00Z" : "2025-12-31T12:00:00Z")!
+      if estateDesignSections[estateID] != nil {
+        model.valuationDate = formatter.date(from: "2026-11-27T12:00:00Z")!
+      }
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
       if scene.id == "overview-custom-narrow" { model.period = .custom }
       if scene.id.hasPrefix("payments-matrix") {
@@ -879,7 +802,7 @@ import SwiftUI
       case "ledger-portfolio-new": .portfolio(nil)
       default: nil
       }
-      let estateSection: RealEstateSection? = switch estateID {
+      let standardEstateSection: RealEstateSection? = switch estateID {
       case "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark", "estate-property",
         "estate-workbook-update", "estate-activation", "estate-workbook-actual": .inventory
       case "estate-units": .units
@@ -890,42 +813,26 @@ import SwiftUI
         "estate-installment-payment": .construction
       case "estate-valuations": .values
       case "estate-cashflow": .cashFlow
-      case "estate-planning", "estate-plan-comparison", "estate-balance-source": .planning
-      case "estate-documents": .documents
-      default: estatePlanningScreens[estateID] == nil ? nil : .planning
+      default: nil
       }
+      let estateSection = estateDesignSections[estateID] ?? standardEstateSection
       let estateObjectID: UUID? = switch estateID {
-      case "estate-property", "estate-rent-editor": document.realEstate?.first?.id
+      case "estate-property", "estate-rent-editor", "estate-design-property": document.realEstate?.first?.id
       case "estate-construction", "estate-construction-confirmed", "estate-construction-installments", "estate-construction-funding",
-        "estate-installment-payment",
+        "estate-installment-payment", "estate-design-loans-scoped", "estate-design-loans-history",
+        "estate-design-loans-activity", "estate-design-loans-add", "estate-design-loans-payment", "estate-design-loans-payoff",
         "estate-financing", "estate-financing-complete", "estate-financing-movements",
-        "estate-planning", "estate-workbook-update",
-        "estate-balance-source", "estate-activation", "estate-workbook-actual":
+        "estate-workbook-update", "estate-activation", "estate-workbook-actual":
         document.realEstate?.last?.id
-      default: estatePlanningScreens[estateID] == nil ? nil : document.realEstate?.last?.id
+      default: nil
       }
       let estateWorkbook: RealEstateProperty? = if estateID == "estate-workbook-update" {
         try RealEstateExample.workbook(updated: true)
       } else { nil }
       let estateEditor: RealEstateKind? = switch estateID {
       case "estate-rent-editor": .rent
-      case "estate-balance-source": .annualPlan
       case "estate-activation": .acquisition
       case "estate-workbook-actual": .expense
-      default: nil
-      }
-      let estatePreview: RealEstatePlanningPreview? = switch estateID {
-      case "estate-plan-acquisition-editor": .inputs(.acquisition)
-      case "estate-plan-rent-editor": .inputs(.rent)
-      case "estate-plan-loan-editor": .inputs(.loans)
-      case "estate-plan-tax-editor": .inputs(.tax)
-      case "estate-plan-equity-editor": .inputs(.equity)
-      case "estate-plan-construction-editor": .inputs(.construction)
-      case "estate-plan-liquidity": .liquidity
-      case "estate-plan-scenarios": .scenarios
-      case "estate-plan-example-tax": .exampleTax
-      case "estate-plan-annual-statement": .annualStatement
-      case "estate-plan-annual-recorded": .annualRecorded
       default: nil
       }
       let view = RootView(
@@ -971,20 +878,65 @@ import SwiftUI
         initialWorkspace: estateID.hasPrefix("estate-overview") ? .combined : estateSection == nil ? .portfolio : .realEstate,
         screenshotEstateObjectID: estateObjectID,
         screenshotEstateEditorKind: estateEditor,
-        screenshotEstateWorkbook: estateWorkbook, screenshotEstatePlanningTab: estatePlanningScreens[estateID] ?? .forecast,
-        screenshotEstatePlanningPreview: estatePreview,
+        screenshotEstateWorkbook: estateWorkbook,
+        screenshotEstateMaintenance: estateID == "estate-design-maintenance",
         screenshotEstateWealthComponents: estateID == "estate-overview-components")
+        .environment(\.previewsEstateCashBookings, estateID == "estate-design-cash-flow-bookings")
+        .environment(\.previewsEstateLoanDetail, estateID == "estate-design-loans-history" ? .history
+          : estateID == "estate-design-loans-activity" ? .activity : nil)
         .overlay {
-          if let kind = estatePlanningEditors[estateID],
-            let property = document.realEstate?.last {
+          if estateID == "estate-design-cash-flow-editor", let property = document.realEstate?.first {
             Color.black.opacity(0.18)
-            EstateEditorPreview(property: property, document: document, kind: kind, day: "2026-10-31")
+            EstateCashPaymentPreview(property: property, document: document, day: WorkbenchFormat.iso(model.valuationDate))
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if ["estate-design-journal-editor", "estate-design-journal-assignment"].contains(estateID),
+            let property = document.realEstate?.last
+          {
+            Color.black.opacity(0.18)
+            EstateJournalEditorPreview(property: property, document: document,
+              assignment: estateID == "estate-design-journal-assignment")
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if let kind = estateDesignLoanEditors[estateID], let property = document.realEstate?.last {
+            Color.black.opacity(0.18)
+            EstateLoanEditorPreview(property: property, document: document, kind: kind,
+              day: WorkbenchFormat.iso(model.valuationDate))
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if ["estate-design-unit-editor", "estate-design-unit-add"].contains(estateID),
+            let property = document.realEstate?.first,
+            let unit = property.entries.first(where: { $0.kind == .unit })
+          {
+            let adding = estateID == "estate-design-unit-add"
+            let day = WorkbenchFormat.iso(model.valuationDate)
+            Color.black.opacity(0.18)
+            EstateUnitEditor(property: property, entry: adding ? RealEstateEntry(kind: .unit, name: "", day: day) : unit,
+              document: document, reportingDay: day, isNew: adding,
+              choices: adding ? (document.realEstate ?? []) : [], remove: adding ? nil : { true }
+            ) { _, _ in true }
+              .tint(WorkbenchStyle.accent)
               .clipShape(RoundedRectangle(cornerRadius: 18))
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
           if estateID == "estate-installment-payment", let property = document.realEstate?.last {
             Color.black.opacity(0.18)
             EstateInstallmentPaymentPreview(property: property, document: document)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if estateID == "estate-design-valuation-detail", let property = document.realEstate?.last,
+            let valuation = property.entries.first(where: { $0.kind == .valuation && !$0.planned })
+          {
+            Color.black.opacity(0.18)
+            EstateValuationEditor(property: property, entry: valuation, document: document, remove: { true }) { _ in true }
+              .tint(WorkbenchStyle.accent)
               .clipShape(RoundedRectangle(cornerRadius: 18))
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }

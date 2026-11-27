@@ -84,6 +84,7 @@ struct PhoneQuoteHistory: View {
 }
 
 struct PhoneQuoteEditor: View {
+  @State private var saving = false
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
   let security: Security
@@ -126,20 +127,21 @@ struct PhoneQuoteEditor: View {
             .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
         }
       }
-      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: submit)
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: { Task { await submit() } })
         .disabled(WorkbenchFormat.trimmed(amount).isEmpty || model.stamp != stamp)
       if original != nil {
         PhoneAction(title: L10n.text("Delete Quote …"), symbol: "trash", prominent: false) { action = .delete }
           .disabled(model.stamp != stamp).accessibilityIdentifier("phone.quotes.delete")
       }
     }
+    .disabled(saving)
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
       .confirmationDialog(actionTitle, isPresented: confirming, titleVisibility: .visible, presenting: action) { action in
         switch action {
         case .delete:
-          Button(L10n.text("Delete"), role: .destructive) { save(nil) }
+          Button(L10n.text("Delete"), role: .destructive) { Task { await save(nil) } }
         case .replace(let new, let old):
-          Button(L10n.text("Replace Quote"), role: .destructive) { save(new, replacing: old) }
+          Button(L10n.text("Replace Quote"), role: .destructive) { Task { await save(new, replacing: old) } }
         }
       } message: { action in
         switch action {
@@ -153,6 +155,7 @@ struct PhoneQuoteEditor: View {
           }
         }
       }
+      .disabled(saving)
       .onChange(of: hidden) { _, hidden in if hidden { action = nil } }
   }
 
@@ -164,16 +167,18 @@ struct PhoneQuoteEditor: View {
     }
   }
 
-  private func submit() {
-    do { save(try manualPrice(amount: amount, date: date)) }
+  private func submit() async {
+    do { await save(try manualPrice(amount: amount, date: date)) }
     catch { model.error = error.localizedDescription }
   }
 
-  private func save(_ price: Price?, replacing confirmed: Price? = nil) {
-    guard !hidden, model.session.requireCurrentDocument(stamp) else { return }
+  private func save(_ price: Price?, replacing confirmed: Price? = nil) async {
+    guard !saving, !hidden, model.session.requireCurrentDocument(stamp) else { return }
+    saving = true
+    defer { saving = false }
     var collision: Price?
     let kind = target == .latest ? "Letzter Kurs" : "Historischer Kurs"
-    if model.session.updateDocument("\(kind) \(price == nil ? "gelöscht" : "gespeichert")", statusMessage: nil, { document in
+    if await model.session.saveEditorChangesInBackground("\(kind) \(price == nil ? "gelöscht" : "gespeichert")", statusMessage: nil, { document in
       guard let index = document.securities.firstIndex(where: { $0.id == security.id }) else {
         throw ViewInputError(L10n.text("The security is missing."))
       }

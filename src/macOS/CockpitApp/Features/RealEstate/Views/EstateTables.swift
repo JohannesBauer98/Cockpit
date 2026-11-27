@@ -14,6 +14,11 @@ struct EstateCell {
   var label: String?
   var sortKey: String?
   var loading = false
+  var labelTint: Color? = nil
+  var pillTint: Color? = nil
+  var valueTint: Color? = nil
+  var progress: Double? = nil
+  var progressLabel: String? = nil
 
   static func money(_ amount: Decimal?, currency: String, label: String? = nil, loading: Bool = false) -> Self {
     .init(text: estateMoney(amount, currency), rawAmount: amount.map { NSDecimalNumber(decimal: $0).stringValue },
@@ -41,22 +46,56 @@ struct EstateTable: View {
   var actions: ((UUID) -> AnyView)?
   var compact = false
   var loading = false
+  var emptyMessage: String? = nil
+  var openOnSelection = false
+  var actionWidth: CGFloat = 52
+  var trailingText: String? = nil
+  var trailingAction: (() -> AnyView)? = nil
+  var actionTitle = L10n.text("Actions")
+  var columnWidths: [Int: CGFloat] = [:]
+  var search: Binding<String>? = nil
+  var clearPropertyScope: (() -> Void)? = nil
+  var embedded = false
+
+  private var tableSelection: Binding<UUID?> {
+    if openOnSelection, let open {
+      return Binding(get: { nil }, set: { if let id = $0 { open(id) } })
+    }
+    return selection ?? .constant(nil)
+  }
+
+  private var rowHeight: CGFloat {
+    if rows.contains(where: { $0.cells.contains(where: { $0.progress != nil }) }) { return 58 }
+    return rows.contains { row in row.cells.contains { $0.label != nil } } ? 44 : 26
+  }
 
   var body: some View {
-    Panel {
-      VStack(alignment: .leading, spacing: 0) {
-        PanelTitle(title, subtitle).padding(WorkbenchStyle.panelInset)
-        if loading {
-          ReportTableLoading(titles: headers.count == 6 ? headers + [L10n.text("Actions")] : headers,
-            rowCount: 4, rowHeight: 36)
-        } else if rows.isEmpty {
-          Text(L10n.text("No matching records")).foregroundStyle(.secondary)
-            .padding([.horizontal, .bottom], WorkbenchStyle.panelInset)
-        } else {
-          table
-            .frame(height: tableHeight(rows.count, rowHeight: 36))
-            .accessibilityLabel(title)
-        }
+    if embedded { content }
+    else { Panel { content } }
+  }
+
+  private var content: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      if !embedded {
+        PanelTitle(title: title, subtitle: subtitle) {
+          if let trailingText { Text(trailingText).foregroundStyle(.secondary).font(.subheadline) }
+          if let trailingAction { trailingAction() }
+          if let clearPropertyScope {
+            Button(L10n.text("Clear property filter"), action: clearPropertyScope).estateActionStyle()
+          }
+          if let search { SearchField(placeholder: L10n.text("Search loans…"), value: search, maxWidth: 220) }
+        }.padding(WorkbenchStyle.panelInset)
+      }
+      if loading {
+        ReportTableLoading(titles: actions != nil && headers.count != 7 ? headers + [actionTitle] : headers,
+          rowCount: 4, rowHeight: rowHeight)
+      } else if rows.isEmpty {
+        Text(emptyMessage ?? L10n.text("No matching records")).foregroundStyle(.secondary)
+          .padding([.horizontal, .bottom], WorkbenchStyle.panelInset)
+      } else {
+        table
+          .frame(height: tableHeight(rows.count, rowHeight: rowHeight))
+          .accessibilityLabel(title)
       }
     }
   }
@@ -64,29 +103,61 @@ struct EstateTable: View {
   private var table: some View {
     Group {
       if headers.count == 7 {
-        SortableTable(rows, selection: selection ?? .constant(nil)) { catalog in
+        SortableTable(rows, selection: tableSelection) { catalog in
           dataColumns(catalog)
           TableColumn(headers[6], sortUsing: sort(catalog, 6)) { row in
             EstateTableCell(cell: row[6])
           }.width(min: 86, ideal: 132)
         }
-      } else if headers.count == 4 && actions == nil {
-        SortableTable(rows, selection: selection ?? .constant(nil)) { catalog in
-          selectionColumn(catalog)
-          TableColumn(headers[1], sortUsing: sort(catalog, 1)) { EstateTableCell(cell: $0[1]) }.width(min: 70, ideal: 100)
-          TableColumn(headers[2], sortUsing: sort(catalog, 2)) { EstateTableCell(cell: $0[2]) }.width(min: 70, ideal: 100)
-          TableColumn(headers[3], sortUsing: sort(catalog, 3)) { EstateTableCell(cell: $0[3]) }.width(min: 90, ideal: 125)
+      } else if headers.count == 4 {
+        if let actions {
+          SortableTable(rows, selection: tableSelection) { catalog in
+            narrowColumns(catalog)
+            TableColumn(actionTitle) { row in actions(row.id) }.width(actionWidth)
+          }
+        } else {
+          SortableTable(rows, selection: tableSelection) { narrowColumns($0) }
+        }
+      } else if headers.count == 5 {
+        if let actions {
+          SortableTable(rows, selection: tableSelection) { catalog in
+            fiveColumns(catalog)
+            TableColumn(actionTitle) { row in actions(row.id) }.width(actionWidth)
+          }
+        } else {
+          SortableTable(rows, selection: tableSelection) { fiveColumns($0) }
         }
       } else {
-        SortableTable(rows, selection: selection ?? .constant(nil)) { catalog in
+        SortableTable(rows, selection: tableSelection) { catalog in
           dataColumns(catalog)
-          TableColumn(L10n.text("Actions")) { row in
+          TableColumn(actionTitle) { row in
             if let actions { actions(row.id) }
-          }.width(52)
+          }.width(actionWidth)
         }
       }
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
+  }
+
+  @TableColumnBuilder<EstateTableRow, TableColumnSort<EstateTableRow>>
+  private func narrowColumns(_ catalog: TableSortCatalog<EstateTableRow>) ->
+    some TableColumnContent<EstateTableRow, TableColumnSort<EstateTableRow>>
+  {
+    selectionColumn(catalog)
+    TableColumn(headers[1], sortUsing: sort(catalog, 1)) { EstateTableCell(cell: $0[1]) }
+      .width(min: columnWidths[1] ?? 70, ideal: columnWidths[1].map { $0 + 45 } ?? 100)
+    TableColumn(headers[2], sortUsing: sort(catalog, 2)) { EstateTableCell(cell: $0[2]) }
+      .width(min: columnWidths[2] ?? 70, ideal: columnWidths[2].map { $0 + 35 } ?? 110)
+    TableColumn(headers[3], sortUsing: sort(catalog, 3)) { EstateTableCell(cell: $0[3]) }
+      .width(min: search == nil ? 90 : 175, ideal: search == nil ? 125 : 225)
+  }
+
+  @TableColumnBuilder<EstateTableRow, TableColumnSort<EstateTableRow>>
+  private func fiveColumns(_ catalog: TableSortCatalog<EstateTableRow>) ->
+    some TableColumnContent<EstateTableRow, TableColumnSort<EstateTableRow>>
+  {
+    narrowColumns(catalog)
+    TableColumn(headers[4], sortUsing: sort(catalog, 4)) { EstateTableCell(cell: $0[4]) }.width(min: 80, ideal: 118)
   }
 
   @TableColumnBuilder<EstateTableRow, TableColumnSort<EstateTableRow>>
@@ -118,7 +189,7 @@ struct EstateTable: View {
       if let open {
         Button { open(row.id) } label: { firstCell(row) }.buttonStyle(.plain)
       } else { firstCell(row) }
-    }.width(min: compact ? 110 : 130, ideal: 178)
+    }.width(min: columnWidths[0] ?? (compact ? 110 : 130), ideal: columnWidths[0].map { $0 + 15 } ?? 178)
   }
 
   private func sort(_ catalog: TableSortCatalog<EstateTableRow>, _ index: Int) -> TableColumnSort<EstateTableRow> {
@@ -144,18 +215,38 @@ private struct EstateTableCell: View {
 
   var body: some View {
     VStack(alignment: cell.sensitive ? .trailing : .leading, spacing: 2) {
-      if cell.sensitive {
-        LoadingValueLabel(isLoading: cell.loading && !hidden, width: 68, height: 8,
-          loadingLabel: L10n.text("Calculating…")) {
-          FinancialValue(cell.text).monospacedDigit()
+      if let active = cell.pill, !cell.sensitive || !hidden {
+        StatusPill(active: active, title: cell.text, tint: cell.pillTint).help(cell.text)
+      } else if cell.sensitive {
+        HStack(spacing: 8) {
+          if let progressLabel = cell.progressLabel, !hidden {
+            Text(progressLabel).font(.caption.weight(.semibold))
+          }
+          LoadingValueLabel(isLoading: cell.loading && !hidden, width: 68, height: 8,
+            loadingLabel: L10n.text("Calculating…")) {
+            FinancialValue(cell.text).monospacedDigit().foregroundStyle(cell.valueTint ?? .primary)
+          }
         }
-      } else if let active = cell.pill {
-        StatusPill(active: active, title: cell.text).help(cell.text)
       } else {
         Text(cell.text).help(cell.text)
       }
+      if let progress = cell.progress, !hidden {
+        GeometryReader { proxy in
+          Capsule().fill(WorkbenchStyle.teal.opacity(0.14))
+            .overlay(alignment: .leading) {
+              Capsule().fill(WorkbenchStyle.teal).frame(width: proxy.size.width * min(1, max(0, progress)))
+            }
+        }.frame(height: 5).accessibilityHidden(true)
+      }
       if let label = cell.label, !hidden || !cell.sensitive {
-        Text(label).font(.caption2).foregroundStyle(.secondary).help(label)
+        if let tint = cell.labelTint {
+          Text(label).font(.caption2.weight(.medium)).foregroundStyle(tint)
+            .padding(.horizontal, 5).padding(.vertical, 2)
+            .background(tint.opacity(0.11), in: RoundedRectangle(cornerRadius: 4))
+            .help(label)
+        } else {
+          Text(label).font(.caption2).foregroundStyle(.secondary).help(label)
+        }
       }
     }
     .lineLimit(1)
@@ -194,6 +285,20 @@ struct EstateFilterPanel<Filters: View>: View {
   }
 }
 
+struct EstatePropertyScope: View {
+  let properties: [RealEstateProperty]
+  @Binding var selection: UUID?
+
+  var body: some View {
+    let ordered = properties.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    EstateChoice<UUID?>(title: L10n.text("Property"), symbol: "house",
+      selection: $selection, values: [nil] + ordered.map { Optional($0.id) }) { id in
+        ordered.first { $0.id == id }?.name ?? L10n.text("All properties")
+      }
+      .accessibilityIdentifier("estate.propertyScope")
+  }
+}
+
 struct EstateChoice<Value: Hashable>: View {
   let title: String
   let symbol: String
@@ -221,80 +326,6 @@ struct EstateChoice<Value: Hashable>: View {
 
 
 
-struct EstateForecastYears: View {
-  let years: [RealEstatePlanYear]
-  let selectedYear: String
-  let currency: String
-  var basis: EstateCashBasis = .before
-  var loading = false
-  let select: (String) -> Void
-
-  var body: some View {
-    let selection = Binding<String?>(
-      get: { selectedYear },
-      set: { if let year = $0 { select(year) } })
-    Panel {
-      VStack(alignment: .leading, spacing: 0) {
-        PanelTitle(L10n.text("Annual values"), L10n.text("Choose a year to inspect its calculation."))
-          .padding(WorkbenchStyle.panelInset)
-        if loading {
-          ReportTableLoading(titles: ["Year", "Effective rent", "Outstanding debt",
-            basis == .after ? "After estimated taxes" : "Cash flow before tax"].map { L10n.text($0) },
-            rowCount: 4, rowHeight: basis == .compare ? 40 : 29, maxHeight: 185)
-        } else {
-          annualTable(selection)
-        }
-      }
-    }
-  }
-
-  private func annualTable(_ selection: Binding<String?>) -> some View {
-    SortableTable(years, selection: selection) { catalog in
-      TableColumn(L10n.text("Year"), sortUsing: catalog.text("year") { $0.id }) { year in
-        Button(year.id) { select(year.id) }
-          .buttonStyle(.plain)
-          .fontWeight(year.id == selectedYear ? .semibold : .regular)
-      }.width(min: 60, ideal: 105)
-      TableColumn(L10n.text("Effective rent"), sortUsing: catalog.decimal("rent") { decimal($0.rent) }) { year in
-        amount(year.rent)
-      }.width(min: 82, ideal: 140)
-      TableColumn(L10n.text("Outstanding debt"), sortUsing: catalog.decimal("debt") { decimal($0.debt) }) { year in
-        amount(year.debt)
-      }.width(min: 82, ideal: 140)
-      TableColumn(L10n.text(basis == .after ? "After estimated taxes" : "Cash flow before tax"),
-        sortUsing: catalog.decimal("cashFlow") { decimal(basis == .after ? $0.cashAfterTax : $0.cashFlow) }) { year in
-        VStack(alignment: .trailing, spacing: 2) {
-          amount(basis == .after ? year.cashAfterTax : year.cashFlow, showsLoss: true)
-          if basis == .compare {
-            amount(year.cashAfterTax, showsLoss: true)
-              .font(.caption).accessibilityLabel(L10n.text("After estimated taxes"))
-          }
-        }
-      }.width(min: 122, ideal: 170)
-    }
-    .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(height: tableHeight(years.count, rowHeight: basis == .compare ? 40 : 29, maxHeight: 185))
-    .accessibilityLabel(L10n.text("Annual values"))
-  }
-
-  private func amount(_ value: Decimal?, showsLoss: Bool = false) -> some View {
-    FinancialValue(estateForecastMoney(value, currency))
-      .monospacedDigit()
-      .foregroundStyle(showsLoss && (value ?? 0) < 0 ? WorkbenchStyle.negative : Color.primary)
-      .frame(maxWidth: .infinity, alignment: .trailing)
-  }
-
-  private func decimal(_ value: Decimal?) -> String? {
-    value.map { NSDecimalNumber(decimal: $0).stringValue }
-  }
-}
-
-func estateForecastMoney(_ value: Decimal?, _ currency: String) -> String {
-  guard let value else { return "—" }
-  return value.formatted(.currency(code: currency).precision(.fractionLength(0)).locale(WorkbenchFormat.locale))
-}
-
-
 extension View {
   func estateActionStyle() -> some View {
     buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal).fontWeight(.medium)
@@ -305,37 +336,6 @@ extension View {
   }
 }
 
-
-struct EstatePlanningSegments<Value: Hashable>: View {
-  let title: String
-  @Binding var selection: Value
-  let values: [Value]
-  let label: (Value) -> String
-
-  var body: some View {
-    HStack(spacing: 2) {
-      ForEach(values, id: \.self) { value in
-        let active = selection == value
-        Button { selection = value } label: {
-          Text(label(value))
-            .font(.subheadline.weight(active ? .semibold : .regular))
-            .foregroundStyle(active ? WorkbenchStyle.teal : Color.secondary)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(active ? WorkbenchStyle.panel : Color.clear, in: RoundedRectangle(cornerRadius: 5))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? .isSelected : [])
-      }
-    }
-    .padding(3)
-    .background(WorkbenchStyle.teal.opacity(0.07), in: RoundedRectangle(cornerRadius: 7))
-    .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(WorkbenchStyle.panelBorder) }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(title)
-    .fixedSize()
-  }
-}
 
 struct EstateReportValueStyle: LabeledContentStyle {
   func makeBody(configuration: Configuration) -> some View {

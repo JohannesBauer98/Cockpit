@@ -27,15 +27,20 @@ struct EstateAssetComposition: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<String>()
   @State private var expanded: Set<String> = []
-  private let chartSize: CGFloat = 264
+  private let chartSize: CGFloat = 244
+  private let legendWidth: CGFloat = 286
 
   var body: some View {
     FinancialContent(minHeight: chartSize) {
       VStack(alignment: .leading, spacing: 12) {
         if loading {
-          LoadingChartRing(height: chartSize)
-          ReportTableLoading(titles: ["Category", "Value", "Share"].map { L10n.text($0) },
-            rowCount: 5, rowHeight: 28)
+          AllocationRingLayout(minimumLegendWidth: legendWidth) {
+            LoadingChartRing(height: chartSize)
+          } legend: {
+            ReportTableLoading(titles: ["Category", "Value", "Share"].map { L10n.text($0) },
+              rowCount: 5, rowHeight: 28)
+          }
+          .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
         } else if let lines {
           distribution(lines)
         } else {
@@ -62,20 +67,25 @@ struct EstateAssetComposition: View {
     let slices: [AllocationRingChart.Slice] = incomplete || inconsistent ? [] : orderedLines.enumerated().compactMap {
       index, line in
       guard let amount = line.amount, amount > 0 else { return nil }
-      let color = line.id == "unassigned" ? AllocationStyle.other : palette[index % palette.count]
+      let color = line.id == "root" || line.id == "unassigned" ? AllocationStyle.other : palette[index % palette.count]
       return .init(id: line.id, title: line.name, amount: amount, color: color)
     }
     let total = slices.reduce(Decimal.zero) { $0 + $1.amount }
     let colors = Dictionary(uniqueKeysWithValues: slices.map { ($0.id, $0.color) })
+    let hasNegative = amounts.contains { $0 < 0 }
 
-    if !slices.isEmpty {
-      AllocationRingChart(slices: slices, currency: currency, title: L10n.text("Asset composition"),
-        height: chartSize, innerRadius: 0, selection: $selection)
-        .frame(maxWidth: chartSize)
-        .frame(maxWidth: .infinity)
-        .accessibilityIdentifier("estate.overview.composition.pie")
+    if slices.isEmpty {
+      table(lines, colors: colors, total: total)
+    } else {
+      AllocationRingLayout(minimumLegendWidth: legendWidth) {
+        AllocationRingChart(slices: slices, currency: currency, title: L10n.text("Asset composition"),
+          totalLabel: L10n.text(hasNegative ? "Positive assets" : "Portfolio Value"),
+          height: chartSize, emphasizesTotal: true, selection: $selection)
+          .accessibilityIdentifier("estate.overview.composition.ring")
+      } legend: {
+        table(orderedLines, colors: colors, total: total)
+      }
     }
-    table(slices.isEmpty ? lines : orderedLines, colors: colors, total: total)
 
     if inconsistent {
       note("Classification values do not reconcile with gross assets. Review the assignments.")
@@ -83,8 +93,8 @@ struct EstateAssetComposition: View {
       note("Asset shares are available once all values are known.")
     } else if slices.isEmpty {
       note("No positive values for the chart.")
-    } else if amounts.contains(where: { $0 < 0 }) {
-      note("Negative balances are included in gross assets. The chart and shares show positive assets.")
+    } else if hasNegative {
+      note("Negative balances are included in the totals. Shares are based on positive assets.")
     }
   }
 
