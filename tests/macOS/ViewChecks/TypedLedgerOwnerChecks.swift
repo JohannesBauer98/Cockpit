@@ -55,6 +55,25 @@ func runTypedLedgerOwnerChecks(_ check: (Bool, String) throws -> Void) throws {
   try check(
     dividend.owner == .account(shared) && LedgerDetailTarget(depotLeg) == .portfolio(shared),
     "Dividends and search navigation preserve the destination type")
+  try check(journal.recentRows(scope: accountScope).map(\.id) == [cashLeg.id, deposit.id]
+    && journal.recentRows(scope: depotScope).map(\.id) == [depotLeg.id],
+    "Recent booking cards keep the correct side when an account and portfolio share an ID")
+  var portfolioOnly = document
+  portfolioOnly.transactions = [depotLeg]
+  try check(!ledgerAccountCurrencyIsLocked(shared, in: portfolioOnly),
+    "A portfolio booking with the same ID does not lock the account currency")
+  try saveLedgerAccount(id: shared, name: "Renamed reserve", currency: "USD", note: "Updated",
+    retired: true, in: &portfolioOnly)
+  try check(portfolioOnly.accounts[0].currency == "USD" && portfolioOnly.portfolios == document.portfolios
+    && portfolioOnly.transactions == [depotLeg],
+    "Changing an unused account currency preserves the same-ID portfolio and its bookings")
+  var metadata = document
+  try saveLedgerAccount(id: shared, name: "Renamed reserve", currency: "EUR", note: "Updated",
+    retired: true, in: &metadata)
+  try check(ledgerAccountCurrencyIsLocked(shared, in: metadata)
+    && metadata.accounts[0].name == "Renamed reserve" && metadata.accounts[0].note == "Updated"
+    && metadata.accounts[0].retired == true && metadata.transactions == document.transactions,
+    "A booked account still allows name, note and inactive status edits in its fixed currency")
   document.accounts = []
   try check(
     !accountScope.exists(in: document) && depotScope.exists(in: document),

@@ -1,6 +1,7 @@
 import AppContracts
 import AppPresentation
 import PortfolioCore
+import PortfolioIO
 import SwiftUI
 
 struct PhoneDeliveryReversal: Identifiable {
@@ -10,6 +11,7 @@ struct PhoneDeliveryReversal: Identifiable {
 }
 
 struct PhoneDeliveryReversalReview: View {
+  @State private var saving = false
   @EnvironmentObject private var model: PhoneModel
   @Environment(\.hidesFinancialValues) private var hidden
   let request: PhoneDeliveryReversal
@@ -39,12 +41,19 @@ struct PhoneDeliveryReversalReview: View {
           Label(L10n.text("The portfolio has changed. Reopen the preview."), systemImage: "exclamationmark.triangle")
         }
         PhoneAction(title: L10n.text("Change Direction"), symbol: "arrow.left.arrow.right") {
-          guard current, !hidden, model.session.commitDeliveryReversal(preview, expected: request.stamp)
-          else { return }
-          close()
+          Task { await save() }
         }.disabled(!current || hidden).accessibilityIdentifier("phone.booking.apply-reversal")
         PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
       }.padding(18)
-    }
+    }.disabled(saving)
+  }
+
+  private func save() async {
+    guard !saving, !hidden, model.session.requireCurrentDocument(request.stamp) else { return }
+    saving = true
+    defer { saving = false }
+    if await model.session.saveEditorChangesInBackground("Lieferrichtung umgekehrt", { document in
+      document = try applyDeliveryReversal(request.preview, to: document)
+    }) { close() }
   }
 }

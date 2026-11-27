@@ -321,6 +321,10 @@ struct RowStorage {
       DELETE FROM row_states WHERE reference NOT IN (
         SELECT document FROM project UNION SELECT document FROM history UNION SELECT document FROM redo_history);
       """)
+    // Without an expired state, every row interval still has the same set
+    // of retained states. In particular, a new ledger entry does not need
+    // to scan all the stored quotes while its previous revision stays in undo.
+    guard sqlite3_changes(db) > 0 else { return }
     for table in ["document_fields", "quote_values"] {
       // A save can reuse an earlier identical state and discard the physical
       // tip with the redo stack. Rebase open intervals to the last retained

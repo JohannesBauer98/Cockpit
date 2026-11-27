@@ -9,8 +9,8 @@ import SwiftUI
 /// Backup and the ordinary revision-checked save are mandatory for every repair.
 @MainActor @discardableResult package func commitIndexCurrencyRepair(
   _ candidate: PortfolioDocument, expected: DocumentStamp, in model: FeatureModel,
-  writeBackup: (DatabaseBackupRequest) throws -> Void
-) -> Bool {
+  writeBackup: (DatabaseBackupRequest) async throws -> Void
+) async -> Bool {
   guard model.databaseReady, DocumentStamp(model) == expected else {
     model.error = L10n.text("The portfolio changed. Close the correction and create a new preview.")
     return false
@@ -19,14 +19,15 @@ import SwiftUI
     guard let backup = model.prepareBackup?() else {
       throw ViewInputError(L10n.text("The database backup could not be created. No changes were saved."))
     }
-    try validatePortfolioXMLMutation(candidate)
-    try writeBackup(backup)
+    try await Task.detached(priority: .userInitiated) { try validatePortfolioXMLMutation(candidate) }.value
+    try await writeBackup(backup)
+    try Task.checkCancellation()
     guard DocumentStamp(model) == expected else {
       throw ViewInputError(L10n.text("The portfolio changed. Close the correction and create a new preview."))
     }
-    return model.saveDocument(candidate,
+    return await model.saveDocumentInBackground(candidate,
       description: L10n.text("Index quote currency corrected to USD"),
-      statusMessage: L10n.text("Index quote currency corrected to USD"))
+      statusMessage: L10n.text("Index quote currency corrected to USD"), expected: expected)
   } catch {
     model.error = error.localizedDescription
     return false
@@ -43,6 +44,7 @@ package struct IndexCurrencyRepairSheet: View {
   @State private var treatment = IndexQuoteTreatment.reload
   @State private var candidate: PortfolioDocument?
   @State private var loading = false
+  @State private var saving = false
   @State private var error: String?
   @State private var task: Task<Void, Never>?
 
@@ -105,6 +107,7 @@ package struct IndexCurrencyRepairSheet: View {
         }
       }
     }
+    .interactiveDismissDisabled(saving)
     .accessibilityIdentifier("index-currency-repair")
     .onChange(of: selected) { _, _ in candidate = nil; error = nil }
     .onChange(of: treatment) { _, _ in candidate = nil; error = nil }
@@ -143,27 +146,36 @@ package struct IndexCurrencyRepairSheet: View {
   }
 
   private func save() {
-    guard let candidate else { return }
-    let saved = commitIndexCurrencyRepair(candidate, expected: stamp, in: model) { backup in
-      guard let database = model.activeDatabaseURL else {
-        throw ViewInputError(L10n.text("The database is unavailable."))
+    guard !loading, let candidate else { return }
+    loading = true
+    saving = true
+    error = nil
+    task = Task {
+      defer { saving = false; loading = false }
+      let saved = await commitIndexCurrencyRepair(candidate, expected: stamp, in: model) { backup in
+        guard let database = model.activeDatabaseURL else {
+          throw ViewInputError(L10n.text("The database is unavailable."))
+        }
+        let directory = database.deletingLastPathComponent().appendingPathComponent("Backups")
+        try await Task.detached(priority: .utility) {
+          try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }.value
+        try await backup.writeInBackground(to: directory.appendingPathComponent("IndexCurrency-" + UUID().uuidString + ".sqlite"))
       }
-      let directory = database.deletingLastPathComponent().appendingPathComponent("Backups")
-      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      try backup.write(to: directory.appendingPathComponent("IndexCurrency-" + UUID().uuidString + ".sqlite"))
-    }
-    if saved {
-      dismiss()
-      onSaved()
-      // Recheck both affected indices so the second conflict remains visible
-      // after repairing the first one. Crypto sources are outside this action.
-      model.updateQuotes(securityIds: Set(original.securities.filter {
-        canRepairYahooIndexCurrency($0, in: original)
-      }.map(\.id)))
-      if original.baseCurrency != "USD" { model.updateExchangeRates() }
-    } else {
-      error = model.error
-      model.error = nil
+      guard stamp.identity == model.documentIdentity else { return }
+      if saved {
+        dismiss()
+        onSaved()
+        // Recheck both affected indices so the second conflict remains visible
+        // after repairing the first one. Crypto sources are outside this action.
+        model.updateQuotes(securityIds: Set(original.securities.filter {
+          canRepairYahooIndexCurrency($0, in: original)
+        }.map(\.id)))
+        if original.baseCurrency != "USD" { model.updateExchangeRates() }
+      } else {
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

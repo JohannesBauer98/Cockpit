@@ -1397,7 +1397,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount in account currency"]
     tap(amount, in: app)
     amount.typeText("50")
-    tap(app.switches["phone.plan.automatic"], in: app)
+    tap(app.buttons["phone.field.done"], in: app)
+    setSwitch(app.switches["phone.plan.automatic"], to: true, in: app)
     tap(app.buttons["Save"], in: app)
 
     let plan = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Automatic purchase")).firstMatch
@@ -2238,6 +2239,16 @@ final class CockpitPhoneUITests: XCTestCase {
     let value = app.descendants(matching: .any).matching(identifier: "phone.ledger.portfolio-value").firstMatch
     XCTAssertTrue(value.waitForExistence(timeout: 10))
     XCTAssertTrue(value.label.contains("1.063,56"), value.label)
+    tap(app.buttons["phone.ledger.record-transaction"], in: app)
+    let depotOwner = app.buttons["phone.booking.owner"].firstMatch
+    XCTAssertTrue(depotOwner.waitForExistence(timeout: 10))
+    XCTAssertTrue(depotOwner.label.contains("Synthetisches Depot"), depotOwner.label)
+    tap(app.buttons["phone.task.cancel"], in: app)
+    tap(app.buttons["phone.ledger.open-transactions"], in: app)
+    let depotScope = app.buttons["phone.journal.scope"].firstMatch
+    XCTAssertTrue(depotScope.waitForExistence(timeout: 10))
+    XCTAssertTrue(depotScope.label.contains("Synthetisches Depot"), depotScope.label)
+    tap(app.buttons["Back"], in: app)
     let position = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetische Beispielaktie")).firstMatch
     tap(position, in: app)
     XCTAssertTrue(app.staticTexts["Cost Basis"].firstMatch.waitForExistence(timeout: 10))
@@ -2397,6 +2408,49 @@ final class CockpitPhoneUITests: XCTestCase {
 
     openJournal(app)
     assertJournalAmount("42,00", in: app)
+  }
+
+  @MainActor
+  func testSinglePlanMonthCanBeCancelledBookedAndReopened() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    tap(app.buttons["phone.tab.more"], in: app)
+    tap(app.buttons["phone.section.plans"], in: app)
+    tap(app.buttons["Add Investment Plan"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Single month reserve\n")
+    tap(app.buttons["phone.plan.type"].firstMatch, in: app)
+    tap(app.buttons["Deposit"], in: app)
+    tap(app.buttons["phone.plan.account"].firstMatch, in: app)
+    tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Konto")).firstMatch, in: app)
+    let amount = app.textFields["Amount in account currency"]
+    tap(amount, in: app)
+    amount.typeText("43")
+    tap(app.buttons["phone.field.done"], in: app)
+    tap(app.buttons["Save"], in: app)
+    let plan = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Single month reserve")).firstMatch
+    tap(plan, in: app)
+    tap(app.buttons["phone.plan.book-month"], in: app)
+    let month = app.buttons["phone.plan.month"].firstMatch
+    XCTAssertTrue(month.waitForExistence(timeout: 10))
+    let initialMonth = month.label
+    XCTAssertTrue(app.buttons["phone.plan.save-month"].isEnabled)
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertTrue(month.waitForNonExistence(timeout: 10))
+    tap(app.buttons["phone.plan.book-month"], in: app)
+    XCTAssertTrue(month.waitForExistence(timeout: 10))
+    XCTAssertEqual(month.label, initialMonth, "Cancelling must leave the selected month open")
+    tap(app.buttons["phone.plan.save-month"], in: app)
+    XCTAssertTrue(month.waitForNonExistence(timeout: 15))
+    tap(app.buttons["phone.plan.book-month"], in: app)
+    XCTAssertTrue(month.waitForExistence(timeout: 10))
+    XCTAssertNotEqual(month.label, initialMonth, "Saving advances the first open month")
+    tap(month, in: app)
+    let bookedMonth = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "· booked")).firstMatch
+    XCTAssertTrue(bookedMonth.waitForExistence(timeout: 10))
+    XCTAssertFalse(bookedMonth.isEnabled, "The completed month must not be bookable twice")
   }
 
   @MainActor

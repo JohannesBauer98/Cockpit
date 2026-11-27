@@ -191,7 +191,7 @@ import PortfolioPersistence
 
   func startPlanClock() { planning.startPlanClock() }
   func stopPlanClock() { planning.stopPlanClock() }
-  func runDuePlans() { planning.runDuePlans() }
+  func runDuePlans() { Task { await planning.runDuePlans() } }
   func confirmLeavingDatabase() -> Bool { session.pendingImportDrafts.isEmpty }
   func saveMarketDataActivity() {
     guard let url = session.activeDatabaseURL else { return }
@@ -235,20 +235,24 @@ import PortfolioPersistence
       history: historical, latest: latest, asOf: today)
   }
 
-  func applyIndexCurrencyRepair(_ candidate: PortfolioDocument, expected: DocumentStamp) throws -> Bool {
-    guard session.requireCurrentDocument(expected) else { return false }
+  func applyIndexCurrencyRepair(_ candidate: PortfolioDocument, expected: DocumentStamp) async throws -> Bool {
+    guard session.requireCurrentDocument(expected), !session.isSavingPortfolio else { return false }
     guard let database = session.activeDatabaseURL, let backup = session.prepareBackup() else {
       throw ViewInputError(L10n.text("The database backup could not be created. No changes were saved."))
     }
-    try validatePortfolioXMLMutation(candidate)
     let directory = database.deletingLastPathComponent().appendingPathComponent("Backups")
-    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    try backup.write(to: directory.appendingPathComponent("IndexCurrency-" + UUID().uuidString + ".sqlite"))
+    try await calculateReport {
+      try validatePortfolioXMLMutation(candidate)
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+    try await backup.writeInBackground(to: directory.appendingPathComponent("IndexCurrency-" + UUID().uuidString + ".sqlite"))
+    try Task.checkCancellation()
     guard session.requireCurrentDocument(expected) else { return false }
     let affected = Set(document.securities.filter { canRepairYahooIndexCurrency($0, in: document) }.map(\.id))
     let needsRates = document.baseCurrency != "USD"
     let title = L10n.text("Index quote currency corrected to USD")
-    guard session.saveDocument(candidate, description: title, statusMessage: title) else { return false }
+    guard await session.saveDocumentInBackground(candidate, description: title, statusMessage: title,
+      expected: expected) else { return false }
     updateQuotes(document.securities.filter { affected.contains($0.id) }, mode: .both)
     if needsRates { updateRates(after: quoteTask, identity: expected.identity) }
     return true

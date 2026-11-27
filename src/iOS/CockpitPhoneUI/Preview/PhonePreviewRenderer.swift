@@ -2,6 +2,7 @@
 import AppKit
 import AppContracts
 import AppPresentation
+import PortfolioCore
 import PortfolioIO
 import PortfolioPersistence
 import SwiftUI
@@ -9,7 +10,7 @@ import SwiftUI
 @MainActor public enum PhonePreviewRenderer {
   public static var sceneIDs: [String] { PhonePreviewScenes.ids }
 
-  public static func verifyWorkflow(fixture: URL) throws {
+  public static func verifyWorkflow(fixture: URL) async throws {
     let files = FileManager.default
     let workspace = files.temporaryDirectory.appendingPathComponent("CockpitPhoneCheck-" + UUID().uuidString)
     try files.createDirectory(at: workspace, withIntermediateDirectories: true)
@@ -25,9 +26,19 @@ import SwiftUI
     }
     source.openSample()
     try check(source.isReady && source.error == nil, "Could not open the example on the source side.")
+    let estate = [RealEstateProperty(name: "Synthetic rental", sharePercent: "75", debtFree: true,
+      entries: [RealEstateEntry(kind: .valuation, name: "Appraisal", day: "2025-06-20", values: ["amount": "180000.25"])])]
+    let seeded = await source.session.updateDocumentInBackground("Add a synthetic property") { $0.realEstate = estate }
+    try check(seeded, "Could not add the Mac property to the source database.")
     let input = workspace.appendingPathComponent("MacBackup.sqlite")
     try source.session.prepareBackup()?.write(to: input)
-    try phone.openBackup(input)
+    phone.loadBackup(input)
+    for _ in 0..<250 {
+      guard phone.fileLoad != nil else { break }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    try check(phone.fileLoad == nil && phone.isReady && phone.error == nil,
+      "Could not open a backup containing real estate on the iPhone side.")
     try check(phone.document == source.document && phone.overview == source.overview,
       "The imported backup differs from the Mac document or report.")
     guard var row = phone.document.transactions.first(where: { $0.type == "DEPOSIT" }) else {
@@ -36,7 +47,9 @@ import SwiftUI
     let original = row
     let stale = phone.stamp
     row.note = "Edited on iPhone"
-    try check(phone.bookings.saveTransaction(row), "The iPhone did not commit the edited booking.")
+    let saved = await phone.bookings.saveTransactionInBackground(row)
+    try check(saved && phone.document.realEstate == estate,
+      "Saving the edited booking must preserve the real estate records.")
     try check(!phone.session.requireCurrentDocument(stale), "A stale edit stamp was accepted.")
     phone.session.undo()
     try check(phone.document.transactions.first { $0.id == row.id } == original, "Undo did not restore the booking.")
@@ -48,6 +61,7 @@ import SwiftUI
     let reopenedDocument = try reopened.read()
     try check(reopenedDocument.transactions.first { $0.id == row.id } == row,
       "The edit was lost in the exported backup.")
+    try check(reopenedDocument.realEstate == estate, "The exported backup must preserve the complete real estate records.")
     try check(source.document.transactions.first { $0.id == row.id } == original,
       "Editing the iPhone copy changed the source.")
     let context = ImportContext(accountId: row.ownerId, baseCurrency: row.currency, accountCurrency: row.currency)

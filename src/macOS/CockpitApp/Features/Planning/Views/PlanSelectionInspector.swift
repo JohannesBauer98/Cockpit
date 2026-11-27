@@ -10,6 +10,7 @@ struct PlanSelectionInspector: View {
   let plan: InvestmentPlan
   @ObservedObject var model: FeatureModel
   @Environment(\.hidesFinancialValues) private var hidden
+  @State private var saving = false
   @State private var until: Date
   @State private var snapshot: PlanPreviewSnapshot?
   @State private var error: String?
@@ -75,6 +76,8 @@ struct PlanSelectionInspector: View {
         dueDates(preview)
       }
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
     .accessibilityIdentifier("investment-plan-inspector")
     .onChange(of: through) { _, _ in invalidate() }
     .onChange(of: model.documentRevision) { _, _ in invalidate() }
@@ -186,33 +189,37 @@ struct PlanSelectionInspector: View {
   }
 
   private func save() {
-    guard !hidden else { return }
+    guard !saving, !hidden else { return }
     guard let preview = currentPreview, !preview.dates.isEmpty else {
       error = L10n.text("Check the due dates first.")
       return
     }
-    if model.updateDocument("Sparplanbuchungen erzeugt", { document in
-      guard preview.isCurrent(
-        document: document, identity: model.documentIdentity, revision: model.documentRevision,
-        databaseReady: model.databaseReady)
-      else {
-        throw ViewInputError(L10n.text("The portfolio or investment plan changed since the preview. Check again."))
+    let expected = DocumentStamp(model)
+    let planID = plan.id
+    let dates = preview.dates
+    let until = preview.until
+    saving = true
+    Task {
+      defer { saving = false }
+      guard expected == DocumentStamp(model), model.databaseReady else { return }
+      if await model.updateDocumentInBackground("Sparplanbuchungen erzeugt", { document in
+        guard let index = document.plans.firstIndex(where: { $0.id == planID }) else {
+          throw ViewInputError(L10n.text("The investment plan is missing."))
+        }
+        let result = try generatePlanTransactions(
+          document, planId: planID, until: until, allocateId: { UUID().uuidString })
+        guard result.dates == dates else {
+          throw ViewInputError(L10n.text("The due dates changed. Check them again."))
+        }
+        document.transactions.append(contentsOf: result.transactions)
+        document.plans[index].transactionIds = result.planTransactionIds
+      }) {
+        if expected.identity == model.documentIdentity { invalidate() }
+      } else {
+        guard expected.identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
       }
-      guard let index = document.plans.firstIndex(where: { $0.id == plan.id }) else {
-        throw ViewInputError(L10n.text("The investment plan is missing."))
-      }
-      let result = try generatePlanTransactions(
-        document, planId: plan.id, until: preview.until, allocateId: { UUID().uuidString })
-      guard result.dates == preview.dates else {
-        throw ViewInputError(L10n.text("The due dates changed. Check them again."))
-      }
-      document.transactions.append(contentsOf: result.transactions)
-      document.plans[index].transactionIds = result.planTransactionIds
-    }) {
-      invalidate()
-    } else {
-      error = model.error
-      model.error = nil
     }
   }
 }

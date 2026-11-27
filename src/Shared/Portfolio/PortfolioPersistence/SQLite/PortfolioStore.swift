@@ -31,6 +31,26 @@ public enum StoreError: Error, LocalizedError {
   }
 }
 
+package struct PortfolioStoreLocation: Equatable, Sendable {
+  package let url: URL
+  private let device: dev_t
+  private let inode: ino_t
+
+  fileprivate init(_ url: URL) throws {
+    var file = stat()
+    guard lstat(url.resolvingSymlinksInPath().path, &file) == 0,
+      (file.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG)
+    else { throw StoreError.conflict }
+    self.url = url
+    device = file.st_dev
+    inode = file.st_ino
+  }
+
+  package func requireCurrentFile() throws {
+    guard try Self(url) == self else { throw StoreError.conflict }
+  }
+}
+
 /// The local SQLite database is authoritative. Each revision is committed atomically.
 public final class PortfolioStore {
   private var db: OpaquePointer?
@@ -39,6 +59,7 @@ public final class PortfolioStore {
   private var cachedRowState: (reference: Data, document: PortfolioDocument)?
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
   public let url: URL
+  package private(set) var location: PortfolioStoreLocation?
 
   /// Opening a user-selected file must never initialize an unrelated database.
   public static func openExisting(_ url: URL) throws -> PortfolioStore {
@@ -77,6 +98,7 @@ public final class PortfolioStore {
   private init(url: URL, openingExisting: Bool) throws {
     self.url = url
     let directory = url.deletingLastPathComponent()
+    let existingLocation: PortfolioStoreLocation?
     if openingExisting {
       var file = stat()
       guard url.isFileURL, lstat(url.path, &file) == 0 else {
@@ -91,9 +113,11 @@ public final class PortfolioStore {
       guard access(directory.path, W_OK | X_OK) == 0 else {
         throw StoreError.sqlite("Der Ordner der Cockpit-Datei muss beschreibbar sein.")
       }
+      existingLocation = try PortfolioStoreLocation(url)
     } else {
       try FileManager.default.createDirectory(
         at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+      existingLocation = nil
     }
     let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX
       | (openingExisting ? 0 : SQLITE_OPEN_CREATE)
@@ -104,6 +128,9 @@ public final class PortfolioStore {
       throw message
     }
     do {
+      let openedLocation = try PortfolioStoreLocation(url)
+      if let existingLocation, openedLocation != existingLocation { throw StoreError.conflict }
+      location = openedLocation
       guard sqlite3_db_readonly(db, "main") == 0 else {
         throw StoreError.sqlite("SQLite kann die Cockpit-Datei nur lesen.")
       }
