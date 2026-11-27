@@ -86,8 +86,10 @@ between net worth and the underlying financial-asset and property-equity
 series. A missing quote, valuation or balance leaves the corresponding
 total or historical interval open. The allocation uses gross asset values
 and can use the portfolio's existing classifications for securities and
-accounts. With one classification it opens selected. Expand categories to
-see their subgroups. Unassigned positions have a separate remainder.
+accounts. With one classification it opens selected. Hover over or click a
+ring segment to see its amount and share. Each top-level category shows
+the combined value of its own assignments and its subcategories.
+Unassigned positions have a separate remainder.
 Use **Valuation gaps** to open the affected property valuation, loan,
 security or currency workflow at the indicated date. The panel includes
 the current snapshot and the latest historical gap in the selected period.
@@ -248,6 +250,10 @@ Use the `estate-*` scenes to review the Mac pages, property detail, privacy
 state, rent editor, workbook update sheet and plan comparison.
 `estate-sidebar-editing`, `estate-sidebar-settings`, and
 `estate-overview-sidebar-editing` show the shared sidebar controls.
+`estate-overview-classification` shows the asset composition ring and table
+with assigned, unassigned and zero values. The stock category includes an
+assignment from a nested classification in a single row.
+`estate-overview-dark` shows the table in a narrower Dark Mode window.
 `estate-financing-movements` shows an undrawn loan and a partially drawn loan
 with balances calculated from recorded movements.
 `estate-*-loading` scenes hold chart and table placeholders in place for

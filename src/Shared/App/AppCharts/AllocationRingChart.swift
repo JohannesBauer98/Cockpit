@@ -35,22 +35,25 @@ package struct AllocationRingChart: View {
   package var emphasizesTotal = false
   package var displaysPercentages = false
   package var centerValue: String? = nil
-  @State private var selection = ChartSelection<String>()
+  @State private var localSelection = ChartSelection<String>()
+  private let sharedSelection: Binding<ChartSelection<String>>?
 
   private let innerRadius: CGFloat = 0.70
   private let outerRadius: CGFloat = 0.96
 
+  private var selection: Binding<ChartSelection<String>> { sharedSelection ?? $localSelection }
+
   package var body: some View {
     FinancialContent(minHeight: height) { chart }
-      .onChange(of: slices.map(\.id)) { _, _ in selection.reset() }
-      .onChange(of: slices.map(\.amount)) { _, _ in selection.reset() }
-      .onChange(of: currency) { _, _ in selection.reset() }
-      .onChange(of: hidesFinancialValues) { _, _ in selection.reset() }
+      .onChange(of: slices.map(\.id)) { _, _ in selection.wrappedValue.reset() }
+      .onChange(of: slices.map(\.amount)) { _, _ in selection.wrappedValue.reset() }
+      .onChange(of: currency) { _, _ in selection.wrappedValue.reset() }
+      .onChange(of: hidesFinancialValues) { _, _ in selection.wrappedValue.reset() }
   }
 
   private var chart: some View {
     let total = slices.reduce(Decimal.zero) { $0 + $1.amount }
-    let selected = slices.first { $0.id == selection.value }
+    let selected = slices.first { $0.id == selection.wrappedValue.value }
     return Chart(slices) { slice in
       SectorMark(
         angle: .value(L10n.text("Value"), slice.plottedAmount),
@@ -100,7 +103,7 @@ package struct AllocationRingChart: View {
       .allowsHitTesting(false)
       .accessibilityHidden(true)
     }
-    .chartPointerSelection($selection) { proxy, point, size in
+    .chartPointerSelection(selection) { proxy, point, size in
       let radius = min(size.width, size.height) * outerRadius / 2
       let distance = hypot(point.x - size.width / 2, point.y - size.height / 2)
       guard distance >= radius * innerRadius, distance <= radius else { return nil }
@@ -132,7 +135,8 @@ package struct AllocationRingChart: View {
   package init(
     slices: [Slice], currency: String, title: String, totalLabel: String = L10n.text("Total"),
     height: CGFloat = 180, emphasizesTotal: Bool = false,
-    displaysPercentages: Bool = false, centerValue: String? = nil
+    displaysPercentages: Bool = false, centerValue: String? = nil,
+    selection: Binding<ChartSelection<String>>? = nil
   ) {
     self.slices = slices
     self.currency = currency
@@ -142,5 +146,6 @@ package struct AllocationRingChart: View {
     self.emphasizesTotal = emphasizesTotal
     self.displaysPercentages = displaysPercentages
     self.centerValue = centerValue
+    sharedSelection = selection
   }
 }
