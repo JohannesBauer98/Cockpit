@@ -105,29 +105,63 @@ private struct CockpitApp: App {
   }
 }
 
-private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
+@MainActor private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
   private weak var model: AppModel?
   private var pendingDatabaseURL: URL?
+  private var launchFinished = false
+  private var handledStartup = false
+  private var databaseOpening: Task<Void, Never>?
 
-  @MainActor func attach(_ model: AppModel) {
+  func attach(_ model: AppModel) {
     self.model = model
-    guard let url = pendingDatabaseURL else { return }
-    pendingDatabaseURL = nil
-    Task { await model.openDatabase(url) }
+    if let url = pendingDatabaseURL {
+      pendingDatabaseURL = nil
+      openRequestedDatabase(url)
+    } else {
+      openRecentAtStartup()
+    }
   }
 
   func application(_ application: NSApplication, open urls: [URL]) {
     guard let url = urls.first(where: { $0.isFileURL && $0.pathExtension.lowercased() == "sqlite" })
     else { return }
-    if let model {
-      Task { await model.openDatabase(url) }
-    } else {
+    openRequestedDatabase(url)
+  }
+
+  private func openRequestedDatabase(_ url: URL) {
+    handledStartup = true
+    guard let model else {
       pendingDatabaseURL = url
+      return
+    }
+    queueDatabaseOpen(url, model: model)
+  }
+
+  private func openRecentAtStartup() {
+    guard launchFinished, !handledStartup, let model else { return }
+    handledStartup = true
+    guard !model.databaseReady, !model.isOpeningDatabase,
+      let recent = model.recentPortfolios.filter({ $0.lastOpenedAt != nil })
+        .max(by: { ($0.lastOpenedAt ?? .distantPast) < ($1.lastOpenedAt ?? .distantPast) }),
+      recent.isAvailable else { return }
+    queueDatabaseOpen(recent.url, model: model)
+  }
+
+  private func queueDatabaseOpen(_ url: URL, model: AppModel) {
+    // Let the previous request leave the document session before opening an explicit Finder selection.
+    let previous = databaseOpening
+    previous?.cancel()
+    databaseOpening = Task {
+      await previous?.value
+      guard !Task.isCancelled else { return }
+      await model.openDatabase(url)
     }
   }
 
-  #if DEBUG
   func applicationDidFinishLaunching(_ notification: Notification) {
+    launchFinished = true
+    openRecentAtStartup()
+    #if DEBUG
     guard CommandLine.arguments.contains("--quit-on-stdin-eof"),
       ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] != nil
     else { return }
@@ -137,8 +171,8 @@ private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
       _ = FileHandle.standardInput.readDataToEndOfFile()
       DispatchQueue.main.async { NSApp.terminate(nil) }
     }
+    #endif
   }
-  #endif
 
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 

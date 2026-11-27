@@ -2,16 +2,16 @@ import AppContracts
 import AppInterface
 import SwiftUI
 
-struct BookingField<Content: View>: View {
+package struct BookingField<Content: View>: View {
   let title: String
   var validation: String? = nil
   @ViewBuilder var content: () -> Content
-  init(_ title: String, validation: String? = nil, @ViewBuilder content: @escaping () -> Content) {
+  package init(_ title: String, validation: String? = nil, @ViewBuilder content: @escaping () -> Content) {
     self.title = title
     self.validation = validation
     self.content = content
   }
-  var body: some View {
+  package var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).font(.subheadline.weight(.medium))
       content().labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
@@ -22,14 +22,14 @@ struct BookingField<Content: View>: View {
   }
 }
 
-struct BookingCard<Content: View>: View {
+package struct BookingCard<Content: View>: View {
   let title: String
   @ViewBuilder var content: () -> Content
-  init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+  package init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
     self.title = title
     self.content = content
   }
-  var body: some View {
+  package var body: some View {
     VStack(alignment: .leading, spacing: 14) {
       Text(title).font(.headline).accessibilityAddTraits(.isHeader)
       content()
@@ -39,7 +39,7 @@ struct BookingCard<Content: View>: View {
   }
 }
 
-struct BookingEditorLayout<Content: View>: View {
+package struct BookingEditorLayout<Content: View>: View {
   let title: String
   var subtitle: String? = nil
   var symbol = "receipt"
@@ -50,13 +50,38 @@ struct BookingEditorLayout<Content: View>: View {
   let submit: () -> Void
   let submitAndNew: (() -> Void)?
   var showsValidationSuccess = true
+  var usesSolidPrimaryAction = false
   var contentHeight: CGFloat = 570
   var width: CGFloat = 900
   @ViewBuilder var content: () -> Content
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var measuredContentHeight: CGFloat? = nil
 
-  var body: some View {
+  package init(
+    title: String, subtitle: String? = nil, symbol: String = "receipt",
+    validation: String?, error: String?, actionTitle: String,
+    cancel: @escaping () -> Void, submit: @escaping () -> Void, submitAndNew: (() -> Void)?,
+    showsValidationSuccess: Bool = true, usesSolidPrimaryAction: Bool = false,
+    contentHeight: CGFloat = 570, width: CGFloat = 900,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
+    self.title = title
+    self.subtitle = subtitle
+    self.symbol = symbol
+    self.validation = validation
+    self.error = error
+    self.actionTitle = actionTitle
+    self.cancel = cancel
+    self.submit = submit
+    self.submitAndNew = submitAndNew
+    self.showsValidationSuccess = showsValidationSuccess
+    self.usesSolidPrimaryAction = usesSolidPrimaryAction
+    self.contentHeight = contentHeight
+    self.width = width
+    self.content = content
+  }
+
+  package var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 16) {
         Image(systemName: symbol).font(.system(size: 28, weight: .medium))
@@ -100,12 +125,35 @@ struct BookingEditorLayout<Content: View>: View {
           Button(L10n.text("Save & New"), action: submitAndNew)
             .disabled(validation != nil || hidesFinancialValues)
         }
-        Button(actionTitle, action: submit).keyboardShortcut(.defaultAction)
-          .cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
-          .disabled(validation != nil || hidesFinancialValues)
+        Group {
+          if usesSolidPrimaryAction {
+            Button(actionTitle, action: submit).buttonStyle(WorkbenchSolidActionStyle())
+          } else {
+            Button(actionTitle, action: submit).cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
+          }
+        }
+        .keyboardShortcut(.defaultAction)
+        .disabled(validation != nil || hidesFinancialValues)
       }.controlSize(.regular).padding(20)
     }
     .frame(width: width)
     .background(WorkbenchStyle.panel)
+  }
+}
+
+
+package struct WorkbenchSolidActionStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var enabled
+
+  package init() {}
+
+  package func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(Color.white)
+      .padding(.horizontal, 11).padding(.vertical, 6)
+      .background(WorkbenchStyle.accent.opacity(configuration.isPressed ? 0.78 : 1),
+        in: RoundedRectangle(cornerRadius: 6))
+      .opacity(enabled ? 1 : 0.48)
   }
 }

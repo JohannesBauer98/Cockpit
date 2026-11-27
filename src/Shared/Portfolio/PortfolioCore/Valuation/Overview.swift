@@ -78,6 +78,17 @@ func orderedPortfolioTransactions(_ transactions: [Transaction]) -> [Transaction
 
 public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions) throws -> Overview
 {
+  try calculateOverview(doc, options: options, includePerformance: true)
+}
+
+/// The balance sheet can be published independently of historical performance.
+func calculateOverviewSnapshot(_ doc: PortfolioDocument, options: OverviewOptions, rates: RateBook) throws -> Overview {
+  try calculateOverview(doc, options: options, includePerformance: false, indexedRates: rates)
+}
+
+private func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions,
+  includePerformance: Bool, indexedRates: RateBook? = nil
+) throws -> Overview {
   try validateIdentifiers(doc)
   guard validDay(options.date) else { throw PortfolioCalculationError.invalidDate(options.date) }
   if let from = options.from, !validDay(from) { throw PortfolioCalculationError.invalidDate(from) }
@@ -85,7 +96,7 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
     throw PortfolioCalculationError.unsupported("Unbekannte Einstandsmethode.")
   }
   let currency = options.currency ?? doc.baseCurrency
-  let rates = try RateBook(doc.exchangeRates ?? [])
+  let rates = try indexedRates ?? RateBook(doc.exchangeRates ?? [])
   var warnings: [String] = []
   let transactions = doc.transactions.filter { localDay($0.date) <= options.date }.sorted {
     transactionTimeKey($0.date) < transactionTimeKey($1.date)
@@ -413,14 +424,14 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
     }
     earnings += halfDown(value * rate * (t.type == "INTEREST_CHARGE" ? -1 : 1), scale: 2)
   }
-  let performance = try calculatePerformance(doc, options: options, rates: rates)
-  warnings.append(contentsOf: performance.warnings)
+  let performance = includePerformance ? try calculatePerformance(doc, options: options, rates: rates) : nil
+  warnings.append(contentsOf: performance?.warnings ?? [])
   return Overview(
     date: options.date, baseCurrency: currency, totalValue: total.map(decimalString),
     securitiesValue: securityValue.map(decimalString), cashValue: cash.map(decimalString),
     invested: invested.map(decimalString), earnings: earningsKnown ? decimalString(earnings) : nil,
     gain: gain.map(decimalString),
     gainPercent: gain.flatMap { g in invested.flatMap { $0 == 0 ? nil : asDouble(g / $0 * 100) } },
-    irr: performance.irr, twr: performance.twr, holdings: holdings, balances: balances,
-    timeline: performance.timeline, warnings: Array(Set(warnings)).sorted())
+    irr: performance?.irr, twr: performance?.twr, holdings: holdings, balances: balances,
+    timeline: performance?.timeline ?? [], warnings: Array(Set(warnings)).sorted())
 }

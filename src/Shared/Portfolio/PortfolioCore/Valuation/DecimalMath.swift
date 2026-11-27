@@ -222,6 +222,7 @@ public struct PortfolioFX: Sendable {
   public init(_ document: PortfolioDocument) throws {
     book = try RateBook(document.exchangeRates ?? [])
   }
+  init(book: RateBook) { self.book = book }
   public func rate(from: String, to: String, date: String) throws -> String? {
     guard validDay(date) else { throw PortfolioCalculationError.invalidDate(date) }
     return book.rate(from, to, date).map(decimalString)
