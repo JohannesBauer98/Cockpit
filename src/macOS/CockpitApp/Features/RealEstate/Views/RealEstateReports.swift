@@ -82,7 +82,6 @@ package struct EstateCombinedOverview: View {
   let openProperties: () -> Void
   let openPortfolio: () -> Void
   let openGap: (CombinedWealth.Gap) -> Void
-  let openAllocation: () -> Void
 
   @State private var result: (ValuationRequest, CombinedWealthReport?)?
   @State private var historyResult: (HistoryRequest, CombinedWealthReport.History?)?
@@ -106,7 +105,7 @@ package struct EstateCombinedOverview: View {
 
   package init(document: PortfolioDocument, day: String, revision: Int64,
     openProperties: @escaping () -> Void, openPortfolio: @escaping () -> Void,
-    openGap: @escaping (CombinedWealth.Gap) -> Void, openAllocation: @escaping () -> Void
+    openGap: @escaping (CombinedWealth.Gap) -> Void
   ) {
     self.document = document
     self.day = day
@@ -114,7 +113,6 @@ package struct EstateCombinedOverview: View {
     self.openProperties = openProperties
     self.openPortfolio = openPortfolio
     self.openGap = openGap
-    self.openAllocation = openAllocation
     _taxonomyID = State(initialValue: document.taxonomies.count == 1 ? document.taxonomies.first?.id : nil)
   }
 
@@ -289,53 +287,17 @@ package struct EstateCombinedOverview: View {
       ?? L10n.text("Through %@", WorkbenchFormat.dayLabel(request.through))
   }
 
-  private struct AssetLine: Identifiable {
-    let id: String
-    let name: String
-    let amount: Decimal?
-    var children: [AssetLine] = []
-  }
+  private typealias AssetLine = EstateAssetComposition.Line
 
   private func composition(_ wealth: CombinedWealth?, allocation: TaxonomyAllocation?, loading: Bool) -> some View {
-    return reportPanel(L10n.text("Asset composition")) {
+    reportPanel(L10n.text("Asset composition")) {
       if !document.taxonomies.isEmpty { classificationPicker }
-      FinancialContent(minHeight: EstateBreakdownLoading.height) {
-        if loading {
-          EstateBreakdownLoading()
-        } else if let wealth {
-          VStack(alignment: .leading, spacing: 8) {
-            compositionRows(wealth, allocation: allocation)
-          }
-          .frame(minHeight: EstateBreakdownLoading.height, alignment: .topLeading)
-        } else {
-          Text(L10n.text("The portfolio valuation is unavailable.")).foregroundStyle(.secondary)
-            .frame(minHeight: EstateBreakdownLoading.height)
-        }
-      }
-      Button(L10n.text("Open classifications"), systemImage: "chart.pie", action: openAllocation)
+      EstateAssetComposition(lines: wealth.map { compositionItems($0, allocation: allocation) },
+        grossAssets: wealth?.grossAssets, currency: currency, loading: loading)
       if !loading && wealth != nil && taxonomyID != nil && allocation == nil {
         Text(L10n.text("Classification is unavailable. Showing the default asset composition."))
           .font(.caption).foregroundStyle(.secondary)
       }
-    }
-  }
-
-  @ViewBuilder private func compositionRows(_ wealth: CombinedWealth, allocation: TaxonomyAllocation?) -> some View {
-    let items = compositionItems(wealth, allocation: allocation)
-    let incomplete = items.contains { $0.amount == nil }
-    let reconciliation = items.compactMap(\.amount).reduce(0, +)
-    let inconsistent = !incomplete && wealth.grossAssets.map { abs($0 - reconciliation) > Decimal(1) / 100 } == true
-    let positive = incomplete || inconsistent ? 0 : items.compactMap(\.amount).reduce(Decimal(0)) { $0 + max(0, $1) }
-    ForEach(items) { item in assetRow(item, positiveTotal: positive) }
-    if inconsistent {
-      Text(L10n.text("Classification values do not reconcile with gross assets. Review the assignments."))
-        .font(.caption).foregroundStyle(.secondary)
-    } else if incomplete {
-      Text(L10n.text("Asset shares are available once all values are known."))
-        .font(.caption).foregroundStyle(.secondary)
-    } else if items.contains(where: { ($0.amount ?? 0) < 0 }) {
-      Text(L10n.text("Negative balances are reflected in the totals. Bars show positive assets."))
-        .font(.caption).foregroundStyle(.secondary)
     }
   }
 
@@ -350,17 +312,9 @@ package struct EstateCombinedOverview: View {
   private func compositionItems(_ wealth: CombinedWealth, allocation: TaxonomyAllocation?) -> [AssetLine] {
     var items: [AssetLine] = []
     if let allocation {
-      let categories = allocation.items.filter { $0.depth == 1 }
-      let values = Dictionary(allocation.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-      func line(_ node: Classification, value: CategoryAllocation) -> AssetLine {
-        AssetLine(id: "category-" + node.id, name: node.name, amount: WorkbenchFormat.decimal(value.actualValue),
-          children: node.children.compactMap { child in values[child.id].map { line(child, value: $0) } })
-      }
-      if let taxonomy = document.taxonomies.first(where: { $0.id == taxonomyID }) {
-        items = taxonomy.root.children.compactMap { node in values[node.id].map { line(node, value: $0) } }
-      } else {
-        items = categories.map { AssetLine(id: "category-" + $0.id, name: $0.name,
-          amount: WorkbenchFormat.decimal($0.actualValue)) }
+      items = allocation.items.filter { $0.depth == 1 }.map { category in
+        AssetLine(id: "category-" + category.id, name: category.name,
+          amount: WorkbenchFormat.decimal(category.actualValue))
       }
       let amounts = items.compactMap(\.amount)
       if amounts.count == items.count,
@@ -378,27 +332,6 @@ package struct EstateCombinedOverview: View {
     }
     items.append(AssetLine(id: "property", name: L10n.text("Real estate"), amount: wealth.estate.value))
     return items
-  }
-
-  private func assetRow(_ line: AssetLine, positiveTotal: Decimal) -> some View {
-    VStack(alignment: .leading, spacing: 5) {
-      if line.children.isEmpty {
-        assetLabel(line)
-      } else {
-        DisclosureGroup {
-          ForEach(line.children) { child in AnyView(assetRow(child, positiveTotal: 0)) }
-        } label: { assetLabel(line) }
-      }
-      if let amount = line.amount, amount > 0, positiveTotal > 0 {
-        ProgressView(value: NSDecimalNumber(decimal: amount / positiveTotal).doubleValue)
-          .tint(line.id == "property" ? WorkbenchStyle.gold : WorkbenchStyle.teal)
-          .accessibilityHidden(true)
-      }
-    }
-  }
-
-  private func assetLabel(_ line: AssetLine) -> some View {
-    LabeledContent(line.name) { FinancialValue(estateMoney(line.amount, currency)).monospacedDigit() }
   }
 
   private func ownership(_ wealth: CombinedWealth?, day: String, loading: Bool) -> some View {

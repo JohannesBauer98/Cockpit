@@ -473,9 +473,10 @@ own messages after the request completes.
 
 In the Mac real estate workbench, keep the heading and scope controls
 mounted above the pending chart. Use the time-chart plot height for the
-grid, axis, legend, and detail placeholders. For floor area, financing by
-property, and asset composition, reserve neutral label, bar, and value
-slots without encoding proportions. Leave completed sections of the current
+grid, axis, legend, and detail placeholders. For floor area and financing by
+property, reserve neutral label, bar, and value slots without encoding
+proportions. For asset composition, reserve the allocation ring and table.
+Leave completed sections of the current
 request visible while their independent calculations finish. Give pending
 tables their actual headers and keep available draft inputs visible beside
 their pending previews. Financial privacy takes precedence over chart loading.
@@ -512,6 +513,13 @@ In the combined wealth overview, share one report date across balances and
 components. Keep the selected date span visible through missing historical
 values. Label outstanding debt separately from gross assets and offer a
 direct route to each underlying workbench.
+Show asset composition with the shared allocation ring and a table of
+categories, amounts and shares. Put the table beside the ring when width allows
+and below it in a narrow panel. Keep the classification picker and show
+one row per top-level category, including amounts from its subcategories.
+Align the ring with the top of the table and use the same selection for the
+ring and its table rows. Show known amounts when missing or unreconciled
+totals prevent displaying the ring and shares. Zero values stay in the table.
 Link named valuation gaps to the relevant editor on the reported date.
 For a property going into holdings, keep the confirmed records and the
 financial preview in one sheet and commit the transition as one undo step.

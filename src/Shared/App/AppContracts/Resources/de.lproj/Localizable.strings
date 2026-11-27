@@ -2870,6 +2870,7 @@
 "Wealth trend" = "Vermögensentwicklung";
 "By asset type" = "Nach Vermögensart";
 "Negative balances are reflected in the totals. Bars show positive assets." = "Negative Salden fließen in die Summen ein. Die Balken zeigen positive Vermögenswerte.";
+"Negative balances are included in gross assets. The chart and shares show positive assets." = "Negative Salden fließen in das Bruttovermögen ein. Der Ring und die Anteile zeigen positive Vermögenswerte.";
 "Classification is unavailable. Showing the default asset composition." = "Die Klassifikation ist nicht verfügbar. Die Standardaufteilung wird angezeigt.";
 "Securities, accounts and property" = "Wertpapiere, Konten und Immobilien";
 "Securities and accounts" = "Depot und Konten";
