@@ -38,7 +38,6 @@ struct RootView: View {
   @Binding var hidesFinancialValues: Bool
   @State private var estateGapObject: UUID?
   @State private var estateGapKind: RealEstateKind?
-  @State private var opensClassifications = false
   private let showsEmptyWorkbench: Bool
   private let screenshotQuoteWarnings: Bool
   private let previewWritePhase: PortfolioWritePhase?
@@ -660,11 +659,7 @@ struct RootView: View {
           ledgerDetail = nil
           model.selection = .overview
           selectWorkspace(.portfolio)
-        }, openGap: openValuationGap, openAllocation: {
-          opensClassifications = true
-          model.selection = .allocation
-          selectWorkspace(.portfolio)
-        }, startsWithComponents: screenshotEstateWealthComponents)
+        }, openGap: openValuationGap, startsWithComponents: screenshotEstateWealthComponents)
     case .realEstate:
       RealEstateWorkbench(access: model, document: model.document, section: estateSection,
         date: model.valuationDate, planningTab: $estatePlanningTab, selectSection: { estateSection = $0 },
@@ -720,7 +715,7 @@ struct RootView: View {
     case .allocation:
       AllocationPage(
         model: model, onSecurity: openSecurity,
-        showsClassifications: screenshotAllocationComparison || opensClassifications)
+        showsClassifications: screenshotAllocationComparison)
     case .plans:
       PlansPage(
         model: model, initialSelection: screenshotInspectorSelection,
