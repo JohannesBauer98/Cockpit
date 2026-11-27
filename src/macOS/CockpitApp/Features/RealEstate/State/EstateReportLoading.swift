@@ -16,14 +16,9 @@ struct EstateProjectionRequest: Hashable, Sendable {
   let report: EstateReportKey
   let horizon: Int
   var useActual = true
-  var exampleTax = false
-  var drawMethod: String? = nil
-  var refinancing: Decimal? = nil
 
   func calculate(property: RealEstateProperty, document: PortfolioDocument) -> RealEstateProjection {
-    let input = exampleTax ? property.withIllustrativeTax(at: report.day) : property
-    return input.projection(in: document, at: report.day, horizon: horizon, useActual: useActual,
-      drawMethod: drawMethod, refinancingRate: refinancing)
+    property.projection(in: document, at: report.day, horizon: horizon, useActual: useActual)
   }
 }
 
@@ -141,80 +136,108 @@ struct EstateHoldingValues: Sendable {
   let cash: Decimal?
   var equity: Decimal? { value.flatMap { amount in debt.map { amount - $0 } } }
   let valuationDay: String?
+  let usage: EstateUnitUsage
   let hasConfirmedLoan: Bool
+  let construction: EstatePurchaseProgress?
 
   init(property: RealEstateProperty, document: PortfolioDocument, day: String) {
-    value = property.status == .planning ? nil : property.value(at: day)
-    debt = property.status == .planning ? nil : property.debt(at: day, in: document)
-    cash = property.status == .planning ? nil : property.cashFlow(from: String(day.prefix(7)) + "-01", through: day, in: document)
+    let building = property.isBeforeHandover(at: day)
+    value = building ? nil : property.value(at: day)
+    debt = building
+      ? property.constructionLoanDebt(at: day, in: document) : property.debt(at: day, in: document)
+    cash = building ? nil : property.cashFlow(from: String(day.prefix(7)) + "-01", through: day, in: document)
     valuationDay = property.confirmed(.valuation, through: day).last?.day
+    usage = EstateUnitUsage(property: property, units: property.entries.filter { $0.kind == .unit }, at: day)
     hasConfirmedLoan = property.entries.contains { $0.kind == .loan && !$0.planned && $0.day <= day }
+    construction = building ? EstatePurchaseProgress(property: property, document: document, at: day) : nil
+  }
+}
+
+struct EstatePurchaseProgress: Sendable {
+  let price: Decimal?
+  let paid: Decimal?
+  let next: EstateInstallmentProgress?
+  var paidFraction: Decimal? {
+    guard let price, price > 0, let paid else { return nil }
+    return paid / price
+  }
+
+  init(property: RealEstateProperty, document: PortfolioDocument, at day: String) {
+    price = (property.confirmed(.acquisition, through: day).last
+      ?? property.entries.first { $0.kind == .acquisition && $0.planned })?.number("amount")
+    paid = EstateConstructionBookings.sum(property.confirmed(.purchasePayment, through: day)
+      .map { EstateRecord(owner: property, entry: $0) }, in: document)
+    next = RealEstateEntry.planningMilestones(in: property.entries)
+      .sorted { ($0.day, $0.name) < ($1.day, $1.name) }
+      .lazy.map { EstateInstallmentProgress(milestone: $0, property: property, through: day, in: document) }
+      .first { ($0.amounts.outstandingPayment ?? 0) > 0 }
   }
 }
 
 struct EstateInventoryReport: Sendable {
-  struct Financing: Sendable {
-    let id: UUID
-    let name: String
-    let equity: Decimal
-    let debt: Decimal
+  struct Notice: Sendable {
+    let property: RealEstateProperty
+    let title: String
+    let day: String
+    let amount: Decimal?
   }
 
   let totals: RealEstateSummary
   let holdings: [UUID: EstateHoldingValues]
-  let financing: [Financing]
+  let openRent: Notice?
+  let nextInstallment: Notice?
 
   init(document: PortfolioDocument, at day: String) throws {
-    totals = RealEstateSummary(document: document, at: day, from: String(day.prefix(7)) + "-01")
-    let fx = try? PortfolioFX(document)
-    func convert(_ value: Decimal, from currency: String) -> Decimal? {
-      if currency == document.baseCurrency { return value }
-      guard let raw = try? fx?.convert(NSDecimalNumber(decimal: value).stringValue,
-        from: currency, to: document.baseCurrency, date: day) else { return nil }
-      return WorkbenchFormat.decimal(raw)
-    }
+    let month = String(day.prefix(7))
+    totals = RealEstateSummary(document: document, at: day, from: month + "-01")
     var values: [UUID: EstateHoldingValues] = [:]
-    var financing: [Financing] = []
+    var rent: Notice?
+    var installment: Notice?
     for property in document.realEstate ?? [] {
       try Task.checkCancellation()
-      let row = EstateHoldingValues(property: property, document: document, day: day)
-      values[property.id] = row
-      if property.belongsToHoldings(at: day), let equity = row.equity, equity >= 0, let debt = row.debt,
-        let equity = convert(equity, from: property.currency), let debt = convert(debt, from: property.currency) {
-        financing.append(.init(id: property.id, name: property.name, equity: equity, debt: debt))
+      let holding = EstateHoldingValues(property: property, document: document, day: day)
+      values[property.id] = holding
+      if property.belongsToHoldings(at: day) {
+        for position in RealEstateRentPosition.monthly(month, through: day, property: property, in: document)
+          where position.dueOn <= day && position.dueOn < (rent?.day ?? "9999-12-31") {
+          if let amount = position.remaining, amount > 0 {
+            rent = Notice(property: property, title: position.lease.name, day: position.dueOn, amount: amount)
+          }
+        }
+      }
+      if let next = holding.construction?.next, next.milestone.day < (installment?.day ?? "9999-12-31") {
+        installment = Notice(property: property, title: next.milestone.name, day: next.milestone.day,
+          amount: next.amounts.outstandingPayment)
       }
     }
-    self.holdings = values
-    self.financing = financing
+    holdings = values
+    openRent = rent
+    nextInstallment = installment
   }
 }
 
 struct EstatePropertyReport: Sendable {
   let values: EstateHoldingValues
-  let forecast: RealEstateProjection?
   let grossYield: Decimal?
 
   init(property: RealEstateProperty, document: PortfolioDocument, at day: String) {
     values = EstateHoldingValues(property: property, document: document, day: day)
-    forecast = property.status == .planning ? property.projection(in: document, at: day, horizon: 10) : nil
     grossYield = property.grossRentalYield(at: day)
   }
 }
 
 struct EstateFinancingValues: Sendable {
   let debt: RealEstateFinancingReport
-  let payments: RealEstateCashTotals?
   let contracts: [EstateLoanContract]
 
   init(properties: [RealEstateProperty], document: PortfolioDocument, at day: String) throws {
     debt = RealEstateFinancingReport(properties: properties, document: document, at: day)
     try Task.checkCancellation()
-    payments = RealEstateCashTotals.financingPayments(properties, from: String(day.prefix(7)) + "-01", through: day, in: document)
     contracts = try properties.flatMap { property -> [EstateLoanContract] in
       try Task.checkCancellation()
       let loans = property.entries.filter { $0.kind == .loan }
       guard !loans.isEmpty else { return [] }
-      let terms = property.withNativePlanningInputs
+      let terms = property.withWorkbookTerms
       return try loans.map { loan in
         try Task.checkCancellation()
         return EstateLoanContract(owner: property, loan: loan, at: day, in: document,
@@ -232,7 +255,6 @@ package struct EstateLoanContract: Identifiable, Sendable {
   let remaining: Decimal?
   let balance: Decimal?
   let statementDay: String?
-  let paid: RealEstateCashTotals?
   let fixedRateEnd: String?
 
   package var id: UUID { loan.id }
@@ -254,31 +276,6 @@ package struct EstateLoanContract: Identifiable, Sendable {
     remaining = loan.planned ? nil : owner.remainingCredit(for: loan, through: day, in: document)
     balance = owner.observedLoanBalance(for: loan, through: day, in: document)
     statementDay = owner.confirmed(.balance, through: day).last { $0.relatedID == loan.id }?.day
-    paid = RealEstateCashTotals.financingPayments([owner], through: day, loanID: loan.id, in: document)
     self.fixedRateEnd = fixedRateEnd
-  }
-}
-
-struct EstateComparisonRequest: Hashable, Sendable {
-  let report: EstateReportKey
-  let baselineIndex: Int
-}
-
-struct EstateComparisonReport: Sendable {
-  let total: RealEstatePlanActual
-  let months: [String: RealEstatePlanActual]
-  let debt: Decimal?
-
-  init(property: RealEstateProperty, document: PortfolioDocument, year: RealEstatePlanYear, through end: String) throws {
-    total = RealEstatePlanActual(property: property, document: document, months: year.months,
-      from: year.id + "-01-01", through: end)
-    debt = property.fraction > 0 ? property.debt(at: end, in: document).map { $0 / property.fraction } : nil
-    var snapshots: [String: RealEstatePlanActual] = [:]
-    for month in year.months where month.end <= end {
-      try Task.checkCancellation()
-      snapshots[month.end] = RealEstatePlanActual(property: property, document: document, months: [month],
-        from: String(month.end.prefix(7)) + "-01", through: month.end)
-    }
-    months = snapshots
   }
 }

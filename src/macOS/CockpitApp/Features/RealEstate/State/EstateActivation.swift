@@ -27,10 +27,9 @@ package struct EstateActivation {
     marketValue = ""
     debtFree = property.debtFree
     selectedUnits = Set(property.entries.filter { $0.kind == .unit && $0.planned }.map(\.id))
-    let rent = property.entries.first { $0.kind == .rentPlan }
-    leaseDay = max(handoverDay, rent?.day ?? handoverDay)
-    leaseRent = rent?.values["amount"] ?? ""
-    leaseParking = rent?.values["parking"] ?? ""
+    leaseDay = handoverDay
+    leaseRent = ""
+    leaseParking = ""
   }
 
   var loans: [RealEstateEntry] {

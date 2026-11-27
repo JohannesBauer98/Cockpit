@@ -35,6 +35,12 @@ in the status bar. After saving, allow time for iCloud to upload before opening 
 on the other device. Close and reopen the portfolio to read the latest
 available version.
 
+The iPhone app can open a linked portfolio or a database backup that contains
+real estate. Use the Mac to view and manage the properties. Changes to accounts
+and securities on iPhone preserve the property records in the Cockpit database.
+Use a Cockpit database backup to transfer those records because PP XML cannot
+represent them.
+
 Use one device at a time for edits. If the source changed or saving fails,
 Cockpit keeps your edits under **Recent portfolios → Recovered changes**.
 It does not merge edits from multiple devices. Retry a temporary save

@@ -251,7 +251,7 @@ import PortfolioPersistence
     }
     handleCancelPPSignIn = { [ppAccountSession] in ppAccountSession.cancelPPSignIn() }
     handleSignOutOfPP = { [ppAccountSession] in ppAccountSession.signOutOfPP() }
-    handleRunDuePlans = { [planningStore] in planningStore.runDuePlans() }
+    handleRunDuePlans = { [planningStore] in Task { await planningStore.runDuePlans() } }
     handleDuplicateImportIds = { [importStore] preview in importStore.duplicateImportIds(preview) }
     handleCommitSecurityCSVInBackground = { [importStore] preview, expected in
       await importStore.commitSecurityCSVInBackground(preview, expected: expected)

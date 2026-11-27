@@ -2,6 +2,7 @@ import AppContracts
 @testable import CockpitApp
 import Foundation
 import PortfolioCore
+import PortfolioIO
 import PortfolioPersistence
 
 @MainActor func runDocumentReplacementChecks() throws -> Int {
@@ -39,12 +40,98 @@ import PortfolioPersistence
   return count
 }
 
+@MainActor private func runRealEstateImportProtectionChecks() async throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-estate-import-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let store = try PortfolioStore.createNew(folder.appendingPathComponent("portfolio.sqlite"))
+  let input = folder.appendingPathComponent("replacement.xml")
+  let imported = PortfolioDocument(accounts: [Account(id: "cash", name: "Imported account", currency: "EUR")])
+  try exportPortfolioXML(imported).write(to: input, atomically: true, encoding: .utf8)
+  let model = AppModel(store: store)
+  let session = model.documentSession
+  let emptyRequest = try await session.prepareXMLImportInBackground(input)
+  try require(!emptyRequest.replacesData, "An empty database accepts the first PP XML import without replacement confirmation")
+
+  let estate = [RealEstateProperty(name: "Synthetic property", debtFree: true)]
+  let saved = await session.updateDocumentInBackground("Add real estate") { $0.realEstate = estate }
+  try require(saved, "The property-only database can be saved")
+  let request = try await session.prepareXMLImportInBackground(input)
+  try require(request.replacesData, "A database with only real estate requires PP XML replacement confirmation")
+  var prompted = false
+  session.confirmXMLReplacement = { _, _ in
+    prompted = true
+    return false
+  }
+  await session.importXMLInBackground(input, expected: request.expected)
+  let stored = try store.snapshot()
+  try require(prompted && stored.info.revision == request.expected.revision && stored.document.realEstate == estate,
+    "Cancelling replacement preserves the property records in SQLite")
+}
+
+@MainActor private func runBackgroundWriterChecks() async throws -> Int {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-writer-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let original = folder.appendingPathComponent("portfolio.sqlite")
+  let archived = folder.appendingPathComponent("archived.sqlite")
+  let store = try PortfolioStore.createNew(original)
+  let model = AppModel(store: store)
+  let session = model.documentSession
+  var checks = 0
+  func expect(_ result: @autoclosure () throws -> Bool, _ message: String) throws {
+    guard try result() else { throw CheckFailure(description: message) }
+    checks += 1
+  }
+
+  let first = await session.updateDocumentInBackground("Add an account") {
+    $0.accounts.append(Account(id: "account", name: "Opening name", currency: "EUR"))
+  }
+  try expect(first, "The first background save commits to the portfolio")
+  try expect(model.updateDocument("Rename the account") { $0.accounts[0].name = "Intervening name" },
+    "The existing store can commit between background saves")
+  let second = await session.updateDocumentInBackground("Rename the account again") { $0.accounts[0].name = "Latest name" }
+  let savedName = try store.snapshot().document.accounts.first?.name
+  try expect(second && savedName == "Latest name",
+    "The background writer uses the latest tip after an intervening write through another connection")
+
+  await session.moveHistoryInBackground(redo: false)
+  try expect(model.document.accounts.first?.name == "Intervening name", "Background undo restores the right revision")
+  await session.moveHistoryInBackground(redo: true)
+  try expect(model.document.accounts.first?.name == "Latest name", "Background redo restores the newest revision")
+
+  let substitute = folder.appendingPathComponent("substitute.sqlite")
+  do {
+    let replacement = try PortfolioStore.createNew(substitute)
+    let initialRevision = try replacement.info().revision
+    for revision in initialRevision..<session.documentRevision {
+      let account = Account(id: "replacement", name: "Replacement \(revision)", currency: "EUR")
+      try replacement.save(PortfolioDocument(accounts: [account]), name: "Replacement")
+    }
+    try expect(try replacement.info().revision == session.documentRevision, "The replacement has the same revision number")
+  }
+  try FileManager.default.moveItem(at: original, to: archived)
+  try FileManager.default.moveItem(at: substitute, to: original)
+  let stale = await session.updateDocumentInBackground("Edit the replaced file") { $0.accounts[0].name = "Stale edit" }
+  let archivedAccount = try PortfolioStore.openExisting(archived).snapshot().document.accounts.first
+  let replacementAccount = try PortfolioStore.openExisting(original).snapshot().document.accounts.first
+  try expect(!stale && archivedAccount?.name == "Latest name" && replacementAccount?.id == "replacement",
+    "The reused connection refuses to modify either file after the original path is replaced")
+
+  await session.openDatabase(original)
+  let reopened = await session.updateDocumentInBackground("Rename the replacement account") { $0.accounts[0].name = "Reopened" }
+  let reopenedAccount = try PortfolioStore.openExisting(original).snapshot().document.accounts.first
+  try expect(reopened && reopenedAccount?.name == "Reopened",
+    "Opening the replacement establishes a new writer connection")
+  session.closeDatabase()
+  return checks
+}
+
 @MainActor private func runLinkedPortfolioChecks() async throws -> Int {
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-linked-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let cloud = folder.appendingPathComponent("Library/Mobile Documents", isDirectory: true)
   let source = cloud.appendingPathComponent("Cloud example.sqlite")
-  _ = try PortfolioStore.createNew(source)
+  let estate = [RealEstateProperty(name: "Synthetic linked property", debtFree: true)]
+  try PortfolioStore.createNew(source).save(PortfolioDocument(realEstate: estate), name: "Linked example", recordHistory: false)
   let directory = folder.appendingPathComponent("AppData")
   let workspaces = directory.appendingPathComponent("LinkedPortfolios")
   let abandoned = workspaces.appendingPathComponent(UUID().uuidString)
@@ -80,11 +167,13 @@ import PortfolioPersistence
   let localSaved = await session.updateDocumentInBackground("Save in linked workspace") { $0.accounts.append(local) }
   try expect(localSaved, "Save in the linked workspace")
   let renamed = await session.updateDocumentInBackground("Rename linked account") { $0.accounts[0].name = "New local name" }
-  try expect(renamed, "A local save can follow a pending linked write")
+  try expect(renamed, "A local save can follow a pending linked write: \(model.error ?? "no error")")
   try await waitForStatus("Saved to linked file")
   try expect(try savedIDs() == ["local"], "A save replaces the selected file with a complete SQLite snapshot")
   try expect(try PortfolioStore.readBackup(source).document.accounts.first?.name == "New local name"
     && session.portfolioWritePhase == nil, "The last local revision reaches the linked file and clears its progress status")
+  try expect(try PortfolioStore.readBackup(source).document.realEstate == estate,
+    "Publishing account changes preserves the real estate records in the linked file")
 
   await session.moveHistoryInBackground(redo: false)
   try await waitForStatus("Saved to linked file")
@@ -100,13 +189,18 @@ import PortfolioPersistence
   let remote = Account(id: "remote", name: "Remote", currency: "EUR")
   do {
     let store = try PortfolioStore.openExisting(source)
-    try store.save(PortfolioDocument(accounts: [remote]), name: "Remote")
+    try store.save(PortfolioDocument(accounts: [remote], realEstate: estate), name: "Remote")
   }
   let conflict = Account(id: "conflict", name: "Conflicting local edit", currency: "EUR")
   let conflictSaved = await session.updateDocumentInBackground("Save conflicting local edit") { $0.accounts.append(conflict) }
   try expect(conflictSaved, "The edit is durably saved in the workspace")
   try await waitForStatus("Changes kept on this device")
   try expect(try savedIDs() == ["remote"], "A newer source version is never overwritten")
+  guard let backup = session.prepareBackup() else { throw CheckFailure(description: "No backup request available") }
+  let backupFile = folder.appendingPathComponent("local-backup.sqlite")
+  try await backup.writeInBackground(to: backupFile)
+  try expect(try Set(PortfolioStore.readBackup(backupFile).document.accounts.map(\.id)) == ["local", "conflict"],
+    "A background backup captures the live working revision after a linked publication conflict")
   let recovery = session.recentPortfolios.first { $0.linkedBookmark == nil }
   let recoveredIDs = try recovery.map { try PortfolioStore.readBackup($0.url).document.accounts.map(\.id) } ?? []
   let contents = FileManager.default.subpaths(atPath: directory.path) ?? []
@@ -130,6 +224,8 @@ struct DocumentReplacementChecksScenario: ViewCheckSuite {
   static let name = "session.documentreplacementchecks"
   static func run() async throws {
     count += try runDocumentReplacementChecks()
+    try await runRealEstateImportProtectionChecks()
+    count += try await runBackgroundWriterChecks()
     count += try await runLinkedPortfolioChecks()
   }
 }

@@ -13,6 +13,7 @@ package struct SecuritiesPage: View {
   @Binding package var focusedId: String?
   package let edit: (NativeEditor) -> Void
   private let initialQuotePeriod: ReportPeriod
+  @State private var saving = false
   @State private var search = ""
   @State private var tab: String
   @State private var onlyInactive = false
@@ -22,7 +23,7 @@ package struct SecuritiesPage: View {
   @State private var statusChange: SecurityStatusChange?
   @State private var sortOrder = [TableColumnSort<Security>.text("name", { $0.name })]
 
-  private struct SecurityStatusChange {
+  private struct SecurityStatusChange: Sendable {
     let ids: Set<String>
     let retired: Bool
     let identity: UUID
@@ -275,17 +276,17 @@ package struct SecuritiesPage: View {
       SecurityPlanButton(securityId: security.id, model: model, edit: edit)
     }
     if selected.contains(where: { $0.retired == true }) {
-      Button(L10n.text("Activate …")) { requestStatus(ids, retired: false) }
+      Button(L10n.text("Activate …")) { requestStatus(ids, retired: false) }.disabled(saving)
     }
     if selected.contains(where: { $0.retired != true }) {
-      Button(L10n.text("Set inactive …")) { requestStatus(ids, retired: true) }
+      Button(L10n.text("Set inactive …")) { requestStatus(ids, retired: true) }.disabled(saving)
     }
     if !ids.isEmpty && !model.document.watchlists.isEmpty {
       let targets = model.document.watchlists.filter { !ids.isSubset(of: Set($0.securityIds)) }
       if !targets.isEmpty {
         Menu(L10n.text("Add to watchlist")) {
           ForEach(targets) { list in
-            Button(list.name) { updateWatchlist(ids, list: list, adding: true) }
+            Button(list.name) { updateWatchlist(ids, list: list, adding: true) }.disabled(saving)
           }
         }
       }
@@ -293,7 +294,7 @@ package struct SecuritiesPage: View {
       if !containing.isEmpty {
         Menu(L10n.text("Remove from watchlist")) {
           ForEach(containing) { list in
-            Button(list.name) { updateWatchlist(ids, list: list, adding: false) }
+            Button(list.name) { updateWatchlist(ids, list: list, adding: false) }.disabled(saving)
           }
         }
       }
@@ -307,10 +308,12 @@ package struct SecuritiesPage: View {
 
   private func applyStatus(_ change: SecurityStatusChange) {
     guard change.identity == model.documentIdentity else { return }
+    let ids = change.ids
+    let retired = change.retired
     mutateSelection(
       description: change.retired ? "Wertpapiere deaktiviert" : "Wertpapiere aktiviert"
     ) {
-      try changeSecurityStatus(change.ids, retired: change.retired, in: &$0)
+      try changeSecurityStatus(ids, retired: retired, in: &$0)
     }
   }
 
@@ -321,12 +324,26 @@ package struct SecuritiesPage: View {
   }
 
   private func mutateSelection(
-    description: String, _ mutation: (inout PortfolioDocument) throws -> Int
+    description: String, _ mutation: @escaping @Sendable (inout PortfolioDocument) throws -> Int
   ) {
-    var document = model.document
-    do {
-      if try mutation(&document) > 0 { model.saveDocument(document, description: description) }
-    } catch { model.error = error.localizedDescription }
+    guard !saving, model.databaseReady else { return }
+    saving = true
+    let expected = DocumentStamp(model)
+    let input = model.document
+    Task {
+      defer { saving = false }
+      do {
+        let candidate = try await Task.detached(priority: .userInitiated) { () throws -> PortfolioDocument? in
+          var document = input
+          return try mutation(&document) > 0 ? document : nil
+        }.value
+        guard let candidate, !Task.isCancelled, expected == DocumentStamp(model) else { return }
+        await model.saveDocumentInBackground(candidate, description: description, expected: expected)
+      } catch {
+        guard expected == DocumentStamp(model), !Task.isCancelled else { return }
+        model.error = error.localizedDescription
+      }
+    }
   }
 
   package init(

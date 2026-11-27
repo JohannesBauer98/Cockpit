@@ -10,7 +10,7 @@ if arguments.first == "--list-scenes" {
 }
 if arguments.count == 2, arguments[0] == "--verify-workflow" {
   do {
-    try PhonePreviewRenderer.verifyWorkflow(fixture: URL(fileURLWithPath: arguments[1]))
+    try await PhonePreviewRenderer.verifyWorkflow(fixture: URL(fileURLWithPath: arguments[1]))
     print("Phone document, backup, booking, history and import checks passed.")
     exit(0)
   } catch {

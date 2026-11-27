@@ -139,7 +139,15 @@ fixed demonstration from the public `src/reference/fixtures/synthetic.xml` skele
 invented fund names, prices, cash flows, allocation targets and dashboard widgets.
 It never reads local portfolios and refuses to overwrite its XML output.
 
-The November 13, 2026 README gallery uses the signed local debug build and
+The current README gallery uses English captures from the signed Mac debug app
+and the iPhone simulator. Capture `estate-overview`, `readme-accounts`,
+`estate-design-holdings`, `estate-design-loans`, `estate-design-journal`,
+`estate-design-journal-editor`, `estate-design-cash-flow` and `plan-inline-book-month`
+for the Mac. Use `tools/capture-phone.py --create` with the `accounts`,
+`account-detail` and `plan-book-month` scenes for iPhone. Keep the German captures
+with the run evidence and use the English captures for the README image paths.
+
+The November 13, 2026 gallery used the signed local debug build and
 reproducible `readme-*` scenes. These load the generated XML into a disposable
 SQLite database, set English or German explicitly, and use Light appearance.
 
@@ -165,7 +173,7 @@ The PDF review scene parses the public synthetic statement text
 show duplicate review with invented filenames. It exercises the actual preview
 view and parsed entries, **not PDF extraction or a real bank document**.
 
-The eight README images map to `overview.png`, `dashboards.png`, `allocation.png`,
+The original eight images map to `overview.png`, `dashboards.png`, `allocation.png`,
 `payments.png`, `security.png`, `accounts.png`, `journal.png`, and `pdf-import.png`
 in `docs/images/`. Use each scene's `@en.png` capture. The native content view is
 1360 × 900 points and renders at 2720 × 1800 pixels; resize to 1360 × 900 pixels:

@@ -12,6 +12,7 @@ package struct PortfolioGroupEditor: View {
   package let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var saving = false
   @State private var name: String
   @State private var accounts: Set<String>
   @State private var portfolios: Set<String>
@@ -75,6 +76,8 @@ package struct PortfolioGroupEditor: View {
     } message: {
       Text(L10n.text("The accounts, portfolios and their transactions remain in the portfolio."))
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
   }
 
   private var selectedTargets: Set<LedgerDetailTarget> {
@@ -328,35 +331,57 @@ package struct PortfolioGroupEditor: View {
   }
 
   private func save() {
-    guard !hidesFinancialValues else { return }
-    let id = original?.id ?? UUID().uuidString.lowercased()
-    if model.updateDocument(
-      "Kontengruppe gespeichert",
-      { document in
-        try savePortfolioGroup(in: &document, original: original, id: id, name: name,
-          accounts: accounts, portfolios: portfolios, weights: weights)
-      })
-    {
-      onSave(id)
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving else { return }
+    saving = true
+    let identity = model.documentIdentity
+    let original = original
+    let name = name
+    let accounts = accounts
+    let portfolios = portfolios
+    let weights = weights
+    Task {
+      defer { saving = false }
+      guard identity == model.documentIdentity else { return }
+      guard !hidesFinancialValues else { return }
+      let id = original?.id ?? UUID().uuidString.lowercased()
+      if await model.saveEditorChangesInBackground(
+        "Kontengruppe gespeichert",
+        { document in
+          try savePortfolioGroup(in: &document, original: original, id: id, name: name,
+            accounts: accounts, portfolios: portfolios, weights: weights)
+        })
+      {
+        if identity == model.documentIdentity { onSave(id) }
+        if identity == model.documentIdentity { dismiss() }
+      } else {
+        guard identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 
   private func delete() {
-    guard let original else { return }
-    if model.updateDocument(
-      "Kontengruppe gelöscht",
-      { document in
-        try removePortfolioGroup(original, from: &document)
-      })
-    {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+    guard !saving else { return }
+    saving = true
+    let identity = model.documentIdentity
+    let original = original
+    Task {
+      defer { saving = false }
+      guard identity == model.documentIdentity else { return }
+      guard let original else { return }
+      if await model.saveEditorChangesInBackground(
+        "Kontengruppe gelöscht",
+        { document in
+          try removePortfolioGroup(original, from: &document)
+        })
+      {
+        if identity == model.documentIdentity { dismiss() }
+      } else {
+        guard identity == model.documentIdentity else { return }
+        error = model.error
+        model.error = nil
+      }
     }
   }
 }

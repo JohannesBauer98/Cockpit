@@ -5,6 +5,7 @@ import SwiftUI
 
 struct PhonePlanEditor: View {
   @EnvironmentObject private var model: PhoneModel
+  @State private var saving = false
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidden
   @State private var draft: InvestmentPlanFormDraft
@@ -54,11 +55,14 @@ struct PhonePlanEditor: View {
             Text("\($0.name) · \($0.currency)").tag($0.id)
           }
         }.phoneControlRow().accessibilityIdentifier("phone.plan.account")
-        PhoneField(label: L10n.text("Amount in account currency"), value: $draft.amount, decimal: true).padding(13)
+        PhoneField(label: L10n.text("Amount in account currency"), value: $draft.amount,
+          decimal: true, showsKeyboardDone: true).padding(13)
         if draft.isPurchase {
-          PhoneField(label: L10n.text("Fees included in amount"), value: $draft.fees, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Fees included in amount"), value: $draft.fees,
+            decimal: true, showsKeyboardDone: true).padding(13)
         }
-        PhoneField(label: L10n.text("Taxes included in amount"), value: $draft.taxes, decimal: true).padding(13)
+        PhoneField(label: L10n.text("Taxes included in amount"), value: $draft.taxes,
+          decimal: true, showsKeyboardDone: true).padding(13)
       }
       PhoneCard {
         DatePicker(L10n.text("Start date"), selection: $draft.date, displayedComponents: .date).phoneControlRow()
@@ -75,30 +79,36 @@ struct PhonePlanEditor: View {
             .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
         }
       }
-      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: { Task { await save() } })
         .disabled(WorkbenchFormat.trimmed(draft.name).isEmpty || stamp != model.stamp)
       if original != nil {
         PhoneAction(title: L10n.text("Delete investment plan …"), symbol: "trash", prominent: false) { deleting = true }
           .confirmationDialog(L10n.text("Delete investment plan?"), isPresented: $deleting, titleVisibility: .visible) {
-            Button(L10n.text("Delete"), role: .destructive, action: remove)
+            Button(L10n.text("Delete"), role: .destructive, action: { Task { await remove() } })
           } message: {
             Text(L10n.text("Existing transactions remain in the transaction journal."))
           }
       }
     }
+    .disabled(saving)
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
+      .disabled(saving)
   }
 
-  private func save() {
-    guard !hidden, model.session.requireCurrentDocument(stamp) else { return }
-    if model.session.updateDocument("Sparplan gespeichert", statusMessage: nil, {
+  private func save() async {
+    guard !saving, !hidden, model.session.requireCurrentDocument(stamp) else { return }
+    saving = true
+    defer { saving = false }
+    if await model.session.saveEditorChangesInBackground("Sparplan gespeichert", statusMessage: nil, {
       try draft.apply(launch: launch, project: stamp.identity, to: &$0)
     }) { close() }
   }
 
-  private func remove() {
-    guard !hidden, let original, model.session.requireCurrentDocument(stamp) else { return }
-    if model.session.updateDocument("Sparplan gelöscht", statusMessage: nil, {
+  private func remove() async {
+    guard !saving, !hidden, let original, model.session.requireCurrentDocument(stamp) else { return }
+    saving = true
+    defer { saving = false }
+    if await model.session.saveEditorChangesInBackground("Sparplan gelöscht", statusMessage: nil, {
       $0.plans.removeAll { $0.id == original.id }
     }) { onDelete() }
   }

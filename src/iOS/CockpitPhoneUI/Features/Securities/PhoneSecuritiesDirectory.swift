@@ -7,6 +7,7 @@ import SwiftUI
 
 struct PhoneSecuritiesDirectory: View {
   @EnvironmentObject private var model: PhoneModel
+  @State private var saving = false
   @Environment(\.previewsReportLoading) private var previewsReportLoading
   @Environment(\.colorScheme) private var scheme
   @Environment(\.assetVisibility) private var visibility
@@ -183,6 +184,7 @@ struct PhoneSecuritiesDirectory: View {
       if !selection.isEmpty { selection.formIntersection(rows.map(\.id)) }
       result = Result(query: query, rows: rows)
     }
+    .disabled(saving)
     .onChange(of: visibility) { if visibility != .all { onlyInactive = false } }
     .onChange(of: hidden) { if hidden && sort == .quote { sort = .name } }
     .onChange(of: model.stamp.identity) {
@@ -194,8 +196,10 @@ struct PhoneSecuritiesDirectory: View {
       isPresented: Binding(get: { statusChange != nil }, set: { if !$0 { statusChange = nil } }),
       titleVisibility: .visible, presenting: statusChange) { change in
         Button(L10n.text(change.retired ? "Set inactive" : "Activate")) {
-          mutate(L10n.text(change.retired ? "Securities deactivated" : "Securities activated"), stamp: change.stamp) {
-            try changeSecurityStatus(change.ids, retired: change.retired, in: &$0)
+          Task {
+            await mutate(L10n.text(change.retired ? "Securities deactivated" : "Securities activated"), stamp: change.stamp) {
+              try changeSecurityStatus(change.ids, retired: change.retired, in: &$0)
+            }
           }
         }
       } message: { change in
@@ -289,8 +293,10 @@ struct PhoneSecuritiesDirectory: View {
         Menu(L10n.text("Add to watchlist")) {
           ForEach(adding) { list in
             Button(list.name) {
-              mutate(L10n.text("Watchlist %@ changed", list.name), stamp: stamp) {
-                try changeWatchlistMembership(ids, watchlistId: list.id, adding: true, in: &$0)
+              Task {
+                await mutate(L10n.text("Watchlist %@ changed", list.name), stamp: stamp) {
+                  try changeWatchlistMembership(ids, watchlistId: list.id, adding: true, in: &$0)
+                }
               }
             }
           }
@@ -300,8 +306,10 @@ struct PhoneSecuritiesDirectory: View {
         Menu(L10n.text("Remove from watchlist")) {
           ForEach(removing) { list in
             Button(list.name) {
-              mutate(L10n.text("Watchlist %@ changed", list.name), stamp: stamp) {
-                try changeWatchlistMembership(ids, watchlistId: list.id, adding: false, in: &$0)
+              Task {
+                await mutate(L10n.text("Watchlist %@ changed", list.name), stamp: stamp) {
+                  try changeWatchlistMembership(ids, watchlistId: list.id, adding: false, in: &$0)
+                }
               }
             }
           }
@@ -313,8 +321,10 @@ struct PhoneSecuritiesDirectory: View {
   }
 
   private func mutate(_ description: String, stamp: DocumentStamp,
-                      _ change: (inout PortfolioDocument) throws -> Int) {
-    guard model.session.requireCurrentDocument(stamp) else { return }
-    _ = model.session.updateDocument(description) { _ = try change(&$0) }
+                      _ change: (inout PortfolioDocument) throws -> Int) async {
+    guard !saving, model.session.requireCurrentDocument(stamp) else { return }
+    saving = true
+    defer { saving = false }
+    _ = await model.session.saveEditorChangesInBackground(description) { _ = try change(&$0) }
   }
 }

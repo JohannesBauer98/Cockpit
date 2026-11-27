@@ -106,9 +106,9 @@ struct SidebarLayout: Codable, Equatable {
     case .realEstate:
       SidebarLayout(groups: [
         Group(id: "estate", entries: ["workspace.combined", "estate.inventory"]),
-        Group(id: "administration", entries: ["estate.units", "estate.rental", "estate.journal", "estate.documents"]),
+        Group(id: "administration", entries: ["estate.units", "estate.rental", "estate.journal"]),
         Group(id: "construction-finance", entries: ["estate.financing", "estate.construction", "estate.values",
-          "estate.cashFlow", "estate.planning"]),
+          "estate.cashFlow"]),
       ])
     }
   }

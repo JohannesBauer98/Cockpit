@@ -6,6 +6,7 @@ import SwiftUI
 
 struct PhoneChartProfiles: View {
   @EnvironmentObject private var model: PhoneModel
+  @State private var saving = false
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var expected: DocumentStamp
   @State private var profiles: [ChartProfile]
@@ -42,20 +43,22 @@ struct PhoneChartProfiles: View {
         Text(message).font(.subheadline).foregroundStyle(.red)
           .lineLimit(typeSize.isAccessibilitySize ? 2 : 3)
       }
-      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: { Task { await save() } })
         .accessibilityIdentifier("phone.profiles.save").disabled(stale)
-    }
+    }.disabled(saving)
   }
 
-  private func save() {
-    guard model.session.requireCurrentDocument(expected) else { return }
+  private func save() async {
+    guard !saving, model.session.requireCurrentDocument(expected) else { return }
     let profile = profiles.first { $0.set == set && $0.id == selected } ?? profiles.first { $0.set == set }
     if profiles == (model.document.chartProfiles ?? []) {
       onSave(profile)
       return
     }
+    saving = true
+    defer { saving = false }
     let current = model.stamp
-    if model.session.updateDocument("Diagrammprofile gespeichert", statusMessage: nil, {
+    if await model.session.saveEditorChangesInBackground("Diagrammprofile gespeichert", statusMessage: nil, {
       try ChartProfileDraft.save(profiles, expected: expected, current: current, to: &$0)
     }) {
       onSave(profile)
