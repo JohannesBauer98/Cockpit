@@ -190,8 +190,14 @@ and confirm removal from the widget sheet before changing the dashboard draft.
 
 Put the account balance, valuation date, and balance history in one card.
 Use a step line for daily balances, holding each value until the next day
-with a change. On Mac, keep Open Transactions as the primary detail action and
-group edit and import commands in the secondary menu.
+with a change. Make Record Transaction the primary action on the accounts and
+portfolios overview and in active account and portfolio details. Preselect the
+current owner on detail pages. Give Edit Details a visible text label and keep
+CSV and PDF imports in the secondary menu. Offer Add Portfolio in the portfolios
+section. Show the four newest journal entries below the balances and in each
+detail, with owner names in the overview. Place Open All Transactions with the
+preview and open the journal in the same scope. Use the existing transaction
+inspector on Mac and transaction detail on iPhone when a preview row is opened.
 
 Show a journal inspector only for one visible selected transaction. Use
 `TransactionInspector` for original amounts and linked counterparts. Give it
