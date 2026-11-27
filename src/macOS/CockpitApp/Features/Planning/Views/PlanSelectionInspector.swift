@@ -13,17 +13,23 @@ struct PlanSelectionInspector: View {
   @State private var until: Date
   @State private var snapshot: PlanPreviewSnapshot?
   @State private var error: String?
+  @State private var monthDraft: PlanMonthDraft?
+  @State private var monthMessage: String?
+  @State private var monthError: String?
+  @State private var showedMonthPreview = false
   @State private var openedIdentity: UUID
   private let initialPreviewThrough: Date?
+  private let showsMonthSheet: Bool
   private let edit: () -> Void
 
   init(
-    plan: InvestmentPlan, model: FeatureModel, initialPreviewThrough: Date?,
+    plan: InvestmentPlan, model: FeatureModel, initialPreviewThrough: Date?, showsMonthSheet: Bool,
     edit: @escaping () -> Void
   ) {
     self.plan = plan
     self.model = model
     self.initialPreviewThrough = initialPreviewThrough
+    self.showsMonthSheet = showsMonthSheet
     self.edit = edit
     _until = State(initialValue: initialPreviewThrough ?? Date())
     _openedIdentity = State(initialValue: model.documentIdentity)
@@ -62,15 +68,58 @@ struct PlanSelectionInspector: View {
       details
       Divider()
       FinancialContent(minHeight: 46) {
+        if (1..<100).contains(plan.interval) {
+          singleExecution
+          Divider()
+        }
         dueDates(preview)
       }
     }
     .accessibilityIdentifier("investment-plan-inspector")
     .onChange(of: through) { _, _ in invalidate() }
     .onChange(of: model.documentRevision) { _, _ in invalidate() }
+    .sheet(item: $monthDraft) { draft in
+      BookPlanMonthSheet(model: model, draft: draft, didBook: { monthMessage = $0 })
+    }
     .onAppear {
       if initialPreviewThrough != nil, !hidden { checkDueDates() }
+      if showsMonthSheet, !showedMonthPreview, !hidden {
+        showedMonthPreview = true
+        openMonth()
+      }
     }
+  }
+
+  private var singleExecution: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      PanelTitle(L10n.text("Single execution"))
+      if let next = try? nextOpenPlanDate(plan, in: model.document) {
+        Text(L10n.text("Next open date · %@", WorkbenchFormat.dayLabel(next)))
+          .font(.subheadline).foregroundStyle(.secondary)
+      }
+      Button(action: openMonth) {
+        Label(L10n.text("Book month …"), systemImage: "calendar.badge.plus")
+          .frame(maxWidth: .infinity)
+      }
+      .cockpitProminentButtonStyle().disabled(!model.databaseReady)
+      .accessibilityIdentifier("investment-plan-book-month")
+      if let monthMessage {
+        Label(monthMessage, systemImage: "checkmark.circle").font(.subheadline)
+      }
+      if let monthError {
+        Label(monthError, systemImage: "exclamationmark.triangle")
+          .font(.caption).foregroundStyle(WorkbenchStyle.negative)
+      }
+    }
+  }
+
+  private func openMonth() {
+    monthError = nil
+    do {
+      monthDraft = try PlanMonthDraft(plan: plan, document: model.document,
+        stamp: DocumentStamp(identity: model.documentIdentity, revision: model.documentRevision),
+        today: showsMonthSheet ? initialPreviewThrough ?? Date() : Date())
+    } catch { monthError = error.localizedDescription }
   }
 
   private var details: some View {

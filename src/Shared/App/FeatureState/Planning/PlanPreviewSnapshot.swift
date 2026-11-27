@@ -23,9 +23,9 @@ package struct PlanPreviewSnapshot {
     if plan.securityId != nil && security == nil {
       throw ViewInputError(L10n.text("The investment plan’s security is missing."))
     }
-    let calendar = security?.calendar.flatMap { $0.isEmpty ? nil : $0 } ?? "default"
     let dates = try schedulePlan(
-      plan, transactions: document.transactions, until: until, calendar: calendar)
+      plan, transactions: document.transactions, until: until,
+      calendar: investmentPlanCalendar(plan, in: document))
     return Self(
       identity: identity, revision: revision, plan: plan, security: security, until: until,
       dates: dates)

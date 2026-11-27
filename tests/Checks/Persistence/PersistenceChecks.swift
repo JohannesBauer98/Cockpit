@@ -43,6 +43,44 @@ func runPersistenceChecks() throws -> Int {
   try require(
     try reopenedClosed.info().name == "Geschlossen",
     "Ein vollständig geschlossenes Portfolio lässt sich erneut validieren und öffnen")
+  let planAccount = Account(id: "plan-account", name: "Savings", currency: "EUR")
+  let plan = InvestmentPlan(id: "monthly", name: "Monthly deposit", accountId: planAccount.id,
+    autoGenerate: true, start: "2026-01-31", amount: "42", type: "DEPOSIT")
+  var advanced = PortfolioDocument(accounts: [planAccount], plans: [plan])
+  let months = try planMonthChoices(plan, in: advanced, through: "2026-03-31")
+  try require(months.map(\.id) == ["2026-01", "2026-02", "2026-03"] &&
+    months.map(\.scheduledDate) == ["2026-02-02", "2026-03-02", "2026-03-31"],
+    "Weekend adjustments retain the nominal month")
+  guard let march = months.last else { throw CheckFailure(description: "The March plan month is missing") }
+  try bookPlanMonth(march, planId: plan.id, bookingDate: "2026-01-20", in: &advanced) { "manual-march" }
+  try require(advanced.transactions.count == 1 && advanced.transactions[0].date == "2026-01-20T00:00" &&
+    advanced.plans[0].manuallyBookedMonths == ["manual-march": "2026-03"],
+    "One transaction uses the selected booking date and remains linked to March")
+  try reopenedClosed.save(advanced, name: "Geschlossen")
+  var reloadedPlan = try PortfolioStore.openExisting(closedURL).read()
+  try require(reloadedPlan.plans[0].manuallyBookedMonths == advanced.plans[0].manuallyBookedMonths,
+    "The stored plan retains its booked months when reopened")
+  var retried = reloadedPlan
+  var duplicateMonthRejected = false
+  do {
+    try bookPlanMonth(march, planId: plan.id, bookingDate: "2026-01-20", in: &retried) { "duplicate-march" }
+  } catch { duplicateMonthRejected = true }
+  try require(duplicateMonthRejected && retried == reloadedPlan, "Retrying a booked month has no effect")
+  var runNumber = 0
+  let catchUp = try generatePlanTransactions(reloadedPlan, planId: plan.id, until: "2026-03-31") {
+    runNumber += 1
+    return "scheduled-\(runNumber)"
+  }
+  try require(catchUp.dates == ["2026-02-02", "2026-03-02"],
+    "The normal execution keeps earlier months open and skips the manually booked March occurrence")
+  reloadedPlan.transactions += catchUp.transactions
+  reloadedPlan.plans[0].transactionIds = catchUp.planTransactionIds
+  try require(try nextOpenPlanDate(reloadedPlan.plans[0], in: reloadedPlan) == "2026-04-30",
+    "March stays booked after the earlier dates have been generated")
+  LedgerCommands.deleteTransaction("manual-march", in: &reloadedPlan)
+  try require(reloadedPlan.plans[0].manuallyBookedMonths == nil &&
+    (try nextOpenPlanDate(reloadedPlan.plans[0], in: reloadedPlan)) == "2026-03-31",
+    "Deleting the linked booking reopens its occurrence")
   let closedHeader = try Data(contentsOf: closedURL).prefix(20)
   try require(
     Array(closedHeader.suffix(2)) == [1, 1],
@@ -402,9 +440,9 @@ func runPersistenceChecks() throws -> Int {
   if let path = ProcessInfo.processInfo.environment["PP_EXAMPLE_FILE"] {
     let imported = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
     try LedgerCommands.validate(imported)
-    return 70 + codecChecks
+    return 77 + codecChecks
   }
-  return 69 + codecChecks
+  return 76 + codecChecks
 }
 
 private func checkWALConversion(store: PortfolioStore, directory: URL, document: PortfolioDocument) throws {

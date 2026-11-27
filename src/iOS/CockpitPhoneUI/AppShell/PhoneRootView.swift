@@ -225,6 +225,7 @@ private struct PhoneExportRequest: Identifiable {
     previewSheet = switch sceneID {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters
+    case "plan-book-month": .planMonth
     default: nil
     }
     _showsClassifications = State(initialValue: sceneID == "allocation-loading"
@@ -942,12 +943,14 @@ private struct PhoneExportRequest: Identifiable {
         data = try Data(contentsOf: file)
       }
       exportRequest = PhoneExportRequest(kind: kind, document: PhoneExport(data))
+    } catch let failure as PlanScheduleXMLExportError {
+      model.error = L10n.text("PP XML cannot preserve the open and booked months of %@. Save a Cockpit backup instead.", failure.planName)
     } catch { model.error = error.localizedDescription }
   }
 }
 
 enum PhonePreviewSheet: Equatable, Sendable {
-  case allocationScope, tradeFilters
+  case allocationScope, tradeFilters, planMonth
 }
 
 private enum PhonePreviewSheetKey: EnvironmentKey {

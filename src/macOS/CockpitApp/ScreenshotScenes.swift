@@ -309,6 +309,7 @@ import SwiftUI
        Scene(id: "plan-inline-due-dark", section: .plans),
        Scene(id: "plan-inline-narrow", section: .plans),
        Scene(id: "plan-inline-privacy", section: .plans),
+       Scene(id: "plan-inline-book-month", section: .plans),
        Scene(id: "plans-empty", section: .plans),
        Scene(id: "plan-editor-new", section: .plans),
        Scene(id: "plan-editor-edit-dark", section: .plans),
@@ -949,6 +950,7 @@ import SwiftUI
         screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
         screenshotPlanPreviewThrough: scene.id.hasPrefix("plan-inline")
           ? WorkbenchFormat.day(scene.id == "plan-inline" ? "2024-12-15" : "2025-03-15") : nil,
+        screenshotPlanMonthSheet: scene.id == "plan-inline-book-month",
         screenshotBookingScope: bookingScope,
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
           ? WorkbenchFormat.day("2026-11-13") : nil,

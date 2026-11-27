@@ -830,6 +830,8 @@ import PortfolioPersistence
       }
       try exportPortfolioXML(document).write(to: url, atomically: true, encoding: .utf8)
       status = L10n.text("PP XML exported")
+    } catch let failure as PlanScheduleXMLExportError {
+      error = L10n.text("PP XML cannot preserve the open and booked months of %@. Save a Cockpit backup instead.", failure.planName)
     } catch { self.error = error.localizedDescription }
   }
 }
