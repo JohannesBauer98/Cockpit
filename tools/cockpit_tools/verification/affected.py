@@ -164,6 +164,7 @@ PHONE_RULES = (
         'testAutomaticPurchasePlanRunsOnceWhenReopeningPortfolio',
         'testAutomaticDeliveryWithdrawalAndInterestPlans',
         'testInvestmentPlanGeneratesLinkedBookingAndKeepsItOnDeletion',
+        'testSinglePlanMonthCanBeCancelledBookedAndReopened',
     )),
     ((f'{PHONE_FEATURE}/Dashboards/**', f'{SHARED_APP}/AppPresentation/Dashboards/**',
       f'{SHARED_APP}/AppCharts/Dashboard*.swift', f'{PORTFOLIO}/PortfolioCore/Reporting/Dashboard/**'),
