@@ -29,7 +29,7 @@ import SwiftUI
       if ["estate-overview", "estate-overview-classification", "estate-overview-components"].contains(id) {
         return NSSize(width: 1360, height: 1350)
       }
-      if id == "estate-overview-dark" { return NSSize(width: 1080, height: 1300) }
+      if id == "estate-overview-dark" { return NSSize(width: 1080, height: 1350) }
       let narrow = [
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
@@ -761,11 +761,15 @@ import SwiftUI
         document.realEstate?.append(constructionInstallmentsExample(firstDrawAmount: "40000"))
       }
       if ["estate-overview-dark", "estate-overview-classification", "estate-overview-components"].contains(estateID) {
-        let securities = document.securities.map(\.id)
+        let stocks = document.securities.prefix(1).map { security in
+          Classification(id: "example-stock", name: security.name,
+            assignments: [.init(vehicleId: security.id, weight: "9000")])
+        }
         let groups = [
-          Classification(id: "stocks", name: L10n.text("Stocks"),
-            assignments: securities.prefix(1).map { .init(vehicleId: $0, weight: "10000") }),
+          Classification(id: "stocks", name: L10n.text("Stocks"), children: stocks),
           Classification(id: "crypto", name: L10n.text("Cryptocurrencies")),
+          Classification(id: "cash", name: L10n.text("Cash"),
+            assignments: document.accounts.prefix(1).map { .init(vehicleId: $0.id, weight: "10000") }),
           Classification(id: "metals", name: L10n.text("Precious metals"))
         ]
         document.taxonomies = [Taxonomy(id: "asset-classes", name: L10n.text("Asset composition"),

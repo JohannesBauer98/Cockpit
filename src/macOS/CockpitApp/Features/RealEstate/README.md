@@ -90,11 +90,13 @@ date in both plots. A missing quote, valuation or balance leaves the
 corresponding total or historical interval open.
 
 The allocation shows a solid pie with amounts and percentage shares in
-the legend below. Shares use positive gross asset values. Zero balances
-appear in the legend, and negative balances remain in the totals.
+the table below. Hover over or select a slice or its row to highlight both.
+Shares use positive asset values. Zero balances appear in the table, and
+negative balances remain in gross assets.
 Use the existing portfolio classifications for securities and accounts.
-A single classification opens selected. Expand categories to see their
-subgroups. Unassigned positions have a separate remainder.
+A single classification opens selected. Each top-level category includes
+its subcategories, and you can expand the row to see their amounts.
+Unassigned positions have a separate remainder.
 Use **Valuation gaps** to open the affected property valuation, loan,
 security or currency workflow at the indicated date. The panel includes
 the current snapshot and the latest historical gap in the selected period.
@@ -253,10 +255,13 @@ a Cockpit build with the new document model.
 
 Use the `estate-*` scenes to review the Mac pages, property detail, privacy
 state, rent editor, workbook update sheet and plan comparison.
-`estate-overview-classification` shows the pie and net worth area chart.
+`estate-overview-classification` shows the net worth area chart and the pie
+with assigned, unassigned and zero values. The stock row includes a nested
+classification.
 `estate-overview-components` shows both aligned plots with a confirmed draw.
 `estate-sidebar-editing`, `estate-sidebar-settings`, and
 `estate-overview-sidebar-editing` show the shared sidebar controls.
+`estate-overview-dark` shows the pie and table in a narrower Dark Mode window.
 `estate-financing-movements` shows an undrawn loan and a partially drawn loan
 with balances calculated from recorded movements.
 `estate-*-loading` scenes hold chart and table placeholders in place for
