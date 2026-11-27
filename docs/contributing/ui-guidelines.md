@@ -510,17 +510,23 @@ Place the action for a missing source on the owning forecast row. Report
 plan changes and import metadata separately in the preview.
 
 In the combined wealth overview, share one report date across balances and
-components. Keep the selected date span visible through missing historical
-values. Label outstanding debt separately from gross assets and offer a
-direct route to each underlying workbench.
-Show asset composition with the shared allocation ring and a table of
-categories, amounts and shares. Put the table beside the ring when width allows
-and below it in a narrow panel. Keep the classification picker and show
-one row per top-level category, including amounts from its subcategories.
-Align the ring with the top of the table and use the same selection for the
-ring and its table rows. Show known amounts when missing or unreconciled
-totals prevent displaying the ring and shares. Zero values stay in the table.
-Link named valuation gaps to the relevant editor on the reported date.
+components. Put the chart mode and period in the wealth trend header.
+Show net worth as an area chart and mark changes on dates with confirmed
+construction debt records. The asset-type mode aligns the securities and
+accounts and property contribution plots on a shared date axis with
+separate currency scales. Keep missing values as gaps and retain the selected
+date span. Label outstanding debt separately from gross assets, offer a
+direct route to each underlying workbench, and link named valuation gaps
+to the relevant editor on the reported date.
+
+Center a solid pie above the asset composition table. Use matching colors
+and one selection for the slices and their rows. Keep the classification picker,
+align amounts and shares, and keep zero-valued categories in the table.
+Each top-level category includes its subcategories and can expand to show them.
+Show known amounts when missing or unreconciled totals prevent displaying the pie
+and shares. Explain the share basis when balances are negative. This combined
+overview belongs to the Mac real estate workbench.
+
 For a property going into holdings, keep the confirmed records and the
 financial preview in one sheet and commit the transition as one undo step.
 
