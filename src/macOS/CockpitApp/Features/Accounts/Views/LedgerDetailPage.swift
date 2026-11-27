@@ -13,6 +13,7 @@ package struct LedgerDetailPage: View {
   package let onSecurity: (String) -> Void
   package let openAccount: (LedgerDetailTarget) -> Void
   package let openBookings: (LedgerDetailTarget) -> Void
+  package let createBooking: (BookingContext) -> Void
   package let importBookings: (LedgerDetailTarget, LedgerImportFormat) -> Void
   package let edit: (NativeEditor) -> Void
   @State private var completed: Key?
@@ -53,14 +54,19 @@ package struct LedgerDetailPage: View {
         AccountDetailPanel(
           model: model, account: account, overview: pending ? nil : report?.overview,
           error: pending ? nil : error)
+        recentBookings(key.document)
       case .portfolio(let portfolio):
         if !pending, let error {
           DataWarnings(title: L10n.text("Could not calculate portfolio values"), messages: [error])
+          recentBookings(key.document)
         } else if pending || report != nil {
           PortfolioDetailPanel(
             portfolio: portfolio, report: pending ? nil : report, document: model.document,
             options: key.options,
-            onSecurity: onSecurity, openAccount: openAccount)
+            onSecurity: onSecurity, openAccount: openAccount
+          ) {
+            recentBookings(key.document)
+          }
         }
       }
     }.task(id: key) { await load(key) }
@@ -73,19 +79,21 @@ package struct LedgerDetailPage: View {
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
       HStack(spacing: 8) {
-        MoreActionsMenu(L10n.text("Account and portfolio actions"), filled: true) {
-          Button { editOwner(from: stamp) } label: {
-            Label(L10n.text("Edit details"), systemImage: "pencil")
-          }
-          Divider()
+        MoreActionsMenu(L10n.text("Import transactions"), filled: true, usesGlass: false) {
           Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
           Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
         }
-        Button {
-          openBookings(owner.target)
-        } label: {
-          Label(L10n.text("Open transactions"), systemImage: "list.bullet.rectangle")
-        }.buttonStyle(.borderedProminent)
+        Button { editOwner(from: stamp) } label: {
+          Label(L10n.text("Edit details"), systemImage: "pencil")
+        }.accessibilityIdentifier("accounts.edit-details")
+        if !retired {
+          Button {
+            guard stamp == DocumentStamp(model) else { return }
+            createBooking(BookingContext(owner: owner.target))
+          } label: {
+            Label(L10n.text("Record Transaction"), systemImage: "plus")
+          }.cockpitProminentButtonStyle().accessibilityIdentifier("accounts.record-transaction")
+        }
       }
       .fixedSize()
     }
@@ -96,6 +104,12 @@ package struct LedgerDetailPage: View {
           Text(note).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled)
         }
       }
+    }
+  }
+
+  private func recentBookings(_ stamp: DocumentStamp) -> some View {
+    RecentLedgerBookings(document: model.document, stamp: stamp, scope: .owner(owner.target)) {
+      openBookings(owner.target)
     }
   }
 
@@ -135,6 +149,7 @@ package struct LedgerDetailPage: View {
     model: FeatureModel, owner: LedgerDetailOwner, back: @escaping () -> Void,
     onSecurity: @escaping (String) -> Void, openAccount: @escaping (LedgerDetailTarget) -> Void,
     openBookings: @escaping (LedgerDetailTarget) -> Void,
+    createBooking: @escaping (BookingContext) -> Void,
     importBookings: @escaping (LedgerDetailTarget, LedgerImportFormat) -> Void,
     edit: @escaping (NativeEditor) -> Void
   ) {
@@ -144,13 +159,14 @@ package struct LedgerDetailPage: View {
     self.onSecurity = onSecurity
     self.openAccount = openAccount
     self.openBookings = openBookings
+    self.createBooking = createBooking
     self.importBookings = importBookings
     self.edit = edit
   }
 }
 
 package struct AccountDetailPanel: View {
-  private let plotHeight: CGFloat = 225
+  private let plotHeight: CGFloat = 185
   @ObservedObject package var model: FeatureModel
   package let account: Account
   package let overview: Overview?
@@ -203,7 +219,7 @@ package struct AccountDetailPanel: View {
   }
 }
 
-package struct PortfolioDetailPanel: View {
+struct PortfolioDetailPanel<Activity: View>: View {
   @Environment(\.assetVisibility) private var visibility
   package let portfolio: Portfolio
   package let report: LedgerDetailReport?
@@ -212,6 +228,7 @@ package struct PortfolioDetailPanel: View {
   private let currency: String
   package let onSecurity: (String) -> Void
   package let openAccount: (LedgerDetailTarget) -> Void
+  private let activity: () -> Activity
 
   package var body: some View {
     let overview = report?.overview
@@ -229,6 +246,7 @@ package struct PortfolioDetailPanel: View {
           portfolio: valuationWarnings(overview), referenceAccount: report?.referenceWarnings ?? []))
           .padding(.top, 14).padding(.trailing, 54)
       }
+    activity()
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
@@ -282,10 +300,11 @@ package struct PortfolioDetailPanel: View {
     }
   }
 
-  package init(
+  init(
     portfolio: Portfolio, report: LedgerDetailReport?, document: PortfolioDocument,
     options: OverviewOptions,
-    onSecurity: @escaping (String) -> Void, openAccount: @escaping (LedgerDetailTarget) -> Void
+    onSecurity: @escaping (String) -> Void, openAccount: @escaping (LedgerDetailTarget) -> Void,
+    @ViewBuilder activity: @escaping () -> Activity
   ) {
     self.portfolio = portfolio
     self.report = report
@@ -294,6 +313,7 @@ package struct PortfolioDetailPanel: View {
     self.currency = options.currency ?? document.baseCurrency
     self.onSecurity = onSecurity
     self.openAccount = openAccount
+    self.activity = activity
   }
 }
 

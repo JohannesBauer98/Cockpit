@@ -2,6 +2,11 @@ import AppContracts
 import Foundation
 import PortfolioCore
 
+package func ledgerAccountCurrencyIsLocked(_ id: String?, in document: PortfolioDocument) -> Bool {
+  guard let id else { return false }
+  return document.transactions.contains { $0.ownerType == "account" && $0.ownerId == id }
+}
+
 package func saveLedgerAccount(
   id: String?, name: String, currency: String, note: String?, retired: Bool,
   in document: inout PortfolioDocument
@@ -11,9 +16,7 @@ package func saveLedgerAccount(
     guard let index = document.accounts.firstIndex(where: { $0.id == id }) else {
       throw missingLedgerOwner()
     }
-    if document.accounts[index].currency != code && document.transactions.contains(where: {
-      $0.ownerType == "account" && $0.ownerId == id
-    }) {
+    if document.accounts[index].currency != code && ledgerAccountCurrencyIsLocked(id, in: document) {
       throw ViewInputError(L10n.text("The account currency is fixed once transactions exist."))
     }
     document.accounts[index].name = name

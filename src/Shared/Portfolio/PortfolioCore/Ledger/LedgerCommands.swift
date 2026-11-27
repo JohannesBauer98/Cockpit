@@ -152,6 +152,12 @@ public enum LedgerCommands {
       guard plan.transactionIds.allSatisfy(txIds.contains) else {
         throw LedgerError.invalid("Eine erzeugte Sparplanbuchung fehlt.")
       }
+      if let months = plan.manuallyBookedMonths {
+        guard Set(months.keys).isSubset(of: plan.transactionIds),
+          Set(months.values).count == months.count,
+          months.values.allSatisfy({ validDay($0 + "-01") })
+        else { throw LedgerError.invalid("An investment plan has invalid booked months.") }
+      }
     }
   }
   public static func upsert(
@@ -275,10 +281,7 @@ public enum LedgerCommands {
     document.transactions.removeAll {
       $0.id == id || old.crossEntryId != nil && $0.crossEntryId == old.crossEntryId
     }
-    let ids = Set(document.transactions.map(\.id))
-    for i in document.plans.indices {
-      document.plans[i].transactionIds.removeAll { !ids.contains($0) }
-    }
+    prunePlanLinks(in: &document)
   }
   /// Validate the complete selection before removing any rows. Counterparts and plan links
   /// are removed together, including when both sides of one transaction are selected.
@@ -297,11 +300,19 @@ public enum LedgerCommands {
     document.transactions.removeAll {
       selectedIds.contains($0.id) || $0.crossEntryId.map(pairs.contains) == true
     }
-    let remaining = Set(document.transactions.map(\.id))
-    for i in document.plans.indices {
-      document.plans[i].transactionIds.removeAll { !remaining.contains($0) }
-    }
+    prunePlanLinks(in: &document)
     return count - document.transactions.count
+  }
+
+  private static func prunePlanLinks(in document: inout PortfolioDocument) {
+    let remaining = Set(document.transactions.map(\.id))
+    for index in document.plans.indices {
+      document.plans[index].transactionIds.removeAll { !remaining.contains($0) }
+      if let months = document.plans[index].manuallyBookedMonths {
+        let retained = months.filter { remaining.contains($0.key) }
+        document.plans[index].manuallyBookedMonths = retained.isEmpty ? nil : retained
+      }
+    }
   }
   private static func validateConversionEdit(from old: Transaction, to updated: Transaction) throws
   {

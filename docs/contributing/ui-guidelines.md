@@ -191,8 +191,14 @@ and confirm removal from the widget sheet before changing the dashboard draft.
 
 Put the account balance, valuation date, and balance history in one card.
 Use a step line for daily balances, holding each value until the next day
-with a change. On Mac, keep Open Transactions as the primary detail action and
-group edit and import commands in the secondary menu.
+with a change. Make Record Transaction the primary action on the accounts and
+portfolios overview and in active account and portfolio details. Preselect the
+current owner on detail pages. Give Edit Details a visible text label and keep
+CSV and PDF imports in the secondary menu. Offer Add Portfolio in the portfolios
+section. Show the four newest journal entries below the balances and in each
+detail, with owner names in the overview. Place Open All Transactions with the
+preview and open the journal in the same scope. Use the existing transaction
+inspector on Mac and transaction detail on iPhone when a preview row is opened.
 
 Show a journal inspector only for one visible selected transaction. Use
 `TransactionInspector` for original amounts and linked counterparts. Give it
@@ -474,9 +480,10 @@ own messages after the request completes.
 
 In the Mac real estate workbench, keep the heading and scope controls
 mounted above the pending chart. Use the time-chart plot height for the
-grid, axis, legend, and detail placeholders. For floor area, financing by
-property, and asset composition, reserve neutral label, bar, and value
-slots without encoding proportions. Leave completed sections of the current
+grid, axis, legend, and detail placeholders. For floor area and financing by
+property, reserve neutral label, bar, and value slots without encoding
+proportions. For asset composition, reserve the allocation ring and table.
+Leave completed sections of the current
 request visible while their independent calculations finish. Give pending
 tables their actual headers and keep available draft inputs visible beside
 their pending previews. Financial privacy takes precedence over chart loading.
@@ -515,16 +522,20 @@ Show net worth as an area chart and mark changes on dates with confirmed
 construction debt records. The asset-type mode aligns the securities and
 accounts and property contribution plots on a shared date axis with
 separate currency scales. Keep missing values as gaps and retain the selected
-date span. Label outstanding debt separately from gross assets and link
-named valuation gaps to the relevant editor on the reported date.
+date span. Label outstanding debt separately from gross assets, offer a
+direct route to each underlying workbench, and link named valuation gaps
+to the relevant editor on the reported date.
 
 Use the allocation ring layout and green palette for the combined asset
 composition. Center the total in the ring and place the legend to its right
-when it fits. Stack the legend below the ring at narrower widths. Match the
-slice and row colors, align currency amounts and shares, and keep zero-valued
-categories in the legend. Retain classification disclosures and explain the
-share basis when balances are negative. This combined overview belongs to
-the Mac real estate workbench.
+when it fits. Stack the legend below the ring at narrower widths. Match slice
+and row colors and share their hover and pinned selection. Align amounts and
+shares and keep zero-valued categories in the legend. Each top-level category
+includes its subcategories and can expand to show them. Show known amounts
+when missing or unreconciled totals prevent displaying the ring and shares.
+Explain the share basis when balances are negative. This combined overview
+belongs to the Mac real estate workbench.
+
 For a property going into holdings, keep the confirmed records and the
 financial preview in one sheet and commit the transition as one undo step.
 

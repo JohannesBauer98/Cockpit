@@ -28,12 +28,13 @@ import SwiftUI
       if id.hasPrefix("estate-design-") { return NSSize(width: 1400, height: 1120) }
       if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
       if id == "risk-return" { return NSSize(width: 1360, height: 1100) }
+      if id == "accounts-recent-transactions" { return NSSize(width: 1360, height: 1100) }
       if id.hasPrefix("estate-construction-funding") { return NSSize(width: 1512, height: 1660) }
       if id == "estate-overview-classification" { return NSSize(width: 1360, height: 1120) }
       if ["estate-overview", "estate-overview-components"].contains(id) {
         return NSSize(width: 1360, height: 1350)
       }
-      if id == "estate-overview-dark" { return NSSize(width: 1080, height: 1300) }
+      if id == "estate-overview-dark" { return NSSize(width: 1080, height: 1350) }
       let narrow = [
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
@@ -177,6 +178,9 @@ import SwiftUI
       "trade-inspector-privacy", "trades-loading"].map { Scene(id: $0, section: .trades) })
     scenes.append(Scene(id: "account-balance-chart", section: .accounts))
     scenes.append(Scene(id: "account-balance-chart-dark", section: .accounts))
+    scenes.append(contentsOf: ["accounts-recent-transactions", "account-balance-chart-privacy",
+      "ledger-account-edit", "ledger-booking-new", "ledger-portfolio-new"]
+      .map { Scene(id: $0, section: .accounts) })
     scenes.append(contentsOf: ["account-balance-chart-loading", "accounts-loading", "portfolio-detail-loading"]
       .map { Scene(id: $0, section: .accounts) })
     scenes.append(Scene(id: "group-report-loading", section: .groups))
@@ -261,6 +265,7 @@ import SwiftUI
        Scene(id: "plan-inline-due-dark", section: .plans),
        Scene(id: "plan-inline-narrow", section: .plans),
        Scene(id: "plan-inline-privacy", section: .plans),
+       Scene(id: "plan-inline-book-month", section: .plans),
        Scene(id: "plans-empty", section: .plans),
        Scene(id: "plan-editor-new", section: .plans),
        Scene(id: "plan-editor-edit-dark", section: .plans),
@@ -689,11 +694,15 @@ import SwiftUI
         document.realEstate?.append(constructionInstallmentsExample(firstDrawAmount: "40000"))
       }
       if ["estate-overview-dark", "estate-overview-classification", "estate-overview-components"].contains(estateID) {
-        let securities = document.securities.map(\.id)
+        let stocks = document.securities.prefix(1).map { security in
+          Classification(id: "example-stock", name: security.name,
+            assignments: [.init(vehicleId: security.id, weight: "9000")])
+        }
         let groups = [
-          Classification(id: "stocks", name: L10n.text("Stocks"),
-            assignments: securities.prefix(1).map { .init(vehicleId: $0, weight: "10000") }),
+          Classification(id: "stocks", name: L10n.text("Stocks"), children: stocks),
           Classification(id: "crypto", name: L10n.text("Cryptocurrencies")),
+          Classification(id: "cash", name: L10n.text("Cash"),
+            assignments: document.accounts.prefix(1).map { .init(vehicleId: $0.id, weight: "10000") }),
           Classification(id: "metals", name: L10n.text("Precious metals"))
         ]
         document.taxonomies = [Taxonomy(id: "asset-classes", name: L10n.text("Asset composition"),
@@ -782,11 +791,17 @@ import SwiftUI
       default: .returns
       }
       let ledgerDetail: LedgerDetailTarget? =
-        if scene.id.hasPrefix("account-balance-chart") {
+        if scene.id.hasPrefix("account-balance-chart") || ["ledger-account-edit", "ledger-booking-new"].contains(scene.id) {
           document.accounts.first.map { .account($0.id) }
         } else if scene.id.hasPrefix("portfolio-") || scene.id == "readme-accounts" {
           document.portfolios.first.map { .portfolio($0.id) }
         } else { nil }
+      let ledgerEditor: NativeEditor? = switch scene.id {
+      case "ledger-account-edit": document.accounts.first.map { .account($0) }
+      case "ledger-booking-new": .transaction(nil, context: BookingContext(owner: ledgerDetail))
+      case "ledger-portfolio-new": .portfolio(nil)
+      default: nil
+      }
       let standardEstateSection: RealEstateSection? = switch estateID {
       case "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark", "estate-property",
         "estate-workbook-update", "estate-activation", "estate-workbook-actual": .inventory
@@ -839,6 +854,7 @@ import SwiftUI
           : journalSelection ?? (scene.id == "readme-journal"
             ? document.transactions.max { $0.date < $1.date }?.id
             : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil),
+        screenshotEditor: ledgerEditor,
         screenshotAdditionalSecuritySelection: scene.id == "security-selection-multiple"
           ? "screenshot-selection-bonds" : nil,
         screenshotQuotePeriod: scene.id.hasPrefix("security-chart-custom") ? .custom
@@ -852,6 +868,7 @@ import SwiftUI
         screenshotTradeSelection: scene.id.hasPrefix("trade-inspector"),
         screenshotPlanPreviewThrough: scene.id.hasPrefix("plan-inline")
           ? WorkbenchFormat.day(scene.id == "plan-inline" ? "2024-12-15" : "2025-03-15") : nil,
+        screenshotPlanMonthSheet: scene.id == "plan-inline-book-month",
         screenshotBookingScope: bookingScope,
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
           ? WorkbenchFormat.day("2026-11-13") : nil,

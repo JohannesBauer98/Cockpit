@@ -13,6 +13,8 @@ package struct AccountsPage: View {
   package let edit: (NativeEditor) -> Void
   package let openDetail: (LedgerDetailTarget) -> Void
   package let openBookings: (LedgerDetailTarget) -> Void
+  package let openAllBookings: () -> Void
+  package let createBooking: (BookingContext) -> Void
   @State private var completed: Key?
   @State private var report: LedgerBalancesReport?
   @State private var error: String?
@@ -56,8 +58,16 @@ package struct AccountsPage: View {
     let accounts = visibility.accounts(in: model.document)
     let portfolios = visibility.portfolios(in: model.document)
     PageTitle(
-      L10n.text("Accounts & Portfolios"),
-      L10n.text("Account balances and portfolio values as of the selected date."))
+      title: L10n.text("Accounts & Portfolios"),
+      subtitle: L10n.text("Account balances and portfolio values as of the selected date.")
+    ) {
+      Button { createBooking(BookingContext()) } label: {
+        Label(L10n.text("Record Transaction"), systemImage: "plus")
+      }.cockpitProminentButtonStyle()
+        .disabled(AssetVisibility.active.accounts(in: model.document).isEmpty
+          && AssetVisibility.active.portfolios(in: model.document).isEmpty)
+        .accessibilityIdentifier("accounts.record-transaction")
+    }
     if !loading, let error {
       DataWarnings(title: L10n.text("Could not calculate balances"), messages: [error])
     }
@@ -105,7 +115,7 @@ package struct AccountsPage: View {
             edit(.portfolio(nil))
           } label: {
             Label(L10n.text("Add portfolio"), systemImage: "plus")
-          }
+          }.accessibilityIdentifier("accounts.add-portfolio")
         }.padding([.top, .horizontal], 14)
         if model.document.portfolios.isEmpty {
           EmptyPanel(
@@ -130,6 +140,7 @@ package struct AccountsPage: View {
       }
     }
     .task(id: key) { await load(key) }
+    RecentLedgerBookings(document: model.document, stamp: key.document, openJournal: openAllBookings)
   }
 
   private func accountTable(
@@ -287,11 +298,14 @@ package struct AccountsPage: View {
   package init(
     model: FeatureModel, edit: @escaping (NativeEditor) -> Void,
     openDetail: @escaping (LedgerDetailTarget) -> Void,
-    openBookings: @escaping (LedgerDetailTarget) -> Void
+    openBookings: @escaping (LedgerDetailTarget) -> Void,
+    openAllBookings: @escaping () -> Void, createBooking: @escaping (BookingContext) -> Void
   ) {
     self.model = model
     self.edit = edit
     self.openDetail = openDetail
     self.openBookings = openBookings
+    self.openAllBookings = openAllBookings
+    self.createBooking = createBooking
   }
 }

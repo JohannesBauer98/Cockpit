@@ -10,6 +10,7 @@ struct AccountEditorForm: View {
   @Binding var retired: Bool
   let isEditing: Bool
   let currencies: [String]
+  let currencyLocked: Bool
   let error: String?
   let cancel: () -> Void
   let submit: () -> Void
@@ -114,7 +115,11 @@ struct AccountEditorForm: View {
           .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
           .accessibilityLabel(L10n.text("Choose Currency"))
         }
-        .padding(12).background(inputBackground(.currency))
+        .padding(12).background(inputBackground(.currency)).disabled(currencyLocked)
+        if currencyLocked {
+          Text(L10n.text("The account currency is fixed once transactions exist."))
+            .font(.subheadline).foregroundStyle(.secondary)
+        }
       }
 
       VStack(alignment: .leading, spacing: 8) {

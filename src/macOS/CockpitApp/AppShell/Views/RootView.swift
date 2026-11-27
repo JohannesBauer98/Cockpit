@@ -69,6 +69,7 @@ struct RootView: View {
   private let screenshotDashboardLibrary: Bool
   private let screenshotTradeSelection: Bool
   private let screenshotPlanPreviewThrough: Date?
+  private let screenshotPlanMonthSheet: Bool
   private let screenshotInspectorSelection: String?
   private let screenshotAdditionalSecuritySelection: String?
   private let screenshotQuotePeriod: ReportPeriod
@@ -94,11 +95,13 @@ struct RootView: View {
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
     startsWithSidebar: Bool = true, startsWithWorkspaceSettings: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
+    screenshotEditor: NativeEditor? = nil,
     screenshotAdditionalSecuritySelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
     screenshotBookingDateRange: ClosedRange<Date>? = nil,
     screenshotDashboardChartSettings: Bool = false, screenshotDashboardLibrary: Bool = false,
     screenshotTradeSelection: Bool = false, screenshotPlanPreviewThrough: Date? = nil,
+    screenshotPlanMonthSheet: Bool = false,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
     screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil,
     screenshotEstateSection: RealEstateSection? = nil, initialWorkspace: SidebarWorkspace = .combined,
@@ -120,6 +123,7 @@ struct RootView: View {
     self.screenshotDashboardLibrary = screenshotDashboardLibrary
     self.screenshotTradeSelection = screenshotTradeSelection
     self.screenshotPlanPreviewThrough = screenshotPlanPreviewThrough
+    self.screenshotPlanMonthSheet = screenshotPlanMonthSheet
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     self.previewWritePhase = previewWritePhase
@@ -131,6 +135,7 @@ struct RootView: View {
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
+    _editor = State(initialValue: screenshotEditor.map { NativeEditorPresentation($0, model: model) })
     _bookingScope = State(initialValue: screenshotBookingScope)
     self.sidebarPreferences = sidebarPreferences
     _sidebarDraft = State(initialValue: startsEditingSidebar ? SidebarDraft(workspace: initialWorkspace,
@@ -663,11 +668,12 @@ struct RootView: View {
         LedgerDetailPage(
           model: model, owner: owner, back: { ledgerDetail = nil },
           onSecurity: openSecurity, openAccount: openLedgerDetail, openBookings: openBookings,
-          importBookings: openContextImport, edit: presentEditor)
+          createBooking: createBooking, importBookings: openContextImport, edit: presentEditor)
       } else {
         AccountsPage(
           model: model, edit: presentEditor, openDetail: openLedgerDetail,
-          openBookings: openBookings)
+          openBookings: openBookings, openAllBookings: { openJournal(.all) },
+          createBooking: createBooking)
       }
     case .groups:
       GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
@@ -688,7 +694,7 @@ struct RootView: View {
     case .plans:
       PlansPage(
         model: model, initialSelection: screenshotInspectorSelection,
-        initialPreviewThrough: screenshotPlanPreviewThrough)
+        initialPreviewThrough: screenshotPlanPreviewThrough, showsMonthSheet: screenshotPlanMonthSheet)
     case .dashboards:
       DashboardsPage(model: model, onSecurity: openSecurity,
         startsEditingChart: screenshotDashboardChartSettings, startsInLibrary: screenshotDashboardLibrary)
@@ -753,9 +759,13 @@ struct RootView: View {
   }
 
   private func openBookings(_ target: LedgerDetailTarget) {
-    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    openJournal(.owner(target))
+  }
+
+  private func openJournal(_ scope: BookingJournalScope) {
+    guard model.databaseReady, scope.exists(in: model.document) else { return }
     selectWorkspace(.portfolio)
-    bookingScope = .owner(target)
+    bookingScope = scope
     bookingType = ""
     model.selection = .transactions
   }
