@@ -79,6 +79,7 @@ struct RootView: View {
   private let screenshotEstateWorkbook: RealEstateProperty?
 
   private let screenshotEstatePlanningPreview: RealEstatePlanningPreview?
+  private let screenshotEstateWealthComponents: Bool
 
   private struct BookingImportPresentation: Identifiable {
     let project: UUID
@@ -103,7 +104,8 @@ struct RootView: View {
     screenshotEstateSection: RealEstateSection? = nil, initialWorkspace: SidebarWorkspace = .combined,
     screenshotEstateObjectID: UUID? = nil, screenshotEstateEditorKind: RealEstateKind? = nil,
     screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstatePlanningTab: RealEstatePlanningTab = .inputs,
-    screenshotEstatePlanningPreview: RealEstatePlanningPreview? = nil
+    screenshotEstatePlanningPreview: RealEstatePlanningPreview? = nil,
+    screenshotEstateWealthComponents: Bool = false
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
@@ -126,6 +128,7 @@ struct RootView: View {
     self.screenshotEstateEditorKind = screenshotEstateEditorKind
     self.screenshotEstateWorkbook = screenshotEstateWorkbook
     self.screenshotEstatePlanningPreview = screenshotEstatePlanningPreview
+    self.screenshotEstateWealthComponents = screenshotEstateWealthComponents
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
@@ -656,7 +659,7 @@ struct RootView: View {
           ledgerDetail = nil
           model.selection = .overview
           selectWorkspace(.portfolio)
-        }, openGap: openValuationGap)
+        }, openGap: openValuationGap, startsWithComponents: screenshotEstateWealthComponents)
     case .realEstate:
       RealEstateWorkbench(access: model, document: model.document, section: estateSection,
         date: model.valuationDate, planningTab: $estatePlanningTab, selectSection: { estateSection = $0 },

@@ -26,7 +26,9 @@ import SwiftUI
       if id == "risk-return" { return NSSize(width: 1360, height: 1100) }
       if id == "estate-planning" || id.hasPrefix("estate-plan-") { return NSSize(width: 1480, height: 1050) }
       if id.hasPrefix("estate-construction-funding") { return NSSize(width: 1512, height: 1660) }
-      if id == "estate-overview-classification" { return NSSize(width: 1480, height: 1350) }
+      if ["estate-overview", "estate-overview-classification", "estate-overview-components"].contains(id) {
+        return NSSize(width: 1360, height: 1350)
+      }
       if id == "estate-overview-dark" { return NSSize(width: 1080, height: 1350) }
       let narrow = [
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
@@ -168,7 +170,7 @@ import SwiftUI
       Scene(id: "portfolio-list", section: nil), Scene(id: "portfolio-opening", section: nil)]
     scenes.append(contentsOf: [
       "estate-overview", "estate-overview-privacy", "estate-overview-incomplete", "estate-overview-dark",
-      "estate-overview-classification", "estate-overview-fx-history",
+      "estate-overview-classification", "estate-overview-components", "estate-overview-fx-history",
       "estate-holdings", "estate-holdings-privacy", "estate-holdings-dark",
       "estate-property", "estate-units",
       "estate-rental", "estate-journal", "estate-financing", "estate-construction", "estate-valuations",
@@ -755,7 +757,10 @@ import SwiftUI
           .init(date: "2026-10-31", baseCurrency: "CHF", currency: "EUR", rate: "1.05")
         ]
       }
-      if ["estate-overview-dark", "estate-overview-classification"].contains(estateID) {
+      if ["estate-overview-classification", "estate-overview-components"].contains(estateID) {
+        document.realEstate?.append(constructionInstallmentsExample(firstDrawAmount: "40000"))
+      }
+      if ["estate-overview-dark", "estate-overview-classification", "estate-overview-components"].contains(estateID) {
         let stocks = document.securities.prefix(1).map { security in
           Classification(id: "example-stock", name: security.name,
             assignments: [.init(vehicleId: security.id, weight: "9000")])
@@ -954,7 +959,8 @@ import SwiftUI
         screenshotEstateObjectID: estateObjectID,
         screenshotEstateEditorKind: estateEditor,
         screenshotEstateWorkbook: estateWorkbook, screenshotEstatePlanningTab: estatePlanningScreens[estateID] ?? .forecast,
-        screenshotEstatePlanningPreview: estatePreview)
+        screenshotEstatePlanningPreview: estatePreview,
+        screenshotEstateWealthComponents: estateID == "estate-overview-components")
         .overlay {
           if let kind = estatePlanningEditors[estateID],
             let property = document.realEstate?.last {
