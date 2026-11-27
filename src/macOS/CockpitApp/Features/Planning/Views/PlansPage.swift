@@ -10,12 +10,15 @@ package struct PlansPage: View {
   @State private var editor: EditableItem<InvestmentPlan>?
   @State private var selection: String?
   private let initialPreviewThrough: Date?
+  private let showsMonthSheet: Bool
 
   package init(
-    model: FeatureModel, initialSelection: String? = nil, initialPreviewThrough: Date? = nil
+    model: FeatureModel, initialSelection: String? = nil, initialPreviewThrough: Date? = nil,
+    showsMonthSheet: Bool = false
   ) {
     self.model = model
     self.initialPreviewThrough = initialPreviewThrough
+    self.showsMonthSheet = showsMonthSheet
     _selection = State(initialValue: initialSelection)
   }
 
@@ -46,9 +49,10 @@ package struct PlansPage: View {
           if let selected {
             PlanSelectionInspector(
               plan: selected, model: model, initialPreviewThrough: initialPreviewThrough,
+              showsMonthSheet: showsMonthSheet,
               edit: { edit(selected) }
             )
-            .frame(height: max(400, tableHeight(plans.count, rowHeight: 44)))
+            .frame(height: max(485, tableHeight(plans.count, rowHeight: 44)))
             .id(selected.id)
           } else {
             Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)

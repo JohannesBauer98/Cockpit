@@ -5,6 +5,25 @@ public struct PlanGeneration: Sendable, Equatable {
   public var transactions: [Transaction]
   public var planTransactionIds: [String]
 }
+
+package struct PlanMonth: Hashable, Sendable, Identifiable {
+  package let id: String
+  package let scheduledDate: String
+  package let isBooked: Bool
+}
+
+private struct PlanOccurrence: Equatable {
+  let nominalDate: String
+  let scheduledDate: String
+
+  var month: String { String(nominalDate.prefix(7)) }
+
+  init(_ nominalDate: String, calendar: String) throws {
+    self.nominalDate = nominalDate
+    scheduledDate = try adjusted(nominalDate, calendar)
+  }
+}
+
 private func shift(_ day: String, _ n: Int) -> String {
   dayString(utcCalendar().date(byAdding: .day, value: n, to: parseDay(day)!)!)
 }
@@ -23,9 +42,7 @@ private func adjusted(_ day: String, _ calendar: String) throws -> String {
   while try isMarketHoliday(d, calendar: calendar) { d = shift(d, 1) }
   return d
 }
-private func nextPlanDate(_ plan: InvestmentPlan, _ last: String, _ calendar: String) throws
-  -> String
-{
+private func nextPlanAnchor(_ plan: InvestmentPlan, after last: String) -> String {
   let start = localDay(plan.start)
   let anchor = Int(start.suffix(2))!
   let lastDay = Int(last.suffix(2))!
@@ -53,53 +70,142 @@ private func nextPlanDate(_ plan: InvestmentPlan, _ last: String, _ calendar: St
     if offset != 0 { previous = shift(last, -(offset > 0 ? offset : offset + 7)) }
     next = shift(previous, 7 * (plan.interval - 100))
   }
-  return try adjusted(max(next, start), calendar)
+  return max(next, start)
 }
-public func schedulePlan(
-  _ plan: InvestmentPlan, transactions: [Transaction], until: String, calendar: String = "default"
-) throws -> [String] {
-  let start = localDay(plan.start)
-  guard validDay(start) else { throw PortfolioCalculationError.invalidDate(start) }
-  guard validDay(until) else { throw PortfolioCalculationError.invalidDate(until) }
-  guard plan.interval > 0 && plan.interval < 200 && plan.interval != 100 else {
-    throw PortfolioCalculationError.unsupported("Sparplan: ungültiges Intervall.")
-  }
-  var byId: [String: Transaction] = [:]
-  for t in transactions {
-    guard !t.id.isEmpty, byId[t.id] == nil else {
-      throw PortfolioCalculationError.unsupported("Doppelte oder fehlende Buchungs-ID.")
+
+private struct PlanSchedule {
+  let plan: InvestmentPlan
+  let calendar: String
+  let first: PlanOccurrence
+  let bookedMonths: Set<String>
+
+  init(_ plan: InvestmentPlan, transactions: [Transaction], calendar: String) throws {
+    self.plan = plan
+    self.calendar = calendar
+    let start = localDay(plan.start)
+    guard validDay(start) else { throw PortfolioCalculationError.invalidDate(start) }
+    guard (1..<200).contains(plan.interval), plan.interval != 100 else {
+      throw PortfolioCalculationError.unsupported("Sparplan: ungültiges Intervall.")
     }
-    byId[t.id] = t
-  }
-  let prior = try plan.transactionIds.map { id -> String in
-    guard let t = byId[id] else {
-      throw PortfolioCalculationError.unsupported("Sparplan: eine zuvor erzeugte Buchung fehlt.")
+    var byId: [String: Transaction] = [:]
+    for transaction in transactions {
+      guard !transaction.id.isEmpty, byId.updateValue(transaction, forKey: transaction.id) == nil else {
+        throw PortfolioCalculationError.unsupported("Doppelte oder fehlende Buchungs-ID.")
+      }
     }
-    let day = localDay(t.date)
-    guard validDay(day) else { throw PortfolioCalculationError.invalidDate(t.date) }
-    return day
-  }.sorted()
-  let first: String
-  if let last = prior.last {
-    first = try nextPlanDate(plan, last, calendar)
-  } else {
-    first = try adjusted(start, calendar)
-  }
-  var current = first
-  var result: [String] = []
-  while current <= until {
-    result.append(current)
-    guard result.count <= 10000 else {
-      throw PortfolioCalculationError.unsupported("Sparplan: zu viele fällige Buchungen.")
+    let manual = plan.interval < 100 ? plan.manuallyBookedMonths ?? [:] : [:]
+    var latest: String?
+    var booked: Set<String> = []
+    for id in plan.transactionIds {
+      guard let transaction = byId[id] else {
+        throw PortfolioCalculationError.unsupported("Sparplan: eine zuvor erzeugte Buchung fehlt.")
+      }
+      let day = localDay(transaction.date)
+      guard validDay(day) else { throw PortfolioCalculationError.invalidDate(transaction.date) }
+      if let month = manual[id] {
+        booked.insert(month)
+      } else if latest.map({ $0 < day }) ?? true {
+        latest = day
+      }
     }
-    let next = try nextPlanDate(plan, current, calendar)
-    guard next > current else {
+    // A manual posting settles its month without moving the ordinary schedule's cursor.
+    bookedMonths = booked
+    first = try PlanOccurrence(latest.map { nextPlanAnchor(plan, after: $0) } ?? start, calendar: calendar)
+  }
+
+  func next(after occurrence: PlanOccurrence) throws -> PlanOccurrence {
+    let next = try PlanOccurrence(nextPlanAnchor(plan, after: occurrence.scheduledDate), calendar: calendar)
+    guard next.scheduledDate > occurrence.scheduledDate else {
       throw PortfolioCalculationError.unsupported(
         "Sparplan: Intervall erzeugt kein späteres Datum.")
     }
-    current = next
+    return next
   }
-  return result
+
+  func firstOpen() throws -> PlanOccurrence {
+    var current = first
+    while bookedMonths.contains(current.month) { current = try next(after: current) }
+    return current
+  }
+
+  func occurrences(through until: String) throws -> [PlanOccurrence] {
+    guard validDay(until) else { throw PortfolioCalculationError.invalidDate(until) }
+    var current = first
+    var result: [PlanOccurrence] = []
+    while current.scheduledDate <= until {
+      result.append(current)
+      guard result.count <= 10000 else {
+        throw PortfolioCalculationError.unsupported("Sparplan: zu viele fällige Buchungen.")
+      }
+      current = try next(after: current)
+    }
+    return result
+  }
+}
+
+public func schedulePlan(
+  _ plan: InvestmentPlan, transactions: [Transaction], until: String, calendar: String = "default"
+) throws -> [String] {
+  let schedule = try PlanSchedule(plan, transactions: transactions, calendar: calendar)
+  return try schedule.occurrences(through: until)
+    .filter { !schedule.bookedMonths.contains($0.month) }.map(\.scheduledDate)
+}
+
+package func investmentPlanCalendar(_ plan: InvestmentPlan, in document: PortfolioDocument) -> String {
+  let calendar = document.securities.first { $0.id == plan.securityId }?.calendar
+  return calendar.flatMap { $0.isEmpty ? nil : $0 } ?? "default"
+}
+
+package func nextOpenPlanDate(_ plan: InvestmentPlan, in document: PortfolioDocument) throws -> String {
+  try PlanSchedule(plan, transactions: document.transactions,
+    calendar: investmentPlanCalendar(plan, in: document)).firstOpen().scheduledDate
+}
+
+package func planMonthChoices(
+  _ plan: InvestmentPlan, in document: PortfolioDocument, through: String
+) throws -> [PlanMonth] {
+  guard (1..<100).contains(plan.interval) else { return [] }
+  let schedule = try PlanSchedule(plan, transactions: document.transactions,
+    calendar: investmentPlanCalendar(plan, in: document))
+  let limit = max(through, try schedule.firstOpen().scheduledDate)
+  return try schedule.occurrences(through: limit).map {
+    PlanMonth(id: $0.month, scheduledDate: $0.scheduledDate, isBooked: schedule.bookedMonths.contains($0.month))
+  }
+}
+
+package func bookPlanMonth(
+  _ selection: PlanMonth, planId: String, bookingDate: String,
+  in document: inout PortfolioDocument, allocateId: () -> String
+) throws {
+  try validateIdentifiers(document)
+  guard let index = document.plans.firstIndex(where: { $0.id == planId }) else {
+    throw PortfolioCalculationError.unsupported("The investment plan is missing.")
+  }
+  let plan = document.plans[index]
+  guard !selection.isBooked, try planMonthChoices(plan, in: document, through: selection.scheduledDate)
+    .contains(selection) else {
+    throw PortfolioCalculationError.unsupported("The selected investment plan month is no longer open.")
+  }
+  guard validDay(bookingDate) else { throw PortfolioCalculationError.invalidDate(bookingDate) }
+  let result = try makePlanTransactions(document, plan: plan, dates: [bookingDate], allocateId: allocateId)
+  guard let id = result.planTransactionIds.last else {
+    throw PortfolioCalculationError.unsupported("The investment plan transaction could not be created.")
+  }
+  var months = plan.manuallyBookedMonths ?? [:]
+  months[id] = selection.id
+  document.transactions += result.transactions
+  document.plans[index].transactionIds = result.planTransactionIds
+  document.plans[index].manuallyBookedMonths = months
+}
+
+package func canExportPlanSchedule(_ plan: InvestmentPlan, in document: PortfolioDocument) throws -> Bool {
+  guard plan.interval < 100, let months = plan.manuallyBookedMonths, !months.isEmpty else { return true }
+  let calendar = investmentPlanCalendar(plan, in: document)
+  let next = try PlanSchedule(plan, transactions: document.transactions, calendar: calendar).firstOpen()
+  guard months.values.allSatisfy({ $0 < next.month }) else { return false }
+  var conventional = plan
+  conventional.manuallyBookedMonths = nil
+  return try PlanSchedule(conventional, transactions: document.transactions, calendar: calendar).first == next
 }
 public func generatePlanTransactions(
   _ doc: PortfolioDocument, planId: String, until: String, allocateId: () -> String
@@ -108,13 +214,18 @@ public func generatePlanTransactions(
   guard let plan = doc.plans.first(where: { $0.id == planId }) else {
     throw PortfolioCalculationError.unsupported("Sparplan nicht gefunden.")
   }
-  let security = doc.securities.first { $0.id == plan.securityId }
-  let calendar = (security?.calendar?.isEmpty == false ? security!.calendar! : "default")
   let dates = try schedulePlan(
-    plan, transactions: doc.transactions, until: until, calendar: calendar)
+    plan, transactions: doc.transactions, until: until, calendar: investmentPlanCalendar(plan, in: doc))
+  return try makePlanTransactions(doc, plan: plan, dates: dates, allocateId: allocateId)
+}
+
+private func makePlanTransactions(
+  _ doc: PortfolioDocument, plan: InvestmentPlan, dates: [String], allocateId: () -> String
+) throws -> PlanGeneration {
   if dates.isEmpty {
     return PlanGeneration(dates: [], transactions: [], planTransactionIds: plan.transactionIds)
   }
+  let security = doc.securities.first { $0.id == plan.securityId }
   let portfolio = doc.portfolios.first { $0.id == plan.portfolioId }
   let account = doc.accounts.first { $0.id == plan.accountId }
   let reference = doc.accounts.first { $0.id == portfolio?.referenceAccountId }
