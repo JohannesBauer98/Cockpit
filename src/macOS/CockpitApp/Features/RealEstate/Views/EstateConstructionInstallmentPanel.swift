@@ -233,19 +233,19 @@ struct EstateConstructionInstallmentPanel: View {
   }
 }
 
-private extension EstateInstallmentProgress.PaymentStatus {
+extension EstateInstallmentProgress.PaymentStatus {
   var title: String {
     switch self {
-    case .scheduled: L10n.text("Payment scheduled")
-    case .open: L10n.text("Payment outstanding")
-    case .partial: L10n.text("Partially paid")
+    case .scheduled: L10n.text("Installment scheduled")
+    case .open: L10n.text("Installment due")
+    case .partial: L10n.text("Installment partially paid")
     case .paid: L10n.text("Paid")
     case .noPayment: L10n.text("No payment due")
     case .unavailable: L10n.text("Payment status unavailable")
     }
   }
 
-  var tint: Color {
+  fileprivate var tint: Color {
     switch self {
     case .open, .partial: WorkbenchStyle.gold
     case .paid: WorkbenchStyle.teal

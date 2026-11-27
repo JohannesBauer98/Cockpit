@@ -15,20 +15,45 @@ struct EstateHoldingMetrics: View {
   let currency: String
   let day: String
   let loading: Bool
+  let showsConstructionDebt: Bool
 
   var body: some View {
-    HStack {
-      MetricCard(title: L10n.text("Property value"), value: estateMoney(totals?.value, currency),
-        detail: WorkbenchFormat.dayLabel(day), symbol: "house", isLoading: loading)
-      MetricCard(title: L10n.text("Outstanding debt"), value: estateMoney(totals?.debt, currency),
-        detail: L10n.text("Confirmed balances"), symbol: "building.columns", isLoading: loading)
-      MetricCard(title: L10n.text("Property equity"), value: estateMoney(totals?.equity, currency),
-        detail: WorkbenchFormat.dayLabel(day), symbol: "chart.line.uptrend.xyaxis", isLoading: loading)
+    let outstanding = ("Debt in holdings", totals?.debt, "Confirmed balances", "building.columns")
+    let construction = ("Construction debt", totals?.constructionDebt, "Confirmed before handover", "hammer")
+    let value = ("Property value", totals?.value, "Held properties", "house")
+    let equity = ("Property equity", totals?.equity, "Market value less outstanding debt", "chart.line.uptrend.xyaxis")
+    let cash = ("Cash flow from holdings", totals?.cashFlow,
+      L10n.text("Recorded · %@", estateMonthLabel(day)), "wallet.bifold")
+    ViewThatFits(in: .horizontal) {
+      HStack {
+        card(value)
+        card(outstanding)
+        if showsConstructionDebt { card(construction) }
+        card(equity)
+        card(cash)
+      }
+      VStack {
+        HStack {
+          card(value)
+          card(equity)
+          card(cash)
+        }
+        HStack {
+          card(outstanding)
+          if showsConstructionDebt { card(construction) }
+        }
+      }
     }
     if let totals, totals.equity == nil {
       Label(L10n.text("One or more property values, loan balances or FX rates are missing."),
         systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
     }
+  }
+
+  private func card(_ item: (String, Decimal?, String, String)) -> some View {
+    MetricCard(title: L10n.text(item.0), value: estateMoney(item.1, currency),
+      detail: L10n.text(item.2), symbol: item.3, isLoading: loading)
+      .frame(minWidth: 155)
   }
 }
 
@@ -320,29 +345,29 @@ package struct EstateCombinedOverview: View {
     var children: [AssetLine] = []
   }
 
-  private let compositionChartHeight: CGFloat = 264
-  private let compositionColors: [Color] = [
-    WorkbenchStyle.teal, WorkbenchStyle.blue, WorkbenchStyle.gold, WorkbenchStyle.purple,
-    WorkbenchStyle.adaptive(light: (0.65, 0.46, 0.42), dark: (0.81, 0.60, 0.55)),
-    WorkbenchChartStyle.muted, WorkbenchStyle.negative,
-  ]
+  private let compositionChartHeight: CGFloat = 244
+  private let compositionLegendWidth: CGFloat = 286
 
   private func composition(_ wealth: CombinedWealth?, allocation: TaxonomyAllocation?, loading: Bool) -> some View {
     return reportPanel(L10n.text("Asset composition")) {
       if !document.taxonomies.isEmpty { classificationPicker }
       FinancialContent(minHeight: compositionChartHeight) {
         if loading {
-          LoadingChartRing(height: compositionChartHeight)
-            .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
-          ForEach(0..<3) { _ in
-            HStack {
-              LoadingBar(width: 90, height: 8)
-              Spacer()
-              LoadingBar(width: 70, height: 8)
-              LoadingBar(width: 45, height: 8)
+          AllocationRingLayout(minimumLegendWidth: compositionLegendWidth) {
+            LoadingChartRing(height: compositionChartHeight)
+          } legend: {
+            VStack(spacing: 12) {
+              ForEach(0..<3) { _ in
+                HStack {
+                  LoadingBar(width: 90, height: 8)
+                  Spacer()
+                  LoadingBar(width: 70, height: 8)
+                  LoadingBar(width: 45, height: 8)
+                }
+              }
             }
-            .accessibilityHidden(true)
           }
+          .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
         } else if let wealth {
           VStack(alignment: .leading, spacing: 8) {
             compositionRows(wealth, allocation: allocation)
@@ -366,33 +391,22 @@ package struct EstateCombinedOverview: View {
     let reconciliation = items.compactMap(\.amount).reduce(0, +)
     let inconsistent = !incomplete && wealth.grossAssets.map { abs($0 - reconciliation) > Decimal(1) / 100 } == true
     let positive = incomplete || inconsistent ? 0 : items.compactMap(\.amount).reduce(Decimal(0)) { $0 + max(0, $1) }
-    let orderedItems = positive > 0
-      ? items.enumerated().sorted { lhs, rhs in
-        let a = lhs.element.amount ?? 0
-        let b = rhs.element.amount ?? 0
-        return a == b ? lhs.offset < rhs.offset : a > b
-      }
-      : Array(items.enumerated())
+    let hasNegative = items.contains { ($0.amount ?? 0) < 0 }
     if positive > 0 {
-      let slices: [AllocationRingChart.Slice] = orderedItems.compactMap { index, item in
+      let slices: [AllocationRingChart.Slice] = items.enumerated().compactMap { index, item in
         guard let amount = item.amount, amount > 0 else { return nil }
-        return .init(id: item.id, title: item.name, amount: amount, color: compositionColor(index))
+        return .init(id: item.id, title: item.name, amount: amount, color: compositionColor(item, index: index))
       }
-      AllocationRingChart(slices: slices, currency: currency, title: L10n.text("Asset composition"),
-        height: compositionChartHeight, innerRadius: 0)
-        .frame(maxWidth: .infinity)
-        .accessibilityIdentifier("estate.overview.composition.pie")
-      HStack(spacing: 10) {
-        Spacer()
-        Text(L10n.text("Value"))
-        Text(L10n.text("Share")).frame(width: 58, alignment: .trailing)
+      AllocationRingLayout(minimumLegendWidth: compositionLegendWidth) {
+        AllocationRingChart(slices: slices, currency: currency, title: L10n.text("Asset composition"),
+          totalLabel: hasNegative ? L10n.text("Positive assets") : L10n.text("Portfolio Value"),
+          height: compositionChartHeight, emphasizesTotal: true)
+          .accessibilityIdentifier("estate.overview.composition.ring")
+      } legend: {
+        compositionLegend(items, positiveTotal: positive)
       }
-      .font(.caption).foregroundStyle(.secondary)
-      .accessibilityHidden(true)
-    }
-    ForEach(orderedItems, id: \.element.id) { index, item in
-      let color = positive > 0 && (item.amount ?? 0) > 0 ? compositionColor(index) : nil
-      assetRow(item, color: color, positiveTotal: positive > 0 ? positive : nil)
+    } else {
+      compositionLegend(items)
     }
     if inconsistent {
       Text(L10n.text("Classification values do not reconcile with gross assets. Review the assignments."))
@@ -400,14 +414,35 @@ package struct EstateCombinedOverview: View {
     } else if incomplete {
       Text(L10n.text("Asset shares are available once all values are known."))
         .font(.caption).foregroundStyle(.secondary)
-    } else if items.contains(where: { ($0.amount ?? 0) < 0 }) {
+    } else if hasNegative {
       Text(L10n.text("Negative balances are included in the totals. Shares are based on positive assets."))
         .font(.caption).foregroundStyle(.secondary)
     }
   }
 
-  private func compositionColor(_ index: Int) -> Color {
-    compositionColors[index % compositionColors.count]
+  private func compositionLegend(_ items: [AssetLine], positiveTotal: Decimal? = nil) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if positiveTotal != nil {
+        HStack(spacing: 8) {
+          Spacer()
+          Text(L10n.text("Value"))
+          Text(L10n.text("Share")).frame(width: 64, alignment: .trailing)
+        }
+        .font(.caption).foregroundStyle(.secondary)
+        .accessibilityHidden(true)
+      }
+      ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+        let color = positiveTotal != nil && (item.amount ?? 0) > 0 ? compositionColor(item, index: index) : nil
+        assetRow(item, color: color, positiveTotal: positiveTotal)
+      }
+    }
+    .font(.subheadline)
+    .frame(maxWidth: .infinity)
+  }
+
+  private func compositionColor(_ item: AssetLine, index: Int) -> Color {
+    if item.id == "root" || item.id == "unassigned" { return AllocationStyle.other }
+    return AllocationStyle.holdingColors[index % AllocationStyle.holdingColors.count]
   }
 
   private var classificationPicker: some View {
@@ -464,22 +499,23 @@ package struct EstateCombinedOverview: View {
   }
 
   private func assetLabel(_ line: AssetLine, color: Color?, positiveTotal: Decimal?) -> some View {
-    HStack(spacing: 10) {
+    HStack(spacing: 8) {
       if positiveTotal != nil {
         Circle().fill(color ?? .clear)
           .overlay { if color == nil { Circle().strokeBorder(.secondary, lineWidth: 1) } }
-          .frame(width: 8, height: 8).accessibilityHidden(true)
+          .frame(width: 9, height: 9).accessibilityHidden(true)
       }
-      Text(line.name)
-      Spacer(minLength: 6)
+      Text(line.name).lineLimit(2).help(line.name)
+      Spacer(minLength: 8)
       FinancialValue(estateMoney(line.amount, currency)).monospacedDigit()
+        .fixedSize(horizontal: true, vertical: false)
       if let positiveTotal {
         let share = line.amount.flatMap { amount in
           amount >= 0 ? NSDecimalNumber(decimal: amount / positiveTotal * 100).doubleValue : nil
         }
-        Text(WorkbenchFormat.percent(share, fractionDigits: 1...1))
-          .monospacedDigit().fontWeight(.medium).lineLimit(1)
-          .frame(width: 58, alignment: .trailing)
+        Text(WorkbenchFormat.percent(share))
+          .monospacedDigit().fixedSize(horizontal: true, vertical: false)
+          .frame(width: 64, alignment: .trailing)
       }
     }
     .accessibilityElement(children: .combine)

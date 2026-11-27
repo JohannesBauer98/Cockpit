@@ -24,9 +24,15 @@ package struct BookingField<Content: View>: View {
 
 package struct BookingCard<Content: View>: View {
   let title: String
+  private let fillsHeight: Bool
+  private let background: Color
   @ViewBuilder var content: () -> Content
-  package init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+  package init(_ title: String, fillsHeight: Bool = false, background: Color = WorkbenchStyle.background,
+    @ViewBuilder content: @escaping () -> Content
+  ) {
     self.title = title
+    self.fillsHeight = fillsHeight
+    self.background = background
     self.content = content
   }
   package var body: some View {
@@ -34,8 +40,9 @@ package struct BookingCard<Content: View>: View {
       Text(title).font(.headline).accessibilityAddTraits(.isHeader)
       content()
     }
-    .padding(18).frame(maxWidth: .infinity, alignment: .topLeading)
-    .background(WorkbenchStyle.background, in: RoundedRectangle(cornerRadius: 14))
+    .padding(18)
+    .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil, alignment: .topLeading)
+    .background(background, in: RoundedRectangle(cornerRadius: 14))
   }
 }
 
@@ -53,9 +60,12 @@ package struct BookingEditorLayout<Content: View>: View {
   var usesSolidPrimaryAction = false
   var contentHeight: CGFloat = 570
   var width: CGFloat = 900
+  private let removal: (confirmation: String, action: () -> Void)?
+  private let footerLeading: AnyView?
   @ViewBuilder var content: () -> Content
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var measuredContentHeight: CGFloat? = nil
+  @State private var confirmingRemoval = false
 
   package init(
     title: String, subtitle: String? = nil, symbol: String = "receipt",
@@ -63,6 +73,8 @@ package struct BookingEditorLayout<Content: View>: View {
     cancel: @escaping () -> Void, submit: @escaping () -> Void, submitAndNew: (() -> Void)?,
     showsValidationSuccess: Bool = true, usesSolidPrimaryAction: Bool = false,
     contentHeight: CGFloat = 570, width: CGFloat = 900,
+    removal: (confirmation: String, action: () -> Void)? = nil,
+    footerLeading: AnyView? = nil,
     @ViewBuilder content: @escaping () -> Content
   ) {
     self.title = title
@@ -78,6 +90,8 @@ package struct BookingEditorLayout<Content: View>: View {
     self.usesSolidPrimaryAction = usesSolidPrimaryAction
     self.contentHeight = contentHeight
     self.width = width
+    self.removal = removal
+    self.footerLeading = footerLeading
     self.content = content
   }
 
@@ -98,7 +112,7 @@ package struct BookingEditorLayout<Content: View>: View {
         FinancialPrivacyNotice(minHeight: 220)
       } else {
         ScrollView {
-          content().padding(.horizontal, 24).padding(.bottom, 18)
+          content().disabled(confirmingRemoval).padding(.horizontal, 24).padding(.bottom, 18)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
               measuredContentHeight = $0
             }
@@ -119,25 +133,44 @@ package struct BookingEditorLayout<Content: View>: View {
       }
       Divider()
       HStack(spacing: 12) {
-        Spacer()
-        Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
-        if let submitAndNew {
-          Button(L10n.text("Save & New"), action: submitAndNew)
-            .disabled(validation != nil || hidesFinancialValues)
-        }
-        Group {
-          if usesSolidPrimaryAction {
-            Button(actionTitle, action: submit).buttonStyle(WorkbenchSolidActionStyle())
-          } else {
-            Button(actionTitle, action: submit).cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
+        if confirmingRemoval, let removal {
+          Text(removal.confirmation).fontWeight(.semibold)
+          Spacer()
+          Button(L10n.text("Cancel"), role: .cancel) { confirmingRemoval = false }
+            .keyboardShortcut(.cancelAction)
+          Button(L10n.text("Remove"), role: .destructive) {
+            confirmingRemoval = false
+            removal.action()
+          }.disabled(hidesFinancialValues)
+        } else {
+          if removal != nil {
+            Button(L10n.text("Remove…"), role: .destructive) { confirmingRemoval = true }
+              .disabled(hidesFinancialValues)
           }
+          if !hidesFinancialValues { footerLeading }
+          Spacer()
+          Button(L10n.text("Cancel"), role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
+          if let submitAndNew {
+            Button(L10n.text("Save & New"), action: submitAndNew)
+              .disabled(validation != nil || hidesFinancialValues)
+          }
+          Group {
+            if usesSolidPrimaryAction {
+              Button(actionTitle, action: submit).buttonStyle(WorkbenchSolidActionStyle())
+            } else {
+              Button(actionTitle, action: submit).cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
+            }
+          }
+          .keyboardShortcut(.defaultAction)
+          .disabled(validation != nil || hidesFinancialValues)
         }
-        .keyboardShortcut(.defaultAction)
-        .disabled(validation != nil || hidesFinancialValues)
       }.controlSize(.regular).padding(20)
     }
     .frame(width: width)
     .background(WorkbenchStyle.panel)
+    .onChange(of: hidesFinancialValues) { _, hidden in
+      if hidden { confirmingRemoval = false }
+    }
   }
 }
 

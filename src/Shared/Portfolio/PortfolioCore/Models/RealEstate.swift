@@ -111,6 +111,12 @@ public struct RealEstateSourceSheet: Codable, Sendable, Equatable, Identifiable 
   }
 }
 
+/// Saved by earlier versions. Kept so existing portfolios round-trip without data loss.
+public struct RealEstatePlanningBaseline: Codable, Equatable, Sendable {
+  public let approvedOn: String
+  public let months: [String: [String: String]]
+}
+
 public struct RealEstateProperty: Codable, Sendable, Equatable, Identifiable {
   public var id: UUID
   public var name: String

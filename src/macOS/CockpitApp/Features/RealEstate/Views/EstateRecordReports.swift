@@ -1,257 +1,145 @@
 import AppCharts
 import AppContracts
-import AppKit
 import AppPresentation
 import DesignSystem
 import Foundation
 import PortfolioCore
 import SwiftUI
-import UniformTypeIdentifiers
-
-private struct EstateCashRequest: Hashable, Sendable {
-  let records: EstateRecordsRequest
-  let bucketLength: Int
-  let byProperty: Bool
-}
-
-private struct EstateCashReport: Sendable {
-  let total: RealEstateCashTotals?
-  let buckets: [String: RealEstateCashTotals?]
-  let byProperty: [UUID: RealEstateCashTotals?]
-  let hasDrawdowns: Bool
-
-  nonisolated init(rows: [EstateRecord], document: PortfolioDocument, request: EstateCashRequest) throws {
-    let movements = rows.map { RealEstateMovement(entry: $0.entry, property: $0.owner) }
-    total = RealEstateCashTotals.aggregate(movements, in: document, bucketLength: 0, includeReserves: request.byProperty)[""] ?? nil
-    try Task.checkCancellation()
-    buckets = RealEstateCashTotals.aggregate(movements, in: document, bucketLength: request.bucketLength,
-      includeReserves: request.byProperty)
-    hasDrawdowns = movements.contains { $0.entry.kind == .draw && !$0.entry.planned }
-    byProperty = try request.byProperty ? Dictionary(grouping: rows.filter { !$0.entry.planned }, by: { $0.owner.id }).mapValues { rows in
-      try Task.checkCancellation()
-      return RealEstateCashTotals.aggregate(rows.map { RealEstateMovement(entry: $0.entry, property: $0.owner) },
-        in: document, bucketLength: 0, includeReserves: true)[""] ?? nil
-    } : [:]
-  }
-}
 
 extension EstateRecordsPage {
-  func cashFlow(_ rows: [EstateRecord], showsTable: Bool, loading: Bool) -> some View {
-    let bucketLength = yearly ? 4 : !showsTable && period == .month ? 10 : 7
-    let request = EstateCashRequest(records: recordsRequest, bucketLength: bucketLength, byProperty: showsTable)
-    return EstateCalculatedReport(key: request, document: stamp, interval: "Property cash flow", enabled: !loading,
-      calculate: { [document] in try EstateCashReport(rows: rows, document: document, request: request) }) { phase in
-      if let error = phase.error { EstateReportError(message: error) }
-      else { cashFlowContent(rows, report: phase.value, request: request, loading: loading || phase.isLoading) }
-    }
-  }
-
-  private func cashFlowContent(_ rows: [EstateRecord], report: EstateCashReport?, request: EstateCashRequest,
-    loading: Bool
-  ) -> some View {
-    let total = report?.total
-    let operating = total.flatMap { $0.hasOperatingPayments ? $0 : nil }
-    let showsTable = request.byProperty
-    let bucketLength = request.bucketLength
-    let buckets = report?.buckets ?? [:]
-    let dates = buckets.keys.sorted().map { cashBucketDay($0) }
-    let chart = EstateTimeChart(title: L10n.text("Payment flows"),
-      subtitle: reportInterval + " · " + L10n.text("Ownership share in portfolio currency"), currency: document.baseCurrency,
-      points: cashPoints(buckets), style: .bars, shortDates: bucketLength == 10,
-      incomplete: buckets.values.contains { $0 == nil },
-      periods: showsTable ? .init(ends: dates, selected: cashBucket.map(cashBucketDay),
-        monthly: !yearly, unavailable: Set(buckets.compactMap { $0.value == nil ? cashBucketDay($0.key) : nil }),
-        select: { cashBucket = String($0.prefix(bucketLength)) }) : nil,
-      loading: loading, loadingLegendItems: 3)
-    return VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      if showsTable {
-        HStack {
-          metric("Income", operating?.income, "wallet.bifold", reportInterval, loading: loading)
-          metric("Expenses", operating.map { $0.expenses + $0.interest + $0.principal }, "arrow.left.arrow.right", reportInterval, loading: loading)
-          metric("Operating cash flow", operating?.net, "chart.line.uptrend.xyaxis", reportInterval, loading: loading)
-          if report?.hasDrawdowns == true {
-            metric("Loan drawdowns", total?.drawdowns, "building.columns", reportInterval)
-          }
-        }
-        chart
-        reportPanel(L10n.text("Cash flow reconciliation")) {
-          valueLine("Operating cash flow", total?.net, document.baseCurrency, loading: loading)
-          valueLine("Reserve movements", total?.reserveMovements, document.baseCurrency, loading: loading)
-          valueLine("Cash flow after reserves", total.map { $0.net + $0.reserveMovements }, document.baseCurrency, loading: loading)
-          Text(L10n.text("The annual property report uses the whole property and its original currency."))
-            .font(.caption).foregroundStyle(.secondary)
-          HStack {
-            Button(RealEstatePlanningTab.annualCashFlow.title) {
-              planningTab = .annualCashFlow
-              switchPage(.planning)
-            }.estateActionStyle()
-            Button(L10n.text("Export annual cash flow…"), systemImage: "square.and.arrow.up") {
-              let movements = rows.map { RealEstateMovement(entry: $0.entry, property: $0.owner) }
-              let years = RealEstateCashTotals.aggregate(movements, in: document, bucketLength: 4, includeReserves: true)
-              exportCashFlow(years)
-            }.estateActionStyle().disabled(hidden || loading || rows.isEmpty)
-          }
-          if let exportError { Label(exportError, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary) }
-        }
-        if let cashBucket, cashBucket.count == bucketLength, buckets.keys.contains(cashBucket) {
-          let bookings = rows.filter { !$0.entry.planned && $0.entry.day.hasPrefix(cashBucket) }
-          reportPanel(L10n.text("Recorded payments") + " · " + cashBucket) {
-            ForEach(bookings) { row in
-              HStack {
-                Button(row.entry.name) { open(row) }.estateActionStyle().disabled(hidden)
-                Spacer()
-                FinancialValue(estateMoney(row.entry.cashAmount ?? row.entry.reserveCashAmount, row.owner.currency))
-              }
-            }
-          }
-        }
-        let cashRows = scoped.compactMap { property -> EstateTableRow? in
-          guard let amounts = report?.byProperty[property.id] else { return nil }
-          let operating = amounts.flatMap { $0.hasOperatingPayments ? $0 : nil }
-          let currency = document.baseCurrency
-          return EstateTableRow(id: property.id, cells: [.init(text: property.name),
-            .money(operating?.income, currency: currency), .money(operating.map { -$0.expenses }, currency: currency),
-            .money(operating.map { -$0.interest }, currency: currency),
-            .money(operating.map { -$0.principal }, currency: currency),
-            .money(amounts?.drawdowns, currency: currency), .money(operating?.net, currency: currency)])
-        }
-        EstateTable(title: L10n.text("Cash flow by property"),
-          headers: ["Property", "Income", "Operating costs", "Interest", "Principal", "Loan drawdowns", "Operating cash flow"].map {
-            L10n.text($0)
-          },
-          rows: cashRows, financialColumns: [1, 2, 3, 4, 5, 6], open: { id in
-            objectID = id
-            switchPage(.inventory)
-          }, loading: loading)
-      } else {
-        WorkbenchColumns(minimumPrimaryWidth: 445, secondaryWidth: 295, equalHeights: true) {
-          chart
-          reportPanel(L10n.text("Current view"), subtitle: reportInterval) {
-            valueLine("Income", operating?.income, document.baseCurrency, loading: loading)
-            valueLine("Expenses", operating.map { -($0.expenses + $0.interest + $0.principal) }, document.baseCurrency, loading: loading)
-            valueLine("Operating cash flow", operating?.net, document.baseCurrency, loading: loading)
-            if report?.hasDrawdowns == true {
-              valueLine("Loan drawdowns", total?.drawdowns, document.baseCurrency)
-            }
-            Button(L10n.text("Open cash flow")) { switchPage(.cashFlow) }
-          }
-        }
-      }
-    }
-  }
-
-  private func cashPoints(_ buckets: [String: RealEstateCashTotals?]) -> [EstatePoint] {
-    buckets.sorted { $0.key < $1.key }.flatMap { key, bucket in
-      guard let bucket else { return [EstatePoint]() }
-      return estatePoints(day: cashBucketDay(key), values: [
-        (L10n.text("Income"), bucket.hasOperatingPayments ? bucket.income : nil),
-        (L10n.text("Expenses"), bucket.hasOperatingPayments ? -(bucket.expenses + bucket.interest + bucket.principal) : nil),
-        (L10n.text("Operating cash flow"), bucket.hasOperatingPayments ? bucket.net : nil),
-        (L10n.text("Loan drawdowns"), bucket.drawdowns)
-      ])
-    }
-  }
-
-  private func cashBucketDay(_ key: String) -> String {
-    key.count == 4 ? key + "-01-01" : key.count == 7 ? key + "-01" : key
-  }
-
-  private func exportCashFlow(_ years: [String: RealEstateCashTotals?]) {
-    let panel = NSSavePanel()
-    panel.allowedContentTypes = [.commaSeparatedText]
-    panel.nameFieldStringValue = L10n.text("Annual cash flow") + ".csv"
-    guard panel.runModal() == .OK, let url = panel.url else { return }
-    do {
-      try estateCashFlowCSV(years, currency: document.baseCurrency).write(to: url, atomically: true, encoding: .utf8)
-      exportError = nil
-    } catch {
-      exportError = error.localizedDescription
-    }
-  }
-
-  private var reportInterval: String {
+  var reportInterval: String {
     start == "0001-01-01" ? L10n.text("Through %@", WorkbenchFormat.dayLabel(end))
       : WorkbenchFormat.dayLabel(start) + " – " + WorkbenchFormat.dayLabel(end)
   }
 
   @ViewBuilder func unitsReport(_ rows: [EstateRecord], loading: Bool) -> some View {
-    let listed = (kind == .maintenance ? scoped.flatMap { owner in
-      owner.entries.filter { $0.kind == .unit }.map { EstateRecord(owner: owner, entry: $0) }
-    } : rows).filter { $0.entry.kind == .unit &&
-      ($0.owner.belongsToHoldings(at: day) || $0.owner.status == .planning) }
-    let units = listed.filter { !$0.entry.planned && $0.entry.day <= day }
-    let planned = listed.filter { $0.owner.unitUse($0.entry, at: day) == "planned" }
-    let upcoming = listed.filter { $0.owner.unitUse($0.entry, at: day) == "upcoming" }
-    let rented = units.filter { $0.owner.unitUse($0.entry, at: day) == "rented" }
-    let maintenance = (kind == .maintenance ? rows : scoped.flatMap { owner in
-      owner.entries.filter { $0.kind == .maintenance }.map { EstateRecord(owner: owner, entry: $0) }
-    }).filter { $0.entry.values["status"] != "completed" }
-    let overdue = maintenance.filter { ($0.entry.values["until"] ?? $0.entry.day) < day }
-    let measured = Dictionary(grouping: listed) { $0.owner.unitUse($0.entry, at: day) }
-    let area = ["rented", "vacant", "owner", "unknown", "planned", "upcoming"].compactMap { key -> EstateBreakdownChart.Row? in
-      let values = (measured[key] ?? []).compactMap { $0.entry.number("area") }
-      guard !values.isEmpty else { return nil }
-      return .init(id: key, name: statusLabel(key), first: values.reduce(0, +), second: 0)
+    if showsMaintenance {
+      maintenanceSummary(rows, loading: loading)
+    } else {
+      unitSummary(rows, loading: loading)
     }
-    HStack {
-      let unitsLoading = loading && kind != .maintenance
-      if unitsLoading || !units.isEmpty || (planned.isEmpty && upcoming.isEmpty) {
-        countMetric("Active units", units.count, "building.2", loading: unitsLoading)
-      }
-      if !planned.isEmpty { countMetric("Planned units", planned.count, "building.2.crop.circle") }
-      if !upcoming.isEmpty { countMetric("Upcoming units", upcoming.count, "calendar") }
-      if unitsLoading || !units.isEmpty { countMetric("Rented", rented.count, "key", loading: unitsLoading) }
-      countMetric("Open maintenance", maintenance.count, "wrench.and.screwdriver", loading: loading && kind == .maintenance)
+  }
+
+  private func unitSummary(_ rows: [EstateRecord], loading: Bool) -> some View {
+    let usage = Dictionary(grouping: rows, by: { $0.owner.id }).values.compactMap { group in
+      group.first.map { EstateUnitUsage(property: $0.owner, units: group.map(\.entry), at: day) }
     }
-    WorkbenchColumns(minimumPrimaryWidth: 410, secondaryWidth: 310, equalHeights: true) {
-      EstateBreakdownChart(title: L10n.text("Use by floor area"),
-        subtitle: L10n.text("Units with recorded floor area"), firstLabel: L10n.text("Area (m²)"),
-        unit: "area", rows: area, loading: loading && kind != .maintenance)
-      reportPanel(L10n.text("Upcoming maintenance")) {
-        if loading && kind == .maintenance {
-          EstatePendingValues(["Maintenance", "Due date"])
-        } else if maintenance.isEmpty {
-          Text(L10n.text("No open maintenance")).foregroundStyle(.secondary)
+    let active = usage.reduce(0) { $0 + $1.active }
+    let rented = usage.reduce(0) { $0 + $1.rented }
+    let vacant = usage.reduce(0) { $0 + $1.vacant }
+    let ownerUsed = usage.reduce(0) { $0 + $1.ownerUsed }
+    let parts: [(title: String, count: Int, tint: Color)] = [
+      (L10n.text("Rented"), rented, WorkbenchStyle.teal),
+      (L10n.text("Vacancy"), vacant, WorkbenchStyle.gold),
+      (L10n.text("Owner use"), ownerUsed, WorkbenchStyle.blue),
+      (L10n.text("Not specified"), active - rented - vacant - ownerUsed, Color.secondary)
+    ].filter { $0.1 > 0 }
+    let planned = usage.reduce(0) { $0 + $1.planned }
+    let next = rows.filter { $0.entry.planned || $0.entry.day > day }.min {
+      ($0.entry.day, $0.owner.name, $0.id.uuidString) < ($1.entry.day, $1.owner.name, $1.id.uuidString)
+    }
+    return WorkbenchColumns(minimumPrimaryWidth: 270, secondaryWidth: 270, equalHeights: true, equalWidths: true) {
+      unitSummaryCard("Occupancy in holdings") {
+        LoadingValueLabel(isLoading: loading, width: 135, height: 18, loadingLabel: L10n.text("Calculating…")) {
+          if active == 0 {
+            Text(L10n.text("No units in holdings")).font(.headline)
+          } else {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+              Text(rented.formatted()).font(.system(size: 26, weight: .semibold)).monospacedDigit()
+              Text(L10n.text("of %lld rented", active)).foregroundStyle(.secondary)
+            }.accessibilityElement(children: .combine)
+          }
         }
-        if !overdue.isEmpty {
-          Label(L10n.text("%lld overdue maintenance items", overdue.count), systemImage: "clock.badge.exclamationmark")
-            .foregroundStyle(WorkbenchStyle.gold)
+        if !loading, parts.count > 1 {
+          GeometryReader { geometry in
+            HStack(spacing: 0) {
+              ForEach(parts, id: \.title) { part in
+                Rectangle().fill(part.tint).frame(width: geometry.size.width * CGFloat(part.count) / CGFloat(active))
+              }
+            }.clipShape(Capsule())
+          }.frame(height: 6).accessibilityHidden(true)
         }
-        ForEach(maintenance.sorted { $0.entry.day < $1.entry.day }.prefix(3)) { row in
-          VStack(alignment: .leading, spacing: 4) {
-            HStack {
-              Button(row.entry.name) { open(row) }.estateActionStyle().disabled(hidden)
-              Spacer()
-              Text(WorkbenchFormat.dayLabel(row.entry.values["until"] ?? row.entry.day)).foregroundStyle(.secondary)
-            }
-            if let unit = row.relation { Text(unit.name).font(.caption).foregroundStyle(.secondary) }
-            valueLine("Budget", row.entry.number("amount"), row.owner.currency)
-            if let expense = row.reference("expenseID") {
-              valueLine("Paid", expense.number("amount"), row.owner.currency)
-              Button(RealEstateKind.expense.title) { open(EstateRecord(owner: row.owner, entry: expense)) }
-                .estateActionStyle().disabled(hidden)
+        if !loading, parts.count > 1 || (active > 0 && rented == 0) {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { occupancyLegend(parts) }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), alignment: .leading)], alignment: .leading) {
+              occupancyLegend(parts)
             }
           }
         }
-        if kind != .maintenance {
-          Button(L10n.text("Open maintenance")) { kind = .maintenance; status = nil }
+      }
+      unitSummaryCard("Planned units") {
+        LoadingValueLabel(isLoading: loading, width: 60, height: 18, loadingLabel: L10n.text("Calculating…")) {
+          Text(planned.formatted()).font(.system(size: 26, weight: .semibold)).monospacedDigit()
         }
-        if let unit = planned.first(where: { $0.entry.planned }) {
-          Divider()
-          LabeledContent(L10n.text("Planned unit"), value: unit.entry.name)
-          Button(L10n.text("Activate unit")) { activateUnit(unit) }.disabled(hidden)
+        if !loading, let next {
+          Text(next.owner.name + " · " + L10n.text("Starts on %@", WorkbenchFormat.dayLabel(next.entry.day)))
+            .font(.caption).foregroundStyle(.secondary)
         }
       }
     }
   }
 
-  @ViewBuilder func rentalReport(_ rows: [EstateRecord], loading: Bool) -> some View {
-    let currentMonths = (0..<6).reversed().compactMap { offset -> String? in
-      guard let endDate = WorkbenchFormat.day(end),
-        let start = WorkbenchFormat.calendar.date(byAdding: .month, value: -offset, to: endDate)
-      else { return nil }
-      return String(WorkbenchFormat.iso(start).prefix(7))
+  private func occupancyLegend(_ parts: [(title: String, count: Int, tint: Color)]) -> some View {
+    ForEach(parts, id: \.title) { part in
+      HStack(spacing: 4) {
+        Circle().fill(part.tint).frame(width: 6, height: 6).accessibilityHidden(true)
+        Text(part.title).foregroundStyle(.secondary)
+        Text(part.count.formatted()).monospacedDigit().fontWeight(.medium)
+      }.font(.caption).accessibilityElement(children: .combine)
     }
+  }
+
+  private func maintenanceSummary(_ rows: [EstateRecord], loading: Bool) -> some View {
+    let open = rows.filter { !$0.maintenanceCompleted }.sorted {
+      ($0.maintenanceDueDay, $0.entry.name, $0.id.uuidString) < ($1.maintenanceDueDay, $1.entry.name, $1.id.uuidString)
+    }
+    let overdue = open.filter { $0.maintenanceOverdue(at: day) }.count
+    let budgeted = open.compactMap { row in row.entry.number("amount").map { (row.owner, $0 as Decimal?) } }
+    let budget = convertedTotal(budgeted, at: day)
+    let missing = open.count - budgeted.count
+    let budgetDetail = L10n.text("%lld open", open.count)
+      + (missing > 0 ? " · " + L10n.text("%lld without a budget", missing) : "")
+    return WorkbenchColumns(minimumPrimaryWidth: 270, secondaryWidth: 270, equalHeights: true, equalWidths: true) {
+      unitSummaryCard(overdue > 0 ? "Overdue maintenance" : "Next maintenance") {
+        LoadingValueLabel(isLoading: loading, width: 130, height: 18, loadingLabel: L10n.text("Calculating…")) {
+          Text(open.first?.entry.name ?? L10n.text("No open maintenance")).font(.title3.weight(.semibold))
+        }
+        if !loading, let first = open.first {
+          Text(first.owner.name + " · " + L10n.text(overdue > 0 ? "Due since %@" : "Due on %@",
+            WorkbenchFormat.dayLabel(first.maintenanceDueDay)))
+            .font(.caption).foregroundStyle(.secondary)
+          if overdue > 0 {
+            Text(L10n.text("%lld overdue", overdue)).font(.caption.weight(.medium))
+              .foregroundStyle(WorkbenchStyle.negative)
+              .padding(.horizontal, 6).padding(.vertical, 2)
+              .background(WorkbenchStyle.negative.opacity(0.10), in: RoundedRectangle(cornerRadius: 4))
+          }
+        }
+      }
+      unitSummaryCard("Open maintenance budget") {
+        LoadingValueLabel(isLoading: loading && !hidden, width: 130, height: 18, loadingLabel: L10n.text("Calculating…")) {
+          FinancialValue(estateMoney(budget, document.baseCurrency))
+            .font(.system(size: 26, weight: .semibold)).monospacedDigit()
+        }
+        if !loading { Text(budgetDetail).font(.caption).foregroundStyle(.secondary) }
+      }
+    }
+  }
+
+  private func unitSummaryCard<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 7) {
+        Text(L10n.text(title)).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
+        content()
+      }
+      .padding(WorkbenchStyle.panelInset)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+  }
+
+  @ViewBuilder func rentalReport(_ rows: [EstateRecord], loading: Bool) -> some View {
+    let reportMonth = monthOfReport
     let request = recordsRequest
     let cutoff = min(day, end)
     let filtered = !search.isEmpty || status != nil
@@ -259,52 +147,48 @@ extension EstateRecordsPage {
     EstateCalculatedReport(key: request, document: stamp, interval: "Property rent receivables", enabled: !loading,
       calculate: { [document] in
         let visibleIDs = Set(rows.map(\.id))
-        return try Dictionary(uniqueKeysWithValues: currentMonths.map { month in
-          try Task.checkCancellation()
-          return (month, scope.flatMap { property in
-            RealEstateRentPosition.monthly(month, through: cutoff, property: property, in: document)
-              .filter { !filtered || visibleIDs.contains($0.lease.id) }.map { (property, $0) }
-          })
-        })
+        try Task.checkCancellation()
+        return scope.flatMap { property in
+          RealEstateRentPosition.monthly(reportMonth, through: cutoff, property: property, in: document)
+            .filter { !filtered || visibleIDs.contains($0.lease.id) }.map { (property, $0) }
+        }
       }) { phase in
         if let error = phase.error { EstateReportError(message: error) }
-        else { rentalContent(phase.value ?? [:], months: currentMonths, loading: loading || phase.isLoading) }
+        else { rentalContent(phase.value ?? [], loading: loading || phase.isLoading) }
       }
   }
 
-  @ViewBuilder private func rentalContent(_ schedules: [String: [(RealEstateProperty, RealEstateRentPosition)]],
-    months: [String], loading: Bool
+  @ViewBuilder private func rentalContent(_ current: [(RealEstateProperty, RealEstateRentPosition)],
+    loading: Bool
   ) -> some View {
-    let current = schedules[monthOfReport] ?? []
     let schedule = rentalTotals(current, at: end)
-    let assumptions = rentalAssumptions
-    let plannedRent = convertedTotal(assumptions.map { row in
-      (row.owner, row.entry.number("amount").map { $0 + (row.entry.number("parking") ?? 0) })
-    }, at: end)
-    let points = months.flatMap { month -> [EstatePoint] in
-      let totals = rentalTotals(schedules[month] ?? [], at: min(end, month + "-01"))
-      guard totals.due != nil else { return [] }
-      return estatePoints(day: month + "-01", values: [(L10n.text("Scheduled rent"), totals.due),
-        (L10n.text("Received"), totals.paid)])
-    }
+    let label = estateMonthLabel(end) + " " + String(end.prefix(4))
+    let selected = current.first { $0.1.lease.id == selectedID } ?? current.first
     HStack {
-      metric("Scheduled rent", schedule.due, "calendar", monthOfReport, loading: loading)
-      metric("Received", schedule.paid, "wallet.bifold", monthOfReport, loading: loading)
-      metric("Remaining", schedule.open, "clock", monthOfReport, loading: loading)
-      if !assumptions.isEmpty {
-        metric("Planned monthly rent", plannedRent, "key", L10n.text("Base rent and parking"))
-      }
+      metric("Scheduled rent", schedule.due, "calendar", label, loading: loading)
+      metric("Received", schedule.paid, "wallet.bifold", label, loading: loading)
+      metric("Remaining", schedule.open, "clock", label, loading: loading)
     }
-    let accounts = EstateTable(title: L10n.text("Monthly rent receivables"), subtitle: monthOfReport,
-      headers: ["Lease", "Property", "Due date", "Scheduled rent", "Received", "Remaining", "Rent credit"].map { L10n.text($0) },
+    EstateTable(title: L10n.text("Monthly rent receivables"), subtitle: label,
+      headers: ["Lease", "Due date", "Scheduled rent", "Received", "Remaining", "Status"].map { L10n.text($0) },
       rows: current.map { owner, rent in
-        EstateTableRow(id: rent.lease.id, cells: [.init(text: rent.lease.name), .init(text: owner.name),
-          .init(text: WorkbenchFormat.dayLabel(rent.dueOn)), .money(rent.scheduled, currency: owner.currency),
-          .money(rent.received, currency: owner.currency), .money(rent.remaining, currency: owner.currency),
-          .money(rent.credit, currency: owner.currency)])
-      }, financialColumns: [3, 4, 5, 6],
+        let status = if let remaining = rent.remaining {
+          remaining > 0 ? (rent.received ?? 0) > 0 ? "Partially paid" : "Open"
+            : (rent.credit ?? 0) > 0 ? "Rent credit" : "Paid"
+        } else { "Payment unavailable" }
+        return EstateTableRow(id: rent.lease.id, cells: [.init(text: rent.lease.name, label: owner.name),
+          .init(text: WorkbenchFormat.dayLabel(rent.dueOn), sortKey: rent.dueOn),
+          .money(rent.scheduled, currency: owner.currency), .money(rent.received, currency: owner.currency),
+          .money(rent.remaining, currency: owner.currency),
+          .init(text: L10n.text(status), sensitive: true)])
+      }, financialColumns: [2, 3, 4, 5],
+      selection: Binding(get: { selected?.1.lease.id }, set: { selectedID = $0 }),
+      open: { selectedID = $0 },
       actions: { id in
-        if let (owner, rent) = current.first(where: { $0.1.lease.id == id }) {
+        guard let (owner, rent) = current.first(where: { $0.1.lease.id == id }) else {
+          return AnyView(EmptyView())
+        }
+        if !hidden, let remaining = rent.remaining, remaining > 0 {
           return AnyView(Button(L10n.text("Record rent payment")) {
             var values = ["period": monthOfReport]
             if rent.received == 0 {
@@ -315,73 +199,22 @@ extension EstateRecordsPage {
             let draft = RealEstateEntry(kind: .rent, name: RealEstateKind.rent.title, day: min(day, end),
               values: values, relatedID: rent.lease.id)
             open(EstateRecord(owner: owner, entry: draft))
-          }.estateActionStyle().disabled(hidden || (rent.remaining ?? 0) <= 0))
+          }.estateActionStyle())
+        }
+        if !rent.receipts.isEmpty {
+          return AnyView(Button(L10n.text("View payments")) {
+            openRentReceipts(owner, rent.receipts)
+          }.estateActionStyle().disabled(hidden))
         }
         return AnyView(EmptyView())
-      }, loading: loading)
-    WorkbenchColumns(minimumPrimaryWidth: 430, secondaryWidth: 295, equalHeights: true) {
-      EstateTimeChart(title: L10n.text("Rent due and received"),
-        subtitle: L10n.text("Contract amounts include partial months and dated rent changes."),
-        currency: document.baseCurrency, points: points, style: .bars,
-        incomplete: !current.isEmpty && (schedule.due == nil || schedule.paid == nil),
-        loading: loading, loadingLegendItems: 2)
-      reportPanel(L10n.text("Rental overview"), subtitle: monthOfReport) {
-        valueLine("Scheduled rent", schedule.due, document.baseCurrency, loading: loading)
-        valueLine("Received", schedule.paid, document.baseCurrency, loading: loading)
-        let open = current.filter { ($0.1.remaining ?? 0) > 0 && $0.1.dueOn <= min(day, end) }
-        estateValueLine("Open receivables", open.count.formatted(), loading: loading)
-        let active = current.filter { $0.1.lease.effectiveStatus(at: min(day, end)) == .active }
-        estateValueLine("Active leases", active.count.formatted(), loading: loading)
-      }
-    }
-    if !assumptions.isEmpty { rentalPlanPanel(assumptions) }
-    if let owner = scoped.first, scoped.count == 1, owner.usesNativePlanning {
-      projectionReport(owner, horizon: 10) { phase in
-        let annual = phase.value?.years.flatMap { estatePoints(day: $0.end, values: [
-          (L10n.text("Effective rent"), $0.rent), (L10n.text("Operating costs and reserves"), $0.operatingCosts + $0.reserves)
-        ]) } ?? []
-        EstateTimeChart(title: L10n.text("Rent and running costs"),
-          subtitle: L10n.text("Effective rent after vacancy and the owner's share of costs."),
-          currency: owner.currency, points: annual, style: .bars, yearDates: true,
-          loading: phase.isLoading, failure: phase.error, loadingLegendItems: 2)
-      }
-    }
-    accounts
-  }
-
-  private var rentalAssumptions: [EstateRecord] {
-    guard kind == nil && status == nil else { return [] }
-    return scoped.compactMap { owner in
-      guard owner.status == .owned || owner.status == .planning else { return nil }
-      let query = WorkbenchFormat.trimmed(search)
-      let plans = owner.entries.filter { $0.kind == .rentPlan }
-      guard let plan = plans.filter({ $0.day <= end }).max(by: { $0.day < $1.day })
-        ?? plans.min(by: { $0.day < $1.day }),
-        query.isEmpty || owner.name.localizedCaseInsensitiveContains(query) ||
-          plan.name.localizedCaseInsensitiveContains(query)
-      else { return nil }
-      return EstateRecord(owner: owner, entry: plan)
-    }
-  }
-
-  private func rentalPlanPanel(_ rows: [EstateRecord]) -> some View {
-    reportPanel(L10n.text("Rent assumptions")) {
-      ForEach(rows) { row in
-        HStack {
-          VStack(alignment: .leading, spacing: 5) {
-            Text(row.owner.name).font(.subheadline.weight(.semibold))
-            valueLine("Base rent", row.entry.number("amount"), row.owner.currency)
-            valueLine("Parking rent", row.entry.number("parking"), row.owner.currency)
-            let assumptions = row.owner.withNativePlanningInputs.entries.first { $0.id == row.entry.id } ?? row.entry
-            valueLine("Annual recoverable costs", assumptions.number("recoverableAnnual"), row.owner.currency)
-            valueLine("Annual owner costs", assumptions.number("operatingAnnual"), row.owner.currency)
-            valueLine("Annual reserve contributions", assumptions.number("reservesAnnual"), row.owner.currency)
-            LabeledContent(L10n.text("Start date"), value: WorkbenchFormat.dayLabel(row.entry.day))
-          }
-          Spacer()
-          Button(L10n.text("Edit assumptions")) { open(row) }.disabled(hidden)
-          Button(RealEstateKind.lease.addTitle) { createLease(row) }.disabled(hidden)
-        }
+      }, loading: loading, actionWidth: 148)
+    if let (owner, rent) = selected {
+      reportPanel(L10n.text("Scheduled rent breakdown"), subtitle: owner.name + " · " + rent.lease.name) {
+        valueLine("Base rent", rent.baseRent, owner.currency)
+        valueLine("Parking rent", rent.parking, owner.currency)
+        valueLine("Utilities", rent.utilities, owner.currency)
+        Divider()
+        valueLine("Scheduled rent", rent.scheduled, owner.currency)
       }
     }
   }
@@ -414,57 +247,52 @@ extension EstateRecordsPage {
     let properties = scoped
     let report = phase.value?.debt
     let current = report?.current
-    let payments = phase.value?.payments
+    let debtFree = phase.value?.contracts.isEmpty == true && !properties.isEmpty
+      && properties.allSatisfy { $0.debtFree && $0.belongsToHoldings(at: day) }
     return VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      HStack {
-        metric("Loan commitments", report?.commitments, "building.columns", WorkbenchFormat.dayLabel(day), loading: phase.isLoading)
-        metric("Confirmed outstanding debt", current?.total ?? current?.confirmedSubtotal, "chart.line.uptrend.xyaxis",
-          report.map(financingBalanceDetail) ?? L10n.text("Confirmed balances"), loading: phase.isLoading)
-        metric("Remaining credit", report?.remainingCredit, "arrow.down.to.line",
-          L10n.text(report != nil && report?.remainingCredit == nil ? "Commitment or draw history unavailable" : "Based on recorded disbursements"),
-          loading: phase.isLoading)
-      }
-      HStack {
-        metric("Interest paid", payments?.interest, "percent", month, loading: phase.isLoading)
-        metric("Principal paid", payments?.principal, "arrow.left.arrow.right", month, loading: phase.isLoading)
-      }
-      WorkbenchColumns(minimumPrimaryWidth: 335, secondaryWidth: 335, spacing: WorkbenchStyle.pageSpacing,
-        equalHeights: true, equalWidths: true) {
-        financingHistoryChart(phase)
-        if let owner = properties.first, properties.count == 1, owner.entries.contains(where: { $0.kind == .loan }) {
-          projectionReport(owner, horizon: 30) { forecast in
-            financingForecastChart(owner, phase: forecast)
+      if debtFree && !hidden {
+        reportPanel(L10n.text("Debt-free")) {
+          Label(L10n.text("No outstanding loans recorded"), systemImage: "checkmark.circle")
+            .foregroundStyle(.secondary)
+          if objectID != nil {
+            Button(L10n.text("Clear property filter")) { objectID = nil }.estateActionStyle()
           }
-        } else {
-          EstateTimeChart(title: L10n.text("Calculated debt by loan"), subtitle: L10n.text("Forecast at each year end"),
-            currency: document.baseCurrency, points: [], periods: .init(ends: [], selected: nil, select: { _ in }),
-            fillsHeight: true,
-            emptyTitle: L10n.text(properties.count > 1 ? "Select a property for its loan forecast" : "No loan agreements"))
         }
+      } else {
+        HStack {
+          metric("Loan commitments", report?.commitments, "building.columns",
+            report.map { L10n.text("%lld contracts", $0.loans.count) } ?? "", loading: phase.isLoading)
+          metric("Recorded outstanding debt", current?.total ?? current?.confirmedSubtotal, "chart.line.uptrend.xyaxis",
+            report.map(financingBalanceDetail) ?? L10n.text("Confirmed balances"), loading: phase.isLoading)
+          metric("Remaining credit", report?.remainingCredit, "arrow.down.to.line",
+            L10n.text(report != nil && report?.remainingCredit == nil ? "Commitment or draw history unavailable" : "Based on recorded disbursements"),
+            loading: phase.isLoading)
+        }
+        EstateLoanContracts(phase: phase, document: document, report: key, showProperty: objectID == nil,
+          search: $search, selectedID: $selectedLoanID, clearPropertyScope: objectID == nil ? nil : { objectID = nil },
+          open: open, add: add, confirmLoan: confirmLoan, confirmBalance: confirmBalance, requestRemoval: remove,
+          actions: { row in
+            AnyView(HStack(spacing: 8) {
+              Button(L10n.text("Edit")) { open(row) }.estateActionStyle().disabled(hidden)
+                .accessibilityLabel(L10n.text("Edit %@", row.entry.name))
+              rowActions(row, includesEdit: false)
+            })
+          })
+        if let owner = properties.first, properties.count == 1, owner.entries.contains(where: { $0.kind == .loan }) {
+          DisclosureGroup(L10n.text("Loan forecast")) {
+            projectionReport(owner, horizon: 30) { forecast in
+              financingForecastChart(owner, phase: forecast)
+            }.padding(.top, 8)
+          }.padding(.horizontal, WorkbenchStyle.panelInset)
+        }
+        if let report { financingBalanceIssues(report) }
       }
-      EstateLoanContracts(phase: phase, currency: document.baseCurrency, showProperty: properties.count > 1,
-        open: open, add: add, confirmLoan: confirmLoan, confirmBalance: confirmBalance)
-      if let report { financingBalanceIssues(report) }
     }
     .task(id: key) { [document] in
       await financingLoader.load(key, document: key.document, interval: "Financing balances") {
         try EstateFinancingValues(properties: properties, document: document, at: key.day)
       }
     }
-  }
-
-  private func financingHistoryChart(_ phase: EstateReportPhase<EstateFinancingValues>) -> some View {
-    let report = phase.value?.debt
-    let total = L10n.text("Total outstanding debt")
-    let loans = report.map { financingSeries($0.loans.map { ($0.entry, $0.property.name) }, reserving: total) } ?? []
-    let names = loans.map { $0.name } + (loans.count == 1 ? [] : [total])
-    return EstateTimeChart(title: L10n.text("Outstanding debt history"),
-      subtitle: L10n.text("Confirmed balances and capital movements"),
-      currency: document.baseCurrency, points: report.map { financingHistory($0, loans: loans, total: total) } ?? [],
-      style: .step, shortDates: true,
-      incomplete: report.map { $0.current.total == nil && (!$0.loans.isEmpty || !$0.missingLoans.isEmpty) } ?? false,
-      loading: phase.isLoading, failure: phase.error, loadingLegendItems: 3,
-      seriesOrder: names, fillsHeight: true, overlaysHistoryInspection: true)
   }
 
   private func financingBalanceDetail(_ report: RealEstateFinancingReport) -> String {
@@ -512,20 +340,6 @@ extension EstateRecordsPage {
         label = "\(name) (\(suffix))"
       }
       return (loan.id, label)
-    }
-  }
-
-  private func financingHistory(_ report: RealEstateFinancingReport, loans: [(id: UUID, name: String)], total: String)
-    -> [EstatePoint]
-  {
-    var segments: [String: Int] = [:]
-    return report.history.flatMap { point in
-      var values = loans.map { ($0.name, point.byLoan[$0.id]) }
-      if loans.count != 1 { values.append((total, point.total)) }
-      return values.flatMap { label, value in
-        if value == nil { segments[label, default: 0] += 1 }
-        return estatePoints(day: point.day, values: [(label, value)], segment: segments[label, default: 0])
-      }
     }
   }
 
@@ -582,7 +396,7 @@ extension EstateRecordsPage {
         .map(\.day).max()
       let lastBooking = bookings.values.lazy.flatMap { $0.records }.map { $0.entry.day }.max()
       let boundary = [lastScheduled, lastBooking, property.plannedConstructionEnd].compactMap { $0 }.max() ?? day
-      if property.usesNativePlanning {
+      if property.acquisitionDate != nil {
         let year = Int(day.prefix(4)) ?? 0
         let endYear = Int(boundary.prefix(4)) ?? year
         let request = EstateProjectionRequest(report: .init(document: stamp, day: day, propertyID: property.id),
@@ -598,9 +412,15 @@ extension EstateRecordsPage {
         constructionContent(rows, property: property, installments: installments, bookings: bookings,
           boundary: boundary, projection: .loaded(.init(months: [], interestPlan: nil)), loading: loading)
       }
-    } else if !rows.isEmpty {
-      reportPanel(L10n.text("Cumulative drawdowns")) {
-        Text(L10n.text("Choose a project to view its drawdown schedule."))
+    } else {
+      reportPanel(L10n.text("Construction projects")) {
+        if scoped.isEmpty {
+          Text(L10n.text("No construction projects in this selection")).foregroundStyle(.secondary)
+        } else {
+          ForEach(scoped) { project in
+            Button(project.name) { objectID = project.id }.estateActionStyle()
+          }
+        }
       }
     }
   }
@@ -635,10 +455,6 @@ extension EstateRecordsPage {
     let plan = cumulative(planRows, on: dates, title: L10n.text("Planned"), property: property,
       installmentAmounts: installmentAmounts)
     let actual = cumulative(draws, on: dates.filter { $0 <= day }, title: L10n.text("Confirmed"), property: property)
-    let loans = property.entries.filter { $0.kind == .loan }
-    let commitments = loans.compactMap { $0.number("amount") }
-    let commitment = !commitments.isEmpty && commitments.count == loans.count
-      ? commitments.reduce(0, +) : nil
     let conflicts = milestones.filter { row in row.entry.planned &&
       (property.plannedConstructionEnd.map { row.entry.day > $0 } ?? false) }
     let interest = rows.filter { $0.entry.kind == .constructionInterest }
@@ -647,57 +463,131 @@ extension EstateRecordsPage {
     } else {
       L10n.text(pending.isEmpty ? "No confirmed drawdown" : "Disbursements awaiting confirmation")
     }
+    let progress = EstatePurchaseProgress(property: property, document: document, at: day)
+    let outstanding = progress.price.flatMap { price in progress.paid.map { max(0, price - $0) } }
+    if let next = progress.next, !loading {
+      reportPanel(L10n.text("Next installment"), subtitle: next.milestone.name) {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 18) { nextInstallmentDetails(next, property: property) }
+          VStack(alignment: .leading, spacing: 8) { nextInstallmentDetails(next, property: property) }
+        }
+      }
+    }
     HStack {
-      MetricCard(title: L10n.text("Loan commitments"), value: estateMoney(commitment, property.currency),
-        detail: L10n.text("Loan"), symbol: "building.columns")
+      MetricCard(title: L10n.text("Purchase price"), value: estateMoney(progress.price, property.currency),
+        detail: L10n.text("Before closing costs"), symbol: "house", isLoading: loading)
+      MetricCard(title: L10n.text("Paid"), value: estateMoney(progress.paid, property.currency),
+        detail: L10n.text("Confirmed purchase payments"), symbol: "checkmark", featured: true, isLoading: loading)
+      MetricCard(title: L10n.text("Remaining installments"), value: estateMoney(outstanding, property.currency),
+        detail: L10n.text("Purchase price less payments"), symbol: "clock", isLoading: loading)
       MetricCard(title: L10n.text("Confirmed drawdowns"),
         value: estateMoney(actual.incomplete ? nil : actual.points.last?.value, property.currency),
-        detail: drawdownDetail, symbol: "clock", isLoading: loading)
-      countMetric("Construction milestones", milestones.count, "flag", loading: loading)
+        detail: drawdownDetail, symbol: "building.columns", isLoading: loading)
     }
+    constructionSchedule(installments, property: property, fraction: progress.paidFraction,
+      featuredID: progress.next?.id, loading: loading)
     if pending.count == 1, let row = pending.first {
       Button(L10n.text("Confirm disbursement"), systemImage: "checkmark.circle") { confirmDrawdown(row) }
         .estateActionStyle().disabled(hidden)
     }
-    EstateConstructionInstallmentPanel(report: installments, currency: property.currency, loading: loading) { milestone in
-      recordInstallmentPayment(EstateRecord(owner: property, entry: milestone))
-    }.id(property.id)
     let lastMonth = String(boundary.prefix(7))
     let schedule = (projection.value?.months ?? []).filter { String($0.end.prefix(7)) <= lastMonth }
-    EstateConstructionFundingReport(months: EstateConstructionFundingMonth.months(plan: schedule, bookings: bookings),
-      currency: property.currency, loading: loading || projection.isLoading,
-      failure: projection.error, selectedMonth: $constructionMonth, open: open)
-      .id(property.id)
-    let purchasePrice = projection.value?.purchasePrice
-    let reference = purchasePrice.flatMap { amount in
-      amount > 0 ? EstateTimeChart.ReferenceLine(title: L10n.text("Purchase price"), amount: amount) : nil
+    DisclosureGroup(isExpanded: Binding(
+      get: { showConstructionDetails ?? previewsConstructionTable }, set: { showConstructionDetails = $0 }
+    )) {
+      VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
+        EstateConstructionFundingReport(months: EstateConstructionFundingMonth.months(plan: schedule, bookings: bookings),
+          currency: property.currency, loading: loading || projection.isLoading,
+          failure: projection.error, selectedMonth: $constructionMonth, open: open)
+          .id(property.id)
+        let purchasePrice = projection.value?.purchasePrice
+        let reference = purchasePrice.flatMap { amount in
+          amount > 0 ? EstateTimeChart.ReferenceLine(title: L10n.text("Purchase price"), amount: amount) : nil
+        }
+        EstateTimeChart(title: L10n.text("Cumulative drawdowns"),
+          subtitle: L10n.text("Planned milestones and confirmed disbursements"), currency: property.currency,
+          points: plan.points + actual.points, style: .step,
+          incomplete: plan.incomplete || actual.incomplete, loading: loading, loadingLegendItems: 2,
+          referenceLine: reference)
+        reportPanel(L10n.text("Construction interest"), subtitle: L10n.text("Reporting year %@", String(day.prefix(4)))) {
+          constructionInterest(interest, property: property, projection: projection, loading: loading)
+          if let completion = property.plannedConstructionEnd {
+            Divider()
+            LabeledContent(L10n.text("Planned completion"), value: WorkbenchFormat.dayLabel(completion))
+          }
+          Button(L10n.text("Record construction interest"), systemImage: "plus") { add(.constructionInterest, property, nil) }
+            .cockpitProminentButtonStyle().disabled(hidden)
+          if let first = milestones.first(where: { $0.entry.planned }) {
+            Button(L10n.text("Edit payment schedule"), systemImage: "pencil") { open(first) }
+              .estateActionStyle().disabled(hidden)
+          }
+          if !conflicts.isEmpty {
+            Label(L10n.text("A milestone is scheduled after the planned completion date."),
+              systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+            ForEach(conflicts) { row in
+              Button {
+                open(row)
+              } label: {
+                Label(row.entry.name + " · " + WorkbenchFormat.dayLabel(row.entry.day), systemImage: "pencil")
+              }.estateActionStyle().disabled(hidden)
+            }
+          }
+        }
+      }.padding(.top, 8)
+    } label: { Text(L10n.text("Drawdowns and construction interest")) }
+      .padding(.horizontal, WorkbenchStyle.panelInset)
+  }
+
+  @ViewBuilder private func nextInstallmentDetails(_ next: EstateInstallmentProgress, property: RealEstateProperty) -> some View {
+    Text(WorkbenchFormat.dayLabel(next.milestone.day)).foregroundStyle(.secondary)
+    FinancialValue(estateMoney(next.amounts.outstandingPayment, property.currency))
+      .font(.headline).monospacedDigit()
+    Button(L10n.text("Record payment"), systemImage: "plus") {
+      recordInstallmentPayment(EstateRecord(owner: property, entry: next.milestone))
+    }.cockpitProminentButtonStyle().fixedSize().disabled(hidden)
+  }
+
+  @ViewBuilder private func constructionSchedule(_ installments: EstateConstructionInstallments?,
+    property: RealEstateProperty, fraction: Decimal?, featuredID: UUID?, loading: Bool
+  ) -> some View {
+    let rows = installments?.rows ?? []
+    let next = rows.first { ($0.amounts.outstandingPayment ?? 0) > 0 }
+    let current = rows.first { $0.id == selectedInstallmentID } ?? next ?? rows.first
+    let settlement = Binding(get: { current?.id }, set: { selectedInstallmentID = $0 })
+    let currency = property.currency
+    if let fraction {
+      reportPanel(L10n.text("Purchase price paid")) {
+        FinancialContent(minHeight: 32) {
+          let share = NSDecimalNumber(decimal: fraction).doubleValue
+          ProgressView(value: min(1, max(0, share))) {
+            Text(WorkbenchFormat.percent(share * 100, fractionDigits: 0...1))
+          }.tint(WorkbenchStyle.teal)
+            .accessibilityLabel(L10n.text("Purchase price paid"))
+        }
+      }
     }
-    EstateTimeChart(title: L10n.text("Cumulative drawdowns"),
-      subtitle: L10n.text("Planned milestones and confirmed disbursements"), currency: property.currency,
-      points: plan.points + actual.points, style: .step,
-      incomplete: plan.incomplete || actual.incomplete, loading: loading, loadingLegendItems: 2,
-      referenceLine: reference)
-    reportPanel(L10n.text("Construction interest"), subtitle: L10n.text("Reporting year %@", String(day.prefix(4)))) {
-      constructionInterest(interest, property: property, projection: projection, loading: loading)
-      if let completion = property.plannedConstructionEnd {
-        Divider()
-        LabeledContent(L10n.text("Planned completion"), value: WorkbenchFormat.dayLabel(completion))
-      }
-      Button(L10n.text("Record construction interest"), systemImage: "plus") { add(.constructionInterest, property, nil) }
-        .cockpitProminentButtonStyle().disabled(hidden)
-      if let first = milestones.first(where: { $0.entry.planned }) {
-        Button(L10n.text("Edit payment schedule"), systemImage: "pencil") { open(first) }
-          .estateActionStyle().disabled(hidden)
-      }
-      if !conflicts.isEmpty {
-        Label(L10n.text("A milestone is scheduled after the planned completion date."),
-          systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
-        ForEach(conflicts) { row in
-          Button {
-            open(row)
-          } label: {
-            Label(row.entry.name + " · " + WorkbenchFormat.dayLabel(row.entry.day), systemImage: "pencil")
-          }.estateActionStyle().disabled(hidden)
+    EstateTable(title: L10n.text("Construction milestones"),
+      headers: ["Milestone", "Due date", "Installment", "Paid", "Remaining", "Status"].map { L10n.text($0) },
+      rows: rows.map { row in
+        EstateTableRow(id: row.id, cells: [
+          .init(text: row.milestone.name), .init(text: WorkbenchFormat.dayLabel(row.milestone.day), sortKey: row.milestone.day),
+          .money(row.amounts.expected, currency: currency), .money(row.amounts.paid, currency: currency),
+          .money(row.amounts.outstandingPayment, currency: currency),
+          .init(text: row.paymentStatus.title, sensitive: true, pill: row.paymentStatus == .paid)
+        ])
+      }, financialColumns: [2, 3, 4, 5], selection: settlement, open: { selectedInstallmentID = $0 }, loading: loading)
+    if let current {
+      reportPanel(current.milestone.name, subtitle: WorkbenchFormat.dayLabel(current.milestone.day)) {
+        LabeledContent(L10n.text("Status")) { FinancialValue(current.paymentStatus.title) }
+        valueLine("Remaining", current.amounts.outstandingPayment, currency)
+        valueLine("Linked drawdown", current.amounts.disbursed, currency)
+        HStack {
+          if (current.amounts.outstandingPayment ?? 0) > 0, current.id != featuredID {
+            Button(L10n.text("Record payment")) { recordInstallmentPayment(EstateRecord(owner: property, entry: current.milestone)) }
+              .estateActionStyle().disabled(hidden)
+          }
+          Button(L10n.text("Edit")) { open(EstateRecord(owner: property, entry: current.milestone)) }
+            .estateActionStyle().disabled(hidden)
         }
       }
     }
@@ -709,7 +599,7 @@ extension EstateRecordsPage {
     let year = String(day.prefix(4))
     let planned = rows.filter { $0.entry.planned && $0.entry.day.hasPrefix(year) }
     let actual = rows.filter { !$0.entry.planned && $0.entry.day.hasPrefix(year) && $0.entry.day <= day }
-    let usesProjection = property.usesNativePlanning && status != "confirmed" && search.isEmpty && kind == nil
+    let usesProjection = property.acquisitionDate != nil && status != "confirmed" && search.isEmpty && kind == nil
     return EstateConstructionInterestSummary(planned: planned, actual: actual, document: document, currency: property.currency,
       day: day, usesProjection: usesProjection, forecast: projection.value?.interestPlan, loading: loading,
       forecastLoading: usesProjection && projection.isLoading, open: open)
@@ -743,90 +633,6 @@ extension EstateRecordsPage {
     return result
   }
 
-  func valuationsReport(_ rows: [EstateRecord], loading: Bool) -> some View {
-    let request = recordsRequest
-    let phase = valuationLoader.phase(for: request)
-    let properties = scoped
-    let planned = scoped.count == 1 ? rows.filter { $0.entry.planned } : []
-    let expected = planned.flatMap { row in
-      let amount = convertedTotal([(row.owner, row.entry.number("amount").map { $0 * row.owner.fraction })], at: row.entry.day)
-      return estatePoints(day: row.entry.day, values: [(L10n.text("Planned valuation"), amount)])
-    }
-    let history = phase.value.map { estateHistoryPoints($0, valueOnly: true) } ?? []
-    return VStack(alignment: .leading, spacing: 10) {
-      if let property = scoped.count == 1 ? scoped.first : nil,
-        let latest = property.confirmed(.valuation, through: end).last {
-        reportPanel(L10n.text("Latest confirmed valuation"), subtitle: WorkbenchFormat.dayLabel(latest.day)) {
-          valueLine("Full market value", latest.number("amount"), property.currency)
-          Text(latest.values["source"] ?? latest.name).font(.caption).foregroundStyle(.secondary)
-          Button(L10n.text("Edit valuation")) { open(EstateRecord(owner: property, entry: latest)) }
-            .estateActionStyle().disabled(hidden)
-        }
-      }
-      EstateTimeChart(title: L10n.text("Market value history"), subtitle: reportInterval,
-      currency: document.baseCurrency, points: history + expected,
-      style: .step, loading: loading || phase.isLoading, failure: phase.error)
-    }
-      .task(id: loading ? nil : request) { [document] in
-        guard !loading else { return }
-        await valuationLoader.load(request, document: request.report.document, interval: "Valuation history") {
-          var input = document
-          let start = request.report.from == "0001-01-01" ? nil : request.report.from
-          let ids = Set(rows.filter { !$0.entry.planned }.map(\.id))
-          input.realEstate = properties.map { property in
-            guard !request.query.isEmpty || request.status != nil else { return property }
-            var copy = property
-            copy.entries.removeAll { $0.kind == .valuation && !ids.contains($0.id) }
-            return copy
-          }
-          return try RealEstateHoldingsHistory(document: input, through: request.end, from: start, valueOnly: true)
-        }
-      }
-  }
-
-  func documentSection(_ rows: [EstateRecord], loading: Bool) -> some View {
-    let table = EstateTable(title: L10n.text("Documents"),
-      subtitle: L10n.text("Local documents must be copied separately when restoring on another Mac."),
-      headers: ["File", "Property", "Category", "Date", "Related record", "Status"].map { L10n.text($0) },
-      rows: rows.map { row in
-        EstateTableRow(id: row.id, cells: [.init(text: fileTitle(row.entry) ?? row.entry.name, sensitive: true),
-          .init(text: row.owner.name), .init(text: row.entry.values["category"] ?? "—"),
-          .init(text: WorkbenchFormat.dayLabel(row.entry.day), sortKey: row.entry.day),
-          .init(text: row.reference("recordID")?.name ?? "—"),
-          .init(text: L10n.text(hidden || documentAvailable(row) ? "Local link" : "File missing"),
-            pill: hidden || documentAvailable(row))],
-          icon: "doc")
-      }, financialColumns: [0], selection: $selectedID, actions: { id in
-        guard let row = rows.first(where: { $0.id == id }) else { return AnyView(EmptyView()) }
-        return AnyView(rowActions(row))
-      }, loading: loading)
-    if let selected = rows.first(where: { $0.id == selectedID }) {
-      return AnyView(WorkbenchColumns(minimumPrimaryWidth: 565, secondaryWidth: 274) {
-        table
-        InspectorPanel(scrolls: false, actionTitle: L10n.text("Edit"), action: { open(selected) }, actionEnabled: !hidden) {
-          PanelTitle(L10n.text("Selected document"), selected.owner.name)
-          FinancialContent(minHeight: 100) {
-            Text(fileTitle(selected.entry) ?? selected.entry.name).font(.headline)
-            if let record = selected.reference("recordID") {
-              LabeledContent(L10n.text("Related record"), value: record.name)
-            }
-            if let path = selected.entry.values["file"], documentAvailable(selected) {
-              Button(L10n.text("Open File")) { openFile(path) }.estateActionStyle()
-            } else {
-              Button(L10n.text("Relink file…")) { open(selected) }.estateActionStyle()
-            }
-          }
-        }
-      })
-    }
-    return AnyView(table)
-  }
-
-  private func documentAvailable(_ row: EstateRecord) -> Bool {
-    guard !hidden, let path = row.entry.values["file"] else { return false }
-    return FileManager.default.isReadableFile(atPath: path)
-  }
-
   private func estateDocument(_ properties: [RealEstateProperty]) -> PortfolioDocument {
     var source = document
     source.realEstate = properties
@@ -838,10 +644,6 @@ extension EstateRecordsPage {
       detail: detail, symbol: icon, isLoading: loading)
   }
 
-  private func countMetric(_ label: String, _ count: Int, _ icon: String, loading: Bool = false) -> some View {
-    MetricCard(title: L10n.text(label), value: count.formatted(), detail: WorkbenchFormat.dayLabel(day),
-      symbol: icon, masksValue: false, isLoading: loading)
-  }
 }
 
 @MainActor func valueLine(_ title: String, _ value: Decimal?, _ currency: String, loading: Bool = false) -> some View {

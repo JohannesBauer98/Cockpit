@@ -20,7 +20,8 @@ import PortfolioCore
     } catch {
       throw EstateInputError(L10n.text("Review the linked purchase payment before changing this disbursement."))
     }
-    for entry in property.entries {
+    // Legacy file links remain in backups and no longer govern changes to active records.
+    for entry in property.entries where entry.kind != .document {
       if let relatedID = entry.relatedID,
         !property.entries.contains(where: { $0.id == relatedID && $0.kind == entry.kind.relationKind }) {
         throw EstateInputError(L10n.text("A related property record is missing."))
@@ -63,25 +64,8 @@ import PortfolioCore
         throw EstateInputError(L10n.text("Planned completion must follow the purchase date."))
       }
     }
-    for key in ["vacancy", "buildingShare", "rate", "depreciationRate"] {
-      if let value = entry.number(key), [.rentPlan, .tax, .loan, .refinance, .acquisition].contains(entry.kind), value > 100 {
-        throw EstateInputError(L10n.text("Percentages must be between 0 and 100."))
-      }
-    }
-    if entry.kind == .scenario {
-      if ["saleCostRate", "refinanceRate", "financeRate", "reinvestRate"]
-        .contains(where: { (entry.number($0) ?? 0) > 100 }) {
-        throw EstateInputError(L10n.text("Percentages must be between 0 and 100."))
-      }
-      if let years = entry.number("holdingYears") {
-        guard let purchase = property.acquisitionDate.flatMap(WorkbenchFormat.day),
-          (1...80).contains(years), years == Decimal(NSDecimalNumber(decimal: years).intValue),
-          let sale = WorkbenchFormat.calendar.date(byAdding: .year,
-            value: NSDecimalNumber(decimal: years).intValue, to: purchase) else {
-          throw EstateInputError(L10n.text("Enter a purchase date and a holding period of 1 to 80 whole years."))
-        }
-        entry.day = WorkbenchFormat.iso(sale)
-      }
+    if [.loan, .refinance].contains(entry.kind), let rate = entry.number("rate"), rate > 100 {
+      throw EstateInputError(L10n.text("Percentages must be between 0 and 100."))
     }
     if entry.kind == .milestone {
       guard (entry.number("rate") ?? 0) <= 100,
@@ -89,41 +73,11 @@ import PortfolioCore
         throw EstateInputError(L10n.text("Enter an amount or a share from 0 to 100 percent."))
       }
     }
-    if entry.kind == .tax, let preset = entry.workbookDepreciation {
-      preset.apply(to: &entry)
-    }
-    if entry.kind == .tax && entry.values["taxReviewed"] == "yes" {
-      guard let month = entry.number("taxMonth"), (1...12).contains(month),
-        month == Decimal(NSDecimalNumber(decimal: month).intValue),
-        entry.number("rate") != nil, entry.number("depreciationBasis") != nil,
-        entry.number("depreciationRate") != nil, entry.values["depreciationStart"] != nil,
-        entry.workbookDepreciation != nil || ["linear", "declining"].contains(entry.values["depreciationMode"] ?? ""),
-        (entry.number("parkingBasis") == nil) == (entry.number("parkingAfARate") == nil),
-        ["specialBasis", "specialRate", "specialYears"].allSatisfy({ entry.values[$0] != nil }) ||
-          ["specialBasis", "specialRate", "specialYears"].allSatisfy({ entry.values[$0] == nil }),
-        (entry.number("parkingAfARate") ?? 0) <= 100, (entry.number("specialRate") ?? 0) <= 100,
-        (entry.number("specialBasis") ?? 0) <= (entry.number("depreciationBasis") ?? 0),
-        (entry.number("specialYears") ?? 0) <= 80,
-        entry.number("specialYears").map({ years in
-          years >= 1 && years == Decimal(NSDecimalNumber(decimal: years).intValue)
-        }) ?? true
-      else { throw EstateInputError(L10n.text("Complete the calculation and payment assumptions before confirming taxes.")) }
-    }
     if entry.kind == .taxPayment {
       guard !entry.planned, let year = entry.number("taxYear"), (1...9999).contains(year),
         year == Decimal(NSDecimalNumber(decimal: year).intValue),
         ["payment", "refund"].contains(entry.values["direction"] ?? "")
       else { throw EstateInputError(L10n.text("Enter a whole tax year and select payment or refund.")) }
-    }
-    if entry.kind == .annualPlan, let previous = property.entries.first(where: { $0.id == entry.id }) {
-      if entry.number("balance") != previous.number("balance") {
-        let source: EstateWorkbookDebtSource = entry.number("balance") == nil ? .unresolved : .manual
-        entry.values["balanceSource"] = source.rawValue
-      }
-      for (value, source) in [("amount", "cashFlowSource"), ("beforeTaxForecast", "beforeTaxSource")]
-        where entry.number(value) != previous.number(value) {
-        entry.values[source] = entry.number(value) == nil ? nil : "manual"
-      }
     }
     if let end = entry.values["until"], end < entry.day {
       throw EstateInputError(L10n.text("The end date must be on or after the start date."))
@@ -154,8 +108,7 @@ import PortfolioCore
       throw EstateInputError(L10n.text("The disbursement date must be on or after the loan start date."))
     }
     if entry.kind == .expense,
-      max((entry.number("eligible") ?? 0) + (entry.number("reserve") ?? 0),
-        entry.number("deductible") ?? 0) > (entry.number("amount") ?? 0) {
+      (entry.number("eligible") ?? 0) + (entry.number("reserve") ?? 0) > (entry.number("amount") ?? 0) {
       throw EstateInputError(L10n.text("The cost portions exceed the payment amount."))
     }
     if let day = entry.number("dueDay"), day < 1 || day > 31 || day != Decimal(NSDecimalNumber(decimal: day).intValue) {
@@ -225,11 +178,8 @@ package enum RealEstateExample {
     let actual = RealEstateSourceSheet(id: "Jahres-Cashflow-Ist", rows: [
       .init(id: 3, cells: ["C3": "2028"]), .init(id: 7, cells: ["C7": "12000"])
     ])
-    let formulas = Dictionary(uniqueKeysWithValues: ["C", "D", "E"].map { column in
-      (column + "36", "IFERROR(INDEX(Finanzierungsplan!$P$5:$P$7,\(column)$3-YEAR(Eingaben!$C$7)+1),0)")
-    })
     return try RealEstateWorkbook.map(sheets: [inputs, financing, cashFlow, rent, actual],
-      filename: "Example property.xlsx", debtFormulas: formulas)
+      filename: "Example property.xlsx")
   }
 
   package static func add(to document: inout PortfolioDocument) {
@@ -261,12 +211,6 @@ package enum RealEstateExample {
     ])
     let plan = RealEstateProperty(name: "Example new build", category: "Apartment", status: .planning, entries: [
       e(.unit, "Apartment 1", "2027-09-01", ["area": "64", "rooms": "2.5"], plan: true),
-      e(.rentPlan, "Rent assumptions", "2027-09-01", ["amount": "800", "parking": "150", "vacancy": "2"], plan: true),
-      e(.annualPlan, "2027 forecast", "2027-12-31", ["amount": "-1222.95", "rent": "3724"], plan: true),
-      e(.annualPlan, "2028 forecast", "2028-12-31", ["amount": "3786.32", "rent": "11339.58", "value": "430000",
-        "balance": "415729.80", "cashFlowBasis": "afterTaxes", "principalBasis": "included",
-        "beforeTaxForecast": "-11409.42"], plan: true),
-      e(.annualPlan, "2036 forecast", "2036-12-31", ["value": "430000", "balance": "322320.77"], plan: true),
       e(.milestone, "Groundwork", "2026-11-01", ["amount": "107500", "rate": "25"], plan: true),
       e(.milestone, "Shell and roof", "2027-04-01", ["amount": "120400", "rate": "28"], plan: true),
       e(.milestone, "Interior finishing", "2027-12-01", ["amount": "79550", "rate": "18.5"], plan: true),
@@ -278,3 +222,47 @@ package enum RealEstateExample {
   }
 }
 
+extension RealEstateProperty {
+  mutating func applyRecord(_ draft: RealEstateEntry) {
+    var row = draft
+    if row.kind == .acquisition {
+      constructionCompletionDay = row.values.removeValue(forKey: "completion")
+    }
+    if let i = entries.firstIndex(where: { $0.id == row.id }) { entries[i] = row }
+    else { entries.append(row) }
+  }
+}
+
+struct EstateSetupSchedule {
+  let price: Decimal?
+  let milestones: [RealEstateEntry]
+  let scheduled: Decimal?
+  let share: Decimal?
+  private let knownSharesExceedPrice: Bool
+  var exceedsPrice: Bool {
+    if let price, let scheduled { return scheduled - price > 0.05 }
+    return knownSharesExceedPrice
+  }
+  var complete: Bool {
+    if let price, price > 0, let scheduled { return abs(price - scheduled) <= 0.05 }
+    return share == 100
+  }
+
+  init(property: RealEstateProperty, day: String, milestones: [RealEstateEntry]? = nil) {
+    let purchase = property.confirmed(.acquisition, through: day).last ??
+      property.entries.filter { $0.kind == .acquisition && $0.planned }.min { $0.day < $1.day }
+    let base = purchase?.number("amount")
+    price = base
+    let rows = RealEstateEntry.planningMilestones(in: milestones ?? property.entries).sorted { ($0.day, $0.name) < ($1.day, $1.name) }
+    self.milestones = rows
+    let amounts = rows.compactMap { $0.installmentAmount(purchasePrice: base) }
+    let total = amounts.count == rows.count ? amounts.reduce(0, +) : nil
+    scheduled = total
+    let rates = rows.compactMap { $0.number("rate") }
+    let rateTotal = rates.reduce(0, +)
+    let hasFixedInstallment = rows.contains { $0.number("rate") == nil && ($0.number("amount") ?? 0) > 0 }
+    knownSharesExceedPrice = rateTotal > 100 || (rateTotal == 100 && hasFixedInstallment)
+    if let total, let base, base > 0 { share = total / base * 100 }
+    else { share = rates.count == rows.count ? rateTotal : nil }
+  }
+}
