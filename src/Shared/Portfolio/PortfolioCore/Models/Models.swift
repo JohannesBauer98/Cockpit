@@ -287,12 +287,15 @@ public struct InvestmentPlan: Codable, Sendable, Equatable, Identifiable {
   public var taxes: String
   public var type: String?
   public var transactionIds: [String]
+  /// Nominal months of individually booked occurrences, keyed by the linked transaction ID.
+  public var manuallyBookedMonths: [String: String]?
   public var sourcePath: String?
   public init(
     id: String, name: String, note: String? = nil, securityId: String? = nil,
     portfolioId: String? = nil, accountId: String? = nil, autoGenerate: Bool = false, start: String,
     interval: Int = 1, amount: String, fees: String = "0", taxes: String = "0", type: String? = nil,
-    transactionIds: [String] = [], sourcePath: String? = nil
+    transactionIds: [String] = [], manuallyBookedMonths: [String: String]? = nil,
+    sourcePath: String? = nil
   ) {
     self.id = id
     self.name = name
@@ -308,6 +311,7 @@ public struct InvestmentPlan: Codable, Sendable, Equatable, Identifiable {
     self.taxes = taxes
     self.type = type
     self.transactionIds = transactionIds
+    self.manuallyBookedMonths = manuallyBookedMonths
     self.sourcePath = sourcePath
   }
 }

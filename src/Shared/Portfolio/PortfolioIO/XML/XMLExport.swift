@@ -114,10 +114,20 @@ func preflightChartProfileXML(_ document: PortfolioDocument, original: Portfolio
     if document.chartProfiles != original.chartProfiles { _ = try graph.emit() }
 }
 
+package struct PlanScheduleXMLExportError: LocalizedError {
+    package let planName: String
+    package var errorDescription: String? {
+        "PP XML cannot preserve the open and booked months of \(planName). Save a Cockpit backup instead."
+    }
+}
+
 /// Updates the original graph and writes references in XStream reading order.
 public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     guard document.realEstate?.isEmpty != false else {
         throw PortfolioIOError.invalid("PP XML cannot preserve real estate data. Save a Cockpit backup instead.")
+    }
+    for plan in document.plans where try !canExportPlanSchedule(plan, in: document) {
+        throw PlanScheduleXMLExportError(planName: plan.name)
     }
     return try exportPortfolioXML(document, includingGroups: true, allowingSharedAccountPortfolioIDs: false)
 }

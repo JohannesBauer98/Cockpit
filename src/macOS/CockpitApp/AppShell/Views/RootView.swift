@@ -69,6 +69,7 @@ struct RootView: View {
   private let screenshotDashboardLibrary: Bool
   private let screenshotTradeSelection: Bool
   private let screenshotPlanPreviewThrough: Date?
+  private let screenshotPlanMonthSheet: Bool
   private let screenshotInspectorSelection: String?
   private let screenshotAdditionalSecuritySelection: String?
   private let screenshotQuotePeriod: ReportPeriod
@@ -99,6 +100,7 @@ struct RootView: View {
     screenshotBookingDateRange: ClosedRange<Date>? = nil,
     screenshotDashboardChartSettings: Bool = false, screenshotDashboardLibrary: Bool = false,
     screenshotTradeSelection: Bool = false, screenshotPlanPreviewThrough: Date? = nil,
+    screenshotPlanMonthSheet: Bool = false,
     screenshotBookingScope: BookingJournalScope = .all, screenshotConversionDate: Date? = nil,
     screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil,
     screenshotEstateSection: RealEstateSection? = nil, initialWorkspace: SidebarWorkspace = .combined,
@@ -121,6 +123,7 @@ struct RootView: View {
     self.screenshotDashboardLibrary = screenshotDashboardLibrary
     self.screenshotTradeSelection = screenshotTradeSelection
     self.screenshotPlanPreviewThrough = screenshotPlanPreviewThrough
+    self.screenshotPlanMonthSheet = screenshotPlanMonthSheet
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     self.previewWritePhase = previewWritePhase
@@ -719,7 +722,7 @@ struct RootView: View {
     case .plans:
       PlansPage(
         model: model, initialSelection: screenshotInspectorSelection,
-        initialPreviewThrough: screenshotPlanPreviewThrough)
+        initialPreviewThrough: screenshotPlanPreviewThrough, showsMonthSheet: screenshotPlanMonthSheet)
     case .dashboards:
       DashboardsPage(model: model, onSecurity: openSecurity,
         startsEditingChart: screenshotDashboardChartSettings, startsInLibrary: screenshotDashboardLibrary)
