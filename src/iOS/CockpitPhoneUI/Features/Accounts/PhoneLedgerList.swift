@@ -27,6 +27,12 @@ struct PhoneLedgerList: View {
       : evaluation.flatMap { $0.key == key ? $0.result : nil }
     let report = try? result?.get()
     Group {
+      PhoneAction(title: L10n.text("Record Transaction"), symbol: "plus") {
+        push(.editBooking(nil))
+      }
+      .disabled(AssetVisibility.active.accounts(in: model.document).isEmpty
+        && AssetVisibility.active.portfolios(in: model.document).isEmpty)
+      .accessibilityIdentifier("phone.ledger.record-transaction")
       if case .failure(let error)? = result {
         DataWarnings(title: L10n.text("Valuation Notes"), messages: [error.localizedDescription])
       }
@@ -73,10 +79,11 @@ struct PhoneLedgerList: View {
         if let report, report.portfolioTotal == nil, !model.document.portfolios.isEmpty {
           notice(L10n.text("Quotes or exchange rates for the total balance are missing on the valuation date."))
         }
-        PhoneAction(title: L10n.text("Add securities account"), symbol: "plus", prominent: false) {
+        PhoneAction(title: L10n.text("Add portfolio"), symbol: "plus", prominent: false) {
           push(.editEntity(.portfolio, nil))
-        }
+        }.accessibilityIdentifier("phone.ledger.add-portfolio")
       }
+      PhoneRecentLedgerBookings(push: push)
     }.task(id: key) {
       guard !model.isPreview else { return }
       let document = model.document

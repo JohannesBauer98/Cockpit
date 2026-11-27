@@ -347,6 +347,7 @@ struct PhoneBookingRows: View {
   var selection: Binding<Set<String>>? = nil
   var groupByMonth = false
   var showsTypeFirst = false
+  var recentScope: BookingJournalScope?
   @State private var limit = 40
 
   private struct Month: Identifiable {
@@ -388,7 +389,9 @@ struct PhoneBookingRows: View {
   }
 
   private func rowCard(_ rows: [PortfolioCore.Transaction]) -> some View {
-    PhoneCard {
+    let owners = recentScope == .all ? LedgerOwnerNames(model.document) : nil
+    let typeFirst = showsTypeFirst || recentScope != nil
+    return PhoneCard {
       ForEach(rows) { row in
         let selected = selection?.wrappedValue.contains(row.id) == true
         Button {
@@ -399,8 +402,11 @@ struct PhoneBookingRows: View {
           let type = bookingLabel(row.type)
           let security = model.security(row.securityId)?.name
           let day = WorkbenchFormat.dayLabel(row.date)
-          PhoneRow(title: showsTypeFirst ? type : security ?? type,
-            detail: showsTypeFirst || security == nil ? day : "\(day) · \(type)",
+          let detail = recentScope != nil ? security : security.flatMap { _ in typeFirst ? nil : type }
+          let context = [day, detail, owners?[row]]
+            .compactMap { $0 }.joined(separator: " · ")
+          PhoneRow(title: typeFirst ? type : security ?? type,
+            detail: context,
             symbol: selection != nil ? (selected ? "checkmark.circle.fill" : "circle")
               : (row.ownerType == "portfolio" ? "chart.line.uptrend.xyaxis" : "banknote"),
             value: WorkbenchFormat.money(row.amount, row.currency), next: selection == nil)

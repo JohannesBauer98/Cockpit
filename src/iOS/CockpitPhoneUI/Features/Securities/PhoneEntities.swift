@@ -108,14 +108,32 @@ struct PhoneEntityDetail: View {
     if let owner = target.resolve(in: model.document) {
       switch owner {
       case .account(let row):
-        summary(row.name, subtitle: row.currency, kind: .account, id: row.id)
+        ledgerHeading(row.name, subtitle: row.currency, kind: .account, id: row.id, target: target,
+          inactive: row.retired == true)
         ledgerActions(target, note: row.note, inactive: row.retired == true)
       case .portfolio(let row):
-        summary(row.name, subtitle: nil, kind: .portfolio, id: row.id)
+        ledgerHeading(row.name, subtitle: nil, kind: .portfolio, id: row.id, target: target,
+          inactive: row.retired == true)
         ledgerActions(target, note: row.note, inactive: row.retired == true)
       }
       PhoneLedgerReport(owner: owner, push: push)
     } else { missing }
+  }
+
+  private func ledgerHeading(
+    _ name: String, subtitle: String?, kind: PhoneEntity, id: String, target: LedgerDetailTarget, inactive: Bool
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      PhoneCard { PhoneRow(title: name, detail: subtitle, symbol: kind.icon) }
+      if !inactive {
+        PhoneAction(title: L10n.text("Record Transaction"), symbol: "plus") {
+          push(.newLedgerBooking(target))
+        }.accessibilityIdentifier("phone.ledger.record-transaction")
+      }
+      PhoneAction(title: L10n.text("Edit details"), symbol: "pencil", prominent: false) {
+        push(.editEntity(kind, id))
+      }.accessibilityIdentifier("phone.ledger.edit-details")
+    }
   }
 
   @ViewBuilder private func ledgerActions(_ target: LedgerDetailTarget, note: String?, inactive: Bool) -> some View {
@@ -131,9 +149,6 @@ struct PhoneEntityDetail: View {
         }
       }
     }
-    PhoneAction(title: L10n.text("Open transactions"), symbol: "list.bullet.rectangle", prominent: false) {
-      push(.journal(.owner(target)))
-    }.accessibilityIdentifier("phone.ledger.open-transactions")
   }
 
   private func ledgerImportActions(_ target: LedgerDetailTarget) -> some View {
@@ -222,13 +237,14 @@ struct PhoneEntityDetail: View {
         detail: L10n.text(row.interval > 100 ? "Weeks" : "Months"))
       PhoneRow(title: L10n.text("Automatic execution"), value: row.autoGenerate ? L10n.text("On") : L10n.text("Off"), sensitive: false)
     }
-    PhoneAction(title: L10n.text("Generate plan transactions"), symbol: "calendar.badge.plus", prominent: false) {
+    if (1..<100).contains(row.interval) { PhonePlanMonthAction(plan: row).id(row.id) }
+    PhoneAction(title: L10n.text("Generate plan transactions"), symbol: "calendar", prominent: false) {
       push(.planRun(row.id))
     }
     PhoneSection(L10n.text("Scheduled dates")) {
       let until = Calendar.current.date(byAdding: .month, value: 3, to: model.valuationDate) ?? model.valuationDate
       if let dates = try? schedulePlan(row, transactions: model.document.transactions,
-          until: WorkbenchFormat.iso(until), calendar: security?.calendar ?? "default"), !dates.isEmpty {
+          until: WorkbenchFormat.iso(until), calendar: investmentPlanCalendar(row, in: model.document)), !dates.isEmpty {
         PhoneCard {
           ForEach(dates.suffix(12), id: \.self) { day in
             PhoneRow(title: WorkbenchFormat.dayLabel(day), symbol: "calendar")
@@ -391,7 +407,14 @@ struct PhoneEntityEditor: View {
       PhoneCard {
         PhoneField(label: L10n.text("Name"), value: $name).padding(13)
         if kind == .security || kind == .account {
-          PhoneField(label: L10n.text("Currency"), value: $currency).padding(13)
+          let currencyLocked = kind == .account && ledgerAccountCurrencyIsLocked(id, in: model.document)
+          VStack(alignment: .leading, spacing: 5) {
+            PhoneField(label: L10n.text("Currency"), value: $currency).disabled(currencyLocked)
+            if currencyLocked {
+              Text(L10n.text("The account currency is fixed once transactions exist."))
+                .font(.caption).foregroundStyle(.secondary)
+            }
+          }.padding(13)
         }
         if kind == .security {
           PhoneField(label: "ISIN", value: $isin).padding(13)

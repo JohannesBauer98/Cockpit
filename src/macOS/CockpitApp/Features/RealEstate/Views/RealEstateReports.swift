@@ -338,111 +338,20 @@ package struct EstateCombinedOverview: View {
       ?? L10n.text("Through %@", WorkbenchFormat.dayLabel(request.through))
   }
 
-  private struct AssetLine: Identifiable {
-    let id: String
-    let name: String
-    let amount: Decimal?
-    var children: [AssetLine] = []
-  }
-
-  private let compositionChartHeight: CGFloat = 244
-  private let compositionLegendWidth: CGFloat = 286
+  private typealias AssetLine = EstateAssetComposition.Line
 
   private func composition(_ wealth: CombinedWealth?, allocation: TaxonomyAllocation?, loading: Bool) -> some View {
-    return reportPanel(L10n.text("Asset composition")) {
+    reportPanel(L10n.text("Asset composition")) {
       if !document.taxonomies.isEmpty { classificationPicker }
-      FinancialContent(minHeight: compositionChartHeight) {
-        if loading {
-          AllocationRingLayout(minimumLegendWidth: compositionLegendWidth) {
-            LoadingChartRing(height: compositionChartHeight)
-          } legend: {
-            VStack(spacing: 12) {
-              ForEach(0..<3) { _ in
-                HStack {
-                  LoadingBar(width: 90, height: 8)
-                  Spacer()
-                  LoadingBar(width: 70, height: 8)
-                  LoadingBar(width: 45, height: 8)
-                }
-              }
-            }
-          }
-          .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
-        } else if let wealth {
-          VStack(alignment: .leading, spacing: 8) {
-            compositionRows(wealth, allocation: allocation)
-          }
-        } else {
-          Text(L10n.text("The portfolio valuation is unavailable.")).foregroundStyle(.secondary)
-            .frame(minHeight: compositionChartHeight)
-        }
-      }
+      EstateAssetComposition(lines: wealth.map { compositionItems($0, allocation: allocation) },
+        grossAssets: wealth?.grossAssets, currency: currency, loading: loading)
+        .id(taxonomyID)
       Button(L10n.text("Open classifications"), systemImage: "chart.pie", action: openAllocation)
       if !loading && wealth != nil && taxonomyID != nil && allocation == nil {
         Text(L10n.text("Classification is unavailable. Showing the default asset composition."))
           .font(.caption).foregroundStyle(.secondary)
       }
     }
-  }
-
-  @ViewBuilder private func compositionRows(_ wealth: CombinedWealth, allocation: TaxonomyAllocation?) -> some View {
-    let items = compositionItems(wealth, allocation: allocation)
-    let incomplete = items.contains { $0.amount == nil }
-    let reconciliation = items.compactMap(\.amount).reduce(0, +)
-    let inconsistent = !incomplete && wealth.grossAssets.map { abs($0 - reconciliation) > Decimal(1) / 100 } == true
-    let positive = incomplete || inconsistent ? 0 : items.compactMap(\.amount).reduce(Decimal(0)) { $0 + max(0, $1) }
-    let hasNegative = items.contains { ($0.amount ?? 0) < 0 }
-    if positive > 0 {
-      let slices: [AllocationRingChart.Slice] = items.enumerated().compactMap { index, item in
-        guard let amount = item.amount, amount > 0 else { return nil }
-        return .init(id: item.id, title: item.name, amount: amount, color: compositionColor(item, index: index))
-      }
-      AllocationRingLayout(minimumLegendWidth: compositionLegendWidth) {
-        AllocationRingChart(slices: slices, currency: currency, title: L10n.text("Asset composition"),
-          totalLabel: hasNegative ? L10n.text("Positive assets") : L10n.text("Portfolio Value"),
-          height: compositionChartHeight, emphasizesTotal: true)
-          .accessibilityIdentifier("estate.overview.composition.ring")
-      } legend: {
-        compositionLegend(items, positiveTotal: positive)
-      }
-    } else {
-      compositionLegend(items)
-    }
-    if inconsistent {
-      Text(L10n.text("Classification values do not reconcile with gross assets. Review the assignments."))
-        .font(.caption).foregroundStyle(.secondary)
-    } else if incomplete {
-      Text(L10n.text("Asset shares are available once all values are known."))
-        .font(.caption).foregroundStyle(.secondary)
-    } else if hasNegative {
-      Text(L10n.text("Negative balances are included in the totals. Shares are based on positive assets."))
-        .font(.caption).foregroundStyle(.secondary)
-    }
-  }
-
-  private func compositionLegend(_ items: [AssetLine], positiveTotal: Decimal? = nil) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      if positiveTotal != nil {
-        HStack(spacing: 8) {
-          Spacer()
-          Text(L10n.text("Value"))
-          Text(L10n.text("Share")).frame(width: 64, alignment: .trailing)
-        }
-        .font(.caption).foregroundStyle(.secondary)
-        .accessibilityHidden(true)
-      }
-      ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-        let color = positiveTotal != nil && (item.amount ?? 0) > 0 ? compositionColor(item, index: index) : nil
-        assetRow(item, color: color, positiveTotal: positiveTotal)
-      }
-    }
-    .font(.subheadline)
-    .frame(maxWidth: .infinity)
-  }
-
-  private func compositionColor(_ item: AssetLine, index: Int) -> Color {
-    if item.id == "root" || item.id == "unassigned" { return AllocationStyle.other }
-    return AllocationStyle.holdingColors[index % AllocationStyle.holdingColors.count]
   }
 
   private var classificationPicker: some View {
@@ -456,17 +365,19 @@ package struct EstateCombinedOverview: View {
   private func compositionItems(_ wealth: CombinedWealth, allocation: TaxonomyAllocation?) -> [AssetLine] {
     var items: [AssetLine] = []
     if let allocation {
-      let categories = allocation.items.filter { $0.depth == 1 }
       let values = Dictionary(allocation.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-      func line(_ node: Classification, value: CategoryAllocation) -> AssetLine {
-        AssetLine(id: "category-" + node.id, name: node.name, amount: WorkbenchFormat.decimal(value.actualValue),
-          children: node.children.compactMap { child in values[child.id].map { line(child, value: $0) } })
+      func line(_ node: Classification) -> AssetLine? {
+        guard let value = values[node.id] else { return nil }
+        return AssetLine(id: "category-" + node.id, name: value.name,
+          amount: WorkbenchFormat.decimal(value.actualValue), children: node.children.compactMap(line))
       }
       if let taxonomy = document.taxonomies.first(where: { $0.id == taxonomyID }) {
-        items = taxonomy.root.children.compactMap { node in values[node.id].map { line(node, value: $0) } }
+        items = taxonomy.root.children.compactMap(line)
       } else {
-        items = categories.map { AssetLine(id: "category-" + $0.id, name: $0.name,
-          amount: WorkbenchFormat.decimal($0.actualValue)) }
+        items = allocation.items.filter { $0.depth == 1 }.map { category in
+          AssetLine(id: "category-" + category.id, name: category.name,
+            amount: WorkbenchFormat.decimal(category.actualValue))
+        }
       }
       let amounts = items.compactMap(\.amount)
       if amounts.count == items.count,
@@ -484,41 +395,6 @@ package struct EstateCombinedOverview: View {
     }
     items.append(AssetLine(id: "property", name: L10n.text("Real estate"), amount: wealth.estate.value))
     return items
-  }
-
-  @ViewBuilder private func assetRow(_ line: AssetLine, color: Color? = nil, positiveTotal: Decimal? = nil) -> some View {
-    if line.children.isEmpty {
-      assetLabel(line, color: color, positiveTotal: positiveTotal)
-    } else {
-      DisclosureGroup {
-        ForEach(line.children) { child in AnyView(assetRow(child)) }
-      } label: {
-        assetLabel(line, color: color, positiveTotal: positiveTotal)
-      }
-    }
-  }
-
-  private func assetLabel(_ line: AssetLine, color: Color?, positiveTotal: Decimal?) -> some View {
-    HStack(spacing: 8) {
-      if positiveTotal != nil {
-        Circle().fill(color ?? .clear)
-          .overlay { if color == nil { Circle().strokeBorder(.secondary, lineWidth: 1) } }
-          .frame(width: 9, height: 9).accessibilityHidden(true)
-      }
-      Text(line.name).lineLimit(2).help(line.name)
-      Spacer(minLength: 8)
-      FinancialValue(estateMoney(line.amount, currency)).monospacedDigit()
-        .fixedSize(horizontal: true, vertical: false)
-      if let positiveTotal {
-        let share = line.amount.flatMap { amount in
-          amount >= 0 ? NSDecimalNumber(decimal: amount / positiveTotal * 100).doubleValue : nil
-        }
-        Text(WorkbenchFormat.percent(share))
-          .monospacedDigit().fixedSize(horizontal: true, vertical: false)
-          .frame(width: 64, alignment: .trailing)
-      }
-    }
-    .accessibilityElement(children: .combine)
   }
 
   private func ownership(_ wealth: CombinedWealth?, day: String, loading: Bool) -> some View {

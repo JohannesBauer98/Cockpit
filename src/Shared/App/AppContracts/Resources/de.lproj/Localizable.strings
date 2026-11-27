@@ -773,6 +773,7 @@
 "Load historical reference rates from the European Central Bank." = "Lade historische Referenzkurse der Europäischen Zentralbank.";
 "Loading ECB rates" = "EZB-Kurse werden geladen";
 "Loading currency pairs" = "Währungspaare werden geladen";
+"Loading transactions" = "Buchungen werden geladen";
 "Locale" = "Sprachregion";
 "Locate File …" = "Datei neu auswählen …";
 "Locate file for %@" = "Datei für %@ neu auswählen";
@@ -965,6 +966,7 @@
 "Open positions: %@" = "%@ offene Positionen";
 "Open transactions for %@" = "Buchungen für %@ öffnen";
 "Open transactions" = "Buchungen öffnen";
+"Open all transactions" = "Alle Buchungen öffnen";
 "Open" = "Öffnen";
 "Opened %@" = "%@ geöffnet";
 "Opening Value" = "Anfangswert";
@@ -1104,6 +1106,7 @@
 "Recalculate" = "Neu berechnen";
 "Receiving portfolio" = "Empfangendes Depot";
 "Recent changes to the open portfolio" = "Letzte Änderungen am geöffneten Portfolio";
+"Recent transactions" = "Letzte Buchungen";
 "Record Deposit" = "Einzahlung erfassen";
 "Record Transaction" = "Buchung erfassen";
 "Record stock split" = "Aktiensplit erfassen";
@@ -2877,6 +2880,7 @@
 "Negative balances are included in the totals. Shares are based on positive assets." = "Negative Salden fließen in die Summen ein. Die Anteile beziehen sich auf positive Vermögenswerte.";
 "Positive assets" = "Positive Vermögenswerte";
 "Property contribution including construction debt" = "Immobilienbeitrag inkl. Bauphasen-Restschuld";
+"Negative balances are included in gross assets. The chart and shares show positive assets." = "Negative Salden fließen in das Bruttovermögen ein. Das Diagramm und die Anteile beziehen sich auf positive Vermögenswerte.";
 "Classification is unavailable. Showing the default asset composition." = "Die Klassifikation ist nicht verfügbar. Die Standardaufteilung wird angezeigt.";
 "Securities, accounts and property" = "Wertpapiere, Konten und Immobilien";
 "Securities and accounts" = "Depot und Konten";
@@ -3100,6 +3104,24 @@
 "Reporting year %@" = "Berichtsjahr %@";
 "Booked interest" = "Gebuchte Zinsen";
 "Booked" = "Gebucht";
+"Single execution" = "Einzelne Ausführung";
+"Book month …" = "Monat buchen …";
+"Book month" = "Monat buchen";
+"Investment plan month" = "Sparplanmonat";
+"Booking date" = "Buchungsdatum";
+"Next open date · %@" = "Nächster offener Termin · %@";
+"Today · %@" = "Heute · %@";
+"At scheduled date · %@" = "Am Plantermin · %@";
+"%@ · booked" = "%@ · gebucht";
+"%@ booked · %@" = "%@ gebucht · %@";
+"%@ remains open." = "%@ bleibt offen.";
+"Earlier open dates remain open." = "Frühere offene Termine bleiben offen.";
+"The transaction will be dated in the future." = "Die Buchung erhält ein Datum in der Zukunft.";
+"Investment plan month booked" = "Sparplanmonat gebucht";
+"No open investment plan months." = "Keine offenen Sparplanmonate.";
+"Inbound delivery" = "Einlieferung";
+"Buy" = "Kauf";
+"PP XML cannot preserve the open and booked months of %@. Save a Cockpit backup instead." = "PP-XML kann die offenen und gebuchten Monate von %@ nicht übernehmen. Speichere stattdessen ein Cockpit-Backup.";
 "Show recorded interest" = "Gebuchte Zinsen ansehen";
 "Purchase payments, closing costs and the draw schedule." = "Kaufpreisraten, Nebenkosten und Auszahlungsplan.";
 "Archived workbook figures" = "Archivierte Excel-Werte";
