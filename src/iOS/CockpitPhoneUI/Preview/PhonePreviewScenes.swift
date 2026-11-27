@@ -28,7 +28,7 @@ import PortfolioIO
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
-    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-custom", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run"
+    "xml-confirm", "backup-restore", "overview-dark", "overview-privacy", "overview-ytd", "overview-custom", "overview-ranked-holdings", "holdings", "holding-detail", "dashboard-editor", "chart-profiles", "benchmark", "risk-return", "performance-contributions", "performance-income", "performance-securities", "payments-matrix", "trade-detail", "classification-editor", "rebalancing", "plan-run", "plan-book-month"
   ]
   static var ids: [String] { AppSection.allCases.map(\.rawValue) + extraScenes }
 
@@ -47,8 +47,11 @@ import PortfolioIO
     let group = PortfolioGroup(id: "preview-group", name: L10n.text("Long-term portfolio"),
       portfolioIds: [portfolio.id], accountIds: [account.id], accountWeights: [account.id: 8_000])
     let watchlist = Watchlist(id: "preview-watchlist", name: L10n.text("Core positions"), securityIds: [security.id])
-    let plan = InvestmentPlan(id: "preview-plan", name: L10n.text("Monthly investment"), securityId: security.id,
-      portfolioId: portfolio.id, accountId: account.id, start: "2025-02-03", amount: "100")
+    let plan = id == "plan-book-month"
+      ? InvestmentPlan(id: "preview-plan", name: L10n.text("Monthly investment"), accountId: account.id,
+          start: "2025-02-03", amount: "100", type: "DEPOSIT")
+      : InvestmentPlan(id: "preview-plan", name: L10n.text("Monthly investment"), securityId: security.id,
+          portfolioId: portfolio.id, accountId: account.id, start: "2025-02-03", amount: "100")
     try enrich(model, group: group, watchlist: watchlist, plan: plan, security: security)
 
     var kind: PhoneImportKind = .pdf
@@ -137,7 +140,7 @@ import PortfolioIO
       case "portfolio-detail", "portfolio-detail-loading": route = .portfolio(portfolio.id)
       case "group-detail", "group-detail-loading": route = .group(group.id)
       case "watchlist-detail": route = .watchlist(watchlist.id)
-      case "plan-detail": route = .plan(plan.id)
+      case "plan-detail", "plan-book-month": route = .plan(plan.id)
       case "booking-trade-detail": route = .booking(buy.id)
       case "booking-detail": route = .booking(firstBooking.id)
       case "booking-copy":

@@ -222,13 +222,14 @@ struct PhoneEntityDetail: View {
         detail: L10n.text(row.interval > 100 ? "Weeks" : "Months"))
       PhoneRow(title: L10n.text("Automatic execution"), value: row.autoGenerate ? L10n.text("On") : L10n.text("Off"), sensitive: false)
     }
-    PhoneAction(title: L10n.text("Generate plan transactions"), symbol: "calendar.badge.plus", prominent: false) {
+    if (1..<100).contains(row.interval) { PhonePlanMonthAction(plan: row).id(row.id) }
+    PhoneAction(title: L10n.text("Generate plan transactions"), symbol: "calendar", prominent: false) {
       push(.planRun(row.id))
     }
     PhoneSection(L10n.text("Scheduled dates")) {
       let until = Calendar.current.date(byAdding: .month, value: 3, to: model.valuationDate) ?? model.valuationDate
       if let dates = try? schedulePlan(row, transactions: model.document.transactions,
-          until: WorkbenchFormat.iso(until), calendar: security?.calendar ?? "default"), !dates.isEmpty {
+          until: WorkbenchFormat.iso(until), calendar: investmentPlanCalendar(row, in: model.document)), !dates.isEmpty {
         PhoneCard {
           ForEach(dates.suffix(12), id: \.self) { day in
             PhoneRow(title: WorkbenchFormat.dayLabel(day), symbol: "calendar")

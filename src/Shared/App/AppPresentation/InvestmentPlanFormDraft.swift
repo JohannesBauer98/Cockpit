@@ -63,7 +63,8 @@ package struct InvestmentPlanFormDraft {
       portfolioId: isPurchase ? optional(portfolio) : nil, accountId: optional(account),
       autoGenerate: autoGenerate, start: WorkbenchFormat.iso(date) + "T00:00",
       interval: interval + (weekly ? 100 : 0), amount: amount, fees: fees, taxes: taxes,
-      type: type, transactionIds: original?.transactionIds ?? [], sourcePath: original?.sourcePath)
+      type: type, transactionIds: original?.transactionIds ?? [],
+      manuallyBookedMonths: original?.manuallyBookedMonths, sourcePath: original?.sourcePath)
     try applyInvestmentPlanDraft(plan, launch: launch, project: project, to: &document)
   }
 

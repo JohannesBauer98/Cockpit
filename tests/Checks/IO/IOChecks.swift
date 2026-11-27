@@ -35,6 +35,29 @@ func runIOChecks() throws -> Int {
     try require(roundtrip.transactions.filter { $0.crossEntryId != nil }.count == 2, "XStream forward cross-entry graph")
     try require(roundtrip.taxonomies[0].root.children[0].assignments[0].vehicleId == "new-security", "Taxonomy graph")
     try require(roundtrip.watchlists[0].securityIds == ["new-security"] && roundtrip.plans[0].amount == "100" && roundtrip.dashboards[0].name == "Bericht", "Ancillary XML models")
+    var advanced = roundtrip
+    let advancePlan = InvestmentPlan(id: "advance-plan", name: "Advance deposits", accountId: roundtrip.accounts[0].id,
+      start: "2026-11-30", amount: "100", type: "DEPOSIT")
+    advanced.plans = [advancePlan]
+    let choices = try planMonthChoices(advancePlan, in: advanced, through: "2026-12-31")
+    guard let december = choices.first(where: { $0.id == "2026-12" }) else {
+      throw CheckFailure(description: "The December plan month is missing")
+    }
+    try bookPlanMonth(december, planId: advancePlan.id, bookingDate: "2026-11-27", in: &advanced) { "early-december" }
+    try validatePortfolioXMLMutation(advanced)
+    var incompatible = false
+    do { _ = try exportPortfolioXML(advanced) } catch is PlanScheduleXMLExportError { incompatible = true }
+    try require(incompatible, "PP XML export refuses to lose the distinction between open and booked months")
+    var scheduledID = 0
+    let generation = try generatePlanTransactions(advanced, planId: advancePlan.id, until: "2027-02-02") {
+      scheduledID += 1
+      return "scheduled-deposit-\(scheduledID)"
+    }
+    advanced.transactions += generation.transactions
+    advanced.plans[0].transactionIds = generation.planTransactionIds
+    let exchanged = try parsePortfolioXML(exportPortfolioXML(advanced))
+    try require(exchanged.plans[0].transactionIds.count == 3 && (try nextOpenPlanDate(exchanged.plans[0], in: exchanged)) == "2027-03-01",
+      "Once the schedules agree, PP XML preserves the booking links and the next date")
     let local = root.appendingPathComponent(".local/oracle"); try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
     let evidence: [String: Any] = ["passed": true, "implementation": "Native Swift PortfolioCore + PortfolioIO", "date": "2025-06-30", "checked": ["accounts": 1, "holdings": 1, "fields": ["balance", "shares", "price", "value", "totalValue", "irr", "twr"]], "differences": [String](), "provenance": oracle["provenance"]!, "checkedAt": ISO8601DateFormatter().string(from: Date())]
     try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys]).write(to: local.appendingPathComponent("synthetic.native.comparison.json"), options: .atomic)
@@ -73,7 +96,7 @@ func runIOChecks() throws -> Int {
         try require(try parsePortfolioXML(exported).transactions.count == real.transactions.count, "Private graph roundtrip")
         try exported.write(to: local.appendingPathComponent("native-example.xml"), atomically: true, encoding: .utf8)
     }
-    return 23
+    return 25
 }
 
 struct IOCheckSuite: CheckSuite {
