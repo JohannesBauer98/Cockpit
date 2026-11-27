@@ -56,10 +56,16 @@ package enum RealEstateSection: String, CaseIterable, Identifiable, Sendable {
 
 package enum RealEstatePlanningPreview: Equatable {
   case liquidity, scenarios, exampleTax, annualStatement, annualRecorded
+  case inputs(EstateInputSection)
+
+  var inputSection: EstateInputSection? {
+    if case .inputs(let section) = self { return section }
+    return nil
+  }
 }
 
 package enum RealEstatePlanningTab: String, CaseIterable {
-  case forecast, annualCashFlow, comparison, capital, inputs, taxes
+  case inputs, forecast, annualCashFlow, comparison, capital, taxes
 
   package var title: String {
     let key = switch self {
@@ -94,6 +100,15 @@ struct EstateField: Identifiable {
     self.label = label
     self.style = style
     self.required = required
+  }
+
+  var isInteger: Bool {
+    ["fixedYears", "interestOnly", "years", "commitmentFreeMonths", "holdingYears", "specialYears", "taxMonth"].contains(id)
+  }
+
+  func formattedInput(_ amount: Decimal) -> String {
+    if isInteger { return NSDecimalNumber(decimal: amount).stringValue }
+    return amount.formatted(.number.grouping(.never).precision(.fractionLength(2...8)).locale(WorkbenchFormat.locale))
   }
 
   func normalized(_ raw: String) throws -> String? {
@@ -172,7 +187,8 @@ extension RealEstateKind {
     case (.tax, "taxReviewed"):
       return [("yes", L10n.text("Confirmed"))]
     case (.tax, "depreciationMode"):
-      return [("linear", L10n.text("Linear")), ("declining", L10n.text("Declining balance"))]
+      return RealEstateWorkbookDepreciation.allCases.map { ($0.rawValue, $0.title) } +
+        [("linear", L10n.text("Linear · custom rate")), ("declining", L10n.text("Declining · custom rate"))]
     case (.unit, "use"):
       return [("vacant", L10n.text("Vacancy")), ("owner", L10n.text("Owner use"))]
     case (.maintenance, "status"), (.milestone, "status"):
@@ -323,14 +339,16 @@ extension RealEstateKind {
     case .tax: return [EstateField("amount", "Estimated tax effect", .signed), EstateField("method", "Depreciation method"),
       EstateField("depreciation", "Depreciation", .number), EstateField("rate", "Model tax rate (%)", .number),
       EstateField("taxReviewed", "Tax assumptions reviewed"), EstateField("depreciationMode", "Calculation method"),
-      EstateField("depreciationBasis", "Depreciable basis", .number), EstateField("depreciationRate", "Depreciation rate (%)", .number),
+      EstateField("depreciationBasis", "Building depreciation basis", .number),
+      EstateField("depreciationRate", "Depreciation rate (%)", .number),
+      EstateField("depreciationArea", "Dwelling floor area", .number),
       EstateField("depreciationStart", "Depreciation starts", .date),
       EstateField("parkingBasis", "Parking depreciation basis", .number),
       EstateField("parkingAfARate", "Parking depreciation rate (%)", .number),
       EstateField("specialBasis", "Confirmed special depreciation basis", .number),
       EstateField("specialRate", "Special depreciation rate (%)", .number),
       EstateField("specialYears", "Special depreciation years", .number),
-      EstateField("taxMonth", "Payment month next year (1–12)", .number), source]
+      EstateField("taxMonth", "Payment month next year", .number), source]
     case .scenario: return [EstateField("amount", "Estimated sale value", .number), EstateField("balance", "Expected loan balance", .number),
       EstateField("fees", "Sale costs", .number), EstateField("capital", "Capital invested", .number),
       EstateField("saleCostRate", "Sale costs (%)", .number), EstateField("refinanceRate", "Refinancing rate (%)", .number),

@@ -103,7 +103,7 @@ struct RootView: View {
     screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil,
     screenshotEstateSection: RealEstateSection? = nil, initialWorkspace: SidebarWorkspace = .combined,
     screenshotEstateObjectID: UUID? = nil, screenshotEstateEditorKind: RealEstateKind? = nil,
-    screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstatePlanningTab: RealEstatePlanningTab = .forecast,
+    screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstatePlanningTab: RealEstatePlanningTab = .inputs,
     screenshotEstatePlanningPreview: RealEstatePlanningPreview? = nil
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
@@ -436,6 +436,7 @@ struct RootView: View {
       selectWorkspace(.portfolio)
       model.selection = section
     case .estate(let section):
+      if section == .planning { estatePlanningTab = .inputs }
       selectWorkspace(.realEstate)
       estateSection = section
     case .workspace(let workspace):

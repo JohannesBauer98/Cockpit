@@ -553,15 +553,24 @@ When explicitly requested, run the relevant [verification checks](verification.m
 ### Mac property planning
 
 Use the existing workbench, chart and sheet components. Keep the planning
-destinations under Planning in the sidebar. On the forecast,
-show the primary tabs beside the scenario and horizon controls, and
-use the planning menu when those controls need more room. Put the four
+destinations in the sidebar with Planning inputs first. Start on the acquisition form. Keep the six
+setup steps and completion count beside the selected form. At narrower widths,
+use a step picker above it. Show grouped inputs alongside a live financial
+summary, with Reset and Apply below. Keep drafts across step changes and commit
+one section at a time. Keep projection warnings available below the editor. Keep scenario and horizon controls on the forecast. Put the four
 year metrics above the report. Place the forecast charts and annual
 values on the left and the selected year's calculation, refinancing
 notice and assumptions on the right. The charts, annual table and year
 picker use the same selection. Open monthly values from the calculation
 panel. Label data gaps with a date and a route to the underlying record.
 Mask financial values, chart detail and sorting in privacy mode.
+
+On the tax input screen, use the same cards as the other planning inputs.
+Group the building and parking fields in the regular depreciation card with
+separate labels. Keep the §7b cost-limit message next to its capped basis.
+Keep the selected model year in the side preview and the full annual
+schedule behind a disclosure below the save actions. Label full worksheet
+years and the start date used in the monthly projection.
 
 In **Annual cash flow**, use the same year selection in the chart, the
 summary and the annual statement. Show all report years. Keep position

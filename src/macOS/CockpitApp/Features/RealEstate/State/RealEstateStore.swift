@@ -89,12 +89,15 @@ import PortfolioCore
         throw EstateInputError(L10n.text("Enter an amount or a share from 0 to 100 percent."))
       }
     }
+    if entry.kind == .tax, let preset = entry.workbookDepreciation {
+      preset.apply(to: &entry)
+    }
     if entry.kind == .tax && entry.values["taxReviewed"] == "yes" {
       guard let month = entry.number("taxMonth"), (1...12).contains(month),
         month == Decimal(NSDecimalNumber(decimal: month).intValue),
         entry.number("rate") != nil, entry.number("depreciationBasis") != nil,
         entry.number("depreciationRate") != nil, entry.values["depreciationStart"] != nil,
-        ["linear", "declining"].contains(entry.values["depreciationMode"] ?? ""),
+        entry.workbookDepreciation != nil || ["linear", "declining"].contains(entry.values["depreciationMode"] ?? ""),
         (entry.number("parkingBasis") == nil) == (entry.number("parkingAfARate") == nil),
         ["specialBasis", "specialRate", "specialYears"].allSatisfy({ entry.values[$0] != nil }) ||
           ["specialBasis", "specialRate", "specialYears"].allSatisfy({ entry.values[$0] == nil }),

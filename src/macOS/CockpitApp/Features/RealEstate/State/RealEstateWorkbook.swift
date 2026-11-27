@@ -140,6 +140,17 @@ package enum RealEstateWorkbook {
     append(.tax, "tax", L10n.text("Tax and depreciation"), purchase, ["rate": amount(cells["C77"], scale: 100),
       "method": cells["C79"], "source": "Eingaben", "depreciationBasis": legacy ? nil : amount(cells["D14"]),
       "taxBasisWarning": legacy ? nil : cells["D81"]])
+    if !legacy, let index = property.entries.indices.last {
+      var tax = property.entries[index]
+      tax.values["nativeInputs"] = "2"
+      if let preset = RealEstateWorkbookDepreciation(templateLabel: cells["C79"]) {
+        tax.values["depreciationArea"] = amount(cells["C16"])
+        tax.values["parkingBasis"] = amount(cells["C12"])
+        tax.values["depreciationStart"] = completion
+        preset.apply(to: &tax)
+      }
+      property.entries[index] = tax
+    }
     if let start = WorkbenchFormat.day(purchase) {
       for row in 89...94 {
         guard let name = cells["B\(row)"], let offset = cells["C\(row)"].flatMap(Int.init),
@@ -284,10 +295,38 @@ private extension XMLElement {
 }
 
 
+extension RealEstateWorkbookDepreciation {
+  init?(templateLabel: String?) {
+    switch templateLabel?.replacingOccurrences(of: " ", with: "").lowercased() {
+    case "linear3%": self = .linear3
+    case "degressiv5%": self = .declining5
+    case "kombination:linear+§7b": self = .linear3Special
+    case "kombination:degressiv+§7b": self = .declining5Special
+    default: return nil
+    }
+  }
+
+  var title: String {
+    switch self {
+    case .linear3: L10n.text("Linear 3%")
+    case .declining5: L10n.text("Declining 5%")
+    case .linear3Special: L10n.text("Linear 3% + §7b")
+    case .declining5Special: L10n.text("Declining 5% + §7b")
+    }
+  }
+}
+
+private extension RealEstateEntry {
+  var needsTaxTemplateTerms: Bool {
+    kind == .tax && values["workbookKey"] == "tax" && values["nativeInputs"] != "2"
+  }
+}
+
 extension RealEstateProperty {
   var needsPlanningMigration: Bool {
     sourceSheets != nil && entries.contains {
-      $0.values["nativeInputs"] == nil && [.acquisition, .loan, .rentPlan, .tax, .scenario].contains($0.kind)
+      $0.needsTaxTemplateTerms ||
+        ($0.values["nativeInputs"] == nil && [.acquisition, .loan, .rentPlan, .tax, .scenario].contains($0.kind))
     }
   }
 
@@ -307,7 +346,7 @@ extension RealEstateProperty {
       .scenario: ["financeRate", "reinvestRate"]
     ]
     result.entries = entries.map { current in
-      guard current.values["nativeInputs"] == nil, let keys = inputs[current.kind],
+      guard current.values["nativeInputs"] == nil || current.needsTaxTemplateTerms, let keys = inputs[current.kind],
         let source = mapped.entries.first(where: {
           if let key = current.values["workbookKey"] { return $0.values["workbookKey"] == key }
           return $0.kind == current.kind && $0.day == current.day && $0.name == current.name &&
@@ -322,7 +361,19 @@ extension RealEstateProperty {
         if feesEdited && ["transferTax", "notary", "registry", "broker", "otherClosing"].contains(key) { continue }
         result.values[key] = source.values[key]
       }
-      result.values["nativeInputs"] = "1"
+      if current.kind == .tax {
+        // Earlier imports supplied only the label, building basis and source warning.
+        // A configured custom schedule must retain its own terms and review state.
+        let configured = ["depreciationMode", "depreciationRate", "parkingAfARate", "specialBasis", "specialRate", "specialYears"]
+          .contains { current.values[$0] != nil }
+        if !configured, current.values["taxReviewed"] != "yes", let preset = source.workbookDepreciation {
+          for key in ["parkingBasis", "depreciationArea", "depreciationStart"] where result.values[key] == nil {
+            result.values[key] = source.values[key]
+          }
+          preset.apply(to: &result)
+        }
+        result.values["nativeInputs"] = "2"
+      } else { result.values["nativeInputs"] = "1" }
       return result
     }
     return result

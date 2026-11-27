@@ -27,6 +27,7 @@ struct EstateRecordsPage: View {
   let createLease: (EstateRecord) -> Void
   let chooseDebtSource: (EstateRecord) -> Void
   let savePlanning: (RealEstateProperty) -> Void
+  let saveInputs: (RealEstateProperty, DocumentStamp) async throws -> Bool
   var planningPreview: RealEstatePlanningPreview? = nil
 
   @StateObject private var recordLoader = EstateReportLoader<EstateRecordsRequest, EstateRecordsResult>()
@@ -75,7 +76,7 @@ struct EstateRecordsPage: View {
     let annualCashFlow = section == .planning && planningTab == .annualCashFlow
     let usesNativePlanning = section == .planning
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      if scoped.count != 1 || !usesNativePlanning {
+      if !usesNativePlanning || (scoped.count != 1 && !properties.isEmpty) {
         filters
       }
       if section == .units { unitsControl }
@@ -89,32 +90,23 @@ struct EstateRecordsPage: View {
       } else if section == .documents {
         documentSection(rows, loading: report.isLoading)
       } else if usesNativePlanning, scoped.count == 1, let property = scoped.first {
-        if property.needsPlanningMigration {
-          EstateCalculatedReport(key: reportKey, document: stamp, interval: "Planning inputs", calculate: {
-            property.withNativePlanningInputs
-          }) { phase in
-            if let error = phase.error { EstateReportError(message: error) }
-            else if let migrated = phase.value {
-              if migrated.entries != property.entries {
-                reportPanel(L10n.text("Save migrated planning inputs")) {
-                  Text(L10n.text("Save the recovered inputs in Cockpit to use them in every planning report."))
-                    .foregroundStyle(.secondary)
-                  Button(L10n.text("Save migrated planning inputs")) { savePlanning(migrated) }
-                    .estateActionStyle().disabled(hidden)
-                }
-              }
-              nativePlanning(migrated, preparing: false)
-            } else {
-              reportPanel(L10n.text("Planning inputs")) { EstatePendingValues(["Details"]) }
+        let migrate = property.needsPlanningMigration
+        EstateCalculatedReport(key: reportKey, document: stamp, interval: "Planning inputs", enabled: migrate, calculate: {
+          property.withNativePlanningInputs
+        }) { phase in
+          if let ready = migrate ? phase.value : property {
+            if migrate && ready.entries != property.entries {
+              migratedInputsNotice(ready)
             }
-          }
-        } else {
-          nativePlanning(property, preparing: false)
+            nativePlanning(ready, preparing: false)
+          } else if let error = phase.error { EstateReportError(message: error) }
+          else { reportPanel(L10n.text("Planning inputs")) { EstatePendingValues(["Details"]) } }
         }
       } else if usesNativePlanning {
         reportPanel(annualCashFlow ? planningTab.title : L10n.text("Property planning")) {
-          Text(L10n.text(annualCashFlow ? "Choose a property to view its annual cash flow."
-            : "Choose a property to view its forecast.")).foregroundStyle(.secondary)
+          Text(L10n.text(properties.isEmpty ? "Add a property to start its planning checklist."
+            : annualCashFlow ? "Choose a property to view its annual cash flow."
+            : "Choose the property you want to plan.")).foregroundStyle(.secondary)
           ForEach(scoped) { property in Button(property.name) { objectID = property.id } }
         }
       } else {
@@ -154,9 +146,30 @@ struct EstateRecordsPage: View {
 
   private func nativePlanning(_ property: RealEstateProperty, preparing: Bool) -> some View {
     EstateNativePlanning(property: property, properties: properties, document: document, day: day, stamp: stamp,
-      preparing: preparing, open: open, add: add, switchPage: switchPage, save: savePlanning, objectID: $objectID,
+      preparing: preparing, open: open, add: add, switchPage: switchPage, save: savePlanning, saveInputs: saveInputs, objectID: $objectID,
       tab: $planningTab, preview: planningPreview)
       .id(property.id)
+      .id(stamp.identity)
+  }
+
+  private func migratedInputsNotice(_ property: RealEstateProperty) -> some View {
+    let message = Label(L10n.text("Save the recovered inputs in Cockpit to use them in every planning report."),
+      systemImage: "square.and.arrow.down").font(.subheadline).foregroundStyle(.secondary)
+    let action = Button(L10n.text("Save imported inputs")) { savePlanning(property) }
+      .estateActionStyle().disabled(hidden)
+    return Panel {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) {
+          message
+          Spacer(minLength: 0)
+          action
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          message.fixedSize(horizontal: false, vertical: true)
+          action
+        }
+      }.padding(.horizontal, 15).padding(.vertical, 9)
+    }
   }
 
   private var filters: some View {

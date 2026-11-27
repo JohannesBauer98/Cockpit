@@ -119,6 +119,20 @@ struct EstateEntryEditor: View {
     [.acquisition, .rentPlan, .capital, .tax, .scenario, .loan, .refinance, .milestone, .expense].contains(entry.kind)
   }
 
+  private var setupSection: EstateInputSection? {
+    EstateInputSection.allCases.first { $0.kind == entry.kind }
+  }
+
+  private var formValidation: String? {
+    if saving { return L10n.text("Saving…") }
+    guard planEditor else { return nil }
+    do {
+      _ = try RealEstateStore.normalize(entry, in: property, document: document)
+      if !extraAmount.isEmpty { return L10n.text("Add the contribution to the schedule or clear its amount.") }
+      return nil
+    } catch { return error.localizedDescription }
+  }
+
   private var normalized: RealEstateEntry? {
     try? RealEstateStore.normalize(entry, in: property, document: document)
   }
@@ -155,9 +169,8 @@ struct EstateEntryEditor: View {
     let details = grouped.filter { field in !accounting.contains { $0.id == field.id } }
     BookingEditorLayout(
       title: isNew ? entry.kind.addTitle : L10n.text("Edit %@", entry.kind.title),
-      subtitle: property.name, symbol: entry.kind.isCashFlow ? "receipt" : "house",
-      validation: saving ? L10n.text("Saving…") : planEditor && normalized == nil
-        ? L10n.text("Complete the required fields.") : nil, error: error,
+      subtitle: property.name, symbol: setupSection?.symbol ?? (entry.kind.isCashFlow ? "receipt" : "house"),
+      validation: formValidation, error: error,
       actionTitle: actionTitle, cancel: { dismiss() },
       submit: { Task { await submit(andNew: false) } },
       submitAndNew: isNew && entry.kind.isCashFlow ? { Task { await submit(andNew: true) } } : nil,
@@ -165,7 +178,7 @@ struct EstateEntryEditor: View {
       width: planEditor ? 925 : accounting.isEmpty ? 615 : 840
     ) {
       VStack(alignment: .leading, spacing: 14) {
-        if planEditor {
+        if planEditor && setupSection == nil {
           Text(L10n.text("Amounts in %@. Percentages and time periods are labeled at the relevant field.", property.currency))
             .font(.caption).foregroundStyle(.secondary)
         }
@@ -203,28 +216,46 @@ struct EstateEntryEditor: View {
             }
           }
         }
-        BookingField(L10n.text("Note")) {
-          TextField(L10n.text("Note"), text: value("note"), axis: .vertical)
-        }
+        if setupSection != nil {
+          DisclosureGroup(L10n.text("Notes and sources")) {
+            VStack(alignment: .leading, spacing: 10) {
+              fields(grouped, ["source", "file"])
+              noteField
+            }.padding(.top, 8)
+          }
+        } else { noteField }
       }.disabled(saving)
     }
     .labeledContentStyle(EstateReportValueStyle())
     .onAppear {
       guard !loaded else { return }
       loaded = true
-      if entry.kind == .milestone && !isNew {
+      if entry.kind == .milestone {
         milestoneDrafts = property.entries.filter { $0.kind == .milestone && $0.planned && $0.id != entry.id }
           .sorted { $0.day < $1.day }
       }
       if planEditor {
         for field in entry.kind.fields where field.style == .number || field.style == .signed {
-          if let amount = entry.number(field.id) { entry.values[field.id] = formattedInput(amount, field: field) }
+          if let amount = entry.number(field.id) { entry.values[field.id] = field.formattedInput(amount) }
         }
       }
     }
     .interactiveDismissDisabled(saving)
   }
 
+
+  private var noteField: some View {
+    BookingField(L10n.text("Note")) {
+      TextField(L10n.text("Note"), text: value("note"), axis: .vertical)
+    }
+  }
+
+  private func previewAmount(_ title: String, _ amount: Decimal?) -> some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(L10n.text(title)).font(.subheadline).foregroundStyle(.secondary)
+      FinancialValue(estateMoney(amount, property.currency)).font(.title2.weight(.semibold)).monospacedDigit()
+    }.padding(.vertical, 3)
+  }
 
   private func fields(_ all: [EstateField], _ ids: [String]) -> some View {
     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], alignment: .leading, spacing: 10) {
@@ -264,7 +295,10 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Loan agreement")) {
           detailFields([])
-          fields(all, ["amount", "rate", "monthly", "initial", "repaymentStart", "interestOnly", "years"])
+          fields(all, ["amount", "rate"])
+        }
+        BookingCard(L10n.text("Repayment terms")) {
+          fields(all, ["monthly", "initial", "repaymentStart", "years", "interestOnly"])
           if entry.kind == .loan {
             Toggle(L10n.text("Track from the first disbursement"), isOn: $entry.tracksLoanFromStart)
             Text(L10n.text(entry.tracksLoanFromStart
@@ -286,6 +320,8 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Planning impact")) {
           if let draft = normalized {
+            previewAmount("Loan commitment", draft.number("amount"))
+            Divider()
             projectionPreview(draft, at: journalDate, horizon: 5) { plan, loading in
               let fullYear = plan?.years.first { $0.months.count == 12 && $0.months.allSatisfy { $0.rent > 0 } }
                 ?? plan?.years.first { $0.id >= String(journalDate.prefix(4)) }
@@ -318,32 +354,30 @@ struct EstateEntryEditor: View {
     let fees = ["transferTax", "notary", "registry", "broker", "otherClosing"]
     return WorkbenchColumns(minimumPrimaryWidth: 435, secondaryWidth: 320) {
       VStack(alignment: .leading, spacing: 12) {
-        BookingCard(L10n.text("Purchase dates and status")) {
+        BookingCard(L10n.text("Purchase price")) {
+          if !prices.contains(where: { entry.values[$0]?.isEmpty == false }) { fields(all, ["amount"]) }
+          fields(all, prices)
+          Divider()
           detailFields([])
           fields(all, ["completion", "drawMethod"])
           if let handover = property.handoverDay {
             LabeledContent(L10n.text("Handover date"), value: WorkbenchFormat.dayLabel(handover))
           }
         }
-        BookingCard(L10n.text("Purchase price")) {
-          if !prices.contains(where: { entry.values[$0]?.isEmpty == false }) { fields(all, ["amount"]) }
-          fields(all, prices)
-        }
         BookingCard(L10n.text("Closing costs")) {
           if !fees.contains(where: { entry.values[$0]?.isEmpty == false }) { fields(all, ["fees"]) }
           fields(all, fees)
         }
-        BookingCard(L10n.text("Documents")) { fields(all, ["file"]) }
       }
 
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Total investment")) {
           if let draft = normalized {
             projectionPreview(draft, at: journalDate, horizon: 1) { plan, loading in
+              previewAmount("Purchase including closing costs", draft.number("amount").map { $0 + (draft.number("fees") ?? 0) })
               valueLine("Purchase price", draft.number("amount"), property.currency)
               valueLine("Closing costs", draft.number("fees"), property.currency)
               Divider()
-              valueLine("Total investment", draft.number("amount").map { $0 + (draft.number("fees") ?? 0) }, property.currency)
               valueLine("Loan commitments", plan?.commitments, property.currency, loading: loading)
               valueLine("Initial equity", plan?.initialCapital, property.currency, loading: loading)
               valueLine("Funding buffer", plan?.purchaseFundingBuffer, property.currency, loading: loading)
@@ -358,7 +392,6 @@ struct EstateEntryEditor: View {
             valueLine("Land value", home * (100 - share) / 100, property.currency)
           }
         }
-        BookingCard(L10n.text("Source")) { fields(all, ["source"]) }
       }
     }
   }
@@ -367,8 +400,9 @@ struct EstateEntryEditor: View {
     WorkbenchColumns(minimumPrimaryWidth: 425, secondaryWidth: 320) {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Monthly rent")) {
-          detailFields([])
           fields(all, ["amount", "parking", "utilities"])
+          Divider()
+          detailFields([])
         }
         BookingCard(L10n.text("Occupancy and growth")) { fields(all, ["vacancy", "growth"]) }
         BookingCard(L10n.text("Annual operating assumptions")) {
@@ -380,13 +414,12 @@ struct EstateEntryEditor: View {
         BookingCard(L10n.text("Full-year impact")) {
           if let draft = normalized {
             let value = RealEstateRentAssumptions(draft)
+            previewAmount("Annual rent after costs and reserves", value.annualEffectiveRent - value.annualOwnerCosts - value.annualReserves)
+            Divider()
             valueLine("Monthly rent", value.monthlyRent, property.currency)
             valueLine("Effective rent", value.annualEffectiveRent, property.currency)
             valueLine("Operating costs", -value.annualOwnerCosts, property.currency)
             valueLine("Reserve contributions", -value.annualReserves, property.currency)
-            Divider()
-            valueLine("Annual rent after costs and reserves", value.annualEffectiveRent - value.annualOwnerCosts - value.annualReserves,
-              property.currency)
           } else { validationPrompt }
         }
         BookingCard(L10n.text("Effective date")) {
@@ -404,8 +437,9 @@ struct EstateEntryEditor: View {
     return WorkbenchColumns(minimumPrimaryWidth: 425, secondaryWidth: 320) {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text(canBatch ? "Initial equity" : "Capital contribution")) {
+          fields(all, canBatch ? ["amount", "cashBuffer", "direction"] : ["amount", "direction"])
+          Divider()
           detailFields([])
-          fields(all, canBatch ? ["amount", "cashBuffer", "direction", "source"] : ["amount", "direction", "source"])
         }
         if canBatch {
           BookingCard(L10n.text("Plan an additional contribution")) {
@@ -434,6 +468,8 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Acquisition funding")) {
           if let draft = normalized {
+            previewAmount("Capital contribution", draft.number("amount"))
+            Divider()
             projectionPreview(draft, at: journalDate, horizon: 1, additions: contributions) { plan, loading in
               valueLine("Total investment", plan?.investment, property.currency, loading: loading)
               valueLine("Loan commitments", plan?.commitments, property.currency, loading: loading)
@@ -473,34 +509,32 @@ struct EstateEntryEditor: View {
               set: { entry.day = WorkbenchFormat.iso($0) }
             ), displayedComponents: .date)
           }
-          fields(all, ["rate", "taxMonth", "depreciationStart", "depreciationMode"])
-          Toggle(L10n.text("Tax assumptions reviewed"), isOn: Binding(
-            get: { entry.values["taxReviewed"] == "yes" },
-            set: { entry.values["taxReviewed"] = $0 ? "yes" : "no" }))
+          fields(all, ["rate", "taxMonth"])
         }
-        BookingCard(L10n.text("Building and parking")) {
-          fields(all, ["depreciationBasis", "depreciationRate", "parkingBasis", "parkingAfARate"])
-        }
-        BookingCard(L10n.text("Optional special depreciation")) {
-          fields(all, ["specialBasis", "specialRate", "specialYears", "source"])
-        }
+        EstateDepreciationFields(entry: $entry, currency: property.currency)
       }
 
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Cash-flow impact")) {
+          Toggle(L10n.text("Tax assumptions reviewed"), isOn: Binding(
+            get: { entry.values["taxReviewed"] == "yes" },
+            set: { entry.values["taxReviewed"] = $0 ? "yes" : "no" }))
+          Divider()
           if let draft = normalized, draft.values["taxReviewed"] == "yes" {
             projectionPreview(draft, at: max(draft.day, journalDate), horizon: 5) { plan, loading in
               if loading {
                 EstatePendingValues(["Tax year", "Depreciation", "Taxable income", "Estimated tax effect", "Payment year", "After estimated taxes"])
               } else if let plan, let year = plan.years.first(where: { ($0.depreciation ?? 0) > 0 }),
                 let payment = plan.years.first(where: { $0.id > year.id }) {
+                previewAmount("Estimated tax effect", year.estimatedTaxForYear)
                 LabeledContent(L10n.text("Tax year"), value: year.id)
                 valueLine("Depreciation", year.depreciation, property.currency)
                 valueLine("Taxable income", year.taxableIncome, property.currency)
-                valueLine("Estimated tax effect", year.estimatedTaxForYear, property.currency)
                 Divider()
                 LabeledContent(L10n.text("Payment year"), value: payment.id)
                 valueLine("After estimated taxes", payment.cashAfterTax, property.currency)
+              } else {
+                Text(L10n.text("No depreciation is projected within this period.")).foregroundStyle(.secondary)
               }
             }
           } else {
@@ -508,7 +542,7 @@ struct EstateEntryEditor: View {
               .font(.caption).foregroundStyle(.secondary)
           }
         }
-        if entry.values["taxBasisWarning"] != nil {
+        if entry.workbookDepreciation == nil, entry.values["taxBasisWarning"]?.contains("⚠") == true {
           BookingCard(L10n.text("Review special depreciation")) {
             Text(L10n.text("The workbook flags the special depreciation basis for review."))
               .font(.caption).foregroundStyle(.secondary)
@@ -571,7 +605,7 @@ struct EstateEntryEditor: View {
       VStack(alignment: .leading, spacing: 12) {
         BookingCard(L10n.text("Payment amount and due date")) {
           detailFields([])
-          fields(all, ["rate", "amount", "status", "source"])
+          fields(all, ["rate", "amount", "status"])
         }
         if !milestoneDrafts.isEmpty {
           BookingCard(L10n.text("Other scheduled installments")) {
@@ -599,8 +633,9 @@ struct EstateEntryEditor: View {
       }
 
       BookingCard(L10n.text("Payment schedule")) {
+        previewAmount("Scheduled installments", total)
+        Divider()
         valueLine("Purchase price", price, property.currency)
-        valueLine("Scheduled installments", total, property.currency)
         if let price, let total {
           valueLine("Difference from purchase price", total - price, property.currency)
         }
@@ -670,8 +705,9 @@ struct EstateEntryEditor: View {
     if entry.kind != .acquisition {
       BookingField(L10n.text("Name")) { TextField(L10n.text("Name"), text: $entry.name) }
     }
-    BookingField(entry.kind.dateTitle) {
-      DatePicker(entry.kind.dateTitle, selection: Binding(
+    let dateTitle = entry.kind == .rentPlan ? L10n.text("Rental start") : entry.kind.dateTitle
+    BookingField(dateTitle) {
+      DatePicker(dateTitle, selection: Binding(
         get: { WorkbenchFormat.day(entry.day) ?? .now },
         set: { entry.day = WorkbenchFormat.iso($0) }
       ), displayedComponents: .date)
@@ -767,79 +803,7 @@ struct EstateEntryEditor: View {
   }
 
   private func fieldView(_ field: EstateField) -> some View {
-    BookingField(L10n.text(field.label)) {
-      switch field.style {
-      case .direction:
-        Picker(L10n.text(field.label), selection: Binding(
-          get: { entry.values[field.id] ?? "receipt" }, set: { entry.values[field.id] = $0 }
-        )) {
-          Text(L10n.text("Receipt")).tag("receipt")
-          Text(L10n.text("Refund or withdrawal")).tag("refund")
-        }
-      case .file:
-        HStack {
-          Text(entry.values[field.id].map { URL(fileURLWithPath: $0).lastPathComponent } ?? "—")
-            .lineLimit(1).truncationMode(.middle)
-          Spacer()
-          Button(L10n.text("Choose File…")) {
-            let panel = NSOpenPanel()
-            panel.allowsMultipleSelection = false
-            panel.canChooseDirectories = false
-            if panel.runModal() == .OK { entry.values[field.id] = panel.url?.path }
-          }
-        }
-      default:
-        if let choices = entry.kind.choices(for: field.id) {
-          let current = entry.values[field.id] ?? ""
-          Picker(L10n.text(field.label), selection: value(field.id)) {
-            Text(L10n.text("None")).tag("")
-            if !current.isEmpty && !choices.contains(where: { $0.0 == current }) { Text(current).tag(current) }
-            ForEach(choices.indices, id: \.self) { index in Text(choices[index].1).tag(choices[index].0) }
-          }
-        } else {
-          if planEditor && field.style == .date {
-            optionalDate(field)
-          } else if planEditor && (field.style == .number || field.style == .signed) {
-            HStack(spacing: 5) {
-              TextField(L10n.text(field.label), text: value(field.id)).monospacedDigit()
-              if let unit = fieldUnit(field) { Text(unit).font(.caption).foregroundStyle(.secondary) }
-            }
-          } else {
-            TextField(L10n.text(field.label), text: value(field.id)).monospacedDigit()
-          }
-        }
-      }
-    }
-  }
-
-  private func fieldUnit(_ field: EstateField) -> String? {
-    if field.label.contains("(%)") || ["parkingAfARate", "specialRate", "depreciationRate"].contains(field.id) { return "%" }
-    if field.id == "commitmentFreeMonths" { return L10n.text("Months") }
-    if integerField(field) { return L10n.text("Years") }
-    return property.currency
-  }
-
-  private func integerField(_ field: EstateField) -> Bool {
-    ["fixedYears", "interestOnly", "years", "commitmentFreeMonths", "holdingYears", "specialYears", "taxMonth"].contains(field.id)
-  }
-
-  private func formattedInput(_ amount: Decimal, field: EstateField) -> String {
-    if integerField(field) { return NSDecimalNumber(decimal: amount).stringValue }
-    return amount.formatted(.number.grouping(.never).precision(.fractionLength(2...8)).locale(WorkbenchFormat.locale))
-  }
-
-  private func optionalDate(_ field: EstateField) -> some View {
-    HStack {
-      if let date = WorkbenchFormat.day(entry.values[field.id]) {
-        DatePicker(L10n.text(field.label), selection: Binding(get: { WorkbenchFormat.day(entry.values[field.id]) ?? date },
-          set: { entry.values[field.id] = WorkbenchFormat.iso($0) }), displayedComponents: .date)
-        Button(L10n.text("Clear date"), systemImage: "xmark.circle") { entry.values[field.id] = nil }
-          .labelStyle(.iconOnly).estateActionStyle()
-      } else {
-        Button(L10n.text("Set date"), systemImage: "calendar") { entry.values[field.id] = entry.day }
-          .estateActionStyle()
-      }
-    }
+    EstateEntryField(field: field, entry: $entry, currency: property.currency, planEditor: planEditor)
   }
 
   private func value(_ key: String) -> Binding<String> {
