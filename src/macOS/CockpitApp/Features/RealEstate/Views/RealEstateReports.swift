@@ -106,7 +106,8 @@ package struct EstateCombinedOverview: View {
 
   package init(document: PortfolioDocument, day: String, revision: Int64,
     openProperties: @escaping () -> Void, openPortfolio: @escaping () -> Void,
-    openGap: @escaping (CombinedWealth.Gap) -> Void, openAllocation: @escaping () -> Void
+    openGap: @escaping (CombinedWealth.Gap) -> Void, openAllocation: @escaping () -> Void,
+    startsWithComponents: Bool = false
   ) {
     self.document = document
     self.day = day
@@ -116,6 +117,7 @@ package struct EstateCombinedOverview: View {
     self.openGap = openGap
     self.openAllocation = openAllocation
     _taxonomyID = State(initialValue: document.taxonomies.count == 1 ? document.taxonomies.first?.id : nil)
+    _trend = State(initialValue: startsWithComponents ? .components : .net)
   }
 
   private var request: Request {
@@ -153,12 +155,11 @@ package struct EstateCombinedOverview: View {
         Label(L10n.text("The portfolio valuation is unavailable."), systemImage: "exclamationmark.triangle")
           .foregroundStyle(.secondary)
       }
-      trendControls
       trendPanel(loadedHistory, request: request, snapshotFailed: current != nil && snapshot == nil)
         .task(id: snapshot.map { _ in request.history }) {
           if let snapshot { await loadHistory(request.history, snapshot: snapshot) }
         }
-      WorkbenchColumns(minimumPrimaryWidth: 414, secondaryWidth: 336, equalHeights: true) {
+      WorkbenchColumns(minimumPrimaryWidth: 414, secondaryWidth: 336) {
         composition(snapshot?.wealth, allocation: loadedClassification?.1,
           loading: current == nil || (snapshot != nil && request.classification != nil && loadedClassification == nil))
           .task(id: snapshot.flatMap { _ in request.classification }) {
@@ -176,9 +177,32 @@ package struct EstateCombinedOverview: View {
     request: Request, snapshotFailed: Bool
   ) -> some View {
     let failed = snapshotFailed || (loaded != nil && loaded?.1 == nil)
-    return NetWorthTrend(history: loaded?.1?.points ?? [], showComponents: trend == .components,
-      currency: currency, subtitle: dateRange(request), loading: !failed && loaded == nil,
-      failure: failed ? L10n.text("Wealth history is unavailable.") : nil)
+    let showsComponents = trend == .components
+    let height = showsComponents ? CombinedWealthTrendChart.componentHeight * 2 : CombinedWealthTrendChart.netHeight
+    return Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        ChartPanelHeader {
+          PanelTitle(L10n.text("Wealth trend"), dateRange(request))
+        } controls: {
+          trendControls
+        }
+        FinancialContent(minHeight: height) {
+          if failed {
+            ContentUnavailableView(L10n.text("Wealth history is unavailable."), systemImage: "exclamationmark.triangle")
+              .frame(minHeight: height)
+          } else if let history = loaded?.1 {
+            CombinedWealthTrendChart(history: history.points, showsComponents: showsComponents,
+              currency: currency, from: request.from, through: request.through)
+          } else if showsComponents {
+            ChartLoadingPlaceholder(height: CombinedWealthTrendChart.componentHeight, showsDetails: false)
+            ChartLoadingPlaceholder(height: CombinedWealthTrendChart.componentHeight, showsCaption: false)
+          } else {
+            ChartLoadingPlaceholder(height: CombinedWealthTrendChart.netHeight)
+          }
+        }
+      }
+      .padding(WorkbenchStyle.panelInset)
+    }
   }
 
   private func wealthMetrics(_ wealth: CombinedWealth?, loading: Bool) -> some View {
@@ -260,9 +284,8 @@ package struct EstateCombinedOverview: View {
   private var trendControls: some View {
     let date = WorkbenchFormat.day(day) ?? .now
     return ViewThatFits(in: .horizontal) {
-      HStack {
+      HStack(spacing: 8) {
         trendPicker
-        Spacer()
         periodControl(date)
       }
       VStack(alignment: .leading, spacing: 8) {
@@ -276,6 +299,7 @@ package struct EstateCombinedOverview: View {
     Picker(L10n.text("Wealth trend"), selection: $trend) {
       ForEach(Trend.allCases, id: \.self) { value in Text(value.title).tag(value) }
     }.labelsHidden().pickerStyle(.segmented).fixedSize()
+      .accessibilityIdentifier("estate.overview.trend.mode")
   }
 
   private func periodControl(_ date: Date) -> some View {
@@ -296,20 +320,36 @@ package struct EstateCombinedOverview: View {
     var children: [AssetLine] = []
   }
 
+  private let compositionChartHeight: CGFloat = 264
+  private let compositionColors: [Color] = [
+    WorkbenchStyle.teal, WorkbenchStyle.blue, WorkbenchStyle.gold, WorkbenchStyle.purple,
+    WorkbenchStyle.adaptive(light: (0.65, 0.46, 0.42), dark: (0.81, 0.60, 0.55)),
+    WorkbenchChartStyle.muted, WorkbenchStyle.negative,
+  ]
+
   private func composition(_ wealth: CombinedWealth?, allocation: TaxonomyAllocation?, loading: Bool) -> some View {
     return reportPanel(L10n.text("Asset composition")) {
       if !document.taxonomies.isEmpty { classificationPicker }
-      FinancialContent(minHeight: EstateBreakdownLoading.height) {
+      FinancialContent(minHeight: compositionChartHeight) {
         if loading {
-          EstateBreakdownLoading()
+          LoadingChartRing(height: compositionChartHeight)
+            .accessibilityRepresentation { Text(L10n.text("Calculating Chart")) }
+          ForEach(0..<3) { _ in
+            HStack {
+              LoadingBar(width: 90, height: 8)
+              Spacer()
+              LoadingBar(width: 70, height: 8)
+              LoadingBar(width: 45, height: 8)
+            }
+            .accessibilityHidden(true)
+          }
         } else if let wealth {
           VStack(alignment: .leading, spacing: 8) {
             compositionRows(wealth, allocation: allocation)
           }
-          .frame(minHeight: EstateBreakdownLoading.height, alignment: .topLeading)
         } else {
           Text(L10n.text("The portfolio valuation is unavailable.")).foregroundStyle(.secondary)
-            .frame(minHeight: EstateBreakdownLoading.height)
+            .frame(minHeight: compositionChartHeight)
         }
       }
       Button(L10n.text("Open classifications"), systemImage: "chart.pie", action: openAllocation)
@@ -326,7 +366,34 @@ package struct EstateCombinedOverview: View {
     let reconciliation = items.compactMap(\.amount).reduce(0, +)
     let inconsistent = !incomplete && wealth.grossAssets.map { abs($0 - reconciliation) > Decimal(1) / 100 } == true
     let positive = incomplete || inconsistent ? 0 : items.compactMap(\.amount).reduce(Decimal(0)) { $0 + max(0, $1) }
-    ForEach(items) { item in assetRow(item, positiveTotal: positive) }
+    let orderedItems = positive > 0
+      ? items.enumerated().sorted { lhs, rhs in
+        let a = lhs.element.amount ?? 0
+        let b = rhs.element.amount ?? 0
+        return a == b ? lhs.offset < rhs.offset : a > b
+      }
+      : Array(items.enumerated())
+    if positive > 0 {
+      let slices: [AllocationRingChart.Slice] = orderedItems.compactMap { index, item in
+        guard let amount = item.amount, amount > 0 else { return nil }
+        return .init(id: item.id, title: item.name, amount: amount, color: compositionColor(index))
+      }
+      AllocationRingChart(slices: slices, currency: currency, title: L10n.text("Asset composition"),
+        height: compositionChartHeight, innerRadius: 0)
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("estate.overview.composition.pie")
+      HStack(spacing: 10) {
+        Spacer()
+        Text(L10n.text("Value"))
+        Text(L10n.text("Share")).frame(width: 58, alignment: .trailing)
+      }
+      .font(.caption).foregroundStyle(.secondary)
+      .accessibilityHidden(true)
+    }
+    ForEach(orderedItems, id: \.element.id) { index, item in
+      let color = positive > 0 && (item.amount ?? 0) > 0 ? compositionColor(index) : nil
+      assetRow(item, color: color, positiveTotal: positive > 0 ? positive : nil)
+    }
     if inconsistent {
       Text(L10n.text("Classification values do not reconcile with gross assets. Review the assignments."))
         .font(.caption).foregroundStyle(.secondary)
@@ -334,9 +401,13 @@ package struct EstateCombinedOverview: View {
       Text(L10n.text("Asset shares are available once all values are known."))
         .font(.caption).foregroundStyle(.secondary)
     } else if items.contains(where: { ($0.amount ?? 0) < 0 }) {
-      Text(L10n.text("Negative balances are reflected in the totals. Bars show positive assets."))
+      Text(L10n.text("Negative balances are included in the totals. Shares are based on positive assets."))
         .font(.caption).foregroundStyle(.secondary)
     }
+  }
+
+  private func compositionColor(_ index: Int) -> Color {
+    compositionColors[index % compositionColors.count]
   }
 
   private var classificationPicker: some View {
@@ -380,25 +451,38 @@ package struct EstateCombinedOverview: View {
     return items
   }
 
-  private func assetRow(_ line: AssetLine, positiveTotal: Decimal) -> some View {
-    VStack(alignment: .leading, spacing: 5) {
-      if line.children.isEmpty {
-        assetLabel(line)
-      } else {
-        DisclosureGroup {
-          ForEach(line.children) { child in AnyView(assetRow(child, positiveTotal: 0)) }
-        } label: { assetLabel(line) }
-      }
-      if let amount = line.amount, amount > 0, positiveTotal > 0 {
-        ProgressView(value: NSDecimalNumber(decimal: amount / positiveTotal).doubleValue)
-          .tint(line.id == "property" ? WorkbenchStyle.gold : WorkbenchStyle.teal)
-          .accessibilityHidden(true)
+  @ViewBuilder private func assetRow(_ line: AssetLine, color: Color? = nil, positiveTotal: Decimal? = nil) -> some View {
+    if line.children.isEmpty {
+      assetLabel(line, color: color, positiveTotal: positiveTotal)
+    } else {
+      DisclosureGroup {
+        ForEach(line.children) { child in AnyView(assetRow(child)) }
+      } label: {
+        assetLabel(line, color: color, positiveTotal: positiveTotal)
       }
     }
   }
 
-  private func assetLabel(_ line: AssetLine) -> some View {
-    LabeledContent(line.name) { FinancialValue(estateMoney(line.amount, currency)).monospacedDigit() }
+  private func assetLabel(_ line: AssetLine, color: Color?, positiveTotal: Decimal?) -> some View {
+    HStack(spacing: 10) {
+      if positiveTotal != nil {
+        Circle().fill(color ?? .clear)
+          .overlay { if color == nil { Circle().strokeBorder(.secondary, lineWidth: 1) } }
+          .frame(width: 8, height: 8).accessibilityHidden(true)
+      }
+      Text(line.name)
+      Spacer(minLength: 6)
+      FinancialValue(estateMoney(line.amount, currency)).monospacedDigit()
+      if let positiveTotal {
+        let share = line.amount.flatMap { amount in
+          amount >= 0 ? NSDecimalNumber(decimal: amount / positiveTotal * 100).doubleValue : nil
+        }
+        Text(WorkbenchFormat.percent(share, fractionDigits: 1...1))
+          .monospacedDigit().fontWeight(.medium).lineLimit(1)
+          .frame(width: 58, alignment: .trailing)
+      }
+    }
+    .accessibilityElement(children: .combine)
   }
 
   private func ownership(_ wealth: CombinedWealth?, day: String, loading: Bool) -> some View {
@@ -474,36 +558,6 @@ package struct EstateCombinedOverview: View {
   private struct ClassificationRequest: Hashable, Sendable {
     let valuation: ValuationRequest
     let id: String
-  }
-}
-
-private struct NetWorthTrend: View {
-  let history: [CombinedWealth.Point]
-  let showComponents: Bool
-  let currency: String
-  let subtitle: String
-  let loading: Bool
-  let failure: String?
-
-  var body: some View {
-    let values = showComponents
-      ? [(L10n.text("Securities and accounts"), history.map(\.financialAssets)),
-        (L10n.text("Property equity"), history.map(\.propertyEquity))]
-      : [(L10n.text("Net worth"), history.map(\.netWorth))]
-    let points = values.flatMap { name, amounts in
-      var segment = 0
-      return zip(history, amounts).flatMap { point, amount in
-        guard let amount else { segment += 1; return [EstatePoint]() }
-        return estatePoints(day: point.day, values: [(name, amount)], segment: segment)
-      }
-    }
-    let start = WorkbenchFormat.day(history.first?.day ?? "")
-    let end = WorkbenchFormat.day(history.last?.day ?? "")
-    let range = start.flatMap { start in end.flatMap { end in start < end ? start...end : nil } }
-    let shortDates = range.map { $0.upperBound.timeIntervalSince($0.lowerBound) <= 93 * 86_400 } ?? false
-    EstateTimeChart(title: L10n.text("Wealth trend"), subtitle: subtitle, currency: currency,
-      points: points, shortDates: shortDates, incomplete: values.contains { $0.1.contains(nil) }, dateDomain: range,
-      loading: loading, failure: failure, loadingLegendItems: values.count)
   }
 }
 

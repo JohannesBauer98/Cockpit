@@ -2869,7 +2869,8 @@
 "Net worth is incomplete. Check %@." = "Das Nettovermögen ist unvollständig. Prüfe: %@.";
 "Wealth trend" = "Vermögensentwicklung";
 "By asset type" = "Nach Vermögensart";
-"Negative balances are reflected in the totals. Bars show positive assets." = "Negative Salden fließen in die Summen ein. Die Balken zeigen positive Vermögenswerte.";
+"Negative balances are included in the totals. Shares are based on positive assets." = "Negative Salden fließen in die Summen ein. Die Anteile beziehen sich auf positive Vermögenswerte.";
+"Property contribution including construction debt" = "Immobilienbeitrag inkl. Bauphasen-Restschuld";
 "Classification is unavailable. Showing the default asset composition." = "Die Klassifikation ist nicht verfügbar. Die Standardaufteilung wird angezeigt.";
 "Securities, accounts and property" = "Wertpapiere, Konten und Immobilien";
 "Securities and accounts" = "Depot und Konten";

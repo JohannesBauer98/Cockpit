@@ -81,13 +81,20 @@ move-out, balance confirmation or instalment where applicable. Add a move-out
 from the lease to keep the end date and optional vacancy in one undo step.
 
 The combined view shows gross assets, confirmed mortgage debt, property
-equity and net worth at the same reporting date. Switch the wealth trend
-between net worth and the underlying financial-asset and property-equity
-series. A missing quote, valuation or balance leaves the corresponding
-total or historical interval open. The allocation uses gross asset values
-and can use the portfolio's existing classifications for securities and
-accounts. With one classification it opens selected. Expand categories to
-see their subgroups. Unassigned positions have a separate remainder.
+equity and net worth at the same reporting date. The net worth area chart
+marks changes on confirmed construction debt dates. Switch to **By asset
+type** to see securities and accounts above the property contribution,
+including construction debt. Both plots share the date axis and show their
+own currency scales. Hover, click or use the arrow keys to inspect the same
+date in both plots. A missing quote, valuation or balance leaves the
+corresponding total or historical interval open.
+
+The allocation shows a solid pie with amounts and percentage shares in
+the legend below. Shares use positive gross asset values. Zero balances
+appear in the legend, and negative balances remain in the totals.
+Use the existing portfolio classifications for securities and accounts.
+A single classification opens selected. Expand categories to see their
+subgroups. Unassigned positions have a separate remainder.
 Use **Valuation gaps** to open the affected property valuation, loan,
 security or currency workflow at the indicated date. The panel includes
 the current snapshot and the latest historical gap in the selected period.
@@ -246,6 +253,8 @@ a Cockpit build with the new document model.
 
 Use the `estate-*` scenes to review the Mac pages, property detail, privacy
 state, rent editor, workbook update sheet and plan comparison.
+`estate-overview-classification` shows the pie and net worth area chart.
+`estate-overview-components` shows both aligned plots with a confirmed draw.
 `estate-sidebar-editing`, `estate-sidebar-settings`, and
 `estate-overview-sidebar-editing` show the shared sidebar controls.
 `estate-financing-movements` shows an undrawn loan and a partially drawn loan
