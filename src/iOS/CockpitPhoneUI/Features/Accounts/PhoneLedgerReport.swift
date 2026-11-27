@@ -63,6 +63,7 @@ struct PhoneLedgerReport: View {
       switch owner {
       case .account(let account):
         accountDetail(account, result: result)
+        recentBookings
       case .portfolio(let portfolio):
         PhoneAction(title: L10n.text("Report settings"), symbol: "calendar", prominent: false) {
           push(.ledgerReportSettings)
@@ -71,12 +72,14 @@ struct PhoneLedgerReport: View {
         case .success(let report): portfolioDetail(portfolio, report: report)
         case .failure(let error):
           DataWarnings(title: L10n.text("Could not calculate portfolio values"), messages: [error.localizedDescription])
+          recentBookings
         case nil:
           PhoneCard {
             PhoneRow(title: L10n.text("Portfolio value"),
               detail: L10n.text("As of %@ · Excludes reference account", WorkbenchFormat.dayLabel(request.options.date)),
               symbol: "tray.full", isValueLoading: true)
           }
+          recentBookings
           PhoneSection(L10n.text("Open Positions")) {
             PhoneCard { PhoneLoadingRows(count: 6, rowHeight: 54, loadingLabel: L10n.text("Calculating holdings")) }
           }
@@ -96,6 +99,10 @@ struct PhoneLedgerReport: View {
       guard !Task.isCancelled, self.request == request else { return }
       evaluation = Evaluation(request: request, result: result)
     }
+  }
+
+  private var recentBookings: some View {
+    PhoneRecentLedgerBookings(scope: .owner(owner.target), push: push)
   }
 
   @ViewBuilder private func accountDetail(_ account: Account, result: Result<LedgerDetailReport, Error>?) -> some View {
@@ -151,6 +158,7 @@ struct PhoneLedgerReport: View {
         symbol: "tray.full", value: WorkbenchFormat.money(overview.securitiesValue, currency))
         .accessibilityIdentifier("phone.ledger.portfolio-value")
     }
+    recentBookings
     PhoneSection(L10n.text("Open Positions")) {
       if positions.isEmpty {
         PhoneEmpty(title: L10n.text("No visible positions"), symbol: "briefcase")

@@ -89,6 +89,12 @@ the report in its loading layout with public fixture data. On iPhone, use
 Use `account-balance-chart` and
 `account-balance-chart-dark` for the Mac account card, and `account-detail` for
 its iPhone counterpart.
+Use `accounts-recent-transactions`, `account-balance-chart-privacy` and
+`ledger-account-edit` for the Mac transaction preview and account editor.
+Use `accounts`, `account-detail-privacy` and `account-edit` on iPhone.
+Use `ledger-booking-new` on Mac and `account-booking-new` or
+`portfolio-booking-new` on iPhone for the scoped transaction editor.
+Use `ledger-portfolio-new` on either platform for portfolio creation.
 
 Use `trade-inspector`, `trade-inspector-dark`, `trade-inspector-narrow`, and
 `trade-inspector-privacy` for the Mac positions table with a selected trade.

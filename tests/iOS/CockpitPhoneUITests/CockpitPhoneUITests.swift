@@ -911,7 +911,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let portfolioName = "Transfer test depot"
     let portfolio = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", portfolioName)).firstMatch
     func createPortfolio() {
-      tap(app.buttons["Add securities account"], in: app)
+      tap(app.buttons["phone.ledger.add-portfolio"], in: app)
       let name = app.textFields["Name"]
       tap(name, in: app)
       name.typeText(portfolioName + "\n")
@@ -919,7 +919,7 @@ final class CockpitPhoneUITests: XCTestCase {
     }
     createPortfolio()
     tap(portfolio, in: app)
-    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.ledger.edit-details"], in: app)
     tap(app.buttons["phone.entity.delete"], in: app)
     tap(app.sheets.buttons["Delete"], in: app)
     XCTAssertFalse(portfolio.exists)
@@ -958,7 +958,7 @@ final class CockpitPhoneUITests: XCTestCase {
 
     openAccounts(app)
     tap(portfolio, in: app)
-    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.ledger.edit-details"], in: app)
     tap(app.buttons["phone.entity.delete"], in: app)
     tap(app.sheets.buttons["Delete"], in: app)
     XCTAssertTrue(app.staticTexts["Transactions or investment plans use this portfolio."].waitForExistence(timeout: 10))
@@ -2238,7 +2238,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let value = app.descendants(matching: .any).matching(identifier: "phone.ledger.portfolio-value").firstMatch
     XCTAssertTrue(value.waitForExistence(timeout: 10))
     XCTAssertTrue(value.label.contains("1.063,56"), value.label)
-    let position = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetische Beispielaktie")).firstMatch
+    let position = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetische Beispielaktie")).firstMatch
     tap(position, in: app)
     XCTAssertTrue(app.staticTexts["Cost Basis"].firstMatch.waitForExistence(timeout: 10))
     let reference = app.buttons["phone.ledger.reference-account"]
@@ -2248,6 +2248,12 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(balance.label.contains("306,12"), balance.label)
     XCTAssertTrue(app.staticTexts["Balance History"].firstMatch.waitForExistence(timeout: 10))
     XCTAssertTrue(app.buttons["phone.ledger.period"].exists)
+
+    tap(app.buttons["phone.ledger.record-transaction"], in: app)
+    let contextualOwner = app.buttons["phone.booking.owner"].firstMatch
+    XCTAssertTrue(contextualOwner.waitForExistence(timeout: 10))
+    XCTAssertTrue(contextualOwner.label.contains("Synthetisches Konto"), contextualOwner.label)
+    tap(app.buttons["phone.task.cancel"], in: app)
 
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     let accountScope = app.buttons["phone.journal.scope"].firstMatch
@@ -2278,13 +2284,13 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(newAccount, in: app)
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Isolated test note"))
       .firstMatch.waitForExistence(timeout: 10))
-    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.ledger.edit-details"], in: app)
     tap(name, in: app)
     name.typeText(" updated")
     tap(app.buttons["Save"], in: app)
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Temporary savings updated"))
       .firstMatch.waitForExistence(timeout: 10))
-    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.ledger.edit-details"], in: app)
     tap(app.buttons["phone.entity.delete"], in: app)
     app.sheets.buttons["Delete"].tap()
     XCTAssertTrue(app.buttons["Add account"].waitForExistence(timeout: 10),
@@ -2293,7 +2299,8 @@ final class CockpitPhoneUITests: XCTestCase {
 
     let usedAccount = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Synthetisches Konto")).firstMatch
     tap(usedAccount, in: app)
-    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["phone.ledger.edit-details"], in: app)
+    XCTAssertFalse(app.textFields["Currency"].isEnabled)
     tap(app.buttons["phone.entity.delete"], in: app)
     app.sheets.buttons["Delete"].tap()
     XCTAssertTrue(app.staticTexts["Transactions, portfolios or investment plans use this account."]

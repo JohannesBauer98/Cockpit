@@ -79,7 +79,8 @@ package struct EntityEditor: View {
       if case .account = editor {
         AccountEditorForm(
           name: $name, currency: $currency, note: $note, retired: $retired,
-          isEditing: entity.1 != nil, currencies: currencyChoices, error: error,
+          isEditing: entity.1 != nil, currencies: currencyChoices,
+          currencyLocked: ledgerAccountCurrencyIsLocked(entity.1, in: model.document), error: error,
           cancel: { dismiss() }, submit: save, delete: { deleting = true })
       } else if case .security(let existing, let suggested) = editor {
         securityEditor(existing: existing, suggested: suggested)
