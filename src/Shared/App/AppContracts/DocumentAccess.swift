@@ -79,7 +79,7 @@ package enum PortfolioWritePhase: Sendable {
   }
 }
 
-package struct DocumentStamp: Equatable, Sendable {
+package struct DocumentStamp: Hashable, Sendable {
   package let identity: UUID
   package let revision: Int64
   package init(identity: UUID, revision: Int64) {

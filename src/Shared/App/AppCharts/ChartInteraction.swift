@@ -19,6 +19,7 @@ package struct ChartSelection<Value: Equatable>: Equatable {
   private var pinned: Value?
 
   package var value: Value? { pinned ?? hovered }
+  package var pinnedValue: Value? { pinned }
 
   package mutating func hover(_ value: Value?) {
     guard pinned == nil else { return }

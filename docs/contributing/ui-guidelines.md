@@ -77,6 +77,51 @@ Before implementation, identify the applicable patterns and the expected user-vi
 
 ### macOS workbenches
 
+Put the workspace selector beside the Cockpit brand. Keep combined net worth
+and the securities workbench reachable from the property workspace. Use the
+same sidebar selection, panel, metric and form patterns for property records.
+Keep confirmed holding values separate from forecasts. Use FinancialContent
+for property charts and workbook cells and FinancialValue for row amounts.
+Keep reference dates and reporting currency visible on combined reports.
+Publish the current balances and asset breakdown when their valuation is ready.
+Show pending or unavailable history and classification in their own panels.
+
+Use the journal filter panel and sortable native table for property records.
+Keep the journal's chart on the same filtered payment set as the table.
+Use the shared chart pointer interaction for amounts and dates. Keep the
+workbook forecast, confirmed drawdowns and confirmed loan balances
+identifiable in labels and chart legends. Use the shared booking sheet
+with separate booking details and settlement amounts.
+
+In the Mac financing report, use three metrics for commitments, confirmed
+debt and remaining credit. Label a partial debt total as a subtotal and show
+known loan lines through data gaps. Place the balance history and annual loan
+forecast in equal `WorkbenchColumns`. Below the charts, show full-width
+contract rows with the commitment, recorded draws, unused credit and confirmed
+balance. Use a disclosure for the terms, interest, and contract actions. Offer
+direct disbursements from the loan. In the editor, distinguish tracking from
+the first disbursement from taking over an existing balance. Keep the statement
+editor available for dated reconciliation and missing opening balances.
+
+In the Mac construction report, list installments by milestone date with the
+planned amount, open amount, and payment status in aligned columns. Expand one
+milestone at a time for purchase payments and linked loan disbursements. Use
+separate progress indicators and booking actions. Stack the details on narrow
+windows and keep dates and milestone names visible in privacy mode.
+Use square fills for the column header and selected milestone row inside the
+rounded outer panel. In Loans, Construction, and Valuations, use the journal's
+compact prominent button for the page-level record action. Show a choice only
+when the record type or property still needs to be selected.
+In the monthly funding report, show the chart on the left and the figures on
+the right. Share the selected month with the booking details. Distinguish
+scheduled purchase installments, closing costs, and draws from booked cash
+movements. Stack the table below the chart on narrow windows. Put the annual
+interest comparison and its individual entries beside the cumulative draws.
+
+Keep the property directory, filters and row actions usable while current
+amounts load. Load its history independently. Keep an object detail and
+planning controls available while its forecast or editor preview updates.
+
 When the main window first becomes active on launch, size it to the usable
 area of its display. Keep the standard window controls and allow manual
 resizing and full screen during the session.
@@ -89,11 +134,17 @@ panes from the available window viewport so the sidebar divider meets the title
 bar separator and long pages cannot move the top edge of either pane.
 Use the petrol fill and bold label for a clicked sidebar selection. Keep a
 separate petrol focus outline when navigating by keyboard.
+On Mac, use the same navigation and sidebar editor for Combined overview,
+Securities & accounts, and Real estate. Keep Settings and Customize Sidebar
+in the fixed footer. Save the order, visibility, groups, and width per
+workspace. Open portfolios on Combined overview and keep the workspace
+switcher available when individual entries are hidden.
 
 Use WorkbenchColumns for a table with an inspector or a navigator with detail
 content. Supply exactly two children, wrapping multiple views in a stack. Set
 the minimum primary width from the table columns and use a fixed primary
-width only for navigation. Narrow windows stack the same child views, keeping
+width only for navigation. For two peer reports, use the equal-width option.
+Narrow windows stack the same child views, keeping
 editor state and tasks alive. Bound scrolling inspectors so long content does
 not hide the table or confirmation actions.
 In the Mac account group report, align the chart and members panels to the
@@ -420,6 +471,15 @@ comparison uses quiet ring and table placeholders without a page-level caption;
 VoiceOver can still identify the state. Empty and failed reports use their
 own messages after the request completes.
 
+In the Mac real estate workbench, keep the heading and scope controls
+mounted above the pending chart. Use the time-chart plot height for the
+grid, axis, legend, and detail placeholders. For floor area, financing by
+property, and asset composition, reserve neutral label, bar, and value
+slots without encoding proportions. Leave completed sections of the current
+request visible while their independent calculations finish. Give pending
+tables their actual headers and keep available draft inputs visible beside
+their pending previews. Financial privacy takes precedence over chart loading.
+
 Show placeholders only while the current report request is pending. Keep known
 labels and controls available and replace only unresolved values. Use
 `LoadingValueLabel` for individual values, `ReportTableLoading` for Mac tables,
@@ -439,6 +499,39 @@ inspector and let the widget canvas scroll horizontally.
 These window chrome rules are specific to Mac; iPhone keeps its existing
 navigation and widget settings.
 
+For a workbook review, use `BookingEditorLayout` with source and destination
+cards, a batch action for repeated source choices, and optional row-level
+overrides. Show the effect of an update next to its review controls. Keep
+original workbook values and imported planning records available from the
+property and render financial previews behind the privacy gate. Show the
+financial source beside the relevant forecast value or in the chart detail.
+Place the action for a missing source on the owning forecast row. Report
+plan changes and import metadata separately in the preview.
+
+In the combined wealth overview, share one report date across balances and
+components. Keep the selected date span visible through missing historical
+values. Label outstanding debt separately from gross assets and offer a
+direct route to each underlying workbench.
+Link named valuation gaps to the relevant editor on the reported date.
+For a property going into holdings, keep the confirmed records and the
+financial preview in one sheet and commit the transition as one undo step.
+
+For a construction installment, put one payment action on the milestone.
+Use the existing booking sheet with payment and financing fields beside the
+prospective installment and loan balances. Save a direct bank payment and
+its draw in one revision. Keep recorded drawdowns selectable for attribution
+to the installment. In the expanded milestone, show the confirmed share as
+a teal progress bar and show the amounts with and without an attributed
+drawdown. Hide the bar and its percentage in privacy mode.
+
+For monthly construction funding, put the chart and table behind a segmented
+picker in the same panel header. Open on the chart and keep the selected
+month, summary, and booking actions across both tabs.
+
+Show cumulative construction drawdowns across the workbench width with
+construction interest below. Use a dashed, labeled reference line for the
+purchase price and mask it with the chart in privacy mode.
+
 ## UI change checklist
 
 Copy these five items into the change report or PR description for a UI change. Mark each **Verified**, **Not applicable**, or **Open**, with a short explanation. For verified items, state what was actually checked; for open items, describe the limitation and follow-up.
@@ -456,3 +549,54 @@ or PR creation.
 - **Layout and access:** Affected workflows checked in both running apps. Check resizing, keyboard navigation and focus on Mac; check touch, small widths and Dynamic Type on iPhone. Check Light/Dark and accessible labels on both. Record the sizes, device and interactions exercised.
 
 When explicitly requested, run the relevant [verification checks](verification.md#check-layers), build the app, or exercise the affected workflow visibly in an isolated portfolio, within the requested scope. Headless view checks establish app and presentation logic; they do not establish window layout, focus, keyboard, or VoiceOver behavior. Maintain the scenes for changed views; use the [screenshot scene workflow](screenshots.md#local-screenshot-scenes) when capture is requested and synthetic data for public images. Screenshots document the captured layout; record interactive checks separately.
+
+### Mac property planning
+
+Use the existing workbench, chart and sheet components. Keep the planning
+destinations in the sidebar with Planning inputs first. Start on the acquisition form. Keep the six
+setup steps and completion count beside the selected form. At narrower widths,
+use a step picker above it. Show grouped inputs alongside a live financial
+summary, with Reset and Apply below. Keep drafts across step changes and commit
+one section at a time. Keep projection warnings available below the editor. Keep scenario and horizon controls on the forecast. Put the four
+year metrics above the report. Place the forecast charts and annual
+values on the left and the selected year's calculation, refinancing
+notice and assumptions on the right. The charts, annual table and year
+picker use the same selection. Open monthly values from the calculation
+panel. Label data gaps with a date and a route to the underlying record.
+Mask financial values, chart detail and sorting in privacy mode.
+
+On the tax input screen, use the same cards as the other planning inputs.
+Group the building and parking fields in the regular depreciation card with
+separate labels. Keep the §7b cost-limit message next to its capped basis.
+Keep the selected model year in the side preview and the full annual
+schedule behind a disclosure below the save actions. Label full worksheet
+years and the start date used in the monthly projection.
+
+In **Annual cash flow**, use the same year selection in the chart, the
+summary and the annual statement. Show all report years. Keep position
+labels visible while the statement's year columns scroll, and reveal the
+selected year in both tables. Let the user expand rent and operating costs, financing, taxes,
+and assets to reveal their component rows. Lead with cash before and
+after estimated taxes on the same repayment basis. Label the selected
+tax attribution. Default to the projected payment year and distinguish
+confirmed journal payments from forecasts. Use the native monthly
+detail and keep a route back to the selected annual view.
+
+The closing review shows open rents, empty months and invalid account
+links before closing a period. Keep a repair action beside an invalid
+link. Label booked tax payments and estimates distinctly. Apply the
+tax-year or payment-year selection to the chart and the table together.
+
+Use the green workbench link and selection styles. Keep
+the calculation inspector beside the chart when width allows and stack it
+below the same data at narrower sizes. Align labels and amounts in the
+inspector. A year or month selected on a chart must also select the matching
+table row and calculation. Expose the same selection through the keyboard
+and keep each series identifiable by its label and mark. Hatch periods that
+depend on unconfirmed inputs and provide a direct action to review them.
+
+Keep report periods and the cash-flow basis visible when showing tax effects.
+Distinguish an absent recorded payment from zero in a closed period. Mark
+temporary examples in every report they affect. Keep editor inputs grouped on
+the left and their live calculation beside them. Use the shared booking
+sheet footer and keep grouped writes in one portfolio revision.

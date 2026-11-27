@@ -116,7 +116,10 @@ func preflightChartProfileXML(_ document: PortfolioDocument, original: Portfolio
 
 /// Updates the original graph and writes references in XStream reading order.
 public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
-    try exportPortfolioXML(document, includingGroups: true, allowingSharedAccountPortfolioIDs: false)
+    guard document.realEstate?.isEmpty != false else {
+        throw PortfolioIOError.invalid("PP XML cannot preserve real estate data. Save a Cockpit backup instead.")
+    }
+    return try exportPortfolioXML(document, includingGroups: true, allowingSharedAccountPortfolioIDs: false)
 }
 
 /// Check a native mutation without treating a deliberately SQLite-only group as exportable.
@@ -358,6 +361,7 @@ private func normalized(_ original: PortfolioDocument, includingGroups: Bool) ->
     } : nil
     d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
     d.chartProfilesMetadataVersion = nil
+    d.realEstate = nil
     if d.chartProfiles?.isEmpty == true { d.chartProfiles = nil }
     d.chartProfiles = d.chartProfiles?.map { var profile = $0; profile.sourcePath = nil; return profile }
     d.securityAttributeDefinitions = d.securityAttributeDefinitions?.isEmpty == true ? nil : d.securityAttributeDefinitions?.map { var value = $0; value.sourcePath = nil; return value }.sorted { $0.id < $1.id }

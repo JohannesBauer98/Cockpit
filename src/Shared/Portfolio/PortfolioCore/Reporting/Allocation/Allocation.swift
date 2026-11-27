@@ -97,8 +97,14 @@ public func calculateTaxonomyAllocation(
     throw PortfolioCalculationError.unsupported("Taxonomie nicht gefunden.")
   }
   let overview = try calculateOverview(document, options: options)
+  return try calculateTaxonomyAllocation(document, taxonomy: taxonomy, options: options, overview: overview,
+    rates: RateBook(document.exchangeRates ?? []))
+}
+
+func calculateTaxonomyAllocation(_ document: PortfolioDocument, taxonomy: Taxonomy, options: OverviewOptions,
+  overview: Overview, rates: RateBook
+) throws -> TaxonomyAllocation {
   let currency = options.currency ?? document.baseCurrency
-  let rates = try RateBook(document.exchangeRates ?? [])
   var warnings = overview.warnings
   let vehicles = try taxonomyVehicleValues(
     document, options: options, overview: overview,

@@ -9,26 +9,30 @@ package struct WorkbenchColumns: Layout {
   package var spacing: CGFloat
   package var primaryWidth: CGFloat?
   package var equalHeights: Bool
+  package var equalWidths: Bool
 
   package init(
     minimumPrimaryWidth: CGFloat = 540, secondaryWidth: CGFloat = 300,
-    spacing: CGFloat = 14, primaryWidth: CGFloat? = nil, equalHeights: Bool = false
+    spacing: CGFloat = 14, primaryWidth: CGFloat? = nil, equalHeights: Bool = false, equalWidths: Bool = false
   ) {
     self.minimumPrimaryWidth = minimumPrimaryWidth
     self.secondaryWidth = secondaryWidth
     self.spacing = spacing
     self.primaryWidth = primaryWidth
     self.equalHeights = equalHeights
+    self.equalWidths = equalWidths
   }
 
   private func proposals(_ proposal: ProposedViewSize)
     -> (primary: ProposedViewSize, secondary: ProposedViewSize, horizontal: Bool, width: CGFloat)
   {
-    let preferredWidth = minimumPrimaryWidth + secondaryWidth + spacing
+    let preferredWidth = (equalWidths ? 2 * max(minimumPrimaryWidth, secondaryWidth) : minimumPrimaryWidth + secondaryWidth)
+      + spacing
     let width = proposal.width.flatMap { $0.isFinite ? max(0, $0) : nil } ?? preferredWidth
     let height = proposal.height.flatMap { $0.isFinite ? max(0, $0) : nil }
     let horizontal = width >= preferredWidth
-    let firstWidth = horizontal ? primaryWidth ?? (width - secondaryWidth - spacing) : width
+    let firstWidth = horizontal
+      ? (equalWidths ? (width - spacing) / 2 : primaryWidth ?? (width - secondaryWidth - spacing)) : width
     let secondWidth = horizontal ? width - firstWidth - spacing : width
     // Unbounded pages keep their natural height. Bounded directories share the
     // remaining height between their table and their stacked inspector.
