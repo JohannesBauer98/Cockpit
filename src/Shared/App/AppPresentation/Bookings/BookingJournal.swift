@@ -3,7 +3,7 @@ import Foundation
 import PortfolioCore
 import PortfolioIO
 
-package enum BookingJournalScope: Hashable {
+package enum BookingJournalScope: Hashable, Sendable {
   case all
   case owner(LedgerDetailTarget)
   case group(String)
@@ -135,6 +135,10 @@ package struct BookingJournal {
     rows.reduce(into: [:]) { namesByRow, row in
       namesByRow[row.id] = peer(of: row).flatMap { names[$0] }
     }
+  }
+
+  package func recentRows(scope: BookingJournalScope) -> [Transaction] {
+    Array(rows(scope: scope).reversed().sorted { $0.date > $1.date }.prefix(4))
   }
 
   package func affectedRows(deleting ids: Set<String>) -> [Transaction] {
