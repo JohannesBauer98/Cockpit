@@ -59,7 +59,6 @@ struct RootView: View {
   @State private var selectedWorkspace: SidebarWorkspace
   @State private var showsWorkspaceSettings = false
   @State private var estateSection: RealEstateSection
-  @State private var estatePlanningTab: RealEstatePlanningTab
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
   private let screenshotAllocationComparison: Bool
@@ -78,8 +77,8 @@ struct RootView: View {
   private let screenshotEstateObjectID: UUID?
   private let screenshotEstateEditorKind: RealEstateKind?
   private let screenshotEstateWorkbook: RealEstateProperty?
+  private let screenshotEstateMaintenance: Bool
 
-  private let screenshotEstatePlanningPreview: RealEstatePlanningPreview?
   private let screenshotEstateWealthComponents: Bool
 
   private struct BookingImportPresentation: Identifiable {
@@ -104,8 +103,7 @@ struct RootView: View {
     screenshotSecuritiesHoldings: Bool = false, previewWritePhase: PortfolioWritePhase? = nil,
     screenshotEstateSection: RealEstateSection? = nil, initialWorkspace: SidebarWorkspace = .combined,
     screenshotEstateObjectID: UUID? = nil, screenshotEstateEditorKind: RealEstateKind? = nil,
-    screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstatePlanningTab: RealEstatePlanningTab = .inputs,
-    screenshotEstatePlanningPreview: RealEstatePlanningPreview? = nil,
+    screenshotEstateWorkbook: RealEstateProperty? = nil, screenshotEstateMaintenance: Bool = false,
     screenshotEstateWealthComponents: Bool = false
   ) {
     self.showsEmptyWorkbench = showsEmptyWorkbench
@@ -128,7 +126,7 @@ struct RootView: View {
     self.screenshotEstateObjectID = screenshotEstateObjectID
     self.screenshotEstateEditorKind = screenshotEstateEditorKind
     self.screenshotEstateWorkbook = screenshotEstateWorkbook
-    self.screenshotEstatePlanningPreview = screenshotEstatePlanningPreview
+    self.screenshotEstateMaintenance = screenshotEstateMaintenance
     self.screenshotEstateWealthComponents = screenshotEstateWealthComponents
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
@@ -141,7 +139,6 @@ struct RootView: View {
     _selectedWorkspace = State(initialValue: initialWorkspace)
     _showsWorkspaceSettings = State(initialValue: startsWithWorkspaceSettings)
     _estateSection = State(initialValue: screenshotEstateSection ?? .inventory)
-    _estatePlanningTab = State(initialValue: screenshotEstatePlanningTab)
   }
 
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
@@ -305,43 +302,12 @@ struct RootView: View {
           .id(workspace)
       } else {
         SidebarNavigation(selection: Binding(get: { sidebarSelection }, set: openSidebarDestination),
-          layout: workspaceLayout, expand: setSidebarGroupExpanded, customize: beginSidebarCustomization) { destination in
-            if destination == .estate(.planning), sidebarSelection == destination {
-              estatePlanningNavigation
-            }
-          }
+          workspace: workspace, layout: workspaceLayout, expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
           .id(workspace)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(WorkbenchStyle.panel)
-  }
-
-  private var estatePlanningNavigation: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      ForEach(RealEstatePlanningTab.allCases, id: \.self) { tab in
-        Button {
-          estatePlanningTab = tab
-        } label: {
-          Text(tab.navigationTitle)
-            .font(.subheadline.weight(estatePlanningTab == tab ? .semibold : .regular))
-            .lineLimit(1)
-            .padding(.horizontal, 7)
-            .frame(maxWidth: .infinity, minHeight: 26, alignment: .leading)
-            .background(WorkbenchStyle.teal.opacity(estatePlanningTab == tab ? 0.18 : 0),
-              in: RoundedRectangle(cornerRadius: 6))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(estatePlanningTab == tab ? [.isSelected] : [])
-        .help(tab.title)
-      }
-    }
-    .padding(.leading, 7)
-    .overlay(alignment: .leading) {
-      Rectangle().fill(WorkbenchStyle.teal.opacity(0.2)).frame(width: 1)
-    }
-    .padding(.leading, 13)
   }
 
   private var detail: some View {
@@ -439,7 +405,6 @@ struct RootView: View {
       selectWorkspace(.portfolio)
       model.selection = section
     case .estate(let section):
-      if section == .planning { estatePlanningTab = .inputs }
       selectWorkspace(.realEstate)
       estateSection = section
     case .workspace(let workspace):
@@ -667,11 +632,10 @@ struct RootView: View {
         }, startsWithComponents: screenshotEstateWealthComponents)
     case .realEstate:
       RealEstateWorkbench(access: model, document: model.document, section: estateSection,
-        date: model.valuationDate, planningTab: $estatePlanningTab, selectSection: { estateSection = $0 },
+        date: model.valuationDate, selectSection: { estateSection = $0 },
         initialObjectID: screenshotEstateObjectID ?? estateGapObject,
         initialEditorKind: screenshotEstateEditorKind ?? estateGapKind,
-        initialWorkbook: screenshotEstateWorkbook,
-        planningPreview: screenshotEstatePlanningPreview,
+        initialWorkbook: screenshotEstateWorkbook, initialMaintenance: screenshotEstateMaintenance,
         consumeInitialEditor: {
           estateGapObject = nil
           estateGapKind = nil

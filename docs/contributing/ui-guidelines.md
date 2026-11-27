@@ -87,7 +87,8 @@ Publish the current balances and asset breakdown when their valuation is ready.
 Show pending or unavailable history and classification in their own panels.
 
 Use the journal filter panel and sortable native table for property records.
-Keep the journal's chart on the same filtered payment set as the table.
+Keep the property journal payment summary on the same filtered payment set
+as the table and provide a link to the Cash flow report for the trend.
 Use the shared chart pointer interaction for amounts and dates. Keep the
 workbook forecast, confirmed drawdowns and confirmed loan balances
 identifiable in labels and chart legends. Use the shared booking sheet
@@ -517,11 +518,13 @@ separate currency scales. Keep missing values as gaps and retain the selected
 date span. Label outstanding debt separately from gross assets and link
 named valuation gaps to the relevant editor on the reported date.
 
-Center a solid pie above the asset composition legend. Use matching colors
-for the slices and rows, align currency amounts and percentage shares, and
-keep zero-valued categories in the legend. Retain classification disclosures
-and explain the share basis when balances are negative. This combined
-overview belongs to the Mac real estate workbench.
+Use the allocation ring layout and green palette for the combined asset
+composition. Center the total in the ring and place the legend to its right
+when it fits. Stack the legend below the ring at narrower widths. Match the
+slice and row colors, align currency amounts and shares, and keep zero-valued
+categories in the legend. Retain classification disclosures and explain the
+share basis when balances are negative. This combined overview belongs to
+the Mac real estate workbench.
 For a property going into holdings, keep the confirmed records and the
 financial preview in one sheet and commit the transition as one undo step.
 
@@ -559,53 +562,65 @@ or PR creation.
 
 When explicitly requested, run the relevant [verification checks](verification.md#check-layers), build the app, or exercise the affected workflow visibly in an isolated portfolio, within the requested scope. Headless view checks establish app and presentation logic; they do not establish window layout, focus, keyboard, or VoiceOver behavior. Maintain the scenes for changed views; use the [screenshot scene workflow](screenshots.md#local-screenshot-scenes) when capture is requested and synthetic data for public images. Screenshots document the captured layout; record interactive checks separately.
 
-### Mac property planning
+### Mac property management
 
-Use the existing workbench, chart and sheet components. Keep the planning
-destinations in the sidebar with Planning inputs first. Start on the acquisition form. Keep the six
-setup steps and completion count beside the selected form. At narrower widths,
-use a step picker above it. Show grouped inputs alongside a live financial
-summary, with Reset and Apply below. Keep drafts across step changes and commit
-one section at a time. Keep projection warnings available below the editor. Keep scenario and horizon controls on the forecast. Put the four
-year metrics above the report. Place the forecast charts and annual
-values on the left and the selected year's calculation, refinancing
-notice and assumptions on the right. The charts, annual table and year
-picker use the same selection. Open monthly values from the calculation
-panel. Label data gaps with a date and a route to the underlying record.
-Mask financial values, chart detail and sorting in privacy mode.
-
-On the tax input screen, use the same cards as the other planning inputs.
-Group the building and parking fields in the regular depreciation card with
-separate labels. Keep the §7b cost-limit message next to its capped basis.
-Keep the selected model year in the side preview and the full annual
-schedule behind a disclosure below the save actions. Label full worksheet
-years and the start date used in the monthly projection.
-
-In **Annual cash flow**, use the same year selection in the chart, the
-summary and the annual statement. Show all report years. Keep position
-labels visible while the statement's year columns scroll, and reveal the
-selected year in both tables. Let the user expand rent and operating costs, financing, taxes,
-and assets to reveal their component rows. Lead with cash before and
-after estimated taxes on the same repayment basis. Label the selected
-tax attribution. Default to the projected payment year and distinguish
-confirmed journal payments from forecasts. Use the native monthly
-detail and keep a route back to the selected annual view.
-
-The closing review shows open rents, empty months and invalid account
-links before closing a period. Keep a repair action beside an invalid
-link. Label booked tax payments and estimates distinctly. Apply the
-tax-year or payment-year selection to the chart and the table together.
-
-Use the green workbench link and selection styles. Keep
-the calculation inspector beside the chart when width allows and stack it
-below the same data at narrower sizes. Align labels and amounts in the
-inspector. A year or month selected on a chart must also select the matching
-table row and calculation. Expose the same selection through the keyboard
-and keep each series identifiable by its label and mark. Hatch periods that
-depend on unconfirmed inputs and provide a direct action to review them.
-
-Keep report periods and the cash-flow basis visible when showing tax effects.
-Distinguish an absent recorded payment from zero in a closed period. Mark
-temporary examples in every report they affect. Keep editor inputs grouped on
-the left and their live calculation beside them. Use the shared booking
-sheet footer and keep grouped writes in one portfolio revision.
+Use the existing workbench, charts, and booking editors. Keep the acquisition
+editor in property details. Use the construction and financing pages for
+installments, draws, loan terms, and recorded balances. Keep confirmed
+property payments in the journal and the cash-flow view. Show payment links
+and provide a repair action when an account transaction is unavailable.
+Open the property journal booking sheet directly from the page action.
+Choose the booking type and property in the sheet and show fields for that
+type. Keep the payment amount in the footer and secondary fields in a
+disclosure. Show the property and account assignment as secondary text in
+the booking and assignment columns. Offer a filter and a direct repair
+action for outdated account links.
+Place the property selector next to the search on Valuations. On the other
+report pages, show the active property in the subtitle and clear its scope
+with Reset filters. Show the reporting date in the window toolbar and
+include relevant dates in reports.
+Group holdings and construction in the directory. Show the valuation date
+with the market value and keep construction debt separate from holdings
+equity. Distinguish unit use from maintenance status.
+Separate occupancy in holdings from planned units. Show the segmented bar
+when holdings span multiple uses. Keep the summaries scoped to the property
+selection and apply the search and status filters to the lists. Order open
+maintenance by due date ahead of completed work and flag overdue records.
+Show the known open budget separately from linked recorded expenses.
+Use one sheet to add or edit a unit, with details, availability and use, and
+an optional note. Show the unit's effective use at the reporting date. Derive
+rented use from the active lease and offer manual use without one. Show
+previously recorded floor information as part of the unit label.
+Put loan search in the contract table. Compare recorded drawdowns with the
+commitment in each row, and show the available amount beside the bar. Hide
+the bars when draw history is incomplete or privacy mode is enabled. Keep
+terms, recorded balance history, and activity together for the selected
+contract. Show a step chart when observed balances change, with gaps for
+unknown values. Report a single balance or an unchanged history as text.
+Choose the loan record type inside the booking sheet. Group assignment and
+amounts, and preview the effect on credit or balance from the recorded
+ledger. Keep forecast terms, sources, and notes available on demand.
+Use a selected row to open installment details. Keep the selected
+month in sync across the construction chart, table, and details. Distinguish
+open loan terms from a known zero in the debt chart. Use the selected
+cash-flow period for the summary, property rows, and bookings. Label
+holdings and construction balances separately. Show income above zero,
+operating and financing costs stacked below zero, and a diamond for net
+cash flow. Distinguish periods with zero net flow, no operating bookings,
+and unavailable values. Show the result after reserves when the period
+contains reserve movements. Keep the operating and complete journal in the
+bookings tab. Limit booking searches to that list. Change the payment type
+inside the shared sheet and preview the portfolio-currency cash flow for
+the affected period using the recorded-payment rules. Keep recorded
+valuations distinct from the market value
+of holdings, and reserve trend charts for comparable valuations.
+Use the reporting date and the same panel surface for both valuation
+summary cards. Apply the history period and search to the recorded entries.
+Show full market values and their sources in the history. The row's Edit
+action opens the booking sheet directly. Keep the date, status, name, source,
+market value and note visible together. Show the ownership share from the
+property below the market value.
+Keep Save and Cancel in the footer and confirm removal in that same footer.
+Mask financial values, chart details, and sorting in privacy mode. Use the
+shared booking sheet footer and save linked records in one portfolio
+revision.

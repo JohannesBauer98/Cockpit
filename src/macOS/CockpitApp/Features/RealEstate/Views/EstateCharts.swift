@@ -13,6 +13,8 @@ struct EstatePoint: Equatable, Identifiable {
   let value: Decimal
   var segment = 0
   var source: String?
+  var showsMarker = true
+  var barBase: Decimal = 0
   var id: String { "\(series)-\(segment)-\(date.timeIntervalSinceReferenceDate)" }
 }
 
@@ -31,6 +33,9 @@ struct EstateTimeChart: View {
     var gapLegend: String?
     var seriesColors: [String: Color] = [:]
     var inspectionLabel: String?
+    var stackedBars = false
+    var pointSeries: String?
+    var empty: Set<String> = []
     let select: (String) -> Void
 
     var dates: [Date] { ends.compactMap { WorkbenchFormat.day($0) } }
@@ -169,26 +174,25 @@ struct EstateTimeChart: View {
 
   @ViewBuilder private var legendItems: some View {
     ForEach(series, id: \.self) { name in
-      let active = !hiddenSeries.contains(name)
-      Button {
-        if active { hiddenSeries.insert(name) } else { hiddenSeries.remove(name) }
-      } label: {
-        Label {
-          Text(name).font(.caption)
-        } icon: {
-          Image(systemName: style == .bars ? "square.fill" : marker(for: name))
-            .foregroundStyle(color(for: name))
+      if periods?.stackedBars == true {
+        seriesLabel(name)
+      } else {
+        let active = !hiddenSeries.contains(name)
+        Button {
+          if active { hiddenSeries.insert(name) } else { hiddenSeries.remove(name) }
+        } label: {
+          seriesLabel(name)
+            .foregroundStyle(active ? Color.primary : Color.secondary)
+            .padding(.horizontal, 7).padding(.vertical, 4)
+            .background(active ? WorkbenchStyle.teal.opacity(0.08) : .clear, in: Capsule())
         }
-        .foregroundStyle(active ? Color.primary : Color.secondary)
-        .padding(.horizontal, 7).padding(.vertical, 4)
-        .background(active ? WorkbenchStyle.teal.opacity(0.08) : .clear, in: Capsule())
+        .buttonStyle(.plain)
+        .accessibilityValue(L10n.text(active ? "Series shown" : "Series hidden"))
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .fixedSize()
       }
-      .buttonStyle(.plain)
-      .accessibilityValue(L10n.text(active ? "Series shown" : "Series hidden"))
-      .accessibilityAddTraits(active ? .isSelected : [])
-      .fixedSize()
     }
-    if style == .bars, points.contains(where: { $0.value < 0 && usesSignedColor($0.series) }) {
+    if periods?.stackedBars != true, style == .bars, points.contains(where: { $0.value < 0 && usesSignedColor($0.series) }) {
       Label(L10n.text("Negative cash flow"), systemImage: "square.fill")
         .font(.caption).foregroundStyle(WorkbenchStyle.negative).fixedSize()
     }
@@ -196,7 +200,21 @@ struct EstateTimeChart: View {
       Label(gapLegend, systemImage: "square.slash")
         .font(.caption).foregroundStyle(.secondary)
     }
+    if periods?.empty.isEmpty == false {
+      Label(L10n.text("No operating bookings"), systemImage: "minus")
+        .font(.caption).foregroundStyle(.secondary).fixedSize()
+    }
     if let referenceLine { referenceLegend(referenceLine) }
+  }
+
+  private func seriesLabel(_ name: String) -> some View {
+    Label {
+      Text(name).font(.caption)
+    } icon: {
+      Image(systemName: name == periods?.pointSeries ? "diamond.fill" :
+        style == .bars ? "square.fill" : marker(for: name))
+        .foregroundStyle(color(for: name))
+    }.fixedSize()
   }
 
   private func referenceLegend(_ reference: ReferenceLine) -> some View {
@@ -232,7 +250,7 @@ struct EstateTimeChart: View {
   }
 
   private func usesSignedColor(_ name: String) -> Bool {
-    name == L10n.text("Cash flow before tax") ||
+    name == L10n.text("Cash flow before tax") || name == L10n.text("Running cash flow") ||
       (series.count == 1 && name == L10n.text("After estimated taxes"))
   }
 
@@ -260,6 +278,16 @@ struct EstateTimeChart: View {
       }
       ForEach(visiblePoints) { point in
         marks(for: point, selectedDate: selectedDate, names: names, colors: colors, spacing: spacing)
+      }
+      if let periods, !periods.empty.isEmpty {
+        ForEach(periods.empty.sorted(), id: \.self) { day in
+          if let date = WorkbenchFormat.day(day) {
+            RuleMark(xStart: .value(L10n.text("Date"), date.addingTimeInterval(-spacing * 0.045)),
+              xEnd: .value(L10n.text("Date"), date.addingTimeInterval(spacing * 0.045)),
+              y: .value(L10n.text("Amount"), 0.0))
+              .lineStyle(StrokeStyle(lineWidth: 2)).foregroundStyle(Color.secondary).accessibilityHidden(true)
+          }
+        }
       }
       if style == .bars {
         RuleMark(y: .value(L10n.text("Amount"), 0.0))
@@ -368,13 +396,19 @@ struct EstateTimeChart: View {
   ) -> some ChartContent {
     let index = names.firstIndex(of: point.series) ?? 0
     let amount = NSDecimalNumber(decimal: point.value).doubleValue
-    if style == .bars {
-      let range = estateBarInterval(at: point.date, interval: spacing, index: index, count: names.count)
+    if point.series == periods?.pointSeries {
+      PointMark(x: .value(L10n.text("Date"), point.date), y: .value(L10n.text("Amount"), amount))
+        .symbol(.diamond).symbolSize(point.date == selectedDate ? 44 : 30).foregroundStyle(colors[index])
+    } else if style == .bars {
+      let stacked = periods?.stackedBars == true
+      let range = estateBarInterval(at: point.date, interval: spacing, index: stacked ? 0 : index,
+        count: stacked ? 1 : names.count)
+      let base = NSDecimalNumber(decimal: point.barBase).doubleValue
       RectangleMark(xStart: .value(L10n.text("Date"), range.lowerBound),
         xEnd: .value(L10n.text("Date"), range.upperBound),
-        yStart: .value(L10n.text("Amount"), min(0, amount)),
-        yEnd: .value(L10n.text("Amount"), max(0, amount)))
-        .foregroundStyle(amount < 0 && usesSignedColor(point.series) ? WorkbenchStyle.negative : colors[index])
+        yStart: .value(L10n.text("Amount"), min(base, base + amount)),
+        yEnd: .value(L10n.text("Amount"), max(base, base + amount)))
+        .foregroundStyle(!stacked && amount < 0 && usesSignedColor(point.series) ? WorkbenchStyle.negative : colors[index])
     } else {
       let isTotal = overlaysHistoryInspection && seriesOrder.count > 1 && point.series == seriesOrder.last
       let dashed: [CGFloat] = index == 1 ? [5, 4] : []
@@ -384,11 +418,13 @@ struct EstateTimeChart: View {
         .interpolationMethod(style == .step ? .stepEnd : .linear)
         .lineStyle(StrokeStyle(lineWidth: 2, dash: dash))
         .foregroundStyle(by: .value(L10n.text("Type"), point.series))
-      PointMark(x: .value(L10n.text("Date"), point.date), y: .value(L10n.text("Amount"), amount))
-        .foregroundStyle(by: .value(L10n.text("Type"), point.series))
-        .symbol(index == 1 ? .square :
-          index == 2 ? .diamond : .circle)
-        .symbolSize(point.date == selectedDate ? 44 : 15)
+      if point.showsMarker {
+        PointMark(x: .value(L10n.text("Date"), point.date), y: .value(L10n.text("Amount"), amount))
+          .foregroundStyle(by: .value(L10n.text("Type"), point.series))
+          .symbol(index == 1 ? .square :
+            index == 2 ? .diamond : .circle)
+          .symbolSize(point.date == selectedDate ? 44 : 15)
+      }
     }
   }
 
@@ -465,36 +501,6 @@ func estatePoints(day: String, values: [(String, Decimal?)], segment: Int = 0) -
   return values.compactMap { title, amount in
     amount.map { EstatePoint(date: date, series: title, value: $0, segment: segment) }
   }
-}
-
-func estateForecast(_ entries: [RealEstateEntry], property: RealEstateProperty)
-  -> (points: [EstatePoint], incomplete: Bool)
-{
-  let forecast = entries.filter { $0.kind == .annualPlan && $0.planned }.sorted { $0.day < $1.day }
-  var incomplete = false
-  var points: [EstatePoint] = []
-  for (key, title) in [("value", L10n.text("Expected market value")),
-    ("balance", L10n.text("Expected loan balance"))] {
-    var segment = 0
-    var previousYear: Int?
-    for row in forecast {
-      let year = Int(row.day.prefix(4))
-      if let year, let previousYear, year - previousYear > 1 {
-        segment += 1
-        incomplete = true
-      }
-      previousYear = year
-      let choice = key == "balance" ? EstateWorkbookDebtChoice.archived(for: row, in: property) : nil
-      guard let value = row.number(key), choice?.source(for: row) != .unresolved else {
-        segment += 1
-        incomplete = true
-        continue
-      }
-      guard let date = WorkbenchFormat.day(row.day) else { continue }
-      points.append(EstatePoint(date: date, series: title, value: value, segment: segment, source: choice?.label(for: row)))
-    }
-  }
-  return (points, incomplete)
 }
 
 struct EstateBreakdownChart: View {

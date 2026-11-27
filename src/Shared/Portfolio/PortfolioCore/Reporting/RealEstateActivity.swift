@@ -15,6 +15,7 @@ public struct RealEstateMovement: Sendable {
 }
 
 public struct RealEstateCashTotals: Equatable, Sendable {
+  package static let empty = Self()
   public var income: Decimal = 0
   public var expenses: Decimal = 0
   public var interest: Decimal = 0
@@ -45,8 +46,8 @@ public struct RealEstateCashTotals: Equatable, Sendable {
     _ rows: [RealEstateMovement], in document: PortfolioDocument, bucketLength: Int, includeReserves: Bool = false
   ) -> [String: RealEstateCashTotals?] {
     let relevant = rows.filter {
-      !$0.entry.planned && ($0.entry.kind.isOperatingCashFlow || $0.entry.kind == .draw ||
-        (includeReserves && $0.entry.kind == .reserve))
+      $0.entry.isRecordedOperatingPayment || (!$0.entry.planned &&
+        ($0.entry.kind == .draw || (includeReserves && $0.entry.kind == .reserve)))
     }
     let buckets = Dictionary(grouping: relevant) { String($0.entry.day.prefix(max(0, bucketLength))) }
     let fx = try? PortfolioFX(document)
@@ -94,41 +95,13 @@ public struct RealEstateCashTotals: Equatable, Sendable {
   }
 }
 
-public enum RealEstateCashFlowBasis: String, Sendable {
-  case beforeTaxes, afterTaxes
-}
-
-public enum RealEstatePrincipalBasis: String, Sendable {
-  case included, excluded
-}
-
-extension RealEstateProperty {
-  /// Recorded operating cash before personal taxes. Drawdowns are financing
-  /// proceeds. Reconcile the remaining flows using the plan's repayment basis.
-  public func recordedPlanCashFlow(from start: String, through end: String,
-    principal: RealEstatePrincipalBasis, in document: PortfolioDocument
-  ) -> Decimal? {
-    let rows = entries.filter {
-      !$0.planned && $0.kind.isOperatingCashFlow && $0.day >= start && $0.day <= end
-    }
-    guard !rows.isEmpty else { return nil }
-    var total: Decimal = 0
-    for entry in rows {
-      guard entry.hasCurrentLink(in: document, currency: currency), let cash = entry.cashAmount else { return nil }
-      total += cash
-      if principal == .excluded && (entry.kind == .payment || entry.kind == .payoff) {
-        total += entry.number("amount") ?? 0
-      }
-    }
-    return total * fraction
-  }
-}
-
 public enum RealEstateEffectiveStatus: String, Sendable {
   case planned, upcoming, active, ended
 }
 
 extension RealEstateEntry {
+  package var isRecordedOperatingPayment: Bool { !planned && kind.isOperatingCashFlow }
+
   public func effectiveStatus(at day: String) -> RealEstateEffectiveStatus {
     if planned { return .planned }
     if self.day > day { return .upcoming }
@@ -143,6 +116,7 @@ public struct RealEstateRentPosition: Sendable {
   public let parking: Decimal
   public let utilities: Decimal
   public let received: Decimal?
+  package let receipts: [RealEstateEntry]
   public var scheduled: Decimal { baseRent + parking + utilities }
   public var remaining: Decimal? { received.map { max(0, scheduled - $0) } }
   public var credit: Decimal? { received.map { max(0, $0 - scheduled) } }
@@ -184,7 +158,7 @@ public struct RealEstateRentPosition: Sendable {
         return Self(lease: lease, baseRent: estateRound(components[0]), parking: estateRound(components[1]),
           utilities: estateRound(components[2]),
           received: payments.allSatisfy { $0.hasCurrentLink(in: document, currency: property.currency) }
-            ? payments.compactMap(\.cashAmount).reduce(0, +) : nil, dueOn: due)
+            ? payments.compactMap(\.cashAmount).reduce(0, +) : nil, receipts: payments, dueOn: due)
       }
   }
 }

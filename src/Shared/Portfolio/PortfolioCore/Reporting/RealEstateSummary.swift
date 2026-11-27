@@ -39,7 +39,7 @@ public struct RealEstateSummary: Sendable {
 }
 
 extension RealEstateProperty {
-  func constructionLoanDebt(at day: String, in document: PortfolioDocument) -> Decimal? {
+  package func constructionLoanDebt(at day: String, in document: PortfolioDocument) -> Decimal? {
     let loans = entries.filter { $0.kind == .loan && $0.day <= day && hasConfirmedPrincipal(for: $0, through: day) }
     var total: Decimal = 0
     for loan in loans {

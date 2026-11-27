@@ -72,7 +72,7 @@ struct EstateWorkbookActualSheet: View {
         .font(.caption).foregroundStyle(.secondary)
       if let selected = actualSheets.first(where: { $0.id == sheet }) {
         DisclosureGroup(L10n.text("Excel source cells")) {
-          EstateWorkbookSource(sheets: [selected], source: property.sourceName ?? "", showsDebtNote: false)
+          EstateWorkbookSource(sheets: [selected], source: property.sourceName ?? "")
             .id(selected.id)
         }
       }

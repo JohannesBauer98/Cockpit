@@ -15,8 +15,6 @@ struct EstateWorkbookReview: View {
   @State private var saving = false
   @State private var includeMapped = true
   @State private var targetID: UUID?
-  @State private var defaultDebtSource: EstateWorkbookDebtSource?
-  @State private var debtOverrides: [String: EstateWorkbookDebtSource] = [:]
   @State private var confirmsDifferentProperty = false
 
   init(property: RealEstateProperty, properties: [RealEstateProperty], initialTarget: UUID?,
@@ -33,10 +31,9 @@ struct EstateWorkbookReview: View {
   }
 
   private var target: RealEstateProperty? { properties.first { $0.id == targetID } }
-  private var conflicts: [EstateWorkbookDebtChoice] { EstateWorkbookDebtChoice.conflicts(in: property) }
 
   var body: some View {
-    let incoming = resolvedDraft
+    let incoming = importedProperty
     let update = target.map { EstateWorkbookUpdate(incoming: incoming, target: $0, includeMapped: includeMapped) }
     let result = update?.property ?? incoming
     BookingEditorLayout(title: L10n.text("Review workbook"), subtitle: nil,
@@ -48,9 +45,6 @@ struct EstateWorkbookReview: View {
       VStack(alignment: .leading, spacing: 14) {
         overview(incoming: incoming)
         if includeMapped { mappedAmounts(incoming) }
-        if includeMapped && !conflicts.isEmpty {
-          DisclosureGroup(L10n.text("Archived workbook figures")) { debtReview }
-        }
         if let update { updateReview(update) }
         if let sheets = property.sourceSheets {
           workbookActuals(sheets)
@@ -67,15 +61,12 @@ struct EstateWorkbookReview: View {
   private func mappedAmounts(_ incoming: RealEstateProperty) -> some View {
     let purchase = incoming.entries.first { $0.kind == .acquisition }
     let loanAmounts = incoming.entries.filter { $0.kind == .loan }.compactMap { $0.number("amount") }
-    let rent = incoming.entries.first { $0.kind == .rentPlan }
     return BookingCard(L10n.text("Recognized planning amounts")) {
       valueLine("Purchase price", purchase?.number("amount"), incoming.currency)
       valueLine("Closing costs", purchase?.number("fees"), incoming.currency)
       valueLine("Total investment",
         purchase?.number("amount").flatMap { amount in purchase?.number("fees").map { amount + $0 } }, incoming.currency)
       valueLine("Planned financing", loanAmounts.isEmpty ? nil : loanAmounts.reduce(0, +), incoming.currency)
-      valueLine("Planned monthly rent", rent?.number("amount").map { $0 + (rent?.number("parking") ?? 0) },
-        incoming.currency)
     }
   }
 
@@ -93,8 +84,6 @@ struct EstateWorkbookReview: View {
         }
         .disabled(initialTarget != nil)
         .onChange(of: targetID) { _, _ in
-          defaultDebtSource = nil
-          debtOverrides = [:]
           error = nil
           confirmsDifferentProperty = false
         }
@@ -106,50 +95,6 @@ struct EstateWorkbookReview: View {
         LabeledContent(L10n.text("Mapped planning records"), value: incoming.entries.count.formatted())
         Text(L10n.text("Workbook formulas are stored as cached values. All sheets are retained as source data."))
           .font(.caption).foregroundStyle(.secondary)
-      }
-    }
-  }
-
-  private var debtReview: some View {
-    BookingCard(L10n.text("Different loan balances in the workbook")) {
-      Text(L10n.text("These choices affect the archived annual rows. The Cockpit model calculates the balance from the contract and its dated movements."))
-        .font(.caption).foregroundStyle(.secondary)
-      HStack {
-        Text(L10n.text("Apply to all years"))
-        ForEach(EstateWorkbookDebtSource.workbookChoices, id: \.self) { source in
-          Button(source.title) {
-            defaultDebtSource = source
-            debtOverrides = [:]
-          }
-        }
-        Spacer()
-        Text(L10n.text("%lld open", conflicts.filter { choice(for: $0) == .unresolved }.count))
-          .foregroundStyle(.secondary)
-      }
-      DisclosureGroup(L10n.text("Review or override individual years")) {
-        VStack(alignment: .leading, spacing: 8) {
-          ForEach(conflicts) { conflict in
-            HStack(spacing: 12) {
-              Text(conflict.year).monospacedDigit().frame(width: 48, alignment: .leading)
-              VStack(alignment: .leading, spacing: 3) {
-                valueLine("Finanzierungsplan", conflict.financing, property.currency)
-                valueLine("Jahres-Cashflow", conflict.cashFlow, property.currency)
-                if let lookup = conflict.lookupYear, lookup != conflict.year {
-                  Text(L10n.text("Cash-flow formula refers to financing year %@.", lookup))
-                    .font(.caption).foregroundStyle(.secondary)
-                }
-              }
-              Picker(L10n.text("Balance source for %@", conflict.year), selection: Binding(
-                get: { choice(for: conflict) }, set: { debtOverrides[conflict.year] = $0 }
-              )) {
-                ForEach(sources(for: conflict), id: \.self) { source in
-                  Text(source.title).tag(source).disabled(!conflict.supports(source, manual: previousBalance(conflict)))
-                }
-              }.labelsHidden().frame(width: 174)
-            }
-            Divider()
-          }
-        }.padding(.top, 8)
       }
     }
   }
@@ -212,23 +157,9 @@ struct EstateWorkbookReview: View {
       }
       ForEach(change.changedFields) { field in
         LabeledContent(L10n.text(field.label)) {
-          FinancialValue(display(field, value: change.previousValue(field), kind: entry.kind) + " → " +
+          FinancialValue(display(field, value: change.before?.values[field.id], kind: entry.kind) + " → " +
             display(field, value: change.after?.values[field.id], kind: entry.kind))
         }
-      }
-      if change.balanceSourceChanged {
-        LabeledContent(L10n.text("Balance source")) {
-          Text((change.beforeBalanceSource?.label ?? "—") + " → " +
-            (change.afterBalanceSource?.label ?? "—"))
-        }
-      }
-      if change.linkedFinancingYearChanged {
-        LabeledContent(L10n.text("Referenced financing year"), value:
-          (change.before?.values["balanceLookupYear"] ?? "—") + " → " + (change.after?.values["balanceLookupYear"] ?? "—"))
-      }
-      ForEach(change.cashFlowSourceChanges, id: \.self) { key in
-        LabeledContent(L10n.text(key == "amount" ? "Cash-flow source" : "Before-tax cash-flow source"), value:
-          (change.before?.cashFlowSource(for: key) ?? "—") + " → " + (change.after?.cashFlowSource(for: key) ?? "—"))
       }
     }
   }
@@ -252,59 +183,16 @@ struct EstateWorkbookReview: View {
         Text(L10n.text("The workbook has no actuals sheets.")).foregroundStyle(.secondary)
       } else {
         DisclosureGroup(L10n.text("Review worksheets marked as actuals")) {
-          EstateWorkbookSource(sheets: actual, source: property.sourceName ?? "", showsDebtNote: false)
+          EstateWorkbookSource(sheets: actual, source: property.sourceName ?? "")
         }
       }
     }
   }
 
-  private func previousForecast(for year: String) -> RealEstateEntry? {
-    target?.entries.first { entry in
-      entry.kind == .annualPlan && entry.day == year + "-12-31" &&
-        (entry.values["workbookKey"] == "annual-" + year || entry.values["source"] == "Jahres-Cashflow")
-    }
-  }
-
-  private func previousBalance(_ conflict: EstateWorkbookDebtChoice) -> Decimal? {
-    previousForecast(for: conflict.year)?.number("balance")
-  }
-
-  private func sources(for conflict: EstateWorkbookDebtChoice) -> [EstateWorkbookDebtSource] {
-    let defaults = EstateWorkbookDebtSource.workbookChoices
-    return priorChoice(conflict) == .manual ? defaults + [.manual] : defaults
-  }
-
-  private func priorChoice(_ conflict: EstateWorkbookDebtChoice) -> EstateWorkbookDebtSource? {
-    guard let target, let entry = previousForecast(for: conflict.year) else { return nil }
-    if let explicit = entry.values["balanceSource"].flatMap(EstateWorkbookDebtSource.init(rawValue:)) {
-      return explicit
-    }
-    let inferred = EstateWorkbookDebtChoice.archived(for: entry, in: target)?.source(for: entry)
-    if inferred == .financing || inferred == .manual { return inferred }
-    return nil
-  }
-
-  private func choice(for conflict: EstateWorkbookDebtChoice) -> EstateWorkbookDebtSource {
-    let preference = debtOverrides[conflict.year] ?? defaultDebtSource ?? priorChoice(conflict) ?? .unresolved
-    return conflict.supports(preference, manual: previousBalance(conflict)) ? preference : .unresolved
-  }
-
-  private var resolvedDraft: RealEstateProperty {
-    var draft = property
-    guard includeMapped else { draft.entries = []; return draft }
-    let byYear = Dictionary(uniqueKeysWithValues: conflicts.map { ($0.year, $0) })
-    for index in draft.entries.indices where draft.entries[index].kind == .annualPlan {
-      let entry = draft.entries[index]
-      let year = String(entry.day.prefix(4))
-      if let conflict = byYear[year] {
-        draft.entries[index] = conflict.applying(choice(for: conflict), to: entry, manual: previousBalance(conflict))
-      } else if let previous = previousForecast(for: year),
-        let source = previous.values["balanceSource"].flatMap(EstateWorkbookDebtSource.init(rawValue:)),
-        let archived = EstateWorkbookDebtChoice.archived(for: entry, in: property) {
-        draft.entries[index] = archived.applying(source, to: entry, manual: previous.number("balance"))
-      }
-    }
-    return draft
+  private var importedProperty: RealEstateProperty {
+    var result = property
+    if !includeMapped { result.entries = [] }
+    return result
   }
 
   private func validation(_ result: RealEstateProperty) -> String? {
@@ -339,7 +227,6 @@ struct EstateWorkbookReview: View {
 struct EstateWorkbookSource: View {
   let sheets: [RealEstateSourceSheet]
   let source: String
-  var showsDebtNote = true
   @State private var sheetID: String? = nil
   @State private var search = ""
 
@@ -366,11 +253,6 @@ struct EstateWorkbookSource: View {
                 }
               }.frame(maxWidth: .infinity, alignment: .leading)
             }.frame(height: 220)
-          }
-          if showsDebtNote && sheets.contains(where: { $0.id == "Finanzierungsplan" })
-            && sheets.contains(where: { $0.id == "Jahres-Cashflow" }) {
-            Label(L10n.text("Compare loan balances across the two source sheets. Cash-flow balances enter the forecast only."),
-              systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary)
           }
         }
       }.padding(WorkbenchStyle.panelInset)
