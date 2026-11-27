@@ -45,9 +45,16 @@ func runIOChecks() throws -> Int {
     }
     try bookPlanMonth(december, planId: advancePlan.id, bookingDate: "2026-11-27", in: &advanced) { "early-december" }
     try validatePortfolioXMLMutation(advanced)
-    var incompatible = false
-    do { _ = try exportPortfolioXML(advanced) } catch is PlanScheduleXMLExportError { incompatible = true }
-    try require(incompatible, "PP XML export refuses to lose the distinction between open and booked months")
+    var blockedPlanName: String?
+    do {
+        _ = try exportPortfolioXML(advanced)
+    } catch let error as PlanScheduleXMLExportError {
+        blockedPlanName = error.planName
+    }
+    try require(
+        blockedPlanName == advancePlan.name
+            && advanced.plans[0].manuallyBookedMonths == ["early-december": "2026-12"],
+        "Native validation retains the booked month and PP XML export reports the incompatible plan")
     var scheduledID = 0
     let generation = try generatePlanTransactions(advanced, planId: advancePlan.id, until: "2027-02-02") {
       scheduledID += 1
@@ -56,8 +63,12 @@ func runIOChecks() throws -> Int {
     advanced.transactions += generation.transactions
     advanced.plans[0].transactionIds = generation.planTransactionIds
     let exchanged = try parsePortfolioXML(exportPortfolioXML(advanced))
-    try require(exchanged.plans[0].transactionIds.count == 3 && (try nextOpenPlanDate(exchanged.plans[0], in: exchanged)) == "2027-03-01",
-      "Once the schedules agree, PP XML preserves the booking links and the next date")
+    let exchangedPlan = exchanged.plans[0]
+    try require(
+        exchangedPlan.transactionIds.count == 3
+            && exchangedPlan.transactionIds == advanced.plans[0].transactionIds
+            && (try nextOpenPlanDate(exchangedPlan, in: exchanged)) == "2027-03-01",
+        "Once the schedules agree, PP XML preserves the booking links and the next date")
     let local = root.appendingPathComponent(".local/oracle"); try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
     let evidence: [String: Any] = ["passed": true, "implementation": "Native Swift PortfolioCore + PortfolioIO", "date": "2025-06-30", "checked": ["accounts": 1, "holdings": 1, "fields": ["balance", "shares", "price", "value", "totalValue", "irr", "twr"]], "differences": [String](), "provenance": oracle["provenance"]!, "checkedAt": ISO8601DateFormatter().string(from: Date())]
     try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys]).write(to: local.appendingPathComponent("synthetic.native.comparison.json"), options: .atomic)

@@ -386,7 +386,14 @@ private func normalized(_ original: PortfolioDocument, includingGroups: Bool) ->
     d.portfolios = d.portfolios.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; return x }.sorted { $0.id < $1.id }
     d.transactions = d.transactions.map { var x = $0; x.sourcePath = nil; x.crossEntryId = x.crossEntryId.flatMap { groups[$0] }; return x }.sorted { $0.id < $1.id }
     d.watchlists = d.watchlists.map { var x = $0; x.id = ""; return x }
-    d.plans = d.plans.map { var x = $0; x.id = ""; x.sourcePath = nil; return x }
+    d.plans = d.plans.map {
+        var plan = $0
+        plan.id = ""
+        plan.sourcePath = nil
+        // PP XML derives the schedule from linked transactions. The public export checks compatibility first.
+        plan.manuallyBookedMonths = nil
+        return plan
+    }
     d.dashboards = d.dashboards.map { var x = $0; x.sourcePath = nil; x.columns = x.columns.map { var c = $0; c.sourcePath = nil; c.widgets = c.widgets.map { var w = $0; w.sourcePath = nil; return w }; return c }; return x }
     return d
 }
