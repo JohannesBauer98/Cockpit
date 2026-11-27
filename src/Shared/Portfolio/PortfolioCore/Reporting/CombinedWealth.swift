@@ -33,6 +33,7 @@ public struct CombinedWealth: Sendable {
     public let day: String
     public let financialAssets: Decimal?
     public let propertyEquity: Decimal?
+    package let constructionDebtOnRecordedDate: Decimal?
 
     public var netWorth: Decimal? { CombinedWealth.sum(financialAssets, propertyEquity) }
   }
@@ -49,14 +50,22 @@ public struct CombinedWealth: Sendable {
     }, uniquingKeysWith: { _, last in last })
     amounts[end] = .some(current)
 
-    let entries = (document.realEstate ?? []).flatMap(\.entries)
+    let properties = document.realEstate ?? []
+    let entries = properties.flatMap(\.entries)
+    let constructionDebtDates = Set(properties.flatMap { property in
+      property.entries.filter { entry in
+        !entry.planned && (entry.kind == .balance || entry.kind.isDebtMovement)
+          && property.isBeforeHandover(at: entry.day)
+      }.map(\.day)
+    })
     let estateEvents: Set<RealEstateKind> = [.acquisition, .sale, .valuation, .balance, .draw, .payment, .payoff]
     let firstFinancialBooking = document.transactions.map { localDay($0.date) }.min()
-    let statusDates = (document.realEstate ?? []).flatMap { [$0.archivedOn, $0.handoverDay].compactMap { $0 } }.filter { $0 <= end }
+    let statusDates = properties.flatMap { [$0.archivedOn, $0.handoverDay].compactMap { $0 } }.filter { $0 <= end }
     let dates = Set(amounts.keys).union(statusDates).union(from.map { [$0] } ?? []).union(entries.lazy.filter { entry in
       !entry.planned && estateEvents.contains(entry.kind) && entry.day < end && (from.map { $0 <= entry.day } ?? true)
     }.map(\.day))
     var result: [Point] = []
+    var precedingConstructionDebt: Decimal?
     for day in dates.sorted() where from.map({ $0 <= day }) ?? true {
       try Task.checkCancellation()
       let estate = RealEstateSummary(document: document, at: day, from: nil, fx: fx)
@@ -64,8 +73,13 @@ public struct CombinedWealth: Sendable {
       if let quoted = amounts[day] { amount = quoted }
       else if firstFinancialBooking == nil || firstFinancialBooking.map({ day < $0 }) == true { amount = 0 }
       else { amount = nil }
+      let recordsConstructionDebt = constructionDebtDates.contains(day)
+        && estate.constructionDebt != precedingConstructionDebt
+        && (precedingConstructionDebt != nil || (estate.constructionDebt ?? 0) > 0)
       result.append(Point(day: day, financialAssets: amount,
-        propertyEquity: Self.sum(estate.equity, estate.constructionDebt.map { -$0 })))
+        propertyEquity: Self.sum(estate.equity, estate.constructionDebt.map { -$0 }),
+        constructionDebtOnRecordedDate: recordsConstructionDebt ? estate.constructionDebt : nil))
+      precedingConstructionDebt = estate.constructionDebt
     }
     return result
   }

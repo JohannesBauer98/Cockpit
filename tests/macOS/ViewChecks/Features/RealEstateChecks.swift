@@ -952,6 +952,12 @@ struct RealEstateChecks: ViewCheckSuite {
       entries: [purchase, kfw, bank, first, following, draw], constructionCompletionDay: "2027-09-01")
     let day = "2026-11-26"
     let document = PortfolioDocument()
+    var combined = document
+    combined.realEstate = [property]
+    let plannedHistory = try CombinedWealthReport(document: combined, day: day).history(from: kfw.day)
+    guard plannedHistory.points.allSatisfy({ $0.constructionDebtOnRecordedDate == nil }) else {
+      throw CheckFailure(description: "The combined chart must not mark a planned draw")
+    }
     let original = RealEstateProjection(property: property, document: document, at: day, horizon: 2)
     guard original.months.first?.plannedDrawdowns == 107_500 else {
       throw CheckFailure(description: "An unconfirmed drawdown must appear in the planned series")
@@ -963,6 +969,13 @@ struct RealEstateChecks: ViewCheckSuite {
       throw CheckFailure(description: "Confirm the existing drawdown and preserve the planned loan relationship")
     }
     property.entries[property.entries.count - 1] = confirmed
+    combined.realEstate = [property]
+    let recordedHistory = try CombinedWealthReport(document: combined, day: day).history(from: kfw.day)
+    let markers = recordedHistory.points.filter { $0.constructionDebtOnRecordedDate != nil }
+    guard markers.count == 1, markers.first?.day == draw.day,
+      markers.first?.constructionDebtOnRecordedDate == 107_500 else {
+      throw CheckFailure(description: "Only the confirmed balance change should have a construction debt marker")
+    }
     let revised = RealEstateProjection(property: property, document: document, at: day, horizon: 2)
     let funded = revised.months.first { $0.end == "2026-11-30" }
     let baseline = RealEstateProjection(property: property, document: document, at: day, horizon: 2, useActual: false)

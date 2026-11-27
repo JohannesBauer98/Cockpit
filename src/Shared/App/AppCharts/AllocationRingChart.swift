@@ -37,7 +37,7 @@ package struct AllocationRingChart: View {
   package var centerValue: String? = nil
   @State private var selection = ChartSelection<String>()
 
-  private let innerRadius: CGFloat = 0.70
+  private let innerRadius: CGFloat
   private let outerRadius: CGFloat = 0.96
 
   package var body: some View {
@@ -69,7 +69,7 @@ package struct AllocationRingChart: View {
     .chartLegend(.hidden)
     .chartBackground { proxy in
       GeometryReader { geometry in
-        if let anchor = proxy.plotFrame {
+        if innerRadius > 0, let anchor = proxy.plotFrame {
           let plot = geometry[anchor]
           let hole = min(plot.width, plot.height) * innerRadius * outerRadius
           let showsEmphasizedTotal = emphasizesTotal && selected == nil
@@ -132,7 +132,7 @@ package struct AllocationRingChart: View {
   package init(
     slices: [Slice], currency: String, title: String, totalLabel: String = L10n.text("Total"),
     height: CGFloat = 180, emphasizesTotal: Bool = false,
-    displaysPercentages: Bool = false, centerValue: String? = nil
+    displaysPercentages: Bool = false, centerValue: String? = nil, innerRadius: CGFloat = 0.70
   ) {
     self.slices = slices
     self.currency = currency
@@ -142,5 +142,6 @@ package struct AllocationRingChart: View {
     self.emphasizesTotal = emphasizesTotal
     self.displaysPercentages = displaysPercentages
     self.centerValue = centerValue
+    self.innerRadius = innerRadius
   }
 }

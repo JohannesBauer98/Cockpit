@@ -509,10 +509,19 @@ Place the action for a missing source on the owning forecast row. Report
 plan changes and import metadata separately in the preview.
 
 In the combined wealth overview, share one report date across balances and
-components. Keep the selected date span visible through missing historical
-values. Label outstanding debt separately from gross assets and offer a
-direct route to each underlying workbench.
-Link named valuation gaps to the relevant editor on the reported date.
+components. Put the chart mode and period in the wealth trend header.
+Show net worth as an area chart and mark changes on dates with confirmed
+construction debt records. The asset-type mode aligns the securities and
+accounts and property contribution plots on a shared date axis with
+separate currency scales. Keep missing values as gaps and retain the selected
+date span. Label outstanding debt separately from gross assets and link
+named valuation gaps to the relevant editor on the reported date.
+
+Center a solid pie above the asset composition legend. Use matching colors
+for the slices and rows, align currency amounts and percentage shares, and
+keep zero-valued categories in the legend. Retain classification disclosures
+and explain the share basis when balances are negative. This combined
+overview belongs to the Mac real estate workbench.
 For a property going into holdings, keep the confirmed records and the
 financial preview in one sheet and commit the transition as one undo step.
 
