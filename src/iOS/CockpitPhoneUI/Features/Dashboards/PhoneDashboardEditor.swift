@@ -17,6 +17,7 @@ struct PhoneDashboardEditor: View {
   @State private var deleting = false
   @State private var showsWidgetPreview = false
   @State private var deletingWidget = false
+  @State private var saving = false
   @State private var validating = false
   @State private var validation: Task<Void, Never>?
   let onSave: (String) -> Void
@@ -85,7 +86,7 @@ struct PhoneDashboardEditor: View {
       }.disabled(validating)
     } footer: {
       if validating { ProgressView(L10n.text("Checking Layout…")) }
-      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: save)
+      PhoneAction(title: L10n.text("Save"), symbol: "checkmark", action: { Task { await save() } })
         .accessibilityIdentifier("phone.dashboard.save")
         .disabled(hidden || WorkbenchFormat.trimmed(draft.name).isEmpty || model.stamp != expected || validating)
     }
@@ -114,8 +115,10 @@ struct PhoneDashboardEditor: View {
         }
       }
       .confirmationDialog(L10n.text("Delete Dashboard …"), isPresented: $deleting, titleVisibility: .visible) {
-        Button(L10n.text("Delete"), role: .destructive, action: delete)
+        Button(L10n.text("Delete"), role: .destructive, action: { Task { await delete() } })
       }
+      .disabled(saving)
+      .interactiveDismissDisabled(saving || validating)
       .onDisappear { validation?.cancel() }
   }
 
@@ -288,15 +291,15 @@ struct PhoneDashboardEditor: View {
     if moveDashboardWidget(from: from, to: to, in: &draft.columns) { layoutMoved = true }
   }
 
-  private func save() {
-    guard !hidden, !validating, model.session.requireCurrentDocument(expected) else { return }
+  private func save() async {
+    guard !saving, !hidden, !validating, model.session.requireCurrentDocument(expected) else { return }
     do {
       var copy = draft
       copy.name = try WorkbenchFormat.validatedName(copy.name)
       var document = model.document
       try updateDashboardDraft(copy, original: original, in: &document)
       if !layoutMoved {
-        finishSave(document)
+        await finishSave(document)
         return
       }
       let candidate = document
@@ -306,7 +309,7 @@ struct PhoneDashboardEditor: View {
         do {
           try await calculateReport { try validatePortfolioXMLMutation(candidate) }
           guard !Task.isCancelled, !hidden, model.session.requireCurrentDocument(expected) else { return }
-          finishSave(candidate)
+          await finishSave(candidate)
         } catch is CancellationError {
           return
         } catch {
@@ -316,16 +319,20 @@ struct PhoneDashboardEditor: View {
     } catch { model.error = error.localizedDescription }
   }
 
-  private func finishSave(_ document: PortfolioDocument) {
-    if model.session.saveDocument(document,
-        description: layoutMoved ? "Dashboard-Layout gespeichert" : "Dashboard gespeichert") {
+  private func finishSave(_ document: PortfolioDocument) async {
+    saving = true
+    defer { saving = false }
+    if await model.session.saveDocumentInBackground(document,
+        description: layoutMoved ? "Dashboard-Layout gespeichert" : "Dashboard gespeichert", expected: expected) {
       onSave(draft.id)
     }
   }
 
-  private func delete() {
-    guard !hidden, let original, model.session.requireCurrentDocument(expected) else { return }
-    if model.session.updateDocument("Dashboard gelöscht", statusMessage: nil,
+  private func delete() async {
+    guard !saving, !validating, !hidden, let original, model.session.requireCurrentDocument(expected) else { return }
+    saving = true
+    defer { saving = false }
+    if await model.session.saveEditorChangesInBackground("Dashboard gelöscht", statusMessage: nil,
       { $0.dashboards.removeAll { $0.id == original.id } }) { close() }
   }
 }

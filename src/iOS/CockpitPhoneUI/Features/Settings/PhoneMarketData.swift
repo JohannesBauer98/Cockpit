@@ -114,6 +114,7 @@ struct PhoneIndexCurrencyRepair: View {
   @Environment(\.hidesFinancialValues) private var hidden
   let securityID: String?
   let close: () -> Void
+  @State private var saving = false
   @State private var selected = ""
   @State private var treatment = IndexQuoteTreatment.reload
   @State private var preview: Preview?
@@ -128,61 +129,72 @@ struct PhoneIndexCurrencyRepair: View {
   var body: some View {
     let candidates = model.document.securities.filter { canRepairYahooIndexCurrency($0, in: model.document) }
     let security = candidates.first { $0.id == selected } ?? candidates.first { $0.id == securityID } ?? candidates.first
-    if let security {
-      FinancialContent(minHeight: 80) {
-        PhoneCard {
-          Picker(L10n.text("Index"), selection: Binding(get: { security.id }, set: { selected = $0 })) {
-            ForEach(candidates) { Text($0.name).tag($0.id) }
-          }.phoneControlRow().disabled(loading)
-          Text(L10n.text("Yahoo supplies these indices in USD. EUR reports use the exchange rate for each valuation date."))
-            .font(.caption).padding(13)
-          Picker(L10n.text("Existing quote values"), selection: $treatment) {
-            Text(L10n.text("Reload original USD quotes")).tag(IndexQuoteTreatment.reload)
-            Text(L10n.text("Values are already USD")).tag(IndexQuoteTreatment.alreadyUSD)
-            Text(L10n.text("Convert from the configured currency")).tag(IndexQuoteTreatment.convert)
-          }.phoneControlRow().disabled(loading).accessibilityIdentifier("phone.index.treatment")
-          PhoneRow(title: L10n.text("Quote currency"), value: security.currency + " → USD")
-          PhoneRow(title: L10n.text("Existing historical quotes"), value: String(security.prices.count))
-        }
-        if let preview, let corrected = preview.document.securities.first(where: { $0.id == security.id }) {
-          PhoneSection(L10n.text("Correction preview")) {
-            PhoneCard {
-              PhoneRow(title: L10n.text("Historical quotes after correction"), value: String(corrected.prices.count))
-              if let first = corrected.prices.first, let last = corrected.prices.last {
-                PhoneRow(title: L10n.text("History coverage"), value: first.date + " – " + last.date)
+    Group {
+      if let security {
+        FinancialContent(minHeight: 80) {
+          PhoneCard {
+            Picker(L10n.text("Index"), selection: Binding(get: { security.id }, set: { selected = $0 })) {
+              ForEach(candidates) { Text($0.name).tag($0.id) }
+            }.phoneControlRow().disabled(loading)
+            Text(L10n.text("Yahoo supplies these indices in USD. EUR reports use the exchange rate for each valuation date."))
+              .font(.caption).padding(13)
+            Picker(L10n.text("Existing quote values"), selection: $treatment) {
+              Text(L10n.text("Reload original USD quotes")).tag(IndexQuoteTreatment.reload)
+              Text(L10n.text("Values are already USD")).tag(IndexQuoteTreatment.alreadyUSD)
+              Text(L10n.text("Convert from the configured currency")).tag(IndexQuoteTreatment.convert)
+            }.phoneControlRow().disabled(loading).accessibilityIdentifier("phone.index.treatment")
+            PhoneRow(title: L10n.text("Quote currency"), value: security.currency + " → USD")
+            PhoneRow(title: L10n.text("Existing historical quotes"), value: String(security.prices.count))
+          }
+          if let preview, let corrected = preview.document.securities.first(where: { $0.id == security.id }) {
+            PhoneSection(L10n.text("Correction preview")) {
+              PhoneCard {
+                PhoneRow(title: L10n.text("Historical quotes after correction"), value: String(corrected.prices.count))
+                if let first = corrected.prices.first, let last = corrected.prices.last {
+                  PhoneRow(title: L10n.text("History coverage"), value: first.date + " – " + last.date)
+                }
+                if let first = security.prices.first,
+                   let revised = corrected.prices.first(where: { $0.date == first.date }) {
+                  PhoneRow(title: WorkbenchFormat.dayLabel(first.date),
+                    value: WorkbenchFormat.quote(first.value, security.currency) + " → " + WorkbenchFormat.quote(revised.value, "USD"))
+                }
+                if let latest = corrected.latest {
+                  PhoneRow(title: L10n.text("Latest quote"), detail: WorkbenchFormat.dayLabel(latest.date),
+                    value: WorkbenchFormat.quote(latest.value, "USD"))
+                }
+                Text(L10n.text("A database backup is saved next to the portfolio before applying. You can also undo the correction."))
+                  .font(.caption).padding(13)
               }
-              if let first = security.prices.first,
-                 let revised = corrected.prices.first(where: { $0.date == first.date }) {
-                PhoneRow(title: WorkbenchFormat.dayLabel(first.date),
-                  value: WorkbenchFormat.quote(first.value, security.currency) + " → " + WorkbenchFormat.quote(revised.value, "USD"))
-              }
-              if let latest = corrected.latest {
-                PhoneRow(title: L10n.text("Latest quote"), detail: WorkbenchFormat.dayLabel(latest.date),
-                  value: WorkbenchFormat.quote(latest.value, "USD"))
-              }
-              Text(L10n.text("A database backup is saved next to the portfolio before applying. You can also undo the correction."))
-                .font(.caption).padding(13)
             }
           }
+          if loading || saving { ProgressView(L10n.text("Calculating…")) }
+          PhoneAction(title: preview == nil ? L10n.text("Create preview") : L10n.text("Apply correction"),
+            symbol: preview == nil ? "doc.text.magnifyingglass" : "checkmark") {
+            guard !saving, !hidden else { return }
+            if let preview {
+              Task { await apply(preview) }
+            } else { prepare(security) }
+          }.disabled(loading).accessibilityIdentifier("phone.index.apply")
         }
-        if loading { ProgressView(L10n.text("Calculating…")) }
-        PhoneAction(title: preview == nil ? L10n.text("Create preview") : L10n.text("Apply correction"),
-          symbol: preview == nil ? "doc.text.magnifyingglass" : "checkmark") {
-          guard !hidden else { return }
-          if let preview {
-            do {
-              if try model.applyIndexCurrencyRepair(preview.document, expected: preview.stamp) { close() }
-            } catch { model.error = error.localizedDescription }
-          } else { prepare(security) }
-        }.disabled(loading).accessibilityIdentifier("phone.index.apply")
+      } else {
+        PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass")
       }
-    } else {
-      PhoneEmpty(title: L10n.text("No securities found"), symbol: "magnifyingglass")
-    }
+    }.disabled(saving)
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
+      .disabled(saving)
+      .interactiveDismissDisabled(saving)
       .onChange(of: selected) { preview = nil }
       .onChange(of: treatment) { preview = nil }
       .onDisappear { task?.cancel() }
+  }
+
+  private func apply(_ preview: Preview) async {
+    guard !saving, !hidden else { return }
+    saving = true
+    defer { saving = false }
+    do {
+      if try await model.applyIndexCurrencyRepair(preview.document, expected: preview.stamp) { close() }
+    } catch { model.error = error.localizedDescription }
   }
 
   private func prepare(_ security: Security) {

@@ -252,6 +252,7 @@ package struct WatchlistSheet: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.dismiss) private var dismiss
   @Environment(\.assetVisibility) private var visibility
+  @State private var saving = false
   @State private var name: String
   @State private var members: Set<String>
   @State private var search = ""
@@ -291,28 +292,47 @@ package struct WatchlistSheet: View {
         Button(L10n.text("Delete watchlist …"), role: .destructive) { deleting = true }
       }
     }
+    .disabled(saving)
+    .interactiveDismissDisabled(saving)
     .confirmationDialog(L10n.text("Delete watchlist?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive, action: remove)
     }
   }
 
   private func save() {
-    if model.updateDocument(
-      "Watchlist gespeichert",
-      { document in
+    guard !saving, model.databaseReady else { return }
+    let expected = DocumentStamp(model)
+    let row = row
+    let name = name
+    let members = members
+    saving = true
+    Task {
+      defer { saving = false }
+      guard expected == DocumentStamp(model) else { return }
+      let saved = await model.updateDocumentInBackground("Watchlist gespeichert", { document in
         try saveWatchlist(original: row, name: name, members: members, in: &document)
       })
-    {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
+      complete(saved, identity: expected.identity)
     }
   }
 
   private func remove() {
-    guard let row else { return }
-    if model.updateDocument("Watchlist gelöscht", { $0.watchlists.removeAll { $0.id == row.id } }) {
+    guard !saving, model.databaseReady, let row else { return }
+    let expected = DocumentStamp(model)
+    saving = true
+    Task {
+      defer { saving = false }
+      guard expected == DocumentStamp(model) else { return }
+      let saved = await model.updateDocumentInBackground("Watchlist gelöscht", {
+        $0.watchlists.removeAll { $0.id == row.id }
+      })
+      complete(saved, identity: expected.identity)
+    }
+  }
+
+  private func complete(_ saved: Bool, identity: UUID) {
+    guard identity == model.documentIdentity else { return }
+    if saved {
       dismiss()
     } else {
       error = model.error

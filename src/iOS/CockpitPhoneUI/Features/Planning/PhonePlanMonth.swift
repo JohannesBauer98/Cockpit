@@ -54,6 +54,7 @@ private struct PhoneBookPlanMonthSheet: View {
   @Environment(\.hidesFinancialValues) private var hidden
   @Environment(\.dismiss) private var dismiss
   @State private var draft: PlanMonthDraft
+  @State private var saving = false
   @State private var error: String?
   let didBook: (String) -> Void
 
@@ -100,7 +101,7 @@ private struct PhoneBookPlanMonthSheet: View {
         }
       } footer: {
         if !hidden {
-          PhoneAction(title: L10n.text("Save transaction"), symbol: "checkmark", action: save)
+          PhoneAction(title: L10n.text("Save transaction"), symbol: "checkmark", action: { Task { await save() } })
             .disabled(!model.isReady).accessibilityIdentifier("phone.plan.save-month")
         }
       }
@@ -109,13 +110,16 @@ private struct PhoneBookPlanMonthSheet: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button(L10n.text("Cancel")) { dismiss() } }
       }
-    }
+    }.disabled(saving)
+      .interactiveDismissDisabled(saving)
   }
 
-  private func save() {
-    guard !hidden, model.isReady else { return }
+  private func save() async {
+    guard !saving, !hidden, model.isReady else { return }
+    saving = true
+    defer { saving = false }
     let current = model.stamp
-    if model.session.updateDocument(L10n.text("Investment plan month booked"), { document in
+    if await model.session.saveEditorChangesInBackground(L10n.text("Investment plan month booked"), { document in
       try draft.apply(to: &document, current: current)
     }) {
       didBook(draft.successMessage)

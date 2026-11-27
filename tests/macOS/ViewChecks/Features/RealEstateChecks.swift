@@ -73,11 +73,14 @@ struct RealEstateChecks: ViewCheckSuite {
     try checkHoldingsHistory()
     try await checkReportLoading()
     try checkEditorValidation()
+    try checkJournalPaymentRegressions()
+    try checkOccupancyAndValuationBoundaries()
+    try checkCombinedDebtEventBoundaries()
     if let workbook = ProcessInfo.processInfo.environment["COCKPIT_LUMA9_WORKBOOK"] {
       try checkLocalWorkbook(at: workbook, in: folder)
       count += 2
     }
-    count += 83
+    count += 106
   }
 
   private static func checkWorkspacePresentation() throws {
@@ -425,6 +428,176 @@ struct RealEstateChecks: ViewCheckSuite {
       if case .success = Result(catching: { try RealEstateStore.normalize(input, in: property, document: document) }) {
         throw CheckFailure(description: "An invalid editor draft would be saved: " + input.kind.rawValue)
       }
+    }
+  }
+
+  @MainActor private static func checkJournalPaymentRegressions() throws {
+    let day = "2026-11-12"
+    var document = PortfolioDocument()
+    document.accounts = [.init(id: "estate-cash", name: "Property account", currency: "EUR")]
+    let transaction = Transaction(id: "rent-receipt", ownerType: "account", ownerId: "estate-cash",
+      type: "DEPOSIT", date: day, amount: "1130", currency: "EUR", shares: "0")
+    document.transactions = [transaction]
+    var selection = EstateWorkspaceSelection(propertyID: UUID())
+    selection.openJournal(bucket: "2024-02", through: "2024-03-05")
+    let dateFormat = ISO8601DateFormatter()
+    dateFormat.formatOptions = [.withFullDate]
+    dateFormat.timeZone = .current
+    guard let february = selection.journalDates,
+      dateFormat.string(from: february.lowerBound) == "2024-02-01",
+      dateFormat.string(from: february.upperBound) == "2024-02-29" else {
+      throw CheckFailure(description: "Journal drill-down includes leap day in a completed February bucket")
+    }
+    selection.openJournal(bucket: "2026", through: day, from: "2026-10-15")
+    guard let year = selection.journalDates, dateFormat.string(from: year.lowerBound) == "2026-10-15",
+      dateFormat.string(from: year.upperBound) == day else {
+      throw CheckFailure(description: "Yearly journal drill-down intersects both report boundaries")
+    }
+    selection.openJournal(bucket: "2026-10", through: day, from: "2026-11-01")
+    guard selection.journalDates == nil, selection.propertyID != nil else {
+      throw CheckFailure(description: "A disjoint bucket clears journal dates without losing the property selection")
+    }
+    let lease = RealEstateEntry(kind: .lease, name: "Lease", day: "2026-01-01", values: ["amount": "900"])
+    let rent = RealEstateEntry(kind: .rent, name: "Receipt", day: day,
+      values: ["amount": "900", "utilities": "180", "parking": "50", "period": "2026-10"],
+      relatedID: lease.id, transactionID: transaction.id)
+    let property = RealEstateProperty(name: "Rental", entries: [lease, rent])
+    let normalized = try RealEstateStore.normalize(rent, in: property, document: document)
+    guard normalized.id == rent.id, normalized.relatedID == lease.id,
+      normalized.transactionID == transaction.id, normalized.cashAmount == 1_130 else {
+      throw CheckFailure(description: "Assign the full rent including utilities and parking without changing record identity")
+    }
+    let october = RealEstateRentPosition.monthly("2026-10", through: day, property: property, in: document).first
+    let november = RealEstateRentPosition.monthly("2026-11", through: day, property: property, in: document).first
+    guard october?.received == 1_130, october?.credit == 230, november?.received == 0,
+      november?.remaining == 900 else {
+      throw CheckFailure(description: "A late receipt reconciles its assigned rent month rather than its booking month")
+    }
+    var planned = rent
+    planned.planned = true
+    let draft = try RealEstateStore.normalize(planned, in: property, document: document)
+    guard draft.transactionID == nil, !EstateJournalFilter.operating.includes(draft),
+      !EstateJournalFilter.receipts([draft.id]).includes(draft) else {
+      throw CheckFailure(description: "A planned receipt drops the account assignment and stays out of actual payment filters")
+    }
+    for field in ["date", "currency", "amount", "type", "ownerType"] {
+      var changed = transaction
+      switch field {
+      case "date": changed.date = "2026-11-13"
+      case "currency": changed.currency = "USD"
+      case "amount": changed.amount = "900"
+      case "type": changed.type = "REMOVAL"
+      default: changed.ownerType = "portfolio"
+      }
+      var stale = document
+      stale.transactions = [changed]
+      guard !rent.hasCurrentLink(in: stale, currency: property.currency),
+        (try? RealEstateStore.normalize(rent, in: property, document: stale)) == nil,
+        RealEstateRentPosition.monthly("2026-10", through: day, property: property, in: stale).first?.remaining == nil else {
+        throw CheckFailure(description: "A changed linked transaction must invalidate the receipt and editor: " + field)
+      }
+    }
+    var wrongRelation = rent
+    wrongRelation.relatedID = UUID()
+    guard (try? RealEstateStore.normalize(wrongRelation, in: property, document: document)) == nil else {
+      throw CheckFailure(description: "A payment cannot retain an assignment to a missing lease")
+    }
+    wrongRelation.relatedID = rent.id
+    guard (try? RealEstateStore.normalize(wrongRelation, in: property, document: document)) == nil else {
+      throw CheckFailure(description: "A rent assignment must reference a lease, not another payment")
+    }
+    let reserve = RealEstateEntry(kind: .reserve, name: "Reserve contribution", day: day, values: ["amount": "100"])
+    let refund = RealEstateEntry(kind: .reserve, name: "Reserve withdrawal", day: day,
+      values: ["amount": "25", "direction": "refund"])
+    let expense = RealEstateEntry(kind: .expense, name: "Repair", day: day, values: ["amount": "200"])
+    let purchase = RealEstateEntry(kind: .purchasePayment, name: "Purchase installment", day: day,
+      values: ["amount": "50000"])
+    let entries = [rent, reserve, refund, expense, purchase, draft]
+    let rows = entries.map { RealEstateMovement(entry: $0, property: property) }
+    let operating = RealEstateCashTotals.aggregate(rows, in: document, bucketLength: 7)["2026-11"] ?? nil
+    let reserves = RealEstateCashTotals.aggregate(rows, in: document, bucketLength: 7,
+      includeReserves: true)["2026-11"] ?? nil
+    guard operating?.net == 930, operating?.reserveMovements == 0,
+      reserves?.net == 930, reserves?.reserveMovements == -75 else {
+      throw CheckFailure(description: "Reserve movements are optional and separate; purchase installments and drafts do not enter operating cash flow")
+    }
+    guard entries.filter(EstateJournalFilter.operating.includes).map(\.id) == [rent.id, expense.id],
+      entries.filter(EstateJournalFilter.receipts(Set(entries.map(\.id))).includes).map(\.id) == [rent.id] else {
+      throw CheckFailure(description: "Receipt drill-down rejects other booking types even when their IDs are selected")
+    }
+  }
+
+  private static func checkOccupancyAndValuationBoundaries() throws {
+    let unit = RealEstateEntry(kind: .unit, name: "Owner apartment", day: "2026-01-01", values: ["use": "owner"])
+    let unknown = RealEstateEntry(kind: .unit, name: "Legacy apartment", day: unit.day)
+    let planned = RealEstateEntry(kind: .unit, name: "Draft apartment", day: unit.day, planned: true)
+    let lease = RealEstateEntry(kind: .lease, name: "Lease", day: "2026-10-01",
+      values: ["until": "2026-11-15"], relatedID: unit.id)
+    let vacancy = RealEstateEntry(kind: .vacancy, name: "Vacancy", day: "2026-11-15",
+      values: ["until": "2026-11-20"], relatedID: unit.id)
+    var property = RealEstateProperty(name: "Occupancy", entries: [unit, unknown, planned, lease, vacancy])
+    guard property.unitUse(unit, at: "2026-11-15") == "rented",
+      property.unitUse(unit, at: "2026-11-16") == "vacant",
+      property.unitUse(unit, at: "2026-11-20") == "vacant",
+      property.unitUse(unit, at: "2026-11-21") == "owner" else {
+      throw CheckFailure(description: "An active lease takes precedence over vacancy; inclusive end dates restore explicit owner use afterward")
+    }
+    let usage = EstateUnitUsage(property: property, units: [unit, unknown, planned], at: "2026-11-21")
+    guard usage.active == 2, usage.ownerUsed == 1, usage.vacant == 0, usage.rented == 0, usage.planned == 1 else {
+      throw CheckFailure(description: "Legacy unknown use must not be counted as vacancy and draft units must not be active")
+    }
+    property.handoverDay = "2026-12-01"
+    let construction = EstateUnitUsage(property: property, units: [unit, unknown, planned], at: "2026-11-21")
+    guard construction.active == 0, construction.ownerUsed == 0, construction.rented == 0,
+      construction.vacant == 0, construction.planned == 1 else {
+      throw CheckFailure(description: "Units before handover must not inflate current occupancy")
+    }
+    let first = RealEstateEntry(kind: .valuation, name: "First appraisal", day: "2026-10-01", values: ["amount": "200000"])
+    var duplicate = first
+    duplicate.id = UUID()
+    property.entries = [first, duplicate,
+      .init(kind: .valuation, name: "Draft appraisal", day: "2026-11-01", planned: true, values: ["amount": "250000"]),
+      .init(kind: .valuation, name: "Future appraisal", day: "2026-12-01", values: ["amount": "300000"])]
+    guard !EstateValuationChange.hasComparableHistory([property], from: "2026-10-01", through: "2026-11-27"),
+      EstateValuationChange(properties: [property], through: "2026-11-27")?.delta == nil else {
+      throw CheckFailure(description: "Same-day duplicates, drafts and future appraisals cannot manufacture a valuation trend")
+    }
+    property.entries.append(.init(kind: .valuation, name: "Revised appraisal", day: "2026-11-10", values: ["amount": "190000"]))
+    guard EstateValuationChange(properties: [property], through: "2026-11-27")?.delta == -10_000,
+      EstateValuationChange.hasComparableHistory([property], from: "2026-11-10", through: "2026-11-27"),
+      !EstateValuationChange.hasComparableHistory([property], from: "2026-11-11", through: "2026-11-27") else {
+      throw CheckFailure(description: "Valuation changes preserve losses and require a comparison event inside the selected period")
+    }
+  }
+
+  private static func checkCombinedDebtEventBoundaries() throws {
+    let loan = RealEstateEntry(kind: .loan, name: "Loan", day: "2026-10-01", values: ["amount": "100000"])
+    var property = RealEstateProperty(name: "Handover", entries: [loan,
+      .init(kind: .balance, name: "Undrawn", day: loan.day, values: ["amount": "0"], relatedID: loan.id),
+      .init(kind: .draw, name: "Advance", day: "2026-10-02", values: ["amount": "40000"], relatedID: loan.id),
+      .init(kind: .balance, name: "Unchanged statement", day: "2026-10-03", values: ["amount": "40000"], relatedID: loan.id),
+      .init(kind: .payment, name: "Principal", day: "2026-10-04", values: ["amount": "1000"], relatedID: loan.id),
+      .init(kind: .valuation, name: "Appraisal", day: "2026-10-05", values: ["amount": "100000"])
+    ])
+    property.handoverDay = "2026-10-05"
+    var document = PortfolioDocument()
+    document.realEstate = [property]
+    let report = try CombinedWealthReport(document: document, day: "2026-10-06")
+    let history = try report.history(from: loan.day).points
+    let markers = history.filter { $0.constructionDebtOnRecordedDate != nil }
+    guard markers.map(\.day) == ["2026-10-02", "2026-10-04"],
+      markers.map(\.constructionDebtOnRecordedDate) == [Decimal(40_000), Decimal(39_000)] else {
+      throw CheckFailure(description: "Construction debt markers record changed balances including repayments, not zero openings or unchanged statements")
+    }
+    guard history.first(where: { $0.day == "2026-10-04" })?.propertyEquity == -39_000,
+      history.first(where: { $0.day == property.handoverDay })?.propertyEquity == 61_000,
+      history.last?.netWorth == report.wealth.netWorth, report.wealth.netWorth == 61_000 else {
+      throw CheckFailure(description: "At handover the property contribution switches from construction debt to equity without subtracting debt twice")
+    }
+    let clipped = try report.history(from: "2026-10-03").points
+    guard clipped.first?.propertyEquity == -40_000, clipped.first?.constructionDebtOnRecordedDate == 40_000,
+      clipped.last?.netWorth == 61_000 else {
+      throw CheckFailure(description: "A clipped history retains its recorded opening construction balance and current valuation")
     }
   }
 

@@ -13,6 +13,7 @@ package struct TradeRepublicCorrectionAction: View {
   package let accountId: String
   @State private var correction: Correction?
   @State private var isReading = false
+  @State private var isSaving = false
 
   private struct Correction: Identifiable {
     let id = UUID()
@@ -35,7 +36,7 @@ package struct TradeRepublicCorrectionAction: View {
           actionTitle: replacement == nil
             ? L10n.text("Remove Original Dividend") : L10n.text("Replace Amounts"),
           cancel: { correction = nil },
-          submit: { commit(value) }
+          submit: { commit(value) }, submitting: isSaving
         ) {
           Section(L10n.text("Existing Transaction")) {
             LabeledContent(L10n.text("Security"), value: value.preview.isin)
@@ -71,6 +72,7 @@ package struct TradeRepublicCorrectionAction: View {
                 "Compare the match with the original trade confirmation and bank statement."))
           }
         }
+        .interactiveDismissDisabled(isSaving)
       }
   }
 
@@ -128,20 +130,22 @@ package struct TradeRepublicCorrectionAction: View {
   }
 
   private func commit(_ value: Correction) {
+    guard !isSaving else { return }
     guard value.preview.original.ownerId == accountId else {
       model.error = L10n.text("The reference account has changed. Select the statement again.")
       return
     }
-    guard
-      value.session.commit(
-        in: model,
-        {
-          model.updateDocument("Trade-Republic-Dividende korrigiert") {
-            $0 = try applyTradeRepublicDividendCorrection(value.preview, to: $0)
-          }
-        })
-    else { return }
-    correction = nil
+    let preview = value.preview
+    isSaving = true
+    Task {
+      defer { isSaving = false }
+      guard value.session.isCurrent(in: model) else { return }
+      if await model.updateDocumentInBackground("Trade-Republic-Dividende korrigiert", { document in
+        document = try applyTradeRepublicDividendCorrection(preview, to: document)
+      }) {
+        correction = nil
+      }
+    }
   }
 
   package init(model: FeatureModel, accountId: String) {

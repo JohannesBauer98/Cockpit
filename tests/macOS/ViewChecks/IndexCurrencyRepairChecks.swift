@@ -23,7 +23,7 @@ struct IndexCurrencyRepairScenario: ViewCheckSuite {
       treatment: .alreadyUSD, asOf: "2026-11-08")
     let stamp = DocumentStamp(model)
     var backups = 0
-    let failed = commitIndexCurrencyRepair(preview, expected: stamp, in: model) { _ in
+    let failed = await commitIndexCurrencyRepair(preview, expected: stamp, in: model) { _ in
       backups += 1
       throw CocoaError(.fileWriteNoPermission)
     }
@@ -32,10 +32,11 @@ struct IndexCurrencyRepairScenario: ViewCheckSuite {
       "Backup failure leaves the database and undo history unchanged")
     count += 1
     let backupURL = directory.appendingPathComponent("backup.sqlite")
-    try require(commitIndexCurrencyRepair(preview, expected: stamp, in: model) { request in
+    let saved = await commitIndexCurrencyRepair(preview, expected: stamp, in: model) { request in
       backups += 1
-      try request.write(to: backupURL)
-    }, "Reviewed preview commits after backup")
+      try await request.writeInBackground(to: backupURL)
+    }
+    try require(saved, "Reviewed preview commits after backup")
     count += 1
     let savedHistory = try store.history()
     try require(backups == 2 && model.document.securities[0].currency == "USD"
@@ -45,8 +46,8 @@ struct IndexCurrencyRepairScenario: ViewCheckSuite {
     try require(backup.document.securities[0].currency == "EUR",
       "Backup contains the pre-repair currency")
     count += 1
-    try require(!commitIndexCurrencyRepair(preview, expected: stamp, in: model) { _ in backups += 1 }
-      && backups == 2, "A stale preview is rejected before backup or mutation")
+    let stale = await commitIndexCurrencyRepair(preview, expected: stamp, in: model) { _ in backups += 1 }
+    try require(!stale && backups == 2, "A stale preview is rejected before backup or mutation")
     count += 1
     model.undo()
     try require(model.document.securities[0].currency == "EUR", "Undo restores the original index currency")
@@ -55,8 +56,8 @@ struct IndexCurrencyRepairScenario: ViewCheckSuite {
     try require(model.document.securities[0].currency == "USD", "Redo restores the reviewed correction")
     count += 1
     model.endDatabaseSession()
-    try require(!commitIndexCurrencyRepair(preview, expected: stamp, in: model) { _ in backups += 1 },
-      "Closing a portfolio invalidates its open repair preview")
+    let closed = await commitIndexCurrencyRepair(preview, expected: stamp, in: model) { _ in backups += 1 }
+    try require(!closed, "Closing a portfolio invalidates its open repair preview")
     count += 1
 
     let conflict = QuoteCurrencyConflict(provider: "Yahoo", quoted: "USD", expected: "EUR")

@@ -87,7 +87,7 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       "An invalid settings draft leaves the document unchanged")
     let planning = PlanningStore()
     planning.model = document
-    planning.runDuePlans()
+    await planning.runDuePlans()
     try require(
       document.writes == writes,
       "Planning state without due plans leaves the supplied document unchanged")
