@@ -25,6 +25,7 @@ import PortfolioIO
     "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark", "security-edit", "security-new", "account-edit", "portfolio-edit",
+    "account-detail-privacy", "account-booking-new", "portfolio-booking-new", "ledger-portfolio-new",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
     "pdf-preview", "csv-preview", "holdings-preview", "securities-preview", "quotes-preview",
@@ -134,6 +135,10 @@ import PortfolioIO
       case "stock-split": route = .stockSplit(security.id)
       case "accounts-loading": route = .section(.accounts)
       case "account-detail", "account-detail-loading": route = .account(account.id)
+      case "account-detail-privacy": model.hidden = true; route = .account(account.id)
+      case "account-booking-new": route = .newLedgerBooking(.account(account.id))
+      case "portfolio-booking-new": route = .newLedgerBooking(.portfolio(portfolio.id))
+      case "ledger-portfolio-new": route = .editEntity(.portfolio, nil)
       case "portfolio-detail", "portfolio-detail-loading": route = .portfolio(portfolio.id)
       case "group-detail", "group-detail-loading": route = .group(group.id)
       case "watchlist-detail": route = .watchlist(watchlist.id)

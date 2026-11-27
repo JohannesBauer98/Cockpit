@@ -43,6 +43,20 @@ import PortfolioPersistence
     journal.rows(scope: .all) == [purchase, deposit, outgoing]
       && journal.rows(scope: .owner(.account(dollarAccount.id))).map(\.id) == [cashTrade.id, incoming.id],
     "The global journal deduplicates trades while the account journal shows its stored transaction sides")
+  var recentDocument = journalDocument
+  var latest = deposit
+  latest.id = "latest"
+  latest.date = "2025-05-01T12:00:00"
+  var sameTime = latest
+  sameTime.id = "latest-added-last"
+  recentDocument.transactions += [latest, sameTime]
+  let recent = BookingJournal(recentDocument)
+  try require(
+    recent.recentRows(scope: .all).map(\.id) == [sameTime.id, latest.id, outgoing.id, deposit.id]
+      && recent.recentRows(scope: .owner(.account(dollarAccount.id))).map(\.id) == [incoming.id, cashTrade.id]
+      && recent.recentRows(scope: .owner(.portfolio(secondPortfolio.id))) == [purchase]
+      && recent.recentRows(scope: .owner(.account("missing"))).isEmpty,
+    "Recent transactions preserve journal scope and show at most four newest entries")
   let grouped = journal.rows(scope: .group(group.id))
   try require(
     grouped == [purchase, outgoing]

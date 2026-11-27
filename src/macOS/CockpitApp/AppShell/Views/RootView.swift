@@ -94,6 +94,7 @@ struct RootView: View {
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
     startsWithSidebar: Bool = true, startsWithWorkspaceSettings: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
+    screenshotEditor: NativeEditor? = nil,
     screenshotAdditionalSecuritySelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
     screenshotBookingDateRange: ClosedRange<Date>? = nil,
@@ -132,6 +133,7 @@ struct RootView: View {
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
+    _editor = State(initialValue: screenshotEditor.map { NativeEditorPresentation($0, model: model) })
     _bookingScope = State(initialValue: screenshotBookingScope)
     self.sidebarPreferences = sidebarPreferences
     _sidebarDraft = State(initialValue: startsEditingSidebar ? SidebarDraft(workspace: initialWorkspace,
@@ -694,11 +696,12 @@ struct RootView: View {
         LedgerDetailPage(
           model: model, owner: owner, back: { ledgerDetail = nil },
           onSecurity: openSecurity, openAccount: openLedgerDetail, openBookings: openBookings,
-          importBookings: openContextImport, edit: presentEditor)
+          createBooking: createBooking, importBookings: openContextImport, edit: presentEditor)
       } else {
         AccountsPage(
           model: model, edit: presentEditor, openDetail: openLedgerDetail,
-          openBookings: openBookings)
+          openBookings: openBookings, openAllBookings: { openJournal(.all) },
+          createBooking: createBooking)
       }
     case .groups:
       GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
@@ -784,9 +787,13 @@ struct RootView: View {
   }
 
   private func openBookings(_ target: LedgerDetailTarget) {
-    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    openJournal(.owner(target))
+  }
+
+  private func openJournal(_ scope: BookingJournalScope) {
+    guard model.databaseReady, scope.exists(in: model.document) else { return }
     selectWorkspace(.portfolio)
-    bookingScope = .owner(target)
+    bookingScope = scope
     bookingType = ""
     model.selection = .transactions
   }

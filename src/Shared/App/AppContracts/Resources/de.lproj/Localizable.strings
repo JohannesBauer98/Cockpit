@@ -773,6 +773,7 @@
 "Load historical reference rates from the European Central Bank." = "Lade historische Referenzkurse der Europäischen Zentralbank.";
 "Loading ECB rates" = "EZB-Kurse werden geladen";
 "Loading currency pairs" = "Währungspaare werden geladen";
+"Loading transactions" = "Buchungen werden geladen";
 "Locale" = "Sprachregion";
 "Locate File …" = "Datei neu auswählen …";
 "Locate file for %@" = "Datei für %@ neu auswählen";
@@ -965,6 +966,7 @@
 "Open positions: %@" = "%@ offene Positionen";
 "Open transactions for %@" = "Buchungen für %@ öffnen";
 "Open transactions" = "Buchungen öffnen";
+"Open all transactions" = "Alle Buchungen öffnen";
 "Open" = "Öffnen";
 "Opened %@" = "%@ geöffnet";
 "Opening Value" = "Anfangswert";
@@ -1104,6 +1106,7 @@
 "Recalculate" = "Neu berechnen";
 "Receiving portfolio" = "Empfangendes Depot";
 "Recent changes to the open portfolio" = "Letzte Änderungen am geöffneten Portfolio";
+"Recent transactions" = "Letzte Buchungen";
 "Record Deposit" = "Einzahlung erfassen";
 "Record Transaction" = "Buchung erfassen";
 "Record stock split" = "Aktiensplit erfassen";
