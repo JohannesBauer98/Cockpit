@@ -108,8 +108,10 @@ extension EstateNativePlanning {
           reportPanel(L10n.text("Depreciation by component")) {
             valueLine("Depreciable basis", configured?.number("depreciationBasis"), currency)
             valueLine("Parking depreciation basis", configured?.number("parkingBasis"), currency)
-            valueLine("Confirmed special depreciation basis", configured?.number("specialBasis"), currency)
-            if property.entries.contains(where: { $0.kind == .tax && $0.values["taxBasisWarning"] != nil }) {
+            valueLine(configured?.workbookDepreciation == nil ? "Confirmed special depreciation basis" : "Capped basis",
+              configured?.number("specialBasis"), currency)
+            if configured?.workbookDepreciation?.special != false,
+              configured?.values["taxBasisWarning"]?.contains("⚠") == true {
               Label(L10n.text("The workbook flags the special depreciation basis for review."),
                 systemImage: "exclamationmark.triangle").foregroundStyle(WorkbenchStyle.gold)
             }

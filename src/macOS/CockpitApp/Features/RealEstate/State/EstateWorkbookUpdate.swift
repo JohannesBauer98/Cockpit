@@ -139,7 +139,23 @@ package struct EstateWorkbookUpdate {
         for field in Set(prior?.values.keys.map { $0 } ?? []).union(Self.fields(for: entry)) {
           custom[field] = nil
         }
-        entry.values = custom.merging(entry.values) { _, workbook in workbook }
+        let importedValues = entry.values
+        entry.values = custom.merging(importedValues) { _, workbook in workbook }
+        if entry.kind == .tax {
+          let terms = ["depreciationMode", "depreciationRate", "depreciationStart", "depreciationArea",
+            "parkingBasis", "parkingAfARate", "specialBasis", "specialRate", "specialYears"]
+          if ["linear", "declining"].contains(current.values["depreciationMode"] ?? ""),
+            current.values["method"] == entry.values["method"] {
+            for field in terms { entry.values[field] = current.values[field] }
+          } else if current.workbookDepreciation != nil {
+            // Remove preset terms that the replacement template no longer supplies.
+            for field in terms { entry.values[field] = importedValues[field] }
+          }
+        }
+        if entry.kind == .tax, current.values["taxReviewed"] == "yes",
+          entry.kind.fields.contains(where: { $0.id != "taxReviewed" && current.values[$0.id] != entry.values[$0.id] }) {
+          entry.values["taxReviewed"] = "no"
+        }
         if let prior, current.name != prior.name && current.name != entry.name
           && entry.kind != .milestone { entry.name = current.name }
         available[index] = entry

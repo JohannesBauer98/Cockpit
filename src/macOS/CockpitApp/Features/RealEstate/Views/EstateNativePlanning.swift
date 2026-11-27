@@ -17,6 +17,7 @@ struct EstateNativePlanning: View {
   let add: (RealEstateKind, RealEstateProperty, UUID?) -> Void
   let switchPage: (RealEstateSection) -> Void
   let save: (RealEstateProperty) -> Void
+  let saveInputs: (RealEstateProperty, DocumentStamp) async throws -> Bool
   @Binding var objectID: UUID?
   @Binding var tab: RealEstatePlanningTab
   @StateObject private var comparisonLoader = EstateReportLoader<EstateComparisonRequest, EstateComparisonReport>()
@@ -53,6 +54,7 @@ struct EstateNativePlanning: View {
   private var projectionRequest: EstateProjectionRequest? {
     let key = EstateReportKey(document: stamp, day: day, propertyID: property.id)
     if preparing || tab == .annualCashFlow || (tab == .capital && showScenarios) { return nil }
+    if tab == .inputs { return .init(report: key, horizon: 31) }
     if tab == .comparison { return .init(report: key, horizon: 31, useActual: false) }
     let currentYear = Int(day.prefix(4)) ?? 0
     let firstRentYear = property.entries.filter { $0.kind == .rentPlan }.map(\.day).min()
@@ -67,29 +69,23 @@ struct EstateNativePlanning: View {
     let phase: EstateReportPhase<RealEstateProjection>? = previewsLoading ? .loading : request.map { projectionLoader.phase(for: $0) }
     let hasOpenRefinancing = phase?.value.flatMap(refinancingDate) != nil
     VStack(alignment: .leading, spacing: 13) {
-      planningHeader
-      if tab == .annualCashFlow {
-        planningPicker
-      } else if tab == .taxes {
-        HStack {
-          planningPicker
-          Spacer()
-          taxExampleBadge
-        }
-      } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 10) {
-            primaryTabs.fixedSize()
-            Spacer(minLength: 10)
-            if tab == .forecast && !showMonths { forecastControls(hasOpenRefinancing: hasOpenRefinancing) }
-          }
-          VStack(alignment: .leading, spacing: 8) {
-            planningPicker
-            if tab == .forecast && !showMonths { forecastControls(hasOpenRefinancing: hasOpenRefinancing) }
-          }
-        }
+      if tab != .inputs { planningHeader }
+      if tab == .forecast && !showMonths {
+        forecastControls(hasOpenRefinancing: hasOpenRefinancing)
       }
-      if tab == .annualCashFlow {
+      if tab == .taxes { taxExampleBadge }
+      if tab == .inputs {
+        EstatePlanningInputs(property: property, document: document, stamp: stamp, day: day,
+          projection: phase?.value, loading: phase?.isLoading == true, initialSection: preview?.inputSection ?? .acquisition, save: saveInputs) {
+          propertyPicker
+        }
+        if let error = phase?.error { EstateReportError(message: error) }
+        if !hidden, let plan = phase?.value, !plan.issues.isEmpty {
+          DisclosureGroup(L10n.text("Planning checks")) {
+            ForEach(plan.issues, id: \.self) { issue in issueRow(issue) }
+          }
+        }
+      } else if tab == .annualCashFlow {
         annualCashFlow
       } else if tab == .capital && showScenarios {
         scenarios()
@@ -101,7 +97,7 @@ struct EstateNativePlanning: View {
         case .forecast: forecast(plan)
         case .annualCashFlow: EmptyView()
         case .comparison: comparison(plan)
-        case .inputs: inputs(plan)
+        case .inputs: EmptyView()
         case .capital: capital(plan)
         case .taxes: taxes(plan)
         }
@@ -120,7 +116,7 @@ struct EstateNativePlanning: View {
       case .liquidity: showMonths = true
       case .scenarios: showScenarios = true
       case .exampleTax: exampleTax = true
-      case .annualStatement, .annualRecorded: break
+      case .inputs, .annualStatement, .annualRecorded: break
       case nil: break
       }
     }
@@ -158,32 +154,36 @@ struct EstateNativePlanning: View {
     case .comparison: return L10n.text("Compare recorded payments and the plan for identical months")
     case .capital: return L10n.text(showScenarios ? "Compare holding periods, refinancing and property values" :
       "Track funding needs and equity contributions over time")
-    case .inputs: return L10n.text("Edit the inputs that drive the monthly calculation.")
+    case .inputs: return L10n.text("Enter the purchase, income and financing assumptions for this property.")
     case .taxes: return L10n.text("Depreciation, taxable income and estimated payments")
+    }
+  }
+
+  @ViewBuilder private var propertyPicker: some View {
+    if properties.count > 1 {
+      Menu {
+        ForEach(properties) { item in
+          Button(item.name) { objectID = item.id }
+        }
+        Divider()
+        Button(L10n.text("All properties")) { objectID = nil }
+      } label: {
+        Text(L10n.text("Properties › %@", property.name))
+          .lineLimit(1).foregroundStyle(WorkbenchStyle.teal)
+      }
+      .menuStyle(.borderlessButton)
+      .help(L10n.text("Property"))
+      .accessibilityLabel(L10n.text("Property"))
+      .accessibilityValue(property.name)
+    } else {
+      Text(L10n.text("Properties › %@", property.name))
+        .font(.subheadline).foregroundStyle(WorkbenchStyle.teal)
     }
   }
 
   private var planningHeader: some View {
     VStack(alignment: .leading, spacing: 6) {
-      if properties.count > 1 {
-        Menu {
-          ForEach(properties) { item in
-            Button(item.name) { objectID = item.id }
-          }
-          Divider()
-          Button(L10n.text("All properties")) { objectID = nil }
-        } label: {
-          Text(L10n.text("Properties › %@", property.name))
-            .lineLimit(1).foregroundStyle(WorkbenchStyle.teal)
-        }
-        .menuStyle(.borderlessButton)
-        .help(L10n.text("Property"))
-        .accessibilityLabel(L10n.text("Property"))
-        .accessibilityValue(property.name)
-      } else {
-        Text(L10n.text("Properties › %@", property.name))
-          .font(.subheadline).foregroundStyle(WorkbenchStyle.teal)
-      }
+      propertyPicker
       PageTitle(title: visibleTitle, subtitle: visibleSubtitle) {
         switch tab {
         case .forecast:
@@ -208,21 +208,6 @@ struct EstateNativePlanning: View {
           EmptyView()
         }
       }
-    }
-  }
-
-  private var planningPicker: some View {
-    Picker(L10n.text("Planning view"), selection: $tab) {
-      ForEach(RealEstatePlanningTab.allCases, id: \.self) { item in
-        Text(item.navigationTitle).tag(item)
-      }
-    }.pickerStyle(.menu).fixedSize()
-  }
-
-  private var primaryTabs: some View {
-    let primary: [RealEstatePlanningTab] = [.forecast, .annualCashFlow, .comparison, .capital, .inputs]
-    return EstatePlanningSegments(title: L10n.text("Planning view"), selection: $tab, values: primary) {
-      $0.navigationTitle
     }
   }
 
@@ -874,55 +859,6 @@ struct EstateNativePlanning: View {
     return L10n.text(key)
   }
 
-  private func inputs(_ plan: RealEstateProjection?) -> some View {
-    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      HStack {
-        metric("Total investment", plan?.investment, "house", L10n.text("Acquisition"), loading: plan == nil)
-        metric("Loan commitments", plan?.commitments, "building.columns", L10n.text("Planned financing"), loading: plan == nil)
-        metric("Capital contribution", plan?.initialCapital, "wallet.bifold", L10n.text("Initial equity"), loading: plan == nil)
-        metric("Funding buffer", plan?.purchaseFundingBuffer, "arrow.left.arrow.right", L10n.text("Before construction and operating costs"), loading: plan == nil)
-      }
-      WorkbenchColumns(minimumPrimaryWidth: 460, secondaryWidth: 320) {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 225), spacing: 12)], alignment: .leading, spacing: 12) {
-          inputTile("Acquisition", "Price, closing costs and completion", "house", amount: plan?.investment, loading: plan == nil) { edit(.acquisition) }
-          inputTile("Rent forecast", "Rent, vacancy and operating costs", "key") { edit(.rentPlan) }
-          inputTile("Property financing", "Commitments, interest and repayments", "building.columns", amount: plan?.commitments, loading: plan == nil) {
-            switchPage(.financing)
-          }
-          inputTile("Construction phase", "Milestones, drawdowns and construction interest", "hammer") {
-            switchPage(.construction)
-          }
-          inputTile("Capital contribution", "Opening equity and additional contributions", "wallet.bifold", amount: plan?.initialCapital, loading: plan == nil) {
-            tab = .capital
-          }
-          inputTile("Taxes and depreciation", "Tax year, depreciation and payment month", "doc.text") { tab = .taxes }
-        }
-
-        if let plan { issues(plan) }
-        else {
-          reportPanel(L10n.text("Planning checks")) {
-            ReportTableLoading(titles: [L10n.text("Details")], rowCount: 3, rowHeight: 28)
-          }
-        }
-      }
-    }
-  }
-
-  private func inputTile(_ title: String, _ description: String, _ symbol: String, amount: Decimal? = nil, loading: Bool = false,
-    action: @escaping () -> Void
-  ) -> some View {
-    reportPanel(L10n.text(title), subtitle: L10n.text(description)) {
-      if loading || amount != nil {
-        LoadingValueLabel(isLoading: loading && !hidden, width: 78, height: 9, loadingLabel: L10n.text("Calculating…")) {
-          FinancialValue(estateMoney(amount, currency)).font(.headline.monospacedDigit())
-        }
-      }
-      Button(action: action) {
-        Label(L10n.text("Open %@", L10n.text(title)), systemImage: symbol)
-      }.estateActionStyle()
-    }
-  }
-
   func edit(_ kind: RealEstateKind) {
     guard !hidden else { return }
     if let existing = property.entries.filter({ $0.kind == kind }).min(by: { $0.day < $1.day }) {
@@ -940,17 +876,6 @@ struct EstateNativePlanning: View {
         Button(title, systemImage: "pencil") { edit(kind) }.estateActionStyle()
       }
     }.disabled(hidden)
-  }
-
-  private func issues(_ plan: RealEstateProjection) -> some View {
-    reportPanel(L10n.text("Planning checks")) {
-      if plan.issues.isEmpty {
-        Label(L10n.text("No open planning inputs"), systemImage: "checkmark.circle")
-      }
-      ForEach(plan.issues, id: \.self) { issue in
-        issueRow(issue)
-      }
-    }
   }
 
   private func issueRow(_ issue: RealEstateProjection.Issue) -> some View {

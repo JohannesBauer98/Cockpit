@@ -263,12 +263,7 @@ private struct EstateProjectionCalculator {
       ?? entries.first { $0.kind == .acquisition && $0.planned }
     self.completion = useActual ? property.handoverDay ?? property.plannedConstructionEnd : property.plannedConstructionEnd
     self.rentPlans = entries.filter { $0.kind == .rentPlan }
-    self.milestones = entries.filter { $0.kind == .milestone }.filter { item in
-      item.planned || !entries.contains { other in
-        other.kind == .milestone && other.planned && item.values["workbookKey"] != nil
-          && item.values["workbookKey"] == other.values["workbookKey"]
-      }
-    }
+    self.milestones = RealEstateEntry.planningMilestones(in: entries)
     self.loans = entries.filter { $0.kind == .loan }.map {
       .init(entry: $0, balance: ($0.planned || $0.tracksLoanFromStart) ? 0 : nil)
     }
@@ -440,9 +435,7 @@ private struct EstateProjectionCalculator {
         amount = step == count - 1 ? price - rate * Decimal(count - 1) : rate
       }
     } else if !milestones.isEmpty {
-      let amounts = milestones.map { item -> Decimal? in
-        item.number("rate").map { estateRound(price * $0 / 100) } ?? item.number("amount")
-      }
+      let amounts = milestones.map { $0.installmentAmount(purchasePrice: price) }
       if amounts.contains(nil) || abs(amounts.compactMap { $0 }.reduce(0,+) - price) > 0.05 {
         flag(.incompletePurchaseSchedule)
       }
@@ -624,9 +617,7 @@ private struct EstateProjectionCalculator {
       let repaymentStart = origin.values["repaymentStart"] ?? max(origin.day, completion ?? origin.day)
       let grace = NSDecimalNumber(decimal: (origin.number("interestOnly") ?? 0)*12).intValue
       if payments.isEmpty && !recorded && !construction && estateMonths(from: repaymentStart, to: begin) >= grace && plannedAfterDraw > 0 {
-        let repayment = origin.number("monthly") ?? origin.number("initial").flatMap { initial in
-          rate.map { estateRound((origin.number("amount") ?? cap) * ($0+initial) / 1200) }
-        }
+        let repayment = origin.scheduledLoanPayment(commitment: origin.number("amount") ?? cap, interestRate: rate)
         if let repayment, let interest, repayment >= interest { principal = min(plannedAfterDraw, repayment - interest) }
         else {
           row.principal = nil
@@ -671,8 +662,14 @@ private struct EstateProjectionCalculator {
       (1...12).contains(taxMonth)
     else { return }
     if let remaining = remainingDepreciation, row.end >= beginAfA {
-      if referenceYearBasis == nil || start.hasSuffix("-01-01") { referenceYearBasis = remaining }
-      let startOfYearRemaining = method == "declining" ? referenceYearBasis ?? remaining : basis
+      let preset = tax.workbookDepreciation
+      if referenceYearBasis == nil || start.hasSuffix("-01-01") {
+        // In the template only prior regular deductions reduce the next declining installment.
+        let priorSpecial = (tax.number("specialBasis") ?? 0) - (remainingSpecial ?? 0)
+        referenceYearBasis = remaining + (preset?.special == true ? priorSpecial : 0)
+      }
+      let declining = preset?.declining ?? (method == "declining")
+      let startOfYearRemaining = declining ? referenceYearBasis ?? remaining : basis
       let fraction = estateFraction(start: beginAfA, end: row.end, monthStart: start, monthEnd: row.end)
       let regular = estateRound(startOfYearRemaining * rateAfA / 1200 * fraction)
       let yearIndex = (Int(row.end.prefix(4)) ?? 0) - (Int(beginAfA.prefix(4)) ?? 0)
@@ -879,6 +876,14 @@ func estateDate(_ text: String) -> Date? {
 func estateDay(_ date: Date) -> String {
   let p = estateCalendar.dateComponents([.year,.month,.day], from: date)
   return String(format: "%04d-%02d-%02d", p.year ?? 0, p.month ?? 0, p.day ?? 0)
+}
+
+extension RealEstateEntry {
+  package func scheduledLoanPayment(commitment: Decimal?, interestRate: Decimal?) -> Decimal? {
+    if let monthly = number("monthly") { return monthly }
+    guard let commitment, let interestRate, let initial = number("initial") else { return nil }
+    return estateRound(commitment * (interestRate + initial) / 1200)
+  }
 }
 
 private func estateLoanPeriodEnd(from day: String, years: Decimal?) -> String? {

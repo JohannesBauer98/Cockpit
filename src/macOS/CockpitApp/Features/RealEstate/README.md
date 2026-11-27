@@ -124,13 +124,18 @@ amounts with the recorded purchase price. Its dashed reference line uses
 the purchase price from the acquisition record, before closing costs.
 Construction interest appears in the panel below it.
 
-Open **Planning** and select a property. **Planning inputs** links to the
-acquisition sheet, rent and costs, loan agreements, construction milestones,
-starting equity, and tax assumptions. The acquisition sheet sums the unit
-and parking prices, itemized closing costs, and committed capital. Acquisition,
-rental, equity, tax, scenario and financing editors preview calculation inputs
-and results side by side. Construction dates and installment shares can be
-updated together in the payment schedule.
+Creating a property opens **Planning → Inputs** on the acquisition form.
+Choose any of the six setup steps in the rail or the compact step picker.
+Edit the contract, monthly rent, loans, tax assumptions, equity payments and
+construction installments beside their live summaries. Choose a loan by name,
+add subsequent equity payments, or edit several milestones together.
+**Apply and continue** saves the selected section in one portfolio revision.
+Changing setup steps keeps pending edits in memory. **Reset** reloads the
+selected section from the portfolio. Save before leaving Planning inputs.
+Unreviewed tax assumptions and incomplete schedules can be saved as work
+in progress. Combined installments above the purchase price require a correction.
+A confirmed debt-free property without loans and an existing property without
+a construction phase exclude those steps from the progress total.
 
 Cockpit derives month-end debt and cash flow from dated draws, loan terms,
 payments, rent and operating assumptions. Choose a milestone, linear,
@@ -177,8 +182,16 @@ refunds support both payment-year and tax-year views. Closed months also
 inform the forecast. Both views work
 from Cockpit records, including on properties without an imported workbook.
 
-The tax worksheet shows configurable building, parking and optional
-special depreciation. Confirm the basis, method, rates and payment month
+The tax worksheet reads the four LUMA9 choices from `Eingaben!C79` and
+shows the active method over the 30 full model years in `Abschreibungsplan`.
+Regular building depreciation uses the original building share for the linear
+method and the balance after prior regular deductions for the declining method.
+Parking has its own 2% annual deduction. The two combined methods add 5% of
+the capped dwelling basis in model years one through four. Show the template's
+cost-limit warning even when its formula includes the supplement in the total.
+Previously configured custom rates remain editable. The monthly forecast
+starts on the entered date, prorates partial periods and limits deductions to
+the remaining asset basis. Confirm the basis, method, rates and payment month
 before including estimated tax cash flow. Depreciation affects modeled
 taxable income. Use the deductible amount and the document reference on
 actual expenses for the tax review. The capital view includes an optional

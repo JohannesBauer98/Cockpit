@@ -74,6 +74,9 @@ struct RealEstateChecks: ViewCheckSuite {
     try checkHoldingsHistory()
     try await checkReportLoading()
     try checkPlanningPresentation()
+    try checkPlanningChecklist()
+    try checkPlanningInputDrafts()
+    try checkWorkbookDepreciation()
     try checkCapitalTimingAndSale()
     try checkEditorValidation()
     if let workbook = ProcessInfo.processInfo.environment["COCKPIT_LUMA9_WORKBOOK"] {
@@ -358,6 +361,101 @@ struct RealEstateChecks: ViewCheckSuite {
     }
   }
 
+  private static func checkPlanningChecklist() throws {
+    let day = "2026-10-01"
+    var property = RealEstateProperty(name: "New project", status: .planning)
+    guard RealEstatePlanningTab.allCases.first == .inputs,
+      EstateInputSection.allCases.count == 6,
+      EstateInputSection.allCases.allSatisfy({ $0.status(in: property, day: day) == .open })
+    else { throw CheckFailure(description: "New construction should open on six empty setup steps") }
+
+    property.status = .owned
+    property.debtFree = true
+    property.entries = [
+      .init(kind: .acquisition, name: "Purchase", day: day, values: ["amount": "250000"]),
+      .init(kind: .capital, name: "No initial contribution", day: day, values: ["amount": "0"]),
+      .init(kind: .tax, name: "Imported assumptions", day: day, values: ["rate": "30"])
+    ]
+    guard EstateInputSection.acquisition.status(in: property, day: day) == .recorded,
+      EstateInputSection.equity.status(in: property, day: day) == .recorded,
+      EstateInputSection.tax.status(in: property, day: day) == .partial,
+      EstateInputSection.loans.status(in: property, day: day) == .notRequired,
+      EstateInputSection.construction.status(in: property, day: day) == .notRequired
+    else { throw CheckFailure(description: "Distinguish entered zero, optional sections and unreviewed tax") }
+
+    let loan = RealEstateEntry(kind: .loan, name: "First loan", day: day,
+      values: ["amount": "100000", "rate": "0", "monthly": "500"])
+    property.entries.append(loan)
+    guard EstateInputSection.loans.status(in: property, day: day) == .recorded
+    else { throw CheckFailure(description: "Entered interest-free loan terms should count as recorded") }
+    property.entries.append(.init(kind: .loan, name: "Second loan", day: day, values: ["amount": "75000"]))
+    guard EstateInputSection.loans.status(in: property, day: day) == .partial
+    else { throw CheckFailure(description: "A second loan with missing terms keeps financing open") }
+  }
+
+  @MainActor private static func checkPlanningInputDrafts() throws {
+    let day = "2026-09-01"
+    let document = PortfolioDocument()
+    let purchase = RealEstateEntry(kind: .acquisition, name: "Apartment", day: day, planned: true,
+      values: ["unitPrice": "190000", "parkingPrice": "10000", "amount": "200000", "workbookKey": "purchase"])
+    let rent = RealEstateEntry(kind: .rentPlan, name: "Rent", day: "2027-09-01", planned: true,
+      values: ["amount": "800", "workbookKey": "rent"])
+    let property = RealEstateProperty(name: "Project", status: .planning, entries: [purchase, rent],
+      constructionCompletionDay: rent.day)
+    var acquisition = EstateSetupDraft(.acquisition, property: property, day: day)
+    acquisition.rows[0].values["unitPrice"] = "200000,50"
+    acquisition.rows[0].values["completion"] = "2027-10-01"
+    let updated = try acquisition.applying(to: property, document: document, day: day)
+    guard updated.entries[0].id == purchase.id, updated.entries[0].number("amount") == Decimal(210000.5),
+      updated.entries[0].values["completion"] == nil, updated.entries[0].values["workbookKey"] == "purchase",
+      updated.constructionCompletionDay == "2027-10-01", updated.entries[1].day == updated.constructionCompletionDay
+    else { throw CheckFailure(description: "Inline purchase edits must preserve identity and shift linked rental dates") }
+
+    var construction = EstateSetupDraft(.construction, property: property, day: day)
+    construction.rows[0].values["rate"] = "30"
+    var scheduled = try construction.applying(to: updated, document: document, day: day)
+    guard scheduled.entries.first == updated.entries.first,
+      EstateInputSection.construction.status(in: scheduled, day: day) == .partial
+    else { throw CheckFailure(description: "Saving a partial schedule must retain intervening acquisition changes") }
+    if case .success = Result(catching: { try construction.applying(to: scheduled, document: document, day: day) }) {
+      throw CheckFailure(description: "Stale section drafts must not overwrite newer records")
+    }
+    var remainder = EstateSetupDraft(.construction, property: scheduled, day: day)
+    remainder.rows.append(.init(kind: .milestone, name: "Handover", day: "2027-10-01", planned: true,
+      values: ["rate": "71"]))
+    if case .success = Result(catching: { try remainder.applying(to: scheduled, document: document, day: day) }) {
+      throw CheckFailure(description: "Combined installments above the purchase price require correction")
+    }
+    remainder.rows[1].values["rate"] = "70"
+    scheduled = try remainder.applying(to: scheduled, document: document, day: day)
+    guard EstateInputSection.construction.status(in: scheduled, day: day) == .recorded else {
+      throw CheckFailure(description: "The final installment should complete the schedule")
+    }
+  }
+
+  private static func checkWorkbookDepreciation() throws {
+    var tax = RealEstateEntry(kind: .tax, name: "Test dwelling", day: "2026-09-01",
+      values: ["depreciationBasis": "300000", "depreciationArea": "60", "parkingBasis": "25000"])
+    let initial: [RealEstateWorkbookDepreciation: Decimal] = [
+      .linear3: 9500, .declining5: 15500, .linear3Special: 21500, .declining5Special: 27500
+    ]
+    for (method, expected) in initial {
+      method.apply(to: &tax)
+      guard method.annual(tax, offset: 0)?.total == expected,
+        method.annual(tax, offset: 1)?.parking == 500,
+        method.annual(tax, offset: 3)?.special == (method.special ? 12000 : 0),
+        method.annual(tax, offset: 4)?.special == 0
+      else { throw CheckFailure(description: "Keep the building, parking and capped four-year supplement separate") }
+    }
+    guard RealEstateWorkbookDepreciation.declining5Special.annual(tax, offset: 1)?.building == 14250 else {
+      throw CheckFailure(description: "The workbook declining basis uses prior regular depreciation only")
+    }
+    RealEstateWorkbookDepreciation.linear3.apply(to: &tax)
+    guard tax.number("specialBasis") == nil, tax.number("specialRate") == nil, tax.number("specialYears") == nil else {
+      throw CheckFailure(description: "A regular-only method must remove previously active special terms")
+    }
+  }
+
   private static func checkAnnualCashFlowPeriods() throws {
     let start = "2026-01-01"
     let loan = RealEstateEntry(kind: .loan, name: "Long-term loan", day: start, planned: true,
@@ -554,6 +652,17 @@ struct RealEstateChecks: ViewCheckSuite {
     var document = PortfolioDocument()
     document.realEstate = [property]
     let acquired = property.entries.first { $0.kind == .acquisition }
+    if let schedule = property.sourceSheets?.first(where: { $0.id == "Abschreibungsplan" }) {
+      guard let tax = property.entries.first(where: { $0.kind == .tax }),
+        let method = tax.workbookDepreciation else { throw CheckFailure(description: "Read the active worksheet method") }
+      for offset in 0..<30 {
+        let n = offset + 5
+        guard let amount = method.annual(tax, offset: offset)?.total,
+          let cached = schedule.rows.first(where: { $0.id == n })?.cells["AA\(n)"].flatMap(parse),
+          abs(amount - cached) <= 0.0051
+        else { throw CheckFailure(description: "Reconcile each full model year to its independent worksheet value") }
+      }
+    }
     let plan = RealEstateProjection(property: property, document: document, at: "2026-11-26", horizon: 35)
     let years = Dictionary(uniqueKeysWithValues: plan.years.map { ($0.id,$0) })
     let archived = EstateWorkbookDebtChoice.conflicts(in: property).first { $0.year == "2028" }

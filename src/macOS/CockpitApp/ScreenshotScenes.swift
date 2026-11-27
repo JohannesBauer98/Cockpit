@@ -53,10 +53,10 @@ import SwiftUI
     "estate-plan-annual": .annualCashFlow, "estate-plan-annual-statement": .annualCashFlow,
     "estate-plan-annual-recorded": .annualCashFlow, "estate-plan-annual-open": .annualCashFlow,
     "estate-plan-actual-bookings": .comparison, "estate-plan-capital": .capital,
-    "estate-plan-scenarios": .capital, "estate-plan-inputs": .inputs, "estate-plan-taxes": .taxes,
+    "estate-plan-inputs-empty": .inputs, "estate-plan-scenarios": .capital, "estate-plan-inputs": .inputs, "estate-plan-taxes": .taxes,
     "estate-plan-example-tax": .taxes,
     "estate-plan-acquisition-editor": .inputs, "estate-plan-rent-editor": .inputs,
-    "estate-plan-equity-editor": .capital, "estate-plan-tax-editor": .taxes,
+    "estate-plan-equity-editor": .inputs, "estate-plan-tax-editor": .inputs,
     "estate-plan-scenario-editor": .capital, "estate-plan-loan-editor": .inputs,
     "estate-plan-construction-editor": .inputs, "estate-plan-booking-editor": .comparison
   ]
@@ -92,9 +92,7 @@ import SwiftUI
   }()
 
   private static let estatePlanningEditors: [String: RealEstateKind] = [
-    "estate-plan-acquisition-editor": .acquisition, "estate-plan-rent-editor": .rentPlan,
-    "estate-plan-equity-editor": .capital, "estate-plan-tax-editor": .tax, "estate-plan-scenario-editor": .scenario,
-    "estate-plan-loan-editor": .loan, "estate-plan-construction-editor": .milestone, "estate-plan-booking-editor": .expense
+    "estate-plan-scenario-editor": .scenario, "estate-plan-booking-editor": .expense
   ]
 
   private static func constructionInstallmentsExample(includePayments: Bool = false,
@@ -656,7 +654,9 @@ import SwiftUI
         }
       }
       if estateID.hasPrefix("estate-") { RealEstateExample.add(to: &document) }
-      if estatePlanningScreens[estateID] == .annualCashFlow {
+      if estateID == "estate-plan-inputs-empty" {
+        document.realEstate?.append(.init(name: L10n.text("Example property"), status: .planning))
+      } else if estatePlanningScreens[estateID] == .annualCashFlow {
         document.realEstate?.append(annualCashFlowExample(includeTax: estateID != "estate-plan-annual-open"))
       } else if ["estate-construction-installments", "estate-construction-funding", "estate-installment-payment"].contains(estateID) {
         document.realEstate?.append(constructionInstallmentsExample(
@@ -681,6 +681,11 @@ import SwiftUI
           default: [:]
           }
           property.entries[index].values.merge(values) { _, new in new }
+        }
+        if estateID == "estate-plan-tax-editor", let i = property.entries.firstIndex(where: { $0.kind == .tax }) {
+          property.entries[i].values.merge(["rate": "35", "parkingBasis": "30000", "nativeInputs": "1",
+            "depreciationArea": "55", "depreciationStart": "2027-09-01"]) { _, new in new }
+          RealEstateWorkbookDepreciation.declining5Special.apply(to: &property.entries[i])
         }
         if !property.entries.contains(where: { $0.kind == .capital }), let purchase = property.acquisitionDate {
           property.entries.append(.init(kind: .capital, name: L10n.text("Initial equity"),
@@ -889,6 +894,12 @@ import SwiftUI
       default: nil
       }
       let estatePreview: RealEstatePlanningPreview? = switch estateID {
+      case "estate-plan-acquisition-editor": .inputs(.acquisition)
+      case "estate-plan-rent-editor": .inputs(.rent)
+      case "estate-plan-loan-editor": .inputs(.loans)
+      case "estate-plan-tax-editor": .inputs(.tax)
+      case "estate-plan-equity-editor": .inputs(.equity)
+      case "estate-plan-construction-editor": .inputs(.construction)
       case "estate-plan-liquidity": .liquidity
       case "estate-plan-scenarios": .scenarios
       case "estate-plan-example-tax": .exampleTax

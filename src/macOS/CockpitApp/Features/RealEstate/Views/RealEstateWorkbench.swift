@@ -107,7 +107,7 @@ package struct RealEstateWorkbench: View {
           confirmLoan: confirmLoan, confirmBalance: confirmBalance, confirmDrawdown: confirmDrawdown,
           recordInstallmentPayment: recordInstallmentPayment, createLease: createLease,
           chooseDebtSource: chooseDebtSource,
-          savePlanning: savePlanning, planningPreview: planningPreview, planningTab: $planningTab).id(section)
+          savePlanning: savePlanning, saveInputs: persist, planningPreview: planningPreview, planningTab: $planningTab).id(section)
       }
     }
     .onChange(of: document.realEstate?.map(\.id)) { _, ids in
@@ -147,10 +147,15 @@ package struct RealEstateWorkbench: View {
     .sheet(item: $editor) { edit in
       switch edit.target {
       case .property:
-        PropertyEditor(property: edit.property, new: !properties.contains { $0.id == edit.property.id },
+        let isNew = !properties.contains { $0.id == edit.property.id }
+        PropertyEditor(property: edit.property, new: isNew,
           hasHistory: !edit.property.entries.isEmpty, originalStatus: edit.property.status) { property in
           if try await persist(property, stamp: edit.stamp) {
             objectID = property.id
+            if isNew {
+              planningTab = .inputs
+              selectSection(.planning)
+            }
             return true
           }
           return false
@@ -168,19 +173,7 @@ package struct RealEstateWorkbench: View {
             return try await persist(property, stamp: edit.stamp)
           }) { row, another in
           var property = edit.property
-          var row = row
-          if row.kind == .acquisition {
-            property.constructionCompletionDay = row.values.removeValue(forKey: "completion")
-            if let next = property.constructionCompletionDay, let prior = edit.property.plannedConstructionEnd {
-              for i in property.entries.indices where property.entries[i].kind == .rentPlan &&
-                property.entries[i].day == prior && property.entries[i].values["workbookKey"] == "rent" {
-                property.entries[i].day = next
-              }
-            }
-          }
-          if let index = property.entries.firstIndex(where: { $0.id == row.id }) {
-            property.entries[index] = row
-          } else { property.entries.append(row) }
+          property.applySetupEntry(row)
           if row.kind == .sale && !row.planned { property.status = .sold }
           let saved = try await persist(property, stamp: edit.stamp)
           if saved && another && access.documentIdentity == edit.stamp.identity,
@@ -205,7 +198,7 @@ package struct RealEstateWorkbench: View {
         EstateWorkbookReview(property: edit.property, properties: properties, initialTarget: target) { property in
           if try await persist(property, stamp: edit.stamp) {
             objectID = property.id
-            planningTab = .forecast
+            planningTab = .inputs
             selectSection(.planning)
             return true
           }
@@ -256,7 +249,10 @@ package struct RealEstateWorkbench: View {
         : WorkbenchFormat.dayLabel(day)
       } ?? WorkbenchFormat.dayLabel(day)) {
       HStack {
-        if section == .inventory && selected == nil {
+        if section == .planning && properties.isEmpty {
+          Button(L10n.text("Add property"), systemImage: "plus") { createProperty(status: .planning, debtFree: false) }
+            .estatePrimaryActionStyle().disabled(hidden)
+        } else if section == .inventory && selected == nil {
           if reading { ProgressView().controlSize(.small) }
           Button(L10n.text("Import Excel…")) { chooseWorkbook(for: nil) }.disabled(hidden || reading)
           Menu {
@@ -539,6 +535,7 @@ package struct RealEstateWorkbench: View {
     var values: [String: String] = [:]
     if kind == .taxPayment { values = ["taxYear": String(day.prefix(4)), "direction": "payment"] }
     var draft = RealEstateEntry(kind: kind, name: kind.title, day: day, planned: planned, values: values, relatedID: related)
+    if kind == .acquisition { draft.values["completion"] = property.plannedConstructionEnd }
     if kind == .loan && property.isBeforeHandover(at: day) { draft.tracksLoanFromStart = true }
     open(property, .record(draft))
   }
