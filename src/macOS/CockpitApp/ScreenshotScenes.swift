@@ -221,6 +221,7 @@ import SwiftUI
       Scene(id: $0, section: .overview)
     })
     scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
+    scenes.append(Scene(id: "settings-language", section: .settings))
     scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow",
       "payments-matrix-short", "payments-matrix-loading"].map {
       Scene(id: $0, section: .payments)
