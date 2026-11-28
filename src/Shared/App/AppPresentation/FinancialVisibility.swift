@@ -3,7 +3,7 @@ import SwiftUI
 
 package enum FinancialVisibility {
   package static let placeholder = "••••"
-  package static let hiddenLabel = L10n.text("Values hidden")
+  package static var hiddenLabel: String { L10n.text("Values hidden") }
 
   package static func display(_ value: String, hidden: Bool) -> String {
     hidden ? placeholder : value
