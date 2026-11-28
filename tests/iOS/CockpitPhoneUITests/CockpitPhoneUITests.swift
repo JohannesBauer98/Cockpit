@@ -1732,7 +1732,7 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  func testLanguageSettingAppliesAfterRelaunch() {
+  func testLanguageSettingAppliesImmediatelyAndPersists() {
     continueAfterFailure = false
     let app = launch()
     XCTAssertTrue(app.buttons["phone.portfolio.example"].waitForExistence(timeout: 15))
@@ -1740,8 +1740,20 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.settings"], in: app)
-    tap(app.buttons["phone.settings.language"], in: app)
-    tap(app.buttons["Deutsch"], in: app)
+
+    func select(_ option: String, title: String, languageLabel: String, overview: String) {
+      let picker = app.buttons["phone.settings.language"]
+      tap(picker, in: app)
+      tap(app.buttons[option], in: app)
+      XCTAssertTrue(app.buttons[overview].waitForExistence(timeout: 10), app.debugDescription)
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, title)
+      XCTAssertEqual(picker.label, languageLabel)
+      XCTAssertEqual(picker.value as? String, option)
+    }
+
+    select("Deutsch", title: "Einstellungen", languageLabel: "Sprache", overview: "Übersicht")
+    select("English", title: "Settings", languageLabel: "Language", overview: "Overview")
+    select("Deutsch", title: "Einstellungen", languageLabel: "Sprache", overview: "Übersicht")
     app.terminate()
     let session = app.launchArguments[1]
     app.launchArguments = ["--phone-test-session", session, "-AppleLanguages", "(en)"]
@@ -1750,8 +1762,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.buttons["Übersicht"].waitForExistence(timeout: 15), app.debugDescription)
     app.buttons["Mehr"].tap()
     tap(app.buttons["phone.section.settings"], in: app)
-    tap(app.buttons["phone.settings.language"], in: app)
-    tap(app.buttons["English"], in: app)
+    select("English", title: "Settings", languageLabel: "Language", overview: "Overview")
   }
 
   @MainActor

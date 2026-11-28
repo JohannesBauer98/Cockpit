@@ -47,6 +47,10 @@ On iPhone, use `performance-chart-controls`, `transactions`,
 `allocation-classifications` and `report-settings` for the report and journal
 layouts. Each has a corresponding `-dark` scene.
 
+Use `settings-language` on Mac and iPhone to capture the language setting in
+each language. To exercise the switch, change languages in the running app and
+check the Settings labels and navigation before leaving the screen.
+
 Use `overview-ytd`, `dashboards-glass`, `trades-controls`,
 `payments-chart-controls` and `allocation` to review the compact report
 controls. In the simulator, the `trades-filters` and `allocation-scope-picker`
