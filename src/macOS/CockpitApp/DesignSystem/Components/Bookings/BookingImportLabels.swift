@@ -3,7 +3,7 @@ import AppInterface
 import PortfolioCore
 
 package struct BookingImportLabels {
-  package static let noPortfolio = L10n.text("No portfolio selected")
+  package static var noPortfolio: String { L10n.text("No portfolio selected") }
   private let accounts: [String: String]
   private let portfolios: [String: String]
   private let securities: [String: String]

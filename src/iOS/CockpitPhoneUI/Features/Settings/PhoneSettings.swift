@@ -5,15 +5,14 @@ import PortfolioMarketData
 import SwiftUI
 
 private struct PhoneLanguagePreference: View {
-  @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.defaultLanguage.rawValue
-
   var body: some View {
-    let selected = AppLanguage(rawValue: language) ?? AppLanguage.defaultLanguage
+    let selected = AppLanguage.current
     Menu {
-      Picker(L10n.text("Language"), selection: $language) {
-        ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
+      Picker(L10n.text("Language"), selection: Binding(
+        get: { AppLanguage.current }, set: { AppLanguage.select($0) }
+      )) {
+        ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
       }
-      Text(L10n.text("Language changes apply the next time you launch Cockpit."))
     } label: {
       PhoneRow(title: L10n.text("Language"), symbol: "globe", value: selected.title, sensitive: false, next: true)
     }.accessibilityLabel(L10n.text("Language")).accessibilityValue(selected.title)

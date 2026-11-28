@@ -176,7 +176,7 @@ PHONE_RULES = (
     ((f'{PHONE_FEATURE}/Settings/Phone*Quote*.swift', f'{PHONE_FEATURE}/Settings/PhoneMarketData.swift',
       f'{SHARED_APP}/FeatureState/MarketData/**', f'{PORTFOLIO}/PortfolioMarketData/**'), PHONE_MARKET),
     ((f'{PHONE_FEATURE}/Settings/**', f'{SHARED_APP}/AppContracts/AppLanguage.swift'),
-     ('testLanguageSettingAppliesAfterRelaunch', 'testInactiveSecurityVisibilityFollowsSettings',
+     ('testLanguageSettingAppliesImmediatelyAndPersists', 'testInactiveSecurityVisibilityFollowsSettings',
       'testProviderKeyCanBeStoredAndRemoved', 'testGermanPrivacy')),
     ((f'{SHARED_APP}/AppCharts/Overview*.swift', f'{PORTFOLIO}/PortfolioCore/Valuation/**'),
      PHONE_OVERVIEW + PHONE_FRESHNESS),

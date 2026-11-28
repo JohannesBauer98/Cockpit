@@ -45,6 +45,7 @@ private struct CockpitApp: App {
     .defaultSize(width: 1360, height: 900)
     .windowStyle(.titleBar)
     .windowToolbarStyle(.unified(showsTitle: false))
+    .environment(\.locale, AppLanguage.current.locale)
     .commands {
       CommandGroup(replacing: .newItem) {
         Group {
