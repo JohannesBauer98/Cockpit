@@ -17,25 +17,37 @@
       <a class="brand" href="#anfang"><img src="images/app-icon.png" width="38" height="38" alt="">Cockpit</a>
       <a href="funktionen.html">Funktionen</a>
       <a href="#dateien">Portfoliodatei</a>
-      <a class="language-link" href="en/index.html" hreflang="en" lang="en">English</a>
+      <details class="language-picker">
+        <summary aria-label="Sprache wählen · Deutsch">
+          <span class="globe" aria-hidden="true"></span>DE<span class="chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="language-choices">
+          <a href="index.html" hreflang="de" lang="de" aria-current="true">Deutsch</a>
+          <a href="en/index.html" hreflang="en" lang="en">English</a>
+        </div>
+      </details>
     </nav>
   </header>
   <main id="inhalt">
     <section class="wrap hero" aria-labelledby="titel">
-      <div>
-        <p class="platform">Für Mac und iPhone</p>
-        <h1 id="titel">Dein Portfolio<br>im Blick.</h1>
-        <p class="lead">Wie hat sich dein Depot entwickelt? Welche Dividenden sind eingegangen? Cockpit bringt Bestände, Buchungen und Auswertungen in einer lokalen Portfoliodatei zusammen.</p>
-        <a class="primary" href="funktionen.html">Funktionen entdecken</a>
+      <div class="hero-copy">
+        <div class="hero-title">
+          <p class="platform">Für Mac und iPhone</p>
+          <h1 id="titel">Dein Portfolio im Blick.</h1>
+        </div>
+        <div class="hero-intro">
+          <p class="lead">Wie hat sich dein Depot entwickelt? Welche Dividenden sind eingegangen? Cockpit bringt Bestände, Buchungen und Auswertungen in einer lokalen Portfoliodatei zusammen.</p>
+          <a class="primary" href="funktionen.html">Funktionen entdecken</a>
+        </div>
       </div>
       <div class="devices">
         <figure class="capture">
-          <a href="images/mac-portfolios-accounts-en.png"><img src="images/mac-portfolios-accounts-en.png" alt="macOS · Konten und Depots in Originalgröße öffnen"></a>
-          <figcaption>macOS · Konten und Depots</figcaption>
+          <a href="images/mac-overview-de.png"><img src="images/mac-overview-de.png" width="1440" height="900" alt="macOS · Portfolioübersicht in Originalgröße öffnen"></a>
+          <figcaption>macOS · Portfolioübersicht</figcaption>
         </figure>
         <figure class="capture">
-          <a href="images/iphone-account-detail-en.png"><img src="images/iphone-account-detail-en.png" alt="iOS · Kontoverlauf in Originalgröße öffnen"></a>
-          <figcaption>iOS · Kontoverlauf</figcaption>
+          <a href="images/iphone-performance-de.png"><img src="images/iphone-performance-de.png" width="1320" height="2868" alt="iOS · Rendite im Zeitverlauf in Originalgröße öffnen"></a>
+          <figcaption>iOS · Rendite im Zeitverlauf</figcaption>
         </figure>
       </div>
     </section>
