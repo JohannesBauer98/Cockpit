@@ -23,6 +23,7 @@ import PortfolioIO
   var error: String?
   var status = ""
   var writes = 0
+  var backgroundWrites = 0
   init(_ document: PortfolioDocument) { self.document = document }
   func saveDocument(_ updated: PortfolioDocument, description: String, statusMessage: String?)
     -> Bool
@@ -44,6 +45,13 @@ import PortfolioIO
       self.error = error.localizedDescription
       return false
     }
+  }
+  func saveDocumentInBackground(
+    _ updated: PortfolioDocument, description: String, statusMessage: String?, expected: DocumentStamp
+  ) async -> Bool {
+    guard expected == DocumentStamp(self) else { return false }
+    backgroundWrites += 1
+    return saveDocument(updated, description: description, statusMessage: statusMessage)
   }
 }
 
@@ -76,13 +84,20 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       "The current selection deletes through the document contract")
     var settings = SettingsDraft(document: document.document)
     settings.currency = "usd"
+    let staleSettings = DocumentStamp(document)
+    let currencySaved = await settings.save(in: document, expected: staleSettings)
     try require(
-      settings.save(in: document) && document.document.baseCurrency == "USD",
-      "The settings draft preserves existing currency normalization")
+      currencySaved && document.document.baseCurrency == "USD" && document.backgroundWrites == 1,
+      "The settings draft normalizes currency and hands the change to the background writer")
     let writes = document.writes
+    settings.currency = "GBP"
+    let staleCurrencySaved = await settings.save(in: document, expected: staleSettings)
+    try require(!staleCurrencySaved && document.writes == writes,
+      "A stale settings draft cannot overwrite a committed currency")
     settings.currency = "invalid"
+    let invalidCurrencySaved = await settings.save(in: document, expected: DocumentStamp(document))
     try require(
-      !settings.save(in: document) && document.writes == writes
+      !invalidCurrencySaved && document.writes == writes
         && document.document.baseCurrency == "USD",
       "An invalid settings draft leaves the document unchanged")
     let planning = PlanningStore()
@@ -121,7 +136,7 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       "Owned report settings forward observation to the compatibility interface")
     withExtendedLifetime(subscription) {}
     let database = directory.appendingPathComponent("document.sqlite")
-    model.createDatabase(database)
+    await model.createDatabase(database)
     let saved = PortfolioDocument(accounts: [
       Account(id: "original", name: "Original", currency: "EUR")
     ])

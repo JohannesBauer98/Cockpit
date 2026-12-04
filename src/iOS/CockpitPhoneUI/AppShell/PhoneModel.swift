@@ -550,19 +550,28 @@ import PortfolioPersistence
   }
 
   func create(_ name: String) {
-    guard canReplaceSession() else { return }
+    guard fileLoad == nil, canReplaceSession() else { return }
+    let expected = stamp
     do {
-      let name = try WorkbenchFormat.validatedName(name)
-      let safeName = name.replacingOccurrences(of: "/", with: "∕")
-      let folder = session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-      session.createDatabase(folder.appendingPathComponent(safeName).appendingPathExtension("sqlite"))
+      let url = try newPortfolioURL(name)
+      Task {
+        guard stamp == expected else { return }
+        await session.createDatabase(url)
+      }
     } catch { self.error = error.localizedDescription }
+  }
+
+  private func newPortfolioURL(_ name: String) throws -> URL {
+    let name = try WorkbenchFormat.validatedName(name)
+    let safeName = name.replacingOccurrences(of: "/", with: "∕")
+    let folder = session.dataDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    return folder.appendingPathComponent(safeName).appendingPathExtension("sqlite")
   }
 
   func loadSample() {
     guard let sampleURL, canReplaceSession() else { return }
     withFileLoad(.portfolio) {
-      self.create(L10n.text("Example portfolio"))
+      await self.session.createDatabase(try self.newPortfolioURL(L10n.text("Example portfolio")))
       guard self.isReady, self.error == nil else { return }
       try await self.loadXMLRequest(sampleURL)
     }
@@ -597,7 +606,8 @@ import PortfolioPersistence
   #if DEBUG
   func openSample() {
     guard let sampleURL else { return }
-    create(L10n.text("Example portfolio"))
+    do { session.createPreviewDatabase(try newPortfolioURL(L10n.text("Example portfolio"))) }
+    catch { self.error = error.localizedDescription }
     guard isReady, error == nil else { return }
     receiveXML(sampleURL)
   }
@@ -683,12 +693,11 @@ import PortfolioPersistence
     do { acceptXMLRequest(try session.prepareXMLImport(url)) }
     catch { self.error = error.localizedDescription }
   }
-  #endif
-
   private func acceptXMLRequest(_ request: DocumentSession.XMLImportRequest) {
     if request.replacesData { xmlRequest = request }
     else { session.applyXMLImport(request) }
   }
+  #endif
 
   private enum ImportPreparation: Sendable {
     case review(PhoneImportReview)

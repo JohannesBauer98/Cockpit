@@ -20,6 +20,7 @@ import UniformTypeIdentifiers
       revision: model?.documentRevision ?? 0)
   }
   var confirmingDatabaseExit = false
+  private var writingBackup = false
   weak var portfolioWindow: NSWindow?
   private var dataDirectory: URL {
     model?.dataDirectory ?? FileManager.default.temporaryDirectory
@@ -45,7 +46,13 @@ import UniformTypeIdentifiers
   func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
     Task { await model?.openDatabase(url, replacing: entry) }
   }
-  func createDatabase(_ url: URL) { model?.createDatabase(url) }
+  private func createDatabase(_ url: URL) {
+    let expected = documentStamp
+    Task {
+      guard documentStamp == expected else { return }
+      await model?.createDatabase(url)
+    }
+  }
   func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
     model?.requireCurrentDocument(stamp) ?? false
   }
@@ -163,6 +170,7 @@ import UniformTypeIdentifiers
     }
   }
   func chooseBackup() {
+    guard !writingBackup else { return }
     guard let backup = model?.prepareBackup?() else {
       error = L10n.text("The database is unavailable.")
       return
@@ -171,11 +179,20 @@ import UniformTypeIdentifiers
     let panel = NSSavePanel()
     panel.nameFieldStringValue = "Cockpit-\(Self.day(Date())).sqlite"
     if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
-      do {
-        try backup.write(to: url)
-        error = nil
-        status = L10n.text("Database backup created")
-      } catch { self.error = error.localizedDescription }
+      writingBackup = true
+      Task {
+        defer { writingBackup = false }
+        do {
+          let access = url.startAccessingSecurityScopedResource()
+          defer { if access { url.stopAccessingSecurityScopedResource() } }
+          try await backup.writeInBackground(to: url)
+          guard documentStamp == stamp else { return }
+          error = nil
+          status = L10n.text("Database backup created")
+        } catch {
+          if documentStamp == stamp { self.error = error.localizedDescription }
+        }
+      }
     }
   }
   func chooseRestore() {

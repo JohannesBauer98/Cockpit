@@ -158,7 +158,7 @@ import PortfolioPersistence
       fileDialogs.chooseOpenDatabase(replacing: entry)
     }
     handleChooseNewDatabase = { [fileDialogs] in fileDialogs.chooseNewDatabase() }
-    handleCreateDatabase = { [documentSession] url in documentSession.createDatabase(url) }
+    handleCreateDatabase = { [documentSession] url in await documentSession.createDatabase(url) }
     handleReload = { [documentSession] in documentSession.reload() }
     handleRefresh = { [overviewCalculator] in overviewCalculator.refresh() }
     handleSaveDocument = { [documentSession] updated, description, statusMessage in

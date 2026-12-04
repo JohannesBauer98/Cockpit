@@ -101,7 +101,7 @@ struct PhoneCreate: View {
     }
     PhoneAction(title: L10n.text("Create portfolio"), symbol: "plus") {
       model.create(name)
-    }.disabled(WorkbenchFormat.trimmed(name).isEmpty)
+    }.disabled(model.session.isOpeningDatabase || WorkbenchFormat.trimmed(name).isEmpty)
     PhoneAction(title: L10n.text("Cancel"), symbol: "xmark", prominent: false, action: close)
   }
 }
