@@ -206,6 +206,7 @@ struct PhoneImportDestinations: View {
             TextField(label, text: Binding(get: { options.columns[key] ?? "" }, set: { options.columns[key] = $0 }),
               prompt: Text(title))
               .textFieldStyle(.roundedBorder)
+              .submitLabel(.done)
               .accessibilityIdentifier("phone.import.column.\(key)")
           }.padding(.bottom, 6)
         }

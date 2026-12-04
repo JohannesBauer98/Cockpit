@@ -105,8 +105,7 @@ private struct PhoneBookPlanMonthSheet: View {
             .disabled(!model.isReady).accessibilityIdentifier("phone.plan.save-month")
         }
       }
-      .navigationTitle(L10n.text("Book month"))
-      .navigationBarTitleDisplayMode(.inline)
+      .phoneInlineNavigationTitle(L10n.text("Book month"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button(L10n.text("Cancel")) { dismiss() } }
       }

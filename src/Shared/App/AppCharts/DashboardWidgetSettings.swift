@@ -169,7 +169,10 @@ package struct DashboardWidgetSettings: View {
       L10n.text("Label"),
       text: Binding(
         get: { widget.label ?? "" },
-        set: { widget.label = nonempty($0) }),
+        set: { value in
+          // Keep the space being typed between words in the live draft.
+          widget.label = nonempty(value) == nil ? nil : value
+        }),
       prompt: prompt)
       .accessibilityLabel(L10n.text("Label"))
       .accessibilityIdentifier("dashboard.widget.label")

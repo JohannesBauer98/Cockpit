@@ -776,7 +776,8 @@ struct PhoneBookingEditor: View {
           Toggle(L10n.text("Calculate from price"), isOn: $trade.calculatesFromQuote).phoneControlRow()
         }
         if usesQuote {
-          PhoneField(label: L10n.text("Price"), value: $trade.quote, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Price"), value: $trade.quote,
+            decimal: true, showsKeyboardDone: true).padding(13)
           if let suggested = BookingTradeDraft.suggestedPrice(model.security(security), date: WorkbenchFormat.iso(date)) {
             Button(L10n.text("Use latest quote")) { trade.quote = suggested.value }.padding(.horizontal, 13)
           }
@@ -785,16 +786,20 @@ struct PhoneBookingEditor: View {
             PhoneRow(title: L10n.text("Amount"), value: WorkbenchFormat.money(result.total, currency))
           }
         } else {
-          PhoneField(label: L10n.text("Amount"), value: $amount, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Amount"), value: $amount,
+            decimal: true, showsKeyboardDone: true).padding(13)
         }
         PhoneRow(title: L10n.text("Currency"), value: currency, sensitive: false)
         if isPortfolio {
-          PhoneField(label: L10n.text("Shares"), value: $shares, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Shares"), value: $shares,
+            decimal: true, showsKeyboardDone: true).padding(13)
         }
         if showsCharges {
           if editableCharges {
-            PhoneField(label: L10n.text("Fees"), value: $fee, decimal: true).padding(13)
-            PhoneField(label: L10n.text("Taxes"), value: $tax, decimal: true).padding(13)
+            PhoneField(label: L10n.text("Fees"), value: $fee,
+              decimal: true, showsKeyboardDone: true).padding(13)
+            PhoneField(label: L10n.text("Taxes"), value: $tax,
+              decimal: true, showsKeyboardDone: true).padding(13)
           } else {
             PhoneRow(title: L10n.text("Imported charges are preserved"), symbol: "lock")
           }
@@ -812,13 +817,14 @@ struct PhoneBookingEditor: View {
         if !isPortfolio, let destinationCurrency, currency != destinationCurrency,
            counterpart != nil || (type == "TRANSFER_OUT" && original == nil) {
           PhoneField(label: L10n.text("%@ (%@)", L10n.text("Target amount"), destinationCurrency),
-            value: $targetAmount, decimal: true).padding(13)
+            value: $targetAmount, decimal: true, showsKeyboardDone: true).padding(13)
         }
         if let pair = foreignPair {
-          PhoneField(label: L10n.text("Exchange rate"), value: $foreignGross.rate, decimal: true).padding(13)
+          PhoneField(label: L10n.text("Exchange rate"), value: $foreignGross.rate,
+            decimal: true, showsKeyboardDone: true).padding(13)
           if !usesQuote {
             PhoneField(label: L10n.text("%@ (%@)", L10n.text("Gross Amount in Foreign Currency"), pair.base),
-              value: $foreignGross.amount, decimal: true).padding(13)
+              value: $foreignGross.amount, decimal: true, showsKeyboardDone: true).padding(13)
           }
         }
       }

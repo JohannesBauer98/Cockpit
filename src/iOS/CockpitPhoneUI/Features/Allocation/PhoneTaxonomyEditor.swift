@@ -8,8 +8,8 @@ struct PhoneTaxonomyEditor: View {
   @Environment(\.hidesFinancialValues) private var hidden
   @State private var original: Taxonomy?
   @State private var project: UUID
-  let onSave: (String) -> Void
-  let close: () -> Void
+  let onSave: @MainActor (String) -> Void
+  let close: @MainActor () -> Void
   @State private var name: String
   @State private var root: Classification
   @State private var selection: String
@@ -22,7 +22,8 @@ struct PhoneTaxonomyEditor: View {
   @State private var saving = false
   @State private var isVisible = false
 
-  init(original: Taxonomy?, stamp: DocumentStamp, onSave: @escaping (String) -> Void, close: @escaping () -> Void) {
+  init(original: Taxonomy?, stamp: DocumentStamp, onSave: @escaping @MainActor (String) -> Void,
+       close: @escaping @MainActor () -> Void) {
     _original = State(initialValue: original)
     _project = State(initialValue: stamp.identity)
     self.onSave = onSave
