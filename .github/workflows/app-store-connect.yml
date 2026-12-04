@@ -34,7 +34,8 @@ jobs:
   source:
     name: Authorize store build
     if: >-
-      github.actor == github.repository_owner &&
+      github.repository == 'JohannesBauer98/Cockpit' &&
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'push' && github.event.created && github.ref == format('refs/tags/{0}', inputs.tag)))
     runs-on: ubuntu-24.04
@@ -89,6 +90,7 @@ jobs:
   upload:
     name: Upload · ${{ matrix.platform }}
     needs: source
+    if: github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
     runs-on: macos-26
     timeout-minutes: 60
     environment: app-store-connect
@@ -120,19 +122,18 @@ jobs:
               exit 1
             fi
           done
+          bundle_id=de.johannes.cockpit.ios
           archive_settings=()
           case "$PLATFORM" in
             iphone)
               project=src/iOS/CockpitPhone.xcodeproj
               scheme=CockpitPhone
               destination='generic/platform=iOS'
-              bundle_id=de.cockpit-portfolio.ios
               ;;
             macos)
               project=src/macOS/CockpitStore.xcodeproj
               scheme=CockpitStore
               destination='generic/platform=macOS'
-              bundle_id=de.cockpit-portfolio.mac
               archive_settings+=(ARCHS=arm64)
               ;;
           esac

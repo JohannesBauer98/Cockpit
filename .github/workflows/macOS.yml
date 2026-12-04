@@ -13,8 +13,10 @@ permissions:
 jobs:
   release-source:
     name: Authorize version tag
-    if: github.event.created && github.actor == github.repository_owner
-    runs-on: &release-runner ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"ubuntu-24.04"') }}
+    if: >-
+      github.repository == 'JohannesBauer98/Cockpit' && github.event.created &&
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.trigger.outputs.tag }}
@@ -53,7 +55,8 @@ jobs:
 
   plan:
     needs: release-source
-    runs-on: *release-runner
+    if: &maintainer github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
+    runs-on: ubuntu-24.04
     outputs:
       macos-required: ${{ steps.plan.outputs.macos-required }}
     steps:
@@ -77,7 +80,8 @@ jobs:
 
   tooling:
     needs: release-source
-    runs-on: *release-runner
+    if: *maintainer
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -90,8 +94,11 @@ jobs:
   native:
     name: macOS Checks · DMG
     needs: [release-source, plan, tooling]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' && needs.plan.outputs.macos-required == 'true' }}
-    runs-on: ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"macos-26"') }}
+    if: >-
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' &&
+      needs.plan.outputs.macos-required == 'true'
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -132,8 +139,10 @@ jobs:
   native-result:
     name: native
     needs: [release-source, plan, tooling, native]
-    if: ${{ !cancelled() && needs.release-source.result == 'success' }}
-    runs-on: *release-runner
+    if: >-
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      !cancelled() && needs.release-source.result == 'success'
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -149,7 +158,9 @@ jobs:
 
   app-store-connect:
     needs: [release-source, native-result]
-    if: vars.COCKPIT_APP_STORE_UPLOAD == 'true'
+    if: >-
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      vars.COCKPIT_APP_STORE_UPLOAD == 'true'
     uses: ./.github/workflows/app-store-connect.yml
     with:
       tag: ${{ needs.release-source.outputs.tag }}
@@ -160,7 +171,8 @@ jobs:
 
   release:
     needs: [release-source, native-result]
-    runs-on: *release-runner
+    if: *maintainer
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
