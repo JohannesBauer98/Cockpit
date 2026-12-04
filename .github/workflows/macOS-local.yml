@@ -8,17 +8,17 @@ on:
         type: string
         required: true
 
-concurrency:
-  group: native-refs/tags/${{ inputs.tag }}
-
 permissions:
   contents: read
 
 jobs:
   native:
     name: macOS Checks · DMG
-    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
-    runs-on: ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"macos-26"') }}
+    if: >-
+      github.repository == 'JohannesBauer98/Cockpit' && github.ref == 'refs/heads/main' &&
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
+    runs-on: [self-hosted, macOS, ARM64, cockpit-macos-release]
+    concurrency: manual-macos-${{ inputs.tag }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
