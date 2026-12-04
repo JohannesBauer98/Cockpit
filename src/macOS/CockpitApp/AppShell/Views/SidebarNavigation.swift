@@ -50,6 +50,7 @@ struct WorkspaceMenu: View {
           .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
         VStack(alignment: .leading, spacing: 2) {
           Text("Cockpit Portfolio").font(.headline).foregroundStyle(SidebarStyle.text)
+            .minimumScaleFactor(0.82)
           Text(workspace.title).font(.caption).foregroundStyle(SidebarStyle.secondary)
         }
         .lineLimit(1)
