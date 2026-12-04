@@ -40,61 +40,175 @@
     </nav>
   </header>
   <main class="wrap downloads" id="inhalt">
-    <h1>Download Cockpit</h1>
-    <p class="lead">Choose a version for your device.</p>
-    <section class="download-release">
-      <img src="../images/app-icon.png" width="88" height="88" alt="">
-      <div>
-        <p class="platform">macOS 14 or later · Apple silicon</p>
-        <h2 id="download-version">Cockpit 0.5.6</h2>
+    <div class="download-heading">
+      <h1>Download Cockpit</h1>
+      <a href="#versionsverlauf">Version history</a>
+    </div>
+    <div class="download-options">
+      <section class="download-release" aria-labelledby="download-title">
+        <div class="download-release-heading">
+          <img src="../images/app-icon.png" width="80" height="80" alt="">
+          <div>
+            <p class="platform">Apple silicon · macOS 14 or later</p>
+            <h2 id="download-title">Cockpit <span id="download-version">0.5.6</span> for Mac</h2>
+          </div>
+        </div>
         <p>Open the disk image and drag Cockpit into Applications.</p>
         <div class="hero-actions">
-          <a class="primary" id="download-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.6/Cockpit-0.5.6-macOS-arm64.dmg">Download DMG</a>
-          <a href="#versionsverlauf">Version history</a>
+          <a class="primary" id="download-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.6/Cockpit-0.5.6-macOS-arm64.dmg">Download DMG · <span id="download-size">16.5 MiB</span></a>
+          <a href="https://github.com/JohannesBauer98/Cockpit/blob/main/docs/QUICKSTART.md">Installation help</a>
         </div>
-      </div>
-    </section>
-    <div class="store-options">
-      <article class="store-option">
-        <span class="device-icon phone" aria-hidden="true"></span>
-        <div>
-          <p class="platform">iPhone · iOS 17 or later</p>
-          <h2>App Store</h2>
-          <p data-store-pending>Store release pending</p>
-          <p data-store-available hidden><a href="https://apps.apple.com/app/id6842915058">View in the App Store</a> · Version <span data-store-version></span></p>
+      </section>
+      <aside class="store-options" aria-label="App Store availability">
+        <div class="store-option">
+          <span class="device-icon phone" aria-hidden="true"></span>
+          <div>
+            <h2>iPhone App Store</h2>
+            <p>iOS 17 or later</p>
+            <p data-store-pending>Store release pending</p>
+            <p data-store-available hidden><a href="https://apps.apple.com/app/id6842915058">View in the App Store</a> · Version <span data-store-version></span></p>
+          </div>
         </div>
-      </article>
-      <article class="store-option">
-        <span class="device-icon mac" aria-hidden="true"></span>
-        <div>
-          <p class="platform">Mac · macOS 14 or later</p>
-          <h2>Mac App Store</h2>
-          <p data-store-pending>Store release pending</p>
-          <p data-store-available hidden><a href="https://apps.apple.com/app/id6842915058">View in the Mac App Store</a> · Version <span data-store-version></span></p>
+        <div class="store-option">
+          <span class="device-icon mac" aria-hidden="true"></span>
+          <div>
+            <h2>Mac App Store</h2>
+            <p>macOS 14 or later</p>
+            <p data-store-pending>Store release pending</p>
+            <p data-store-available hidden><a href="https://apps.apple.com/app/id6842915058">View in the Mac App Store</a> · Version <span data-store-version></span></p>
+          </div>
         </div>
-      </article>
+      </aside>
     </div>
     <section class="release-history" id="versionsverlauf" aria-labelledby="history-title">
-      <h2 id="history-title">Version history</h2>
-      <ol id="release-history" data-notes-label="Release notes on GitHub">
-        <li data-version="0.5.6">
-          <h3>0.5.6</h3>
-          <time datetime="2026-11-27">27 November 2026</time>
-          <ul>
-            <li>New real estate, financing, and combined wealth views on Mac.</li>
-            <li>Record individual investment plan months on Mac and iPhone. PP XML export preserves manually recorded transactions.</li>
-            <li>Updated booking workflows, performance tables, and asset allocation views.</li>
-          </ul>
-          <a href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.6">Release notes on GitHub</a>
+      <div class="download-heading">
+        <h2 id="history-title">Version history</h2>
+        <a href="https://github.com/JohannesBauer98/Cockpit/releases">All releases on GitHub</a>
+      </div>
+      <ol id="release-history" role="list">
+        <li class="release-entry" data-version="0.5.6" data-current>
+          <details open>
+            <summary>
+              <span class="release-version">v0.5.6</span>
+              <time datetime="2026-11-27">27 Nov 2026</time>
+              <span class="release-current">Latest</span>
+              <span class="release-changes">Changes</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>New real estate, financing, and combined wealth views on Mac.</li>
+                <li>Record individual investment plan months on Mac and iPhone. PP XML export preserves manually recorded transactions.</li>
+                <li>Updated booking workflows, performance tables, and asset allocation views.</li>
+              </ul>
+              <div class="release-links">
+                <a class="release-original" href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.6">Original release notes on GitHub</a>
+                <a class="release-source" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.6/Cockpit-Quellcode.zip">Source code (ZIP)</a>
+              </div>
+            </div>
+          </details>
+          <a class="release-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.6/Cockpit-0.5.6-macOS-arm64.dmg" hidden>Get DMG<span class="sr-only release-dmg-version"> (v0.5.6)</span></a>
         </li>
-        <li data-version="0.5.5">
-          <h3>0.5.5</h3>
-          <time datetime="2026-11-22">22 November 2026</time>
-          <p>More consistent booking filters and clearer journal actions.</p>
-          <a href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.5">Release notes on GitHub</a>
+        <li class="release-entry" data-version="0.5.5">
+          <details>
+            <summary>
+              <span class="release-version">v0.5.5</span>
+              <time datetime="2026-11-22">22 Nov 2026</time>
+              <span class="release-current">Latest</span>
+              <span class="release-changes">Changes</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>More consistent booking filters and clearer journal actions.</li>
+              </ul>
+              <div class="release-links">
+                <a class="release-original" href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.5">Original release notes on GitHub</a>
+                <a class="release-source" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.5/Cockpit-Quellcode.zip">Source code (ZIP)</a>
+              </div>
+            </div>
+          </details>
+          <a class="release-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.5/Cockpit-0.5.5-macOS-arm64.dmg">Get DMG<span class="sr-only release-dmg-version"> (v0.5.5)</span></a>
+        </li>
+        <li class="release-entry" data-version="0.5.4">
+          <details>
+            <summary>
+              <span class="release-version">v0.5.4</span>
+              <time datetime="2026-11-22">22 Nov 2026</time>
+              <span class="release-current">Latest</span>
+              <span class="release-changes">Changes</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>Refined investment plan, import, and journal views on Mac.</li>
+              </ul>
+              <div class="release-links">
+                <a class="release-original" href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.4">Original release notes on GitHub</a>
+                <a class="release-source" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.4/Cockpit-Quellcode.zip">Source code (ZIP)</a>
+              </div>
+            </div>
+          </details>
+          <a class="release-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.4/Cockpit-0.5.4-macOS-arm64.dmg">Get DMG<span class="sr-only release-dmg-version"> (v0.5.4)</span></a>
+        </li>
+        <li class="release-entry" data-version="0.5.3">
+          <details>
+            <summary>
+              <span class="release-version">v0.5.3</span>
+              <time datetime="2026-11-14">14 Nov 2026</time>
+              <span class="release-current">Latest</span>
+              <span class="release-changes">Changes</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>A more consistent interface on Mac and iPhone.</li>
+              </ul>
+              <div class="release-links">
+                <a class="release-original" href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.3">Original release notes on GitHub</a>
+                <a class="release-source" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.3/Cockpit-Quellcode.zip">Source code (ZIP)</a>
+              </div>
+            </div>
+          </details>
+          <a class="release-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.3/Cockpit-0.5.3-macOS-arm64.dmg">Get DMG<span class="sr-only release-dmg-version"> (v0.5.3)</span></a>
+        </li>
+        <li class="release-entry" data-version="0.5.2">
+          <details>
+            <summary>
+              <span class="release-version">v0.5.2</span>
+              <time datetime="2026-11-13">13 Nov 2026</time>
+              <span class="release-current">Latest</span>
+              <span class="release-changes">Changes</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>Redesigned portfolio workspaces on Mac.</li>
+              </ul>
+              <div class="release-links">
+                <a class="release-original" href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.2">Original release notes on GitHub</a>
+                <a class="release-source" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.2/Cockpit-Quellcode.zip">Source code (ZIP)</a>
+              </div>
+            </div>
+          </details>
+          <a class="release-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.2/Cockpit-0.5.2-macOS-arm64.dmg">Get DMG<span class="sr-only release-dmg-version"> (v0.5.2)</span></a>
         </li>
       </ol>
-      <a href="https://github.com/JohannesBauer98/Cockpit/releases">All GitHub releases</a>
+      <template id="release-entry-template">
+        <li class="release-entry" data-version="">
+          <details>
+            <summary>
+              <span class="release-version"></span>
+              <time></time>
+              <span class="release-current">Latest</span>
+              <span class="release-changes">Changes</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights" hidden></ul>
+              <div class="release-links">
+                <a class="release-original">Original release notes on GitHub</a>
+                <a class="release-source">Source code (ZIP)</a>
+              </div>
+            </div>
+          </details>
+          <a class="release-dmg">Get DMG<span class="sr-only release-dmg-version"> ()</span></a>
+        </li>
+      </template>
     </section>
   </main>
   <footer class="wrap footer">
