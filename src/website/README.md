@@ -1,12 +1,16 @@
 # Cockpit website
 
-Open the [home page](out/index.html) or the [feature directory](out/funktionen.html) locally. The German site uses plain HTML, CSS and JavaScript. All screenshots, styles and navigation assets are included in [out](out/). Edit the files there directly.
+Open the [home page](out/index.html) or the [feature directory](out/funktionen.html) locally. The [English home page](out/en/index.html) and [English feature directory](out/en/features.html) have their own URLs. Each page links to its translation, legal notice and privacy notice. The site uses plain HTML, CSS and JavaScript. All screenshots, styles and navigation assets are included in [out](out/). Edit the files there directly.
 
 ## Deployment
 
 For OpenAI Sites, use `src/website` as the project root. The [hosting manifest](.openai/hosting.json) binds it to the registered Cockpit Site and declares `out` as the static directory. The publishable files are already in place. No install or build command is required. To deploy from Codex, request publication of this directory to its registered Site.
 
 For other static hosts, publish the contents of `out/` with `index.html` at the site root. Navigation and assets use relative paths, including when hosting under a subdirectory.
+
+## Operator and privacy
+
+The German and English legal notices use the operator’s [published contact details](https://www.johannes-bauer.dev/rechtliches). Before publishing, complete the hosting paragraphs in both privacy notices with the actual hosting arrangement, log retention and applicable international transfer information.
 
 ## Content and screenshots
 
