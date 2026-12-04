@@ -21,6 +21,12 @@ struct LinkedPortfolioFile: Sendable {
       || FileManager.default.isUbiquitousItem(at: url)
   }
 
+  #if os(macOS)
+  static var usesAppSandbox: Bool {
+    Bundle.main.object(forInfoDictionaryKey: "CockpitAppStoreBuild") as? Bool == true
+  }
+  #endif
+
   private static func root(_ dataDirectory: URL) -> URL {
     dataDirectory.appendingPathComponent("LinkedPortfolios", isDirectory: true)
   }
@@ -131,7 +137,7 @@ struct LinkedPortfolioFile: Sendable {
 
   private static var bookmarkOptions: URL.BookmarkCreationOptions {
     #if os(macOS)
-    []
+    usesAppSandbox ? .withSecurityScope : []
     #else
     .minimalBookmark
     #endif
@@ -139,7 +145,12 @@ struct LinkedPortfolioFile: Sendable {
 
   private static func resolve(_ bookmark: Data) throws -> URL {
     var stale = false
-    return try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+    #if os(macOS)
+    let options: URL.BookmarkResolutionOptions = usesAppSandbox ? [.withSecurityScope, .withoutUI] : []
+    #else
+    let options: URL.BookmarkResolutionOptions = []
+    #endif
+    return try URL(resolvingBookmarkData: bookmark, options: options, relativeTo: nil, bookmarkDataIsStale: &stale)
   }
 
   private static func access<T>(_ url: URL, _ work: () throws -> T) throws -> T {

@@ -147,6 +147,17 @@ jobs:
           MACOS_REQUIRED: ${{ needs.plan.outputs.macos-required }}
         run: python3 tools/ci-result.py
 
+  app-store-connect:
+    needs: [release-source, native-result]
+    if: vars.COCKPIT_APP_STORE_UPLOAD == 'true'
+    uses: ./.github/workflows/app-store-connect.yml
+    with:
+      tag: ${{ needs.release-source.outputs.tag }}
+    secrets:
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+
   release:
     needs: [release-source, native-result]
     runs-on: *release-runner
