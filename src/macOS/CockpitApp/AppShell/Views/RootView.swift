@@ -312,7 +312,7 @@ struct RootView: View {
           openSettings: { openSidebarDestination(.settings) })
           .id(workspace)
       } else {
-        SidebarNavigation(selection: Binding(get: { sidebarSelection }, set: openSidebarDestination),
+        SidebarNavigation(selection: Binding(get: { sidebarSelection }, set: { openSidebarDestination($0) }),
           workspace: workspace, layout: workspaceLayout, expand: setSidebarGroupExpanded, customize: beginSidebarCustomization)
           .id(workspace)
       }
