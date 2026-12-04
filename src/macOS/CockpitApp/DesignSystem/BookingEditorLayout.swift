@@ -57,7 +57,6 @@ package struct BookingEditorLayout<Content: View>: View {
   let submit: () -> Void
   let submitAndNew: (() -> Void)?
   var showsValidationSuccess = true
-  var usesSolidPrimaryAction = false
   var contentHeight: CGFloat = 570
   var width: CGFloat = 900
   private let removal: (confirmation: String, action: () -> Void)?
@@ -71,7 +70,7 @@ package struct BookingEditorLayout<Content: View>: View {
     title: String, subtitle: String? = nil, symbol: String = "receipt",
     validation: String?, error: String?, actionTitle: String,
     cancel: @escaping () -> Void, submit: @escaping () -> Void, submitAndNew: (() -> Void)?,
-    showsValidationSuccess: Bool = true, usesSolidPrimaryAction: Bool = false,
+    showsValidationSuccess: Bool = true,
     contentHeight: CGFloat = 570, width: CGFloat = 900,
     removal: (confirmation: String, action: () -> Void)? = nil,
     footerLeading: AnyView? = nil,
@@ -87,7 +86,6 @@ package struct BookingEditorLayout<Content: View>: View {
     self.submit = submit
     self.submitAndNew = submitAndNew
     self.showsValidationSuccess = showsValidationSuccess
-    self.usesSolidPrimaryAction = usesSolidPrimaryAction
     self.contentHeight = contentHeight
     self.width = width
     self.removal = removal
@@ -154,15 +152,10 @@ package struct BookingEditorLayout<Content: View>: View {
             Button(L10n.text("Save & New"), action: submitAndNew)
               .disabled(validation != nil || hidesFinancialValues)
           }
-          Group {
-            if usesSolidPrimaryAction {
-              Button(actionTitle, action: submit).buttonStyle(WorkbenchSolidActionStyle())
-            } else {
-              Button(actionTitle, action: submit).cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
-            }
-          }
-          .keyboardShortcut(.defaultAction)
-          .disabled(validation != nil || hidesFinancialValues)
+          Button(actionTitle, action: submit)
+            .cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
+            .keyboardShortcut(.defaultAction)
+            .disabled(validation != nil || hidesFinancialValues)
         }
       }.controlSize(.regular).padding(20)
     }
@@ -171,22 +164,5 @@ package struct BookingEditorLayout<Content: View>: View {
     .onChange(of: hidesFinancialValues) { _, hidden in
       if hidden { confirmingRemoval = false }
     }
-  }
-}
-
-
-package struct WorkbenchSolidActionStyle: ButtonStyle {
-  @Environment(\.isEnabled) private var enabled
-
-  package init() {}
-
-  package func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .font(.subheadline.weight(.semibold))
-      .foregroundStyle(Color.white)
-      .padding(.horizontal, 11).padding(.vertical, 6)
-      .background(WorkbenchStyle.accent.opacity(configuration.isPressed ? 0.78 : 1),
-        in: RoundedRectangle(cornerRadius: 6))
-      .opacity(enabled ? 1 : 0.48)
   }
 }

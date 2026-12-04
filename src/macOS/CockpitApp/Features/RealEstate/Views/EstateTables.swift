@@ -330,10 +330,6 @@ extension View {
   func estateActionStyle() -> some View {
     buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal).fontWeight(.medium)
   }
-
-  func estatePrimaryActionStyle() -> some View {
-    buttonStyle(WorkbenchSolidActionStyle())
-  }
 }
 
 
