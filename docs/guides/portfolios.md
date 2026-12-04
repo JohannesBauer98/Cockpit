@@ -52,6 +52,11 @@ For an independent copy, use **Open a backup**. Older SQLite files in WAL
 mode must first be opened with their original sidecars on the Mac, outside
 iCloud Drive, and exported through **Database backup**.
 
+In the Mac App Store build, create new databases in Cockpit's suggested
+**Portfolios** folder. Open a standalone database outside that folder to link
+it. To move from a direct-download build, first export a database backup from
+that build, then select the saved file in the Mac App Store build.
+
 ## Switch or reopen a portfolio on iPhone
 
 At launch, Cockpit reopens the most recently opened portfolio, including a
@@ -160,8 +165,9 @@ and rates were checked. Import quote files from **Import & Export**.
 
 ## Upgrade from Vermögen on Mac
 
-Cockpit uses the bundle identifier `de.johannes.cockpit` and copies preferences
-from `de.johannes.vermoegen` once, preserving any existing Cockpit preferences.
+The Mac app from GitHub Releases uses the bundle identifier `de.johannes.cockpit`
+and copies preferences from `de.johannes.vermoegen` once, preserving any existing
+Cockpit preferences.
 Existing installations continue using `~/Library/Application Support/Vermoegen/`
 so database paths, recent portfolios and retrieval metadata remain intact. New
 installations use `~/Library/Application Support/Cockpit/`. Keychain entries are

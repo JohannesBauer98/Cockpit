@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 from html import escape
 from pathlib import Path
+import plistlib
 import re
 import struct
 import subprocess
@@ -12,8 +13,6 @@ from uuid import UUID, uuid4
 from .toolchain import disposable_simulator, verify_app
 from .. import ROOT
 from ..toolchain import macos_sdk, swift_environment, swiftpm_command
-
-BUNDLE_ID = "de.johannes.cockpit.ios"
 
 
 def mac_renderer():
@@ -33,13 +32,17 @@ def simctl(*args, check=True, quiet=False):
 def capture_simulator(device, app, folder, scenes, languages):
     if not app or not (app / "Info.plist").is_file():
         raise SystemExit("Pass the built simulator .app with --app.")
+    with (app / "Info.plist").open("rb") as info:
+        bundle_id = plistlib.load(info).get("CFBundleIdentifier")
+    if not bundle_id:
+        raise SystemExit(f"The app bundle at {app} has no CFBundleIdentifier.")
     simctl("bootstatus", device, "-b")
     simctl("install", device, app)
     simctl("status_bar", device, "override", "--time", "9:41", "--dataNetwork", "wifi",
            "--wifiMode", "active", "--wifiBars", "3", "--cellularMode", "active", "--cellularBars",
            "4", "--batteryState", "discharging", "--batteryLevel", "100")
     container = Path(subprocess.check_output(
-        ["xcrun", "simctl", "get_app_container", device, BUNDLE_ID, "data"], text=True).strip())
+        ["xcrun", "simctl", "get_app_container", device, bundle_id, "data"], text=True).strip())
     command = container / "tmp/cockpit-capture-command"
     pending = command.with_suffix(".tmp")
     ready = container / "tmp/cockpit-capture-ready"
@@ -49,7 +52,7 @@ def capture_simulator(device, app, folder, scenes, languages):
             target.mkdir(parents=True, exist_ok=True)
             command.unlink(missing_ok=True)
             ready.unlink(missing_ok=True)
-            simctl("launch", "--terminate-running-process", device, BUNDLE_ID, "--phone-capture",
+            simctl("launch", "--terminate-running-process", device, bundle_id, "--phone-capture",
                    "-interfaceLanguage", language, "-AppleLanguages", f"({language})",
                    "-AppleLocale", "de_DE" if language == "de" else "en_GB")
             for scene in scenes:
