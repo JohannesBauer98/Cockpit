@@ -544,29 +544,39 @@ struct EstateBreakdownChart: View {
     let full = rows.map { $0.first + $0.second }.max() ?? 0
     return VStack(alignment: .leading, spacing: 14) {
       ForEach(rows) { row in
-        HStack {
-          Text(row.name).lineLimit(1).help(row.name).frame(width: 125, alignment: .leading)
-          GeometryReader { proxy in
-            HStack(spacing: 0) {
-              Rectangle().fill(WorkbenchStyle.teal).frame(width: width(row.first, full, proxy.size.width))
-              Rectangle().fill(WorkbenchStyle.blue).frame(width: width(row.second, full, proxy.size.width))
-            }
-          }.frame(height: 8)
-            .background(.quaternary).clipShape(Capsule()).accessibilityHidden(true)
-          Text(unit == "area"
-            ? (row.first + row.second).formatted(.number.locale(WorkbenchFormat.locale)) + " m²"
-            : estateMoney(row.first + row.second, unit))
-            .monospacedDigit()
-        }
-        .accessibilityElement(children: .combine)
-        .help(secondLabel == nil ? row.name : firstLabel + " " + estateMoney(row.first, unit)
-          + " · " + (secondLabel ?? "") + " " + estateMoney(row.second, unit))
+        breakdownRow(row, full: full)
       }
       HStack {
         legend(firstLabel, WorkbenchStyle.teal)
         if let secondLabel { legend(secondLabel, WorkbenchStyle.blue) }
       }
     }
+  }
+
+  private func breakdownRow(_ row: Row, full: Decimal) -> some View {
+    let total = row.first + row.second
+    let amount = unit == "area"
+      ? total.formatted(.number.locale(WorkbenchFormat.locale)) + " m²"
+      : estateMoney(total, unit)
+    let tooltip: String
+    if let secondLabel {
+      tooltip = "\(firstLabel) \(estateMoney(row.first, unit)) · \(secondLabel) \(estateMoney(row.second, unit))"
+    } else {
+      tooltip = row.name
+    }
+    return HStack {
+      Text(row.name).lineLimit(1).help(row.name).frame(width: 125, alignment: .leading)
+      GeometryReader { proxy in
+        HStack(spacing: 0) {
+          Rectangle().fill(WorkbenchStyle.teal).frame(width: width(row.first, full, proxy.size.width))
+          Rectangle().fill(WorkbenchStyle.blue).frame(width: width(row.second, full, proxy.size.width))
+        }
+      }.frame(height: 8)
+        .background(.quaternary).clipShape(Capsule()).accessibilityHidden(true)
+      Text(amount).monospacedDigit()
+    }
+    .accessibilityElement(children: .combine)
+    .help(tooltip)
   }
 
   private func legend(_ name: String, _ color: Color) -> some View {
