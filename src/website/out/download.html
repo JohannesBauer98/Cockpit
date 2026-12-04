@@ -23,6 +23,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="site.css">
   <script src="language-link.js" defer></script>
+  <script src="downloads.js" defer></script>
 </head>
 <body id="anfang">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -45,11 +46,11 @@
       <img src="images/app-icon.png" width="88" height="88" alt="">
       <div>
         <p class="platform">Ab macOS 14 · Mac mit Apple-Chip</p>
-        <h2>Cockpit 0.5.6</h2>
-        <p>Öffne die DMG-Datei und ziehe Cockpit in den Ordner „Programme“. Melde dich bei GitHub mit einem Konto an, das Zugriff auf das Cockpit-Repository hat.</p>
+        <h2 id="download-version">Cockpit 0.5.6</h2>
+        <p>Öffne die DMG-Datei und ziehe Cockpit in den Ordner „Programme“.</p>
         <div class="hero-actions">
-          <a class="primary" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.6/Cockpit-0.5.6-macOS-arm64.dmg">DMG herunterladen</a>
-          <a href="https://github.com/JohannesBauer98/Cockpit/releases">Alle GitHub-Releases</a>
+          <a class="primary" id="download-dmg" href="https://github.com/JohannesBauer98/Cockpit/releases/download/v0.5.6/Cockpit-0.5.6-macOS-arm64.dmg">DMG herunterladen</a>
+          <a href="#versionsverlauf">Zum Versionsverlauf</a>
         </div>
       </div>
     </section>
@@ -59,7 +60,8 @@
         <div>
           <p class="platform">iPhone · Ab iOS 17</p>
           <h2>App Store</h2>
-          <p>Store-Veröffentlichung ausstehend</p>
+          <p data-store-pending>Store-Veröffentlichung ausstehend</p>
+          <p data-store-available hidden><a href="https://apps.apple.com/app/id6842915058">Im App Store ansehen</a> · Version <span data-store-version></span></p>
         </div>
       </article>
       <article class="store-option">
@@ -67,10 +69,33 @@
         <div>
           <p class="platform">Mac · Ab macOS 14</p>
           <h2>Mac App Store</h2>
-          <p>Store-Veröffentlichung ausstehend</p>
+          <p data-store-pending>Store-Veröffentlichung ausstehend</p>
+          <p data-store-available hidden><a href="https://apps.apple.com/app/id6842915058">Im Mac App Store ansehen</a> · Version <span data-store-version></span></p>
         </div>
       </article>
     </div>
+    <section class="release-history" id="versionsverlauf" aria-labelledby="history-title">
+      <h2 id="history-title">Versionsverlauf</h2>
+      <ol id="release-history" data-notes-label="Versionshinweise auf GitHub">
+        <li data-version="0.5.6">
+          <h3>0.5.6</h3>
+          <time datetime="2026-11-27">27. November 2026</time>
+          <ul>
+            <li>Neue Ansichten für Immobilien, Finanzierung und Gesamtvermögen auf dem Mac.</li>
+            <li>Einzelne Sparplanmonate auf Mac und iPhone buchen. Manuelle Buchungen bleiben beim PP-XML-Export erhalten.</li>
+            <li>Überarbeitete Buchungsabläufe, Performance-Tabellen und Darstellung der Vermögensaufteilung.</li>
+          </ul>
+          <a href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.6">Versionshinweise auf GitHub</a>
+        </li>
+        <li data-version="0.5.5">
+          <h3>0.5.5</h3>
+          <time datetime="2026-11-22">22. November 2026</time>
+          <p>Einheitlichere Buchungsfilter und klarere Aktionen im Journal.</p>
+          <a href="https://github.com/JohannesBauer98/Cockpit/releases/tag/v0.5.5">Versionshinweise auf GitHub</a>
+        </li>
+      </ol>
+      <a href="https://github.com/JohannesBauer98/Cockpit/releases">Alle GitHub-Releases</a>
+    </section>
   </main>
   <footer class="wrap footer">
     <a class="brand" href="#anfang">Cockpit Portfolio</a>
