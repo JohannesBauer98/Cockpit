@@ -1402,7 +1402,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount in account currency"]
     tap(amount, in: app)
     amount.typeText("50")
-    tap(app.buttons["phone.field.done"], in: app)
+    finishNumericField(in: app)
+    selectDuePlanStart(in: app)
     setSwitch(app.switches["phone.plan.automatic"], to: true, in: app)
     tap(app.buttons["Save"], in: app)
 
@@ -1676,7 +1677,8 @@ final class CockpitPhoneUITests: XCTestCase {
       let input = app.textFields["Amount in account currency"]
       tap(input, in: app)
       input.typeText(amount)
-      tap(app.buttons["phone.field.done"], in: app)
+      finishNumericField(in: app)
+      selectDuePlanStart(in: app)
       tap(app.buttons["Save"], in: app)
     }
     func createCashPlan(_ name: String, type: String, amount: String) {
@@ -2472,7 +2474,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount in account currency"]
     tap(amount, in: app)
     amount.typeText("42")
-    tap(app.buttons["phone.field.done"], in: app)
+    finishNumericField(in: app)
+    selectDuePlanStart(in: app)
     tap(app.buttons["Save"], in: app)
 
     let plan = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Monthly transfer")).firstMatch
@@ -2651,6 +2654,26 @@ final class CockpitPhoneUITests: XCTestCase {
       else { scroll.swipeUp() }
     }
     XCTFail("Taxonomy result \(name) is outside the visible form: \(asset.frame); form: \(scroll.frame)")
+  }
+
+  @MainActor
+  private func selectDuePlanStart(in app: XCUIApplication) {
+    // Midway through the previous month leaves time for weekend and holiday adjustments.
+    let start = app.datePickers.firstMatch.buttons["Date Picker"]
+    tap(start, in: app)
+    let previousMonth = app.buttons["DatePicker.PreviousMonth"]
+    XCTAssertTrue(previousMonth.waitForExistence(timeout: 10), app.debugDescription)
+    previousMonth.tap()
+    let day = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*\\b15\\b.*")).firstMatch
+    XCTAssertTrue(day.waitForExistence(timeout: 10), app.debugDescription)
+    day.tap()
+    if previousMonth.exists {
+      // The compact calendar can stay open after selection. Tap above it to return to the form.
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+    }
+    XCTAssertTrue(previousMonth.waitForNonExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(start.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue((start.value as? String ?? "").hasPrefix("15 "), start.debugDescription)
   }
 
   @MainActor
