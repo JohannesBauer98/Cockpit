@@ -51,7 +51,7 @@ img { display: block; max-width: 100%; height: auto; }
 .skip { position: absolute; transform: translateY(-160%); z-index: 3; background: var(--panel); padding: .75rem; }
 .skip:focus { transform: none; z-index: 5; }
 .masthead { position: sticky; top: .6rem; z-index: 4; padding-top: .1px; margin-top: .6rem; }
-.masthead nav { padding: .35rem .7rem; border-radius: 2rem; }
+.masthead nav { column-gap: .25rem; padding: .35rem .7rem; border-radius: 2rem; }
 .masthead nav, .topics {
   background: var(--panel);
   border: 1px solid var(--line);
