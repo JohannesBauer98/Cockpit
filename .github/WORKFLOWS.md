@@ -79,10 +79,11 @@ and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob
    · [Cloud signing permissions](https://developer.apple.com/videos/play/wwdc2021/10204/)
 3. In the GitHub repository, open **Settings → Environments** and create
    `app-store-connect`. Under **Deployment branches and tags**, allow the
-   branch `main` and tags matching `v*.*.*`. Store the three Apple secrets
-   only in this environment. Remove any copies from repository Actions
-   secrets once the environment contains the values. Configure the
-   environment before pushing the next release tag.
+   branch `main` and the version tags. Store the three Apple secrets in this
+   environment. The reusable Store workflow also accepts these three named
+   secrets from existing repository Actions settings during migration.
+   Remove repository copies once the environment contains the values.
+   Configure the environment before pushing the next release tag.
    [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 4. Under **Settings → Secrets and variables → Actions → Variables**, add the
    repository variable `APPLE_DEVELOPMENT_TEAM`. Use the 10-character Team ID
@@ -183,6 +184,18 @@ available, dispatch the publication workflow for the tag.
 gh workflow run app-store-connect.yml --ref main -f tag=v0.5.8 -f platform=both -f operation=inspect-version
 gh workflow run release-publication.yml --ref main -f tag=v0.5.8
 ```
+
+If the native gate passed but the draft was never staged, recover the
+verified DMG and ZIP from the original tag run. Check the Store uploads
+before recovering. If needed, use the manual Store workflow with the same
+tag to complete them. Then pass the native run ID to publication:
+
+```sh
+gh workflow run release-publication.yml --ref main -f tag=v0.5.8 -f recover-native-run=RUN_ID
+```
+
+Recovery verifies the existing tag, source commit, and native gate, and
+stages the archived files. The Store publication gate still applies.
 
 Open the [German and English download pages](../src/website/README.md#downloads)
 and verify the displayed version, DMG URL, and Store links. Publish a new

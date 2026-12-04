@@ -41,6 +41,9 @@ when editing the download pages.
    platform. Complete the listing and any declarations, submit for review,
    and release the approved versions as authorized. Surface outstanding
    App Review or account-holder actions.
+4. If the native gate passed and a separate Store run completed the uploads,
+   recover the GitHub draft from the original tag run with
+   `recover-native-run`. The release runbook has the dispatch command.
 
 ## Follow publication
 

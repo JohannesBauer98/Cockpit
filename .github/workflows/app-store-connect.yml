@@ -27,6 +27,13 @@ on:
       operation:
         type: string
         default: upload-and-prepare-version
+    secrets:
+      APP_STORE_CONNECT_KEY_ID:
+        required: false
+      APP_STORE_CONNECT_ISSUER_ID:
+        required: false
+      APP_STORE_CONNECT_PRIVATE_KEY:
+        required: false
 
 permissions:
   contents: read
