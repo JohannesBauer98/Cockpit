@@ -1,6 +1,6 @@
 # Cockpit website
 
-Open the [home page](out/index.html) or the [feature directory](out/funktionen.html) locally. The [English home page](out/en/index.html) and [English feature directory](out/en/features.html) have their own URLs. Each page links to its translation, legal notice and privacy notice. The site uses plain HTML, CSS and JavaScript. All screenshots, styles and navigation assets are included in [out](out/). Edit the files there directly.
+Open the [home page](out/index.html) or the [feature directory](out/funktionen.html) locally. The [English home page](out/en/index.html) and [English feature directory](out/en/features.html) have their own URLs. Each page links to its translation and the combined legal and privacy page in its language. The site uses plain HTML, CSS and JavaScript. All screenshots, styles and navigation assets are included in [out](out/). Edit the files there directly.
 
 ## Deployment
 
