@@ -12,6 +12,7 @@ import FeatureSettings
 import Foundation
 import PortfolioCore
 import PortfolioIO
+import PortfolioPersistence
 
 @testable import CockpitApp
 
@@ -58,6 +59,7 @@ import PortfolioIO
 struct FeatureBoundarySuite: ViewCheckSuite {
   static let name = "view.feature.boundaries"
   @MainActor static func run() async throws {
+    try await checkBaseCurrencyCommit()
     let document = FeatureDocument(
       PortfolioDocument(accounts: [Account(id: "cash", name: "Cash", currency: "EUR")]))
     let bookings = BookingsStore()
@@ -188,4 +190,35 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       captured == target,
       "File panels receive a captured backup operation without exposing the store")
   }
+}
+
+@MainActor private func checkBaseCurrencyCommit() async throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-currency-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let store = try PortfolioStore.createNew(folder.appendingPathComponent("portfolio.sqlite"))
+  let model = AppModel(store: store)
+  var draft = SettingsDraft(document: model.document)
+  draft.currency = "usd"
+  let expected = DocumentStamp(model)
+  let initialCurrency = model.document.baseCurrency
+  var savingStates: [Bool] = []
+  var displayedDuringSave: String?
+  let observation = model.documentSession.$isSavingPortfolio.sink { saving in
+    savingStates.append(saving)
+    if saving { displayedDuringSave = model.document.baseCurrency }
+  }
+
+  let accepted = await draft.save(in: model, expected: expected)
+  observation.cancel()
+  let committed = try store.snapshot()
+  try require(accepted && savingStates == [false, true, false] && displayedDuringSave == initialCurrency,
+    "The settings save reports progress while the session still displays the previous currency")
+  try require(model.document.baseCurrency == "USD" && committed.document.baseCurrency == "USD"
+    && committed.info.revision == expected.revision + 1 && model.history.count == 1,
+    "The session publishes the currency from the committed SQLite revision and records one history entry")
+
+  await model.moveHistoryInBackground(redo: false)
+  let restored = try store.snapshot()
+  try require(model.document.baseCurrency == initialCurrency && restored.document.baseCurrency == initialCurrency,
+    "Undo restores the original currency in the session and database")
 }

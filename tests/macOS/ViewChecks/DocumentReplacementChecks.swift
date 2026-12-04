@@ -125,6 +125,47 @@ import PortfolioPersistence
   return checks
 }
 
+@MainActor private func runBackgroundBackupRevisionCheck() async throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-backup-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let source = folder.appendingPathComponent("portfolio.sqlite")
+  let destination = folder.appendingPathComponent("backup.sqlite")
+  let store = try PortfolioStore.createNew(source)
+  let model = AppModel(store: store)
+  let captured = try store.snapshot()
+  guard let request = model.prepareBackup?() else {
+    throw CheckFailure(description: "The active portfolio should offer a backup.")
+  }
+  try await request.writeInBackground(to: destination)
+  let backupBefore = try Data(contentsOf: destination)
+  let original = try PortfolioStore.readBackup(destination)
+  try require(original.document == captured.document && original.name == captured.info.name,
+    "The background backup contains the captured document and name")
+
+  let expected = DocumentStamp(model)
+  let other = try PortfolioStore.openExisting(source)
+  var changed = original.document
+  changed.accounts.append(Account(id: "cash", name: "Cash", currency: "EUR"))
+  try other.save(changed, name: "Updated elsewhere", expectedRevision: expected.revision)
+  try require(DocumentStamp(model) == expected, "The session still holds the captured revision")
+  do {
+    try await request.writeInBackground(to: destination)
+    throw CheckFailure(description: "The backup accepted a stale revision from another SQLite connection.")
+  } catch StoreError.conflict {
+    let unchangedBackup = try Data(contentsOf: destination)
+    try require(unchangedBackup == backupBefore, "A stale backup request preserves the destination file")
+  }
+
+  try require(model.reload(), "Reload accepts the newer revision")
+  guard let retry = model.prepareBackup?() else {
+    throw CheckFailure(description: "The reloaded portfolio should offer a new backup.")
+  }
+  try await retry.writeInBackground(to: destination)
+  let updated = try PortfolioStore.readBackup(destination)
+  try require(updated.document == changed && updated.name == "Updated elsewhere",
+    "A new background backup request exports the updated revision")
+}
+
 @MainActor private func runLinkedPortfolioChecks() async throws -> Int {
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-linked-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
@@ -226,6 +267,7 @@ struct DocumentReplacementChecksScenario: ViewCheckSuite {
     count += try runDocumentReplacementChecks()
     try await runRealEstateImportProtectionChecks()
     count += try await runBackgroundWriterChecks()
+    try await runBackgroundBackupRevisionCheck()
     count += try await runLinkedPortfolioChecks()
   }
 }
