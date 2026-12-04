@@ -132,6 +132,17 @@ import PortfolioPersistence
       && DocumentStamp(model) == stampB && model.recentPortfolios.count == 2,
       "A failed switch clears the loading state and preserves the active file, revision, and catalog")
   }
+
+  let existingPortfolio = try Data(contentsOf: a)
+  let recentBeforeCreate = model.recentPortfolios.map(\.id)
+  openStates.removeAll()
+  await model.createDatabase(a)
+  try expect(openStates == [true, false] && !model.isOpeningDatabase && !model.isSavingPortfolio
+    && model.error != nil && model.activeDatabaseURL == b && DocumentStamp(model) == stampB
+    && model.recentPortfolios.map(\.id) == recentBeforeCreate,
+    "A failed background creation clears progress and preserves the active portfolio and recent list")
+  try expect(try Data(contentsOf: a) == existingPortfolio,
+    "Creating a portfolio at an occupied path leaves the existing file intact")
   opening.cancel()
   try expect(try Data(contentsOf: unrelated) == unrelatedContents
     && !files.fileExists(atPath: missing.path),
