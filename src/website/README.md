@@ -17,3 +17,7 @@ The German and English legal notices use the operator’s [published contact det
 The feature descriptions follow the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
 
 The landing pages pair the Mac overview and iPhone performance chart in the selected language. Their four original PNG files come from the December 4, 2026 Store candidate captures (Mac overview scene and iPhone 17 Pro Max simulator performance scene). The remaining [website images](out/images/) come from [Cockpit’s public image library](../../docs/images/). The macOS screenshots show native Cockpit views. The iOS screenshots show the iPhone app in the simulator. Both use synthetic portfolio data. See the [capture notes](../../docs/contributing/screenshots.md) for the documented scenes.
+
+## Downloads
+
+Both download pages link directly to the versioned macOS DMG. Update the version and URL together when adopting a new GitHub release. The repository currently requires access. The iPhone and Mac archives share App Store ID 6842915058. Replace each pending store status with its product link once the corresponding platform is publicly available.
