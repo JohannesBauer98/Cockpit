@@ -19,7 +19,7 @@ def main() -> None:
     if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT):
         raise SystemExit('Commit the verified source tree before packaging.')
     checkpoint = json.loads((ReferenceCase('evidence/checkpoint').file('metadata/native-checkpoint.json')).read_text())
-    bundle = ROOT / 'dist/Cockpit.app'
+    bundle = ROOT / 'dist/Cockpit Portfolio.app'
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     if checkpoint.get('releaseBuild') != 'passed' or sha(bundle / 'Contents/MacOS/Cockpit') != checkpoint['releaseBinarySha256']:
         raise SystemExit('The release build differs from the verified checkpoint.')
@@ -51,11 +51,11 @@ def main() -> None:
         shutil.copy2(ROOT / 'docs/macos-first-launch.txt', destination / 'macOS First Launch.txt')
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         (destination / 'Start Here.txt').write_text(
-            'Cockpit for macOS\n\n'
+            'Cockpit Portfolio for macOS\n\n'
             'This build is ad hoc signed and is not notarized by Apple. '
             'If macOS blocks the first launch, read macOS First Launch.txt for the explanation '
             'and Open Anyway instructions.\n\n'
-            'Open Cockpit.app and choose a portfolio. The suggested directory for new files is '
+            'Open Cockpit Portfolio.app and choose a portfolio. The suggested directory for new files is '
             '~/Library/Application Support/Cockpit/Portfolios/\n\n'
             'Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. '
             'The source XML stays intact. Backups and XML export are available in the same menu.\n\n'

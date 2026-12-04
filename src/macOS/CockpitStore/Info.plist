@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Cockpit</string>
+	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundleIconFile</key>
 	<string>Cockpit.icns</string>
 	<key>CFBundleDocumentTypes</key>
@@ -22,7 +22,7 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.finance</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Cockpit. Includes components derived from Portfolio Performance.</string>
+	<string>Cockpit Portfolio. Includes components derived from Portfolio Performance.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>CockpitAppStoreBuild</key>

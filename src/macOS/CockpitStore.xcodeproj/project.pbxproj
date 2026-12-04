@@ -47,7 +47,7 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		C00000000000000000000005 /* Cockpit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Cockpit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C00000000000000000000005 /* Cockpit Portfolio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "Cockpit Portfolio.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C00000000000000000000006 /* Launcher */ = {
 			isa = PBXGroup;
 			children = (C00000000000000000000009);

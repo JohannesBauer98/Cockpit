@@ -1,10 +1,10 @@
-# Try Cockpit on macOS
+# Try Cockpit Portfolio on macOS
 
-Open the disk image and drag **Cockpit** into **Applications**. If you received an app ZIP, extract it and open `Cockpit.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build. If that happens, dismiss the alert and use **System Settings → Privacy & Security → Open Anyway** for Cockpit, then confirm the launch. On older macOS versions, Control-clicking the app and choosing **Open** may also work. See [Apple’s instructions](https://support.apple.com/en-us/102445).
+Open the disk image and drag **Cockpit Portfolio** into **Applications**. If you received an app ZIP, extract it and open `Cockpit Portfolio.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build. If that happens, dismiss the alert and use **System Settings → Privacy & Security → Open Anyway** for Cockpit Portfolio, then confirm the launch. On older macOS versions, Control-clicking the app and choosing **Open** may also work. See [Apple’s instructions](https://support.apple.com/en-us/102445).
 
 On a new installation, an optional interactive guide explains the app using your own portfolio. With no file open, it shows empty views. You can create or open a file during the guide and continue with it. Use the real controls while the guide stays visible; changes apply to the open portfolio as usual. Skip or finish at any time, and use **Help → Replay Tour** to start it again.
 
-On launch, Cockpit reopens the last available portfolio on **Combined overview**. If the recent file is unavailable, use the portfolio chooser. From the sidebar, open **Securities & accounts** or **Real estate**. The workspace menu beside the brand includes all three destinations. Use **Settings** or **Customize Sidebar** at the bottom of each sidebar. Layouts are saved per workspace.
+On launch, Cockpit Portfolio reopens the last available portfolio on **Combined overview**. If the recent file is unavailable, use the portfolio chooser. From the sidebar, open **Securities & accounts** or **Real estate**. The workspace menu beside the brand includes all three destinations. Use **Settings** or **Customize Sidebar** at the bottom of each sidebar. Layouts are saved per workspace.
 
 ## Open an example portfolio
 
@@ -16,7 +16,7 @@ On launch, Cockpit reopens the last available portfolio on **Combined overview**
 For an isolated test session, run the following command from the directory containing the app.
 
 ```sh
-open -n --env COCKPIT_DATA_DIR="$PWD/Cockpit-Test-Data" "$PWD/Cockpit.app"
+open -n --env COCKPIT_DATA_DIR="$PWD/Cockpit-Test-Data" "$PWD/Cockpit Portfolio.app"
 ```
 
 ## Use the same file on Mac and iPhone

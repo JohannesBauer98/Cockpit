@@ -14,8 +14,8 @@ jobs:
   release-source:
     name: Authorize version tag
     if: >-
-      github.repository == 'JohannesBauer98/Cockpit' && github.event.created &&
-      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
+      github.repository_id == '1448094784' && github.event.created &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -33,7 +33,7 @@ jobs:
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
           fetch-depth: 0
@@ -55,12 +55,12 @@ jobs:
 
   plan:
     needs: release-source
-    if: &maintainer github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
+    if: &maintainer github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
     runs-on: ubuntu-24.04
     outputs:
       macos-required: ${{ steps.plan.outputs.macos-required }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           fetch-depth: 0
@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
@@ -95,13 +95,13 @@ jobs:
     name: macOS Checks · DMG
     needs: [release-source, plan, tooling]
     if: >-
-      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       !cancelled() && needs.plan.result == 'success' && needs.tooling.result == 'success' &&
       needs.plan.outputs.macos-required == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
@@ -125,8 +125,9 @@ jobs:
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            LICENSE NOTICE README.md Package.swift src tests tools docs
-      - uses: actions/upload-artifact@v7
+            LICENSE NOTICE README.md Package.swift src tests tools docs \
+            ':(glob,exclude)**/xcuserdata/**'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cockpit-release
           path: |
@@ -140,11 +141,11 @@ jobs:
     name: native
     needs: [release-source, plan, tooling, native]
     if: >-
-      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       !cancelled() && needs.release-source.result == 'success'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-source.outputs.commit }}
           persist-credentials: false
@@ -159,15 +160,11 @@ jobs:
   app-store-connect:
     needs: [release-source, native-result]
     if: >-
-      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       vars.COCKPIT_APP_STORE_UPLOAD == 'true'
     uses: ./.github/workflows/app-store-connect.yml
     with:
       tag: ${{ needs.release-source.outputs.tag }}
-    secrets:
-      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
 
   release:
     needs: [release-source, native-result]
@@ -177,7 +174,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cockpit-release
           path: ${{ runner.temp }}/cockpit-release
@@ -211,6 +208,6 @@ jobs:
             fi
           else
             gh release create "$tag" "${files[@]}" --verify-tag --generate-notes \
-              --title "Cockpit ${tag#v}" \
+              --title "Cockpit Portfolio ${tag#v}" \
               --notes 'Test build for Apple Silicon on macOS 14 or later. The app uses an ad hoc signature. macOS may block the first launch after download.'
           fi

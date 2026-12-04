@@ -72,8 +72,8 @@ def run() -> None:
         raise RuntimeError('Debug and optimized runs covered different checks.')
     views = parse_view_checks(run('view-checks', [py, 'tests/macOS/ViewChecks/check.py']))
     run('release-build', [py, 'tools/build-mac.py'])
-    run('signature', ['codesign', '--verify', '--strict', 'dist/Cockpit.app'])
-    bundle_contents = ROOT / 'dist/Cockpit.app/Contents'
+    run('signature', ['codesign', '--verify', '--strict', 'dist/Cockpit Portfolio.app'])
+    bundle_contents = ROOT / 'dist/Cockpit Portfolio.app/Contents'
     plist_path = bundle_contents / 'Info.plist'
     bundle_info = plistlib.loads(plist_path.read_bytes())
     if before != verification_inputs(ROOT) or source_hash != native_source_hash(ROOT):

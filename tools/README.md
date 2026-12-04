@@ -32,7 +32,7 @@ planner and cache inputs for its implementation path.
 | `python3 tools/dev.py check --modules io,persistence` | Run focused debug module checks |
 | `python3 tools/dev.py check --views` | Run all view-check language modes |
 | `python3 tools/dev.py check --tooling` | Run all Python tooling tests |
-| `python3 tools/dev.py build` | Build or reuse `.local/dev/Cockpit.app` in debug |
+| `python3 tools/dev.py build` | Build or reuse `.local/dev/Cockpit Portfolio.app` in debug |
 | `python3 tools/dev.py open` | Build and launch the debug app with fresh isolated data |
 | `python3 tools/dev.py verify` | Test and build the apps selected by local changed paths |
 | `python3 tools/dev.py smoke` | Build and open an isolated Mac smoke session; press Enter to quit the test app |
@@ -42,7 +42,7 @@ planner and cache inputs for its implementation path.
 | `python3 tools/verify-mac.py` | Build the Mac verification products together, run checks and package the debug app; CI and `dev.py verify` pass the planned domain-check scope |
 | `python3 -m unittest discover -s tests/Tooling -p 'test_native_release.py'` | Test release verification tooling |
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
-| `python3 tools/build-mac.py` | Build and sign the macOS app at `dist/Cockpit.app`; Release by default, `--debug` for Debug |
+| `python3 tools/build-mac.py` | Build and sign the macOS app at `dist/Cockpit Portfolio.app`; Release by default, `--debug` for Debug |
 | `python3 tools/build-phone.py [--sdk iphoneos]` | Build the unsigned iPhone app for simulator (default) or device with full Xcode |
 | `python3 tools/test-phone.py --create` | Build iPhone test products once and run the full UI suite across two disposable simulators |
 | `python3 tools/build-dmg.py` | Build and verify `dist/Cockpit-<version>-macOS-<architecture>.dmg` from the built app's metadata; `--prebuilt` packages the release build from `check-native.py --all-products` |

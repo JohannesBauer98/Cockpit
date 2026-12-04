@@ -18,7 +18,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--data-directory", type=Path, help="Use an isolated development database directory")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "Cockpit.app", help="Write the app bundle to this path")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "Cockpit Portfolio.app", help="Write the app bundle to this path")
     parser.add_argument("--version", default=DEFAULT_VERSION, help="Set the bundle version from a release tag (MAJOR.MINOR.PATCH)")
     parser.add_argument("--prebuilt", action="store_true",
                         help="Package the executable from a previous build in this checkout without running SwiftPM")
@@ -56,7 +56,7 @@ def main() -> None:
         "Resources/NOTICE": ROOT / "NOTICE",
     }
     info = {
-        "CFBundleName": "Cockpit", "CFBundleDisplayName": "Cockpit",
+        "CFBundleName": "Cockpit Portfolio", "CFBundleDisplayName": "Cockpit Portfolio",
         "CFBundleIdentifier": "de.johannes.cockpit", "CFBundleExecutable": "Cockpit",
         "CFBundlePackageType": "APPL", "CFBundleShortVersionString": args.version,
         "CFBundleVersion": DEFAULT_BUILD_NUMBER if args.version == DEFAULT_VERSION else args.version,
@@ -67,7 +67,7 @@ def main() -> None:
             "CFBundleTypeName": "Cockpit database", "CFBundleTypeRole": "Editor",
             "CFBundleTypeExtensions": ["sqlite"], "LSHandlerRank": "Alternate",
         }],
-        "NSHumanReadableCopyright": "Cockpit. Includes components derived from Portfolio Performance.",
+        "NSHumanReadableCopyright": "Cockpit Portfolio. Includes components derived from Portfolio Performance.",
     }
     third_party = ROOT / "ThirdParty"
     if third_party.is_dir():

@@ -31,7 +31,7 @@ private struct CockpitApp: App {
   }
 
   var body: some Scene {
-    Window("Cockpit", id: "portfolio") {
+    Window("Cockpit Portfolio", id: "portfolio") {
       WalkthroughWindow(
         model: model, walkthrough: walkthrough, hidesFinancialValues: $hidesFinancialValues,
         sidebarPreferences: sidebarPreferences)

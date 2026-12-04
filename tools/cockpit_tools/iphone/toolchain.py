@@ -13,7 +13,7 @@ def derived_data(sdk):
 
 
 def verify_app(sdk, configuration='Debug', version=None):
-    app = derived_data(sdk) / 'Build' / 'Products' / f'{configuration}-{sdk}' / 'Cockpit.app'
+    app = derived_data(sdk) / 'Build' / 'Products' / f'{configuration}-{sdk}' / 'Cockpit Portfolio.app'
     with (app / 'Info.plist').open('rb') as info:
         settings = plistlib.load(info)
     if settings.get('UIDeviceFamily') != [1]:

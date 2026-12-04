@@ -3,7 +3,7 @@
   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
     <BuildActionEntries>
       <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
-        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="C00000000000000000000003" BuildableName="Cockpit.app" BlueprintName="CockpitStore" ReferencedContainer="container:CockpitStore.xcodeproj"/>
+        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="C00000000000000000000003" BuildableName="Cockpit Portfolio.app" BlueprintName="CockpitStore" ReferencedContainer="container:CockpitStore.xcodeproj"/>
       </BuildActionEntry>
     </BuildActionEntries>
   </BuildAction>

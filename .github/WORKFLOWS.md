@@ -2,7 +2,10 @@
 
 The [macOS release workflow](workflows/macOS.yml) builds a release when
 `JohannesBauer98` pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
-Only that account can start or rerun release and App Store Connect upload jobs.
+Every build, upload, and publish job checks the original GitHub actor and
+the account that started the current attempt. The workflows authorize only
+`JohannesBauer98` in this repository. Manual dispatches use the workflow
+from `main`.
 Pull requests and branch pushes do not start Actions jobs. Local tests,
 builds, verification, and [visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
 are manual operations. Run `python3 tools/dev.py verify` when you choose to
@@ -21,7 +24,7 @@ that includes the release workflow. For example, from the repository root:
 
 ```sh
 git fetch origin main
-git tag -a v0.5.7 origin/main -m "Cockpit 0.5.7"
+git tag -a v0.5.7 origin/main -m "Cockpit Portfolio 0.5.7"
 git push origin refs/tags/v0.5.7
 ```
 
@@ -70,10 +73,10 @@ and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob
    · [Cloud signing permissions](https://developer.apple.com/videos/play/wwdc2021/10204/)
 3. In the GitHub repository, open **Settings → Environments** and create
    `app-store-connect`. Under **Deployment branches and tags**, allow the
-   branch `main` and add a tag rule such as `v*`. Add the three secrets below
-   to this environment. If the repository plan offers only repository secrets,
-   add them under **Settings → Secrets and variables → Actions → Secrets** and
-   restrict repository write access to people authorized to use the key.
+   branch `main` and tags matching `v*.*.*`. Store the three Apple secrets
+   only in this environment. Remove any copies from repository Actions
+   secrets once the environment contains the values. If environment secrets
+   are unavailable, leave automated Store uploads disabled.
    [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 4. Under **Settings → Secrets and variables → Actions → Variables**, add the
    repository variable `APPLE_DEVELOPMENT_TEAM`. Use the 10-character Team ID
@@ -152,8 +155,8 @@ Connect** distribution in Xcode Organizer.
 
 ## Run the iPhone checks on demand
 
-The [manual iPhone workflow](workflows/iOS-iPhone.yml) runs from `main` on the
-registered Mac when `JohannesBauer98` starts it. It runs simulator checks and
+The [manual iPhone workflow](workflows/iOS-iPhone.yml) runs from `main` on
+GitHub-hosted macOS when `JohannesBauer98` starts it. It runs simulator checks and
 unsigned device builds independently of the release gate. Choose the inputs
 below.
 
@@ -177,7 +180,7 @@ unused version tag on a commit that includes the updated workflow.
 
 On GitHub, open **Actions → Manual macOS build for an existing tag → Run workflow**,
 keep the branch set to `main`, and enter an existing version tag such as
-`v0.5.4`. `JohannesBauer98` can start the build on the registered Mac. It
+`v0.5.4`. `JohannesBauer98` can start the build on GitHub-hosted macOS. It
 uploads the DMG and source ZIP as a single Actions artifact for inspection.
 Use the [tag workflow](#start-a-release) for publication.
 
@@ -211,24 +214,18 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 | --- | --- |
 | Version-tag release | GitHub-hosted `macos-26` for macOS checks and the DMG, and `ubuntu-24.04` for authorization, planning, tooling, the release gate and publication. |
 | App Store Connect upload | GitHub-hosted `macos-26` for signing and upload and `ubuntu-24.04` for source authorization. |
-| Manual macOS and iPhone builds | The registered Apple Silicon Mac. |
+| Manual macOS and iPhone builds | GitHub-hosted `macos-26`. |
 
-For manual builds, [register an Apple Silicon Mac as a repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
-with the custom label `cockpit-macos-release` and the default labels
-`self-hosted`, `macOS`, and `ARM64`. Use the macOS developer tools described in
-the [development guide](../docs/contributing/development.md). Make `python3`,
-`gh`, and `jq` available on the runner's `PATH`. The iPhone jobs also require
-full Xcode with the iOS SDK and an installed iOS Simulator runtime for the
-simulator suite. Keep the runner online for the duration of the run.
-
-Before making the repository public, use **Settings → Actions → General** to
-require approval for all external contributors' fork workflows. Review any
-proposed workflow before approving it, and select trusted source refs for
-manual builds. GitHub recommends keeping personal self-hosted runners attached
-to private repositories. A private repository for manual builds provides that
-isolation when the source repository becomes public.
-[GitHub runner security guidance](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access)
-· [Fork workflow approvals](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-required-approval-for-workflows-from-public-forks)
+Before changing repository visibility, remove the existing self-hosted runner
+under **Settings → Actions → Runners**. Under **Settings → Actions → General**,
+use read-only defaults for the workflow token and require approval for all
+external contributors' fork workflows. Keep write access limited to
+`JohannesBauer98` and review collaborators, deploy keys, and GitHub Apps.
+Protect `main` and restrict creation, updates and deletion of release tags
+to that account using repository rulesets. Review existing Actions logs,
+artifacts and releases before changing visibility.
+[GitHub Actions security](https://docs.github.com/en/actions/reference/security/secure-use)
+· [Repository rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 
 Workflows check out the sources without restoring build caches.
 The manual iPhone simulator job builds once, runs the full suite across two

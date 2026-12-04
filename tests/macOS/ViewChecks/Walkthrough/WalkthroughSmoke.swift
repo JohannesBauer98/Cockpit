@@ -35,7 +35,7 @@ struct WalkthroughSmokeSuite: ViewCheckSuite {
       && WalkthroughStep.allCases.map(\.index) == Array(0..<6),
       "The progress indicator has exactly six stable positions")
     try require(WalkthroughStep.welcome.title == (AppLanguage.current == .german
-      ? "Willkommen bei Cockpit" : "Welcome to Cockpit"),
+      ? "Willkommen bei Cockpit Portfolio" : "Welcome to Cockpit Portfolio"),
       "The welcome title follows the launch language")
     try require(WalkthroughStep.imports.message != ""
       && WalkthroughStep.finish.progressLabel == (AppLanguage.current == .german

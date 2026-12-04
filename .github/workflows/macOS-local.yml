@@ -15,13 +15,13 @@ jobs:
   native:
     name: macOS Checks · DMG
     if: >-
-      github.repository == 'JohannesBauer98/Cockpit' && github.ref == 'refs/heads/main' &&
-      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
-    runs-on: [self-hosted, macOS, ARM64, cockpit-macos-release]
+      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
+    runs-on: macos-26
     concurrency: manual-macos-${{ inputs.tag }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
           fetch-depth: 0
@@ -66,8 +66,9 @@ jobs:
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            LICENSE NOTICE README.md Package.swift src tests tools docs
-      - uses: actions/upload-artifact@v7
+            LICENSE NOTICE README.md Package.swift src tests tools docs \
+            ':(glob,exclude)**/xcuserdata/**'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cockpit-release-${{ steps.source.outputs.version }}
           path: |

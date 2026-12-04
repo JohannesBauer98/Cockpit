@@ -26,7 +26,7 @@ package struct WorkbenchSearchSection: Sendable {
   package init(_ section: AppSection, title: String) {
     let keywords: [String]
     switch section {
-    case .overview: keywords = ["Cockpit", L10n.text("Holdings", key: "report.balances")]
+    case .overview: keywords = ["Cockpit Portfolio", L10n.text("Holdings", key: "report.balances")]
     case .securities: keywords = [L10n.text("Quotes"), L10n.text("Security Details")]
     case .accounts:
       keywords = [L10n.text("Account Balance"), L10n.text("Portfolio Holdings"), L10n.text("Balance History")]

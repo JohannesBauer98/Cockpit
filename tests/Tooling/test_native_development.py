@@ -113,7 +113,7 @@ class DevelopmentTests(unittest.TestCase):
     def test_launch_creates_fresh_local_directories_and_can_reuse_one(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            with patch.object(dev, 'ROOT', root), patch.object(dev, 'APP', root / '.local/dev/Cockpit.app'), \
+            with patch.object(dev, 'ROOT', root), patch.object(dev, 'APP', root / '.local/dev/Cockpit Portfolio.app'), \
                     patch.object(dev.subprocess, 'run') as run:
                 dev.run(['open'])
                 first = run.call_args.args[0]

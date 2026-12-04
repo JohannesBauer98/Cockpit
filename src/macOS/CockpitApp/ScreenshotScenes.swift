@@ -1112,7 +1112,7 @@ import SwiftUI
       // make NSHostingController expand the screenshot to its unconstrained ideal height.
       let hosting = NSHostingController(rootView: view.frame(width: scene.size.width, height: scene.size.height))
       let window = CaptureWindow(contentViewController: hosting)
-      window.title = "Cockpit"
+      window.title = "Cockpit Portfolio"
       window.setContentSize(scene.size)
       window.styleMask = [.titled, .closable, .miniaturizable]
       window.toolbarStyle = .unified

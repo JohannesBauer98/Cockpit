@@ -12,7 +12,7 @@ import time
 
 from . import ROOT
 
-APP = ROOT / '.local/dev/Cockpit.app'
+APP = ROOT / '.local/dev/Cockpit Portfolio.app'
 MODULES = {'core', 'io', 'persistence', 'market', 'authentication', 'private'}
 
 

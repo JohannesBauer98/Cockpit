@@ -1191,8 +1191,8 @@
 "Search Securities or Portfolios" = "Wertpapier oder Depot suchen";
 "Search Securities" = "Wertpapiere suchen";
 "Search Term" = "Suchbegriff";
-"Search Cockpit (⌘K)" = "In Cockpit suchen (⌘K)";
-"Search Cockpit" = "In Cockpit suchen";
+"Search Cockpit (⌘K)" = "In Cockpit Portfolio suchen (⌘K)";
+"Search Cockpit" = "In Cockpit Portfolio suchen";
 "Search and manage transactions across accounts and portfolios." = "Buchungen aus Konten und Depots suchen und verwalten.";
 "Search by name or coin ID. A CoinGecko demo key is optional." = "Suche nach Name oder Coin-ID. Ein CoinGecko-Demo-Schlüssel ist optional.";
 "Search catalogs from different data providers." = "Suche in den Katalogen verschiedener Datenanbieter.";
@@ -1879,7 +1879,7 @@
 "The replacement quotes do not cover the existing history completely. No changes were saved." = "Die Ersatzkurse decken die vorhandene Historie nicht vollständig ab. Es wurden keine Änderungen gespeichert.";
 
 // First-launch walkthrough
-"Welcome to Cockpit" = "Willkommen bei Cockpit";
+"Welcome to Cockpit" = "Willkommen bei Cockpit Portfolio";
 "One file. Your whole portfolio." = "Eine Datei. Dein gesamtes Portfolio.";
 "See what changed." = "Sieh, was sich verändert hat.";
 "Review before importing." = "Vor dem Import prüfen.";

@@ -99,7 +99,7 @@ struct PhoneSettings: View {
     PhoneSection(L10n.text("Help")) {
       PhoneCard {
         button(L10n.text("Get started"), "questionmark.circle", .onboarding)
-        PhoneRow(title: "Cockpit", detail: L10n.text("Portfolios are stored locally."), symbol: "lock")
+        PhoneRow(title: "Cockpit Portfolio", detail: L10n.text("Portfolios are stored locally."), symbol: "lock")
       }
     }
     Color.clear.frame(height: 0).onAppear {

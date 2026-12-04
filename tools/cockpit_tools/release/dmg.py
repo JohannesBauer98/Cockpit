@@ -42,7 +42,7 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory(prefix=".cockpit-dmg-", dir=output_directory) as temporary:
         staging = Path(temporary) / "image"
-        app = staging / "Cockpit.app"
+        app = staging / "Cockpit Portfolio.app"
         build_command = [sys.executable, str(ROOT / "tools/build-mac.py"), "--output", str(app)]
         if args.version is not None:
             build_command.extend(["--version", args.version])
@@ -74,9 +74,9 @@ def main() -> None:
         shutil.copy2(ROOT / "docs/macos-first-launch.txt",
                      staging / "macOS First Launch.txt")
         (staging / "Start Here.txt").write_text(
-            f"Cockpit {version} – Test Build\n"
+            f"Cockpit Portfolio {version} – Test Build\n"
             f"macOS {minimum_system} or later · {processors}\n\n"
-            "Drag Cockpit onto Applications, then open it from that folder.\n"
+            "Drag Cockpit Portfolio onto Applications, then open it from that folder.\n"
             "This test build uses an ad hoc signature. "
             "It is not notarized by Apple, so macOS may block the first launch after download. "
             "Read macOS First Launch.txt for the explanation and Open Anyway instructions.\n\n"
@@ -90,7 +90,7 @@ def main() -> None:
 
         image = Path(temporary) / "Cockpit.dmg"
         subprocess.run([
-            "hdiutil", "create", "-volname", f"Cockpit {version} – Test Build", "-srcfolder", str(staging),
+            "hdiutil", "create", "-volname", f"Cockpit Portfolio {version} – Test Build", "-srcfolder", str(staging),
             "-fs", "HFS+", "-format", "UDZO", str(image),
         ], check=True)
         subprocess.run(["hdiutil", "verify", str(image)], check=True)

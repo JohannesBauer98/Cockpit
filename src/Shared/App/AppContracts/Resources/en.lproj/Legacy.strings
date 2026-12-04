@@ -838,8 +838,8 @@
 "Identisch" = "Identical";
 "Im Finder zeigen" = "Show in Finder";
 "Im Prüfzeitraum liegen keine historischen Kurse vor." = "No historical quotes in the review period.";
-"Im Vermögen suchen" = "Search Cockpit";
-"Im Vermögen suchen (⌘K)" = "Search Cockpit (⌘K)";
+"Im Vermögen suchen" = "Search Cockpit Portfolio";
+"Im Vermögen suchen (⌘K)" = "Search Cockpit Portfolio (⌘K)";
 "Import & Export" = "Import & Export";
 "Importfehler" = "Import errors";
 "Importhinweise" = "Import notes";

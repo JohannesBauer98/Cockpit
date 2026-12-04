@@ -5,12 +5,12 @@ package enum WalkthroughStep: String, CaseIterable, Codable, Identifiable, Hasha
   package var index: Int { Self.allCases.firstIndex(of: self)! }
   package var title: String {
     switch self {
-    case .welcome: L10n.text("Welcome to Cockpit")
+    case .welcome: L10n.text("Welcome to Cockpit Portfolio", key: "Welcome to Cockpit")
     case .file: L10n.text("One file. Your whole portfolio.")
     case .overview: L10n.text("See what changed.")
     case .imports: L10n.text("Review before importing.")
     case .analysis: L10n.text("Go beyond the balance.")
-    case .finish: L10n.text("Make Cockpit yours.")
+    case .finish: L10n.text("Make Cockpit Portfolio yours.", key: "Make Cockpit yours.")
     }
   }
   package var message: String {

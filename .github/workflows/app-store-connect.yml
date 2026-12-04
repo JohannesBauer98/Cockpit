@@ -19,13 +19,6 @@ on:
       tag:
         type: string
         required: true
-    secrets:
-      APP_STORE_CONNECT_KEY_ID:
-        required: false
-      APP_STORE_CONNECT_ISSUER_ID:
-        required: false
-      APP_STORE_CONNECT_PRIVATE_KEY:
-        required: false
 
 permissions:
   contents: read
@@ -34,8 +27,8 @@ jobs:
   source:
     name: Authorize store build
     if: >-
-      github.repository == 'JohannesBauer98/Cockpit' &&
-      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      github.repository_id == '1448094784' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'push' && github.event.created && github.ref == format('refs/tags/{0}', inputs.tag)))
     runs-on: ubuntu-24.04
@@ -45,7 +38,7 @@ jobs:
       version: ${{ steps.source.outputs.version }}
       platforms: ${{ steps.source.outputs.platforms }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
           fetch-depth: 0
@@ -90,7 +83,7 @@ jobs:
   upload:
     name: Upload · ${{ matrix.platform }}
     needs: source
-    if: github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98'
+    if: github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
     runs-on: macos-26
     timeout-minutes: 60
     environment: app-store-connect
@@ -102,7 +95,7 @@ jobs:
       matrix:
         platform: ${{ fromJSON(needs.source.outputs.platforms) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.source.outputs.commit }}
           persist-credentials: false
@@ -194,5 +187,5 @@ jobs:
           xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work_dir/export" \
             -exportOptionsPlist "$work_dir/ExportOptions.plist" "${authentication[@]}"
 
-          printf '### App Store Connect upload\n\nCockpit %s (%s) for %s was uploaded. Check processing in [App Store Connect](https://appstoreconnect.apple.com/apps).\n' \
+          printf '### App Store Connect upload\n\nCockpit Portfolio %s (%s) for %s was uploaded. Check processing in [App Store Connect](https://appstoreconnect.apple.com/apps).\n' \
             "$VERSION" "$build_number" "$PLATFORM" >> "$GITHUB_STEP_SUMMARY"

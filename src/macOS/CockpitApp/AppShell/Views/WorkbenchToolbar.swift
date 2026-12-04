@@ -50,10 +50,10 @@ import SwiftUI
     }
     ToolbarItem(id: "search", placement: .primaryAction) {
       Button(action: search) {
-        Label(L10n.text("Search Cockpit"), systemImage: "magnifyingglass")
+        Label(L10n.text("Search Cockpit Portfolio", key: "Search Cockpit"), systemImage: "magnifyingglass")
       }
       .keyboardShortcut("k", modifiers: [.command])
-      .help(L10n.text("Search Cockpit (⌘K)"))
+      .help(L10n.text("Search Cockpit Portfolio (⌘K)", key: "Search Cockpit (⌘K)"))
     }
     ToolbarItem(id: "privacy", placement: .primaryAction) {
       Button { hidesFinancialValues.toggle() } label: {

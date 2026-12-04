@@ -1,6 +1,6 @@
-Cockpit
+Cockpit Portfolio
 
-Cockpit is an independently maintained fork of Portfolio Performance 0.90.0.
+Cockpit Portfolio is an independently maintained fork of Portfolio Performance 0.90.0.
 The upstream source revision is 789cbb149c2d891d9c353dbac467a15f91e5890b.
 Upstream: https://github.com/portfolio-performance/portfolio/tree/789cbb149c2d891d9c353dbac467a15f91e5890b
 
@@ -10,7 +10,7 @@ Portfolio Performance and public test fixtures from the upstream repository.
 Existing copyright, license and provenance notices apply to that material.
 The full repository records fixture provenance under src/reference/.
 
-Cockpit is distributed under the Eclipse Public License 1.0 (see LICENSE),
+Cockpit Portfolio is distributed under the Eclipse Public License 1.0 (see LICENSE),
 unless otherwise noted. For the Apache Commons Math adaptation, see
 ThirdParty/ in the source tree or Contents/Resources/ThirdParty/
 in the application bundle.

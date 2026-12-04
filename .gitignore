@@ -9,5 +9,11 @@ coverage/
 .DS_Store
 .build/
 .swiftpm/
+xcuserdata/
 __pycache__/
 *.pyc
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile

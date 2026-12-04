@@ -80,7 +80,7 @@ def png_info(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app", type=Path, default=ROOT / ".local/dev/Cockpit.app")
+    parser.add_argument("--app", type=Path, default=ROOT / ".local/dev/Cockpit Portfolio.app")
     parser.add_argument("--output", type=Path, default=ROOT / "dist/screenshots")
     parser.add_argument("--scene", action="append", help="Capture a named scene (default: launch)")
     parser.add_argument("--language", action="append", choices=["de", "en"])

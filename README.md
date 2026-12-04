@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/app-icon.png" alt="Cockpit app icon" width="72">
+  <img src="docs/images/app-icon.png" alt="Cockpit Portfolio app icon" width="72">
 </p>
 
 <h1 align="center">Cockpit Portfolio</h1>
@@ -58,4 +58,4 @@ For the iPhone app, open `src/iOS/CockpitPhone.xcodeproj` in Xcode and run the `
 
 ## License and attribution
 
-Cockpit is distributed under the Eclipse Public License 1.0 unless otherwise noted. Each release includes the matching application source as `Cockpit-Quellcode.zip`. Upstream attribution and third-party terms are recorded in the project notices. [License](LICENSE) · [Notices](NOTICE) · [GitHub releases](https://github.com/JohannesBauer98/Cockpit/releases)
+Cockpit Portfolio is distributed under the Eclipse Public License 1.0 unless otherwise noted. Each release includes the matching application source as `Cockpit-Quellcode.zip`. Upstream attribution and third-party terms are recorded in the project notices. [License](LICENSE) · [Notices](NOTICE) · [GitHub releases](https://github.com/JohannesBauer98/Cockpit/releases)

@@ -13,7 +13,7 @@ from ..toolchain import macos_sdk, swift_environment, swiftpm_command
 def run(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--native-checks', choices=('true', 'false'), default='true')
-    parser.add_argument('--output', type=Path, default=ROOT / 'dist/Cockpit.app')
+    parser.add_argument('--output', type=Path, default=ROOT / 'dist/Cockpit Portfolio.app')
     args = parser.parse_args(argv)
     native = args.native_checks == 'true'
     environment = swift_environment()
