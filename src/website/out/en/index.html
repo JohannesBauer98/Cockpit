@@ -37,7 +37,10 @@
         </div>
         <div class="hero-intro">
           <p class="lead">How has your portfolio performed? Which dividends have come in? Cockpit keeps your holdings, transactions and reports together in a local portfolio file.</p>
-          <a class="primary" href="features.html">Explore features</a>
+          <div class="hero-actions">
+            <a class="primary" href="features.html">Explore features</a>
+            <a href="https://github.com/JohannesBauer98/Cockpit">View on GitHub</a>
+          </div>
         </div>
       </div>
       <div class="devices">
@@ -100,15 +103,29 @@
         <dt>Start on your device</dt>
         <dd>Create a portfolio on your device and choose where to save the file and its backups. You can get started without a Cockpit account.</dd>
         <dt>Move from Portfolio Performance</dt>
-        <dd>Import an unencrypted Portfolio Performance XML file and keep the original. Cockpit can export supported data back to XML.</dd>
+        <dd>Import an unencrypted Portfolio Performance XML file (format 70). Cockpit stores your portfolio in SQLite and can export supported data back to XML. Keep your original file and a separate backup.</dd>
         <dt>Continue on another device</dt>
         <dd>To use the same file on Mac and iPhone, save it in iCloud Drive. Work on one device at a time and allow changes to sync before switching.</dd>
+      </dl>
+    </section>
+    <section class="wrap files project" aria-labelledby="projekt-titel">
+      <div>
+        <h2 id="projekt-titel">About the project</h2>
+        <p>Cockpit is an independently maintained open-source fork of Portfolio Performance 0.90.0. Its Mac and iPhone apps share portfolio calculations and storage, with a native SwiftUI interface on each device.</p>
+      </div>
+      <dl>
+        <dt>Mac</dt>
+        <dd>The release includes a disk image for Apple silicon Macs running macOS 14 or later and the matching source archive. <a href="https://github.com/JohannesBauer98/Cockpit/releases/latest">Mac release on GitHub</a></dd>
+        <dt>iPhone</dt>
+        <dd>The app runs on iOS 17 or later. The project guide explains how to open it in Xcode and run it on a simulator or an iPhone. <a href="https://github.com/JohannesBauer98/Cockpit/blob/main/src/iOS/README.md">iPhone project guide</a></dd>
+        <dt>Source and licence</dt>
+        <dd>Cockpit is distributed under the Eclipse Public License 1.0, with exceptions identified in the project notices. <a href="https://github.com/JohannesBauer98/Cockpit/blob/main/NOTICE">Attribution and third-party notices</a></dd>
       </dl>
     </section>
   </main>
   <footer class="wrap footer">
     <a class="brand" href="#anfang">Cockpit</a>
-    <a href="https://github.com/JohannesBauer98/Cockpit">Project and installation guide</a>
+    <a href="https://github.com/JohannesBauer98/Cockpit">Cockpit on GitHub</a>
     <a href="legal-notice.html">Legal notice</a>
     <a href="privacy.html">Privacy</a>
   </footer>
