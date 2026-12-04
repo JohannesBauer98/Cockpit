@@ -127,7 +127,7 @@ package struct TradesPage: View {
         Text(filter == .open ? L10n.text("Open", key: "trade.open") : L10n.legacyText(filter.rawValue))
           .tag(filter)
       }
-    }.pickerStyle(.segmented).labelsHidden().frame(width: 210)
+    }.workbenchPagePicker()
   }
 
   private var searchField: some View {

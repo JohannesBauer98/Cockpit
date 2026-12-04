@@ -22,6 +22,42 @@ extension FocusedValues {
   }
 }
 
+/// The whole header opens the workspace menu, including at the minimum sidebar width.
+struct WorkspaceMenu: View {
+  let workspace: SidebarWorkspace
+  let select: (SidebarWorkspace) -> Void
+
+  var body: some View {
+    Menu {
+      Picker(L10n.text("Switch workspace"), selection: Binding(get: { workspace }, set: select)) {
+        ForEach([SidebarWorkspace.combined, .portfolio, .realEstate], id: \.self) { item in
+          Label(item.title, systemImage: item.icon).tag(item)
+        }
+      }.pickerStyle(.inline)
+    } label: {
+      HStack(spacing: 8) {
+        Image(systemName: workspace.icon)
+          .font(.system(size: 16, weight: .semibold))
+          .foregroundStyle(WorkbenchStyle.teal)
+          .frame(width: 32, height: 32)
+          .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Cockpit").font(.headline)
+          Text(workspace.title).font(.caption).foregroundStyle(.secondary)
+        }.lineLimit(1)
+        Spacer(minLength: 0)
+        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.medium))
+          .foregroundStyle(.secondary)
+      }
+      .padding(.horizontal, 10).padding(.vertical, 8)
+      .contentShape(Rectangle())
+    }
+    .menuStyle(.borderlessButton).menuIndicator(.hidden)
+    .help(L10n.text("Switch workspace") + " · " + workspace.title)
+    .accessibilityLabel(L10n.text("Switch workspace")).accessibilityValue(workspace.title)
+  }
+}
+
 struct SidebarNavigation: View {
   @Binding var selection: SidebarDestination
   let workspace: SidebarWorkspace

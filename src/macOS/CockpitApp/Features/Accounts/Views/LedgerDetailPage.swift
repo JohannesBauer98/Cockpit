@@ -35,9 +35,7 @@ package struct LedgerDetailPage: View {
   package var body: some View {
     let key = key
     let pending = previewsReportLoading || completed != key
-    Button(action: back) {
-      Label(L10n.text("All accounts & portfolios"), systemImage: "chevron.left")
-    }.buttonStyle(.borderless)
+    WorkbenchBackButton(L10n.text("All accounts & portfolios"), action: back)
     switch owner {
     case .account(let account):
       heading(
@@ -463,7 +461,8 @@ package struct PortfolioPositionsTable: View {
     let label = Text(String(index + 1)).monospacedDigit().frame(minWidth: 20)
     if selected {
       Button { pageIndex = index } label: { label }
-        .buttonStyle(.borderedProminent)
+        .cockpitProminentButtonStyle()
+        .accessibilityAddTraits(.isSelected)
     } else {
       Button { pageIndex = index } label: { label }
         .buttonStyle(.bordered)

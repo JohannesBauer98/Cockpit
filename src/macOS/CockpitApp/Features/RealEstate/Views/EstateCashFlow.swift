@@ -275,7 +275,7 @@ extension EstateRecordsPage {
           Picker(L10n.text("View"), selection: $showsCashBookings) {
             Text(L10n.text("By property")).tag(false)
             Text(L10n.text("Bookings")).tag(true)
-          }.labelsHidden().pickerStyle(.segmented).fixedSize()
+          }.workbenchPagePicker()
         }.padding(WorkbenchStyle.panelInset)
         if showsCashBookings {
           cashBookingFilters

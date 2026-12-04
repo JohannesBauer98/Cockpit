@@ -38,7 +38,7 @@ package struct CurrenciesPage: View {
       ForEach(CurrencyTab.allCases) { item in
         Text(L10n.legacyText(item.rawValue)).tag(item)
       }
-    }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+    }.workbenchPagePicker()
     Group {
       if !previewsReportLoading, let index, index.input == rates {
         let series = index.series
