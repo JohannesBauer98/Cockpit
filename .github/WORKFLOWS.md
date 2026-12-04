@@ -56,8 +56,8 @@ and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob
 
 ### Set up Apple and GitHub once
 
-1. Use the existing **Cockpit Portfolio** app record in App Store Connect with
-   bundle ID `de.johannes.cockpit.ios`. Both Xcode projects use that explicit
+1. Use the **Cockpit Portfolio App** record in App Store Connect with
+   bundle ID `de.cockpit-portfolio`. Both Xcode projects use that explicit
    App ID. The record has iOS and macOS platform versions. Select the matching
    platform when managing builds, TestFlight, or App Review.
    [Add platforms](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-platforms/)
@@ -120,7 +120,7 @@ version for new uploads, create a higher version tag.
 
 ### Distribute the processed build
 
-1. **Internal TestFlight.** In App Store Connect, open **Cockpit Portfolio →
+1. **Internal TestFlight.** In App Store Connect, open **Cockpit Portfolio App →
    TestFlight**, select the uploaded platform, and answer any export compliance
    questions for the build.
    Create an internal group, add the App Store Connect users who will test,
