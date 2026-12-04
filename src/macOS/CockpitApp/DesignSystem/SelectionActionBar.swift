@@ -29,7 +29,8 @@ package struct SelectionActionBar<Actions: View>: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .padding(.horizontal, 10).padding(.vertical, 5)
-    .background(WorkbenchStyle.teal.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
+    .cockpitGlass(in: RoundedRectangle(cornerRadius: 12), fallback: WorkbenchStyle.teal.opacity(0.09))
+    .accessibilityElement(children: .contain)
   }
 
   private var summary: some View {

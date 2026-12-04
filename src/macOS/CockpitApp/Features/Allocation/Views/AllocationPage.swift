@@ -44,7 +44,7 @@ package struct AllocationPage: View {
     Picker(L10n.text("View"), selection: $mode) {
       Text(L10n.text("Market Values")).tag("market")
       Text(L10n.text("Classifications")).tag("taxonomy")
-    }.pickerStyle(.segmented).labelsHidden().frame(width: 255)
+    }.workbenchPagePicker()
       .guidanceTarget("allocation-view")
       .onChange(of: mode) { _, _ in guidanceInteraction("allocation-view") }
   }

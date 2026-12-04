@@ -91,7 +91,7 @@ package struct ChartProfilesSheet: View {
           Spacer()
           Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
           Button(L10n.text("Save"), action: save).keyboardShortcut(.defaultAction)
-            .buttonStyle(.borderedProminent).disabled(!sameProject || stale)
+            .cockpitProminentButtonStyle().disabled(!sameProject || stale)
         }
       }
       .padding(14)

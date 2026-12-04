@@ -46,54 +46,62 @@ package struct WatchlistsPage: View {
   }
 
   private func browser(_ lists: [Watchlist]) -> some View {
-    let allTitle = L10n.text("All")
     let membership = WatchlistMembership(
       lists: lists, securities: visibility.securities(in: model.document))
     let selected = lists.first { $0.id == selectedID }
     let members = selected.map { membership.byList[$0.id, default: []] } ?? membership.all
     return Panel {
-      HStack(spacing: 0) {
-        VStack(alignment: .leading, spacing: 12) {
-          Text(L10n.text("My Watchlists")).font(.headline).accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, 8)
-          ScrollView {
-            LazyVStack(alignment: .leading, spacing: 3) {
-              selectorRow(allTitle, icon: "list.bullet", id: nil, count: membership.all.count)
-              Divider().padding(.vertical, 3).padding(.horizontal, 8)
-              ForEach(lists) { list in
-                selectorRow(
-                  list.name, icon: "star", id: list.id,
-                  count: membership.byList[list.id, default: []].count)
-              }
+      GeometryReader { viewport in
+        // Reserve room for the name, identifier, currency and row action beside the navigator.
+        let compact = viewport.size.width < 810
+        HStack(spacing: 0) {
+          if !compact {
+            navigator(lists, membership: membership)
+            Divider()
+          }
+          VStack(alignment: .leading, spacing: 16) {
+            detailHeader(lists: lists, list: selected, members: members, compact: compact)
+            Divider()
+            if members.isEmpty {
+              Text(
+                (selected?.securityIds.isEmpty ?? !membership.hasAssignments)
+                  ? L10n.text("No securities assigned yet.")
+                  : L10n.text("No visible securities.")
+              )
+              .foregroundStyle(.secondary)
+              .frame(maxWidth: .infinity, minHeight: 120)
+            } else {
+              WatchlistSecurityTable(members: members, onSecurity: onSecurity)
+                .id(selected?.id)
             }
           }
+          .padding(WorkbenchStyle.panelInset)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(12)
-        .frame(width: 250)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(WorkbenchStyle.background)
-        Divider()
-        VStack(alignment: .leading, spacing: 16) {
-          detailHeader(title: selected?.name ?? allTitle, list: selected, members: members)
-          Divider()
-          if members.isEmpty {
-            Text(
-              (selected?.securityIds.isEmpty ?? !membership.hasAssignments)
-                ? L10n.text("No securities assigned yet.")
-                : L10n.text("No visible securities.")
-            )
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, minHeight: 120)
-          } else {
-            WatchlistSecurityTable(members: members, onSecurity: onSecurity)
-              .id(selected?.id)
+      }
+    }
+  }
+
+  private func navigator(_ lists: [Watchlist], membership: WatchlistMembership) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(L10n.text("My Watchlists")).font(.headline).accessibilityAddTraits(.isHeader)
+        .padding(.horizontal, 8)
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: 3) {
+          selectorRow(L10n.text("All"), icon: "list.bullet", id: nil, count: membership.all.count)
+          Divider().padding(.vertical, 3).padding(.horizontal, 8)
+          ForEach(lists) { list in
+            selectorRow(
+              list.name, icon: "star", id: list.id,
+              count: membership.byList[list.id, default: []].count)
           }
         }
-        .padding(WorkbenchStyle.panelInset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
-      .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
     }
+    .padding(12)
+    .frame(width: 250)
+    .frame(maxHeight: .infinity, alignment: .top)
+    .background(WorkbenchStyle.background)
   }
 
   private func selectorRow(_ title: String, icon: String, id: String?, count: Int) -> some View {
@@ -127,9 +135,19 @@ package struct WatchlistsPage: View {
     .help(title)
   }
 
-  private func detailHeader(title: String, list: Watchlist?, members: [Security]) -> some View {
+  private func detailHeader(lists: [Watchlist], list: Watchlist?, members: [Security], compact: Bool) -> some View {
     let heading = VStack(alignment: .leading, spacing: 4) {
-      Text(title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+      if compact {
+        Picker(L10n.text("My Watchlists"), selection: $selectedID) {
+          Text(L10n.text("All")).tag(nil as String?)
+          ForEach(lists) { item in Text(item.name).tag(Optional(item.id)) }
+        }
+        .pickerStyle(.menu).labelsHidden()
+        .help(list?.name ?? L10n.text("All"))
+      } else {
+        Text(list?.name ?? L10n.text("All")).font(.title2.weight(.semibold))
+          .accessibilityAddTraits(.isHeader)
+      }
       Text(L10n.text("Visible securities: %@", String(members.count)))
         .font(.subheadline).foregroundStyle(.secondary)
     }

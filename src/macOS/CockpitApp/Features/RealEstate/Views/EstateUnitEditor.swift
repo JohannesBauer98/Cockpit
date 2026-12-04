@@ -55,7 +55,7 @@ package struct EstateUnitEditor: View {
       subtitle: choices.isEmpty ? initialProperty.name : nil, symbol: isMaintenance ? "wrench.and.screwdriver" : "house",
       validation: validation, error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() },
       submit: { Task { await submit() } }, submitAndNew: nil,
-      showsValidationSuccess: false, usesSolidPrimaryAction: true, contentHeight: 480, width: 690,
+      showsValidationSuccess: false, contentHeight: 480, width: 690,
       removal: removal
     ) {
       VStack(alignment: .leading, spacing: 14) {

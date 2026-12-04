@@ -286,7 +286,13 @@ struct RootView: View {
       statusBar
         .fixedSize(horizontal: false, vertical: true)
     }
-    .toolbar { toolbar }
+    .toolbar {
+      WorkbenchToolbar(model: model, hidesFinancialValues: $hidesFinancialValues,
+        editingValuationDate: $editingValuationDate, destinationTitle: sidebarSelection.title,
+        showsSidebar: showsSidebar, showsValuationDate: showsValuationDate,
+        toggleSidebar: toggleSidebar, search: { searching = true },
+        recordTransaction: { createBooking(BookingContext()) })
+    }
     .toolbarBackground(.visible, for: .windowToolbar)
     .focusedSceneValue(\.toggleSidebar, toggleSidebar)
     .focusedSceneValue(\.customizeSidebar, beginSidebarCustomization)
@@ -294,7 +300,7 @@ struct RootView: View {
 
   private var sidebar: some View {
     VStack(spacing: 0) {
-      sidebarBrand
+      WorkspaceMenu(workspace: workspace, select: selectWorkspace)
         .fixedSize(horizontal: false, vertical: true)
       if currentSidebarDraft != nil {
         SidebarEditor(workspace: workspace,
@@ -312,7 +318,9 @@ struct RootView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .background(WorkbenchStyle.panel)
+    .cockpitGlass(in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner), fallback: WorkbenchStyle.panel)
+    .padding(5)
+    .background(WorkbenchStyle.background)
   }
 
   private var detail: some View {
@@ -356,36 +364,6 @@ struct RootView: View {
       .padding(.top, 24)
       .padding(.bottom, 30)
       .frame(maxWidth: .infinity, alignment: .center)
-  }
-
-  private var sidebarBrand: some View {
-    HStack(spacing: 10) {
-      Image(systemName: "chart.line.uptrend.xyaxis")
-        .font(.system(size: 17, weight: .semibold))
-        .foregroundStyle(WorkbenchStyle.teal)
-        .frame(width: 36, height: 36)
-        .background(WorkbenchStyle.teal.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
-        .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 1) {
-        Text("Cockpit").font(.system(size: 16, weight: .semibold))
-        Text(L10n.text("Portfolio Management")).font(.caption).foregroundStyle(.secondary)
-      }
-      .lineLimit(1)
-      .truncationMode(.tail)
-      Spacer(minLength: 0)
-      Menu {
-        ForEach([SidebarWorkspace.combined, .portfolio, .realEstate], id: \.self) { destination in
-          Button(destination.title, systemImage: destination.icon) { selectWorkspace(destination) }
-        }
-      } label: {
-        Image(systemName: "chevron.up.chevron.down")
-          .foregroundStyle(WorkbenchStyle.teal)
-      }
-      .menuStyle(.borderlessButton)
-      .fixedSize()
-      .accessibilityLabel(L10n.text("Switch workspace"))
-      .help(workspace.title)
-    }.padding(.horizontal, 14).padding(.vertical, 10)
   }
 
   private var sidebarWidth: Double { currentSidebarDraft?.layout.width ?? workspaceLayout.width }
@@ -472,97 +450,11 @@ struct RootView: View {
     catch { model.error = L10n.text("Could not save the sidebar layout.") }
   }
 
-  @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-    ToolbarItem(id: "workbench-navigation", placement: .navigation) {
-      HStack(spacing: 12) {
-        Button(action: toggleSidebar) {
-          Image(systemName: "sidebar.left")
-            .imageScale(.large)
-            .foregroundStyle(.secondary)
-            .frame(width: 27, height: 26)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .help(L10n.text(showsSidebar ? "Hide Sidebar" : "Show Sidebar"))
-        .accessibilityLabel(L10n.text("Sidebar"))
-        .accessibilityValue(L10n.text(showsSidebar ? "Visible" : "Hidden"))
-        .accessibilityIdentifier("toolbar.sidebar-toggle")
-        VStack(alignment: .leading, spacing: 0) {
-          Text(model.projectName).font(.subheadline.weight(.semibold))
-          Text(displaysSettings ? AppSection.settings.title : workspace == .realEstate ? estateSection.title
-            : workspace == .combined ? workspace.title : model.selection.title)
-            .font(.caption).foregroundStyle(.secondary)
-        }
-        .lineLimit(1)
-          .frame(idealWidth: 160, maxWidth: 230, alignment: .leading)
-        .accessibilityElement(children: .combine)
-      }
-    }
-    if #available(macOS 26.0, *) {
-      ToolbarSpacer(.flexible, placement: .primaryAction)
-    }
-    ToolbarItem(id: "data-freshness", placement: .primaryAction) {
-      DataFreshnessControl(model: model)
-        .id(model.documentIdentity)
-    }
-    ToolbarItem(id: "search", placement: .primaryAction) {
-      Button { searching = true } label: {
-        Label(L10n.text("Search Cockpit"), systemImage: "magnifyingglass")
-      }
-      .keyboardShortcut("k", modifiers: [.command])
-      .help(L10n.text("Search Cockpit (⌘K)"))
-    }
-    ToolbarItem(id: "privacy", placement: .primaryAction) {
-      Button { hidesFinancialValues.toggle() } label: {
-        Label(financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye")
-      }
-      .help(financialVisibilityAction)
-      .accessibilityIdentifier("financial-visibility-toggle")
-      .guidanceTarget("privacy")
-      .accessibilityValue(
-        hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Values visible"))
-    }
-    if showsValuationDate {
-      ToolbarItem(id: "valuation-date", placement: .primaryAction) {
-        Button { editingValuationDate.toggle() } label: {
-          Label(L10n.text("Valuation Date"), systemImage: "calendar")
-        }
-        .help(L10n.text("Valuation date: %@", valuationDateLabel))
-        .accessibilityValue(valuationDateLabel)
-        .accessibilityIdentifier("toolbar.valuation-date")
-        .popover(isPresented: $editingValuationDate, arrowEdge: .bottom) {
-          DatePicker(
-            L10n.text("Valuation Date"), selection: $model.valuationDate, displayedComponents: .date
-          )
-          .padding(16)
-          .fixedSize()
-        }
-      }
-    }
-    ToolbarItem(id: "record-transaction", placement: .primaryAction) {
-      Button { createBooking(BookingContext()) } label: {
-        Label(L10n.text("Record Transaction"), systemImage: "plus")
-      }
-      .help(L10n.text("Record Transaction"))
-      .accessibilityIdentifier("toolbar.record-transaction")
-      .disabled(!model.databaseReady || model.isOpeningDatabase
-        || (model.document.accounts.isEmpty && model.document.portfolios.isEmpty))
-    }
-  }
-
-  private var financialVisibilityAction: String {
-    hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values")
-  }
-
   private var showsValuationDate: Bool {
     if displaysSettings { return false }
     if workspace != .portfolio { return true }
     return [.overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
       .dashboards].contains(model.selection)
-  }
-
-  private var valuationDateLabel: String {
-    WorkbenchFormat.dayLabel(FeatureModel.day(model.valuationDate))
   }
 
   private var statusBar: some View {

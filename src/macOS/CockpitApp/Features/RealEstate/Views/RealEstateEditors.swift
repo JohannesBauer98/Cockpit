@@ -211,7 +211,7 @@ struct EstateEntryEditor: View {
       actionTitle: actionTitle, cancel: { dismiss() },
       submit: { Task { await submit(andNew: false) } },
       submitAndNew: isNew && (entry.kind.isCashFlow || paymentEditor || journalEditor) ? { Task { await submit(andNew: true) } } : nil,
-      showsValidationSuccess: false, usesSolidPrimaryAction: detailedEditor || isLoanEntry || paymentEditor || journalEditor,
+      showsValidationSuccess: false,
       contentHeight: isLoanEntry || paymentEditor || journalEditor ? 570 : detailedEditor ? 625 : 535,
       width: journalEditor ? 760 : isLoanEntry || paymentEditor ? 810 : detailedEditor ? 925 : accounting.isEmpty ? 615 : 840,
       footerLeading: journalEditor && journalKindReady && journalPropertyReady ? AnyView(journalAmount) : nil

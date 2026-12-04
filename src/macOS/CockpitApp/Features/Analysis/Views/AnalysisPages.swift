@@ -53,7 +53,7 @@ package struct PerformancePage: View {
     HStack {
       Picker(L10n.text("Analysis"), selection: $tab) {
         ForEach(AnalysisTab.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 385)
+      }.workbenchPagePicker()
       Spacer()
     }
     DataWarnings(

@@ -330,7 +330,7 @@ package struct RealEstateWorkbench: View {
             Button(L10n.text("Debt-free property")) { createProperty(status: .owned, debtFree: true) }
           } label: {
             Label(L10n.text("Add property"), systemImage: "plus")
-          }.fixedSize().disabled(hidden)
+          }.cockpitProminentButtonStyle().fixedSize().disabled(hidden)
         } else {
           if section == .inventory, let selected {
             if reading { ProgressView().controlSize(.small) }
@@ -362,7 +362,7 @@ package struct RealEstateWorkbench: View {
   private var recordButton: some View {
     let kinds = recordKinds
     let singleKind = kinds.count == 1 ? kinds.first : nil
-    let button = Button {
+    return Button {
       if section == .journal, let owner = recordOwner ?? properties.first {
         open(owner, .record(journalDraft(.rent, for: owner, related: nil, day: day),
           choosesProperty: recordOwner == nil, startsJournalBooking: true))
@@ -390,10 +390,7 @@ package struct RealEstateWorkbench: View {
         : section == .cashFlow ? L10n.text("Record payment") : singleKind?.addTitle ?? L10n.text("Add record"),
         systemImage: "plus")
     }
-    return Group {
-      if section == .journal { button.buttonStyle(WorkbenchSolidActionStyle()) }
-      else { button.cockpitProminentButtonStyle() }
-    }
+    .cockpitProminentButtonStyle()
     .fixedSize(horizontal: true, vertical: false)
     .disabled(hidden || properties.isEmpty)
     .popover(isPresented: $choosingEntry, arrowEdge: .bottom) { recordPicker }

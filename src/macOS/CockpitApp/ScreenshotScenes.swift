@@ -45,7 +45,7 @@ import SwiftUI
         "performance-chart-controls-dark", "risk-chart-controls-dark", "performance-securities-narrow",
         "trade-inspector-narrow", "plan-inline-narrow", "group-panels-narrow",
         "currency-converter-narrow",
-        "import-tasks-narrow", "watchlist-narrow", "security-chart-narrow", "security-chart-custom-narrow",
+        "import-tasks-narrow", "watchlist-narrow", "watchlist-narrow-dark", "security-chart-narrow", "security-chart-custom-narrow",
       ].contains(id)
       return NSSize(
         width: id == "import-tasks-narrow" ? 820
@@ -261,7 +261,8 @@ import SwiftUI
        Scene(id: "readme-journal", section: .transactions),
        Scene(id: "readme-pdf-import", section: .transfer)])
     scenes.append(contentsOf: [Scene(id: "watchlist-long-names", section: .watchlists),
-       Scene(id: "watchlist-narrow", section: .watchlists)])
+       Scene(id: "watchlist-narrow", section: .watchlists),
+       Scene(id: "watchlist-narrow-dark", section: .watchlists)])
     scenes.append(contentsOf: [Scene(id: "plan-inline", section: .plans),
        Scene(id: "plan-inline-due-dark", section: .plans),
        Scene(id: "plan-inline-narrow", section: .plans),
@@ -485,7 +486,7 @@ import SwiftUI
         document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
           securityIds: document.securities.map(\.id).sorted())]
       }
-      if scene.id == "watchlist-long-names" || scene.id == "watchlist-narrow" {
+      if scene.id == "watchlist-long-names" || scene.id.hasPrefix("watchlist-narrow") {
         document.watchlists = [
           Watchlist(id: "screenshot-long-watchlist", name: L10n.text("Cryptocurrencies"),
             securityIds: document.securities.map(\.id).sorted()),

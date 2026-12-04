@@ -69,7 +69,7 @@ struct EstateInstallmentPaymentSheet: View {
       cancel: { if !saving { dismiss() } }, submit: {
         guard let result else { return }
         Task { await submit(result) }
-      }, submitAndNew: nil, showsValidationSuccess: false, usesSolidPrimaryAction: true, contentHeight: 510, width: 780
+      }, submitAndNew: nil, showsValidationSuccess: false, contentHeight: 510, width: 780
     ) {
       VStack(alignment: .leading, spacing: 12) {
         milestoneSummary(outstanding)
