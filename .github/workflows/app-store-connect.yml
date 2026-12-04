@@ -14,6 +14,11 @@ on:
         type: choice
         options: [both, iphone, macos]
         default: both
+      operation:
+        description: Upload builds, prepare Store versions, or inspect Store status
+        type: choice
+        options: [upload, upload-and-prepare-version, prepare-version, inspect-version]
+        default: upload
   workflow_call:
     inputs:
       tag:
@@ -80,11 +85,11 @@ jobs:
           esac
           printf 'commit=%s\nversion=%s\nplatforms=%s\n' "$commit" "$VERSION" "$platforms" >> "$GITHUB_OUTPUT"
 
-  upload:
-    name: Upload · ${{ matrix.platform }}
+  distribute:
+    name: App Store Connect · ${{ matrix.platform }}
     needs: source
     if: github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
-    runs-on: macos-26
+    runs-on: ${{ (inputs.operation == 'prepare-version' || inputs.operation == 'inspect-version') && 'ubuntu-24.04' || 'macos-26' }}
     timeout-minutes: 60
     environment: app-store-connect
     concurrency:
@@ -96,10 +101,12 @@ jobs:
         platform: ${{ fromJSON(needs.source.outputs.platforms) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.operation != 'prepare-version' && inputs.operation != 'inspect-version'
         with:
           ref: ${{ needs.source.outputs.commit }}
           persist-credentials: false
       - name: Archive, sign and upload with Xcode
+        if: inputs.operation != 'prepare-version' && inputs.operation != 'inspect-version'
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
@@ -189,3 +196,21 @@ jobs:
 
           printf '### App Store Connect upload\n\nCockpit Portfolio %s (%s) for %s was uploaded. Check processing in [App Store Connect](https://appstoreconnect.apple.com/apps).\n' \
             "$VERSION" "$build_number" "$PLATFORM" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.operation != 'upload'
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout: tools/prepare-app-store-version.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Resolve the App Store version
+        if: inputs.operation != 'upload'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.source.outputs.version }}
+          OPERATION: ${{ inputs.operation == 'inspect-version' && 'inspect' || 'prepare' }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: node release-workflow/tools/prepare-app-store-version.mjs

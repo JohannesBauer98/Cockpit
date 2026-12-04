@@ -22,6 +22,7 @@ jobs:
       tag: ${{ steps.trigger.outputs.tag }}
       commit: ${{ steps.tag.outputs.commit }}
       tag-object: ${{ steps.tag.outputs.tag-object }}
+      store-release: ${{ steps.tag.outputs.store-release }}
     steps:
       - name: Validate the version tag
         id: trigger
@@ -43,6 +44,7 @@ jobs:
         shell: bash
         env:
           TAG: ${{ steps.trigger.outputs.tag }}
+          STORE_UPLOAD: ${{ vars.COCKPIT_APP_STORE_UPLOAD }}
         run: |
           tag_object=$(git rev-parse --verify "refs/tags/$TAG")
           commit=$(git rev-parse --verify "${tag_object}^{commit}")
@@ -51,7 +53,12 @@ jobs:
             echo '::error::The release tag must still point to a commit on main.'
             exit 1
           fi
-          printf 'commit=%s\ntag-object=%s\n' "$commit" "$tag_object" >> "$GITHUB_OUTPUT"
+          store_release=false
+          tag_mode=$(git for-each-ref --format='%(trailers:key=Cockpit-Store-Release,valueonly)' "refs/tags/$TAG")
+          if [[ "$STORE_UPLOAD" == true || "$tag_mode" == coordinated ]]; then
+            store_release=true
+          fi
+          printf 'commit=%s\ntag-object=%s\nstore-release=%s\n' "$commit" "$tag_object" "$store_release" >> "$GITHUB_OUTPUT"
 
   plan:
     needs: release-source
@@ -161,7 +168,7 @@ jobs:
     needs: [release-source, native-result]
     if: >-
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      vars.COCKPIT_APP_STORE_UPLOAD == 'true'
+      needs.release-source.outputs.store-release == 'true'
     uses: ./.github/workflows/app-store-connect.yml
     with:
       tag: ${{ needs.release-source.outputs.tag }}
@@ -178,7 +185,7 @@ jobs:
         with:
           name: cockpit-release
           path: ${{ runner.temp }}/cockpit-release
-      - name: Publish the GitHub Release
+      - name: Prepare the GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -186,6 +193,7 @@ jobs:
           RELEASE_DIR: ${{ runner.temp }}/cockpit-release
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
           RELEASE_TAG_OBJECT: ${{ needs.release-source.outputs.tag-object }}
+          STORE_RELEASE: ${{ needs.release-source.outputs.store-release }}
         run: |
           tag="$RELEASE_TAG"
           current_tag_object=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)
@@ -203,11 +211,15 @@ jobs:
                 gh release upload "$tag" "$file"
               fi
             done
-            if jq -e '.isDraft' <<< "$release" >/dev/null; then
+            if [[ "$STORE_RELEASE" != true ]] && jq -e '.isDraft' <<< "$release" >/dev/null; then
               gh release edit "$tag" --draft=false
             fi
           else
-            gh release create "$tag" "${files[@]}" --verify-tag --generate-notes \
+            release_options=()
+            if [[ "$STORE_RELEASE" == true ]]; then
+              release_options+=(--draft)
+            fi
+            gh release create "$tag" "${files[@]}" --verify-tag --generate-notes "${release_options[@]}" \
               --title "Cockpit Portfolio ${tag#v}" \
               --notes 'Test build for Apple Silicon on macOS 14 or later. The app uses an ad hoc signature. macOS may block the first launch after download.'
           fi

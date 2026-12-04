@@ -20,11 +20,12 @@ checks run in a separate [manual workflow](#run-the-iphone-checks-on-demand).
 ## Start a release
 
 As `JohannesBauer98`, push an unused version tag on a commit from `main`
-that includes the release workflow. For example, from the repository root:
+that includes the release workflow. Use the tag trailer below to coordinate
+the iPhone, Mac App Store, and direct Mac releases.
 
 ```sh
 git fetch origin main
-git tag -a v0.5.7 origin/main -m "Cockpit Portfolio 0.5.7"
+git tag -a v0.5.7 origin/main -m "Cockpit Portfolio 0.5.7" -m "Cockpit-Store-Release: coordinated"
 git push origin refs/tags/v0.5.7
 ```
 
@@ -35,15 +36,23 @@ flowchart TD
     Auth --> Plan["Planning and tooling<br/>Full verification"]
     Plan --> Mac["macOS checks<br/>Optimized checks, DMG and source ZIP"]
     Mac --> Gate["Release gate: native"]
-    Gate -->|Success| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
-    Gate -->|If enabled| Store["App Store Connect<br/>Sign and upload the iPhone and Mac builds"]
+    Gate -->|Direct release| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
+    Gate -->|Coordinated release| Draft["GitHub Release draft<br/>Mac DMG and source ZIP"]
+    Gate -->|Coordinated release| Store["App Store Connect<br/>Upload builds and prepare Store versions"]
+    Store --> Review["Apple review and Store publication"]
+    Draft --> Finalize["Publish the verified GitHub draft"]
+    Review --> Finalize
+    Finalize --> Website["Download page picks up the published DMG"]
 ```
 
-The tag sets the app version. After all checks pass, CI publishes
-`Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to
-GitHub Releases. If store uploads are enabled, the same tag starts both
-uploads after the native release gate. The GitHub Release can publish even
-if a store upload fails. For iPhone test coverage, run
+The tag sets the app version. After the native release gate, CI packages
+`Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip`.
+For a coordinated release, CI stages those files in a GitHub Release draft,
+uploads both Store builds, and prepares their App Store versions. The
+website continues to show the last published DMG during App Review. For a
+direct release, omit the trailer while `COCKPIT_APP_STORE_UPLOAD` is unset
+or false. CI publishes the GitHub release after the native checks.
+For iPhone test coverage, run
 `python3 tools/dev.py verify --platform iphone` locally or start the manual
 workflow below.
 
@@ -108,10 +117,14 @@ You can also start the workflow from the repository root.
 gh workflow run app-store-connect.yml --ref main -f version=0.5.7 -f platform=both
 ```
 
-To enable future automatic uploads, set the repository Actions variable
-`COCKPIT_APP_STORE_UPLOAD` to `true`. A subsequent [new release tag](#start-a-release)
-on `main` starts both uploads after the native checks pass. Use the manual
-workflow for tags created before this setting was enabled.
+Set the repository Actions variable `COCKPIT_APP_STORE_UPLOAD` to `true` if
+every new version tag should use the coordinated release process. The
+`Cockpit-Store-Release: coordinated` tag trailer enables it for a single
+release. Manual dispatches default to `upload` for TestFlight builds. Select
+`upload-and-prepare-version` for both operations, `prepare-version` to
+create missing version records with manual publication, or
+`inspect-version` to read the current Store status. Use `prepare-version`
+after a successful upload to resume without rebuilding.
 
 The tag or manual version input supplies the marketing version. Each attempt
 assigns a UTC time-based build number and uploads are queued per platform,
@@ -152,6 +165,30 @@ For a local archive, open `src/iOS/CockpitPhone.xcodeproj` or
 destination, and set the version and build in its `.xcconfig`. Choose a build
 number higher than the last uploaded build for that platform. Use **App Store
 Connect** distribution in Xcode Organizer.
+
+### Publish a coordinated release
+
+After Apple approves the selected builds, release both platform versions from
+App Store Connect. Verify each product listing shows the intended version in
+the target storefront. The optional status workflow uses the existing App
+Store Connect environment and reports the state for each platform:
+
+```sh
+gh workflow run app-store-connect.yml --ref main -f tag=v0.5.7 -f platform=both -f operation=inspect-version
+gh release view v0.5.7 --json isDraft,assets
+```
+
+Confirm the draft contains the versioned DMG and the matching source ZIP.
+Then publish the draft as the latest release:
+
+```sh
+gh release edit v0.5.7 --draft=false --latest
+```
+
+Open the [German and English download pages](../src/website/README.md#downloads)
+and verify the displayed version and DMG URL. Public GitHub release metadata
+updates the pages after publication. Publish a new website build when
+changing the embedded fallback release, bilingual highlights, or Store cards.
 
 ## Run the iPhone checks on demand
 
