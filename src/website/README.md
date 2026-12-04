@@ -1,9 +1,13 @@
 # Cockpit website design draft
 
-Open [the German design preview](de/entwurf.html) directly in a browser from this checkout. The photographs of the interfaces are the repository's existing synthetic portfolio screenshots. Select an image to inspect the full-size view.
+Open the [German landing page](de/entwurf.html) or the [feature directory](de/funktionen.html) directly in a browser. The landing page follows three portfolio workflows. The directory describes each feature by platform and links directly to individual topics.
 
-The proposed page follows three questions a portfolio owner might bring to Cockpit. It opens with Mac and iPhone side by side, walks through net worth, statement review and target allocation, then explains local files and device handoff. The combined real estate view is identified as a Mac feature. The navigation, system typography, adaptive teal and opaque report surfaces follow the native workbench. On narrow screens the walkthrough follows a single reading order.
+## App screenshots
+
+The files in `images/` are copies of the public app captures and icon from [the repository image library](../../docs/images/). The macOS screenshots show native Cockpit views. The iOS screenshots show the native iPhone app in the simulator. Both use synthetic portfolio data. Each screenshot caption identifies the platform and view, and each image opens at its original resolution. See the [capture notes](../../docs/contributing/screenshots.md) for the documented scenes.
+
+The directory follows the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
 
 ## Handoff for Sites
 
-After design approval, use this directory as the static Site project. Prepare a self-contained `dist/index.html` with its styles and selected images under `dist/`. The review file links to images and an import guide in the surrounding checkout. Package the images locally and provide a published guide destination for that link. Register the Site and set its returned project ID and `static.directory` (`dist`) in `.openai/hosting.json` before deployment.
+After design approval, prepare a static distribution containing the landing page, the feature directory, their stylesheet and the local images. Give the distribution a root index page. Register the Site and set its returned project ID and static directory in `.openai/hosting.json` before deployment.
