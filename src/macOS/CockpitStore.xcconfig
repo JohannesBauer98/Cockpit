@@ -1,5 +1,5 @@
 PRODUCT_NAME = Cockpit
-PRODUCT_BUNDLE_IDENTIFIER = de.cockpit-portfolio.mac
+PRODUCT_BUNDLE_IDENTIFIER = de.johannes.cockpit.ios
 MARKETING_VERSION = 0.5.7
 CURRENT_PROJECT_VERSION = 2
 SDKROOT = macosx
