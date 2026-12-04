@@ -36,16 +36,16 @@ import SwiftUI
       database: store.url, directory: documentSession.dataDirectory)
     _ = reload()
   }
-  convenience init() {
+  static func live() -> AppModel {
     if let path = ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] ?? Bundle.main.object(
       forInfoDictionaryKey: "CockpitDataDirectory") as? String
     {
-      self.init(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil,
+      return AppModel(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil,
         automaticQuotes: true)
     } else {
       let directory = AppIdentity.dataDirectory(in: FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask)[0])
-      self.init(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true, automaticQuotes: true)
+      return AppModel(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true, automaticQuotes: true)
     }
   }
 

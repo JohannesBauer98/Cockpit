@@ -70,30 +70,25 @@ package struct ContextPageTitle<Choices: View, Options: View, Actions: View>: Vi
   }
 
   package var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 18) {
-        heading
-        Spacer(minLength: 12)
-        actions()
-      }
-      VStack(alignment: .leading, spacing: 10) {
-        heading
-        actions()
-      }
-    }
-    .accessibilityElement(children: .contain)
+    PageHeadingLayout { heading } actions: { actions() }
   }
 
   private var heading: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 8) {
         Menu(content: choices) {
-          Text(title).font(workbenchPageTitleFont).tracking(-0.6)
-            .lineLimit(1).foregroundStyle(.primary)
+          HStack(spacing: 6) {
+            Text(title).font(workbenchPageTitleFont).tracking(-0.6)
+              .lineLimit(2).truncationMode(.tail)
+            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+              .foregroundStyle(WorkbenchStyle.teal)
+          }
+          .padding(.horizontal, 12).padding(.vertical, 3)
+          .cockpitGlass(in: RoundedRectangle(cornerRadius: 12), interactive: true, fallback: .regularMaterial)
         }
-        .menuStyle(.borderlessButton).menuIndicator(.visible).tint(.primary)
-        .fixedSize(horizontal: true, vertical: false)
-        .help(switchLabel).accessibilityLabel(switchLabel).accessibilityValue(title)
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).tint(.primary)
+        .help(switchLabel + " · " + title).accessibilityLabel(switchLabel).accessibilityValue(title)
+        .accessibilityAddTraits(.isHeader)
         options()
       }
       Text(subtitle).font(.subheadline).foregroundStyle(.secondary)

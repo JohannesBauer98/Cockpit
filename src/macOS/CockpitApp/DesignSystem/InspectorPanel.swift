@@ -35,7 +35,7 @@ package struct InspectorPanel<Content: View>: View {
           Button(action: action) {
             Text(actionTitle).frame(maxWidth: .infinity)
           }
-          .buttonStyle(.borderedProminent).tint(WorkbenchStyle.accent)
+          .cockpitProminentButtonStyle().tint(WorkbenchStyle.accent)
           .disabled(!actionEnabled)
           .help(actionHelp ?? actionTitle)
           .padding(WorkbenchStyle.panelInset)

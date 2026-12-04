@@ -185,9 +185,7 @@ package struct ContextualBookingImportPage: View {
   package let openGeneralImport: () -> Void
 
   package var body: some View {
-    Button(action: back) {
-      Label(L10n.text("Back to account or portfolio"), systemImage: "chevron.left")
-    }.buttonStyle(.borderless)
+    WorkbenchBackButton(L10n.text("Back to account or portfolio"), action: back)
     PageTitle(
       title: L10n.text("Import transactions"),
       subtitle: L10n.text(
@@ -1056,9 +1054,7 @@ package struct BookingPreviewSheet: View {
         Button(L10n.text("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button(L10n.text("Import transactions", key: "import.applyTransactions")) { Task { await save() } }
           .disabled(committing)
-          .keyboardShortcut(.defaultAction).buttonStyle(
-            .borderedProminent
-          )
+          .keyboardShortcut(.defaultAction).cockpitProminentButtonStyle()
           .disabled(
             count == 0 || !preview.source.errors.isEmpty || preview.document != DocumentStamp(model)
           )

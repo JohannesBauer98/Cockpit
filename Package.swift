@@ -91,6 +91,7 @@ let package = Package(
     .library(name: "PortfolioCore", targets: ["PortfolioCore"]),
     .library(name: "PortfolioIO", targets: ["PortfolioIO"]),
     .library(name: "PortfolioPersistence", targets: ["PortfolioPersistence"]),
+    .library(name: "CockpitApp", targets: ["CockpitApp"]),
     .library(name: "CockpitPhoneUI", targets: ["CockpitPhoneUI"]),
   ] + viewCheckProducts,
   targets: featureTargets + portableStoreTargets + viewCheckTargets + [

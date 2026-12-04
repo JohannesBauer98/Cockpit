@@ -93,7 +93,7 @@ package struct SecuritiesPage: View {
       Picker(L10n.text("View"), selection: $tab) {
         Text(L10n.text("Security Details")).tag("list")
         Text(L10n.text("Holdings", key: "report.balances")).tag("positions")
-      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+      }.workbenchPagePicker()
       if tab == "positions" {
         DataWarnings(
           title: L10n.text("Valuation Notes"), messages: valuationWarnings(model.overview))
@@ -254,7 +254,7 @@ package struct SecuritiesPage: View {
       SelectionActionBar(count: selected.count, clear: { selectedIds = [] }) {
         SelectionQuoteUpdateMenu(
           model: model, securities: selected, title: L10n.text("Update quotes"), compact: true)
-        MoreActionsMenu(L10n.text("Edit selection"), filled: true) { selectionActions(selected) }
+        MoreActionsMenu(L10n.text("Edit selection"), filled: true, usesGlass: false) { selectionActions(selected) }
       }
     } else if let watchlist = selectedWatchlist {
       let members = selectedSecurities(
@@ -405,9 +405,7 @@ package struct SecurityDetail: View {
   }
 
   package var body: some View {
-    Button(action: back) { Label(L10n.text("All securities"), systemImage: "chevron.left") }
-      .buttonStyle(
-        .link)
+    WorkbenchBackButton(L10n.text("All securities"), action: back)
     PageTitle(
       title: security.name,
       subtitle: [security.isin, security.ticker, security.currency,

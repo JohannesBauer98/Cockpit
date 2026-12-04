@@ -13,6 +13,8 @@
 		A0000000000000000000001A /* ../reference/fixtures/synthetic.xml in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000019 /* ../reference/fixtures/synthetic.xml */; };
 		A0000000000000000000001C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001B /* PrivacyInfo.xcprivacy */; };
 		A0000000000000000000001E /* ../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001D /* ../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt */; };
+		A00000000000000000000021 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F /* LICENSE */; };
+		A00000000000000000000022 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020 /* NOTICE */; };
 		B00000000000000000000008 /* CockpitPhoneUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* CockpitPhoneUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +36,8 @@
 		A00000000000000000000019 /* ../reference/fixtures/synthetic.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = ../reference/fixtures/synthetic.xml; sourceTree = SOURCE_ROOT; };
 		A0000000000000000000001B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A0000000000000000000001D /* ../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt"; sourceTree = SOURCE_ROOT; };
+		A0000000000000000000001F /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = ../../LICENSE; sourceTree = SOURCE_ROOT; };
+		A00000000000000000000020 /* NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; path = ../../NOTICE; sourceTree = SOURCE_ROOT; };
 		B00000000000000000000006 /* CockpitPhoneUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CockpitPhoneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B00000000000000000000007 /* CockpitPhoneUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CockpitPhoneUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -71,6 +75,8 @@
 				A00000000000000000000008 /* CockpitPhone */,
 				A00000000000000000000019 /* ../reference/fixtures/synthetic.xml */,
 				A0000000000000000000001D /* ../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt */,
+				A0000000000000000000001F /* LICENSE */,
+				A00000000000000000000020 /* NOTICE */,
 				B00000000000000000000005 /* ../../tests/iOS/CockpitPhoneUITests */,
 				A00000000000000000000004 /* Products */,
 				8FB9DEDF30A88355006C7994 /* Recovered References */,
@@ -185,6 +191,8 @@
 				A0000000000000000000001A /* ../reference/fixtures/synthetic.xml in Resources */,
 				A0000000000000000000001C /* PrivacyInfo.xcprivacy in Resources */,
 				A0000000000000000000001E /* ../reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt in Resources */,
+				A00000000000000000000021 /* LICENSE in Resources */,
+				A00000000000000000000022 /* NOTICE in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

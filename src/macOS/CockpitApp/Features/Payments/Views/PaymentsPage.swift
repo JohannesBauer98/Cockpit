@@ -160,7 +160,7 @@ package struct PaymentsPage: View {
     }.frame(maxWidth: 200)
     Picker(L10n.text("Payment View"), selection: $view) {
       ForEach(Presentation.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
-    }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
+    }.workbenchPagePicker()
   }
 
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {

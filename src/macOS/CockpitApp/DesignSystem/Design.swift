@@ -7,6 +7,26 @@ import SwiftUI
 
 let workbenchPageTitleFont = Font.system(size: 29, weight: .semibold)
 
+struct PageHeadingLayout<Heading: View, Actions: View>: View {
+  @ViewBuilder let heading: () -> Heading
+  @ViewBuilder let actions: () -> Actions
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 18) {
+        heading()
+        Spacer(minLength: 12)
+        actions()
+      }
+      VStack(alignment: .leading, spacing: 10) {
+        heading()
+        actions()
+      }
+    }
+    .accessibilityElement(children: .contain)
+  }
+}
+
 package struct PageTitle<TitleAccessory: View, Actions: View>: View {
   package let title: String
   package let subtitle: String
@@ -14,18 +34,7 @@ package struct PageTitle<TitleAccessory: View, Actions: View>: View {
   @ViewBuilder package var actions: () -> Actions
 
   package var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(alignment: .center, spacing: 18) {
-        heading
-        Spacer(minLength: 12)
-        actions()
-      }
-      VStack(alignment: .leading, spacing: 10) {
-        heading
-        actions()
-      }
-    }
-    .accessibilityElement(children: .contain)
+    PageHeadingLayout { heading } actions: { actions() }
   }
 
   package var heading: some View {
