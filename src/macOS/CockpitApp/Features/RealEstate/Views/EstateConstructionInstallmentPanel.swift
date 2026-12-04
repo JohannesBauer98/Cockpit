@@ -212,7 +212,7 @@ struct EstateConstructionInstallmentPanel: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       if hidden || (row.amounts.outstandingPayment ?? 0) > 0 {
         Button(L10n.text("Record payment"), systemImage: "plus") { recordPayment(row.milestone) }
-          .estatePrimaryActionStyle().controlSize(.small).disabled(hidden)
+          .cockpitProminentButtonStyle().controlSize(.small).disabled(hidden)
       }
     }
   }

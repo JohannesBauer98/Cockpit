@@ -32,10 +32,19 @@ materials and bordered prominence available as fallbacks.
 | --- | --- |
 | Mac workbench | `RootView` uses WorkbenchSplit beneath the unified window toolbar. Use a single solid background across the detail column and group report controls separately from global search, quote status and privacy. All 15 sections and their detail views use this workbench. `PageTitle`, `ContextPageTitle`, `Panel` and `MetricCard` provide the content styling. |
 | Mac toolbar and sidebar | The window toolbar provides data freshness, search, privacy and the Record Transaction plus across workbench pages and details. Show the valuation date on pages that use it. Reporting scope controls belong to their report pages. Fit the sidebar content and brand inside the split column's viewport. Use an 18-point symbol slot and single-line labels with full-name help, including the fixed footer. |
-| Mac sidebar colors | Use the adaptive panel surface, green `WorkbenchStyle.teal` symbols and primary text. Mark the current destination with semibold text and an 18-percent green rounded rectangle, including Settings in the fixed footer. `SidebarActionRow` shares this appearance across destinations and Settings. `WorkbenchSplit` clips each pane to its own viewport below the toolbar; the status bar sits below the split. Keep customization secondary. This styling is macOS-specific; iPhone retains its existing navigation pattern. Capture the overview, dark sidebar and `sidebar-plans` scenes when visual verification is requested. |
+| Mac sidebar colors | Use one inset glass surface for the sidebar, with the adaptive panel color as its fallback. Use green `WorkbenchStyle.teal` symbols and primary text. Mark the current destination with semibold text and an 18-percent green rounded rectangle, including Settings in the fixed footer. `SidebarActionRow` shares this appearance across destinations and Settings. `WorkbenchSplit` clips each pane to its own viewport below the toolbar; the status bar sits below the split. Keep customization secondary. This styling is macOS-specific; iPhone retains its existing navigation pattern. Capture the overview, dark sidebar and `sidebar-plans` scenes when visual verification is requested. |
 | iPhone navigation | `PhoneRootView` uses the same glass controls for the header and four-tab bar across primary pages, More destinations and pushed details. Use its safe-area bar for the floating tabs. Long localized page titles can move to their own row at accessibility text sizes. Security titles retain their fixed control positions. |
 | File chooser, search and help | Use the platform page and panel components for portfolio selection, new portfolios, loading and search. Guided help keeps its contextual placement and uses shared action styling. File pickers, alerts and external sign-in use their system presentations. |
 | Editors and import review | Use `SheetLayout` or the feature editor on Mac and `PhoneCard` and `PhoneAction` on iPhone. `PhoneTaskLayout` keeps save and import actions above the bottom safe area. The task header provides Cancel and replaces the tab bar for booking and import-review routes. |
+
+On Mac the sidebar header shows the current workspace and opens its switcher.
+The toolbar uses the system material for global actions and the prominent
+button style for Record Transaction. Use `WorkbenchBackButton` for the
+return from a detail or a contextual import. A table selection gets one
+material surface around its commands. Keep controls within that bar individually
+accessible. Use `workbenchPagePicker()` for a native segmented page switcher
+that becomes a menu when the localized choices exceed the available width.
+Both presentations use the same selection binding.
 
 Use the [workflow inventory](workflow-coverage.md) for the section and detail
 routes on both platforms. The existing section scenes and the overview, menu,
@@ -246,13 +255,17 @@ duplicate inclusion. Keep the applied count and revision guards at confirmation.
 Use the existing petrol `WorkbenchStyle.accent` for custom selection fills and
 borders, consistent with the workbench control tint. Set the Mac root accent as
 well as its tint so controls using the accent environment share the same palette.
-Settings categories begin directly with their panels, without a repeated scope
-caption above them. Keep scope explanations in individual controls when needed.
+Settings places its category picker under the page title and the selected
+category's panels directly below it. Keep scope explanations in individual
+controls when needed.
 The portfolio file chooser uses a single list with Open/Locate and secondary
 actions on each row, without a separate detail panel.
 Accounts and portfolios use full-width overview/detail navigation without a
 second account navigator. Watchlist navigation reserves 250 points for names
-and counts. Classification charts retain their original arrangement above the
+and counts in wide windows. Below 810 points of panel width, put the list
+picker in the member table header. Use the same selection across window sizes.
+The `watchlist-narrow` and `watchlist-narrow-dark` scenes cover this layout.
+Classification charts retain their original arrangement above the
 full-width actual/target comparison.
 
 The [macOS redesign report](macos-workbench-redesign.md) maps the concepts to

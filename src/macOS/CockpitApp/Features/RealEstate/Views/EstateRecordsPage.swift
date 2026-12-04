@@ -217,7 +217,7 @@ struct EstateRecordsPage: View {
     })) {
       Text(L10n.text("Units")).tag(false)
       Text(L10n.text("Maintenance")).tag(true)
-    }.labelsHidden().pickerStyle(.segmented).fixedSize()
+    }.workbenchPagePicker()
     .accessibilityIdentifier("estate.unitsMode")
   }
 
@@ -230,7 +230,7 @@ struct EstateRecordsPage: View {
     })) {
       Text(L10n.text("Rent payments")).tag(false)
       Text(L10n.text("Leases")).tag(true)
-    }.labelsHidden().pickerStyle(.segmented).fixedSize()
+    }.workbenchPagePicker()
   }
 
   private var journalControl: some View {
@@ -238,7 +238,7 @@ struct EstateRecordsPage: View {
     return Picker(L10n.text("Transaction type"), selection: $showsAllJournalBookings) {
       Text(label).tag(false)
       Text(L10n.text("All bookings")).tag(true)
-    }.labelsHidden().pickerStyle(.segmented).fixedSize()
+    }.workbenchPagePicker()
       .onChange(of: showsAllJournalBookings) { _, all in
         filterKind = nil
         if !hidden { search = all ? "" : journalSearch }

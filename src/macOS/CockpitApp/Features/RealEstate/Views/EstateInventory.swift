@@ -214,8 +214,7 @@ struct EstatePropertyDetail: View {
   var body: some View {
     let report = previewsLoading ? .loading : snapshot.phase(for: key)
     VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-      Button(L10n.text("Back to holdings"), systemImage: "chevron.left", action: back)
-        .buttonStyle(.plain).foregroundStyle(WorkbenchStyle.teal)
+      WorkbenchBackButton(L10n.text("Back to holdings"), action: back)
       metrics(report)
       if let error = report.error { EstateReportError(message: error) }
       let next = nextSteps(report.value)

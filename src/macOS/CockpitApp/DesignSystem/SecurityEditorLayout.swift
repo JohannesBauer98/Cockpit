@@ -57,7 +57,7 @@ struct SecurityEditorLayout<Content: View>: View {
         Button(L10n.text("Cancel"), role: .cancel, action: cancel)
           .keyboardShortcut(.cancelAction)
         Button(L10n.text("Save"), action: submit)
-          .buttonStyle(.borderedProminent)
+          .cockpitProminentButtonStyle()
           .keyboardShortcut(.defaultAction)
           .disabled(hidesFinancialValues)
       }

@@ -1,16 +1,6 @@
 import AppContracts
 import AppInterface
 import DesignSystem
-import FeatureAccounts
-import FeatureAllocation
-import FeatureAnalysis
-import FeatureBookings
-import FeatureCurrencies
-import FeatureDashboards
-import FeatureImports
-import FeaturePayments
-import FeaturePlanning
-import FeatureSecurities
 import FeatureSettings
 import SwiftUI
 
@@ -115,20 +105,13 @@ struct PortfolioSelectionPage: View {
         Button(L10n.text("Locate File …")) { model.chooseOpenDatabase(replacing: entry) }
           .accessibilityLabel(L10n.text("Locate file for %@", entry.name))
       }
-      Menu {
+      MoreActionsMenu(L10n.text("More actions for %@", entry.name)) {
         if available {
           Button(L10n.text("Locate File …")) { model.chooseOpenDatabase(replacing: entry) }
         }
         Button(L10n.text("Remove from List")) { model.removeRecentPortfolio(entry) }
           .help(L10n.text("Removing this entry keeps the portfolio file on disk."))
-      } label: {
-        Label(L10n.text("More actions for %@", entry.name), systemImage: "ellipsis.circle")
-          .labelStyle(.iconOnly)
       }
-      .menuStyle(.borderlessButton)
-      .menuIndicator(.hidden)
-      .fixedSize()
-      .help(L10n.text("More actions for %@", entry.name))
     }
     .padding(.horizontal, WorkbenchStyle.panelInset)
     .padding(.vertical, 12)

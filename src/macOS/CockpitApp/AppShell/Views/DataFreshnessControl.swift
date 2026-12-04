@@ -1,17 +1,6 @@
 import AppContracts
 import AppInterface
 import DesignSystem
-import FeatureAccounts
-import FeatureAllocation
-import FeatureAnalysis
-import FeatureBookings
-import FeatureCurrencies
-import FeatureDashboards
-import FeatureImports
-import FeaturePayments
-import FeaturePlanning
-import FeatureSecurities
-import FeatureSettings
 import PortfolioCore
 import PortfolioMarketData
 import SwiftUI
@@ -37,6 +26,13 @@ enum DataFreshnessStatus: Equatable {
     } else {
       self = .unavailable
     }
+  }
+
+  @MainActor init(model: FeatureModel) {
+    self.init(snapshot: model.marketDataFreshness, busy: model.busy,
+      updating: model.quoteUpdating || model.exchangeRatesUpdating,
+      failed: model.marketDataActivity.quotes.failed || model.marketDataActivity.exchangeRates.failed,
+      quoteNoteCount: quoteAttentionMessages(model.quoteWarnings).count)
   }
 
   var title: String {
@@ -72,29 +68,19 @@ struct DataFreshnessControl: View {
   @ObservedObject var model: FeatureModel
   @State private var showingDetails = false
 
-  private var status: DataFreshnessStatus {
-    DataFreshnessStatus(
-      snapshot: model.marketDataFreshness, busy: model.busy,
-      updating: model.quoteUpdating || model.exchangeRatesUpdating,
-      failed: model.marketDataActivity.quotes.failed
-        || model.marketDataActivity.exchangeRates.failed,
-      quoteNoteCount: quoteAttentionMessages(model.quoteWarnings).count)
-  }
-
   var body: some View {
     TimelineView(.periodic(from: .now, by: 60)) { context in
+      let status = DataFreshnessStatus(model: model)
       Button {
         showingDetails.toggle()
       } label: {
-        Label(badgeTitle, systemImage: status.symbol)
-          .labelStyle(.titleAndIcon)
-          .font(.system(size: 11, weight: .medium))
-          .foregroundStyle(status.color)
-          .padding(.horizontal, 8).padding(.vertical, 4)
-          .background(status.color.opacity(0.07), in: Capsule())
-          .overlay(Capsule().strokeBorder(status.color.opacity(0.28), lineWidth: 0.5))
+        Label {
+          Text(badgeTitle(status))
+        } icon: {
+          Image(systemName: status.symbol).foregroundStyle(status.color)
+        }
+        .labelStyle(.titleAndIcon).font(.subheadline)
       }
-      .buttonStyle(.plain)
       .fixedSize()
       .help(L10n.text("Show data freshness and update times"))
       .accessibilityIdentifier("data-freshness-status")
@@ -105,7 +91,7 @@ struct DataFreshnessControl: View {
     }
   }
 
-  private var badgeTitle: String {
+  private func badgeTitle(_ status: DataFreshnessStatus) -> String {
     let count = quoteAttentionMessages(model.quoteWarnings).count
     return status.title + (count == 0 ? "" : " · \(count)")
   }
@@ -121,14 +107,6 @@ struct DataFreshnessDetails: View {
   @ObservedObject var model: FeatureModel
   var close: () -> Void = {}
   @State private var correctingCurrency = false
-
-  private var status: DataFreshnessStatus {
-    DataFreshnessStatus(
-      snapshot: model.marketDataFreshness, busy: model.busy,
-      updating: model.quoteUpdating || model.exchangeRatesUpdating,
-      failed: model.marketDataActivity.quotes.failed || model.marketDataActivity.exchangeRates.failed,
-      quoteNoteCount: quoteAttentionMessages(model.quoteWarnings).count)
-  }
 
   var body: some View {
     ViewThatFits(in: .vertical) {
@@ -179,6 +157,7 @@ struct DataFreshnessDetails: View {
           L10n.text("Exchange rates"), items: snapshot.exchangeRates,
           activity: model.marketDataActivity.exchangeRates)
       } else {
+        let status = DataFreshnessStatus(model: model)
         Label(status.title, systemImage: status.symbol).foregroundStyle(.secondary)
       }
       Divider()
