@@ -687,8 +687,9 @@ import SwiftUI
         }
         document.realEstate?.append(property)
       }
+      // Keep gaps for the valuation and debt actions visible in the combined report.
       if estateID == "estate-overview-incomplete" {
-        document.realEstate?.append(RealEstateProperty(name: "Property awaiting a valuation", debtFree: true))
+        document.realEstate?.append(RealEstateProperty(name: "Property with incomplete records"))
       }
       if estateID == "estate-overview-fx-history" {
         document.realEstate?.append(RealEstateProperty(name: "Foreign property", currency: "CHF", debtFree: true,

@@ -283,16 +283,29 @@ package struct EstateCombinedOverview: View {
   private func dataGaps(_ gaps: [CombinedWealth.Gap]) -> some View {
     reportPanel(L10n.text("Valuation gaps")) {
       ForEach(gaps) { gap in
+        let name = gap.name.isEmpty ? L10n.text("Portfolio") : gap.name
+        let date = WorkbenchFormat.dayLabel(gap.day)
+        let action = gapAction(gap.kind)
         HStack {
           VStack(alignment: .leading, spacing: 2) {
-            Text(gap.name.isEmpty ? L10n.text("Portfolio") : gap.name).fontWeight(.medium)
-            Text(WorkbenchFormat.dayLabel(gap.day) + " · " + gapReason(gap)).foregroundStyle(.secondary)
+            Text(name).fontWeight(.medium)
+            Text(date + " · " + gapReason(gap)).foregroundStyle(.secondary)
           }
           Spacer()
-          Button(L10n.text("Review valuation")) { openGap(gap) }
-            .accessibilityLabel(L10n.text("Review valuation for %@", gap.name.isEmpty ? L10n.text("Portfolio") : gap.name))
+          Button(action) { openGap(gap) }
+            .accessibilityLabel([action, name, gap.currencyPair, date].compactMap { $0 }.joined(separator: ", "))
         }
       }
+    }
+  }
+
+  private func gapAction(_ kind: CombinedWealth.Gap.Kind) -> String {
+    switch kind {
+    case .quote: L10n.text("Review security quote")
+    case .exchangeRate: L10n.text("Review exchange rate")
+    case .appraisal: L10n.text("Review property valuation")
+    case .balance: L10n.text("Review loan balance")
+    case .unavailable: L10n.text("Review valuation")
     }
   }
 
