@@ -1,9 +1,9 @@
 const topicLinks = document.querySelectorAll(".topics a");
 const chapters = Array.from(document.querySelectorAll(".chapter"));
 
-function showTopic(moveFocus) {
+function showTopic() {
   const selected = chapters.find(chapter => "#" + chapter.id === location.hash);
-  if (moveFocus && !selected && location.hash) return;
+  if (!selected && location.hash && chapters.some(chapter => chapter.hidden)) return;
 
   const visible = selected || chapters[0];
   for (const chapter of chapters) {
@@ -16,11 +16,20 @@ function showTopic(moveFocus) {
       link.removeAttribute("aria-current");
     }
   }
-  if (moveFocus && selected) {
-    selected.focus({ preventScroll: true });
-    selected.scrollIntoView({ block: "start" });
-  }
 }
 
-showTopic(false);
-window.addEventListener("hashchange", () => showTopic(true));
+for (const link of topicLinks) {
+  link.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.hash === location.hash) return;
+
+    const oldURL = location.href;
+    history.pushState(null, "", link.hash);
+    // pushState preserves the viewport. Notify the topic and translation links.
+    window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: location.href }));
+  });
+}
+
+showTopic();
+window.addEventListener("hashchange", showTopic);
