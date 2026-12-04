@@ -10,4 +10,4 @@ The directory follows the [workflow inventory](../../docs/contributing/workflow-
 
 ## Handoff for Sites
 
-After design approval, prepare a static distribution containing the landing page, the feature directory, their stylesheet and the local images. Give the distribution a root index page. Register the Site and set its returned project ID and static directory in `.openai/hosting.json` before deployment.
+After design approval, prepare a static distribution containing the landing page, the feature directory, their stylesheet, the topic navigation script and the local images. Give the distribution a root index page. Register the Site and set its returned project ID and static directory in `.openai/hosting.json` before deployment.
