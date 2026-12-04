@@ -221,7 +221,7 @@ private struct PhoneExportRequest: Identifiable {
     _model = StateObject(wrappedValue: model)
     previewsReportLoading = sceneID?.hasSuffix("-loading") == true
     previewsExpandedUnassignedPositions = sceneID == "allocation-classifications-unassigned"
-    previewWritePhase = ["portfolio-updating", "settings-portfolio-saving"].contains(sceneID) ? .saving : nil
+    previewWritePhase = sceneID == "portfolio-updating" || sceneID == "settings-portfolio-saving" ? .saving : nil
     previewSheet = switch sceneID {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters

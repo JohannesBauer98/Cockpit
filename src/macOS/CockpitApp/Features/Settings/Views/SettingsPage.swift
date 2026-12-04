@@ -122,7 +122,7 @@ package struct SettingsPage: View {
 
   private var portfolioSettings: some View {
     let saving = previewingSave || model.isSavingPortfolio
-    Panel {
+    return Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle("Portfolio", L10n.text("Base currency and local data"))
         ActionLine(

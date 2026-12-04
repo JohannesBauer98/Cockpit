@@ -501,8 +501,9 @@ import PortfolioPersistence
     }
   }
   package func createDatabase(_ url: URL) async {
+    guard !Task.isCancelled, !isOpeningDatabase else { return }
     let expected = DocumentStamp(self)
-    guard !Task.isCancelled, !isOpeningDatabase, confirmLeavingDatabase(),
+    guard confirmLeavingDatabase(), !Task.isCancelled, !isOpeningDatabase,
       expected == DocumentStamp(self), requireLinkedWriteFinished()
     else { return }
     #if os(macOS)
