@@ -25,8 +25,10 @@ struct PhoneSettings: View {
   let push: (PhoneRoute) -> Void
   @Binding var hidden: Bool
   @Binding var showsInactiveAssets: Bool
+  var previewingSave = false
   @State private var draft: SettingsDraft?
   @State private var expected: DocumentStamp?
+  private var saving: Bool { previewingSave || model.session.isSavingPortfolio }
 
   var body: some View {
     PhoneSection(L10n.text("General", key: "phone.settings.general")) {
@@ -62,11 +64,19 @@ struct PhoneSettings: View {
         if let draft {
           PhoneField(label: L10n.text("Base Currency"), value: Binding(get: { draft.currency },
             set: { self.draft?.currency = $0 })).padding(13)
+            .disabled(saving)
           Button(L10n.text("Save")) {
-            guard let expected, model.session.requireCurrentDocument(expected), draft.save(in: model.session) else { return }
-            self.draft = SettingsDraft(document: model.document)
-            self.expected = model.stamp
-          }.disabled(draft.currency == model.document.baseCurrency).phoneControlRow()
+            guard let expected else { return }
+            Task {
+              guard model.session.requireCurrentDocument(expected),
+                await draft.save(in: model.session, expected: expected)
+              else { return }
+              self.draft = SettingsDraft(document: model.document)
+              self.expected = model.stamp
+            }
+          }
+          .disabled(saving || draft.currency == model.document.baseCurrency)
+          .phoneControlRow()
         }
         button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
         button(L10n.text("History"), "clock.arrow.circlepath", .history)

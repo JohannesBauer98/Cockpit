@@ -1732,6 +1732,47 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testBaseCurrencySavesAndPersistsAfterRelaunch() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    let field = app.textFields["Base Currency"]
+    let save = app.buttons["Save"]
+
+    func openCurrencySettings() {
+      tap(app.buttons["phone.tab.more"], in: app)
+      tap(app.buttons["phone.section.settings"], in: app)
+      reveal(field, in: app)
+    }
+
+    func replaceCurrency(with value: String, deleting length: Int) {
+      tap(field, in: app)
+      field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: length) + value + "\n")
+    }
+
+    openCurrencySettings()
+    XCTAssertEqual(field.value as? String, "EUR")
+    replaceCurrency(with: "US", deleting: 3)
+    tap(save, in: app)
+    let validation = app.staticTexts["The currency must consist of three letters."]
+    XCTAssertTrue(validation.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertEqual(field.value as? String, "US", "The invalid input remains available for correction.")
+
+    replaceCurrency(with: " usd", deleting: 2)
+    XCTAssertNotEqual(field.value as? String, "USD", "The draft still needs to be normalized on save.")
+    tap(save, in: app)
+    let saved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "USD"), object: field)
+    XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 15), .completed, app.debugDescription)
+    XCTAssertFalse(save.isEnabled, "The saved currency can only be submitted again after an edit.")
+
+    app.terminate()
+    app.launch()
+    openCurrencySettings()
+    XCTAssertEqual(field.value as? String, "USD")
+    XCTAssertFalse(save.isEnabled)
+  }
+
+  @MainActor
   func testLanguageSettingAppliesImmediatelyAndPersists() {
     continueAfterFailure = false
     let app = launch()

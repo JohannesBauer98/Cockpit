@@ -12,6 +12,7 @@ import FeatureSettings
 import Foundation
 import PortfolioCore
 import PortfolioIO
+import PortfolioPersistence
 
 @testable import CockpitApp
 
@@ -23,6 +24,7 @@ import PortfolioIO
   var error: String?
   var status = ""
   var writes = 0
+  var backgroundWrites = 0
   init(_ document: PortfolioDocument) { self.document = document }
   func saveDocument(_ updated: PortfolioDocument, description: String, statusMessage: String?)
     -> Bool
@@ -45,11 +47,19 @@ import PortfolioIO
       return false
     }
   }
+  func saveDocumentInBackground(
+    _ updated: PortfolioDocument, description: String, statusMessage: String?, expected: DocumentStamp
+  ) async -> Bool {
+    guard expected == DocumentStamp(self) else { return false }
+    backgroundWrites += 1
+    return saveDocument(updated, description: description, statusMessage: statusMessage)
+  }
 }
 
 struct FeatureBoundarySuite: ViewCheckSuite {
   static let name = "view.feature.boundaries"
   @MainActor static func run() async throws {
+    try await checkBaseCurrencyCommit()
     let document = FeatureDocument(
       PortfolioDocument(accounts: [Account(id: "cash", name: "Cash", currency: "EUR")]))
     let bookings = BookingsStore()
@@ -76,13 +86,20 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       "The current selection deletes through the document contract")
     var settings = SettingsDraft(document: document.document)
     settings.currency = "usd"
+    let staleSettings = DocumentStamp(document)
+    let currencySaved = await settings.save(in: document, expected: staleSettings)
     try require(
-      settings.save(in: document) && document.document.baseCurrency == "USD",
-      "The settings draft preserves existing currency normalization")
+      currencySaved && document.document.baseCurrency == "USD" && document.backgroundWrites == 1,
+      "The settings draft normalizes currency and hands the change to the background writer")
     let writes = document.writes
+    settings.currency = "GBP"
+    let staleCurrencySaved = await settings.save(in: document, expected: staleSettings)
+    try require(!staleCurrencySaved && document.writes == writes,
+      "A stale settings draft cannot overwrite a committed currency")
     settings.currency = "invalid"
+    let invalidCurrencySaved = await settings.save(in: document, expected: DocumentStamp(document))
     try require(
-      !settings.save(in: document) && document.writes == writes
+      !invalidCurrencySaved && document.writes == writes
         && document.document.baseCurrency == "USD",
       "An invalid settings draft leaves the document unchanged")
     let planning = PlanningStore()
@@ -121,7 +138,7 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       "Owned report settings forward observation to the compatibility interface")
     withExtendedLifetime(subscription) {}
     let database = directory.appendingPathComponent("document.sqlite")
-    model.createDatabase(database)
+    await model.createDatabase(database)
     let saved = PortfolioDocument(accounts: [
       Account(id: "original", name: "Original", currency: "EUR")
     ])
@@ -173,4 +190,35 @@ struct FeatureBoundarySuite: ViewCheckSuite {
       captured == target,
       "File panels receive a captured backup operation without exposing the store")
   }
+}
+
+@MainActor private func checkBaseCurrencyCommit() async throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-currency-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let store = try PortfolioStore.createNew(folder.appendingPathComponent("portfolio.sqlite"))
+  let model = AppModel(store: store)
+  var draft = SettingsDraft(document: model.document)
+  draft.currency = "usd"
+  let expected = DocumentStamp(model)
+  let initialCurrency = model.document.baseCurrency
+  var savingStates: [Bool] = []
+  var displayedDuringSave: String?
+  let observation = model.documentSession.$isSavingPortfolio.sink { saving in
+    savingStates.append(saving)
+    if saving { displayedDuringSave = model.document.baseCurrency }
+  }
+
+  let accepted = await draft.save(in: model, expected: expected)
+  observation.cancel()
+  let committed = try store.snapshot()
+  try require(accepted && savingStates == [false, true, false] && displayedDuringSave == initialCurrency,
+    "The settings save reports progress while the session still displays the previous currency")
+  try require(model.document.baseCurrency == "USD" && committed.document.baseCurrency == "USD"
+    && committed.info.revision == expected.revision + 1 && model.history.count == 1,
+    "The session publishes the currency from the committed SQLite revision and records one history entry")
+
+  await model.moveHistoryInBackground(redo: false)
+  let restored = try store.snapshot()
+  try require(model.document.baseCurrency == initialCurrency && restored.document.baseCurrency == initialCurrency,
+    "Undo restores the original currency in the session and database")
 }

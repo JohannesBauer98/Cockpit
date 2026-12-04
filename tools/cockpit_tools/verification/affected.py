@@ -175,6 +175,8 @@ PHONE_RULES = (
      ('testPPIDSignInSignOutAndCancel', 'testProviderKeyCanBeStoredAndRemoved')),
     ((f'{PHONE_FEATURE}/Settings/Phone*Quote*.swift', f'{PHONE_FEATURE}/Settings/PhoneMarketData.swift',
       f'{SHARED_APP}/FeatureState/MarketData/**', f'{PORTFOLIO}/PortfolioMarketData/**'), PHONE_MARKET),
+    ((f'{PHONE_FEATURE}/Settings/PhoneSettings.swift', f'{SHARED_APP}/AppPresentation/Settings/SettingsDraft.swift'),
+     ('testBaseCurrencySavesAndPersistsAfterRelaunch',)),
     ((f'{PHONE_FEATURE}/Settings/**', f'{SHARED_APP}/AppContracts/AppLanguage.swift'),
      ('testLanguageSettingAppliesImmediatelyAndPersists', 'testInactiveSecurityVisibilityFollowsSettings',
       'testProviderKeyCanBeStoredAndRemoved', 'testGermanPrivacy')),

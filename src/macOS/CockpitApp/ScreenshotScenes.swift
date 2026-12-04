@@ -222,6 +222,7 @@ import SwiftUI
     })
     scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
     scenes.append(Scene(id: "settings-language", section: .settings))
+    scenes.append(Scene(id: "settings-portfolio-saving", section: .settings))
     scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow",
       "payments-matrix-short", "payments-matrix-loading"].map {
       Scene(id: $0, section: .payments)
@@ -875,7 +876,7 @@ import SwiftUI
         screenshotConversionDate: scene.id.hasPrefix("currency-converter")
           ? WorkbenchFormat.day("2026-11-13") : nil,
         screenshotSecuritiesHoldings: scene.id == "securities-holdings-loading",
-        previewWritePhase: scene.id == "portfolio-updating" ? .saving : nil,
+        previewWritePhase: ["portfolio-updating", "settings-portfolio-saving"].contains(scene.id) ? .saving : nil,
         screenshotEstateSection: estateSection,
         initialWorkspace: estateID.hasPrefix("estate-overview") ? .combined : estateSection == nil ? .portfolio : .realEstate,
         screenshotEstateObjectID: estateObjectID,

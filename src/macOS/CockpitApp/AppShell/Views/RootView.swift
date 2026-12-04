@@ -616,7 +616,8 @@ struct RootView: View {
   }
 
   private var settingsPage: some View {
-    SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets, customizeSidebar: beginSidebarCustomization)
+    SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets,
+      previewingSave: previewWritePhase != nil, customizeSidebar: beginSidebarCustomization)
   }
 
   private func openSecurity(_ id: String) {

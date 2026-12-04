@@ -221,7 +221,7 @@ private struct PhoneExportRequest: Identifiable {
     _model = StateObject(wrappedValue: model)
     previewsReportLoading = sceneID?.hasSuffix("-loading") == true
     previewsExpandedUnassignedPositions = sceneID == "allocation-classifications-unassigned"
-    previewWritePhase = sceneID == "portfolio-updating" ? .saving : nil
+    previewWritePhase = sceneID == "portfolio-updating" || sceneID == "settings-portfolio-saving" ? .saving : nil
     previewSheet = switch sceneID {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters
@@ -683,7 +683,9 @@ private struct PhoneExportRequest: Identifiable {
     case .section(.transfer):
       PhoneTransfer(exportedFilename: exportedFilename, choose: { beginImport($0) },
         restore: { choose(.backup, restoreCurrent: true) }, export: export)
-    case .section(.settings): PhoneSettings(push: push, hidden: $hidesFinancialValues, showsInactiveAssets: $showsInactiveAssets)
+    case .section(.settings):
+      PhoneSettings(push: push, hidden: $hidesFinancialValues,
+        showsInactiveAssets: $showsInactiveAssets, previewingSave: previewWritePhase != nil)
     case .section(.dashboards): PhoneDashboards(selectedID: $selectedDashboard, push: push)
     case .section(.performance): PhonePerformance(selection: $selectedPerformanceProfile, push: push)
     case .currencyConverter(let date):
