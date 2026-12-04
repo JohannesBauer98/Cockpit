@@ -293,3 +293,34 @@ dd { margin-block: .3rem 1.2rem; }
 .hero-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 .project { border-top: 1px solid var(--line); }
 .project p { max-width: 46ch; }
+
+.downloads { max-width: 62rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
+.downloads h1 { font-size: clamp(2.4rem, 5vw, 4rem); hyphens: auto; }
+.downloads h2 { font-size: clamp(1.45rem, 2.8vw, 2.2rem); }
+.download-release, .store-option {
+  display: flex; align-items: flex-start; gap: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line); border-radius: 1.4rem; background: var(--panel);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+.download-release { background: linear-gradient(125deg, var(--wash), var(--panel) 70%); }
+.download-release p { max-width: 58ch; }
+.download-release .hero-actions { margin-top: 1.2rem; }
+.store-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.store-option .platform { font-size: .9rem; }
+.store-option p:last-child { color: var(--muted); margin: .6rem 0 0; }
+.device-icon {
+  position: relative; flex: none; width: 3rem; height: 3rem;
+  display: grid; place-items: center; color: var(--accent); background: var(--wash); border-radius: .8rem;
+}
+.device-icon::before { content: ""; border: 2px solid currentColor; }
+.device-icon.phone::before { width: .8rem; height: 1.4rem; border-radius: .25rem; }
+.device-icon.mac::before { width: 1.5rem; height: 1rem; border-radius: .2rem; }
+.device-icon.mac::after { content: ""; width: .85rem; border-bottom: 2px solid currentColor; position: absolute; bottom: .7rem; }
+@media (max-width: 40rem) {
+  .masthead nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .masthead .brand { grid-column: span 2; }
+  .masthead .language-picker { grid-column: 3; }
+  .masthead nav > a:not(.brand) { justify-self: stretch; justify-content: center; padding-inline: .2rem; }
+  .store-options { grid-template-columns: minmax(0, 1fr); }
+  .download-release { flex-direction: column; }
+}
