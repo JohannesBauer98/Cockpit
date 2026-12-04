@@ -120,6 +120,7 @@ figcaption { margin-top: .75rem; text-align: center; font-size: .9rem; color: va
 dt { color: var(--ink); font-size: 1.1rem; font-weight: 650; }
 dd { margin-block: .3rem 1.2rem; }
 .footer { border-top: 1px solid var(--line); padding-block: 1rem; }
+.catalog + .footer { justify-content: flex-end; }
 @media (max-width: 48rem) {
   .hero-copy, .story, .files { grid-template-columns: minmax(0, 1fr); gap: 1.7rem; }
   .hero { padding-block: 3rem; }
