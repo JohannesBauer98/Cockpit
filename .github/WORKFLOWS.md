@@ -1,7 +1,8 @@
 # Continuous integration and releases
 
-The [macOS release workflow](workflows/macOS.yml) builds a release when the
-repository owner pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
+The [macOS release workflow](workflows/macOS.yml) builds a release when
+`JohannesBauer98` pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
+Only that account can start or rerun release and App Store Connect upload jobs.
 Pull requests and branch pushes do not start Actions jobs. Local tests,
 builds, verification, and [visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
 are manual operations. Run `python3 tools/dev.py verify` when you choose to
@@ -15,7 +16,7 @@ checks run in a separate [manual workflow](#run-the-iphone-checks-on-demand).
 
 ## Start a release
 
-As repository owner, push an unused version tag on a commit from `main`
+As `JohannesBauer98`, push an unused version tag on a commit from `main`
 that includes the release workflow. For example, from the repository root:
 
 ```sh
@@ -55,12 +56,11 @@ and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob
 
 ### Set up Apple and GitHub once
 
-1. Use an active Apple Developer Program membership and accept the current
-   agreements. Register `de.cockpit-portfolio.ios` for iOS and
-   `de.cockpit-portfolio.mac` for macOS as explicit App IDs under that team in
-   **Certificates, Identifiers & Profiles**. Create a separate App Store Connect
-   app record for each platform and select its corresponding bundle ID.
-   [Add an app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
+1. Use the existing **Cockpit Portfolio** app record in App Store Connect with
+   bundle ID `de.johannes.cockpit.ios`. Both Xcode projects use that explicit
+   App ID. The record has iOS and macOS platform versions. Select the matching
+   platform when managing builds, TestFlight, or App Review.
+   [Add platforms](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-platforms/)
 2. In App Store Connect, open **Users and Access → Integrations → App Store
    Connect API → Team Keys**. Have the Account Holder request API access if
    needed. Create a dedicated team API key with the **Admin** role for automatic
@@ -120,8 +120,8 @@ version for new uploads, create a higher version tag.
 
 ### Distribute the processed build
 
-1. **Internal TestFlight.** In App Store Connect, open the app record for the
-   uploaded platform, select **TestFlight**, and answer any export compliance
+1. **Internal TestFlight.** In App Store Connect, open **Cockpit Portfolio →
+   TestFlight**, select the uploaded platform, and answer any export compliance
    questions for the build.
    Create an internal group, add the App Store Connect users who will test,
    and add the processed build to that group. When creating the group, you can
@@ -152,9 +152,10 @@ Connect** distribution in Xcode Organizer.
 
 ## Run the iPhone checks on demand
 
-The [manual iPhone workflow](workflows/iOS-iPhone.yml) runs only when the
-repository owner starts it. It is not part of the release gate, signs nothing
-and produces no installable artifact. Choose:
+The [manual iPhone workflow](workflows/iOS-iPhone.yml) runs from `main` on the
+registered Mac when `JohannesBauer98` starts it. It runs simulator checks and
+unsigned device builds independently of the release gate. Choose the inputs
+below.
 
 - `ref`: the branch, tag or commit to check. A `vMAJOR.MINOR.PATCH` tag also
   sets the device app version.
@@ -163,23 +164,22 @@ and produces no installable artifact. Choose:
 - `configuration`: `Release` (default) or `Debug` for the device build.
 
 ```sh
-gh workflow run iOS-iPhone.yml -f ref=v0.5.0
-gh workflow run iOS-iPhone.yml -f ref=main -f checks=simulator
+gh workflow run iOS-iPhone.yml --ref main -f ref=v0.5.0
+gh workflow run iOS-iPhone.yml --ref main -f ref=main -f checks=simulator
 ```
 
-To retry a failed release, re-run the original tag workflow in GitHub
-Actions. A re-run uses the workflow from the tagged commit. If that workflow
-predates the runner switch, use the manual workflow on `main` to build the
-existing tag with the current runner selection.
+To retry a failed release as `JohannesBauer98`, re-run the original tag
+workflow in GitHub Actions. A re-run uses the workflow from the tagged
+commit. For a release that predates the GitHub-hosted runner policy, push an
+unused version tag on a commit that includes the updated workflow.
 
 ## Build an existing tag
 
 On GitHub, open **Actions → Manual macOS build for an existing tag → Run workflow**,
 keep the branch set to `main`, and enter an existing version tag such as
-`v0.5.4`. Only the repository owner can start the build. It uses the selected
-runner and uploads the DMG and source ZIP as a single Actions artifact.
-To publish the result, download and extract the artifact, then create a release
-for the existing tag and attach both files in GitHub Releases.
+`v0.5.4`. `JohannesBauer98` can start the build on the registered Mac. It
+uploads the DMG and source ZIP as a single Actions artifact for inspection.
+Use the [tag workflow](#start-a-release) for publication.
 
 ## Package a local release candidate
 
@@ -207,24 +207,28 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 ## CI runners
 
-Set the repository variable `COCKPIT_RUNNER` under **Settings → Secrets and
-variables → Actions → Variables** before starting a run.
-
-| Value | Runner |
+| Workflow | Runner |
 | --- | --- |
-| `github-hosted` (default) | `macos-26` for macOS and iPhone builds and checks. `ubuntu-24.04` for tag authorization, planning, tooling, the release gate and publication. |
-| `self-hosted` | The registered Apple Silicon Mac for the GitHub Release and manual check workflows. |
+| Version-tag release | GitHub-hosted `macos-26` for macOS checks and the DMG, and `ubuntu-24.04` for authorization, planning, tooling, the release gate and publication. |
+| App Store Connect upload | GitHub-hosted `macos-26` for signing and upload and `ubuntu-24.04` for source authorization. |
+| Manual macOS and iPhone builds | The registered Apple Silicon Mac. |
 
-The App Store Connect workflow always uses GitHub-hosted runners for tag
-authorization, signing and upload.
-
-For `self-hosted`, [register an Apple Silicon Mac as a repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
+For manual builds, [register an Apple Silicon Mac as a repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
 with the custom label `cockpit-macos-release` and the default labels
 `self-hosted`, `macOS`, and `ARM64`. Use the macOS developer tools described in
 the [development guide](../docs/contributing/development.md). Make `python3`,
 `gh`, and `jq` available on the runner's `PATH`. The iPhone jobs also require
 full Xcode with the iOS SDK and an installed iOS Simulator runtime for the
 simulator suite. Keep the runner online for the duration of the run.
+
+Before making the repository public, use **Settings → Actions → General** to
+require approval for all external contributors' fork workflows. Review any
+proposed workflow before approving it, and select trusted source refs for
+manual builds. GitHub recommends keeping personal self-hosted runners attached
+to private repositories. A private repository for manual builds provides that
+isolation when the source repository becomes public.
+[GitHub runner security guidance](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access)
+· [Fork workflow approvals](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-required-approval-for-workflows-from-public-forks)
 
 Workflows check out the sources without restoring build caches.
 The manual iPhone simulator job builds once, runs the full suite across two

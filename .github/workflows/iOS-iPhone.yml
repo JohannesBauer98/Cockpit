@@ -28,8 +28,11 @@ permissions:
 jobs:
   simulator:
     name: iPhone Simulator · Full UI suite
-    if: github.actor == github.repository_owner && inputs.checks != 'device'
-    runs-on: &iphone-runner ${{ fromJSON(vars.COCKPIT_RUNNER == 'self-hosted' && '["self-hosted", "macOS", "ARM64", "cockpit-macos-release"]' || '"macos-26"') }}
+    if: >-
+      github.repository == 'JohannesBauer98/Cockpit' && github.ref == 'refs/heads/main' &&
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      inputs.checks != 'device'
+    runs-on: &iphone-runner [self-hosted, macOS, ARM64, cockpit-macos-release]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -53,7 +56,10 @@ jobs:
 
   device:
     name: iPhone Device · Unsigned ${{ inputs.configuration }}
-    if: github.actor == github.repository_owner && inputs.checks != 'simulator'
+    if: >-
+      github.repository == 'JohannesBauer98/Cockpit' && github.ref == 'refs/heads/main' &&
+      github.actor == 'JohannesBauer98' && github.triggering_actor == 'JohannesBauer98' &&
+      inputs.checks != 'simulator'
     runs-on: *iphone-runner
     timeout-minutes: 45
     steps:
