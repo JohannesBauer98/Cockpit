@@ -1,6 +1,7 @@
 import AppContracts
 import AppInterface
 import AppKit
+import AppSession
 import Combine
 import DesignSystem
 import Foundation
@@ -98,11 +99,15 @@ import UniformTypeIdentifiers
   func chooseNewDatabase() {
     guard model?.isOpeningDatabase != true else { return }
     let identity = documentIdentity
+    let directory = dataDirectory.appendingPathComponent("Portfolios", isDirectory: true)
+    if DocumentSession.usesAppSandbox {
+      chooseNewSandboxedDatabase(in: directory, identity: identity)
+      return
+    }
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
     panel.nameFieldStringValue = L10n.text("My Portfolio.sqlite")
     panel.message = L10n.text("Choose a location for a new Cockpit database")
-    let directory = dataDirectory.appendingPathComponent("Portfolios", isDirectory: true)
     do {
       try FileManager.default.createDirectory(
         at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -114,6 +119,24 @@ import UniformTypeIdentifiers
     if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
       createDatabase(url)
     }
+  }
+  private func chooseNewSandboxedDatabase(in directory: URL, identity: UUID) {
+    let alert = NSAlert()
+    alert.messageText = L10n.text("New Portfolio File …")
+    let nameField = NSTextField(string: L10n.text("My Portfolio"))
+    nameField.frame.size.width = 280
+    nameField.setAccessibilityLabel(L10n.text("Portfolio name"))
+    alert.accessoryView = nameField
+    alert.window.initialFirstResponder = nameField
+    alert.addButton(withTitle: L10n.text("Create"))
+    alert.addButton(withTitle: L10n.text("Cancel"))
+    guard alert.runModal() == .alertFirstButtonReturn, identity == documentIdentity else { return }
+    do {
+      let name = try WorkbenchFormat.validatedName(nameField.stringValue, label: L10n.text("Portfolio name"))
+      let fileName = name.replacingOccurrences(of: "/", with: "∕")
+      let url = directory.appendingPathComponent(fileName).appendingPathExtension("sqlite")
+      createDatabase(url)
+    } catch { self.error = error.localizedDescription }
   }
   func chooseImport() {
     guard databaseReady else {
