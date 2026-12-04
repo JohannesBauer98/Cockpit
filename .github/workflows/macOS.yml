@@ -1,4 +1,5 @@
-name: Native macOS release
+name: Cockpit release
+run-name: Cockpit release ${{ github.ref_name }}
 
 on:
   push:
@@ -159,15 +160,13 @@ jobs:
 
   app-store-connect:
     needs: [release-source, native-result]
-    if: >-
-      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      vars.COCKPIT_APP_STORE_UPLOAD == 'true'
+    if: *maintainer
     uses: ./.github/workflows/app-store-connect.yml
     with:
       tag: ${{ needs.release-source.outputs.tag }}
 
   release:
-    needs: [release-source, native-result]
+    needs: [release-source, native-result, app-store-connect]
     if: *maintainer
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -178,7 +177,7 @@ jobs:
         with:
           name: cockpit-release
           path: ${{ runner.temp }}/cockpit-release
-      - name: Publish the GitHub Release
+      - name: Stage the GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -186,6 +185,7 @@ jobs:
           RELEASE_DIR: ${{ runner.temp }}/cockpit-release
           RELEASE_TAG: ${{ needs.release-source.outputs.tag }}
           RELEASE_TAG_OBJECT: ${{ needs.release-source.outputs.tag-object }}
+          RELEASE_COMMIT: ${{ needs.release-source.outputs.commit }}
         run: |
           tag="$RELEASE_TAG"
           current_tag_object=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)
@@ -197,17 +197,26 @@ jobs:
           for file in "${files[@]}"; do
             test -s "$file"
           done
-          if release=$(gh release view "$tag" --json assets,isDraft); then
+          marker="<!-- cockpit-release-tag-object: $RELEASE_TAG_OBJECT -->"
+          if release=$(gh release view "$tag" --json assets,body,isDraft); then
+            if ! jq -e --arg marker "$marker" '(.body // "") | gsub("\r"; "") | split("\n") | index($marker)' <<< "$release" >/dev/null; then
+              echo '::error::A release for this tag already exists without the matching tag provenance.'
+              exit 1
+            fi
             for file in "${files[@]}"; do
-              if ! jq -e --arg name "${file##*/}" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
-                gh release upload "$tag" "$file"
+              if ! jq -e --arg name "${file##*/}" 'any(.assets[]; .name == $name and .state == "uploaded" and .size > 0)' <<< "$release" >/dev/null; then
+                if ! jq -e '.isDraft' <<< "$release" >/dev/null; then
+                  echo "::error::The published release is missing a valid ${file##*/}."
+                  exit 1
+                fi
+                gh release upload "$tag" "$file" --clobber
               fi
             done
-            if jq -e '.isDraft' <<< "$release" >/dev/null; then
-              gh release edit "$tag" --draft=false
-            fi
           else
-            gh release create "$tag" "${files[@]}" --verify-tag --generate-notes \
+            release_notes=$(printf '%s\n\n%s\n' \
+              'Test build for Apple Silicon on macOS 14 or later. The app uses an ad hoc signature. macOS may block the first launch after download.' \
+              "$marker")
+            gh release create "$tag" "${files[@]}" --verify-tag --target "$RELEASE_COMMIT" --draft --generate-notes \
               --title "Cockpit Portfolio ${tag#v}" \
-              --notes 'Test build for Apple Silicon on macOS 14 or later. The app uses an ad hoc signature. macOS may block the first launch after download.'
+              --notes "$release_notes"
           fi

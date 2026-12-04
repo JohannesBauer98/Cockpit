@@ -304,6 +304,13 @@ dd { margin-block: .3rem 1.2rem; }
 .store-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
 .store-option .platform { font-size: .9rem; }
 .store-option p:last-child { color: var(--muted); margin: .6rem 0 0; }
+.release-history { margin-top: clamp(2.5rem, 6vw, 4rem); scroll-margin-top: 6rem; }
+.release-history > ol { padding: 0; margin: 1.25rem 0; list-style: none; }
+.release-history > ol > li { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+.release-history h3 { display: inline-block; margin: 0 1rem .5rem 0; }
+.release-history time { color: var(--muted); }
+.release-history p, .release-history ul { margin: 0 0 .65rem; }
+.release-history ul { padding-inline-start: 1.4rem; }
 .device-icon {
   position: relative; flex: none; width: 3rem; height: 3rem;
   display: grid; place-items: center; color: var(--accent); background: var(--wash); border-radius: .8rem;

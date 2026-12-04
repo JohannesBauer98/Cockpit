@@ -20,4 +20,6 @@ The home pages show the Mac and iPhone portfolio overviews for 6 November 2026. 
 
 ## Downloads
 
-Both download pages link directly to the versioned macOS DMG. Update the version and URL together when adopting a new GitHub release. The repository currently requires access. The iPhone and Mac archives share App Store ID 6842915058. Replace each pending store status with its product link once the corresponding platform is publicly available.
+Both download pages read the public Cockpit GitHub release feed and select the highest stable version with an uploaded, nonempty, version-matching Apple Silicon DMG. The history shows the five most recent eligible versions and links to their full GitHub release notes. The public release feed excludes draft releases. If GitHub is unavailable or JavaScript is disabled, both pages show the verified DMG and release notes embedded in the HTML. Refresh that fallback and add bilingual highlights when updating the download pages for a new release.
+
+The iPhone and Mac builds share App Store ID 6842915058. The Store cards use the newest release that [the publication workflow](../../.github/workflows/release-publication.yml) has marked available on both platforms. Publishing that release updates the version, DMG link, release history, and Store cards on both download pages. The release metadata is loaded on page visits, so routine releases use the existing website deployment.

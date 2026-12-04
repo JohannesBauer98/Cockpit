@@ -1,11 +1,12 @@
 # Continuous integration and releases
 
-The [macOS release workflow](workflows/macOS.yml) builds a release when
-`JohannesBauer98` pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`.
-Every build, upload, and publish job checks the original GitHub actor and
-the account that started the current attempt. The workflows authorize only
-`JohannesBauer98` in this repository. Manual dispatches use the workflow
-from `main`.
+The [Cockpit release workflow](workflows/macOS.yml) builds the iPhone app,
+the Mac App Store app, and the direct macOS download when `JohannesBauer98`
+pushes a new `vMAJOR.MINOR.PATCH` tag for a commit on `main`. Build and
+upload jobs check the original GitHub actor and the account that started the
+current attempt. The [publication workflow](workflows/release-publication.yml)
+runs on `main` to publish completed releases. The repository owner can also
+dispatch it for an existing tag.
 Pull requests and branch pushes do not start Actions jobs. Local tests,
 builds, verification, and [visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
 are manual operations. Run `python3 tools/dev.py verify` when you choose to
@@ -20,12 +21,12 @@ checks run in a separate [manual workflow](#run-the-iphone-checks-on-demand).
 ## Start a release
 
 As `JohannesBauer98`, push an unused version tag on a commit from `main`
-that includes the release workflow. For example, from the repository root:
+that includes the release workflows.
 
 ```sh
 git fetch origin main
-git tag -a v0.5.7 origin/main -m "Cockpit Portfolio 0.5.7"
-git push origin refs/tags/v0.5.7
+git tag -a v0.5.8 origin/main -m "Cockpit Portfolio 0.5.8"
+git push origin refs/tags/v0.5.8
 ```
 
 ```mermaid
@@ -35,15 +36,20 @@ flowchart TD
     Auth --> Plan["Planning and tooling<br/>Full verification"]
     Plan --> Mac["macOS checks<br/>Optimized checks, DMG and source ZIP"]
     Mac --> Gate["Release gate: native"]
-    Gate -->|Success| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
-    Gate -->|If enabled| Store["App Store Connect<br/>Sign and upload the iPhone and Mac builds"]
+    Gate --> Store["App Store Connect<br/>Upload both builds and prepare Store versions"]
+    Store --> Review["Apple review and Store publication"]
+    Store --> Draft["GitHub Release draft<br/>Mac DMG and source ZIP"]
+    Draft --> Finalize["Publication workflow publishes the verified GitHub draft"]
+    Review --> Finalize
+    Finalize --> Website["Download page picks up the published DMG"]
 ```
 
-The tag sets the app version. After all checks pass, CI publishes
-`Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to
-GitHub Releases. If store uploads are enabled, the same tag starts both
-uploads after the native release gate. The GitHub Release can publish even
-if a store upload fails. For iPhone test coverage, run
+The tag sets the app version. CI packages
+`Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip`.
+After the native release gate, CI uploads both Store builds and prepares
+their App Store versions, then stages the DMG and ZIP in a GitHub Release
+draft. The website shows the last published DMG during App Review. For
+iPhone test coverage, run
 `python3 tools/dev.py verify --platform iphone` locally or start the manual
 workflow below.
 
@@ -75,8 +81,8 @@ and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob
    `app-store-connect`. Under **Deployment branches and tags**, allow the
    branch `main` and tags matching `v*.*.*`. Store the three Apple secrets
    only in this environment. Remove any copies from repository Actions
-   secrets once the environment contains the values. If environment secrets
-   are unavailable, leave automated Store uploads disabled.
+   secrets once the environment contains the values. Configure the
+   environment before pushing the next release tag.
    [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 4. Under **Settings → Secrets and variables → Actions → Variables**, add the
    repository variable `APPLE_DEVELOPMENT_TEAM`. Use the 10-character Team ID
@@ -108,10 +114,11 @@ You can also start the workflow from the repository root.
 gh workflow run app-store-connect.yml --ref main -f version=0.5.7 -f platform=both
 ```
 
-To enable future automatic uploads, set the repository Actions variable
-`COCKPIT_APP_STORE_UPLOAD` to `true`. A subsequent [new release tag](#start-a-release)
-on `main` starts both uploads after the native checks pass. Use the manual
-workflow for tags created before this setting was enabled.
+Manual dispatches default to `upload` for TestFlight builds. Select
+`upload-and-prepare-version` for both operations, `prepare-version` to
+create missing version records with manual publication, or
+`inspect-version` to read the current Store status. Use `prepare-version`
+after a successful upload to resume without rebuilding.
 
 The tag or manual version input supplies the marketing version. Each attempt
 assigns a UTC time-based build number and uploads are queued per platform,
@@ -152,6 +159,35 @@ For a local archive, open `src/iOS/CockpitPhone.xcodeproj` or
 destination, and set the version and build in its `.xcconfig`. Choose a build
 number higher than the last uploaded build for that platform. Use **App Store
 Connect** distribution in Xcode Organizer.
+
+### Monitor publication
+
+After Apple approves the selected builds, release both platform versions from
+App Store Connect. The publication workflow checks their Store states twice
+an hour. Once both are available, it verifies the draft's tag and its two
+release assets, publishes it, and records the publication in the run summary.
+Published release metadata updates the download version, DMG, version
+history, and Store links on both website languages.
+
+```sh
+gh run list --workflow macOS.yml --branch v0.5.8
+gh release view v0.5.8 --json isDraft,assets,url
+gh run list --workflow release-publication.yml
+```
+
+Use `inspect-version` for a read-only Store status check. To check for
+availability immediately and publish the draft if both Store versions are
+available, dispatch the publication workflow for the tag.
+
+```sh
+gh workflow run app-store-connect.yml --ref main -f tag=v0.5.8 -f platform=both -f operation=inspect-version
+gh workflow run release-publication.yml --ref main -f tag=v0.5.8
+```
+
+Open the [German and English download pages](../src/website/README.md#downloads)
+and verify the displayed version, DMG URL, and Store links. Publish a new
+website build when changing the embedded fallback release or bilingual
+highlights.
 
 ## Run the iPhone checks on demand
 
