@@ -1,13 +1,15 @@
-# Cockpit website design draft
+# Cockpit website
 
-Open the [German landing page](de/entwurf.html) or the [feature directory](de/funktionen.html) directly in a browser. The landing page follows three portfolio workflows. The directory describes each feature by platform and links directly to individual topics.
+Open the [home page](out/index.html) or the [feature directory](out/funktionen.html) locally. The German site uses plain HTML, CSS and JavaScript. All screenshots, styles and navigation assets are included in [out](out/). Edit the files there directly.
 
-## App screenshots
+## Deployment
 
-The files in `images/` are copies of the public app captures and icon from [the repository image library](../../docs/images/). The macOS screenshots show native Cockpit views. The iOS screenshots show the native iPhone app in the simulator. Both use synthetic portfolio data. Each screenshot caption identifies the platform and view, and each image opens at its original resolution. See the [capture notes](../../docs/contributing/screenshots.md) for the documented scenes.
+For OpenAI Sites, use `src/website` as the project root. The [hosting manifest](.openai/hosting.json) binds it to the registered Cockpit Site and declares `out` as the static directory. The publishable files are already in place. No install or build command is required. To deploy from Codex, request publication of this directory to its registered Site.
 
-The directory follows the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
+For other static hosts, publish the contents of `out/` with `index.html` at the site root. Navigation and assets use relative paths, including when hosting under a subdirectory.
 
-## Handoff for Sites
+## Content and screenshots
 
-After design approval, prepare a static distribution containing the landing page, the feature directory, their stylesheet, the topic navigation script and the local images. Give the distribution a root index page. Register the Site and set its returned project ID and static directory in `.openai/hosting.json` before deployment.
+The feature descriptions follow the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
+
+The [website images](out/images/) come from [Cockpit’s public image library](../../docs/images/). The macOS screenshots show native Cockpit views. The iOS screenshots show the iPhone app in the simulator. Both use synthetic portfolio data. See the [capture notes](../../docs/contributing/screenshots.md) for the documented scenes.
