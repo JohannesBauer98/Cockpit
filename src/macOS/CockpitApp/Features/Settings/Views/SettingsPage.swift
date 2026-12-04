@@ -10,10 +10,11 @@ package struct SettingsPage: View {
   @ObservedObject package var model: FeatureModel
   @Binding package var showsInactiveAssets: Bool
   let customizeSidebar: () -> Void
+  private let previewingSave: Bool
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var draft: SettingsDraft
   @State private var undo = false
-  @State private var category = Category.general
+  @State private var category: Category
 
   private enum Category: CaseIterable, Hashable, Identifiable {
     case general, portfolio, providers, history
@@ -30,12 +31,15 @@ package struct SettingsPage: View {
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
   package init(
-    model: FeatureModel, showsInactiveAssets: Binding<Bool>, customizeSidebar: @escaping () -> Void
+    model: FeatureModel, showsInactiveAssets: Binding<Bool>, previewingSave: Bool = false,
+    customizeSidebar: @escaping () -> Void
   ) {
     self.customizeSidebar = customizeSidebar
+    self.previewingSave = previewingSave
     self.model = model
     _showsInactiveAssets = showsInactiveAssets
     _draft = State(initialValue: SettingsDraft(document: model.document))
+    _category = State(initialValue: previewingSave ? .portfolio : .general)
   }
 
   package var body: some View {
@@ -117,6 +121,7 @@ package struct SettingsPage: View {
   }
 
   private var portfolioSettings: some View {
+    let saving = previewingSave || model.isSavingPortfolio
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle("Portfolio", L10n.text("Base currency and local data"))
@@ -126,8 +131,9 @@ package struct SettingsPage: View {
         ) {
           TextField(L10n.text("Base Currency"), text: $draft.currency).labelsHidden().frame(
             width: 62)
+            .disabled(saving)
           Button(L10n.text("Save"), action: saveCurrency).disabled(
-            draft.currency.uppercased() == model.document.baseCurrency)
+            saving || draft.currency.uppercased() == model.document.baseCurrency)
         }
         if let url = model.activeDatabaseURL {
           Divider()
@@ -298,6 +304,10 @@ package struct SettingsPage: View {
   }
 
   private func saveCurrency() {
-    draft.save(in: model)
+    let submitted = draft, expected = DocumentStamp(model)
+    Task {
+      guard model.requireCurrentDocument(expected) else { return }
+      await submitted.save(in: model, expected: expected)
+    }
   }
 }

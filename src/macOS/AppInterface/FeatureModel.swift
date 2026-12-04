@@ -263,8 +263,8 @@ import PortfolioPersistence
   }
   package var handleChooseNewDatabase: (() -> Void)?
   package func chooseNewDatabase() { handleChooseNewDatabase?() }
-  package var handleCreateDatabase: ((URL) -> Void)?
-  package func createDatabase(_ url: URL) { handleCreateDatabase?(url) }
+  package var handleCreateDatabase: ((URL) async -> Void)?
+  package func createDatabase(_ url: URL) async { await handleCreateDatabase?(url) }
   package var handleReload: (() -> Bool)?
   @discardableResult package func reload() -> Bool { handleReload?() ?? false }
   package var handleRefresh: (() -> Void)?

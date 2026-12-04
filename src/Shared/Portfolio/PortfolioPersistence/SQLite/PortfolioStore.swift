@@ -56,7 +56,7 @@ public final class PortfolioStore {
   private var db: OpaquePointer?
   // A hash-checked cache avoids reconstructing the physical tip on every save.
   // RowStorage verifies it against SQLite inside the write transaction.
-  private var cachedRowState: (reference: Data, document: PortfolioDocument)?
+  private var cachedRowState: RowStorage.State?
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
   public let url: URL
   package private(set) var location: PortfolioStoreLocation?
@@ -214,8 +214,9 @@ public final class PortfolioStore {
   }
 
   private func storeRows(_ document: PortfolioDocument, reference: Data) throws {
-    try RowStorage(db: db).store(document, reference: reference, cached: cachedRowState)
-    cachedRowState = (reference, document)
+    if let saved = try RowStorage(db: db).store(document, reference: reference, cached: cachedRowState) {
+      cachedRowState = saved
+    }
   }
 
   // Legacy v3 deltas depend on the adjacent newer state. Materialize them
@@ -333,7 +334,9 @@ public final class PortfolioStore {
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
     let reference = data(stmt, 0)
     let document = try SnapshotBlocks(db: db).read(reference)
-    if reference.starts(with: RowStorage.magic) { cachedRowState = (reference, document) }
+    if cachedRowState == nil, reference.starts(with: RowStorage.magic) {
+      cachedRowState = RowStorage.State(reference: reference, document: document)
+    }
     return (
       document,
       StoreInfo(name: string(stmt, 1), revision: sqlite3_column_int64(stmt, 2))

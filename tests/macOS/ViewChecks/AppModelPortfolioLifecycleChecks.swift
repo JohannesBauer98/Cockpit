@@ -62,7 +62,7 @@ import PortfolioPersistence
     && firstRun.recentPortfolios.isEmpty && !files.fileExists(atPath: a.path),
     "First launch shows an empty file picker and leaves the default database uncreated")
   for (url, name) in [(a, "Vermögen A"), (b, "Vermögen B")] {
-    firstRun.createDatabase(url)
+    await firstRun.createDatabase(url)
     try expect(firstRun.databaseReady && firstRun.activeDatabaseURL == url
       && firstRun.document.transactions.isEmpty,
       "New portfolio opens the selected empty SQLite file")

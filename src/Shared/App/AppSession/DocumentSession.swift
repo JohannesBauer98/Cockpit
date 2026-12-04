@@ -211,11 +211,19 @@ import PortfolioPersistence
   package nonisolated static func prepareDatabaseOpen(
     _ url: URL, prepareFile: @escaping @Sendable () throws -> Void = {}
   ) async throws -> sending PreparedDatabaseOpen {
+    try await prepareDatabase {
+      try prepareFile()
+      return try PortfolioStore.openExisting(url)
+    }
+  }
+
+  private nonisolated static func prepareDatabase(
+    _ openStore: @escaping @Sendable () throws -> PortfolioStore
+  ) async throws -> sending PreparedDatabaseOpen {
     try await withCheckedThrowingContinuation { continuation in
       DispatchQueue.global(qos: .userInitiated).async {
         do {
-          try prepareFile()
-          let store = try PortfolioStore.openExisting(url)
+          let store = try openStore()
           let loaded = try LoadedPortfolio(store: store)
           continuation.resume(returning: PreparedDatabaseOpen(store: store, loaded: loaded))
         } catch { continuation.resume(throwing: error) }
@@ -492,8 +500,11 @@ import PortfolioPersistence
       self.error = error.localizedDescription
     }
   }
-  package func createDatabase(_ url: URL) {
-    guard !isOpeningDatabase, confirmLeavingDatabase() else { return }
+  package func createDatabase(_ url: URL) async {
+    let expected = DocumentStamp(self)
+    guard !Task.isCancelled, !isOpeningDatabase, confirmLeavingDatabase(),
+      expected == DocumentStamp(self), requireLinkedWriteFinished()
+    else { return }
     #if os(macOS)
     if LinkedPortfolioFile.usesAppSandbox && !isInsideDataDirectory(url) {
       error = L10n.text("Create the portfolio in Cockpit’s Portfolios folder. You can then save a backup anywhere you choose.")
@@ -504,13 +515,33 @@ import PortfolioPersistence
       return
     }
     #endif
+    isOpeningDatabase = true
+    isSavingPortfolio = true
+    error = nil
+    defer {
+      isSavingPortfolio = false
+      isOpeningDatabase = false
+    }
     do {
-      let candidate = try PortfolioStore.createNew(url)
-      try candidate.save(
-        PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
-        description: "Neues Vermögen", recordHistory: false)
-      try activate(candidate, replacing: nil)
+      let prepared = try await Self.prepareDatabase { try Self.createStore(at: url) }
+      // Creation has committed. Finish opening even if the caller was canceled.
+      activatePreparedDatabase(prepared, replacing: nil)
     } catch { self.error = error.localizedDescription }
+  }
+
+  #if DEBUG
+  package func createPreviewDatabase(_ url: URL) {
+    do { try activate(Self.createStore(at: url), replacing: nil) }
+    catch { self.error = error.localizedDescription }
+  }
+  #endif
+
+  private nonisolated static func createStore(at url: URL) throws -> PortfolioStore {
+    let store = try PortfolioStore.createNew(url)
+    try store.save(
+      PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
+      description: "Neues Vermögen", recordHistory: false)
+    return store
   }
   @discardableResult package func reload() -> Bool {
     guard let store, requireLocalSaveFinished() else { return false }

@@ -76,6 +76,8 @@ and an unassigned account, use `allocation-comparison-unassigned` on Mac and
 
 Use `portfolio-updating` on iPhone and Mac for the file update status with the
 current report visible. The scene uses the public fixture and a fixed status.
+Use `settings-portfolio-saving` for the same status from Settings while the
+currency controls are disabled.
 
 Use `group-panels`, `group-panels-dark` and `group-panels-narrow` on Mac for
 the account group summary and the side-by-side or stacked report panels.

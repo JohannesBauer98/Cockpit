@@ -29,11 +29,11 @@ struct RowStorage {
     ) WITHOUT ROWID;
     """
 
-  private struct Field: Equatable {
+  fileprivate struct Field: Equatable {
     let position: Int
     let data: Data
   }
-  private struct FieldKey: Hashable {
+  fileprivate struct FieldKey: Hashable {
     let field: String
     let item: String
   }
@@ -48,6 +48,17 @@ struct RowStorage {
   private struct SeriesKey: Hashable {
     let kind: String
     let owner: String
+  }
+
+  struct State {
+    let reference: Data
+    let document: PortfolioDocument
+    fileprivate var fields: [FieldKey: Field]?
+
+    init(reference: Data, document: PortfolioDocument) {
+      self.reference = reference
+      self.document = document
+    }
   }
 
   private func itemIdentity(_ element: Any, position: Int, occurrences: inout [String: Int]) throws -> String {
@@ -133,20 +144,23 @@ struct RowStorage {
   }
 
   func store(_ document: PortfolioDocument, reference: Data,
-    cached: (reference: Data, document: PortfolioDocument)? = nil) throws {
+    cached: State?) throws -> State? {
     let sql = RowSQL(db)
-    if try sql.integer("SELECT id FROM row_states WHERE reference=?", [.blob(reference)]) != nil { return }
+    if try sql.integer("SELECT id FROM row_states WHERE reference=?", [.blob(reference)]) != nil { return nil }
     // Diff against the last physical state, which can differ from the visible
     // state after undo. Interval versions remain valid when a new branch is saved.
-    var previous: PortfolioDocument?
+    var previous: State?
     try sql.rows("SELECT reference FROM row_states ORDER BY id DESC LIMIT 1") { statement in
       let last = RowSQL.blob(statement, 0)
-      previous = cached?.reference == last ? cached?.document : try read(last)
+      if let cached, cached.reference == last { previous = cached }
+      else { previous = try State(reference: last, document: read(last)) }
     }
+    var saved = State(reference: reference, document: document)
+    let new = try fields(document)
+    saved.fields = new
+    let old = try previous.map { try $0.fields ?? fields($0.document) } ?? [:]
     try sql.run("INSERT INTO row_states(reference) VALUES(?)", [.blob(reference)])
     let state = sqlite3_last_insert_rowid(db)
-    let old = try previous.map(fields) ?? [:]
-    let new = try fields(document)
     try sql.prepared("UPDATE document_fields SET until=? WHERE field=? AND item=? AND until IS NULL") { close in
       try sql.prepared("INSERT INTO document_fields VALUES(?,?,?,NULL,?,?)") { insert in
         for key in Set(old.keys).union(new.keys) where old[key] != new[key] {
@@ -160,7 +174,7 @@ struct RowStorage {
         }
       }
     }
-    var oldQuotes = previous ?? PortfolioDocument(), newQuotes = document
+    var oldQuotes = previous?.document ?? PortfolioDocument(), newQuotes = document
     let beforeByID = Dictionary(uniqueKeysWithValues: oldQuotes.securities.map { ($0.id, $0.prices) })
     let afterByID = Dictionary(uniqueKeysWithValues: newQuotes.securities.map { ($0.id, $0.prices) })
     oldQuotes.securities.removeAll { afterByID[$0.id] == $0.prices }
@@ -171,10 +185,9 @@ struct RowStorage {
     }
     let oldSeries = try series(oldQuotes)
     let newSeries = try series(newQuotes)
+    if oldSeries.isEmpty, newSeries.isEmpty { return saved }
     var days: [String: Int64] = [:]
-    if !oldSeries.isEmpty || !newSeries.isEmpty {
-      try sql.rows("SELECT day,id FROM quote_days") { days[RowSQL.text($0, 0)] = sqlite3_column_int64($0, 1) }
-    }
+    try sql.rows("SELECT day,id FROM quote_days") { days[RowSQL.text($0, 0)] = sqlite3_column_int64($0, 1) }
     try sql.prepared("UPDATE quote_values SET until=? WHERE series=? AND day=? AND occurrence=? AND until IS NULL") { close in
       try sql.prepared("INSERT INTO quote_values VALUES(?,?,?,?,NULL,?,?)") { insert in
         for key in Set(oldSeries.keys).union(newSeries.keys) {
@@ -204,6 +217,7 @@ struct RowStorage {
         }
       }
     }
+    return saved
   }
 
   func read(_ reference: Data) throws -> PortfolioDocument {
