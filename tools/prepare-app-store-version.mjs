@@ -4,12 +4,15 @@ import { appendFileSync } from "node:fs";
 const appId = "6842915058";
 const api = "https://api.appstoreconnect.apple.com";
 const {
-  PLATFORM, VERSION, OPERATION, GITHUB_STEP_SUMMARY,
+  PLATFORM, VERSION, OPERATION, RELEASE_TAGS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY,
   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_PRIVATE_KEY,
 } = process.env;
 
-const platform = new Map([["iphone", "IOS"], ["macos", "MAC_OS"]]).get(PLATFORM);
-if (!platform || !/^\d+\.\d+\.\d+$/.test(VERSION) || !["inspect", "prepare"].includes(OPERATION)) {
+const platforms = new Map([["iphone", ["IOS"]], ["macos", ["MAC_OS"]], ["both", ["IOS", "MAC_OS"]]]).get(PLATFORM);
+const tags = RELEASE_TAGS ? JSON.parse(RELEASE_TAGS) : [`v${VERSION}`];
+if (!platforms || !Array.isArray(tags) || tags.length === 0 ||
+    !tags.every(tag => typeof tag === "string" && /^v\d+\.\d+\.\d+$/.test(tag)) ||
+    !(OPERATION === "inspect" || (OPERATION === "prepare" && platforms.length === 1 && tags.length === 1))) {
   throw new Error("Provide an iPhone or macOS platform, a version, and an operation.");
 }
 if (!APP_STORE_CONNECT_KEY_ID || !APP_STORE_CONNECT_ISSUER_ID || !APP_STORE_CONNECT_PRIVATE_KEY) {
@@ -50,31 +53,42 @@ function requireSuccess({ response, payload }) {
   throw new Error(`App Store Connect returned HTTP ${response.status}${details ? ` (${details})` : ""}`);
 }
 
-async function findVersion() {
+async function findVersion(platform, versionString) {
   const query = new URLSearchParams({
     "filter[platform]": platform,
-    "filter[versionString]": VERSION,
+    "filter[versionString]": versionString,
     "fields[appStoreVersions]": "platform,versionString,appVersionState,appStoreState,releaseType",
   });
   const versions = requireSuccess(await request("GET", `/v1/apps/${appId}/appStoreVersions?${query}`));
-  return versions.find(version => version.attributes.platform === platform && version.attributes.versionString === VERSION);
+  return versions.find(version => version.attributes.platform === platform && version.attributes.versionString === versionString);
 }
 
-let version = await findVersion();
-if (!version && OPERATION === "prepare") {
-  const created = await request("POST", "/v1/appStoreVersions", {
-    data: {
-      type: "appStoreVersions",
-      attributes: { platform, versionString: VERSION, releaseType: "MANUAL" },
-      relationships: { app: { data: { type: "apps", id: appId } } },
-    },
-  });
-  if (created.response.status === 409) version = await findVersion();
-  version ??= requireSuccess(created);
+async function resolveVersion(platform, versionString) {
+  let version = await findVersion(platform, versionString);
+  if (!version && OPERATION === "prepare") {
+    const created = await request("POST", "/v1/appStoreVersions", {
+      data: {
+        type: "appStoreVersions",
+        attributes: { platform, versionString, releaseType: "MANUAL" },
+        relationships: { app: { data: { type: "apps", id: appId } } },
+      },
+    });
+    if (created.response.status === 409) version = await findVersion(platform, versionString);
+    version ??= requireSuccess(created);
+  }
+  const state = version?.attributes.appVersionState ?? version?.attributes.appStoreState ?? "not found";
+  const releaseType = version?.attributes.releaseType;
+  const summary = `Cockpit Portfolio ${versionString} · ${platform} · ${state}${releaseType ? ` · ${releaseType}` : ""}`;
+  console.log(summary);
+  if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `\n- ${summary}\n`);
+  return state === "READY_FOR_DISTRIBUTION" || state === "READY_FOR_SALE";
 }
 
-const state = version?.attributes.appVersionState ?? version?.attributes.appStoreState ?? "not found";
-const releaseType = version?.attributes.releaseType;
-const summary = `Cockpit Portfolio ${VERSION} · ${platform} · ${state}${releaseType ? ` · ${releaseType}` : ""}`;
-console.log(summary);
-if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `\n### App Store version\n\n${summary}\n`);
+const publishedTags = [];
+for (const tag of tags) {
+  const available = await Promise.all(platforms.map(platform => resolveVersion(platform, tag.slice(1))));
+  if (platforms.length === 2 && available.every(Boolean)) publishedTags.push(tag);
+}
+if (RELEASE_TAGS && GITHUB_OUTPUT) {
+  appendFileSync(GITHUB_OUTPUT, `published-tags=${JSON.stringify(publishedTags)}\n`);
+}

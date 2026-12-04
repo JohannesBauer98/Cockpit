@@ -19,7 +19,8 @@ async function updateDownloads() {
     );
     if (!release.published_at || !Number.isFinite(published.getTime()) || !hasDownload) continue;
 
-    releases.push({ version, download, published, notes: `${releaseRoot}/tag/${release.tag_name}` });
+    const storesPublished = release.body?.split(/\r?\n/).includes("<!-- cockpit-app-stores-published -->");
+    releases.push({ version, download, published, storesPublished, notes: `${releaseRoot}/tag/${release.tag_name}` });
   }
   if (!releases.length) return;
 
@@ -28,6 +29,15 @@ async function updateDownloads() {
   const [latest] = releases;
   document.getElementById("download-version").textContent = `Cockpit ${latest.version}`;
   document.getElementById("download-dmg").href = latest.download;
+
+  const storeRelease = releases.find(release => release.storesPublished);
+  if (storeRelease) {
+    for (const card of document.querySelectorAll(".store-option")) {
+      card.querySelector("[data-store-version]").textContent = storeRelease.version;
+      card.querySelector("[data-store-pending]").hidden = true;
+      card.querySelector("[data-store-available]").hidden = false;
+    }
+  }
 
   const history = document.getElementById("release-history");
   const writtenNotes = new Map(Array.from(history.children, item => [item.dataset.version, item]));

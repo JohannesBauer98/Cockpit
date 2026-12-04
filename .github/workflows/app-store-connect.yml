@@ -24,6 +24,9 @@ on:
       tag:
         type: string
         required: true
+      operation:
+        type: string
+        default: upload-and-prepare-version
 
 permissions:
   contents: read

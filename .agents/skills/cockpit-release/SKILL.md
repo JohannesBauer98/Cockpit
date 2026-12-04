@@ -1,48 +1,58 @@
 ---
 name: cockpit-release
-description: Prepare, trigger, resume, or publish a Cockpit Portfolio release across iPhone, Mac App Store, the macOS DMG on GitHub, and the download website. Use when asked to release, tag, or check a specific Cockpit version.
+description: Trigger, monitor, or resume a Cockpit Portfolio release from a Git tag through the iPhone and Mac App Stores, the GitHub DMG, and the download website. Use when asked to release, tag, or check a specific Cockpit version.
 ---
 
 # Cockpit release
 
-Read [.github/WORKFLOWS.md](../../../.github/WORKFLOWS.md) for signing, review,
-and release commands. Read [src/website/README.md](../../../src/website/README.md)
-when editing or publishing the download pages.
+Read [the release runbook](../../../.github/WORKFLOWS.md) for signing, App Review,
+and release commands. Read [the website guide](../../../src/website/README.md)
+when editing the download pages.
 
-## Start or resume
+## Trigger or identify the release
 
-1. Use the requested `MAJOR.MINOR.PATCH` version. Check `git status --short`,
-   fetch `origin/main` and tags, and inspect the remote GitHub release and
-   Actions runs for the version. Preserve existing work. Record the commit to
-   release and verify that it is on remote `main`.
-2. For a fresh coordinated release, confirm the version is unused, tag the
-   selected commit with the `Cockpit-Store-Release: coordinated` trailer, and
-   push that tag as `JohannesBauer98`. Follow the release workflow until the
-   native checks, DMG and source ZIP, and both Store uploads report their
-   status. The GitHub release remains a draft while Apple reviews the apps.
-3. If the tag exists, keep its commit and reuse its release and Actions
-   history. Resume an incomplete upload with the manual workflow for only
-   the missing platform. Use `prepare-version` to create missing App Store
-   records after a successful upload. If the tagged source predates a
+1. Use the requested `MAJOR.MINOR.PATCH` version, and derive its `v` tag.
+   Check `git status --short`, fetch `origin/main` and tags, and inspect the
+   remote tag and GitHub release. Preserve local work. Verify the commit
+   belongs to remote `main` and contains the release workflows.
+2. Push a fresh tag only when the user asks to start that release. Confirm
+   the GitHub identity is `JohannesBauer98`, then create and push the normal
+   annotated version tag as shown in the runbook. The tag starts the native
+   checks, Mac DMG and source archive, and signed Store builds for both platforms.
+3. If the tag exists, keep its commit and use the existing release and runs.
+   When the request is a status check, read the current runs and assets.
+
+## Follow the builds and Store versions
+
+1. Find the tag's run with `gh run list --workflow macOS.yml --branch "$tag"`.
+   When monitoring, follow it with `gh run watch RUN_ID --exit-status`. Check
+   the native gate, the staged DMG and ZIP, and both Store upload jobs. Record
+   the version and build number from each upload summary.
+2. If the release workflow fails, inspect its logs and rerun its failed jobs
+   after correcting the cause. The draft is staged after both Store jobs
+   succeed. The manual Store workflow accepts the original tag and a
+   platform for follow-up uploads. Use `prepare-version` for a missing App
+   Store version after a successful upload. If the tagged source predates a
    platform or Apple has closed the version, report the mismatch before
    selecting another source or version.
-4. Verify the archive and signing results in Actions and the build processing
-   and version records for iOS and macOS in App Store Connect. Use
-   `inspect-version` for a read-only status check. Attach each processed
-   build to the matching Store version and complete its listing and review
-   information. Report any Apple requirements that need the account holder.
+3. Check processing and version status in App Store Connect. The
+   `inspect-version` operation reads both Store states through Actions.
+   Select the processed build with the recorded build number for each
+   platform. Complete the listing and any declarations, submit for review,
+   and release the approved versions as authorized. Surface outstanding
+   App Review or account-holder actions.
 
-## Publish
+## Follow publication
 
-1. When authorized, submit the prepared platform versions for App Review and
-   release them after approval. Verify the publicly available version on both
-   platform listings before publishing the coordinated GitHub draft.
-2. Verify the GitHub draft has the matching nonempty DMG and source ZIP.
-   Publish it as latest and confirm both assets are public. Retry only the
-   failed operation and keep existing published assets and tags intact.
-3. Check both live download pages. The version and DMG follow published
-   stable GitHub releases. If the website needs a new fallback, bilingual
-   highlights, or a Store availability change, update both languages and
-   publish to the existing Sites project. Preserve the current audience.
-4. Report the tag and commit, GitHub Release and Actions links, per-platform
-   Store states, website URL, and any remaining action.
+1. The publication workflow checks both App Stores twice an hour. It
+   publishes the GitHub draft once both platform versions are available and
+   the versioned assets and tag match. To run the same check immediately,
+   dispatch `release-publication.yml` for the existing tag using the command
+   in the runbook. Follow that run and read its summary.
+2. Verify the GitHub release is public and contains the nonempty DMG and
+   source ZIP. Open the German and English download pages and verify the
+   version, DMG URL, history entry, and Store links. Routine releases use
+   the existing Sites deployment.
+3. Report the tag and commit, Actions and GitHub Release links, each Store
+   state, and the website status. If Apple review or another external action
+   is pending, report the current state and what will trigger publication.
