@@ -16,7 +16,7 @@ The German and English legal notices use the operator’s [published contact det
 
 The feature descriptions follow the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
 
-The landing pages pair the Mac overview and iPhone performance chart in the selected language. Their four original PNG files come from the December 4, 2026 Store candidate captures (Mac overview scene and iPhone 17 Pro Max simulator performance scene). The remaining [website images](out/images/) come from [Cockpit’s public image library](../../docs/images/). The macOS screenshots show native Cockpit views. The iOS screenshots show the iPhone app in the simulator. Both use synthetic portfolio data. See the [capture notes](../../docs/contributing/screenshots.md) for the documented scenes.
+The home pages show the Mac and iPhone portfolio overviews for 6 November 2026. Each language version uses native screenshots captured with the matching app language, including the full-size image links. The Mac images come from the signed debug app. The iPhone images come from the iOS Simulator. Both runs use the generated Cockpit-Demo.xml portfolio, with the dedicated synthetic real estate and statement fixtures for those workflows. For the iPhone run, the simulator app was given the demo XML as its sample portfolio. See the [capture notes](../../docs/contributing/screenshots.md) for the scene catalog.
 
 ## Downloads
 
