@@ -1,30 +1,10 @@
-const picker = document.querySelector(".language-picker");
-const choices = picker.querySelectorAll("a");
+const translation = document.querySelector(".language-picker a");
+const translatedPage = new URL(translation.href);
 
-function syncLanguageLinks() {
-  for (const link of choices) {
-    const page = new URL(link.href);
-    page.hash = location.hash;
-    link.href = page.href;
-  }
+function syncLanguageLink() {
+  translatedPage.hash = location.hash;
+  translation.href = translatedPage.href;
 }
 
-syncLanguageLinks();
-window.addEventListener("hashchange", syncLanguageLinks);
-
-document.addEventListener("click", event => {
-  if (!picker.contains(event.target) || event.target.closest("a")) {
-    picker.open = false;
-  }
-});
-
-picker.addEventListener("keydown", event => {
-  if (event.key === "Escape" && picker.open) {
-    picker.open = false;
-    picker.querySelector("summary").focus();
-  }
-});
-
-picker.addEventListener("focusout", event => {
-  if (!picker.contains(event.relatedTarget)) picker.open = false;
-});
+syncLanguageLink();
+window.addEventListener("hashchange", syncLanguageLink);
