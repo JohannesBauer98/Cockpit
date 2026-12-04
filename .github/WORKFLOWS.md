@@ -20,8 +20,8 @@ that includes the release workflow. For example, from the repository root:
 
 ```sh
 git fetch origin main
-git tag -a v0.5.0 origin/main -m "Cockpit 0.5.0"
-git push origin refs/tags/v0.5.0
+git tag -a v0.5.7 origin/main -m "Cockpit 0.5.7"
+git push origin refs/tags/v0.5.7
 ```
 
 ```mermaid
@@ -32,14 +32,123 @@ flowchart TD
     Plan --> Mac["macOS checks<br/>Optimized checks, DMG and source ZIP"]
     Mac --> Gate["Release gate: native"]
     Gate -->|Success| Publish["GitHub Release<br/>Publish the Mac DMG and source ZIP"]
+    Gate -->|If enabled| Store["App Store Connect<br/>Sign and upload the iPhone and Mac builds"]
 ```
 
-The tag sets the Mac app version. After all checks pass, CI publishes
+The tag sets the app version. After all checks pass, CI publishes
 `Cockpit-MAJOR.MINOR.PATCH-macOS-arm64.dmg` and `Cockpit-Quellcode.zip` to
-GitHub Releases. The release runs no iPhone checks; a failing iPhone test
-cannot block a Mac release. For iPhone coverage, run
+GitHub Releases. If store uploads are enabled, the same tag starts both
+uploads after the native release gate. The GitHub Release can publish even
+if a store upload fails. For iPhone test coverage, run
 `python3 tools/dev.py verify --platform iphone` locally or start the manual
 workflow below.
+
+## Upload builds to App Store Connect
+
+The [App Store Connect upload workflow](workflows/app-store-connect.yml) archives
+the `CockpitPhone` and `CockpitStore` schemes in Release configuration and uses
+Xcode automatic signing and upload. It runs on GitHub-hosted `macos-26` runners
+with the installed Xcode. The iPhone app targets iOS 17 and later. The Mac app
+targets Apple Silicon Macs on macOS 14 and later and uses App Sandbox.
+See [Apple's command-line distribution walkthrough](https://developer.apple.com/videos/play/wwdc2021/10204/)
+and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md#xcode).
+
+### Set up Apple and GitHub once
+
+1. Use an active Apple Developer Program membership and accept the current
+   agreements. Register `de.cockpit-portfolio.ios` for iOS and
+   `de.cockpit-portfolio.mac` for macOS as explicit App IDs under that team in
+   **Certificates, Identifiers & Profiles**. Create a separate App Store Connect
+   app record for each platform and select its corresponding bundle ID.
+   [Add an app](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
+2. In App Store Connect, open **Users and Access → Integrations → App Store
+   Connect API → Team Keys**. Have the Account Holder request API access if
+   needed. Create a dedicated team API key with the **Admin** role for automatic
+   distribution signing, record its **Key ID** and **Issuer ID**, and download
+   `AuthKey_*.p8`. The download is available once. Team keys can access all apps
+   in the account according to their role. [Apple API setup](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/)
+   · [Cloud signing permissions](https://developer.apple.com/videos/play/wwdc2021/10204/)
+3. In the GitHub repository, open **Settings → Environments** and create
+   `app-store-connect`. Under **Deployment branches and tags**, allow the
+   branch `main` and add a tag rule such as `v*`. Add the three secrets below
+   to this environment. If the repository plan offers only repository secrets,
+   add them under **Settings → Secrets and variables → Actions → Secrets** and
+   restrict repository write access to people authorized to use the key.
+   [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+4. Under **Settings → Secrets and variables → Actions → Variables**, add the
+   repository variable `APPLE_DEVELOPMENT_TEAM`. Use the 10-character Team ID
+   shown in **Membership details** in your Apple Developer account.
+   [Find your Team ID](https://developer.apple.com/help/glossary/team-id/)
+
+| Actions secret | Value |
+| --- | --- |
+| `APP_STORE_CONNECT_KEY_ID` | Key ID of the team API key |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID shown in App Store Connect |
+| `APP_STORE_CONNECT_PRIVATE_KEY` | Full contents of `AuthKey_*.p8`, including the `BEGIN` and `END` lines |
+
+Keep the `.p8` in a secure location outside the repository. Xcode uses it on
+the runner to request signing assets and upload the archive. If Xcode reports
+that it cannot create an iOS development provisioning profile because the team
+has no devices, register a development iPhone for that team and retry.
+
+### Start or retry an upload
+
+Merge the workflow and both Xcode projects to `main`. Open **Actions →
+App Store Connect upload → Run workflow** as the repository owner and choose
+`main` and `both`, `iphone`, or `macos`. To build the selected commit on
+`main`, enter a `MAJOR.MINOR.PATCH` version and leave the tag empty. To upload
+an existing release, enter its tag and leave the version empty. The commit
+must contain the selected project's sources with the bundle ID above.
+You can also start the workflow from the repository root.
+
+```sh
+gh workflow run app-store-connect.yml --ref main -f version=0.5.7 -f platform=both
+```
+
+To enable future automatic uploads, set the repository Actions variable
+`COCKPIT_APP_STORE_UPLOAD` to `true`. A subsequent [new release tag](#start-a-release)
+on `main` starts both uploads after the native checks pass. Use the manual
+workflow for tags created before this setting was enabled.
+
+The tag or manual version input supplies the marketing version. Each attempt
+assigns a UTC time-based build number and uploads are queued per platform,
+so a retry can upload a fresh build for the same version. The Actions summary
+reports the version and build number after Xcode completes the upload. Check **TestFlight → Build
+Uploads** for Apple's subsequent processing status. If Apple has closed a
+version for new uploads, create a higher version tag.
+[Apple's build upload guide](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
+
+### Distribute the processed build
+
+1. **Internal TestFlight.** In App Store Connect, open the app record for the
+   uploaded platform, select **TestFlight**, and answer any export compliance
+   questions for the build.
+   Create an internal group, add the App Store Connect users who will test,
+   and add the processed build to that group. When creating the group, you can
+   enable automatic distribution if every eligible upload should reach it.
+   [Add internal testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)
+   · [Export compliance](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance)
+2. **App Store release.** For each platform you plan to release, open or create
+   the App Store version matching the tag, select the processed build, and
+   complete the listing, screenshots, app privacy, age rating, pricing and
+   availability, and review information. Select **Manually release this
+   version**, submit it to App Review, and click **Release This Version** after
+   Apple approves it. Complete the [trader status declaration](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
+   if distributing in the EU.
+   [Submit an app](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)
+   · [Release after approval](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option)
+
+The Xcode export uses the standard App Store Connect method. You can promote
+the same build you tested internally to App Review. For Mac TestFlight, use a
+copy of a test portfolio to exercise opening a file outside the sandbox,
+saving an edit, and reopening it after quitting. See the
+[portfolio guide](../docs/guides/portfolios.md) for backups between installations.
+
+For a local archive, open `src/iOS/CockpitPhone.xcodeproj` or
+`src/macOS/CockpitStore.xcodeproj`, select its shared scheme and a generic
+destination, and set the version and build in its `.xcconfig`. Choose a build
+number higher than the last uploaded build for that platform. Use **App Store
+Connect** distribution in Xcode Organizer.
 
 ## Run the iPhone checks on demand
 
@@ -104,7 +213,10 @@ variables → Actions → Variables** before starting a run.
 | Value | Runner |
 | --- | --- |
 | `github-hosted` (default) | `macos-26` for macOS and iPhone builds and checks. `ubuntu-24.04` for tag authorization, planning, tooling, the release gate and publication. |
-| `self-hosted` | The registered Apple Silicon Mac for every job. |
+| `self-hosted` | The registered Apple Silicon Mac for the GitHub Release and manual check workflows. |
+
+The App Store Connect workflow always uses GitHub-hosted runners for tag
+authorization, signing and upload.
 
 For `self-hosted`, [register an Apple Silicon Mac as a repository runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners)
 with the custom label `cockpit-macos-release` and the default labels

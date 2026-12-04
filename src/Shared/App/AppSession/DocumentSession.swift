@@ -150,7 +150,7 @@ import PortfolioPersistence
     }
     return DatabaseBackupRequest({ destination in
       try checkDestination(destination)
-      try store.backup(to: destination)
+      try Self.writeDatabaseBackup(store, to: destination)
     }, inBackground: { destination in
       guard !Task.isCancelled, self.requireLocalSaveFinished(), self.requireCurrentDocument(expected) else {
         throw StoreError.conflict
@@ -158,10 +158,33 @@ import PortfolioPersistence
       try await self.writer.write(to: location) { store in
         guard try store.info().revision == expected.revision else { throw StoreError.conflict }
         try checkDestination(destination)
-        try store.backup(to: destination)
+        try Self.writeDatabaseBackup(store, to: destination)
       }
     })
   }
+
+  private nonisolated static func writeDatabaseBackup(_ store: PortfolioStore, to destination: URL) throws {
+    #if os(macOS)
+    if LinkedPortfolioFile.usesAppSandbox {
+      guard !PortfolioStore.refersToSameFile(store.url, destination) else {
+        throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
+      }
+      // The save panel grants access to the selected file. SQLite needs its journal
+      // in the same directory while it writes, so stage the database inside the sandbox.
+      let files = FileManager.default
+      let folder = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+      try files.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+      defer { try? files.removeItem(at: folder) }
+      let staging = folder.appendingPathComponent("Backup.sqlite")
+      try store.backup(to: staging)
+      try Data(contentsOf: staging, options: .mappedIfSafe).write(to: destination, options: .atomic)
+      try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: destination.path)
+      return
+    }
+    #endif
+    try store.backup(to: destination)
+  }
+
   private func cancelDocumentWork() {
     writer.reset()
     documentIdentity = UUID()
@@ -436,7 +459,9 @@ import PortfolioPersistence
     do {
     #if os(macOS)
       let bookmark = entry == nil ? recentPortfolios.first { $0.url == url.standardizedFileURL }?.linkedBookmark : nil
-      if bookmark != nil || LinkedPortfolioFile.isCloudFile(url) {
+      if bookmark != nil || LinkedPortfolioFile.isCloudFile(url)
+        || (LinkedPortfolioFile.usesAppSandbox && !isInsideDataDirectory(url))
+      {
         try await activateLinkedDatabase(url, bookmark: bookmark, replacing: entry,
           expected: expected, confirmedDrafts: confirmedDrafts)
         return
@@ -450,6 +475,17 @@ import PortfolioPersistence
     }
   }
 
+  #if os(macOS)
+  package static var usesAppSandbox: Bool { LinkedPortfolioFile.usesAppSandbox }
+
+  /// SQLite needs to access its sidecar files. Store builds use the app's own directory
+  /// for direct database connections and the linked-file workflow for external files.
+  private func isInsideDataDirectory(_ url: URL) -> Bool {
+    let root = dataDirectory.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+    return url.resolvingSymlinksInPath().standardizedFileURL.pathComponents.starts(with: root)
+  }
+  #endif
+
   /// Synchronous setup for deterministic previews that have no live UI yet.
   package func openPreviewDatabase(_ url: URL) {
     do { try activate(PortfolioStore.openExisting(url), replacing: nil) } catch {
@@ -459,6 +495,10 @@ import PortfolioPersistence
   package func createDatabase(_ url: URL) {
     guard !isOpeningDatabase, confirmLeavingDatabase() else { return }
     #if os(macOS)
+    if LinkedPortfolioFile.usesAppSandbox && !isInsideDataDirectory(url) {
+      error = L10n.text("Create the portfolio in Cockpit’s Portfolios folder. You can then save a backup anywhere you choose.")
+      return
+    }
     if LinkedPortfolioFile.isCloudFile(url) || LinkedPortfolioFile.isCloudFile(url.deletingLastPathComponent()) {
       error = L10n.text("Create the portfolio locally, export a backup to iCloud Drive, then open that file.")
       return

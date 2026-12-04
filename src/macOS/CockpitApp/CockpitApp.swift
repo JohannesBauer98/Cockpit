@@ -27,7 +27,7 @@ private struct CockpitApp: App {
     // Capture first-install evidence before AppModel initializes the recent-file catalog.
     let preferences = WalkthroughPreferences.live()
     _walkthrough = StateObject(wrappedValue: WalkthroughCoordinator(preferences: preferences))
-    _model = StateObject(wrappedValue: AppModel())
+    _model = StateObject(wrappedValue: AppModel.live())
   }
 
   var body: some Scene {
