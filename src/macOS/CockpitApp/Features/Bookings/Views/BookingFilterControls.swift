@@ -81,7 +81,7 @@ private struct BookingPeriodPopover: View {
         Spacer()
         Button(L10n.text("Cancel"), action: cancel).keyboardShortcut(.cancelAction)
         Button(L10n.text("Apply date filter")) { apply(from...until) }
-          .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+          .cockpitProminentButtonStyle().keyboardShortcut(.defaultAction)
       }
     }
     .padding(14).frame(width: 385)

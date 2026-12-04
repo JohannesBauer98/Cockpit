@@ -41,7 +41,7 @@ package struct EstateValuationEditor: View {
     BookingEditorLayout(title: isNew ? RealEstateKind.valuation.addTitle : RealEstateKind.valuation.title,
       subtitle: property.name, symbol: "house", validation: validation, error: error,
       actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: { Task { await submit() } },
-      submitAndNew: nil, showsValidationSuccess: false, usesSolidPrimaryAction: true,
+      submitAndNew: nil, showsValidationSuccess: false,
       contentHeight: 430, width: 690, removal: removal
     ) {
       VStack(alignment: .leading, spacing: 14) {

@@ -15,11 +15,8 @@ package struct SettingsPage: View {
   @State private var undo = false
   @State private var category = Category.general
 
-  private enum Category: String, CaseIterable, Identifiable {
-    case general = "General"
-    case portfolio = "Portfolio"
-    case providers = "Data Providers"
-    case history = "Change History"
+  private enum Category: CaseIterable, Hashable, Identifiable {
+    case general, portfolio, providers, history
     var id: Self { self }
     var title: String {
       switch self {
@@ -27,14 +24,6 @@ package struct SettingsPage: View {
       case .portfolio: L10n.text("Portfolio")
       case .providers: L10n.text("Data Providers")
       case .history: L10n.text("Change History")
-      }
-    }
-    var symbol: String {
-      switch self {
-      case .general: "slider.horizontal.3"
-      case .portfolio: "briefcase"
-      case .providers: "network"
-      case .history: "clock.arrow.circlepath"
       }
     }
   }
@@ -53,31 +42,21 @@ package struct SettingsPage: View {
     PageTitle(
       L10n.text("Settings"),
       L10n.text("Interface language, base currency, exchange rates and change history."))
-    WorkbenchColumns(minimumPrimaryWidth: 180, secondaryWidth: 600, primaryWidth: 180) {
-      Panel {
-        VStack(alignment: .leading, spacing: 6) {
-          ForEach(Category.allCases) { item in
-            Button { category = item } label: {
-              Label(item.title, systemImage: item.symbol)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(10)
-                .foregroundStyle(category == item ? WorkbenchStyle.accent : .primary)
-                .background(category == item ? WorkbenchStyle.accent.opacity(0.12) : .clear,
-                  in: RoundedRectangle(cornerRadius: 8))
-            }.buttonStyle(.plain)
-              .accessibilityAddTraits(category == item ? .isSelected : [])
-          }
-        }.padding(8)
-      }
-      VStack(alignment: .leading, spacing: 14) {
-        switch category {
-        case .general: generalSettings
-        case .portfolio: portfolioSettings; exchangeSettings
-        case .providers: ppSettings; providerSettings
-        case .history: historySettings
+    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
+      Picker(L10n.text("Settings"), selection: $category) {
+        ForEach(Category.allCases) { item in
+          Text(item.title).tag(item)
         }
+      }.workbenchPagePicker()
+      switch category {
+      case .general: generalSettings
+      case .portfolio: portfolioSettings; exchangeSettings
+      case .providers: ppSettings; providerSettings
+      case .history: historySettings
       }
-    }.accessibilityIdentifier("settings-workbench")
+    }
+    .frame(maxWidth: 850, alignment: .leading)
+    .accessibilityIdentifier("settings-workbench")
     Color.clear.frame(height: 0)
       .onChange(of: model.document.baseCurrency) { _, value in draft.currency = value }
       .trackPortfolioDraft(
