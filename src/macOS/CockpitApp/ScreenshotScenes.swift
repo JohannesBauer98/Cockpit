@@ -281,6 +281,10 @@ import SwiftUI
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
+    if id == "sidebar-overview-wide" {
+      layout.width = SidebarLayout.maximumWidth
+      return layout
+    }
     if id.hasPrefix("sidebar-overview-") || id == "sidebar-plans" {
       layout.width = SidebarLayout.minimumWidth
       return layout

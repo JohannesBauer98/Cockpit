@@ -2,6 +2,13 @@ import AppContracts
 import DesignSystem
 import SwiftUI
 
+enum SidebarStyle {
+  // Glass can choose a foreground independently of the surrounding workbench appearance.
+  static let text = WorkbenchStyle.adaptive(light: (0.12, 0.13, 0.14), dark: (0.92, 0.93, 0.94))
+  static let secondary = WorkbenchStyle.adaptive(light: (0.33, 0.35, 0.37), dark: (0.68, 0.72, 0.74))
+  static let separator = text.opacity(0.15)
+}
+
 private struct CustomizeSidebarKey: FocusedValueKey {
   typealias Value = () -> Void
 }
@@ -22,18 +29,18 @@ extension FocusedValues {
   }
 }
 
-/// The whole header opens the workspace menu, including at the minimum sidebar width.
+/// Keep the workspace label and its switcher together at every sidebar width.
 struct WorkspaceMenu: View {
   let workspace: SidebarWorkspace
   let select: (SidebarWorkspace) -> Void
+  private let workspaces: [SidebarWorkspace] = [.combined, .portfolio, .realEstate]
+  @State private var showsWorkspaces = false
+  @State private var isHovered = false
+  @FocusState private var focusedWorkspace: SidebarWorkspace?
 
   var body: some View {
-    Menu {
-      Picker(L10n.text("Switch workspace"), selection: Binding(get: { workspace }, set: select)) {
-        ForEach([SidebarWorkspace.combined, .portfolio, .realEstate], id: \.self) { item in
-          Label(item.title, systemImage: item.icon).tag(item)
-        }
-      }.pickerStyle(.inline)
+    Button {
+      showsWorkspaces.toggle()
     } label: {
       HStack(spacing: 8) {
         Image(systemName: workspace.icon)
@@ -42,19 +49,68 @@ struct WorkspaceMenu: View {
           .frame(width: 32, height: 32)
           .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
         VStack(alignment: .leading, spacing: 2) {
-          Text("Cockpit Portfolio").font(.headline)
-          Text(workspace.title).font(.caption).foregroundStyle(.secondary)
-        }.lineLimit(1)
-        Spacer(minLength: 0)
+          Text("Cockpit Portfolio").font(.headline).foregroundStyle(SidebarStyle.text)
+          Text(workspace.title).font(.caption).foregroundStyle(SidebarStyle.secondary)
+        }
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .layoutPriority(1)
+        Spacer(minLength: 4)
         Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.medium))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(SidebarStyle.secondary)
       }
-      .padding(.horizontal, 10).padding(.vertical, 8)
+      .padding(.horizontal, 7).padding(.vertical, 5)
+      .background(
+        SidebarStyle.text.opacity(isHovered || showsWorkspaces ? 0.06 : 0),
+        in: RoundedRectangle(cornerRadius: 9))
       .contentShape(Rectangle())
     }
-    .menuStyle(.borderlessButton).menuIndicator(.hidden)
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
     .help(L10n.text("Switch workspace") + " · " + workspace.title)
     .accessibilityLabel(L10n.text("Switch workspace")).accessibilityValue(workspace.title)
+    .accessibilityIdentifier("sidebar.workspace-switcher")
+    .popover(isPresented: $showsWorkspaces, arrowEdge: .trailing) {
+      VStack(spacing: 4) {
+        ForEach(workspaces, id: \.self) { item in
+          SelectionOptionRow(title: item.title, symbol: item.icon, selected: workspace == item) {
+            choose(item)
+          } trailing: {}
+          .focusable()
+          .focusEffectDisabled()
+          .focused($focusedWorkspace, equals: item)
+          .overlay {
+            if focusedWorkspace == item {
+              RoundedRectangle(cornerRadius: 8).strokeBorder(WorkbenchStyle.teal, lineWidth: 1.5)
+                .allowsHitTesting(false).accessibilityHidden(true)
+            }
+          }
+          .onKeyPress(.upArrow) { moveFocus(by: -1); return .handled }
+          .onKeyPress(.downArrow) { moveFocus(by: 1); return .handled }
+          .onKeyPress(.return) { choose(item); return .handled }
+          .onKeyPress(.space) { choose(item); return .handled }
+        }
+      }
+      .padding(8)
+      .frame(width: 238)
+      .onAppear { focusedWorkspace = workspace }
+      .onExitCommand { showsWorkspaces = false }
+    }
+    .padding(.horizontal, 9)
+    .padding(.top, 8)
+    .padding(.bottom, 4)
+  }
+
+  private func moveFocus(by offset: Int) {
+    guard let index = workspaces.firstIndex(of: focusedWorkspace ?? workspace),
+      workspaces.indices.contains(index + offset)
+    else { return }
+    focusedWorkspace = workspaces[index + offset]
+  }
+
+  private func choose(_ item: SidebarWorkspace) {
+    showsWorkspaces = false
+    select(item)
   }
 }
 
@@ -110,7 +166,7 @@ struct SidebarNavigation: View {
                   }
                 }.padding(.top, 3)
               } label: {
-                Text(group.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(group.title).font(.caption.weight(.semibold)).foregroundStyle(SidebarStyle.secondary)
                   .lineLimit(1).truncationMode(.tail).help(group.title)
                   .accessibilityAddTraits(.isHeader)
               }
@@ -151,9 +207,10 @@ struct SidebarNavigation: View {
 
   private var footer: some View {
     VStack(spacing: 2) {
-      Divider()
+      Rectangle().fill(SidebarStyle.separator).frame(height: 1)
         .padding(.horizontal, 5)
         .padding(.bottom, 3)
+        .accessibilityHidden(true)
       SidebarActionRow(
         title: AppSection.settings.title, symbol: AppSection.settings.icon,
         isSelected: selection == .settings
@@ -185,11 +242,11 @@ struct SidebarActionRow: View {
       HStack(spacing: 6) {
         Image(systemName: symbol)
           .frame(width: 18)
-          .foregroundStyle(isSecondary ? Color.secondary : WorkbenchStyle.teal)
+          .foregroundStyle(isSecondary ? SidebarStyle.secondary : WorkbenchStyle.teal)
           .accessibilityHidden(true)
         Text(title)
           .fontWeight(isSelected ? .semibold : .regular)
-          .foregroundStyle(isSecondary ? Color.secondary : Color.primary)
+          .foregroundStyle(isSecondary ? SidebarStyle.secondary : SidebarStyle.text)
           .lineLimit(1).truncationMode(.tail)
       }
       .frame(maxWidth: .infinity, minHeight: 27, alignment: .leading)
@@ -205,6 +262,6 @@ struct SidebarActionRow: View {
 
   private var fill: Color {
     if isSelected { return WorkbenchStyle.teal.opacity(isHovered ? 0.24 : 0.18) }
-    return isHovered ? Color.primary.opacity(0.06) : .clear
+    return isHovered ? SidebarStyle.text.opacity(0.06) : .clear
   }
 }

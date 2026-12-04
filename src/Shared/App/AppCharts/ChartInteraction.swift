@@ -86,6 +86,7 @@ extension View {
             Rectangle().fill(.clear).contentShape(Rectangle())
               .onContinuousHover { phase in
                 var next = selection.wrappedValue
+                guard next.pinnedValue == nil else { return }
                 switch phase {
                 case .active(let point):
                   next.hover(resolvePoint(point))
@@ -113,7 +114,7 @@ extension View {
     #endif
     return chartXAxis {
       AxisMarks(values: .automatic(desiredCount: tickCount)) { value in
-        AxisValueLabel {
+        AxisValueLabel(anchor: dateAxisAnchor(value), verticalSpacing: 4) {
           if let date = value.as(Date.self) {
             if spansYears {
               Text(
@@ -128,6 +129,13 @@ extension View {
         }
       }
     }
+  }
+
+  private func dateAxisAnchor(_ value: AxisValue) -> UnitPoint {
+    guard value.count > 1 else { return .top }
+    if value.index == 0 { return .topLeading }
+    if value.index == value.count - 1 { return .topTrailing }
+    return .top
   }
 
   package func workbenchValueAxis(

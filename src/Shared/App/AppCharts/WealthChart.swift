@@ -6,10 +6,19 @@ import PortfolioCore
 import SwiftUI
 
 package struct WealthChart: View {
-  package let points: [TimelinePoint]
+  private struct PlotPoint: Identifiable {
+    let day: Date
+    let point: TimelinePoint
+    var id: String { point.date }
+  }
+
+  private let plotPoints: [PlotPoint]
+  private let dates: [Date]
+  private let pointsByDate: [Date: PlotPoint]
+  private let amountScale: Double
   package let currency: String
-  package var returnSeries = false
-  package var showCapital = true
+  private let returnSeries: Bool
+  private let showCapital: Bool
   package var valueLabel = L10n.text("Portfolio Value")
   package var chartLabel = L10n.text("Portfolio Value Over Time")
   package var chartHeight: CGFloat = 225
@@ -22,73 +31,69 @@ package struct WealthChart: View {
   private var masksAmounts: Bool { hidesFinancialValues && !returnSeries }
 
   package var body: some View {
-    let plottedPoints = returnSeries ? points.filter { $0.returnPercent?.isFinite == true } : points
-    let scale =
-      masksAmounts
-      ? chartTrendScale(
-        plottedPoints.lazy.flatMap { showCapital ? [$0.value, $0.invested] : [$0.value] })
-      : 1
-    let dates = plottedPoints.compactMap { WorkbenchFormat.day($0.date) }
-    let selectedPoint = selection.value.map(WorkbenchFormat.iso).flatMap { day in
-      plottedPoints.first { $0.date == day }
-    }
-    let spansYears = plottedPoints.first?.date.prefix(4) != plottedPoints.last?.date.prefix(4)
-    if plottedPoints.isEmpty {
+    let scale = masksAmounts ? amountScale : 1
+    let selectedPoint = selection.value.flatMap { pointsByDate[$0] }
+    let spansYears = plotPoints.first?.id.prefix(4) != plotPoints.last?.id.prefix(4)
+    if plotPoints.isEmpty {
       EmptyPanel(
         L10n.text("No Valuation Series Available"),
         L10n.text("Complete valuation data is unavailable for this period."),
         symbol: "chart.xyaxis.line")
     } else {
+      let dateLabel = L10n.text("Date")
+      let returnLabel = L10n.text("Return")
+      let seriesLabel = L10n.text("Series")
+      let capitalLabel = L10n.text("Capital")
       VStack(alignment: .leading, spacing: 9) {
         Chart {
-          ForEach(plottedPoints, id: \.date) { point in
-            if let day = WorkbenchFormat.day(point.date) {
-              if returnSeries, let change = point.returnPercent {
-                LineMark(
-                  x: .value(L10n.text("Date"), day), y: .value(L10n.text("Return"), change)
+          ForEach(plotPoints) { plotPoint in
+            let point = plotPoint.point
+            let day = plotPoint.day
+            if returnSeries, let change = point.returnPercent {
+              LineMark(
+                x: .value(dateLabel, day), y: .value(returnLabel, change)
+              )
+              .foregroundStyle(WorkbenchChartStyle.primary)
+              .lineStyle(WorkbenchChartStyle.lineStroke)
+              if plotPoints.count == 1 || plotPoint.id == selectedPoint?.id {
+                PointMark(
+                  x: .value(dateLabel, day), y: .value(returnLabel, change)
                 )
                 .foregroundStyle(WorkbenchChartStyle.primary)
-                .lineStyle(WorkbenchChartStyle.lineStroke)
-                if plottedPoints.count == 1 || point.date == selectedPoint?.date {
-                  PointMark(
-                    x: .value(L10n.text("Date"), day), y: .value(L10n.text("Return"), change)
-                  )
-                  .foregroundStyle(WorkbenchChartStyle.primary)
-                }
-              } else if !returnSeries {
-                AreaMark(
-                  x: .value(L10n.text("Date"), day), y: .value(valueLabel, point.value / scale),
-                  series: .value(L10n.text("Series"), valueLabel)
+              }
+            } else if !returnSeries {
+              AreaMark(
+                x: .value(dateLabel, day), y: .value(valueLabel, point.value / scale),
+                series: .value(seriesLabel, valueLabel)
+              )
+              .interpolationMethod(carriesBalanceForward ? .stepEnd : .linear)
+              .foregroundStyle(WorkbenchChartStyle.areaGradient())
+              LineMark(
+                x: .value(dateLabel, day), y: .value(valueLabel, point.value / scale),
+                series: .value(seriesLabel, valueLabel)
+              )
+              .interpolationMethod(carriesBalanceForward ? .stepEnd : .linear)
+              .foregroundStyle(WorkbenchChartStyle.primary)
+              .lineStyle(WorkbenchChartStyle.lineStroke)
+              if plotPoints.count == 1 || plotPoint.id == selectedPoint?.id {
+                PointMark(
+                  x: .value(dateLabel, day), y: .value(valueLabel, point.value / scale)
                 )
-                .interpolationMethod(carriesBalanceForward ? .stepEnd : .linear)
-                .foregroundStyle(WorkbenchChartStyle.areaGradient())
-                LineMark(
-                  x: .value(L10n.text("Date"), day), y: .value(valueLabel, point.value / scale),
-                  series: .value(L10n.text("Series"), valueLabel)
-                )
-                .interpolationMethod(carriesBalanceForward ? .stepEnd : .linear)
                 .foregroundStyle(WorkbenchChartStyle.primary)
-                .lineStyle(WorkbenchChartStyle.lineStroke)
-                if plottedPoints.count == 1 || point.date == selectedPoint?.date {
-                  PointMark(
-                    x: .value(L10n.text("Date"), day), y: .value(valueLabel, point.value / scale)
-                  )
-                  .foregroundStyle(WorkbenchChartStyle.primary)
-                }
-                if showCapital {
-                  LineMark(
-                    x: .value(L10n.text("Date"), day),
-                    y: .value(L10n.text("Capital"), point.invested / scale),
-                    series: .value(L10n.text("Series"), L10n.text("Capital"))
-                  )
-                  .foregroundStyle(WorkbenchChartStyle.muted)
-                  .lineStyle(WorkbenchChartStyle.comparisonStroke)
-                }
+              }
+              if showCapital {
+                LineMark(
+                  x: .value(dateLabel, day),
+                  y: .value(capitalLabel, point.invested / scale),
+                  series: .value(seriesLabel, capitalLabel)
+                )
+                .foregroundStyle(WorkbenchChartStyle.muted)
+                .lineStyle(WorkbenchChartStyle.comparisonStroke)
               }
             }
           }
-          if let point = selectedPoint, let date = WorkbenchFormat.day(point.date) {
-            ChartSelectionRule(date: date)
+          if let selectedPoint {
+            ChartSelectionRule(date: selectedPoint.day)
           }
         }
         .chartPointerSelection($selection, allowsTouchScrubbing: allowsTouchScrubbing) { proxy, location, _ in
@@ -105,8 +110,8 @@ package struct WealthChart: View {
         .accessibilityIdentifier("chart.wealth.plot")
         if showsInspectionHint || selectedPoint != nil {
           ChartDetailStrip(
-            title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
-            values: masksAmounts ? [] : selectedPoint.map(detailValues) ?? [],
+            title: selectedPoint.map { WorkbenchFormat.dayLabel($0.id) },
+            values: masksAmounts ? [] : selectedPoint.map { detailValues($0.point) } ?? [],
             allowsTouchScrubbing: allowsTouchScrubbing)
             .accessibilityIdentifier("chart.wealth.detail")
         }
@@ -156,7 +161,20 @@ package struct WealthChart: View {
     allowsTouchScrubbing: Bool = false, carriesBalanceForward: Bool = false,
     showsInspectionHint: Bool = true
   ) {
-    self.points = points
+    // Hover and touch selection redraw the chart. Prepare date values with the input
+    // so those redraws can reuse them for both the marks and the selected point.
+    let prepared = points.compactMap { point -> PlotPoint? in
+      guard !returnSeries || point.returnPercent?.isFinite == true,
+        let day = WorkbenchFormat.day(point.date)
+      else { return nil }
+      return PlotPoint(day: day, point: point)
+    }
+    plotPoints = prepared
+    dates = prepared.map(\.day)
+    pointsByDate = Dictionary(
+      prepared.lazy.map { ($0.day, $0) }, uniquingKeysWith: { first, _ in first })
+    amountScale = chartTrendScale(
+      prepared.lazy.flatMap { showCapital ? [$0.point.value, $0.point.invested] : [$0.point.value] })
     self.currency = currency
     self.returnSeries = returnSeries
     self.showCapital = showCapital

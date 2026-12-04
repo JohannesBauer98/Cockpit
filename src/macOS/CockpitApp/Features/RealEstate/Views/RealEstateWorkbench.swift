@@ -96,7 +96,7 @@ package struct RealEstateWorkbench: View {
             key: EstateReportKey(document: stamp, day: day, propertyID: selected.id), snapshot: propertyReport,
             history: holdingsHistoryReport, back: { objectID = nil },
             editRecord: { editRecord(EstateRecord(owner: selected, entry: $0)) },
-            addAcquisition: { add(.acquisition, to: selected, related: nil) }, selectSection: navigate,
+            addRecord: { add($0, to: selected, related: nil) }, selectSection: navigate,
             openWorkbookActual: { open(selected, .workbookActual) })
         } else {
           EstateInventory(document: document, stamp: stamp, date: date, search: $search, filter: $filter,

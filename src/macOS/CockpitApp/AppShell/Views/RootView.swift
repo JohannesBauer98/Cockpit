@@ -318,6 +318,7 @@ struct RootView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .foregroundStyle(SidebarStyle.text)
     .cockpitGlass(in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner), fallback: WorkbenchStyle.panel)
     .padding(5)
     .background(WorkbenchStyle.background)

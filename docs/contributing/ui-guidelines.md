@@ -37,7 +37,12 @@ materials and bordered prominence available as fallbacks.
 | File chooser, search and help | Use the platform page and panel components for portfolio selection, new portfolios, loading and search. Guided help keeps its contextual placement and uses shared action styling. File pickers, alerts and external sign-in use their system presentations. |
 | Editors and import review | Use `SheetLayout` or the feature editor on Mac and `PhoneCard` and `PhoneAction` on iPhone. `PhoneTaskLayout` keeps save and import actions above the bottom safe area. The task header provides Cancel and replaces the tab bar for booking and import-review routes. |
 
-On Mac the sidebar header shows the current workspace and opens its switcher.
+On Mac the sidebar header shows the Cockpit Portfolio name and current workspace together.
+The entire header opens a popover with a check beside the current workspace.
+Use the shared selection rows so full workspace names fit and are keyboard
+accessible, including when the sidebar is at its minimum width.
+Use the sidebar's adaptive text and separator colors so labels keep their
+contrast against the glass in Light and Dark appearance.
 The toolbar uses the system material for global actions and the prominent
 button style for Record Transaction. Use `WorkbenchBackButton` for the
 return from a detail or a contextual import. A table selection gets one
