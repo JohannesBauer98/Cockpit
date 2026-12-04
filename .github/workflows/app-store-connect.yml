@@ -120,6 +120,7 @@ jobs:
               exit 1
             fi
           done
+          archive_settings=()
           case "$PLATFORM" in
             iphone)
               project=src/iOS/CockpitPhone.xcodeproj
@@ -132,6 +133,7 @@ jobs:
               scheme=CockpitStore
               destination='generic/platform=macOS'
               bundle_id=de.cockpit-portfolio.mac
+              archive_settings+=(ARCHS=arm64)
               ;;
           esac
           if [[ ! -f "$project/project.pbxproj" ]]; then
@@ -177,7 +179,7 @@ jobs:
           xcodebuild -version
           xcodebuild archive -project "$project" -scheme "$scheme" -configuration Release \
             -destination "$destination" -archivePath "$archive" -derivedDataPath "$work_dir/DerivedData" \
-            "${authentication[@]}" DEVELOPMENT_TEAM="$APPLE_DEVELOPMENT_TEAM" \
+            "${authentication[@]}" "${archive_settings[@]}" DEVELOPMENT_TEAM="$APPLE_DEVELOPMENT_TEAM" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$build_number"
 
           metadata="$archive/Info.plist"
