@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.cockpit-portfolio.johannes-bauer.dev/sitemap.xml
