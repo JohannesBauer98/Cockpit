@@ -207,7 +207,7 @@ dd { margin-block: .3rem 1.2rem; }
 }
 .chapter dt { font-size: 1.12rem; }
 .chapter dd { max-width: 76ch; margin: 0; }
-.topic-return, .directory-shot { display: inline-block; padding-block: .85rem; margin-top: .5rem; }
+.directory-shot { display: inline-block; padding-block: .85rem; margin-top: .5rem; }
 .directory-shot { margin-inline-end: 1.5rem; }
 @media (prefers-color-scheme: dark) {
   .app-views { background: linear-gradient(140deg, color-mix(in srgb, var(--stage-a) 30%, #122224), #233b42); }
