@@ -96,6 +96,19 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
   public var attributes: [String: String]?
   public var typedAttributes: [String: SecurityAttributeValue]?
   public var sourcePath: String?
+
+  /// Stored in PP's extensible feed properties so Cockpit can restore it from either file format.
+  public var skipsQuoteUpdates: Bool {
+    get { feedProperties?[Self.skipQuoteUpdatesKey] == "true" }
+    set {
+      guard newValue != skipsQuoteUpdates else { return }
+      var properties = feedProperties ?? [:]
+      properties[Self.skipQuoteUpdatesKey] = newValue ? "true" : nil
+      feedProperties = properties.isEmpty ? nil : properties
+    }
+  }
+  private static let skipQuoteUpdatesKey = "COCKPIT-SKIP-QUOTE-UPDATES"
+
   public init(
     id: String, name: String, currency: String, isin: String? = nil, wkn: String? = nil,
     ticker: String? = nil, calendar: String? = nil, feed: String? = nil, feedUrl: String? = nil,

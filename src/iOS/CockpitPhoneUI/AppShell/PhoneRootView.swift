@@ -226,6 +226,7 @@ private struct PhoneExportRequest: Identifiable {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters
     case "plan-book-month": .planMonth
+    case "security-edit-manual-quotes": .quoteSources
     default: nil
     }
     _showsClassifications = State(initialValue: sceneID == "allocation-loading"
@@ -952,7 +953,7 @@ private struct PhoneExportRequest: Identifiable {
 }
 
 enum PhonePreviewSheet: Equatable, Sendable {
-  case allocationScope, tradeFilters, planMonth
+  case allocationScope, tradeFilters, planMonth, quoteSources
 }
 
 private enum PhonePreviewSheetKey: EnvironmentKey {

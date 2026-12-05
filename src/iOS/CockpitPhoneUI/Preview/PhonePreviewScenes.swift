@@ -24,7 +24,8 @@ import PortfolioIO
     "performance-contributions-loading", "performance-income-loading", "performance-securities-loading",
     "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
-    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark", "security-edit", "security-new", "account-edit", "portfolio-edit",
+    "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark",
+    "security-edit", "security-edit-manual-quotes", "security-new", "account-edit", "portfolio-edit",
     "account-detail-privacy", "account-booking-new", "portfolio-booking-new", "ledger-portfolio-new",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
@@ -74,7 +75,11 @@ import PortfolioIO
       case "settings-language", "settings-privacy", "settings-portfolio-saving": route = .section(.settings)
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
-      case "market-data": route = .marketData
+      case "market-data", "security-edit-manual-quotes":
+        _ = model.session.updateDocument("Preview manual quote updates", statusMessage: nil) { document in
+          document.securities[0].skipsQuoteUpdates = true
+        }
+        route = id == "market-data" ? .marketData : .editEntity(.security, security.id)
       case "quote-refresh": route = .quoteRefresh
       case "index-currency-repair":
         let id = "preview-yahoo-index"

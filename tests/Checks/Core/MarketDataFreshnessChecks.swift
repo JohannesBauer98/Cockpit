@@ -29,6 +29,14 @@ func runMarketDataFreshnessChecks() throws -> Int {
     "Unheld securities and unused currencies do not affect the valuation status")
   document.securities[0].prices = [Price(date: "2026-11-04", value: "100")]
   try expect(try snapshot().quotes[0].state == .outdated, "Manual feeds are still checked for old valuation quotes")
+  let overviewBefore = try calculateOverview(document, options: OverviewOptions(date: "2026-11-06"))
+  document.securities[0].skipsQuoteUpdates = true
+  let manual = try snapshot()
+  let overviewAfter = try calculateOverview(document, options: OverviewOptions(date: "2026-11-06"))
+  try expect(manual.quotes.isEmpty && manual.exchangeRates.count == 1 && manual.isCurrent
+    && overviewBefore.holdings == overviewAfter.holdings,
+    "Excluding quotes from freshness keeps the manual valuation and required FX")
+  document.securities[0].skipsQuoteUpdates = false
   document.securities[0].latest = Price(date: "2026-11-06", value: "105")
   try expect(try snapshot().isCurrent, "The selected latest quote makes the valuation current")
   // PP ignores latest when newer historical prices exist, even if they follow the valuation date.

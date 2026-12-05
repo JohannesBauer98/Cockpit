@@ -10,7 +10,7 @@ struct PhoneQuoteRefresh: View {
   var showsAction = true
 
   var body: some View {
-    let related = securities.contains { model.quoteSecurityIDs.contains($0.id) }
+    let related = securities.contains { !$0.skipsQuoteUpdates && model.quoteSecurityIDs.contains($0.id) }
     let hasSource = securities.contains(where: { hasQuoteSource($0) })
     if (showsAction && hasSource)
       || (related && (model.quoteUpdating || model.quoteStatus != nil || !model.quoteWarnings.isEmpty))

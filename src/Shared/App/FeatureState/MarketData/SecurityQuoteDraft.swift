@@ -8,6 +8,7 @@ import PortfolioMarketData
 /// stay identical when a security is edited on either platform.
 package struct SecurityQuoteDraft {
   package var feed: String
+  package var skipsQuoteUpdates: Bool
   package var coinID: String
   package var schemeCode: String
   package var siftingAssetClass: String
@@ -24,6 +25,7 @@ package struct SecurityQuoteDraft {
     let properties = security?.feedProperties ?? [:]
     // A missing feed on an existing/imported security remains manual.
     feed = security == nil ? SecurityDiscoveryProvider.defaultProvider.rawValue : security?.feed ?? "MANUAL"
+    skipsQuoteUpdates = security?.skipsQuoteUpdates ?? false
     coinID = properties["COINGECKOCOINID"] ?? ""
     schemeCode = properties["SCHEMECODE"] ?? ""
     siftingAssetClass = properties["SIFTINGASSETCLASS"] ?? "stocks"
@@ -140,6 +142,7 @@ package struct SecurityQuoteDraft {
       try HistoricalJSONQuoteDraft.apply(jsonSettings, to: &row, original: current)
     }
     try latestQuote.apply(to: &row, original: current)
+    row.skipsQuoteUpdates = skipsQuoteUpdates
   }
 }
 

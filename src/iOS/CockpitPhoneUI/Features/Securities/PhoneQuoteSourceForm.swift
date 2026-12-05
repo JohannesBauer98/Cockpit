@@ -4,12 +4,21 @@ import PortfolioMarketData
 import SwiftUI
 
 struct PhoneQuoteSourceForm: View {
+  @Environment(\.phonePreviewSheet) private var previewSheet
+  @State private var expanded = false
   @Binding var source: SecurityQuoteDraft
 
   var body: some View {
     PhoneCard {
-      DisclosureGroup(L10n.text("Quote Source")) {
+      DisclosureGroup(L10n.text("Quote Source"), isExpanded: $expanded) {
         VStack(alignment: .leading, spacing: 8) {
+          Toggle(L10n.text("Skip quote updates"), isOn: $source.skipsQuoteUpdates)
+            .accessibilityIdentifier("phone.security.skip-quote-updates")
+          if source.skipsQuoteUpdates {
+            Text(L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security."))
+              .font(.footnote).foregroundStyle(.secondary)
+          }
+          Divider()
           historical
           Divider()
           latest
@@ -22,7 +31,7 @@ struct PhoneQuoteSourceForm: View {
           }
         }.padding(.top, 6)
       }.padding(.horizontal, 13).padding(.vertical, 7)
-    }
+    }.onAppear { if previewSheet == .quoteSources { expanded = true } }
   }
 
   private var historical: some View {

@@ -64,22 +64,35 @@ struct IndexCurrencyRepairScenario: ViewCheckSuite {
     var issues = QuoteCurrencyIssues()
     issues.append(conflict, security: security, latest: false)
     issues.append(conflict, security: security, latest: true)
-    try require(issues.messages.count == 1 && issues.messages[0].contains("USD")
-      && issues.messages[0].contains("EUR") && issues.messages[0].contains("^GSPC"),
+    let messages = issues.warnings.map(\.message)
+    try require(messages.count == 1 && messages[0].contains("USD")
+      && messages[0].contains("EUR") && messages[0].contains("^GSPC"),
       "History/latest conflicts share one finding with actionable listing metadata")
     count += 1
     var other = security
     other.id = "other"
     other.ticker = "^NDX"
     issues.append(conflict, security: other, latest: true)
-    try require(issues.messages.count == 2, "Different securities are not grouped")
+    try require(issues.warnings.count == 2, "Different securities are not grouped")
+    count += 1
+    var excluded = security
+    excluded.skipsQuoteUpdates = true
+    let visible = visibleQuoteWarnings(issues.warnings, for: [excluded, other])
+    try require(visible.count == 1 && visible[0].contains("^NDX"),
+      "Excluding one security keeps the other security's provider warning")
+    count += 1
+    var retrieval = MarketDataActivity.Retrieval()
+    retrieval.finish(at: .distantPast, succeeded: false, changed: false,
+      failedSecurityIDs: [security.id, other.id])
+    try require(quoteRetrievalActivity(retrieval, for: [excluded, other]).failed,
+      "A failed retrieval still needs attention if another affected security is eligible")
     count += 1
     var separate = security
     separate.feedProperties = ["TICKER-SYMBOL-LATEST": "OTHER"]
     var distinct = QuoteCurrencyIssues()
     distinct.append(conflict, security: separate, latest: false)
     distinct.append(conflict, security: separate, latest: true)
-    try require(distinct.messages.count == 2 && distinct.messages[1].contains("OTHER"),
+    try require(distinct.warnings.count == 2 && distinct.warnings[1].message.contains("OTHER"),
       "An alternate latest listing keeps its own correction context")
     count += 1
   }

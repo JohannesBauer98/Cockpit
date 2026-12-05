@@ -85,11 +85,12 @@ package func quoteProviderTitle(_ feed: String) -> String {
 }
 
 package func canUpdateHistoricalQuotes(_ security: Security) -> Bool {
-  guard let feed = security.feed, feed != "MANUAL" else { return false }
+  guard !security.skipsQuoteUpdates, let feed = security.feed, feed != "MANUAL" else { return false }
   return quoteProviders.contains { $0.0 == feed }
 }
 
 package func canUpdateLatestQuote(_ security: Security) -> Bool {
   let feed = latestQuoteFeed(for: security)
-  return canRequestLatestQuote(for: security) && latestQuoteProviders.contains { $0.0 == feed }
+  return !security.skipsQuoteUpdates && canRequestLatestQuote(for: security)
+    && latestQuoteProviders.contains { $0.0 == feed }
 }

@@ -19,7 +19,8 @@ struct PhoneMarketData: View {
     let freshness = model.marketDataFreshness
     let warnings = Array(Set(model.quoteWarnings)).sorted()
     let active = model.document.securities.filter { $0.retired != true }
-    let failed = model.marketDataActivity.quotes.failed || model.marketDataActivity.exchangeRates.failed
+    let quoteActivity = quoteRetrievalActivity(model.marketDataActivity.quotes, for: model.document.securities)
+    let failed = quoteActivity.failed || model.marketDataActivity.exchangeRates.failed
     PhoneCard {
       if model.reporting && freshness == nil {
         ProgressView(L10n.text("Checking data")).padding(13)
@@ -37,7 +38,7 @@ struct PhoneMarketData: View {
     }
     if let freshness {
       items(L10n.text("Security quotes"), values: freshness.quotes,
-        activity: model.marketDataActivity.quotes, quotes: true)
+        activity: quoteActivity, quotes: true)
       items(L10n.text("Exchange rates"), values: freshness.exchangeRates,
         activity: model.marketDataActivity.exchangeRates, quotes: false)
     }

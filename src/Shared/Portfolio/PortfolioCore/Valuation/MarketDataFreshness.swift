@@ -49,7 +49,7 @@ public func calculateMarketDataFreshness(
   }
   let held = Set(overview.holdings.map(\.securityId))
   let securities = document.securities.filter { held.contains($0.id) }
-  let quotes = try securities.map { security in
+  let quotes = try securities.filter { !$0.skipsQuoteUpdates }.map { security in
     let price = quote(security, date)
     let saved = try price.flatMap { try decimal($0.value) > 0 && validDay($0.date) ? $0.date : nil }
     let calendar = security.calendar.flatMap { $0.isEmpty ? nil : $0 } ?? "default"

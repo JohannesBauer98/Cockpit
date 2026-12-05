@@ -319,6 +319,24 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(quote.label.contains("30/06/2025"), quote.label)
     tap(quote, in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Synthetische Beispielaktie")
+
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["Quote Source"], in: app)
+    let skip = app.switches["phone.security.skip-quote-updates"]
+    tap(skip, in: app)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertTrue(app.buttons["phone.security.quotes"].waitForExistence(timeout: 10))
+    tap(app.buttons["Edit"], in: app)
+    tap(app.buttons["Quote Source"], in: app)
+    XCTAssertEqual(skip.value as? String, "1")
+    tap(app.buttons["Cancel"], in: app)
+    tap(app.buttons["More"], in: app)
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["phone.settings.market-data"], in: app)
+    let status = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label BEGINSWITH %@", "No market data required")).firstMatch
+    XCTAssertTrue(status.waitForExistence(timeout: 10))
+    XCTAssertFalse(quote.exists)
   }
 
   @MainActor

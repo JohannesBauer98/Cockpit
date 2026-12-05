@@ -443,12 +443,14 @@ package struct SecurityDetail: View {
           HStack {
             Text(quoteProviderTitle(feed)).font(.caption).foregroundStyle(.secondary)
             Spacer()
-            if feed != discontinuedPortfolioReportFeed && !canUpdateHistoricalQuotes(security) {
+            if !security.skipsQuoteUpdates && feed != discontinuedPortfolioReportFeed
+              && !canUpdateHistoricalQuotes(security)
+            {
               Text(L10n.text("Online updates are unavailable here")).font(.caption)
                 .foregroundStyle(
                   .secondary)
             }
-            if feed == "PP" && !model.ppSignedIn {
+            if !security.skipsQuoteUpdates && feed == "PP" && !model.ppSignedIn {
               Button(L10n.text("PP sign-in")) { model.selection = .settings }
                 .buttonStyle(.link)
                 .help(

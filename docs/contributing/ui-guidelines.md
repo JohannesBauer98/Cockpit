@@ -60,6 +60,11 @@ booking and privacy variants provide entry points for the
 
 ## Common patterns
 
+Put **Skip quote updates** above the historical and latest providers in the
+Mac and iPhone security editors. Use the platform's native toggle and keep
+both providers editable. When enabled, explain the effect on online quote
+retrieval and freshness warnings beside the control.
+
 Use the [component catalog and placement audit](ui-components.md) when choosing
 where to put a control or extending an existing component. The catalog lists
 the owning targets, examples, and remaining differences.
