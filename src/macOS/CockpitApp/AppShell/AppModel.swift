@@ -26,6 +26,12 @@ import SwiftUI
   let planningStore = PlanningStore()
   let reportSettings = ReportSettings()
   var subscriptions: Set<AnyCancellable> = []
+
+  @available(*, unavailable, message: "Create an app model with a store or data directory.")
+  override init(session: Void) {
+    fatalError("AppModel requires a document session.")
+  }
+
   init(store: PortfolioStore, quoteDownloads: QuoteDownloads = QuoteDownloads()) {
     documentSession = DocumentSession(store: store)
     marketDataCoordinator = MarketDataCoordinator(authentication: ppAccountSession.ppAuthentication,

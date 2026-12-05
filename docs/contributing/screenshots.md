@@ -49,7 +49,8 @@ layouts. Each has a corresponding `-dark` scene.
 
 Use `settings-language` on Mac and iPhone to capture the language setting in
 each language. To exercise the switch, change languages in the running app and
-check the Settings labels and navigation before leaving the screen.
+check the Settings labels and navigation before leaving the screen. On Mac,
+use `settings-wide` and `settings-narrow` to review the Settings panels at both widths.
 
 Use `overview-ytd`, `dashboards-glass`, `trades-controls`,
 `payments-chart-controls` and `allocation` to review the compact report
@@ -92,9 +93,9 @@ On Mac, `overview-loading`, `performance-chart-controls-loading`,
 `allocation-comparison-loading` and `dashboard-chart-settings-loading` hold
 the report in its loading layout with public fixture data. On iPhone, use
 `overview-loading` and `allocation-loading`.
-Use `account-balance-chart` and
-`account-balance-chart-dark` for the Mac account card, and `account-detail` for
-its iPhone counterpart.
+Use `account-balance-chart`, `account-balance-chart-dark` and
+`account-balance-chart-narrow` for the Mac account header and balance card.
+Use `account-detail` for its iPhone counterpart.
 Use `accounts-recent-transactions`, `account-balance-chart-privacy` and
 `ledger-account-edit` for the Mac transaction preview and account editor.
 Use `accounts`, `account-detail-privacy` and `account-edit` on iPhone.

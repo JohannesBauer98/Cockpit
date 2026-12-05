@@ -176,6 +176,9 @@ package struct ChartProfileEditorFields: View {
           TextField(L10n.text("Profile Name"), text: nameBinding(for: profile))
             .textFieldStyle(.roundedBorder)
             .accessibilityLabel(L10n.text("Profile Name"))
+            #if os(iOS)
+            .submitLabel(.done)
+            #endif
           actionsMenu(L10n.text("Actions for %@", profile.name)) {
             Button(L10n.text("Duplicate", key: "dashboard.duplicate")) { duplicate(profile) }
             Button(L10n.text("Delete …"), role: .destructive) { deleting = profile }

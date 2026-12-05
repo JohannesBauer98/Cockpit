@@ -34,7 +34,7 @@ struct WorkbenchSplit<Sidebar: View, Detail: View>: View {
           sidebar()
             .frame(width: width, height: viewport.size.height, alignment: .topLeading)
             .clipped()
-          Rectangle().fill(WorkbenchStyle.panelBorder)
+          Rectangle().fill(SidebarStyle.separator)
             .frame(width: separator, height: viewport.size.height)
             .accessibilityHidden(true)
         }

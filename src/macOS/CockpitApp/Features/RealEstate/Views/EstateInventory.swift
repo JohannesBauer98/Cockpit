@@ -205,7 +205,7 @@ struct EstatePropertyDetail: View {
   @ObservedObject var history: EstateReportLoader<EstateReportKey, RealEstateHoldingsHistory>
   let back: () -> Void
   let editRecord: (RealEstateEntry) -> Void
-  let addAcquisition: () -> Void
+  let addRecord: (RealEstateKind) -> Void
   let selectSection: (RealEstateSection) -> Void
   let openWorkbookActual: () -> Void
   @Environment(\.hidesFinancialValues) private var hidden
@@ -220,8 +220,13 @@ struct EstatePropertyDetail: View {
       let next = nextSteps(report.value)
       if !next.isEmpty {
         reportPanel(L10n.text("Next steps")) {
-          ForEach(next, id: \.0) { title, section in
-            Button(L10n.text(title), systemImage: section.icon) { selectSection(section) }.estateActionStyle()
+          ForEach(next, id: \.title) { step in
+            Button(L10n.text(step.title), systemImage: step.section.icon) {
+              if let kind = step.kind { addRecord(kind) }
+              else { selectSection(step.section) }
+            }
+            .estateActionStyle()
+            .disabled(hidden && step.kind != nil)
           }
         }
       }
@@ -255,7 +260,7 @@ struct EstatePropertyDetail: View {
             valueLine("Purchase price", acquisition.number("amount"), property.currency)
             Button(L10n.text("Acquisition")) { editRecord(acquisition) }.disabled(hidden)
           } else {
-            Button(L10n.text("Enter acquisition and price"), action: addAcquisition).disabled(hidden)
+            Button(L10n.text("Enter acquisition and price")) { addRecord(.acquisition) }.disabled(hidden)
           }
           if let sale = property.entries.first(where: { $0.kind == .sale }) {
             Button(L10n.text("Sale")) { editRecord(sale) }.disabled(hidden)
@@ -278,14 +283,16 @@ struct EstatePropertyDetail: View {
     }
   }
 
-  private func nextSteps(_ report: EstatePropertyReport?) -> [(String, RealEstateSection)] {
+  private func nextSteps(_ report: EstatePropertyReport?) -> [(title: String, section: RealEstateSection, kind: RealEstateKind?)] {
     guard let report, property.status == .owned || property.status == .planning else { return [] }
-    var items: [(String, RealEstateSection)] = []
+    var items: [(String, RealEstateSection, RealEstateKind?)] = []
     if !property.isBeforeHandover(at: key.day) {
-      if report.values.value == nil { items.append(("Record the first valuation", .values)) }
-      if report.values.debt == nil { items.append(("Review confirmed loan balances", .financing)) }
+      if report.values.value == nil { items.append(("Record the first valuation", .values, .valuation)) }
+      if report.values.debt == nil { items.append(("Review confirmed loan balances", .financing, nil)) }
     }
-    if !property.entries.contains(where: { $0.kind == .unit }) { items.append(("Add the first unit", .units)) }
+    if !property.entries.contains(where: { $0.kind == .unit }) {
+      items.append(("Add the first unit", .units, .unit))
+    }
     return items
   }
 

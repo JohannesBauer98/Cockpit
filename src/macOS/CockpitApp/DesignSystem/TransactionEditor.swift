@@ -5,6 +5,8 @@ import PortfolioCore
 import SwiftUI
 
 package struct TransactionEditor: View {
+  private enum EntryField: Hashable { case shares, amount }
+
   package let row: PortfolioCore.Transaction?
   private let copyDraft: BookingCopyDraft?
   private let linkedTransfer: PortfolioCore.Transaction?
@@ -12,6 +14,7 @@ package struct TransactionEditor: View {
   package let session: EditorSession
   @Environment(\.dismiss) private var dismiss
   @Environment(\.assetVisibility) private var visibility
+  @FocusState private var entryFocus: EntryField?
   @State private var ownerType: String
   @State private var ownerId: String
   @State private var type: String
@@ -195,6 +198,7 @@ package struct TransactionEditor: View {
         }
       }
     }
+    .onAppear { entryFocus = usesQuote ? .shares : .amount }
     .onChange(of: ownerType) { _, value in
       type = value == "portfolio" ? "BUY" : "DEPOSIT"
       let selected =
@@ -321,7 +325,8 @@ package struct TransactionEditor: View {
           validation: isPortfolio && !shares.isEmpty && !positiveInput(shares)
             ? L10n.text("Enter a positive number of shares.") : nil
         ) {
-          TextField(L10n.text("Shares"), text: $shares).accessibilityLabel(L10n.text("Shares"))
+          TextField(L10n.text("Shares"), text: $shares)
+            .accessibilityLabel(L10n.text("Shares")).focused($entryFocus, equals: .shares)
         }
         if isTrade && editableUnits {
           BookingField(
@@ -393,7 +398,8 @@ package struct TransactionEditor: View {
           ? (type == "BUY" ? L10n.text("Total debit") : L10n.text("Total credit"))
           : L10n.text("Amount")
       ) {
-        TextField(L10n.text("Amount"), text: $amount).accessibilityLabel(L10n.text("Amount"))
+        TextField(L10n.text("Amount"), text: $amount)
+          .accessibilityLabel(L10n.text("Amount")).focused($entryFocus, equals: .amount)
         if isTrade { Text(settlementDetail).font(.caption).foregroundStyle(.secondary) }
       }
     }

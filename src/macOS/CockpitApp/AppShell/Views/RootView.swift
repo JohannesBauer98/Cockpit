@@ -318,6 +318,7 @@ struct RootView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .foregroundStyle(SidebarStyle.text)
     .cockpitGlass(in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner), fallback: WorkbenchStyle.panel)
     .padding(5)
     .background(WorkbenchStyle.background)
@@ -359,7 +360,7 @@ struct RootView: View {
       workspaceContent.disabled(!model.databaseReady)
     }
       .id(model.documentIdentity)
-      .frame(maxWidth: 1380, alignment: .leading)
+      .frame(maxWidth: displaysSettings ? .infinity : 1380, alignment: .leading)
       .padding(.horizontal, 26)
       .padding(.top, 24)
       .padding(.bottom, 30)

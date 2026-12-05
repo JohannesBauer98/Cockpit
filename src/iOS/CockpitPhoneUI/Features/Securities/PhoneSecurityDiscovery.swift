@@ -66,8 +66,7 @@ struct PhoneSecurityDiscovery: View {
           }
         }
       }
-      .navigationTitle(L10n.text("Search online"))
-      .navigationBarTitleDisplayMode(.inline)
+      .phoneInlineNavigationTitle(L10n.text("Search online"))
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button(L10n.text("Cancel")) { dismiss() }
@@ -85,8 +84,7 @@ struct PhoneSecurityDiscovery: View {
                 close: { model.error = nil; showsEditor = false }, onDelete: {}, onSave: { dismiss() })
             }.padding(16)
           }
-          .navigationTitle(L10n.text("Add security"))
-          .navigationBarTitleDisplayMode(.inline)
+          .phoneInlineNavigationTitle(L10n.text("Add security"))
         }
       }
     }

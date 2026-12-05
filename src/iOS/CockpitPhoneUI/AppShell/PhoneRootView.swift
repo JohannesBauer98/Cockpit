@@ -832,7 +832,7 @@ private struct PhoneExportRequest: Identifiable {
           guard self.route == route else { return }
           selectedTaxonomy = id
           closeCurrent()
-        }, close: closeCurrent)
+        }, close: { closeCurrent() })
     case .paymentsMatrix: PhonePayments(push: push, showsMatrix: true)
     }
   }

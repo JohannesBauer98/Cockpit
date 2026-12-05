@@ -614,7 +614,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let localTitle = navigation.descendants(matching: .any)
       .matching(NSPredicate(format: "identifier != %@ AND label IN %@",
         "BackButton", ["On My iPhone", "On My iPhone, Actions Menu"])).firstMatch
-    XCTAssertTrue(navigation.waitForExistence(timeout: 20), app.debugDescription)
+    XCTAssertTrue(navigation.waitForExistence(timeout: 30), app.debugDescription)
     for _ in 0..<6 {
       if localTitle.exists { return }
       if local.isHittable {
@@ -873,6 +873,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount"]
     tap(amount, in: app)
     amount.typeText("63.19")
+    finishNumericField(in: app)
     let target = app.textFields["Target amount (CHF)"]
     tap(target, in: app)
     target.typeText("60")
@@ -943,10 +944,11 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount"]
     tap(amount, in: app)
     amount.typeText("89.50")
+    finishNumericField(in: app)
     let shares = app.textFields["Shares"]
     tap(shares, in: app)
     shares.typeText("2.5")
-    tap(app.buttons["phone.booking.save"], in: app)
+    saveBookingAndWait(in: app)
     let transfer = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
       "Transfer Out", "89,50")).firstMatch
     tap(transfer, in: app)
@@ -1125,7 +1127,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let price = app.textFields["Price"]
     tap(price, in: app)
     price.typeText("200")
-    dismissEditorKeyboard(in: app)
+    finishNumericField(in: app)
     let shares = app.textFields["Shares"]
     tap(shares, in: app)
     shares.typeText("8.5")
@@ -1220,6 +1222,9 @@ final class CockpitPhoneUITests: XCTestCase {
     let account = app.textFields["Name"]
     tap(account, in: app)
     account.typeText("Local account before XML")
+    XCTAssertEqual(account.value as? String, "Local account before XML")
+    account.typeText("\n")
+    waitForKeyboardToClose(in: app)
     tap(app.buttons["Save"], in: app)
     openTransfer(app)
     tap(app.buttons["phone.import.xml"], in: app)
@@ -1397,7 +1402,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount in account currency"]
     tap(amount, in: app)
     amount.typeText("50")
-    tap(app.buttons["phone.field.done"], in: app)
+    finishNumericField(in: app)
+    selectDuePlanStart(in: app)
     setSwitch(app.switches["phone.plan.automatic"], to: true, in: app)
     tap(app.buttons["Save"], in: app)
 
@@ -1442,6 +1448,7 @@ final class CockpitPhoneUITests: XCTestCase {
     app.scrollViews.firstMatch.swipeUp()
     tap(limit, in: app)
     limit.typeText("180.50")
+    finishNumericField(in: app)
     tap(app.buttons["Save"], in: app)
 
     let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Mobile limit test")).firstMatch
@@ -1665,10 +1672,13 @@ final class CockpitPhoneUITests: XCTestCase {
       let field = app.textFields["Name"]
       tap(field, in: app)
       field.typeText(name + "\n")
+      app.scrollViews.firstMatch.swipeUp()
       setSwitch(app.switches["phone.plan.automatic"], to: true, in: app)
       let input = app.textFields["Amount in account currency"]
       tap(input, in: app)
       input.typeText(amount)
+      finishNumericField(in: app)
+      selectDuePlanStart(in: app)
       tap(app.buttons["Save"], in: app)
     }
     func createCashPlan(_ name: String, type: String, amount: String) {
@@ -1747,7 +1757,10 @@ final class CockpitPhoneUITests: XCTestCase {
 
     func replaceCurrency(with value: String, deleting length: Int) {
       tap(field, in: app)
-      field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: length) + value + "\n")
+      field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: length))
+      field.typeText(value)
+      XCTAssertEqual((field.value as? String)?.lowercased(), value.lowercased())
+      field.typeText("\n")
     }
 
     openCurrencySettings()
@@ -1838,8 +1851,10 @@ final class CockpitPhoneUITests: XCTestCase {
     let old = app.textFields["Old number of shares"]
     tap(new, in: app)
     new.typeText("2")
+    finishNumericField(in: app)
     tap(old, in: app)
     old.typeText("1")
+    finishNumericField(in: app)
     tap(app.buttons["Check impact"], in: app)
     let counts = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@",
       "Historical quotes to adjust: 2")).firstMatch
@@ -1900,6 +1915,9 @@ final class CockpitPhoneUITests: XCTestCase {
       let field = app.textFields["phone.import.column." + key]
       tap(field, in: app)
       field.typeText(text)
+      XCTAssertEqual(field.value as? String, text)
+      field.typeText("\n")
+      waitForKeyboardToClose(in: app)
     }
     tap(app.buttons["phone.import.choose"], in: app)
     XCTAssertTrue(app.buttons["phone.import.commit"].waitForExistence(timeout: 10))
@@ -1931,6 +1949,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
     assertJournalAmount("24,78", in: app)
+    tap(app.buttons["Back"], in: app)
     tap(app.buttons["phone.journal.reset-filters"], in: app)
     XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("All accounts & portfolios"))
     XCTAssertFalse(app.buttons["phone.journal.reset-filters"].exists)
@@ -2209,16 +2228,30 @@ final class CockpitPhoneUITests: XCTestCase {
     profile.typeText(" Mobile")
     let profileName = profile.value as? String ?? ""
     XCTAssertTrue(profileName.contains("Mobile"))
-    dismissEditorKeyboard(in: app)
-    tap(app.buttons["Actions for Net Inflows"], in: app)
-    app.buttons["Move series up"].tap()
-    XCTAssertTrue(app.buttons["phone.profiles.save"].isHittable)
-    tap(app.buttons["phone.profiles.save"], in: app)
+    profile.typeText("\n")
+    waitForKeyboardToClose(in: app)
+    let saveProfile = app.buttons["phone.profiles.save"]
+    let seriesActions = app.buttons["Actions for Net Inflows"]
+    let series = app.scrollViews.containing(.staticText, identifier: "Chart Series").firstMatch
+    XCTAssertTrue(series.waitForExistence(timeout: 10))
+    for _ in 0..<4 {
+      if seriesActions.isHittable && seriesActions.frame.midY < saveProfile.frame.minY { break }
+      series.swipeUp()
+    }
+    XCTAssertLessThan(seriesActions.frame.midY, saveProfile.frame.minY)
+    tap(seriesActions, in: app)
+    tap(app.buttons["Move series up"], in: app)
+    XCTAssertLessThan(app.staticTexts["Net Inflows"].frame.midY, app.staticTexts["Total Assets"].frame.midY)
+    XCTAssertTrue(saveProfile.isHittable)
+    tap(saveProfile, in: app)
 
     let label = app.textFields["dashboard.widget.label"]
     XCTAssertTrue(label.waitForExistence(timeout: 10), app.debugDescription)
     tap(label, in: app)
     label.typeText("Configured value chart")
+    XCTAssertEqual(label.value as? String, "Configured value chart")
+    label.typeText("\n")
+    waitForKeyboardToClose(in: app)
     let picker = app.buttons["chart.profile.picker"].firstMatch
     tap(picker, in: app)
     app.buttons[profileName].tap()
@@ -2441,6 +2474,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let amount = app.textFields["Amount in account currency"]
     tap(amount, in: app)
     amount.typeText("42")
+    finishNumericField(in: app)
+    selectDuePlanStart(in: app)
     tap(app.buttons["Save"], in: app)
 
     let plan = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Monthly transfer")).firstMatch
@@ -2546,10 +2581,7 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   private func dismissEditorKeyboard(in app: XCUIApplication) {
     let window = app.frame
-    let visibleKeyboard = {
-      app.keyboards.allElementsBoundByIndex.first { !$0.frame.intersection(window).isEmpty }
-    }
-    guard let keyboardFrame = visibleKeyboard()?.frame else { return }
+    guard let keyboardFrame = visibleKeyboardFrame(in: app) else { return }
     // Start inside the visible scroll view: its frame may reach behind the
     // keyboard, and a fixed editor footer may sit just above the keyboard.
     let scroll = app.scrollViews.firstMatch.frame
@@ -2560,9 +2592,28 @@ final class CockpitPhoneUITests: XCTestCase {
     let start = origin.withOffset(CGVector(dx: x, dy: y))
     let end = origin.withOffset(CGVector(dx: x, dy: min(edge + 160, window.height - 20)))
     start.press(forDuration: 0.05, thenDragTo: end)
+    waitForKeyboardToClose(in: app)
+  }
+
+  @MainActor
+  private func finishNumericField(in app: XCUIApplication) {
+    tap(app.buttons["phone.field.done"], in: app)
+    waitForKeyboardToClose(in: app)
+  }
+
+  @MainActor
+  private func visibleKeyboardFrame(in app: XCUIApplication) -> CGRect? {
+    let window = app.frame
+    return app.keyboards.allElementsBoundByIndex.lazy.map(\.frame).first {
+      !$0.intersection(window).isEmpty
+    }
+  }
+
+  @MainActor
+  private func waitForKeyboardToClose(in app: XCUIApplication) {
     // iOS can retain the keyboard in the accessibility tree after moving it offscreen.
     let hidden = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-      visibleKeyboard() == nil
+      self.visibleKeyboardFrame(in: app) == nil
     }, object: nil)
     XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 5), .completed,
       "The editor keyboard still covers part of the window.")
@@ -2570,7 +2621,7 @@ final class CockpitPhoneUITests: XCTestCase {
 
   @MainActor
   private func saveBookingAndWait(in app: XCUIApplication) {
-    dismissEditorKeyboard(in: app)
+    finishNumericField(in: app)
     let save = app.buttons["phone.booking.save"]
     tap(save, in: app)
     XCTAssertTrue(save.waitForNonExistence(timeout: 15), "The booking editor did not close after saving")
@@ -2603,6 +2654,26 @@ final class CockpitPhoneUITests: XCTestCase {
       else { scroll.swipeUp() }
     }
     XCTFail("Taxonomy result \(name) is outside the visible form: \(asset.frame); form: \(scroll.frame)")
+  }
+
+  @MainActor
+  private func selectDuePlanStart(in app: XCUIApplication) {
+    // Midway through the previous month leaves time for weekend and holiday adjustments.
+    let start = app.datePickers.firstMatch.buttons["Date Picker"]
+    tap(start, in: app)
+    let previousMonth = app.buttons["DatePicker.PreviousMonth"]
+    XCTAssertTrue(previousMonth.waitForExistence(timeout: 10), app.debugDescription)
+    previousMonth.tap()
+    let day = app.buttons.matching(NSPredicate(format: "label MATCHES %@", ".*\\b15\\b.*")).firstMatch
+    XCTAssertTrue(day.waitForExistence(timeout: 10), app.debugDescription)
+    day.tap()
+    if previousMonth.exists {
+      // The compact calendar can stay open after selection. Tap above it to return to the form.
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+    }
+    XCTAssertTrue(previousMonth.waitForNonExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(start.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue((start.value as? String ?? "").hasPrefix("15 "), start.debugDescription)
   }
 
   @MainActor

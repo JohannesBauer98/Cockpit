@@ -591,6 +591,14 @@ struct PhoneGlassControlPair<Leading: View, Trailing: View>: View {
 }
 
 extension View {
+  func phoneInlineNavigationTitle(_ title: String) -> some View {
+    #if os(iOS)
+    navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+    #else
+    navigationTitle(title)
+    #endif
+  }
+
   func phoneControlRow(inset: CGFloat = 13) -> some View {
     padding(.horizontal, inset)
       .frame(minHeight: PhoneControlMetrics.touchSize)
@@ -664,15 +672,15 @@ struct PhoneTaskLayout<Content: View, Footer: View>: View {
   @ViewBuilder let footer: () -> Footer
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) { content() }
-        .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
-        .frame(maxWidth: 580).frame(maxWidth: .infinity)
-    }
-    #if os(iOS)
-    .scrollDismissesKeyboard(.interactively)
-    #endif
-    .phoneBottomBar {
+    VStack(spacing: 0) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) { content() }
+          .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
+          .frame(maxWidth: 580).frame(maxWidth: .infinity)
+      }
+      #if os(iOS)
+      .scrollDismissesKeyboard(.interactively)
+      #endif
       VStack(spacing: 5) { footer() }
         .padding(.horizontal, 16).padding(.vertical, 4)
         .frame(maxWidth: 580).frame(maxWidth: .infinity)

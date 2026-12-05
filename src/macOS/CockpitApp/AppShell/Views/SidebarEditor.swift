@@ -87,7 +87,7 @@ struct SidebarEditor: View {
           .accessibilityAddTraits(.isHeader)
         Text(L10n.text("Drag entries and groups to reorder them."))
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(SidebarStyle.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
       .padding(.horizontal, 12)
@@ -139,11 +139,11 @@ struct SidebarEditor: View {
       .padding(.vertical, 4)
       .modifier(target(.group(group.id), group: group.id))
       if expanded {
-        Divider()
+        Rectangle().fill(SidebarStyle.separator).frame(height: 1).accessibilityHidden(true)
         if group.destinations.isEmpty {
           Text(L10n.text("Drop entries here"))
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(SidebarStyle.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(8)
             .modifier(target(.group(group.id), group: group.id))
@@ -151,7 +151,7 @@ struct SidebarEditor: View {
         ForEach(group.destinations) { section in entry(section, group: group) }
       }
     }
-    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
+    .background(SidebarStyle.text.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
   }
 
   private func entry(_ section: SidebarDestination, group: SidebarLayout.Group) -> some View {
@@ -162,7 +162,7 @@ struct SidebarEditor: View {
         .font(.subheadline)
         .lineLimit(2)
         .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(visible ? Color.primary : Color.secondary)
+        .foregroundStyle(visible ? SidebarStyle.text : SidebarStyle.secondary)
         .help(section.title)
       Spacer(minLength: 0)
       Button {
@@ -172,7 +172,7 @@ struct SidebarEditor: View {
           .frame(width: 20, height: 22)
       }
       .buttonStyle(.plain)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(SidebarStyle.secondary)
       .help(L10n.text(visible ? "Hide %@" : "Show %@", section.title))
       .accessibilityLabel(L10n.text(visible ? "Hide %@" : "Show %@", section.title))
       actionMenu(section.title, item: .entry(section)) {
@@ -224,7 +224,7 @@ struct SidebarEditor: View {
   private func grip(_ item: DragItem, title: String, icon: String) -> some View {
     Image(systemName: "line.3.horizontal")
       .font(.caption.weight(.medium))
-      .foregroundStyle(.secondary)
+      .foregroundStyle(SidebarStyle.secondary)
       .frame(width: 17, height: 24)
       .contentShape(Rectangle())
       .onDrag {
@@ -247,7 +247,7 @@ struct SidebarEditor: View {
 
   private var footer: some View {
     VStack(alignment: .leading, spacing: 7) {
-      Divider()
+      Rectangle().fill(SidebarStyle.separator).frame(height: 1).accessibilityHidden(true)
       Button { dialog = .name(nil) } label: {
         Label(L10n.text("New Group"), systemImage: "plus")
       }
@@ -263,7 +263,7 @@ struct SidebarEditor: View {
           .cockpitProminentButtonStyle()
           .keyboardShortcut(.defaultAction)
       }
-      Divider()
+      Rectangle().fill(SidebarStyle.separator).frame(height: 1).accessibilityHidden(true)
       SidebarActionRow(
         title: AppSection.settings.title, symbol: "lock", action: openSettings)
         .accessibilityHint(L10n.text("Always available"))

@@ -2913,7 +2913,10 @@
 "Record actual bank payments separately. The property, values and selected records are saved together." = "Erfasse tatsächliche Bankzahlungen separat. Immobilie, Werte und ausgewählte Datensätze werden gemeinsam gespeichert.";
 "Valuation gaps" = "Bewertungslücken";
 "Review valuation" = "Bewertung prüfen";
-"Review valuation for %@" = "Bewertung für %@ prüfen";
+"Review security quote" = "Wertpapierkurs prüfen";
+"Review exchange rate" = "Wechselkurs prüfen";
+"Review property valuation" = "Immobilienbewertung prüfen";
+"Review loan balance" = "Darlehenssaldo prüfen";
 "Missing security quote" = "Wertpapierkurs fehlt";
 "Missing exchange rate %@" = "Wechselkurs %@ fehlt";
 "Missing property valuation" = "Immobilienbewertung fehlt";

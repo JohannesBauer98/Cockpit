@@ -77,13 +77,21 @@ package struct LedgerDetailPage: View {
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
       HStack(spacing: 8) {
-        MoreActionsMenu(L10n.text("Import transactions"), filled: true, usesGlass: false) {
+        Menu {
           Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
           Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
+        } label: {
+          Label(L10n.text("Import", key: "menu.import"), systemImage: "tray.and.arrow.down")
         }
+        .menuStyle(.button)
+        .help(L10n.text("Import transactions"))
+        .accessibilityLabel(L10n.text("Import transactions"))
         Button { editOwner(from: stamp) } label: {
-          Label(L10n.text("Edit details"), systemImage: "pencil")
-        }.accessibilityIdentifier("accounts.edit-details")
+          Label(L10n.text("Edit"), systemImage: "pencil")
+        }
+        .help(L10n.text("Edit details"))
+        .accessibilityLabel(L10n.text("Edit details"))
+        .accessibilityIdentifier("accounts.edit-details")
         if !retired {
           Button {
             guard stamp == DocumentStamp(model) else { return }
@@ -93,6 +101,9 @@ package struct LedgerDetailPage: View {
           }.cockpitProminentButtonStyle().accessibilityIdentifier("accounts.record-transaction")
         }
       }
+      .buttonStyle(.bordered)
+      .controlSize(.large)
+      .buttonBorderShape(.capsule)
       .fixedSize()
     }
     if retired || note != nil {

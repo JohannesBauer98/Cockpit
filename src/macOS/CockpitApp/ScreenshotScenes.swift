@@ -27,6 +27,7 @@ import SwiftUI
       if id.hasPrefix("estate-design-journal") { return NSSize(width: 1400, height: 900) }
       if id.hasPrefix("estate-design-") { return NSSize(width: 1400, height: 1120) }
       if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
+      if id == "settings-wide" { return NSSize(width: 1760, height: 900) }
       if id == "risk-return" { return NSSize(width: 1360, height: 1100) }
       if id == "accounts-recent-transactions" { return NSSize(width: 1360, height: 1100) }
       if id.hasPrefix("estate-construction-funding") { return NSSize(width: 1512, height: 1660) }
@@ -38,7 +39,7 @@ import SwiftUI
       let narrow = [
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
-        "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
+        "security-selection-narrow", "journal-inspector-narrow", "settings-narrow", "account-balance-chart-narrow",
         "transactions-date-filter-narrow", "journal-toolbar-narrow",
         "overview-custom-narrow", "overview-table-narrow",
         "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
@@ -178,6 +179,7 @@ import SwiftUI
       "trade-inspector-privacy", "trades-loading"].map { Scene(id: $0, section: .trades) })
     scenes.append(Scene(id: "account-balance-chart", section: .accounts))
     scenes.append(Scene(id: "account-balance-chart-dark", section: .accounts))
+    scenes.append(Scene(id: "account-balance-chart-narrow", section: .accounts))
     scenes.append(contentsOf: ["accounts-recent-transactions", "account-balance-chart-privacy",
       "ledger-account-edit", "ledger-booking-new", "ledger-portfolio-new"]
       .map { Scene(id: $0, section: .accounts) })
@@ -222,6 +224,7 @@ import SwiftUI
     })
     scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
     scenes.append(Scene(id: "settings-language", section: .settings))
+    scenes.append(Scene(id: "settings-wide", section: .settings))
     scenes.append(Scene(id: "settings-portfolio-saving", section: .settings))
     scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow",
       "payments-matrix-short", "payments-matrix-loading"].map {
@@ -281,6 +284,10 @@ import SwiftUI
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
+    if id == "sidebar-overview-wide" {
+      layout.width = SidebarLayout.maximumWidth
+      return layout
+    }
     if id.hasPrefix("sidebar-overview-") || id == "sidebar-plans" {
       layout.width = SidebarLayout.minimumWidth
       return layout
@@ -683,8 +690,9 @@ import SwiftUI
         }
         document.realEstate?.append(property)
       }
+      // Keep gaps for the valuation and debt actions visible in the combined report.
       if estateID == "estate-overview-incomplete" {
-        document.realEstate?.append(RealEstateProperty(name: "Property awaiting a valuation", debtFree: true))
+        document.realEstate?.append(RealEstateProperty(name: "Property with incomplete records"))
       }
       if estateID == "estate-overview-fx-history" {
         document.realEstate?.append(RealEstateProperty(name: "Foreign property", currency: "CHF", debtFree: true,

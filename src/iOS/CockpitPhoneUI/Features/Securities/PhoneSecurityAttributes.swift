@@ -55,7 +55,7 @@ struct PhoneSecurityAttributeEditor: View {
           Text(L10n.text("Less Than or Equal To")).tag(DashboardLimitOperator.smallerOrEqual)
         }.pickerStyle(.menu)
         PhoneField(label: L10n.text("Price Limit in %@", currency),
-          value: field(definition.id, \.limit), decimal: true)
+          value: field(definition.id, \.limit), decimal: true, showsKeyboardDone: true)
       }
     }
   }
