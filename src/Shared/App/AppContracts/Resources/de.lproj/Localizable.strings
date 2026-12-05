@@ -633,6 +633,10 @@
 "Gain as a percentage cannot be calculated when the cost basis is zero." = "Bei einem Einstand von 0 ist kein prozentualer Gewinn berechenbar.";
 "Gain as a percentage is unavailable when the cost basis is zero." = "Bei einem Einstand von 0 bleibt der prozentuale Gewinn offen.";
 "General" = "Allgemein";
+"Privacy Policy" = "Datenschutzerklärung";
+"How Cockpit handles your data." = "Wie Cockpit mit deinen Daten umgeht.";
+"Open in Browser" = "Im Browser öffnen";
+"Open Privacy Policy in Browser" = "Datenschutzerklärung im Browser öffnen";
 "Generate due transactions automatically" = "Fällige Buchungen automatisch erzeugen";
 "Generate transactions" = "Buchungen erzeugen";
 "Geometric Mean" = "Geometrisches Mittel";
