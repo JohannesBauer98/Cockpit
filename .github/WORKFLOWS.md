@@ -57,11 +57,13 @@ workflow below.
 
 The [App Store Connect upload workflow](workflows/app-store-connect.yml) archives
 the `CockpitPhone` and `CockpitStore` schemes in Release configuration and uses
-Xcode automatic signing and upload. It runs on GitHub-hosted `macos-26` runners
-with the installed Xcode. The iPhone app targets iOS 17 and later. The Mac app
-targets Apple Silicon Macs on macOS 14 and later and uses App Sandbox.
+Xcode automatic signing and upload. The iPhone archive uses the iOS 27 SDK
+on the GitHub-hosted `xcode-27` runner and targets iOS 17 and later. The Mac
+archive uses `macos-26` and targets Apple Silicon Macs on macOS 14 and later
+with App Sandbox.
 See [Apple's command-line distribution walkthrough](https://developer.apple.com/videos/play/wwdc2021/10204/)
-and the [runner's Xcode inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md#xcode).
+and the Xcode inventories for [iPhone builds](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md#xcode)
+and [Mac builds](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md#xcode).
 
 ### Set up Apple and GitHub once
 
@@ -205,9 +207,9 @@ highlights.
 ## Run the iPhone checks on demand
 
 The [manual iPhone workflow](workflows/iOS-iPhone.yml) runs from `main` on
-GitHub-hosted macOS when `JohannesBauer98` starts it. It runs simulator checks and
-unsigned device builds independently of the release gate. Choose the inputs
-below.
+the GitHub-hosted `xcode-27` runner when `JohannesBauer98` starts it. It runs
+simulator checks and unsigned device builds independently of the release gate.
+Choose the inputs below.
 
 - `ref`: the branch, tag or commit to check. A `vMAJOR.MINOR.PATCH` tag also
   sets the device app version.
@@ -262,8 +264,8 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 | Workflow | Runner |
 | --- | --- |
 | Version-tag release | GitHub-hosted `macos-26` for macOS checks and the DMG, and `ubuntu-24.04` for authorization, planning, tooling, the release gate and publication. |
-| App Store Connect upload | GitHub-hosted `macos-26` for signing and upload and `ubuntu-24.04` for source authorization. |
-| Manual macOS and iPhone builds | GitHub-hosted `macos-26`. |
+| App Store Connect upload | GitHub-hosted `xcode-27` for iPhone signing and upload, `macos-26` for Mac signing and upload, and `ubuntu-24.04` for source authorization and Store version operations without uploads. |
+| Manual macOS and iPhone builds | GitHub-hosted `macos-26` for Mac builds and `xcode-27` for iPhone device and simulator jobs. |
 
 Before changing repository visibility, remove the existing self-hosted runner
 under **Settings → Actions → Runners**. Under **Settings → Actions → General**,
