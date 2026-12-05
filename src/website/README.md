@@ -10,6 +10,8 @@ For other static hosts, publish the contents of `out/` with `index.html` at the 
 
 ## Operator and privacy
 
+The iPhone and Mac app privacy policy has a stable URL in [German](out/app-datenschutz.html) and [English](out/en/app-privacy.html). Both are linked from the site footer. Update both language versions when the app’s data handling changes.
+
 The German and English legal notices use the operator’s [published contact details](https://www.johannes-bauer.dev/rechtliches). Before publishing, complete the hosting paragraphs in both privacy notices with the actual hosting arrangement, log retention and applicable international transfer information.
 
 ## Content and screenshots
