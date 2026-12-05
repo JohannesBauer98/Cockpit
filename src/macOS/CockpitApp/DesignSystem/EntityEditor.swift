@@ -153,7 +153,10 @@ package struct EntityEditor: View {
           .toggleStyle(.checkbox)
           .accessibilityIdentifier("security.skip-quote-updates")
         if quoteSource.skipsQuoteUpdates {
-          Text(L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security."))
+          Text(
+            L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security.") + " "
+              + L10n.text("You can still enter quotes manually.")
+          )
             .font(.caption).foregroundStyle(.secondary)
         }
         HStack(alignment: .top, spacing: 12) {

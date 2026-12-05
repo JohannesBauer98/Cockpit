@@ -1085,6 +1085,7 @@
 "Quote sources" = "Kursquellen";
 "Skip quote updates" = "Kursaktualisierungen überspringen";
 "Cockpit skips online quote retrieval and quote freshness warnings for this security." = "Cockpit ruft für dieses Wertpapier keine Online-Kurse ab und meldet keine fehlenden oder veralteten Kurse.";
+"You can still enter quotes manually." = "Kurse lassen sich weiterhin manuell eingeben.";
 "Uses the same source as the price history." = "Verwendet dieselbe Quelle wie der Kursverlauf.";
 "Optional ticker override" = "Abweichender Ticker";
 "Quote Update Notes" = "Hinweise zum Kursabruf";

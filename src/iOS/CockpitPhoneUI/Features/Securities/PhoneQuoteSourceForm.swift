@@ -15,7 +15,10 @@ struct PhoneQuoteSourceForm: View {
           Toggle(L10n.text("Skip quote updates"), isOn: $source.skipsQuoteUpdates)
             .accessibilityIdentifier("phone.security.skip-quote-updates")
           if source.skipsQuoteUpdates {
-            Text(L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security."))
+            Text(
+              L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security.") + " "
+                + L10n.text("You can still enter quotes manually.")
+            )
               .font(.footnote).foregroundStyle(.secondary)
           }
           Divider()
