@@ -10,7 +10,7 @@ dispatch it for an existing tag.
 The [software factory](../docs/contributing/software-factory.md) uses manually
 selected local or Mac runner implementation, on-demand PR review, and explicit
 verification. Run `python3 tools/dev.py verify` for local verification or
-dispatch the selected scope through the private Mac workflow.
+dispatch the selected scope through [Cockpit Mac factory](workflows/cockpit-mac.yml) on `main`.
 
 If a branch protection rule or ruleset for `main` requires the old `native`
 or `screenshots` pull request checks, remove those requirements before
@@ -265,6 +265,7 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 | Version-tag release | GitHub-hosted `macos-26` for macOS checks and the DMG, and `ubuntu-24.04` for authorization, planning, tooling, the release gate and publication. |
 | App Store Connect upload | GitHub-hosted `xcode-27` for iPhone signing and upload, `macos-26` for Mac signing and upload, and `ubuntu-24.04` for source authorization and Store version operations without uploads. |
 | Manual macOS and iPhone builds | GitHub-hosted `macos-26` for Mac builds and `xcode-27` for iPhone device and simulator jobs. |
+| Cockpit Mac factory | A dedicated `cockpit-macos-factory` runner for owner-dispatched feature work, with GitHub-hosted Linux planning and publication. See the [one-time setup](../docs/contributing/software-factory.md#one-time-mac-runner-setup). |
 
 Before changing repository visibility, remove the existing self-hosted runner
 under **Settings → Actions → Runners**. Under **Settings → Actions → General**,

@@ -1,4 +1,3 @@
-# Install this file at .github/workflows/cockpit-mac.yml in the private runner repository.
 name: Cockpit Mac factory
 
 on:
@@ -13,6 +12,9 @@ on:
         description: Issue number (implement) or PR number (verify)
         type: string
         required: true
+      reviewed_head:
+        description: Full commit SHA reviewed by the owner (required for verify)
+        type: string
       affected_checks:
         description: Run the affected Cockpit checks (verify)
         type: boolean
@@ -40,7 +42,9 @@ env:
 
 jobs:
   plan:
-    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -50,19 +54,28 @@ jobs:
       - name: Read Cockpit main and resolve the target
         id: plan
         env:
+          FACTORY_RUNNER_ENABLED: ${{ vars.COCKPIT_FACTORY_MAC_ENABLED }}
           OPERATION: ${{ inputs.operation }}
           TARGET_NUMBER: ${{ inputs.number }}
+          REVIEWED_HEAD: ${{ inputs.reviewed_head }}
           AFFECTED_CHECKS: ${{ inputs.affected_checks }}
           MACOS_SCENES: ${{ inputs.macos_scenes }}
           IPHONE_SCENES: ${{ inputs.iphone_scenes }}
           CAPTURE_LANGUAGE: ${{ inputs.language }}
         run: |
-          git clone --quiet --depth 1 --branch main "$COCKPIT_URL" control
+          if [[ "$FACTORY_RUNNER_ENABLED" != "true" ]]; then
+            echo "Configure the dedicated Mac runner and its repository safeguards before enabling COCKPIT_FACTORY_MAC_ENABLED."
+            exit 1
+          fi
+          git init --quiet control
+          git -C control fetch --quiet --depth 1 "$COCKPIT_URL" "$GITHUB_SHA"
+          git -C control checkout --quiet --detach FETCH_HEAD
           python3 control/tools/factory.py plan control
 
   mac:
     needs: plan
-    runs-on: [self-hosted, macOS, ARM64, cockpit-macos-factory]
+    runs-on: cockpit-macos-factory
+    environment: cockpit-factory
     timeout-minutes: 120
     env:
       FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
@@ -79,7 +92,7 @@ jobs:
       - name: Implement the issue
         if: inputs.operation == 'implement'
         env:
-          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
         run: python3 "$FACTORY_CONTROL/tools/factory.py" implement "$FACTORY_CONTROL/result"
       - name: Check the PR and capture the requested scenes
         if: inputs.operation == 'verify'
@@ -102,6 +115,10 @@ jobs:
   publish:
     needs: [plan, mac]
     runs-on: ubuntu-latest
+    environment: cockpit-factory
+    permissions:
+      contents: write
+      pull-requests: write
     timeout-minutes: 15
     env:
       FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
@@ -117,6 +134,7 @@ jobs:
           name: cockpit-factory
           path: result
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: inputs.operation == 'implement'
         id: token
         with:
           client-id: ${{ vars.COCKPIT_FACTORY_APP_CLIENT_ID }}
@@ -125,5 +143,5 @@ jobs:
           repositories: Cockpit
       - name: Publish the draft PR or verification report
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_TOKEN: ${{ inputs.operation == 'verify' && github.token || steps.token.outputs.token }}
         run: python3 control/tools/factory.py publish result

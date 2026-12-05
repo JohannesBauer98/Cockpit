@@ -8,7 +8,7 @@ evidence for the current candidate. The owner approves and merges it.
 flowchart TD
     I["1 · Issue · cockpit-issue"] --> T{"2 · Maintainer triage"}
     T -->|run:local| L["3 · Local Codex in a worktree"]
-    T -->|run:mac| M["3 · Codex on a private macOS runner"]
+    T -->|run:mac| M["3 · Codex on the dedicated Mac runner"]
     L --> P["Draft PR · cockpit-implement-pr"]
     M --> P
     P --> R["4 · Independent Linux agent · cockpit-review"]
@@ -39,8 +39,9 @@ to implement the issue and open a PR. Continue a local change on its existing
 feature branch.
 
 For the remote route, open **Actions → Cockpit Mac factory → Run workflow**
-in the private workflow repository and select `implement` with the issue
-number. The workflow loads the public issue and the selected source commit.
+in Cockpit, keep `main` selected, and choose `implement` with the issue
+number. The workflow checks the owner identity for the original run and reruns
+before queuing work on the Mac. It loads the issue and the selected source commit.
 Codex edits a disposable checkout on the Mac. A separate hosted job pushes a
 fixed feature branch and opens or reuses its Draft PR. Dispatch the same issue
 again to continue an existing draft. Reopen review and refresh evidence after
@@ -69,9 +70,11 @@ gh aw compile cockpit-review --action-mode action --action-tag 53d0749e19424a918
 
 The [manual execution policy](development.md#manual-execution-policy) applies to
 both routes. Explicitly request local verification or select `verify` and
-provide the PR number and check scope in the private workflow. For remote
-verification use an open PR whose source branch is in Cockpit. Review a fork PR
-first and bring approved work to a Cockpit branch before running it on the Mac.
+provide the PR number, reviewed head commit SHA, and check scope in
+**Actions → Cockpit Mac factory** on `main`. Remote verification accepts an
+open PR whose source branch is in Cockpit. Review the exact revision before
+dispatch. Bring approved work from a fork to a Cockpit branch before running
+it on the Mac.
 
 - Select **Affected checks** to run `python3 tools/dev.py check --affected`
   against the PR's merge base. Add the required check results to the PR.
@@ -100,33 +103,43 @@ an explicitly requested release and publication.
 
 ## One-time Mac runner setup
 
-1. Create a private GitHub repository with `main` as its default branch.
-   Install [the factory workflow](../../.github/factory/cockpit-mac.yml) as
-   `.github/workflows/cockpit-mac.yml` in that repository after Cockpit's tools
-   have merged. Limit write access to people authorized to dispatch Mac work.
-2. Register a dedicated Apple Silicon Mac with that private repository. Use
-   the default `self-hosted`, `macOS`, and `ARM64` labels and add
-   `cockpit-macos-factory`. Put Codex, Python 3, Git, and full Xcode on the
-   runner user's PATH, initialize Xcode, and install an iPhone Simulator runtime.
-   Use an isolated runner account and disposable workspaces dedicated to
-   synthetic data. Keep personal credentials, live portfolios, and release
-   signing assets off that runner.
-3. Install a GitHub App scoped to the public Cockpit repository with
-   **Contents: read and write** and **Pull requests: read and write**. The app
-   updates feature branches, PRs, and the evidence branch. Grant **Workflows:
-   write** only if it should also publish changes to Actions workflows. Do not
-   give the app a bypass for the protected default branch. Configure
-   `COCKPIT_FACTORY_APP_CLIENT_ID` as a variable and
-   `COCKPIT_FACTORY_APP_PRIVATE_KEY` as a secret in the private repo. The
-   publisher uses the key on a hosted Linux runner. Configure `OPENAI_API_KEY`
-   in the private repo for the Mac implementation step.
-4. Create the routing labels once on Cockpit with GitHub Labels or its CLI.
+Register the runner directly in the public Cockpit repository only after
+applying the repository protections below. GitHub allows public forks and
+[recommends private repositories for self-hosted runners](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners).
+The dispatch gate applies to this workflow. The custom label routes jobs to
+the Mac. Review workflow changes and repository write access while the
+runner is registered.
 
-   ```sh
-   gh label create run:local --repo JohannesBauer98/Cockpit --color 1D76DB --description "Manually selected local implementation"
-   gh label create run:mac --repo JohannesBauer98/Cockpit --color 5319E7 --description "Manually selected Mac runner implementation"
-   gh label create status:ready --repo JohannesBauer98/Cockpit --color 0E8A16 --description "Triaged issue ready for implementation"
-   ```
+1. In **Settings → General → Pull request permissions**, select
+   **Collaborators only**. In **Settings → Actions → General**, select
+   **Require approval for all external contributors**. Keep the runner
+   label exclusive to the factory, review workflow changes on `main`, and
+   leave fork jobs off the Mac.
+2. In **Settings → Environments**, create `cockpit-factory` and restrict
+   deployment branches to `main`. Register a dedicated Apple Silicon Mac
+   under **Settings → Actions → Runners**. Add
+   `--no-default-labels --labels cockpit-macos-factory` to GitHub's
+   registration command so unrelated jobs selecting generic labels do not
+   reach this runner. Use an isolated runner account and disposable
+   workspaces with Codex, Python 3, Git, full Xcode, and an iPhone Simulator
+   runtime. Keep personal credentials, live portfolios, and release signing
+   assets off that runner.
+3. After the safeguards and the runner are in place, set the repository
+   Actions variable `COCKPIT_FACTORY_MAC_ENABLED` to `true`. For
+   `verify`, only the hosted publishing job receives write permissions via
+   the repository workflow token. This mode is ready to pilot before
+   configuring the implementation credentials.
+4. To enable `implement`, add `COCKPIT_FACTORY_OPENAI_API_KEY` to the
+   `cockpit-factory` environment for the Mac job. Install a GitHub App scoped
+   to Cockpit with **Contents: read and write** and **Pull requests: read and
+   write** for the hosted publisher. Configure
+   `COCKPIT_FACTORY_APP_CLIENT_ID` as a variable and
+   `COCKPIT_FACTORY_APP_PRIVATE_KEY` as a secret in that environment.
+   Grant **Workflows: write** only if the app should also publish changes to
+   Actions workflows. Leave the default branch protected, with the app
+   subject to the same protection. Configure the repository model secret
+   separately if you want to run the Linux PR reviewer.
+5. The routing labels are available in [Cockpit's label list](https://github.com/JohannesBauer98/Cockpit/labels).
 
 Start the pilot with a same-repo UI draft and dispatch verification for one
 known scene per affected platform. Confirm that the runner can boot the

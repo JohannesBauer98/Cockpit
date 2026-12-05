@@ -32,7 +32,7 @@ def git(cwd, *arguments):
 
 
 def api(path, method="GET", data=None):
-    """Use anonymous public reads on the Mac and an app token on the publisher."""
+    """Use anonymous public reads and a scoped token for publishing."""
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "Cockpit-Factory"}
     if token := os.environ.get("GH_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
@@ -91,6 +91,7 @@ def plan(source):
         raise ValueError("Enter a positive issue or pull request number.")
     number = int(raw_number)
     operation = os.environ["OPERATION"]
+    reviewed_head = os.environ.get("REVIEWED_HEAD", "").strip()
     checks = os.environ["AFFECTED_CHECKS"] == "true"
     scenes = {name: scene_pairs(os.environ[key]) for name, key in
               [("macos", "MACOS_SCENES"), ("iphone", "IPHONE_SCENES")]}
@@ -98,8 +99,8 @@ def plan(source):
     if language not in {"en", "de"}:
         raise ValueError("Choose English or German captures.")
     if operation == "implement":
-        if checks or any(scenes.values()):
-            raise ValueError("Use verify to authorize checks or screenshot captures.")
+        if reviewed_head or checks or any(scenes.values()):
+            raise ValueError("Use verify to authorize a PR revision, checks, or screenshot captures.")
         mac_issue(number)
         branch = f"codex/factory/issue-{number}"
         existing_pr = open_branch_pr(branch)
@@ -115,7 +116,9 @@ def plan(source):
         if (pr["state"] != "open" or pr["base"]["ref"] != "main"
                 or any((pr[side]["repo"] or {}).get("full_name") != REPOSITORY for side in ("base", "head"))):
             raise ValueError("Choose an open Cockpit PR from a branch in the Cockpit repository.")
-        selection = {"head": pr["head"]["sha"], "base": pr["base"]["sha"]}
+        if not SHA.fullmatch(reviewed_head) or reviewed_head != pr["head"]["sha"]:
+            raise ValueError("Enter the full commit SHA you reviewed. It must match the current PR head.")
+        selection = {"head": reviewed_head, "base": pr["base"]["sha"]}
     else:
         raise ValueError("Choose implement or verify.")
     selection.update(operation=operation, number=number, checks=checks, scenes=scenes, language=language)
@@ -141,7 +144,7 @@ def implement(plan, result, workspace):
     issue = mac_issue(plan["number"])
     api_key = os.environ.pop("CODEX_API_KEY", "")
     if not api_key:
-        raise ValueError("Set OPENAI_API_KEY in the private workflow repository.")
+        raise ValueError("Set COCKPIT_FACTORY_OPENAI_API_KEY in the cockpit-factory environment.")
     source = workspace / "source"
     source.mkdir()
     checkout(source, plan["head"])
@@ -241,13 +244,19 @@ def publish_implementation(plan, result, manifest, workspace):
         git(workspace, "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
             "push", GIT_URL, f"{head}:refs/heads/{ref}")
     if not pr:
-        pr = open_branch_pr(ref) or api("pulls", "POST", {
-            "title": issue["title"], "head": ref, "base": "main", "draft": True,
-            "body": (f"Closes #{plan['number']}\n\n"
-                     "## Before and after\n\nReview evidence pending.\n\n"
-                     "## Verification\n\nRequest independent review with `/cockpit-review`. "
-                     "Record checks and comparison evidence before requesting approval."),
-        })
+        try:
+            pr = open_branch_pr(ref) or api("pulls", "POST", {
+                "title": issue["title"], "head": ref, "base": "main", "draft": True,
+                "body": (f"Closes #{plan['number']}\n\n"
+                         "## Before and after\n\nReview evidence pending.\n\n"
+                         "## Verification\n\nRequest independent review with `/cockpit-review`. "
+                         "Record checks and comparison evidence before requesting approval."),
+            })
+        except HTTPError as error:
+            if error.code not in (403, 422):
+                raise
+            compare = f"https://github.com/{REPOSITORY}/compare/main...{quote(ref, safe='')}?expand=1"
+            raise RuntimeError(f"GitHub rejected PR creation (HTTP {error.code}). The branch is available at {compare}.") from error
     print(f"Draft PR: {pr['html_url']}")
 
 
