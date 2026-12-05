@@ -99,7 +99,9 @@ jobs:
     name: App Store Connect · ${{ matrix.platform }}
     needs: source
     if: github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
-    runs-on: ${{ (inputs.operation == 'prepare-version' || inputs.operation == 'inspect-version') && 'ubuntu-24.04' || 'macos-26' }}
+    runs-on: >-
+      ${{ (inputs.operation == 'prepare-version' || inputs.operation == 'inspect-version') && 'ubuntu-24.04'
+      || (matrix.platform == 'iphone' && 'xcode-27' || 'macos-26') }}
     timeout-minutes: 60
     environment: app-store-connect
     concurrency:
@@ -139,6 +141,7 @@ jobs:
               project=src/iOS/CockpitPhone.xcodeproj
               scheme=CockpitPhone
               destination='generic/platform=iOS'
+              xcrun --sdk iphoneos --show-sdk-version
               ;;
             macos)
               project=src/macOS/CockpitStore.xcodeproj

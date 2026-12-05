@@ -32,7 +32,7 @@ jobs:
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       inputs.checks != 'device'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,7 +60,7 @@ jobs:
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       inputs.checks != 'simulator'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
