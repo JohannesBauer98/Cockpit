@@ -181,19 +181,19 @@ import PortfolioPersistence
     staleRequests.allSatisfy { answer.matching($0) == nil },
     "Treffer, Teilantwortwarnung und Weitere-Treffer-Hinweis verschwinden gemeinsam bei Wechsel oder Abbruch"
   )
-  let original = partial.results[0]
-  var updated = original
+  let originalResult = partial.results[0]
+  var updated = originalResult
   updated.name = "Aktualisierter Treffer"
   updated.feedURL = "https://example.invalid/new"
   let refreshed = SecurityDiscoveryAnswer(
     request: request, response: SecuritySearchResponse(results: [updated]))
-  let currentRow = refreshed.result(id: original.id, matching: request).map {
+  let currentRow = refreshed.result(id: originalResult.id, matching: request).map {
     discoveredSecurity($0)
   }
   try require(
     currentRow?.name == updated.name && currentRow?.feedUrl == updated.feedURL
       && refreshed.result(id: "unbekannt", matching: request) == nil
-      && staleRequests.allSatisfy { refreshed.result(id: original.id, matching: $0) == nil },
+      && staleRequests.allSatisfy { refreshed.result(id: originalResult.id, matching: $0) == nil },
     "Übernahme löst gleiche Treffer-ID im aktuellen gestempelten Ergebnis mit neuen Metadaten auf"
   )
 }
