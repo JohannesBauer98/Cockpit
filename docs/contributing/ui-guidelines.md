@@ -46,10 +46,12 @@ contrast against the glass in Light and Dark appearance.
 The toolbar uses the system material for global actions and the prominent
 button style for Record Transaction. Use `WorkbenchBackButton` for the
 return from a detail or a contextual import. Keep its label above the
-glass background with adaptive foreground colors. Label the account and
-portfolio detail import menu and group it with Edit and Record Transaction.
-A table selection gets one material surface around its commands. Keep controls within that bar individually
-accessible. Use `workbenchPagePicker()` for a native segmented page switcher
+glass background with adaptive foreground colors. In account and portfolio
+details, group Import, Edit, and Record Transaction on one glass surface.
+Give Import an inline chevron and use the prominent style for Record
+Transaction inside that surface. Keep each action individually accessible.
+A table selection gets one material surface around its commands. Use
+`workbenchPagePicker()` for a native segmented page switcher
 that becomes a menu when the localized choices exceed the available width.
 Both presentations use the same selection binding.
 

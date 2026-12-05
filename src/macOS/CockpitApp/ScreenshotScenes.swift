@@ -284,7 +284,7 @@ import SwiftUI
 
   private static func sidebarLayout(for id: String) -> SidebarLayout {
     var layout = SidebarLayout.standard
-    if id == "sidebar-overview-wide" {
+    if id == "sidebar-overview-wide" || id == "account-balance-chart-narrow" {
       layout.width = SidebarLayout.maximumWidth
       return layout
     }

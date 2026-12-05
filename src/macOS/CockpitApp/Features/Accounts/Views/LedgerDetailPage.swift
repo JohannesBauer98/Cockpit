@@ -76,35 +76,7 @@ package struct LedgerDetailPage: View {
     let note = hidesFinancialValues ? nil : note.flatMap(optional)
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
-      HStack(spacing: 8) {
-        Menu {
-          Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
-          Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
-        } label: {
-          Label(L10n.text("Import", key: "menu.import"), systemImage: "tray.and.arrow.down")
-        }
-        .menuStyle(.button)
-        .help(L10n.text("Import transactions"))
-        .accessibilityLabel(L10n.text("Import transactions"))
-        Button { editOwner(from: stamp) } label: {
-          Label(L10n.text("Edit"), systemImage: "pencil")
-        }
-        .help(L10n.text("Edit details"))
-        .accessibilityLabel(L10n.text("Edit details"))
-        .accessibilityIdentifier("accounts.edit-details")
-        if !retired {
-          Button {
-            guard stamp == DocumentStamp(model) else { return }
-            createBooking(BookingContext(owner: owner.target))
-          } label: {
-            Label(L10n.text("Record Transaction"), systemImage: "plus")
-          }.cockpitProminentButtonStyle().accessibilityIdentifier("accounts.record-transaction")
-        }
-      }
-      .buttonStyle(.bordered)
-      .controlSize(.large)
-      .buttonBorderShape(.capsule)
-      .fixedSize()
+      detailActions(stamp: stamp, retired: retired)
     }
     if retired || note != nil {
       HStack(alignment: .top, spacing: 10) {
@@ -114,6 +86,71 @@ package struct LedgerDetailPage: View {
         }
       }
     }
+  }
+
+  private func detailActions(stamp: DocumentStamp, retired: Bool) -> some View {
+    HStack(spacing: 0) {
+      importMenu(stamp: stamp)
+      Divider().frame(height: 15).accessibilityHidden(true)
+      Button { editOwner(from: stamp) } label: {
+        Label(L10n.text("Edit"), systemImage: "pencil")
+          .foregroundStyle(Color.primary)
+          .padding(.horizontal, 12)
+          .frame(minHeight: 28)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .help(L10n.text("Edit details"))
+      .accessibilityLabel(L10n.text("Edit details"))
+      .accessibilityIdentifier("accounts.edit-details")
+
+      if !retired {
+        Button {
+          guard stamp == DocumentStamp(model) else { return }
+          createBooking(BookingContext(owner: owner.target))
+        } label: {
+          Label(L10n.text("Record Transaction"), systemImage: "plus")
+        }
+        .cockpitProminentButtonStyle()
+        .buttonBorderShape(.capsule)
+        .accessibilityIdentifier("accounts.record-transaction")
+        .padding(.leading, 3)
+      }
+    }
+    .font(.subheadline.weight(.medium))
+    .controlSize(.large)
+    .padding(3)
+    .background {
+      Color.clear
+        .cockpitGlass(in: Capsule(), fallback: WorkbenchStyle.panel)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+    .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private func importMenu(stamp: DocumentStamp) -> some View {
+    Menu {
+      Button(L10n.text("Import CSV transactions …")) { launchImport(.csv, from: stamp) }
+      Button(L10n.text("Import PDF statements …")) { launchImport(.pdf, from: stamp) }
+    } label: {
+      HStack(spacing: 6) {
+        Label(L10n.text("Import", key: "menu.import"), systemImage: "tray.and.arrow.down")
+          .foregroundStyle(Color.primary)
+        Image(systemName: "chevron.down")
+          .font(.caption2.weight(.semibold))
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+      }
+      .padding(.horizontal, 12)
+      .frame(minHeight: 28)
+      .contentShape(Rectangle())
+    }
+    .menuStyle(.borderlessButton)
+    .menuIndicator(.hidden)
+    .tint(.primary)
+    .help(L10n.text("Import transactions"))
+    .accessibilityLabel(L10n.text("Import transactions"))
   }
 
   private func recentBookings(_ stamp: DocumentStamp) -> some View {
