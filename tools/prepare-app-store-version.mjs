@@ -1,7 +1,7 @@
 import { sign } from "node:crypto";
 import { appendFileSync } from "node:fs";
 
-const appId = "6842915058";
+const appId = "6843140192";
 const api = "https://api.appstoreconnect.apple.com";
 const {
   PLATFORM, VERSION, OPERATION, RELEASE_TAGS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY,
