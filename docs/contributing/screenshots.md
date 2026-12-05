@@ -2,7 +2,8 @@
 
 Capture screens locally with synthetic data only when you choose to run the
 commands or explicitly request capture from the agent. A feature or PR does
-not require screenshot execution. CI does not capture or publish screenshots.
+not require screenshot execution. The [software factory](software-factory.md#5-verify-the-candidate)
+can capture both revisions on the Mac runner when explicitly dispatched.
 
 ## Local screenshot scenes
 

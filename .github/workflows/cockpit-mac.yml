@@ -1,0 +1,147 @@
+name: Cockpit Mac factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Implement an issue or verify a pull request
+        type: choice
+        options: [implement, verify]
+        required: true
+      number:
+        description: Issue number (implement) or PR number (verify)
+        type: string
+        required: true
+      reviewed_head:
+        description: Full commit SHA reviewed by the owner (required for verify)
+        type: string
+      affected_checks:
+        description: Run the affected Cockpit checks (verify)
+        type: boolean
+        default: false
+      macos_scenes:
+        description: macOS screenshot scenes (space separated, optionally before=after)
+        type: string
+      iphone_scenes:
+        description: iPhone screenshot scenes (space separated, optionally before=after)
+        type: string
+      language:
+        description: Screenshot language
+        type: choice
+        options: [en, de]
+        default: en
+
+permissions: {}
+
+concurrency:
+  group: cockpit-factory-${{ inputs.operation }}-${{ inputs.number }}
+  cancel-in-progress: false
+
+env:
+  COCKPIT_URL: https://github.com/JohannesBauer98/Cockpit.git
+
+jobs:
+  plan:
+    if: >-
+      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      source: ${{ steps.plan.outputs.source }}
+    steps:
+      - name: Read Cockpit main and resolve the target
+        id: plan
+        env:
+          FACTORY_RUNNER_ENABLED: ${{ vars.COCKPIT_FACTORY_MAC_ENABLED }}
+          OPERATION: ${{ inputs.operation }}
+          TARGET_NUMBER: ${{ inputs.number }}
+          REVIEWED_HEAD: ${{ inputs.reviewed_head }}
+          AFFECTED_CHECKS: ${{ inputs.affected_checks }}
+          MACOS_SCENES: ${{ inputs.macos_scenes }}
+          IPHONE_SCENES: ${{ inputs.iphone_scenes }}
+          CAPTURE_LANGUAGE: ${{ inputs.language }}
+        run: |
+          if [[ "$FACTORY_RUNNER_ENABLED" != "true" ]]; then
+            echo "Configure the dedicated Mac runner and its repository safeguards before enabling COCKPIT_FACTORY_MAC_ENABLED."
+            exit 1
+          fi
+          git init --quiet control
+          git -C control fetch --quiet --depth 1 "$COCKPIT_URL" "$GITHUB_SHA"
+          git -C control checkout --quiet --detach FETCH_HEAD
+          python3 control/tools/factory.py plan control
+
+  mac:
+    needs: plan
+    runs-on: cockpit-macos-factory
+    environment: cockpit-factory
+    timeout-minutes: 120
+    env:
+      FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+      FACTORY_SOURCE: ${{ needs.plan.outputs.source }}
+    steps:
+      - name: Load the pinned factory tooling
+        shell: bash
+        run: |
+          control="$(mktemp -d "$RUNNER_TEMP/cockpit-factory-control.XXXXXX")"
+          echo "FACTORY_CONTROL=$control" >> "$GITHUB_ENV"
+          git -C "$control" init --quiet
+          git -C "$control" fetch --quiet --depth 1 "$COCKPIT_URL" "$FACTORY_SOURCE"
+          git -C "$control" checkout --quiet --detach FETCH_HEAD
+      - name: Implement the issue
+        if: inputs.operation == 'implement'
+        env:
+          CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
+        run: python3 "$FACTORY_CONTROL/tools/factory.py" implement "$FACTORY_CONTROL/result"
+      - name: Check the PR and capture the requested scenes
+        if: inputs.operation == 'verify'
+        run: python3 "$FACTORY_CONTROL/tools/factory.py" verify "$FACTORY_CONTROL/result"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cockpit-factory
+          path: ${{ env.FACTORY_CONTROL }}/result/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove the disposable control checkout
+        if: always()
+        shell: bash
+        run: |
+          if [[ "$FACTORY_CONTROL" == "$RUNNER_TEMP"/cockpit-factory-control.* ]]; then
+            rm -rf -- "$FACTORY_CONTROL"
+          fi
+
+  publish:
+    needs: [plan, mac]
+    runs-on: ubuntu-latest
+    environment: cockpit-factory
+    permissions:
+      contents: write
+      pull-requests: write
+    timeout-minutes: 15
+    env:
+      FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+      FACTORY_SOURCE: ${{ needs.plan.outputs.source }}
+    steps:
+      - name: Load the pinned factory tooling
+        run: |
+          git init --quiet control
+          git -C control fetch --quiet --depth 1 "$COCKPIT_URL" "$FACTORY_SOURCE"
+          git -C control checkout --quiet --detach FETCH_HEAD
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cockpit-factory
+          path: result
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: inputs.operation == 'implement'
+        id: token
+        with:
+          client-id: ${{ vars.COCKPIT_FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.COCKPIT_FACTORY_APP_PRIVATE_KEY }}
+          owner: JohannesBauer98
+          repositories: Cockpit
+      - name: Publish the draft PR or verification report
+        env:
+          GH_TOKEN: ${{ inputs.operation == 'verify' && github.token || steps.token.outputs.token }}
+        run: python3 control/tools/factory.py publish result
