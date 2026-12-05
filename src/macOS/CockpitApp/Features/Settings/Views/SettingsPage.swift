@@ -59,7 +59,7 @@ package struct SettingsPage: View {
       case .history: historySettings
       }
     }
-    .frame(maxWidth: 850, alignment: .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityIdentifier("settings-workbench")
     Color.clear.frame(height: 0)
       .onChange(of: model.document.baseCurrency) { _, value in draft.currency = value }

@@ -27,6 +27,7 @@ import SwiftUI
       if id.hasPrefix("estate-design-journal") { return NSSize(width: 1400, height: 900) }
       if id.hasPrefix("estate-design-") { return NSSize(width: 1400, height: 1120) }
       if id == "overview-wide" { return NSSize(width: 1512, height: 949) }
+      if id == "settings-wide" { return NSSize(width: 1760, height: 900) }
       if id == "risk-return" { return NSSize(width: 1360, height: 1100) }
       if id == "accounts-recent-transactions" { return NSSize(width: 1360, height: 1100) }
       if id.hasPrefix("estate-construction-funding") { return NSSize(width: 1512, height: 1660) }
@@ -222,6 +223,7 @@ import SwiftUI
     })
     scenes.append(Scene(id: "sidebar-settings-dark", section: .settings))
     scenes.append(Scene(id: "settings-language", section: .settings))
+    scenes.append(Scene(id: "settings-wide", section: .settings))
     scenes.append(Scene(id: "settings-portfolio-saving", section: .settings))
     scenes.append(contentsOf: ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow",
       "payments-matrix-short", "payments-matrix-loading"].map {

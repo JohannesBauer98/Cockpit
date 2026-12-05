@@ -360,7 +360,7 @@ struct RootView: View {
       workspaceContent.disabled(!model.databaseReady)
     }
       .id(model.documentIdentity)
-      .frame(maxWidth: 1380, alignment: .leading)
+      .frame(maxWidth: displaysSettings ? .infinity : 1380, alignment: .leading)
       .padding(.horizontal, 26)
       .padding(.top, 24)
       .padding(.bottom, 30)
