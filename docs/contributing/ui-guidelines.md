@@ -45,8 +45,10 @@ Use the sidebar's adaptive text and separator colors so labels keep their
 contrast against the glass in Light and Dark appearance.
 The toolbar uses the system material for global actions and the prominent
 button style for Record Transaction. Use `WorkbenchBackButton` for the
-return from a detail or a contextual import. A table selection gets one
-material surface around its commands. Keep controls within that bar individually
+return from a detail or a contextual import. Keep its label above the
+glass background with adaptive foreground colors. Label the account and
+portfolio detail import menu and group it with Edit and Record Transaction.
+A table selection gets one material surface around its commands. Keep controls within that bar individually
 accessible. Use `workbenchPagePicker()` for a native segmented page switcher
 that becomes a menu when the localized choices exceed the available width.
 Both presentations use the same selection binding.

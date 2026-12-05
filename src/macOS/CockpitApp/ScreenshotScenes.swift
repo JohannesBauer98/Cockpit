@@ -39,7 +39,7 @@ import SwiftUI
       let narrow = [
         "overview-narrow", "sidebar-overview-narrow", "sidebar-overview-dark",
         "walkthrough-overview-narrow", "sidebar-editing-dark", "sidebar-settings-dark",
-        "security-selection-narrow", "journal-inspector-narrow", "settings-narrow",
+        "security-selection-narrow", "journal-inspector-narrow", "settings-narrow", "account-balance-chart-narrow",
         "transactions-date-filter-narrow", "journal-toolbar-narrow",
         "overview-custom-narrow", "overview-table-narrow",
         "dashboard-chart-settings-narrow", "dashboard-editor-library-narrow",
@@ -179,6 +179,7 @@ import SwiftUI
       "trade-inspector-privacy", "trades-loading"].map { Scene(id: $0, section: .trades) })
     scenes.append(Scene(id: "account-balance-chart", section: .accounts))
     scenes.append(Scene(id: "account-balance-chart-dark", section: .accounts))
+    scenes.append(Scene(id: "account-balance-chart-narrow", section: .accounts))
     scenes.append(contentsOf: ["accounts-recent-transactions", "account-balance-chart-privacy",
       "ledger-account-edit", "ledger-booking-new", "ledger-portfolio-new"]
       .map { Scene(id: $0, section: .accounts) })

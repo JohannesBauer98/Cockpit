@@ -22,12 +22,21 @@ package struct WorkbenchBackButton: View {
 
   package var body: some View {
     Button(action: action) {
-      Label(title, systemImage: "chevron.backward")
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(WorkbenchStyle.teal)
-        .padding(.horizontal, 12).frame(minHeight: 28)
-        .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
-        .contentShape(Capsule())
+      Label {
+        Text(title).foregroundStyle(Color.primary)
+      } icon: {
+        Image(systemName: "chevron.backward").foregroundStyle(WorkbenchStyle.teal)
+      }
+      .font(.subheadline.weight(.semibold))
+      .padding(.horizontal, 12)
+      .frame(minHeight: 28)
+      .background {
+        Color.clear
+          .cockpitGlass(in: Capsule(), fallback: WorkbenchStyle.panel)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+      }
+      .contentShape(Capsule())
     }
     .buttonStyle(.plain)
   }

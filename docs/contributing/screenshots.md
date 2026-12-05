@@ -93,9 +93,9 @@ On Mac, `overview-loading`, `performance-chart-controls-loading`,
 `allocation-comparison-loading` and `dashboard-chart-settings-loading` hold
 the report in its loading layout with public fixture data. On iPhone, use
 `overview-loading` and `allocation-loading`.
-Use `account-balance-chart` and
-`account-balance-chart-dark` for the Mac account card, and `account-detail` for
-its iPhone counterpart.
+Use `account-balance-chart`, `account-balance-chart-dark` and
+`account-balance-chart-narrow` for the Mac account header and balance card.
+Use `account-detail` for its iPhone counterpart.
 Use `accounts-recent-transactions`, `account-balance-chart-privacy` and
 `ledger-account-edit` for the Mac transaction preview and account editor.
 Use `accounts`, `account-detail-privacy` and `account-edit` on iPhone.
