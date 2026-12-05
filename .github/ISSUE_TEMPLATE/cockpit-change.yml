@@ -1,0 +1,40 @@
+name: Cockpit change
+description: Propose a feature, report a bug, or request maintenance.
+body:
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: Describe the existing workflow or defect and the steps to observe it.
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Expected behavior
+      description: Describe the outcome and the scope of the change.
+    validations:
+      required: true
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Scope
+      options:
+        - label: macOS
+        - label: iPhone
+        - label: Shared code or repository tooling
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes and relevant edge cases.
+      placeholder: "- [ ] With the synthetic portfolio…"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Review evidence
+      description: Specify the affected checks and comparable screenshots or example results. Use public synthetic data.
+    validations:
+      required: true

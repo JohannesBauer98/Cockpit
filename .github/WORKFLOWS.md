@@ -7,11 +7,10 @@ upload jobs check the original GitHub actor and the account that started the
 current attempt. The [publication workflow](workflows/release-publication.yml)
 runs on `main` to publish completed releases. The repository owner can also
 dispatch it for an existing tag.
-Pull requests and branch pushes do not start Actions jobs. Local tests,
-builds, verification, and [visual evidence](../docs/contributing/screenshots.md#local-screenshot-scenes)
-are manual operations. Run `python3 tools/dev.py verify` when you choose to
-verify, or explicitly request the desired scope from the agent. Implementation
-and PR creation do not require these operations; record what was not run.
+The [software factory](../docs/contributing/software-factory.md) uses manually
+selected local or Mac runner implementation, on-demand PR review, and explicit
+verification. Run `python3 tools/dev.py verify` for local verification or
+dispatch the selected scope through the private Mac workflow.
 
 If a branch protection rule or ruleset for `main` requires the old `native`
 or `screenshots` pull request checks, remove those requirements before

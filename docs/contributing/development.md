@@ -13,7 +13,9 @@ runs are opt-in. Run a command yourself or explicitly ask the agent to run
 the operation you want. Implementing a feature, fixing a bug, committing, or
 creating a PR does not start checks during the work or at completion. Agents
 should report unexecuted checks without stopping to ask for routine approval.
-This policy also applies to the command examples in scoped guides.
+This policy also applies to the command examples in scoped guides. Dispatching
+verification through the [software factory](software-factory.md) explicitly
+requests the selected checks or screenshot captures.
 
 An explicit test request includes compiling its test products; a build
 request includes the build's registry, architecture, and bundle checks.
