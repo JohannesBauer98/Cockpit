@@ -51,6 +51,7 @@ Use `settings-language` on Mac and iPhone to capture the language setting in
 each language. To exercise the switch, change languages in the running app and
 check the Settings labels and navigation before leaving the screen. On Mac,
 use `settings-wide` and `settings-narrow` to review the Settings panels at both widths.
+Use `settings-privacy` on Mac and iPhone to capture the privacy policy link in General settings.
 
 Use `overview-ytd`, `dashboards-glass`, `trades-controls`,
 `payments-chart-controls` and `allocation` to review the compact report

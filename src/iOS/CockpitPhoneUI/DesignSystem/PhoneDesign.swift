@@ -173,6 +173,7 @@ struct PhoneRow: View {
   var next = false
   var compact = false
   var isValueLoading = false
+  var accessorySymbol: String? = nil
 
   var body: some View {
     HStack(spacing: 10) {
@@ -196,8 +197,8 @@ struct PhoneRow: View {
         Spacer(minLength: 5)
         valueSlot
       }
-      if next {
-        Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+      if let accessory = accessorySymbol ?? (next ? "chevron.right" : nil) {
+        Image(systemName: accessory).font(.caption2.weight(.semibold))
           .foregroundStyle(.secondary).accessibilityHidden(true)
       }
     }

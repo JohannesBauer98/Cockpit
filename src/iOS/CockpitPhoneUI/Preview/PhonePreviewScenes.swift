@@ -11,7 +11,7 @@ import PortfolioIO
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
     "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "report-settings-dark", "history", "api-keys", "pp-account",
-    "settings-language", "settings-portfolio-saving", "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
+    "settings-language", "settings-privacy", "settings-portfolio-saving", "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "transactions-date-filter", "transactions-dark", "dashboard-chart-settings", "currency-converter",
     "performance-chart-controls", "performance-chart-controls-dark", "allocation-classifications", "allocation-classifications-dark",
     "risk-return-dark",
@@ -71,7 +71,7 @@ import PortfolioIO
         model.period = .yearToDate
         route = .reportSettings
       case "history": route = .history
-      case "settings-language", "settings-portfolio-saving": route = .section(.settings)
+      case "settings-language", "settings-privacy", "settings-portfolio-saving": route = .section(.settings)
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
       case "market-data": route = .marketData

@@ -32,7 +32,16 @@ struct PhoneSettings: View {
 
   var body: some View {
     PhoneSection(L10n.text("General", key: "phone.settings.general")) {
-      PhoneCard { PhoneLanguagePreference() }
+      PhoneCard {
+        PhoneLanguagePreference()
+        Divider().padding(.leading, 54)
+        Link(destination: PrivacyPolicy.url) {
+          PhoneRow(title: L10n.text("Privacy Policy"), symbol: "hand.raised", accessorySymbol: "arrow.up.right")
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(L10n.text("Open in Browser"))
+        .accessibilityIdentifier("phone.settings.privacy-policy")
+      }
     }
     PhoneSection(L10n.text("Quotes & providers")) {
       PhoneCard {
