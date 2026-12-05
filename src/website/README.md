@@ -20,6 +20,22 @@ The home pages show the Mac and iPhone portfolio overviews for 6 November 2026. 
 
 ## Downloads
 
-Both download pages read the public Cockpit GitHub release feed and select the highest stable version with an uploaded, nonempty, version-matching Apple Silicon DMG. The history shows the five most recent eligible versions and links to their full GitHub release notes. The public release feed excludes draft releases. If GitHub is unavailable or JavaScript is disabled, both pages show the verified DMG and release notes embedded in the HTML. Refresh that fallback and add bilingual highlights when updating the download pages for a new release.
+Both download pages read the public Cockpit GitHub release feed and select the highest stable version with an uploaded, nonempty, version-matching Apple Silicon DMG. The latest download shows its file size. The version history shows the five most recent eligible versions, with the latest release expanded by default. Each entry links to its original GitHub release and to its matching source ZIP when available. Previous versions also have a direct DMG link.
+
+To supply the highlights shown on both download pages, add these sections to the GitHub release description. Use up to three plain-text bullets per language.
+
+```markdown
+### Highlights (DE)
+
+- Einzelne Sparplanmonate auf Mac und iPhone buchen.
+
+### Highlights (EN)
+
+- Record individual investment plan months on Mac and iPhone.
+```
+
+The site prefers highlights in the page language, followed by localized highlights already embedded in the page. It can also display English highlights or the first three entries under GitHub's generated `What's Changed` heading. Highlights are rendered as plain text, and the original GitHub notes remain available through the release link.
+
+If GitHub is unavailable or JavaScript is disabled, both pages show the verified downloads and highlights embedded in their HTML. Refresh both static fallbacks when updating the website for a new release.
 
 The iPhone and Mac builds share App Store ID 6842915058. The Store cards use the newest release that [the publication workflow](../../.github/workflows/release-publication.yml) has marked available on both platforms. Publishing that release updates the version, DMG link, release history, and Store cards on both download pages. The release metadata is loaded on page visits, so routine releases use the existing website deployment.
