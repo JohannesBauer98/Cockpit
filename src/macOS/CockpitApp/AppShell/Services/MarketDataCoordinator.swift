@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 @MainActor final class MarketDataCoordinator: ObservableObject {
   weak var model: FeatureModel?
   @Published var marketDataActivity = MarketDataActivity()
-  @Published var quoteWarnings: [String] = []
+  @Published var quoteNotices: [QuoteWarning] = []
   @Published var quoteUpdating = false
   @Published var quoteProgress = 0
   @Published var quoteTotal = 0
@@ -46,6 +46,10 @@ import UniformTypeIdentifiers
     get { model?.document ?? PortfolioDocument() }
     set { model?.document = newValue }
   }
+  var quoteWarnings: [String] {
+    get { visibleQuoteWarnings(quoteNotices, for: document.securities) }
+    set { quoteNotices = newValue.map { QuoteWarning($0) } }
+  }
   private var documentIdentity: UUID {
     model?.documentIdentity ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
   }
@@ -72,7 +76,7 @@ import UniformTypeIdentifiers
     quoteTask?.cancel()
     quoteTask = nil
     quoteUpdating = false
-    quoteWarnings = []
+    quoteNotices = []
     quoteProgress = 0
     quoteTotal = 0
     marketDataActivity = MarketDataActivity()
@@ -118,7 +122,7 @@ import UniformTypeIdentifiers
     }
   }
   func updateQuotes(securityId: String, mode: QuoteUpdateMode = .both) {
-    startQuoteUpdate(document.securities.filter { $0.id == securityId }, mode: mode)
+    startQuoteUpdate(document.securities.filter { $0.id == securityId && !$0.skipsQuoteUpdates }, mode: mode)
   }
   func updateQuotes(securityIds: Set<String>, mode: QuoteUpdateMode = .both) {
     // Explicit selection can include retired securities, like PP's table action.
@@ -143,7 +147,7 @@ import UniformTypeIdentifiers
       $0.retired != true && hasQuoteSource($0)
     }
     guard !securities.isEmpty else {
-      quoteWarnings = quoteFreshnessWarnings(document.securities, asOf: quoteDownloads.today())
+      quoteNotices = quoteFreshnessWarnings(document.securities, asOf: quoteDownloads.today())
       return
     }
     startQuoteUpdate(securities, mode: .both, automatic: true)
@@ -160,16 +164,19 @@ import UniformTypeIdentifiers
     quoteUpdating = true
     quoteProgress = 0
     quoteTotal = securities.count
-    quoteWarnings = []
+    quoteNotices = []
     let identity = documentIdentity
     let requestRevision = revision
     let today = quoteDownloads.today()
+    let interrupted = QuoteWarning(
+      L10n.text("The portfolio changed during quote retrieval. Please retry the update."),
+      securityIDs: Set(securities.map(\.id)))
     quoteTask = Task {
       defer {
         if identity == documentIdentity {
           quoteUpdating = false
           if Task.isCancelled {
-            quoteWarnings = quoteFreshnessWarnings(document.securities, asOf: today)
+            quoteNotices = quoteFreshnessWarnings(document.securities, asOf: today)
           }
         }
       }
@@ -177,22 +184,25 @@ import UniformTypeIdentifiers
       do {
         batch = try await QuoteUpdateBatch.download(
           securities, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAuthentication,
-          isCurrent: { identity == documentIdentity }, didFinish: { quoteProgress += 1 })
+          isCurrent: { identity == documentIdentity && revision == requestRevision },
+          didFinish: { quoteProgress += 1 })
       } catch {
-        if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
+        if identity == documentIdentity {
+          if !Task.isCancelled && revision != requestRevision { quoteNotices = [interrupted] }
+          else { status = L10n.text("Quote retrieval canceled") }
+        }
         return
       }
       guard !Task.isCancelled, identity == documentIdentity else { return }
       guard revision == requestRevision else {
-        quoteWarnings = [L10n.text(
-          "The portfolio changed during quote retrieval. Please retry the update.")]
+        quoteNotices = [interrupted]
         return
       }
       let input = document
       let merged = await Task.detached(priority: .userInitiated) { batch.merged(into: input, asOf: today) }.value
       guard !Task.isCancelled, identity == documentIdentity else { return }
       guard revision == requestRevision else {
-        quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
+        quoteNotices = [interrupted]
         return
       }
       let (accepted, historyCount, latestCount) = (merged.accepted, merged.historyCount, merged.latestCount)
@@ -209,15 +219,18 @@ import UniformTypeIdentifiers
           expected: DocumentStamp(identity: identity, revision: requestRevision)
         ) ?? false
         guard identity == documentIdentity else { return }
-        if !saved { messages.append(L10n.text("The downloaded quotes could not be saved. Please retry the update.")) }
+        if !saved {
+          messages.append(QuoteWarning(
+            L10n.text("The downloaded quotes could not be saved. Please retry the update."), securityIDs: accepted))
+        }
       } else {
         status = L10n.text("No new quotes saved")
-        if !automatic && !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
+        if !automatic && !messages.isEmpty { error = messages.prefix(12).map(\.message).joined(separator: "\n") }
       }
-      quoteWarnings = messages + quoteFreshnessWarnings(document.securities, asOf: today)
+      quoteNotices = messages + quoteFreshnessWarnings(document.securities, asOf: today)
       marketDataActivity.quotes.finish(
         at: Date(), succeeded: saved && messages.isEmpty,
-        changed: saved && !accepted.isEmpty)
+        changed: saved && !accepted.isEmpty, failedSecurityIDs: Set(messages.flatMap(\.securityIDs)))
       saveMarketDataActivity()
     }
   }

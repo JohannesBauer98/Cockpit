@@ -201,6 +201,7 @@ import SwiftUI
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
        Scene(id: "security-edit", section: .securities),
+       Scene(id: "security-edit-manual-quotes", section: .securities),
        Scene(id: "security-edit-dark", section: .securities),
        Scene(id: "security-edit-privacy", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
@@ -601,6 +602,10 @@ import SwiftUI
             feed: "YAHOO", prices: [Price(date: "2025-12-30", value: "21000")]),
         ]
       }
+      if ["security-edit-manual-quotes", "data-check"].contains(scene.id),
+        let index = document.securities.indices.min(by: { document.securities[$0].id < document.securities[$1].id }) {
+        document.securities[index].skipsQuoteUpdates = true
+      }
       if scene.id.hasPrefix("security-chart-"),
         let first = document.securities.sorted(by: { $0.id < $1.id }).first,
         let index = document.securities.firstIndex(where: { $0.id == first.id }) {
@@ -776,7 +781,7 @@ import SwiftUI
           issues.append(conflict, security: listing, latest: false)
           issues.append(conflict, security: listing, latest: true)
         }
-        model.quoteWarnings = issues.messages
+        model.marketDataCoordinator.quoteNotices = issues.warnings
       }
       let editsSecurity = scene.id.hasPrefix("security-edit")
       let opensSecurity = editsSecurity || ["security-detail", "security-detail-loading", "readme-security"].contains(scene.id)

@@ -149,6 +149,13 @@ package struct EntityEditor: View {
         currencyContext(existing: existing, suggested: suggested)
         Divider()
         securitySectionTitle(L10n.text("Quote sources"))
+        Toggle(L10n.text("Skip quote updates"), isOn: $quoteSource.skipsQuoteUpdates)
+          .toggleStyle(.checkbox)
+          .accessibilityIdentifier("security.skip-quote-updates")
+        if quoteSource.skipsQuoteUpdates {
+          Text(L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security."))
+            .font(.caption).foregroundStyle(.secondary)
+        }
         HStack(alignment: .top, spacing: 12) {
           historicalFeedPicker
           VStack(alignment: .leading, spacing: 6) {

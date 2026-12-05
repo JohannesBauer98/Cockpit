@@ -50,7 +50,7 @@ import PortfolioPersistence
   try expect(quoteWarningIdentity(listing).contains("Ticker: ^NDX")
     && !quoteWarningIdentity(listing).contains("ID:"),
     "Indices and crypto without an ISIN use their available ticker")
-  let freshness = quoteFreshnessWarnings([sameName, listing], asOf: "2026-11-08")
+  let freshness = quoteFreshnessWarnings([sameName, listing], asOf: "2026-11-08").map(\.message)
   try expect(freshness.count == 2 && freshness[0].contains("IE0000000002")
     && freshness[1].contains("Ticker: ^NDX"),
     "Freshness warnings identify same-name instruments separately")
@@ -189,6 +189,22 @@ import PortfolioPersistence
     && model.quoteWarnings[0].contains("EUR") && model.document == beforeConflict
     && model.marketDataActivity.quotes.failed,
     "The coordinator bundles history/latest conflicts once and saves no foreign-currency quotes")
+  try expect(model.updateDocument { $0.securities[0].skipsQuoteUpdates = true },
+    "The quote-update exclusion saves as a portfolio edit")
+  let savedExclusion = try store.read().securities[0]
+  try expect(savedExclusion.skipsQuoteUpdates && savedExclusion.feed == security.feed
+    && !hasQuoteSource(savedExclusion, mode: .historical) && !hasQuoteSource(savedExclusion, mode: .latest)
+    && model.quoteWarnings.isEmpty
+    && !quoteRetrievalActivity(model.marketDataActivity.quotes, for: model.document.securities).failed,
+    "Saving the exclusion hides existing quote notices and disables both request modes")
+  let callsBeforeReopening = (fixture.historyCalls.count, fixture.latestCalls)
+  model.endDatabaseSession()
+  await model.openDatabase(store.url)
+  try expect(!model.quoteUpdating && model.quoteWarnings.isEmpty
+    && (fixture.historyCalls.count, fixture.latestCalls) == callsBeforeReopening,
+    "Opening the saved portfolio skips provider calls and freshness warnings for an excluded security")
+  try expect(model.updateDocument { $0.securities[0].skipsQuoteUpdates = false },
+    "Turning off the exclusion restores the configured sources")
   fixture.currencyConflict = false
   model.endDatabaseSession()
   fixture.response = [Price(date: "2026-11-06", value: "99")]
@@ -204,6 +220,20 @@ import PortfolioPersistence
     && model.document.securities[0].name == "Edited while downloading"
     && !model.quoteWarnings.isEmpty,
     "A changed revision discards downloaded results and preserves the user's edit")
+  model.endDatabaseSession()
+  await model.openDatabase(store.url)
+  try await waitFor { fixture.pause != nil }
+  let latestCallsBeforeExclusion = fixture.latestCalls
+  try expect(model.updateDocument { $0.securities[0].skipsQuoteUpdates = true },
+    "The exclusion can be saved while a quote request is running")
+  fixture.pause?.resume()
+  fixture.pause = nil
+  try await finish()
+  try expect(model.quoteWarnings.isEmpty && fixture.latestCalls == latestCallsBeforeExclusion
+    && model.document.securities[0].prices.last?.value == "12",
+    "An in-flight update stops before the next request and discards results for the excluded security")
+  try expect(model.updateDocument { $0.securities[0].skipsQuoteUpdates = false },
+    "Re-enable the source for the portfolio-switch check")
   model.endDatabaseSession()
   await model.openDatabase(store.url)
   try await waitFor { fixture.pause != nil }

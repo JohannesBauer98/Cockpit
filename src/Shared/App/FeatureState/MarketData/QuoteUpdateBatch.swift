@@ -4,14 +4,22 @@ import PortfolioCore
 import PortfolioMarketData
 
 package func hasQuoteSource(_ security: Security, mode: QuoteUpdateMode = .both) -> Bool {
-  (mode != .latest && (security.feed ?? "MANUAL") != "MANUAL")
+  guard !security.skipsQuoteUpdates else { return false }
+  return (mode != .latest && (security.feed ?? "MANUAL") != "MANUAL")
     || (mode != .historical && canRequestLatestQuote(for: security))
+}
+
+private func downloadWarning(_ message: String, for security: Security, latest: Bool = false) -> QuoteWarning {
+  let identity = quoteWarningIdentity(security, latest: latest)
+  let text = latest ? L10n.text("%@, latest quote: %@", identity, message)
+    : L10n.text("%@, historical quotes: %@", identity, message)
+  return QuoteWarning(text, securityIDs: [security.id])
 }
 
 package struct QuoteUpdateBatch: Sendable {
   private let histories: [(Security, QuoteResult)]
   private let latestQuotes: [(Security, LatestQuote)]
-  private let warnings: [String]
+  private let warnings: [QuoteWarning]
 
   @MainActor package static func download(
     _ securities: [Security], mode: QuoteUpdateMode, asOf today: String,
@@ -25,7 +33,7 @@ package struct QuoteUpdateBatch: Sendable {
 
     var histories: [(Security, QuoteResult)] = []
     var latestQuotes: [(Security, LatestQuote)] = []
-    var messages: [String] = []
+    var messages: [QuoteWarning] = []
     var currencyIssues = QuoteCurrencyIssues()
     func access(for security: Security) async throws -> (String?, String?) {
       let token =
@@ -36,28 +44,25 @@ package struct QuoteUpdateBatch: Sendable {
       }
       return (token, key)
     }
-    for security in securities {
+    for security in securities where !security.skipsQuoteUpdates {
       try checkCurrent()
       if mode != .latest && (security.feed ?? "MANUAL") != "MANUAL" {
         do {
-          try Task.checkCancellation()
           let (token, key) = try await access(for: security)
+          try checkCurrent()
           let start = mode == .historical
             ? min("2000-01-01", security.prices.map(\.date).min() ?? "2000-01-01")
             : quoteHistoryStart(for: security, asOf: today)
           let result = try await quoteDownloads.historical(
             security, start, token, key)
           histories.append((security, result))
-          messages += result.warnings.map {
-            L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), $0)
-          }
+          messages += result.warnings.map { downloadWarning($0, for: security) }
         } catch is CancellationError {
           throw CancellationError()
         } catch let conflict as QuoteCurrencyConflict {
           currencyIssues.append(conflict, security: security, latest: false)
         } catch {
-          messages.append(
-            L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
+          messages.append(downloadWarning(error.localizedDescription, for: security))
         }
       }
       try checkCurrent()
@@ -65,27 +70,25 @@ package struct QuoteUpdateBatch: Sendable {
         do {
           let configured = configuredLatestSecurity(for: security)
           let (token, key) = try await access(for: configured)
+          try checkCurrent()
           if let result = try await quoteDownloads.latest(security, token, key)
           {
             latestQuotes.append((security, result))
-            messages += result.warnings.map {
-              L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), $0)
-            }
+            messages += result.warnings.map { downloadWarning($0, for: security, latest: true) }
           }
         } catch is CancellationError {
           throw CancellationError()
         } catch let conflict as QuoteCurrencyConflict {
           currencyIssues.append(conflict, security: security, latest: true)
         } catch {
-          messages.append(
-            L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
+          messages.append(downloadWarning(error.localizedDescription, for: security, latest: true))
         }
       }
       try checkCurrent()
       didFinish()
     }
     return Self(histories: histories, latestQuotes: latestQuotes,
-      warnings: messages + currencyIssues.messages)
+      warnings: messages + currencyIssues.warnings)
   }
 
   package struct Merge: Sendable {
@@ -93,7 +96,7 @@ package struct QuoteUpdateBatch: Sendable {
     package let accepted: Set<String>
     package let historyCount: Int
     package let latestCount: Int
-    package let warnings: [String]
+    package let warnings: [QuoteWarning]
   }
 
   package func merged(into document: PortfolioDocument, asOf today: String) -> Merge {
@@ -118,8 +121,7 @@ package struct QuoteUpdateBatch: Sendable {
           latestCount += 1
         }
       } catch {
-        messages.append(L10n.text(
-          "%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
+        messages.append(downloadWarning(error.localizedDescription, for: security, latest: true))
       }
     }
     for (security, result) in histories where !result.prices.isEmpty {
@@ -137,11 +139,11 @@ package struct QuoteUpdateBatch: Sendable {
           historyCount += added
         }
       } catch is QuoteHistoryBasisConflict {
-        messages.append(L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security),
-          L10n.text("The provider changed the basis of its historical quotes. Existing quotes were kept; review the series before adding quotes.")))
+        messages.append(downloadWarning(
+          L10n.text("The provider changed the basis of its historical quotes. Existing quotes were kept; review the series before adding quotes."),
+          for: security))
       } catch {
-        messages.append(L10n.text(
-          "%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
+        messages.append(downloadWarning(error.localizedDescription, for: security))
       }
     }
     return Merge(document: updated, accepted: accepted, historyCount: historyCount,

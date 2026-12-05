@@ -8,10 +8,14 @@ package struct MarketDataActivity: Codable, Equatable {
     package var lastSucceeded: Date?
     package var lastUpdated: Date?
     package var failed = false
+    package var failedSecurityIDs: Set<String>?
 
-    package mutating func finish(at date: Date, succeeded: Bool, changed: Bool) {
+    package mutating func finish(
+      at date: Date, succeeded: Bool, changed: Bool, failedSecurityIDs: Set<String>? = nil
+    ) {
       lastChecked = date
       failed = !succeeded
+      self.failedSecurityIDs = succeeded ? nil : failedSecurityIDs
       if succeeded { lastSucceeded = date }
       if changed { lastUpdated = date }
     }

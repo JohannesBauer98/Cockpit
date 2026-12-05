@@ -83,10 +83,40 @@ package func quoteWarningIdentity(_ security: Security, latest: Bool = false) ->
   return "\(security.name) (\(identifiers.joined(separator: " · ")))"
 }
 
+package struct QuoteWarning: Sendable {
+  package let message: String
+  package let securityIDs: Set<String>
+
+  package init(_ message: String, securityIDs: Set<String> = []) {
+    self.message = message
+    self.securityIDs = securityIDs
+  }
+}
+
+package func visibleQuoteWarnings(_ warnings: [QuoteWarning], for securities: [Security]) -> [String] {
+  guard !warnings.isEmpty else { return [] }
+  let excluded = Set(securities.lazy.filter(\.skipsQuoteUpdates).map(\.id))
+  return warnings.compactMap { warning in
+    warning.securityIDs.isEmpty || !warning.securityIDs.isSubset(of: excluded) ? warning.message : nil
+  }
+}
+
+package func quoteRetrievalActivity(
+  _ activity: MarketDataActivity.Retrieval, for securities: [Security]
+) -> MarketDataActivity.Retrieval {
+  guard activity.failed else { return activity }
+  let excluded = Set(securities.lazy.filter(\.skipsQuoteUpdates).map(\.id))
+  guard !excluded.isEmpty else { return activity }
+  // Legacy failures lack security IDs. The next retrieval records their scope.
+  var current = activity
+  current.failed = activity.failedSecurityIDs.map { !$0.isSubset(of: excluded) } ?? false
+  return current
+}
+
 /// Three calendar days are tolerated: Friday remains current through Monday.
 /// This intentionally does not require a quote for every day or assume that a
 /// successful HTTP response means the stored data is current.
-package func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [String] {
+package func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [QuoteWarning] {
   let format = quoteDateFormat()
   guard let now = quoteDate(today, format: format) else { return [] }
   // Portfolios often share thousands of historical dates across securities.
@@ -103,22 +133,28 @@ package func quoteFreshnessWarnings(_ securities: [Security], asOf today: String
     dates[day] = date
     return date
   }
-  var warnings: [String] = []
-  for security in securities where security.retired != true {
+  var warnings: [QuoteWarning] = []
+  for security in securities where security.retired != true && !security.skipsQuoteUpdates {
     let observations = security.prices + (security.latest.map { [$0] } ?? [])
     let valid = observations.filter { price in
       parsedDate(price.date) != nil && price.date <= today
         && Decimal(string: price.value).map { !$0.isNaN && $0 > 0 } == true
     }
     if valid.count != observations.count {
-      warnings.append(L10n.text("%@: quote data contains an invalid date or value. Please review the quote source.", quoteWarningIdentity(security)))
+      warnings.append(QuoteWarning(L10n.text(
+        "%@: quote data contains an invalid date or value. Please review the quote source.",
+        quoteWarningIdentity(security)), securityIDs: [security.id]))
     }
     if let last = valid.map(\.date).max(), let date = parsedDate(last) {
       if now.timeIntervalSince(date) > 3 * 86400 {
-        warnings.append(L10n.text("%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes.", quoteWarningIdentity(security), last))
+        warnings.append(QuoteWarning(L10n.text(
+          "%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes.",
+          quoteWarningIdentity(security), last), securityIDs: [security.id]))
       }
     } else {
-      warnings.append(L10n.text("%@: no quote data is available. Please configure a quote source or add quotes.", quoteWarningIdentity(security)))
+      warnings.append(QuoteWarning(L10n.text(
+        "%@: no quote data is available. Please configure a quote source or add quotes.",
+        quoteWarningIdentity(security)), securityIDs: [security.id]))
     }
   }
   return warnings
@@ -151,14 +187,15 @@ package struct QuoteCurrencyIssues {
     }
   }
 
-  package var messages: [String] {
+  package var warnings: [QuoteWarning] {
     issues.map { issue in
       let scope = issue.historical && issue.latest
         ? L10n.text("Historical and latest quotes")
         : issue.historical ? L10n.text("Historical quotes") : L10n.text("Latest quote")
-      return L10n.text("%@: %@ supplies %@, configured currency is %@. Affected: %@.",
+      let message = L10n.text("%@: %@ supplies %@, configured currency is %@. Affected: %@.",
         quoteWarningIdentity(issue.listing), issue.conflict.provider, issue.conflict.quoted,
         issue.conflict.expected, scope)
+      return QuoteWarning(message, securityIDs: [issue.security.id])
     }
   }
 }

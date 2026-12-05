@@ -13,8 +13,27 @@ import PortfolioPersistence
   try newDraft.apply(to: &newSecurity, original: nil)
   try require(
     SecurityDiscoveryProvider.defaultProvider == .yahoo && newSecurity.feed == "YAHOO"
-      && newSecurity.latestFeed == nil && newDraft.latestEffectiveFeed == "YAHOO",
+      && newSecurity.latestFeed == nil && newDraft.latestEffectiveFeed == "YAHOO"
+      && !newDraft.skipsQuoteUpdates,
     "New securities default to unadjusted Yahoo history and inherit that source for latest quotes")
+  newSecurity.latestFeed = "PP"
+  newSecurity.feedProperties = ["TICKER-SYMBOL-LATEST": "NEW.F"]
+  let original = newSecurity
+  var manual = SecurityQuoteDraft(original)
+  manual.skipsQuoteUpdates = true
+  try manual.apply(to: &newSecurity, original: original)
+  let xml = try exportPortfolioXML(PortfolioDocument(securities: [newSecurity]))
+  var imported = try parsePortfolioXML(xml)
+  try require(SecurityQuoteDraft(imported.securities[0]).skipsQuoteUpdates
+    && imported.securities[0].feed == original.feed && imported.securities[0].latestFeed == original.latestFeed,
+    "PP XML preserves the Cockpit setting and both configured providers")
+  let importedSecurity = imported.securities[0]
+  var enabled = SecurityQuoteDraft(importedSecurity)
+  enabled.skipsQuoteUpdates = false
+  try enabled.apply(to: &imported.securities[0], original: importedSecurity)
+  let restored = try parsePortfolioXML(exportPortfolioXML(imported))
+  try require(!restored.securities[0].skipsQuoteUpdates && restored.securities[0].feedProperties == original.feedProperties,
+    "Re-enabling downloads removes the exclusion and preserves the provider metadata")
   for feed in [nil, "MANUAL", "PP", "YAHOO", "YAHOO-ADJUSTEDCLOSE", "IMPORTED-PROVIDER"] as [String?] {
     let original = Security(
       id: "existing", name: "Existing listing", currency: "EUR", ticker: "EXISTING",

@@ -65,7 +65,8 @@ import PortfolioPersistence
   @Published private(set) var quoteUpdating = false
   @Published private(set) var quoteProgress = 0
   @Published private(set) var quoteTotal = 0
-  @Published private(set) var quoteWarnings: [String] = []
+  @Published private var quoteNotices: [QuoteWarning] = []
+  var quoteWarnings: [String] { visibleQuoteWarnings(quoteNotices, for: document.securities) }
   @Published private(set) var quoteStatus: String?
   private(set) var quoteSecurityIDs: Set<String> = []
   @Published private(set) var dividendUpdating = false
@@ -111,7 +112,7 @@ import PortfolioPersistence
     self?.quoteUpdating = false
     self?.quoteProgress = 0
     self?.quoteTotal = 0
-    self?.quoteWarnings = []
+    self?.quoteNotices = []
     self?.quoteStatus = nil
     self?.quoteSecurityIDs = []
     self?.dividendTask?.cancel()
@@ -295,7 +296,7 @@ import PortfolioPersistence
     let eligible = active.filter { hasQuoteSource($0) }
     if eligible.isEmpty {
       quoteSecurityIDs = Set(active.map(\.id))
-      quoteWarnings = quoteFreshnessWarnings(active, asOf: quoteDownloads.today())
+      quoteNotices = quoteFreshnessWarnings(active, asOf: quoteDownloads.today())
     } else {
       updateQuotes(eligible, mode: .both, automatic: true)
     }
@@ -314,25 +315,26 @@ import PortfolioPersistence
     quoteUpdating = true
     quoteProgress = 0
     quoteTotal = selected.count
-    quoteWarnings = []
+    quoteNotices = []
     quoteStatus = nil
     quoteSecurityIDs = Set((automatic ? document.securities : selected).map(\.id))
+    let interrupted = QuoteWarning(
+      L10n.text("The portfolio changed during quote retrieval. Please retry the update."),
+      securityIDs: Set(selected.map(\.id)))
     quoteTask = Task {
       defer { if stamp.identity == expected.identity { quoteUpdating = false } }
       do {
         let batch = try await QuoteUpdateBatch.download(
           selected, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAccount.authentication,
-          isCurrent: { stamp.identity == expected.identity }, didFinish: { quoteProgress += 1 })
+          isCurrent: { stamp == expected }, didFinish: { quoteProgress += 1 })
         guard expected == stamp else {
-          quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
+          if expected.identity == stamp.identity { quoteNotices = [interrupted] }
           return
         }
         let input = document
         let merged = try await calculateReport { batch.merged(into: input, asOf: today) }
         guard expected == stamp else {
-          if expected.identity == stamp.identity {
-            quoteWarnings = [L10n.text("The portfolio changed during quote retrieval. Please retry the update.")]
-          }
+          if expected.identity == stamp.identity { quoteNotices = [interrupted] }
           return
         }
         var warnings = merged.warnings
@@ -349,16 +351,20 @@ import PortfolioPersistence
           if saved {
             quoteStatus = message
           } else {
-            warnings.append(L10n.text("The downloaded quotes could not be saved. Please retry the update."))
+            warnings.append(QuoteWarning(
+              L10n.text("The downloaded quotes could not be saved. Please retry the update."), securityIDs: merged.accepted))
           }
         }
         let freshness = automatic ? document.securities : selected.compactMap { security($0.id) }
-        quoteWarnings = warnings + quoteFreshnessWarnings(freshness, asOf: today)
+        quoteNotices = warnings + quoteFreshnessWarnings(freshness, asOf: today)
         marketDataActivity.quotes.finish(at: Date(), succeeded: saved && warnings.isEmpty,
-          changed: saved && !merged.accepted.isEmpty)
+          changed: saved && !merged.accepted.isEmpty, failedSecurityIDs: Set(warnings.flatMap(\.securityIDs)))
         saveMarketDataActivity()
       } catch {
-        if stamp.identity == expected.identity { quoteStatus = L10n.text("Quote retrieval canceled") }
+        if stamp.identity == expected.identity {
+          if !Task.isCancelled && stamp != expected { quoteNotices = [interrupted] }
+          else { quoteStatus = L10n.text("Quote retrieval canceled") }
+        }
       }
     }
   }

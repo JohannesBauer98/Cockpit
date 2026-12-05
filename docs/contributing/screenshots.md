@@ -25,7 +25,8 @@ separately from screenshot results.
 
 Use `security-detail` for the Mac detail header and `security-edit`,
 `security-edit-dark`, `security-edit-privacy`, and `security-new` for the
-security editor.
+security editor. Use `security-edit-manual-quotes` on Mac and iPhone to show
+the enabled quote update exclusion in the editor.
 
 Use `security-selection` on Mac and iPhone for the selection action bar. On Mac,
 `security-selection-multiple`, `security-selection-dark`, and

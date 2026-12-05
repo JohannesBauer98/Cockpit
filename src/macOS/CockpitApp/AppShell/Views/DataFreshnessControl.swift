@@ -1,6 +1,7 @@
 import AppContracts
 import AppInterface
 import DesignSystem
+import MarketDataState
 import PortfolioCore
 import PortfolioMarketData
 import SwiftUI
@@ -29,9 +30,10 @@ enum DataFreshnessStatus: Equatable {
   }
 
   @MainActor init(model: FeatureModel) {
+    let quoteActivity = quoteRetrievalActivity(model.marketDataActivity.quotes, for: model.document.securities)
     self.init(snapshot: model.marketDataFreshness, busy: model.busy,
       updating: model.quoteUpdating || model.exchangeRatesUpdating,
-      failed: model.marketDataActivity.quotes.failed || model.marketDataActivity.exchangeRates.failed,
+      failed: quoteActivity.failed || model.marketDataActivity.exchangeRates.failed,
       quoteNoteCount: quoteAttentionMessages(model.quoteWarnings).count)
   }
 
@@ -151,7 +153,7 @@ struct DataFreshnessDetails: View {
       if let snapshot = model.marketDataFreshness {
         group(
           L10n.text("Security quotes"), items: snapshot.quotes,
-          activity: model.marketDataActivity.quotes)
+          activity: quoteRetrievalActivity(model.marketDataActivity.quotes, for: model.document.securities))
         Divider()
         group(
           L10n.text("Exchange rates"), items: snapshot.exchangeRates,
