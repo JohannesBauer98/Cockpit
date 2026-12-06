@@ -1,40 +1,24 @@
 name: Cockpit change
-description: Propose a feature, report a bug, or request maintenance.
+description: Describe an idea, problem or maintenance task for the definition agent.
 body:
   - type: textarea
-    id: current
+    id: request
     attributes:
-      label: Current behavior
-      description: Describe the existing workflow or defect and the steps to observe it.
-    validations:
-      required: true
-  - type: textarea
-    id: goal
-    attributes:
-      label: Expected behavior
-      description: Describe the outcome and the scope of the change.
+      label: Idea or problem
+      description: What would you like to do in Cockpit, or what went wrong?
+      placeholder: When I open my portfolio, I would like to…
     validations:
       required: true
   - type: checkboxes
     id: platforms
     attributes:
-      label: Scope
+      label: Platforms, if known
       options:
         - label: macOS
         - label: iPhone
         - label: Shared code or repository tooling
   - type: textarea
-    id: acceptance
+    id: context
     attributes:
-      label: Acceptance criteria
-      description: List observable outcomes and relevant edge cases.
-      placeholder: "- [ ] With the synthetic portfolio…"
-    validations:
-      required: true
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Review evidence
-      description: Specify the affected checks and comparable screenshots or example results. Use public synthetic data.
-    validations:
-      required: true
+      label: Additional context (optional)
+      description: Include an example, a constraint or a public screenshot if available.

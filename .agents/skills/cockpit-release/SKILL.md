@@ -30,7 +30,7 @@ when editing the download pages.
    the version and build number from each upload summary.
 2. If the release workflow fails, inspect its logs and rerun its failed jobs
    after correcting the cause. The draft is staged after both Store jobs
-   succeed. The manual Store workflow accepts the original tag and a
+   succeed. The release workflow’s manual Store operation accepts the original tag and a
    platform for follow-up uploads. Use `prepare-version` for a missing App
    Store version after a successful upload. If the tagged source predates a
    platform or Apple has closed the version, report the mismatch before
@@ -47,10 +47,10 @@ when editing the download pages.
 
 ## Follow publication
 
-1. The publication workflow checks both App Stores twice an hour. It
+1. Scheduled runs of the release workflow check both App Stores twice an hour. The release workflow
    publishes the GitHub draft once both platform versions are available and
    the versioned assets and tag match. To run the same check immediately,
-   dispatch `release-publication.yml` for the existing tag using the command
+   dispatch `macOS.yml` with `operation=publish` for the existing tag using the command
    in the runbook. Follow that run and read its summary.
 2. Verify the GitHub release is public and contains the nonempty DMG and
    source ZIP. Open the German and English download pages and verify the

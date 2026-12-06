@@ -27,10 +27,9 @@ PLATFORM_PATHS = {
         'tools/verify-mac.py', f'{TOOLING}/verification/macos.py',
         'tools/native_checks.py', f'{TOOLING}/verification/mac_checks.py',
         'tools/test_native_builds.py', 'tests/Tooling/test_native_builds.py', 'tests/Support/BuildProducts/**',
-        '.github/workflows/macOS.yml',
     ),
     'iphone': (
-        'src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS, '.github/workflows/iOS-iPhone.yml',
+        'src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS,
     ),
 }
 PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
@@ -200,8 +199,8 @@ PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/**', f'{PHONE_UI}/DesignSystem/**', 'src/iOS/CockpitPhone/**',
       'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
       *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
-      'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/iOS-iPhone.yml',
-      'Package.swift'), PHONE_SMOKE),
+      'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/cockpit-mac.yml',
+      '.github/workflows/macOS.yml', 'Package.swift'), PHONE_SMOKE),
 )
 
 
