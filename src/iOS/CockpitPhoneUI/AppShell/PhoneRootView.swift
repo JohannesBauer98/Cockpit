@@ -471,15 +471,19 @@ private struct PhoneExportRequest: Identifiable {
 
   private var privacyButton: some View {
     Button { hidesFinancialValues.toggle() } label: {
-      Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
-        .font(.subheadline.weight(.medium))
-        .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
-        .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
-        .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
-        .contentShape(Rectangle())
+      toolbarSymbol(hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
     }.buttonStyle(.plain)
       .accessibilityIdentifier("phone.privacy")
       .accessibilityLabel(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
+  }
+
+  private func toolbarSymbol(_ symbol: String) -> some View {
+    Image(systemName: symbol)
+      .font(.system(size: 15, weight: .medium))
+      .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+      .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
+      .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
+      .contentShape(Rectangle())
   }
 
   @ViewBuilder private var navigationHeader: some View {
@@ -539,19 +543,11 @@ private struct PhoneExportRequest: Identifiable {
     if model.isReady {
       HStack(spacing: 0) {
         Button { push(.search) } label: {
-          Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
-            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
-            .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
-            .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
-            .contentShape(Rectangle())
+          toolbarSymbol("magnifyingglass")
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
         privacyButton
         Button { push(.newContextBooking(BookingContext())) } label: {
-          Image(systemName: "plus").font(.system(size: 15, weight: .medium))
-            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
-            .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
-            .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
-            .contentShape(Rectangle())
+          toolbarSymbol("plus")
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.text("Record Transaction"))

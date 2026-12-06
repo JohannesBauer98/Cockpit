@@ -14,9 +14,146 @@ private struct PhoneLanguagePreference: View {
         ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
       }
     } label: {
-      PhoneRow(title: L10n.text("Language"), symbol: "globe", value: selected.title, sensitive: false, next: true)
+      PhoneSettingsRow(title: L10n.text("Language"), symbol: "globe", value: selected.title, next: true)
     }.accessibilityLabel(L10n.text("Language")).accessibilityValue(selected.title)
       .accessibilityIdentifier("phone.settings.language")
+  }
+}
+
+private enum PhoneSettingsMetrics {
+  static let rowHorizontalInset: CGFloat = 13
+  static let rowVerticalInset: CGFloat = 8
+  static let iconSize: CGFloat = 30
+  static let iconColumnWidth: CGFloat = 34
+  static let accessoryWidth: CGFloat = 16
+  static let dividerLeading: CGFloat = rowHorizontalInset + iconColumnWidth + 10
+}
+
+private struct PhoneSettingsSection<Content: View>: View {
+  let title: String
+  let content: Content
+
+  init(_ title: String, @ViewBuilder content: () -> Content) {
+    self.title = title
+    self.content = content()
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(title)
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .accessibilityAddTraits(.isHeader)
+      content
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+private struct PhoneSettingsDivider: View {
+  var body: some View {
+    Divider().padding(.leading, PhoneSettingsMetrics.dividerLeading)
+  }
+}
+
+private struct PhoneSettingsIcon: View {
+  @Environment(\.colorScheme) private var scheme
+  let symbol: String
+
+  var body: some View {
+    Image(systemName: symbol)
+      .font(.system(.subheadline, weight: .semibold))
+      .foregroundStyle(PhoneTheme.accent(scheme))
+      .frame(width: PhoneSettingsMetrics.iconSize, height: PhoneSettingsMetrics.iconSize)
+      .background(PhoneTheme.accent(scheme).opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+      .frame(width: PhoneSettingsMetrics.iconColumnWidth)
+      .accessibilityHidden(true)
+  }
+}
+
+private struct PhoneSettingsRow: View {
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let title: String
+  var detail: String? = nil
+  var symbol: String? = nil
+  var value: String? = nil
+  var sensitive = false
+  var next = false
+  var accessorySymbol: String? = nil
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 10) {
+      if let symbol {
+        PhoneSettingsIcon(symbol: symbol)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        Text(title)
+          .font(.body)
+          .foregroundStyle(.primary)
+          .fixedSize(horizontal: false, vertical: true)
+        if let detail {
+          Text(detail)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if typeSize.isAccessibilitySize, value != nil {
+          valueText
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      if !typeSize.isAccessibilitySize, value != nil {
+        valueText
+          .multilineTextAlignment(.trailing)
+          .frame(maxWidth: 145, alignment: .trailing)
+      }
+      if let accessory = accessorySymbol ?? (next ? "chevron.right" : nil) {
+        Image(systemName: accessory)
+          .font(.system(.footnote, weight: .semibold))
+          .foregroundStyle(accessory == "arrow.up.right" ? PhoneTheme.accent(scheme) : Color.secondary)
+          .frame(width: PhoneSettingsMetrics.accessoryWidth, minHeight: PhoneSettingsMetrics.iconSize)
+          .accessibilityHidden(true)
+      }
+    }
+    .padding(.horizontal, PhoneSettingsMetrics.rowHorizontalInset)
+    .padding(.vertical, PhoneSettingsMetrics.rowVerticalInset)
+    .frame(minHeight: PhoneControlMetrics.touchSize)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
+  }
+
+  private var valueText: some View {
+    Group {
+      if sensitive { FinancialValue(value ?? "") }
+      else { Text(value ?? "") }
+    }
+    .font(.body)
+    .foregroundStyle(.secondary)
+    .lineLimit(nil)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+private struct PhoneSettingsToggleRow: View {
+  let title: String
+  let symbol: String
+  @Binding var isOn: Bool
+
+  var body: some View {
+    Toggle(isOn: $isOn) {
+      HStack(alignment: .top, spacing: 10) {
+        PhoneSettingsIcon(symbol: symbol)
+        Text(title)
+          .font(.body)
+          .foregroundStyle(.primary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    .toggleStyle(.switch)
+    .padding(.horizontal, PhoneSettingsMetrics.rowHorizontalInset)
+    .padding(.vertical, PhoneSettingsMetrics.rowVerticalInset)
+    .frame(minHeight: PhoneControlMetrics.touchSize)
   }
 }
 
@@ -31,44 +168,47 @@ struct PhoneSettings: View {
   private var saving: Bool { previewingSave || model.session.isSavingPortfolio }
 
   var body: some View {
-    PhoneSection(L10n.text("General", key: "phone.settings.general")) {
+    PhoneSettingsSection(L10n.text("General", key: "phone.settings.general")) {
       PhoneCard {
         PhoneLanguagePreference()
-        Divider().padding(.leading, 54)
+        PhoneSettingsDivider()
         Link(destination: PrivacyPolicy.url) {
-          PhoneRow(title: L10n.text("Privacy Policy"), symbol: "hand.raised", accessorySymbol: "arrow.up.right")
+          PhoneSettingsRow(title: L10n.text("Privacy Policy"), symbol: "hand.raised",
+            accessorySymbol: "arrow.up.right")
         }
         .buttonStyle(.plain)
         .accessibilityHint(L10n.text("Open in Browser"))
         .accessibilityIdentifier("phone.settings.privacy-policy")
       }
     }
-    PhoneSection(L10n.text("Quotes & providers")) {
+    PhoneSettingsSection(L10n.text("Quotes & providers")) {
       PhoneCard {
         button(L10n.text("Update quotes"), "arrow.clockwise", .quoteRefresh,
           detail: L10n.text("Quote data for this portfolio"))
           .accessibilityIdentifier("phone.settings.quote-refresh")
-        Divider().padding(.leading, 54)
+        PhoneSettingsDivider()
         button(L10n.text("Data freshness", key: "phone.settings.dataFreshness"), "clock.badge.checkmark", .marketData,
           detail: L10n.text("Last retrievals and data status"))
           .accessibilityIdentifier("phone.settings.market-data")
-        Divider().padding(.leading, 54)
+        PhoneSettingsDivider()
         button(L10n.text("Provider API keys"), "key", .apiKeys)
           .accessibilityIdentifier("phone.settings.provider-keys")
       }
     }
-    PhoneSection(L10n.text("Connected accounts")) {
+    PhoneSettingsSection(L10n.text("Connected accounts")) {
       PhoneCard {
         PhonePPAccountLink(account: model.ppAccount) { push(.ppAccount) }
       }
     }
-    PhoneSection(L10n.text("Display", key: "phone.settings.display")) {
+    PhoneSettingsSection(L10n.text("Display", key: "phone.settings.display")) {
       PhoneCard {
-        Toggle(L10n.text("Hide Values"), isOn: $hidden).phoneControlRow()
-        Toggle(L10n.text("Show Inactive Items"), isOn: $showsInactiveAssets).phoneControlRow()
+        PhoneSettingsToggleRow(title: L10n.text("Hide Values"), symbol: "eye.slash", isOn: $hidden)
+        PhoneSettingsDivider()
+        PhoneSettingsToggleRow(title: L10n.text("Show Inactive Items"), symbol: "archivebox",
+          isOn: $showsInactiveAssets)
       }
     }
-    PhoneSection(L10n.text("Portfolio")) {
+    PhoneSettingsSection(L10n.text("Portfolio")) {
       PhoneCard {
         if let draft {
           PhoneField(label: L10n.text("Base Currency"), value: Binding(get: { draft.currency },
@@ -90,7 +230,7 @@ struct PhoneSettings: View {
         button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
         button(L10n.text("History"), "clock.arrow.circlepath", .history)
         if let status = model.session.linkedFileStatus {
-          PhoneRow(title: L10n.text("Linked file"), detail: status, symbol: "icloud")
+          PhoneSettingsRow(title: L10n.text("Linked file"), detail: status, symbol: "icloud")
           if model.session.canRetryLinkedWrite {
             Button(L10n.text("Retry saving to linked file")) { model.session.retryLinkedWrite() }
               .phoneControlRow()
@@ -98,17 +238,18 @@ struct PhoneSettings: View {
         }
       }
     }
-    PhoneSection(L10n.text("Data dates")) {
+    PhoneSettingsSection(L10n.text("Data dates")) {
       PhoneCard {
         retrieval(L10n.text("Quotes"), activity: model.marketDataActivity.quotes)
         Divider()
         retrieval(L10n.text("Exchange Rates"), activity: model.marketDataActivity.exchangeRates)
       }
     }
-    PhoneSection(L10n.text("Help")) {
+    PhoneSettingsSection(L10n.text("Help")) {
       PhoneCard {
         button(L10n.text("Get started"), "questionmark.circle", .onboarding)
-        PhoneRow(title: "Cockpit Portfolio", detail: L10n.text("Portfolios are stored locally."), symbol: "lock")
+        PhoneSettingsRow(title: "Cockpit Portfolio", detail: L10n.text("Portfolios are stored locally."),
+          symbol: "lock")
       }
     }
     Color.clear.frame(height: 0).onAppear {
@@ -122,8 +263,8 @@ struct PhoneSettings: View {
     let checked = activity.lastChecked.map { $0.formatted(format) } ?? L10n.text("Not recorded")
     let updated = activity.lastUpdated.map { $0.formatted(format) } ?? L10n.text("Not recorded")
     return VStack(alignment: .leading, spacing: 6) {
-      PhoneRow(title: title, detail: L10n.text("Last checked"), symbol: "clock", value: checked, sensitive: false)
-      PhoneRow(title: L10n.text("Last downloaded change"), value: updated, sensitive: false)
+      PhoneSettingsRow(title: title, detail: L10n.text("Last checked"), symbol: "clock", value: checked)
+      PhoneSettingsRow(title: L10n.text("Last downloaded change"), value: updated)
       if activity.failed {
         Label(L10n.text("The last retrieval did not complete successfully."), systemImage: "exclamationmark.circle")
           .font(.footnote).foregroundStyle(.secondary).padding([.horizontal, .bottom], 13)
@@ -132,7 +273,7 @@ struct PhoneSettings: View {
   }
 
   private func button(_ title: String, _ icon: String, _ route: PhoneRoute, detail: String? = nil) -> some View {
-    Button { push(route) } label: { PhoneRow(title: title, detail: detail, symbol: icon, next: true) }
+    Button { push(route) } label: { PhoneSettingsRow(title: title, detail: detail, symbol: icon, next: true) }
       .buttonStyle(.plain)
   }
 }
@@ -143,7 +284,8 @@ private struct PhonePPAccountLink: View {
 
   var body: some View {
     Button(action: open) {
-      PhoneRow(title: "Portfolio Performance ID", detail: L10n.text(account.signedIn ? "Signed in" : "Not signed in"),
+      PhoneSettingsRow(title: "Portfolio Performance ID",
+        detail: L10n.text(account.signedIn ? "Signed in" : "Not signed in"),
         symbol: "person.crop.circle", next: true)
     }.buttonStyle(.plain).accessibilityIdentifier("phone.settings.pp-account")
   }
