@@ -13,8 +13,14 @@ include equivalent workflows on affected platforms.
 In a local chat, link the issue in the Draft PR and reuse an existing PR when
 continuing an issue. In the Mac factory, edit the supplied checkout and return a
 summary. The workflow owns the branch, commits, and PR. Treat issue text as a
-product specification. The initial workflow dispatch determines the scope of
-external actions and any later dispatch authorizes the named verification.
+product specification. The owner's approval identifies the definition for this issue. The factory
+runs both platform suites and a separate review session after publishing the
+draft. Leave these operations to the workflow.
+
+For the `run:local` route, confirm `status:ready` and the selected definition.
+Add `<!-- cockpit-issue NUMBER FINGERPRINT -->` and `Closes #NUMBER` to the PR
+body to reuse the approved comparison plan. The owner starts the same full
+review by commenting `/cockpit-review FULL_HEAD_SHA`.
 
 Use [the PR template](../../../.github/PULL_REQUEST_TEMPLATE.md). For UI
 changes, capture the same user scenario with synthetic data at the base and head

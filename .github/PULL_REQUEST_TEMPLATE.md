@@ -1,6 +1,8 @@
 ## Change
 
-<!-- Link the issue with Closes #123 and name the observable outcome. -->
+<!-- Link the issue with Closes #123 and name the observable outcome.
+For an approved local implementation, add the cockpit-issue marker from the
+implementation skill to carry the definition and its scenes into review. -->
 
 ## Before and after
 

@@ -12,11 +12,19 @@ platforms, scope, and checkable acceptance criteria. For a defect, include the
 smallest reproducible scenario with synthetic data. Specify the screenshot scenes
 or representative input and results a reviewer should compare.
 
-During triage, record exactly one route, `run:local` or `run:mac`, from the
-maintainer's choice. Either route works for every type of change. Apply
-`status:ready` when the expected behavior and verification scope are agreed.
-Labels record decisions. The maintainer starts the Codex chat or private
-workflow separately. Return the issue link for that handoff.
+In the development workflow, use `status:to-refine` to request a proposal
+or revision. Consider the prior proposal and relevant comments. Include
+observable acceptance criteria and a concrete before/after comparison.
+Select matching capture scenes for each affected UI platform and choose a
+comparable baseline scene for a new screen. Post the proposal for
+`status:needs-approval`. Summarize substantive revisions in each new proposal.
+
+The owner sets `status:ready` to approve the latest proposal and selects
+exactly one route, `run:local` or `run:runner`. Keep the type and scope
+labels. For `run:local`, hand the approved definition to the local Codex
+session. For `run:runner`, the owner posts `/run` or uses the latest
+proposal's fingerprint. A new refinement revokes approval. A change to the
+issue title or body needs a new definition.
 
 Open or update the GitHub issue when the user requests that action. Use
 [the factory runbook](../../../docs/contributing/software-factory.md) for

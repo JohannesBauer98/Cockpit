@@ -1,147 +1,371 @@
-name: Cockpit Mac factory
-
+name: Cockpit development
 on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, reopened, closed]
   workflow_dispatch:
     inputs:
       operation:
-        description: Implement an issue or verify a pull request
         type: choice
-        options: [implement, verify]
+        description: Development operation
+        options: [define, implement, verify, iphone]
         required: true
       number:
-        description: Issue number (implement) or PR number (verify)
         type: string
-        required: true
+        description: Issue or pull request number
+      approval:
+        type: string
+        description: Definition fingerprint for implementation
       reviewed_head:
-        description: Full commit SHA reviewed by the owner (required for verify)
         type: string
-      affected_checks:
-        description: Run the affected Cockpit checks (verify)
-        type: boolean
-        default: false
+        description: Full PR head SHA for review
       macos_scenes:
-        description: macOS screenshot scenes (space separated, optionally before=after)
         type: string
+        description: Review screenshot scenes, optionally before=after
       iphone_scenes:
-        description: iPhone screenshot scenes (space separated, optionally before=after)
         type: string
-      language:
-        description: Screenshot language
+        description: Review screenshot scenes, optionally before=after
+      ref:
+        type: string
+        description: Revision for standalone iPhone checks
+        default: main
+      checks:
         type: choice
+        description: Standalone iPhone checks
+        options: [both, simulator, device]
+      language:
+        type: choice
+        description: Review screenshot language
         options: [en, de]
-        default: en
+      configuration:
+        type: choice
+        description: Standalone device build configuration
+        options: [Release, Debug]
 
 permissions: {}
-
-concurrency:
-  group: cockpit-factory-${{ inputs.operation }}-${{ inputs.number }}
-  cancel-in-progress: false
-
-env:
-  COCKPIT_URL: https://github.com/JohannesBauer98/Cockpit.git
 
 jobs:
   plan:
     if: >-
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
-      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      github.event_name != 'pull_request_target' && inputs.operation != 'iphone' &&
+      (github.event_name != 'issues' ||
+       (github.event.issue.state == 'open' && (github.event.action == 'opened' ||
+        github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready'))) &&
+      (github.event_name != 'issue_comment' || github.event.comment.body == '/define' || startsWith(github.event.comment.body, '/define ') ||
+       github.event.comment.body == '/run' || startsWith(github.event.comment.body, '/run ') ||
+       startsWith(github.event.comment.body, '/cockpit-review ') ||
+       (!github.event.issue.pull_request && github.event.issue.state == 'open' &&
+        !startsWith(github.event.comment.body, '/') &&
+        (contains(github.event.issue.labels.*.name, 'status:to-refine') ||
+         contains(github.event.issue.labels.*.name, 'status:needs-approval'))))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
-      source: ${{ steps.plan.outputs.source }}
+      plan: ${{ steps.target.outputs.plan }}
+      operation: ${{ steps.target.outputs.operation }}
     steps:
-      - name: Read Cockpit main and resolve the target
-        id: plan
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: target
         env:
+          GH_TOKEN: ${{ github.token }}
           FACTORY_RUNNER_ENABLED: ${{ vars.COCKPIT_FACTORY_MAC_ENABLED }}
-          OPERATION: ${{ inputs.operation }}
-          TARGET_NUMBER: ${{ inputs.number }}
-          REVIEWED_HEAD: ${{ inputs.reviewed_head }}
-          AFFECTED_CHECKS: ${{ inputs.affected_checks }}
-          MACOS_SCENES: ${{ inputs.macos_scenes }}
-          IPHONE_SCENES: ${{ inputs.iphone_scenes }}
-          CAPTURE_LANGUAGE: ${{ inputs.language }}
-        run: |
-          if [[ "$FACTORY_RUNNER_ENABLED" != "true" ]]; then
-            echo "Configure the dedicated Mac runner and its repository safeguards before enabling COCKPIT_FACTORY_MAC_ENABLED."
-            exit 1
-          fi
-          git init --quiet control
-          git -C control fetch --quiet --depth 1 "$COCKPIT_URL" "$GITHUB_SHA"
-          git -C control checkout --quiet --detach FETCH_HEAD
-          python3 control/tools/factory.py plan control
+        run: python3 tools/factory.py plan .
 
-  mac:
+  define:
     needs: plan
-    runs-on: cockpit-macos-factory
+    if: needs.plan.outputs.operation == 'define'
+    concurrency:
+      group: cockpit-triage-${{ fromJSON(needs.plan.outputs.plan).number }}
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: cockpit-factory
-    timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: write
     env:
       FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
-      FACTORY_SOURCE: ${{ needs.plan.outputs.source }}
     steps:
-      - name: Load the pinned factory tooling
-        shell: bash
-        run: |
-          control="$(mktemp -d "$RUNNER_TEMP/cockpit-factory-control.XXXXXX")"
-          echo "FACTORY_CONTROL=$control" >> "$GITHUB_ENV"
-          git -C "$control" init --quiet
-          git -C "$control" fetch --quiet --depth 1 "$COCKPIT_URL" "$FACTORY_SOURCE"
-          git -C "$control" checkout --quiet --detach FETCH_HEAD
-      - name: Implement the issue
-        if: inputs.operation == 'implement'
+      - *checkout
+      - name: Mark the issue for refinement
+        id: start
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py begin-refinement .
+      - name: Install Codex CLI
+        if: steps.start.outputs.active == 'true'
+        run: npm install --global @openai/codex@0.166.0
+      - name: Refine scope, acceptance criteria and evidence
+        if: steps.start.outputs.active == 'true'
         env:
           CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
-        run: python3 "$FACTORY_CONTROL/tools/factory.py" implement "$FACTORY_CONTROL/result"
-      - name: Check the PR and capture the requested scenes
-        if: inputs.operation == 'verify'
-        run: python3 "$FACTORY_CONTROL/tools/factory.py" verify "$FACTORY_CONTROL/result"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        run: python3 tools/factory.py define "$RUNNER_TEMP/definition"
+      - name: Post the definition for approval
+        if: steps.start.outputs.active == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py post-definition "$RUNNER_TEMP/definition"
+
+  approve-definition:
+    needs: plan
+    if: needs.plan.outputs.operation == 'approve'
+    concurrency:
+      group: cockpit-triage-${{ fromJSON(needs.plan.outputs.plan).number }}
+      queue: max
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - *checkout
+      - name: Record approval of the current definition
+        env:
+          FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py approve-definition .
+
+  sync-pull-request:
+    if: >-
+      github.event_name == 'pull_request_target' && github.repository_id == '1448094784' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      ((github.event.action == 'closed' && github.event.pull_request.merged) ||
+       (github.event.action != 'closed' && github.event.pull_request.head.repo.id == github.event.repository.id))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
         with:
-          name: cockpit-factory
-          path: ${{ env.FACTORY_CONTROL }}/result/
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Update the status of linked issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py sync-pr-issues .
+
+  implement:
+    needs: plan
+    if: needs.plan.outputs.operation == 'implement'
+    runs-on: ${{ vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
+    timeout-minutes: 120
+    environment: cockpit-factory
+    permissions:
+      contents: read
+    env:
+      FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+    steps:
+      - *checkout
+      - name: Implement the approved issue in a disposable checkout
+        env:
+          CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
+        run: python3 tools/factory.py implement "$RUNNER_TEMP/change-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: implementation
+          path: ${{ runner.temp }}/change-${{ github.run_id }}-${{ github.run_attempt }}/
           overwrite: true
           if-no-files-found: error
           retention-days: 7
-      - name: Remove the disposable control checkout
-        if: always()
-        shell: bash
-        run: |
-          if [[ "$FACTORY_CONTROL" == "$RUNNER_TEMP"/cockpit-factory-control.* ]]; then
-            rm -rf -- "$FACTORY_CONTROL"
-          fi
 
-  publish:
-    needs: [plan, mac]
+  draft:
+    needs: [plan, implement]
     runs-on: ubuntu-latest
     environment: cockpit-factory
     permissions:
-      contents: write
-      pull-requests: write
-    timeout-minutes: 15
+      contents: read
+    outputs:
+      review: ${{ steps.draft.outputs.review }}
     env:
       FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
-      FACTORY_SOURCE: ${{ needs.plan.outputs.source }}
     steps:
-      - name: Load the pinned factory tooling
-        run: |
-          git init --quiet control
-          git -C control fetch --quiet --depth 1 "$COCKPIT_URL" "$FACTORY_SOURCE"
-          git -C control checkout --quiet --detach FETCH_HEAD
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - *checkout
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: cockpit-factory
+          name: implementation
           path: result
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        if: inputs.operation == 'implement'
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: token
         with:
           client-id: ${{ vars.COCKPIT_FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.COCKPIT_FACTORY_APP_PRIVATE_KEY }}
           owner: JohannesBauer98
           repositories: Cockpit
-      - name: Publish the draft PR or verification report
+      - id: draft
         env:
-          GH_TOKEN: ${{ inputs.operation == 'verify' && github.token || steps.token.outputs.token }}
-        run: python3 control/tools/factory.py publish result
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: python3 tools/factory.py publish result
+
+  candidate:
+    needs: [plan, draft]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.plan.outputs.operation == 'review' || needs.draft.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      statuses: write
+    env:
+      FACTORY_PLAN: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
+    outputs:
+      review: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
+    steps:
+      - *checkout
+      - name: Mark linked issues as in review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py mark-review .
+      - name: Mark the candidate as under review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_STATE: pending
+        run: python3 tools/factory.py status .
+
+  verify:
+    needs: candidate
+    if: "!cancelled() && needs.candidate.result == 'success'"
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos, iphone]
+    runs-on: >-
+      ${{ (matrix.platform == 'iphone' && vars.COCKPIT_FACTORY_IOS_RUNNER)
+      || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    env:
+      FACTORY_PLAN: ${{ needs.candidate.outputs.review }}
+      PLATFORM: ${{ matrix.platform }}
+      COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
+    steps:
+      - *checkout
+      - name: Run platform suite and compare requested scenes
+        run: python3 tools/factory.py verify "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PLATFORM"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: checks-${{ matrix.platform }}
+          path: ${{ runner.temp }}/checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.platform }}/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Require every platform check
+        run: |
+          python3 - "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PLATFORM/$PLATFORM-manifest.json" <<'PYTHON'
+          import json, sys
+          with open(sys.argv[1]) as report:
+              sys.exit(0 if all(json.load(report)["outcomes"].values()) else 1)
+          PYTHON
+
+  review:
+    needs: [candidate, verify]
+    if: "!cancelled() && needs.candidate.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: cockpit-factory
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    env:
+      FACTORY_PLAN: ${{ needs.candidate.outputs.review }}
+    steps:
+      - *checkout
+      - name: Install Codex CLI
+        run: npm install --global @openai/codex@0.166.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: checks-*
+          path: result
+          merge-multiple: true
+      - name: Review the base and candidate in a fresh read-only session
+        env:
+          CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
+        run: |
+          mkdir -p result
+          python3 tools/factory.py inspect-review result
+      - name: Publish comparison, checks and review on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py publish result
+      - name: Record the review result on the candidate commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_STATE: ${{ job.status == 'success' && needs.verify.result == 'success' && 'success' || 'failure' }}
+        run: python3 tools/factory.py status .
+
+  simulator:
+    name: iPhone Simulator · Full UI suite
+    if: >-
+      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      github.event_name == 'workflow_dispatch' && inputs.operation == 'iphone' &&
+      vars.COCKPIT_FACTORY_MAC_ENABLED == 'true' && inputs.checks != 'device'
+    runs-on: ${{ vars.COCKPIT_FACTORY_IOS_RUNNER || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Build once and run the full iPhone UI suite
+        run: python3 tools/test-phone.py --create --selection-json null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: cockpit-iphone-simulator-failure
+          path: |
+            .local/phone-tests/**/*.xcresult
+            .local/phone-tests/**/shard-*.log
+            .local/phone-tests/**/build.log
+            .local/phone-tests/**/tests.txt
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+  device:
+    name: iPhone Device · Unsigned ${{ inputs.configuration }}
+    if: >-
+      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      github.event_name == 'workflow_dispatch' && inputs.operation == 'iphone' &&
+      vars.COCKPIT_FACTORY_MAC_ENABLED == 'true' && inputs.checks != 'simulator'
+    runs-on: ${{ vars.COCKPIT_FACTORY_IOS_RUNNER || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Build the device app without signing
+        shell: bash
+        env:
+          BUILD_REF: ${{ inputs.ref }}
+          CONFIGURATION: ${{ inputs.configuration }}
+        run: |
+          options=(--sdk iphoneos --configuration "$CONFIGURATION")
+          if [[ "$BUILD_REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            options+=(--version "${BASH_REMATCH[1]}")
+          fi
+          python3 tools/build-phone.py "${options[@]}"

@@ -1,0 +1,273 @@
+"""Exercise the development lifecycle with real Git revisions and isolated service doubles."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools import factory
+
+
+class DevelopmentWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.issue = {"number": 7, "state": "open", "title": "Show quote age", "body": "See stale quotes.",
+                      "labels": [{"name": "status:ready"}, {"name": "run:runner"}]}
+        self.repo = self.root / "upstream"
+        self.repo.mkdir()
+        factory.git(self.repo, "init", "-q")
+        factory.git(self.repo, "config", "user.name", "Factory test")
+        factory.git(self.repo, "config", "user.email", "test@example.invalid")
+        factory.git(self.repo, "commit", "-q", "--allow-empty", "-m", "base")
+        self.base = factory.git(self.repo, "rev-parse", "HEAD")
+        self.output = self.root / "output"
+        self.event = self.root / "event"
+        for mock in (patch.object(factory, "GIT_URL", str(self.repo)), patch.dict(os.environ, {
+            "GITHUB_EVENT_PATH": str(self.event), "GITHUB_EVENT_NAME": "issue_comment",
+            "GITHUB_OUTPUT": str(self.output), "FACTORY_RUNNER_ENABLED": "true", "PLATFORM": "macos"})):
+            mock.start()
+            self.addCleanup(mock.stop)
+        self.comments = []
+        self.pr = None
+        self.reviews = []
+
+    def api(self, path, method="GET", data=None):
+        if path == "issues/7":
+            return self.issue
+        if path == "issues/7/labels" and method == "POST":
+            self.issue["labels"].extend({"name": name} for name in data["labels"])
+            return self.issue["labels"]
+        if path.startswith("issues/7/labels/") and method == "DELETE":
+            label = path.split("/")[-1].replace("%3A", ":")
+            self.issue["labels"] = [item for item in self.issue["labels"] if item["name"] != label]
+            return None
+        if path.startswith("issues/7/comments?"):
+            return self.comments
+        if path == "issues/7/comments" and method == "POST":
+            comment = {**data, "id": 10 + len(self.comments), "created_at": "t1", "updated_at": "t1",
+                       "user": {"login": "github-actions[bot]", "type": "Bot"}}
+            self.comments.append(comment)
+            return comment
+        if path.startswith("pulls?"):
+            return [self.pr] if self.pr else []
+        if path == "pulls" and method == "POST":
+            self.pr = dict(data, number=12, state="open", merged=False, html_url="PR-12",
+                           base={"ref": "main", "repo": {"full_name": factory.REPOSITORY}, "sha": self.base},
+                           head={"repo": {"full_name": factory.REPOSITORY}, "sha": self.head})
+            return self.pr
+        if path == "pulls/12":
+            return self.pr
+        if path == "pulls/12/reviews" and method == "POST":
+            self.reviews.append(data)
+            return {}
+        self.fail(f"Unexpected API call {method} {path}")
+
+    def directory(self, name):
+        path = self.root / name
+        path.mkdir()
+        return path
+
+    def plan(self, comment, *, pr=False):
+        self.event.write_text(json.dumps({"issue": {"number": 12, "pull_request": {}} if pr else {"number": 7},
+                                          "comment": {"body": comment, "id": 20}}))
+        self.output.write_text("")
+        factory.plan(self.repo)
+        return json.loads(self.output.read_text().splitlines()[0].removeprefix("plan="))
+
+    def definition(self):
+        plan = self.plan("/define")
+        definition = {"specification": "Show age", "acceptance_criteria": "A date appears",
+                      "comparison": "Same synthetic quote", "macos_scenes": "", "iphone_scenes": "",
+                      "changes": "Include the quote age."}
+        result = self.directory("definition")
+        with patch.object(factory, "ask_codex", return_value=definition):
+            factory.define(plan, result, self.root)
+        body = (result / "definition.md").read_text()
+        self.comments.append({"id": 10, "created_at": "t1", "updated_at": "t1", "body": body,
+                              "user": {"login": "github-actions[bot]", "type": "Bot"}})
+        return body.rsplit("Approve with ", 1)[1].strip(".`")
+
+    def test_approval_is_bound_to_issue_content_author_and_route(self):
+        with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
+            command = self.definition()
+            self.assertEqual(self.plan(command)["operation"], "implement")
+            for labels in (["run:runner"], ["status:ready", "run:local"],
+                           ["status:ready", "run:runner", "run:local"]):
+                with self.subTest(labels=labels), patch.dict(self.issue, labels=[{"name": name} for name in labels]):
+                    with self.assertRaises(ValueError):
+                        self.plan(command)
+            with patch.dict(self.issue, body="Changed after approval"), self.assertRaises(ValueError):
+                self.plan(command)
+            self.comments[0]["user"]["login"] = "contributor"
+            with self.assertRaises(ValueError):
+                self.plan(command)
+
+    def test_run_approves_the_latest_unedited_definition_before_the_command(self):
+        with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
+            explicit = self.definition()
+            comment = self.comments[0]
+            self.assertEqual(self.plan("/run"), self.plan(explicit))
+            self.comments.append({**comment, "id": 21})
+            with self.assertRaisesRegex(ValueError, "No matching definition"):
+                self.plan("/run")
+            self.comments.pop()
+            comment["updated_at"] = "t2"
+            with self.assertRaisesRegex(ValueError, "No matching definition"):
+                self.plan("/run")
+
+    def test_refinement_label_revokes_approval_and_plain_comments_require_refinement(self):
+        labels = [{"name": factory.READY}, {"name": "bug"}, {"name": "run:runner"}]
+        self.issue["labels"] = labels
+        event = {"issue": self.issue, "comment": {"body": "Cover missing quotes."}}
+        self.assertEqual(factory.request("issue_comment", event)[0], "skip")
+        with patch.object(factory, "api", side_effect=self.api):
+            self.issue["labels"].append({"name": factory.TO_REFINE})
+            self.assertEqual(factory.request("issues", {"issue": self.issue, "label": {"name": factory.TO_REFINE}})[0],
+                             "define")
+            plan = {"number": 7, "revision": factory.issue_revision(self.issue), "label_request": True,
+                    "automatic": False}
+            factory.begin_refinement(plan)
+            self.assertEqual(factory.issue_labels(self.issue), {factory.TO_REFINE, "bug", "run:runner"})
+            self.assertEqual(factory.request("issue_comment", event)[0], "define")
+            with self.assertRaises(ValueError):
+                factory.runner_issue(7)
+
+    def test_publishing_a_revised_definition_requires_fresh_approval(self):
+        response = {"specification": "Show quote age and source", "acceptance_criteria": "Both appear",
+                    "comparison": "Same quote", "macos_scenes": "", "iphone_scenes": "",
+                    "changes": "Include the quote source."}
+        with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
+            old_command = self.definition()
+            self.comments.append({"id": 11, "body": "Please include the quote source.",
+                                  "user": {"login": "contributor", "type": "User"}})
+            refinement = self.plan("/define Show the quote source as well")
+            factory.begin_refinement(refinement)
+            result = self.directory("revision")
+            with patch.object(factory, "ask_codex", return_value=response) as agent:
+                factory.define(refinement, result, self.root)
+                self.assertIn("Please include the quote source.", agent.call_args.args[1])
+            factory.finish_refinement(refinement, result)
+            self.assertEqual(factory.issue_labels(self.issue), {factory.NEEDS_APPROVAL, "run:runner"})
+            self.issue["labels"].append({"name": factory.READY})
+            factory.approve_definition({"number": 7, "during_refinement": False})
+            self.assertEqual(factory.issue_labels(self.issue), {factory.READY, "run:runner"})
+            with self.assertRaisesRegex(ValueError, "No matching definition"):
+                self.plan(old_command)
+            self.assertEqual(self.plan("/run")["operation"], "implement")
+
+    def test_linked_pr_marks_review_and_only_a_merge_marks_implemented(self):
+        self.pr = {"body": "Closes #7", "state": "open", "merged": False,
+                   "base": {"ref": "main", "repo": {"full_name": factory.REPOSITORY}},
+                   "head": {"repo": {"full_name": factory.REPOSITORY}}}
+        with patch.object(factory, "api", side_effect=self.api):
+            factory.sync_pr_issues(12)
+            self.assertEqual(factory.issue_labels(self.issue), {factory.IN_REVIEW, "run:runner"})
+            self.pr["state"] = "closed"
+            factory.sync_pr_issues(12)
+            self.assertNotIn(factory.IMPLEMENTED, factory.issue_labels(self.issue))
+            self.pr["merged"] = True
+            self.issue["state"] = "closed"
+            factory.sync_pr_issues(12)
+            self.assertEqual(factory.issue_labels(self.issue), {factory.IMPLEMENTED, "run:runner"})
+
+    def test_issue_to_draft_to_both_platforms_and_review(self):
+        def implement(source, prompt, workspace, **options):
+            self.assertIn("A date appears", prompt)
+            (source / "change").write_text("approved change")
+
+        with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
+            plan = self.plan(self.definition())
+            result = self.directory("implementation")
+            with patch.object(factory, "ask_codex", side_effect=implement):
+                factory.implement(plan, result, self.directory("implementation-work"))
+            change = json.loads((result / "manifest.json").read_text())
+            self.head = change["head"]
+            factory.publish_implementation(plan, result, change, self.directory("publisher"))
+            review = json.loads(self.output.read_text().split("review=")[-1])
+            self.assertEqual(review, self.plan("/cockpit-review " + self.head, pr=True))
+            self.assertNotEqual(review["head"], review["base"])
+            reports = self.directory("reports")
+            commands = []
+
+            def execute(command, cwd, **options):
+                if command[0] == "git":
+                    return subprocess.run(command, cwd=cwd, check=True, text=True, **options)
+                commands.append(command)
+                if "test-phone.py" in " ".join(command):
+                    raise subprocess.CalledProcessError(1, command)
+
+            for platform in ("macos", "iphone"):
+                with patch.dict(os.environ, PLATFORM=platform), patch.object(factory, "run", side_effect=execute):
+                    factory.verify(review, reports, self.directory(platform))
+            self.assertEqual(commands, list(factory.platform_checks("macos").values())
+                             + list(factory.platform_checks("iphone").values()))
+            assessment = {"before": "No date", "after": "Date shown", "findings": "Simulator failed", "verdict": "pass"}
+            with patch.object(factory, "ask_codex", return_value=assessment):
+                factory.inspect_review(review, reports, self.directory("reviewer"))
+            manifest = json.loads((reports / "manifest.json").read_text())
+            with self.assertRaisesRegex(RuntimeError, "Verification failed"):
+                factory.publish_verification(review, reports, manifest)
+            posted = self.reviews[0]
+            self.assertEqual(posted["commit_id"], self.head)
+            for value in ("No date", "Date shown", "Simulator failed", "iPhone simulator UI tests · Failed"):
+                self.assertIn(value, posted["body"])
+            self.pr["head"]["sha"] = self.base
+            with self.assertRaisesRegex(ValueError, "current PR head"):
+                factory.publish_verification(review, reports, manifest)
+            self.assertEqual(len(self.reviews), 1)
+
+    def test_cli_receives_definition_as_stdin_in_isolated_read_only_session(self):
+        executable = self.root / "codex"
+        executable.write_text("""#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+assert Path(os.environ["CODEX_HOME"]).is_dir()
+assert args[args.index("--sandbox") + 1] == "read-only"
+assert args[-1] == "-" and sys.stdin.read() == "Inspect the approved scenario"
+assert args[args.index("--image") + 1].endswith("before.png")
+schema = json.loads(Path(args[args.index("--output-schema") + 1]).read_text())
+assert schema["required"] == ["finding"]
+Path(args[args.index("--output-last-message") + 1]).write_text('{"finding":"checked"}')
+""")
+        executable.chmod(0o755)
+        with patch.dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"]):
+            result = factory.ask_codex(self.repo, "Inspect the approved scenario", self.directory("cli"),
+                                       fields=["finding"], images=[self.root / "before.png"])
+        self.assertEqual(result, {"finding": "checked"})
+
+    def test_selected_scenes_compare_merge_base_and_head(self):
+        fixture = self.repo / "src/reference/fixtures/synthetic.xml"
+        fixture.parent.mkdir(parents=True)
+        fixture.write_text("<client/>")
+        factory.git(self.repo, "add", ".")
+        factory.git(self.repo, "commit", "-qm", "base fixture")
+        base = factory.git(self.repo, "rev-parse", "HEAD")
+        factory.git(self.repo, "commit", "--allow-empty", "-qm", "new scene")
+        head = factory.git(self.repo, "rev-parse", "HEAD")
+        plan = {"base": base, "head": head, "scenes": {"macos": [["before-scene", "after-scene"]]},
+                "language": "en"}
+
+        def capture(source, platform, scenes, language, directory):
+            directory.mkdir()
+            image = directory / "scene.png"
+            image.write_text(factory.git(source, "rev-parse", "HEAD") + " " + scenes[0])
+            return {scenes[0]: image}
+
+        result = self.directory("captures")
+        with patch.object(factory, "platform_checks", return_value={}), patch.object(factory, "capture", capture):
+            factory.verify(plan, result, self.directory("capture-work"))
+        self.assertEqual((result / "macos-1-before.png").read_text(), base + " before-scene")
+        self.assertEqual((result / "macos-1-after.png").read_text(), head + " after-scene")
+        report = json.loads((result / "macos-manifest.json").read_text())
+        self.assertEqual(report["outcomes"], {"macos screenshots": True})
+
+    def test_rejects_missing_agent_acceptance_criteria(self):
+        with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "ask_codex", return_value={
+                "specification": "Show age", "acceptance_criteria": " ", "comparison": "A quote"}):
+            with self.assertRaisesRegex(ValueError, "Acceptance criteria"):
+                factory.define(self.plan("/define"), self.root, self.root)

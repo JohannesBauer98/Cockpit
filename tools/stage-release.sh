@@ -25,7 +25,8 @@ if release=$(gh release view "$tag" --json assets,body,isDraft); then
     exit 1
   fi
   for file in "${files[@]}"; do
-    if ! jq -e --arg name "${file##*/}" +      'any(.assets[]; .name == $name and .state == "uploaded" and .size > 0)' <<< "$release" >/dev/null; then
+    if ! jq -e --arg name "${file##*/}" \
+      'any(.assets[]; .name == $name and .state == "uploaded" and .size > 0)' <<< "$release" >/dev/null; then
       if ! jq -e '.isDraft' <<< "$release" >/dev/null; then
         echo "::error::The published release is missing a valid ${file##*/}."
         exit 1

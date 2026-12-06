@@ -1,105 +1,106 @@
 # Cockpit software factory
 
-Use the factory for features, bugs, and maintenance. Each issue records the
-maintainer's implementation route. The PR links the issue and holds the
-evidence for the current candidate. The owner approves and merges it.
+[Cockpit development](../../.github/workflows/cockpit-mac.yml) handles an issue and
+its PR. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
+after a maintainer merges the change and pushes a version tag.
 
 ```mermaid
 flowchart TD
-    I["1 · Issue · cockpit-issue"] --> T{"2 · Maintainer triage"}
-    T -->|run:local| L["3 · Local Codex in a worktree"]
-    T -->|run:mac| M["3 · Codex on the dedicated Mac runner"]
-    L --> P["Draft PR · cockpit-implement-pr"]
-    M --> P
-    P --> R["4 · Independent Linux agent · cockpit-review"]
-    R --> V["5 · Requested checks and before/after evidence"]
-    V --> A{"Owner accepts the result?"}
-    A -->|Changes requested| P
-    A -->|Merge| N["main"]
-    N -->|Owner pushes a new version tag| D["6 · Existing release pipeline"]
+    Issue["Owner opens an issue, sets status:to-refine or comments /define"] --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
+    Spec --> Pending["status:needs-approval"]
+    Pending --> Approval{"Owner approves the definition with status:ready and selects one route"}
+    Pending -->|Owner adds feedback| Issue
+    Approval -->|run:local| Local["Implement in a local Codex worktree"]
+    Approval -->|run:runner| Mac["Owner posts /run on the issue"]
+    Mac --> Runner["Mac runner implements the approved issue"]
+    Runner --> Draft["Open or update draft PR"]
+    Local --> LocalPR["Open draft PR and request review of its head SHA"]
+    Draft --> InReview["status:in-review"]
+    LocalPR --> InReview
+    InReview --> Checks["Run full macOS and iPhone checks on the candidate"]
+    Checks --> Review["Publish before/after evidence, independent review and commit status"]
+    Review -->|Changes requested| Approval
+    Review -->|Owner approves and merges| Main["main · status:implemented"]
+    Main -->|Owner pushes a new version tag| Build["Build DMG and upload both Store builds"]
+    Build --> Staged["Stage GitHub draft"]
+    Build --> Apple["Submit, then release both approved Store versions"]
+    Apple --> Publish["Release workflow publishes the matching GitHub draft"]
+    Staged --> Publish
 ```
 
-## 1. Issue and 2. triage
+## Define and approve the issue
 
-Use [the issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml) or
-[`$cockpit-issue`](../../.agents/skills/cockpit-issue/SKILL.md) to record
-current and expected behavior, scope, acceptance criteria, and the synthetic
-scenario or result to compare.
+Use the [Cockpit issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml).
+Opening an issue as the owner starts refinement. For an existing issue,
+set `status:to-refine` or comment `/define FEEDBACK`. The hosted agent uses
+the [issue skill](../../.agents/skills/cockpit-issue/SKILL.md).
 
-Apply `status:ready` after triage and exactly one of `run:local` and
-`run:mac`. Either route supports UI or logic changes. An issue label records
-your choice. Start the work explicitly from the issue number. The verification
-location can be selected independently for the resulting PR.
+| Issue status | Transition |
+| --- | --- |
+| `status:to-refine` | Opening an issue as the owner or requesting refinement starts the definition agent and revokes approval. |
+| `status:needs-approval` | Posting a proposal puts the issue up for approval. Review the acceptance criteria, comparison and scene IDs. |
+| `status:ready` | The owner approves the most recent proposal by applying this label. |
+| `status:in-review` | An open Cockpit PR targeting `main` references the approved issue with `Closes #NUMBER`. |
+| `status:implemented` | The completing PR merges into `main`. |
 
-## 3. Implement and open a draft
+During refinement or while approval is pending, new feedback comments from the
+owner start another refinement. The agent considers contributor comments, the
+previous proposal and the new feedback. After approval, set `status:to-refine`
+or use `/define FEEDBACK` to request a scope change. Editing the issue title or
+body invalidates earlier proposals. Link follow-up work after merge in a new issue.
 
-Open a local Codex chat from an isolated worktree and ask
-[`$cockpit-implement-pr`](../../.agents/skills/cockpit-implement-pr/SKILL.md)
-to implement the issue and open a PR. Continue a local change on its existing
-feature branch.
+After applying `status:ready`, let the workflow finish recording approval and
+select exactly one implementation route:
 
-For the remote route, open **Actions → Cockpit Mac factory → Run workflow**
-in Cockpit, keep `main` selected, and choose `implement` with the issue
-number. The workflow checks the owner identity for the original run and reruns
-before queuing work on the Mac. It loads the issue and the selected source commit.
-Codex edits a disposable checkout on the Mac. A separate hosted job pushes a
-fixed feature branch and opens or reuses its Draft PR. Dispatch the same issue
-again to continue an existing draft. Reopen review and refresh evidence after
-changes.
+- **`run:runner`**. Comment `/run` to start the approved proposal. You can also use
+  the latest proposal's `/run FINGERPRINT` command. The runner implements it with the
+  [implementation skill](../../.agents/skills/cockpit-implement-pr/SKILL.md).
+  The hosted publisher creates or reuses the issue's draft PR and starts review.
+- **`run:local`**. Start a local Codex worktree with the same issue, approved
+  definition and implementation skill. Link the issue in the draft PR. Include
+  the definition marker described in the skill so review picks up its scenes.
 
-## 4. Request an independent review
+The Actions form on `main` also accepts `define` or `implement` with the issue
+number and, for implementation, the approval fingerprint. To revise a factory
+draft, update the issue, request a new definition when its scope changes, and
+dispatch the approved implementation again.
 
-Comment `/cockpit-review` on the PR as a maintainer. The
-[Agentic Workflow](../../.github/workflows/cockpit-review.md) runs on GitHub's
-Linux runners with read access to code, issues and PRs. It loads
-[`$cockpit-review`](../../.agents/skills/cockpit-review/SKILL.md) from the
-PR's base and submits review comments against the current candidate. Request
-another review after changing code. The owner reviews the findings and evidence
-before approving or merging.
+## Review a candidate
 
-Configure `OPENAI_API_KEY` or `CODEX_API_KEY` in the public Cockpit repo to
-enable the Agentic Workflow. Maintain its Markdown source and generated
-`cockpit-review.lock.yml` together. See the compiler version and action revision
-in the lock header. For the current compiler, pinned to v1.2.2, regenerate with:
+A factory draft starts review automatically. For a local draft or an updated PR,
+comment `/cockpit-review FULL_HEAD_SHA` as owner. Alternatively choose `verify` in
+Actions with the PR number and reviewed SHA. The dispatch also accepts explicit
+space-separated `macos_scenes` and `iphone_scenes`, including `before=after`
+mappings. Use an open same-repository PR targeting `main`.
 
-```sh
-gh aw compile cockpit-review --action-mode action --action-tag 53d0749e19424a918acd82b4d140264ce48f2f14
-```
+Both platforms run for every review. The macOS job runs tooling tests, the
+app build, native and view checks, and SwiftPM XCTest. The iPhone job runs
+the full simulator UI suite and an unsigned device build. Each platform
+captures the approved scenes at the merge base and PR head with the same
+synthetic fixture and language. Images use immutable links on the existing
+`cockpit-review-evidence` branch. One runner can process both jobs in sequence.
 
-## 5. Verify the candidate
+A fresh hosted Codex session uses the [review skill](../../.agents/skills/cockpit-review/SKILL.md).
+Its PR review records the revisions, check outcomes, behavioral comparison,
+available screenshot pairs and findings. Failing checks or requested changes
+fail the `Cockpit development / review` commit status. Require this status in
+the `main` ruleset to enforce it at merge time. After changes, request review
+for the new SHA. Approval and merge are manual.
 
-The [manual execution policy](development.md#manual-execution-policy) applies to
-both routes. Explicitly request local verification or select `verify` and
-provide the PR number, reviewed head commit SHA, and check scope in
-**Actions → Cockpit Mac factory** on `main`. Remote verification accepts an
-open PR whose source branch is in Cockpit. Review the exact revision before
-dispatch. Bring approved work from a fork to a Cockpit branch before running
-it on the Mac.
+## Test the workflow changes
 
-- Select **Affected checks** to run `python3 tools/dev.py check --affected`
-  against the PR's merge base. Add the required check results to the PR.
-- Enter the requested scene IDs under **macOS screenshot scenes** and/or
-  **iPhone screenshot scenes**. Separate IDs with spaces and select a language.
-  Use `before-scene=after-scene` when the IDs differ. For a new flow, choose the
-  comparable entry point or prior state and describe it in the PR.
-- The runner builds the two revisions in distinct source trees with the same
-  capture entry points and simulator or window settings. A changed synthetic
-  fixture requires a manual comparison with matching inputs. Its PR
-  comment records both commits, check outcomes, and the image pairs. Images
-  use immutable commit links from the public `cockpit-review-evidence` branch.
-  Upload only reviewed public synthetic captures when adding images manually.
-- For changes without UI, include the old and new result for the same input and
-  the relevant checks. For UI changes, include the
-  [UI checklist](ui-guidelines.md#ui-change-checklist). Record interactive or
-  device checks separately. Keep the PR in draft while required evidence is
-  missing and replace stale evidence when the candidate changes.
+Run `python3 tools/dev.py check --tooling` from the repository root. The factory
+tests use a disposable Git repository and simulated GitHub and model responses
+to exercise definition, label approval, draft publication, both platform paths,
+stale heads and review evidence. Release tests exercise draft staging with
+local artifacts. To exercise the Apple toolchains, use
+`python3 tools/dev.py verify --platform both` and
+`swift test --scratch-path .local/swift/build` with full Xcode.
 
-## 6. Deploy a release
-
-Merge the accepted PR to `main`. Start deployment by pushing a version tag
-as described in [the release runbook](../../.github/WORKFLOWS.md#start-a-release).
-Use [`$cockpit-release`](../../.agents/skills/cockpit-release/SKILL.md) for
-an explicitly requested release and publication.
+After deployment, use a small synthetic issue for the first live run. Check the
+agent proposal, approve its fingerprint, then open the draft PR's review for
+both platform results and comparison evidence. Use the release workflow's
+`inspect-version` operation on an existing tag for a read-only Store check.
 
 ## One-time Mac runner setup
 
@@ -124,25 +125,19 @@ runner is registered.
    workspaces with Codex, Python 3, Git, full Xcode, and an iPhone Simulator
    runtime. Keep personal credentials, live portfolios, and release signing
    assets off that runner.
-3. After the safeguards and the runner are in place, set the repository
-   Actions variable `COCKPIT_FACTORY_MAC_ENABLED` to `true`. For
-   `verify`, only the hosted publishing job receives write permissions via
-   the repository workflow token. This mode is ready to pilot before
-   configuring the implementation credentials.
-4. To enable `implement`, add `COCKPIT_FACTORY_OPENAI_API_KEY` to the
-   `cockpit-factory` environment for the Mac job. Install a GitHub App scoped
-   to Cockpit with **Contents: read and write** and **Pull requests: read and
-   write** for the hosted publisher. Configure
-   `COCKPIT_FACTORY_APP_CLIENT_ID` as a variable and
-   `COCKPIT_FACTORY_APP_PRIVATE_KEY` as a secret in that environment.
-   Grant **Workflows: write** only if the app should also publish changes to
-   Actions workflows. Leave the default branch protected, with the app
-   subject to the same protection. Configure the repository model secret
-   separately if you want to run the Linux PR reviewer.
-5. The routing labels are available in [Cockpit's label list](https://github.com/JohannesBauer98/Cockpit/labels).
-
-Start the pilot with a same-repo UI draft and dispatch verification for one
-known scene per affected platform. Confirm that the runner can boot the
-iPhone simulator and render both revisions and that the image pairs are visible
-in the PR. Then dispatch a triaged issue with `run:mac` to exercise the
-implementation and publishing jobs.
+3. Set `COCKPIT_FACTORY_MAC_ENABLED=true` in repository Actions variables.
+   The existing `cockpit-macos-factory` label handles implementation and both
+   platform jobs. For existing runners with different labels, set
+   `COCKPIT_FACTORY_MACOS_RUNNER` and optionally `COCKPIT_FACTORY_IOS_RUNNER`
+   to their actual labels. The iPhone runner is a Mac with Xcode and a simulator.
+   Start the registered runner while the MacBook is awake and connected. Jobs
+   wait for a matching online runner. Mac screenshots need a GUI session.
+4. Configure `COCKPIT_FACTORY_OPENAI_API_KEY` in the `cockpit-factory`
+   environment for definition, implementation and independent review. Install
+   the existing factory GitHub App on Cockpit with Contents and Pull requests
+   write access and Issues read access. Configure its client ID in
+   `COCKPIT_FACTORY_APP_CLIENT_ID` and its private key in
+   `COCKPIT_FACTORY_APP_PRIVATE_KEY`. The hosted draft publisher uses this
+   credential. Grant Workflows write only for approved workflow edits.
+5. The manual iPhone build and test commands and the release signing setup
+   are in the [Actions runbook](../../.github/WORKFLOWS.md).
