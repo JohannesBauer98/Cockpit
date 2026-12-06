@@ -238,6 +238,7 @@ jobs:
       !cancelled() && needs.plan.result == 'success' &&
       (needs.plan.outputs.operation == 'review' || needs.draft.result == 'success')
     uses: ./.github/workflows/cockpit-checks.yml
+    secrets: inherit
     with:
       plan: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
       round: initial
@@ -290,6 +291,7 @@ jobs:
       !cancelled() &&
       (needs.repair-draft.result == 'success' || needs.checks.outputs.retry == 'verify')
     uses: ./.github/workflows/cockpit-checks.yml
+    secrets: inherit
     with:
       plan: ${{ needs.repair-draft.outputs.review || needs.checks.outputs.retry_plan }}
       round: retry

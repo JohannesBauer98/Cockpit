@@ -293,6 +293,19 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with patch.dict(os.environ, FACTORY_ALLOW_RETRY="false"):
                 self.assertEqual(factory.verification_retry(plan, manifest), ("", {}))
 
+    def test_published_head_waits_for_the_previous_sha_but_rejects_an_unrelated_head(self):
+        self.head = self.base
+        pr = self.api("pulls", "POST", {"head": "codex/factory/issue-7", "draft": True, "body": "Closes #7"})
+        expected = "a" * 40
+        updated = {**pr, "head": {**pr["head"], "sha": expected}}
+        with patch.object(factory, "api", side_effect=[pr, updated]), patch.object(factory.time, "sleep") as pause:
+            self.assertEqual(factory.review_target(12, expected, previous_head=self.base), updated)
+            pause.assert_called_once_with(1)
+        with patch.object(factory, "api", return_value=pr), patch.object(factory.time, "sleep") as pause:
+            with self.assertRaisesRegex(ValueError, "current PR head"):
+                factory.review_target(12, expected, previous_head="b" * 40)
+            pause.assert_not_called()
+
     def test_cli_receives_definition_as_stdin_in_isolated_read_only_session(self):
         executable = self.root / "codex"
         executable.write_text("""#!/usr/bin/env python3

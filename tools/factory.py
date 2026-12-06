@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
@@ -274,14 +275,26 @@ def specification_scenes(content):
     return result
 
 
-def review_target(number, head):
+def review_pr(number):
     pr = api(f"pulls/{number}")
     if (pr["state"] != "open" or pr["base"]["ref"] != "main"
             or any((pr[side]["repo"] or {}).get("full_name") != REPOSITORY for side in ("base", "head"))):
         raise ValueError("Choose an open PR from a Cockpit branch targeting main.")
-    if not SHA.fullmatch(head) or pr["head"]["sha"] != head:
-        raise ValueError("The authorized SHA must match the current PR head.")
     return pr
+
+
+def review_target(number, head, *, previous_head=None):
+    if SHA.fullmatch(head):
+        # A successful push can be visible on the branch before the PR API reports it.
+        for delay in (0, 1, 2, 4, 8, 15, 20):
+            if delay:
+                time.sleep(delay)
+            pr = review_pr(number)
+            if pr["head"]["sha"] == head:
+                return pr
+            if pr["head"]["sha"] != previous_head:
+                break
+    raise ValueError("The authorized SHA must match the current PR head.")
 
 
 def request(event_name, event):
@@ -604,7 +617,7 @@ def publish_implementation(plan, result, manifest, workspace):
     elif marker not in (pr["body"] or ""):
         body = re.sub(r"^<!-- cockpit-issue [^\n]+ -->\n?", "", pr["body"] or "", flags=re.MULTILINE)
         api(f"pulls/{pr['number']}", "PATCH", {"body": f"{marker}\n{body}"})
-    current = review_target(pr["number"], head)
+    current = review_target(pr["number"], head, previous_head=initial)
     review = {"operation": "review", "number": pr["number"], "issue": plan["number"], "approval": plan["approval"],
               "head": head, "base": current["base"]["sha"], "scenes": plan["scenes"], "language": plan["language"],
               "factory": True}
@@ -741,9 +754,12 @@ def commit_status(plan, state):
 
 
 def report_incomplete(plan, *, repair=False):
-    review_target(plan["number"], plan["head"])
-    message = ("The automatic correction did not finish. The draft still needs a correction and a new review."
-               if repair else "The check workflow could not publish a complete report for this commit.")
+    if repair:
+        review_pr(plan["number"])
+        message = "The automatic correction or its handoff to verification did not finish."
+    else:
+        review_target(plan["number"], plan["head"])
+        message = "The check workflow could not publish a complete report for this commit."
     run_url = f"https://github.com/{REPOSITORY}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     api(f"pulls/{plan['number']}/reviews", "POST", {"event": "COMMENT", "commit_id": plan["head"],
         "body": f"## Cockpit factory verification\n\n{message}\n\n[GitHub Actions job logs]({run_url})"})
