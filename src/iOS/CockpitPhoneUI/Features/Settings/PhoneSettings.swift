@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
