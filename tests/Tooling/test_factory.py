@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -57,7 +56,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         if path == "pulls" and method == "POST":
             self.pr = dict(data, number=12, state="open", merged=False, html_url="PR-12",
                            base={"ref": "main", "repo": {"full_name": factory.REPOSITORY}, "sha": self.base},
-                           head={"repo": {"full_name": factory.REPOSITORY}, "sha": self.head})
+                           head={"repo": {"full_name": factory.REPOSITORY}, "sha": self.head, "ref": data["head"]})
             return self.pr
         if path == "pulls/12":
             return self.pr
@@ -78,6 +77,13 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         factory.plan(self.repo)
         return json.loads(self.output.read_text().splitlines()[0].removeprefix("plan="))
 
+    def label_plan(self, label):
+        self.event.write_text(json.dumps({"issue": self.issue, "label": {"name": label}}))
+        self.output.write_text("")
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="issues"):
+            factory.plan(self.repo)
+        return self.output.read_text()
+
     def definition(self):
         plan = self.plan("/define")
         definition = {"specification": "Show age", "acceptance_criteria": "A date appears",
@@ -89,7 +95,21 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         body = (result / "definition.md").read_text()
         self.comments.append({"id": 10, "created_at": "t1", "updated_at": "t1", "body": body,
                               "user": {"login": "github-actions[bot]", "type": "Bot"}})
-        return body.rsplit("Approve with ", 1)[1].strip(".`")
+        return "/run " + factory.digest(factory.definition_text(body))
+
+    def test_labels_start_definition_and_allow_either_order_for_runner_approval(self):
+        with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
+            self.definition()
+            self.assertIn("operation=define", self.label_plan(factory.TO_REFINE))
+            self.assertEqual(self.label_plan(factory.NEEDS_APPROVAL), "")
+            self.issue["labels"] = [{"name": factory.READY}, {"name": factory.NEEDS_APPROVAL}, {"name": "run:runner"}]
+            self.assertIn("operation=approve", self.label_plan(factory.READY))
+            factory.approve_and_plan(self.repo, {"number": 7, "language": "en", "during_refinement": False})
+            self.assertIn("implementation=", self.output.read_text())
+            self.assertEqual(factory.issue_labels(self.issue), {factory.READY, "run:runner"})
+            self.assertIn("operation=implement", self.label_plan("run:runner"))
+            self.issue["labels"] = [{"name": factory.IN_REVIEW}, {"name": "run:runner"}]
+            self.assertEqual(self.label_plan("run:runner"), "")
 
     def test_approval_is_bound_to_issue_content_author_and_route(self):
         with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
@@ -188,20 +208,23 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             self.head = change["head"]
             factory.publish_implementation(plan, result, change, self.directory("publisher"))
             review = json.loads(self.output.read_text().split("review=")[-1])
-            self.assertEqual(review, self.plan("/cockpit-review " + self.head, pr=True))
+            self.assertEqual({key: value for key, value in review.items() if key != "factory"},
+                             self.plan("/cockpit-review " + self.head, pr=True))
             self.assertNotEqual(review["head"], review["base"])
+            factory.prepare_candidate(review, Path(factory.__file__).resolve().parents[1], self.directory("candidate"))
+            self.assertIn('platforms=["macos","iphone"]', self.output.read_text())
+            review["platforms"] = list(factory.PLATFORMS)
             reports = self.directory("reports")
             commands = []
 
-            def execute(command, cwd, **options):
-                if command[0] == "git":
-                    return subprocess.run(command, cwd=cwd, check=True, text=True, **options)
+            def execute(command, cwd):
                 commands.append(command)
                 if "test-phone.py" in " ".join(command):
-                    raise subprocess.CalledProcessError(1, command)
+                    return False, ["Simulator failed"]
+                return True, []
 
             for platform in ("macos", "iphone"):
-                with patch.dict(os.environ, PLATFORM=platform), patch.object(factory, "run", side_effect=execute):
+                with patch.dict(os.environ, PLATFORM=platform), patch.object(factory, "run_platform_check", side_effect=execute):
                     factory.verify(review, reports, self.directory(platform))
             self.assertEqual(commands, list(factory.platform_checks("macos").values())
                              + list(factory.platform_checks("iphone").values()))
@@ -209,8 +232,8 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with patch.object(factory, "ask_codex", return_value=assessment):
                 factory.inspect_review(review, reports, self.directory("reviewer"))
             manifest = json.loads((reports / "manifest.json").read_text())
-            with self.assertRaisesRegex(RuntimeError, "Verification failed"):
-                factory.publish_verification(review, reports, manifest)
+            factory.publish_verification(review, reports, manifest)
+            self.assertIn("result=failure", self.output.read_text())
             posted = self.reviews[0]
             self.assertEqual(posted["commit_id"], self.head)
             for value in ("No date", "Date shown", "Simulator failed", "iPhone simulator UI tests · Failed"):
@@ -219,6 +242,56 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "current PR head"):
                 factory.publish_verification(review, reports, manifest)
             self.assertEqual(len(self.reviews), 1)
+
+    def test_iphone_diff_and_missing_report_retry_only_the_selected_scope(self):
+        with patch.object(factory, "api", side_effect=self.api):
+            definition = self.definition()
+            approval = definition.split()[-1]
+            path = self.repo / "src/iOS/Settings.swift"
+            path.parent.mkdir(parents=True)
+            path.write_text("// Settings")
+            factory.git(self.repo, "add", ".")
+            factory.git(self.repo, "commit", "-qm", "iPhone-only change")
+            self.head = factory.git(self.repo, "rev-parse", "HEAD")
+            factory.api("pulls", "POST", {"head": "codex/factory/issue-7", "draft": True, "body": "Closes #7"})
+            plan = {"operation": "review", "number": 12, "issue": 7, "approval": approval, "head": self.head,
+                    "base": self.base, "factory": True, "scenes": {"macos": [], "iphone": []}}
+            self.output.write_text("")
+            factory.prepare_candidate(plan, Path(factory.__file__).resolve().parents[1], self.directory("scope"))
+            plan = json.loads(self.output.read_text().splitlines()[0].removeprefix("review="))
+            self.assertEqual(plan["platforms"], ["iphone"])
+            reports = self.directory("missing")
+            with patch.object(factory, "ask_codex", side_effect=ValueError("Reviewer unavailable")):
+                factory.inspect_review(plan, reports, self.directory("reviewer"))
+            manifest = json.loads((reports / "manifest.json").read_text())
+            self.assertEqual(manifest["outcomes"], dict.fromkeys(factory.platform_checks("iphone")))
+            with patch.dict(os.environ, FACTORY_ALLOW_RETRY="true"):
+                self.assertEqual(factory.verification_retry(plan, manifest), ("verify", plan))
+                factory.publish_verification(plan, reports, manifest)
+                self.assertIn("iPhone simulator UI tests · No check result reported", self.reviews[0]["body"])
+                self.assertNotIn("macOS build", self.reviews[0]["body"])
+
+    def test_failed_checks_prepare_one_repair_of_the_exact_factory_draft(self):
+        with patch.object(factory, "api", side_effect=self.api):
+            approval = self.definition().split()[-1]
+            self.issue["labels"] = [{"name": factory.IN_REVIEW}, {"name": "run:runner"}]
+            self.head = self.base
+            branch = "codex/factory/issue-7"
+            factory.api("pulls", "POST", {"head": branch, "draft": True,
+                                         "body": f"<!-- cockpit-issue 7 {approval} -->\nCloses #7"})
+            plan = {"number": 12, "issue": 7, "approval": approval, "head": self.head, "base": self.base,
+                    "factory": True, "platforms": ["iphone"]}
+            manifest = {"outcomes": {"iPhone device build": False}, "review": None,
+                        "diagnostics": {"iPhone device build": ["Settings.swift:115:94: error: extra argument"]}}
+            with patch.dict(os.environ, FACTORY_ALLOW_RETRY="true"):
+                action, repair = factory.verification_retry(plan, manifest)
+                self.assertEqual((action, repair["number"], repair["remote"]), ("repair", 7, self.head))
+                self.assertEqual(repair["repair"]["diagnostics"], manifest["diagnostics"])
+                self.pr["draft"] = False
+                with self.assertRaisesRegex(ValueError, "factory draft changed"):
+                    factory.verification_retry(plan, manifest)
+            with patch.dict(os.environ, FACTORY_ALLOW_RETRY="false"):
+                self.assertEqual(factory.verification_retry(plan, manifest), ("", {}))
 
     def test_cli_receives_definition_as_stdin_in_isolated_read_only_session(self):
         executable = self.root / "codex"
