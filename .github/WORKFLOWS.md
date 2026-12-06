@@ -1,7 +1,7 @@
 # Continuous integration and releases
 
 [Cockpit development](workflows/cockpit-mac.yml) refines issues and runs approved
-implementations, both platform suites and independent PR reviews. See the
+implementations, affected platform suites and independent PR reviews. See the
 [development and release diagram and runner setup](../docs/contributing/software-factory.md).
 
 [Cockpit release](workflows/macOS.yml) builds both Store apps and the direct

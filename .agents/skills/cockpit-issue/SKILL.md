@@ -22,8 +22,8 @@ comparable baseline scene for a new screen. Post the proposal for
 The owner sets `status:ready` to approve the latest proposal and selects
 exactly one route, `run:local` or `run:runner`. Keep the type and scope
 labels. For `run:local`, hand the approved definition to the local Codex
-session. For `run:runner`, the owner posts `/run` or uses the latest
-proposal's fingerprint. A new refinement revokes approval. A change to the
+session. For `run:runner`, the second of `status:ready` and `run:runner`
+starts implementation automatically. A new refinement revokes approval. A change to the
 issue title or body needs a new definition.
 
 Open or update the GitHub issue when the user requests that action. Use

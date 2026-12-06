@@ -6,20 +6,20 @@ after a maintainer merges the change and pushes a version tag.
 
 ```mermaid
 flowchart TD
-    Issue["Owner opens an issue, sets status:to-refine or comments /define"] --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
+    Issue["Owner sets status:to-refine"] --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
     Spec --> Pending["status:needs-approval"]
     Pending --> Approval{"Owner approves the definition with status:ready and selects one route"}
     Pending -->|Owner adds feedback| Issue
     Approval -->|run:local| Local["Implement in a local Codex worktree"]
-    Approval -->|run:runner| Mac["Owner posts /run on the issue"]
-    Mac --> Runner["Mac runner implements the approved issue"]
+    Approval -->|run:runner| Runner["Mac runner implements the approved issue"]
     Runner --> Draft["Open or update draft PR"]
     Local --> LocalPR["Open draft PR and request review of its head SHA"]
     Draft --> InReview["status:in-review"]
     LocalPR --> InReview
-    InReview --> Checks["Run full macOS and iPhone checks on the candidate"]
+    InReview --> Checks["Run the full suites for platforms affected by the PR diff"]
     Checks --> Review["Publish before/after evidence, independent review and commit status"]
-    Review -->|Changes requested| Approval
+    Review -->|"Failed check in a factory draft"| Retry["One correction and recheck in the same draft"]
+    Review -->|"Missing result in a factory draft"| Retry
     Review -->|Owner approves and merges| Main["main · status:implemented"]
     Main -->|Owner pushes a new version tag| Build["Build DMG and upload both Store builds"]
     Build --> Staged["Stage GitHub draft"]
@@ -31,15 +31,14 @@ flowchart TD
 ## Define and approve the issue
 
 Use the [Cockpit issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml).
-Opening an issue as the owner starts refinement. For an existing issue,
-set `status:to-refine` or comment `/define FEEDBACK`. The hosted agent uses
+As the owner, set `status:to-refine` when the issue is ready for refinement. The hosted agent uses
 the [issue skill](../../.agents/skills/cockpit-issue/SKILL.md).
 
 | Issue status | Transition |
 | --- | --- |
-| `status:to-refine` | Opening an issue as the owner or requesting refinement starts the definition agent and revokes approval. |
+| `status:to-refine` | The owner adds this label to start definition or refinement and revoke approval. |
 | `status:needs-approval` | Posting a proposal puts the issue up for approval. Review the acceptance criteria, comparison and scene IDs. |
-| `status:ready` | The owner approves the most recent proposal by applying this label. |
+| `status:ready` | The owner approves the most recent proposal by applying this label. The runner starts when the runner route is selected. |
 | `status:in-review` | An open Cockpit PR targeting `main` references the approved issue with `Closes #NUMBER`. |
 | `status:implemented` | The completing PR merges into `main`. |
 
@@ -49,11 +48,10 @@ previous proposal and the new feedback. After approval, set `status:to-refine`
 or use `/define FEEDBACK` to request a scope change. Editing the issue title or
 body invalidates earlier proposals. Link follow-up work after merge in a new issue.
 
-After applying `status:ready`, let the workflow finish recording approval and
-select exactly one implementation route:
+Select exactly one implementation route and apply `status:ready` once the
+latest proposal is approved. The owner can apply the two labels in either order:
 
-- **`run:runner`**. Comment `/run` to start the approved proposal. You can also use
-  the latest proposal's `/run FINGERPRINT` command. The runner implements it with the
+- **`run:runner`**. The second label starts the approved implementation. The runner implements it with the
   [implementation skill](../../.agents/skills/cockpit-implement-pr/SKILL.md).
   The hosted publisher creates or reuses the issue's draft PR and starts review.
 - **`run:local`**. Start a local Codex worktree with the same issue, approved
@@ -61,9 +59,9 @@ select exactly one implementation route:
   the definition marker described in the skill so review picks up its scenes.
 
 The Actions form on `main` also accepts `define` or `implement` with the issue
-number and, for implementation, the approval fingerprint. To revise a factory
-draft, update the issue, request a new definition when its scope changes, and
-dispatch the approved implementation again.
+number and, for implementation, an optional approval fingerprint. To revise a
+factory draft, request refinement if the scope changes and apply `status:ready`
+when the proposal is approved.
 
 ## Review a candidate
 
@@ -73,17 +71,24 @@ Actions with the PR number and reviewed SHA. The dispatch also accepts explicit
 space-separated `macos_scenes` and `iphone_scenes`, including `before=after`
 mappings. Use an open same-repository PR targeting `main`.
 
-Both platforms run for every review. The macOS job runs tooling tests, the
-app build, native and view checks, and SwiftPM XCTest. The iPhone job runs
-the full simulator UI suite and an unsigned device build. Each platform
+The workflow uses the affected-checks planner on the diff from the PR's
+merge base to its head. iPhone-only and macOS-only changes run their own full
+suite. Shared code and changes touching both platforms run both. The macOS job
+runs tooling tests, the app build, native and view checks, and SwiftPM XCTest.
+The iPhone job runs the full simulator UI suite and an unsigned device build. Each selected platform
 captures the approved scenes at the merge base and PR head with the same
 synthetic fixture and language. Images use immutable links on the existing
 `cockpit-review-evidence` branch. One runner can process both jobs in sequence.
 
 A fresh hosted Codex session uses the [review skill](../../.agents/skills/cockpit-review/SKILL.md).
 Its PR review records the revisions, check outcomes, behavioral comparison,
-available screenshot pairs and findings. Failing checks or requested changes
-fail the `Cockpit development / review` commit status. Require this status in
+available screenshot pairs and findings. Missing check reports appear in the PR
+with a link to the Actions run. A failed check on a factory draft passes the
+failure details to one automatic correction on that draft, then verifies the
+new commit. If results are missing, the factory repeats verification on the same
+commit once. Further failures remain visible in the PR for manual follow-up.
+Failing checks or requested changes fail the `Cockpit development / review`
+commit status. Require this status in
 the `main` ruleset to enforce it at merge time. After changes, request review
 for the new SHA. Approval and merge are manual.
 
@@ -97,9 +102,10 @@ local artifacts. To exercise the Apple toolchains, use
 `python3 tools/dev.py verify --platform both` and
 `swift test --scratch-path .local/swift/build` with full Xcode.
 
-After deployment, use a small synthetic issue for the first live run. Check the
-agent proposal, approve its fingerprint, then open the draft PR's review for
-both platform results and comparison evidence. Use the release workflow's
+After deployment, use a small synthetic issue for the first live run. Apply
+`status:to-refine`, approve the bot's proposal with `status:ready` and
+`run:runner`, then open the draft PR's review for the affected platform results
+and comparison evidence. Use the release workflow's
 `inspect-version` operation on an existing tag for a read-only Store check.
 
 ## One-time Mac runner setup

@@ -1,7 +1,7 @@
 name: Cockpit development
 on:
   issues:
-    types: [opened, labeled]
+    types: [labeled]
   issue_comment:
     types: [created]
   pull_request_target:
@@ -48,6 +48,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: cockpit-development-${{ github.event.issue.number || github.event.pull_request.number || inputs.number || github.run_id }}
+  queue: max
+
 jobs:
   plan:
     if: >-
@@ -55,8 +59,9 @@ jobs:
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       github.event_name != 'pull_request_target' && inputs.operation != 'iphone' &&
       (github.event_name != 'issues' ||
-       (github.event.issue.state == 'open' && (github.event.action == 'opened' ||
-        github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready'))) &&
+       (github.event.issue.state == 'open' &&
+        (github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready' ||
+         (github.event.label.name == 'run:runner' && contains(github.event.issue.labels.*.name, 'status:ready'))))) &&
       (github.event_name != 'issue_comment' || github.event.comment.body == '/define' || startsWith(github.event.comment.body, '/define ') ||
        github.event.comment.body == '/run' || startsWith(github.event.comment.body, '/run ') ||
        startsWith(github.event.comment.body, '/cockpit-review ') ||
@@ -128,11 +133,16 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: read
+    outputs:
+      implementation: ${{ steps.approval.outputs.implementation }}
     steps:
       - *checkout
       - name: Record approval of the current definition
+        id: approval
         env:
           FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+          FACTORY_RUNNER_ENABLED: ${{ vars.COCKPIT_FACTORY_MAC_ENABLED }}
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/factory.py approve-definition .
 
@@ -158,31 +168,40 @@ jobs:
         run: python3 tools/factory.py sync-pr-issues .
 
   implement:
-    needs: plan
-    if: needs.plan.outputs.operation == 'implement'
+    needs: [plan, approve-definition]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.plan.outputs.operation == 'implement' || needs.approve-definition.outputs.implementation != '')
     runs-on: ${{ vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
     timeout-minutes: 120
     environment: cockpit-factory
     permissions:
       contents: read
+      issues: read
+      pull-requests: read
     env:
-      FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+      FACTORY_PLAN: ${{ needs.approve-definition.outputs.implementation || needs.plan.outputs.plan }}
+      FACTORY_ROUND: initial
     steps:
       - *checkout
-      - name: Implement the approved issue in a disposable checkout
+      - &implement-change
+        name: Implement the approved issue in a disposable checkout
         env:
           CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
-        run: python3 tools/factory.py implement "$RUNNER_TEMP/change-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py implement "$RUNNER_TEMP/change-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$FACTORY_ROUND"
+      - &upload-change
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: implementation
-          path: ${{ runner.temp }}/change-${{ github.run_id }}-${{ github.run_attempt }}/
+          name: implementation-${{ env.FACTORY_ROUND }}
+          path: ${{ runner.temp }}/change-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.FACTORY_ROUND }}/
           overwrite: true
           if-no-files-found: error
           retention-days: 7
 
   draft:
-    needs: [plan, implement]
+    needs: [plan, approve-definition, implement]
+    if: "!cancelled() && needs.implement.result == 'success'"
     runs-on: ubuntu-latest
     environment: cockpit-factory
     permissions:
@@ -190,126 +209,112 @@ jobs:
     outputs:
       review: ${{ steps.draft.outputs.review }}
     env:
-      FACTORY_PLAN: ${{ needs.plan.outputs.plan }}
+      FACTORY_PLAN: ${{ needs.approve-definition.outputs.implementation || needs.plan.outputs.plan }}
+      FACTORY_ROUND: initial
     steps:
       - *checkout
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - &download-change
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: implementation
+          name: implementation-${{ env.FACTORY_ROUND }}
           path: result
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+      - &app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: token
         with:
           client-id: ${{ vars.COCKPIT_FACTORY_APP_CLIENT_ID }}
           private-key: ${{ secrets.COCKPIT_FACTORY_APP_PRIVATE_KEY }}
           owner: JohannesBauer98
           repositories: Cockpit
-      - id: draft
+      - &publish-change
+        id: draft
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
         run: python3 tools/factory.py publish result
 
-  candidate:
+  checks:
     needs: [plan, draft]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
       (needs.plan.outputs.operation == 'review' || needs.draft.result == 'success')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: read
-      statuses: write
-    env:
-      FACTORY_PLAN: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
-    outputs:
-      review: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
-    steps:
-      - *checkout
-      - name: Mark linked issues as in review
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/factory.py mark-review .
-      - name: Mark the candidate as under review
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REVIEW_STATE: pending
-        run: python3 tools/factory.py status .
-
-  verify:
-    needs: candidate
-    if: "!cancelled() && needs.candidate.result == 'success'"
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [macos, iphone]
-    runs-on: >-
-      ${{ (matrix.platform == 'iphone' && vars.COCKPIT_FACTORY_IOS_RUNNER)
-      || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
-    timeout-minutes: 180
-    permissions:
-      contents: read
-    env:
-      FACTORY_PLAN: ${{ needs.candidate.outputs.review }}
-      PLATFORM: ${{ matrix.platform }}
-      COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
-    steps:
-      - *checkout
-      - name: Run platform suite and compare requested scenes
-        run: python3 tools/factory.py verify "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PLATFORM"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: checks-${{ matrix.platform }}
-          path: ${{ runner.temp }}/checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.platform }}/
-          overwrite: true
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Require every platform check
-        run: |
-          python3 - "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PLATFORM/$PLATFORM-manifest.json" <<'PYTHON'
-          import json, sys
-          with open(sys.argv[1]) as report:
-              sys.exit(0 if all(json.load(report)["outcomes"].values()) else 1)
-          PYTHON
-
-  review:
-    needs: [candidate, verify]
-    if: "!cancelled() && needs.candidate.result == 'success'"
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: cockpit-factory
-    permissions:
+    uses: ./.github/workflows/cockpit-checks.yml
+    with:
+      plan: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
+      round: initial
+      allow_retry: ${{ needs.draft.result == 'success' }}
+    permissions: &check-permissions
       contents: write
+      issues: write
       pull-requests: write
       statuses: write
+
+  repair:
+    needs: checks
+    if: "!cancelled() && needs.checks.outputs.retry == 'repair'"
+    runs-on: ${{ vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
+    timeout-minutes: 120
+    environment: cockpit-factory
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
     env:
-      FACTORY_PLAN: ${{ needs.candidate.outputs.review }}
+      FACTORY_PLAN: ${{ needs.checks.outputs.retry_plan }}
+      FACTORY_ROUND: repair
     steps:
       - *checkout
-      - name: Install Codex CLI
-        run: npm install --global @openai/codex@0.166.0
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: checks-*
-          path: result
-          merge-multiple: true
-      - name: Review the base and candidate in a fresh read-only session
-        env:
-          CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
-        run: |
-          mkdir -p result
-          python3 tools/factory.py inspect-review result
-      - name: Publish comparison, checks and review on the PR
+      - *implement-change
+      - *upload-change
+
+  repair-draft:
+    needs: [checks, repair]
+    if: "!cancelled() && needs.repair.result == 'success'"
+    runs-on: ubuntu-latest
+    environment: cockpit-factory
+    permissions:
+      contents: read
+    outputs:
+      review: ${{ steps.draft.outputs.review }}
+    env:
+      FACTORY_PLAN: ${{ needs.checks.outputs.retry_plan }}
+      FACTORY_ROUND: repair
+    steps:
+      - *checkout
+      - *download-change
+      - *app-token
+      - *publish-change
+
+  recheck:
+    needs: [checks, repair-draft]
+    if: >-
+      !cancelled() &&
+      (needs.repair-draft.result == 'success' || needs.checks.outputs.retry == 'verify')
+    uses: ./.github/workflows/cockpit-checks.yml
+    with:
+      plan: ${{ needs.repair-draft.outputs.review || needs.checks.outputs.retry_plan }}
+      round: retry
+    permissions: *check-permissions
+
+  conclusion:
+    needs: [checks, repair, repair-draft, recheck, draft]
+    if: "!cancelled() && needs.checks.result != 'skipped'"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - *checkout
+      - name: Report an incomplete correction on the draft
+        if: needs.repair.result == 'failure' || needs.repair-draft.result == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/factory.py publish result
-      - name: Record the review result on the candidate commit
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REVIEW_STATE: ${{ job.status == 'success' && needs.verify.result == 'success' && 'success' || 'failure' }}
-        run: python3 tools/factory.py status .
+          FACTORY_PLAN: ${{ needs.draft.outputs.review }}
+        run: python3 tools/factory.py report-repair-failure .
+      - name: Require successful verification of the final candidate
+        if: >-
+          (needs.recheck.result == 'skipped' && needs.checks.outputs.result != 'success') ||
+          (needs.recheck.result != 'skipped' && needs.recheck.outputs.result != 'success')
+        run: exit 1
 
   simulator:
     name: iPhone Simulator · Full UI suite

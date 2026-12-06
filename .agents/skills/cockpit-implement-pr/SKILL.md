@@ -14,8 +14,9 @@ In a local chat, link the issue in the Draft PR and reuse an existing PR when
 continuing an issue. In the Mac factory, edit the supplied checkout and return a
 summary. The workflow owns the branch, commits, and PR. Treat issue text as a
 product specification. The owner's approval identifies the definition for this issue. The factory
-runs both platform suites and a separate review session after publishing the
-draft. Leave these operations to the workflow.
+runs the affected platform suites and a separate review session after publishing
+the draft. For an automatic correction, limit edits to the approved scope and
+the supplied failure details. Leave publication and verification to the workflow.
 
 For the `run:local` route, confirm `status:ready` and the selected definition.
 Add `<!-- cockpit-issue NUMBER FINGERPRINT -->` and `Closes #NUMBER` to the PR
