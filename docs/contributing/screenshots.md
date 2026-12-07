@@ -104,6 +104,10 @@ Use `accounts-recent-transactions`, `account-balance-chart-privacy` and
 Use `accounts`, `account-detail-privacy` and `account-edit` on iPhone.
 Use `ledger-booking-new` on Mac and `account-booking-new` or
 `portfolio-booking-new` on iPhone for the scoped transaction editor.
+Use `booking-deposit-long-name`, `booking-buy-long-owner`, and
+`booking-buy-long-security` on iPhone to review wrapping, empty security
+and reference-account selections, visible field labels, and aligned picker
+symbols with synthetic long names.
 Use `ledger-portfolio-new` on either platform for portfolio creation.
 
 Use `trade-inspector`, `trade-inspector-dark`, `trade-inspector-narrow`, and

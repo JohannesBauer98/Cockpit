@@ -281,16 +281,23 @@ struct PhoneBulkSelectionBar<Actions: View>: View {
 struct PhoneSelectionMenu<Options: View>: View {
   let title: String
   let selection: String
+  var showsTitle = false
   @ViewBuilder let options: () -> Options
 
   var body: some View {
     Menu(content: options) {
-      HStack(spacing: 12) {
-        Text(selection).fixedSize(horizontal: false, vertical: true)
-        Spacer(minLength: 0)
-        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
-          .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: showsTitle ? 4 : 0) {
+        if showsTitle {
+          Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        }
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          Text(selection).fixedSize(horizontal: false, vertical: true)
+          Spacer(minLength: 0)
+          Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+            .accessibilityHidden(true)
+        }
       }
+      .padding(.vertical, showsTitle ? 6 : 0)
       .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
       .contentShape(Rectangle())
     }

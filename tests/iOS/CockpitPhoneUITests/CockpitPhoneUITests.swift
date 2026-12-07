@@ -136,9 +136,9 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertLessThan(record.frame.minY, plan.frame.minY)
     tap(record, in: app)
     tap(app.buttons["Sell"], in: app)
-    XCTAssertTrue(app.buttons["phone.booking.owner"].label.contains("Synthetisches Depot"))
-    XCTAssertTrue(app.buttons["phone.booking.type"].label.contains("Sell"))
-    XCTAssertTrue(app.buttons["phone.booking.security"].label.contains("Synthetische Beispielaktie"))
+    XCTAssertTrue(accessibilityText(app.buttons["phone.booking.owner"]).contains("Synthetisches Depot"))
+    XCTAssertTrue(accessibilityText(app.buttons["phone.booking.type"]).contains("Sell"))
+    XCTAssertTrue(accessibilityText(app.buttons["phone.booking.security"]).contains("Synthetische Beispielaktie"))
     tap(app.buttons["phone.task.cancel"], in: app)
     tap(plan, in: app)
     XCTAssertTrue(app.staticTexts["phone.page.title"].waitForExistence(timeout: 10))
@@ -215,6 +215,69 @@ final class CockpitPhoneUITests: XCTestCase {
       attachment.lifetime = .keepAlways
       add(attachment)
     }
+  }
+
+  @MainActor
+  func testBookingSelectionsWrapLongNamesAtAccessibilityTextSize() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+
+    func launch(_ scene: String) {
+      if app.state != .notRunning { app.terminate() }
+      app.launchArguments = ["--phone-scene", scene, "-interfaceLanguage", "en",
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+      app.launch()
+    }
+
+    func selection(_ identifier: String, title: String, value: String) -> XCUIElement {
+      let element = app.buttons[identifier].firstMatch
+      XCTAssertTrue(element.waitForExistence(timeout: 15), app.debugDescription)
+      XCTAssertTrue(element.label.contains(title), accessibilityText(element))
+      XCTAssertTrue(accessibilityText(element).contains(value), accessibilityText(element))
+      XCTAssertGreaterThanOrEqual(element.frame.minX, app.frame.minX - 1)
+      XCTAssertLessThanOrEqual(element.frame.maxX, app.frame.maxX + 1)
+      return element
+    }
+
+    func precedes(_ upper: XCUIElement, _ lower: XCUIElement, _ message: String) {
+      XCTAssertLessThanOrEqual(upper.frame.maxY, lower.frame.minY + 1, message + "\n" + app.debugDescription)
+    }
+
+    func attach(_ name: String) {
+      let attachment = XCTAttachment(screenshot: app.screenshot())
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+
+    launch("booking-deposit-long-name")
+    let depositOwner = selection("phone.booking.owner", title: "Account or portfolio",
+      value: "Synthetic reserve account for long-name testing")
+    let depositDate = app.datePickers.firstMatch
+    XCTAssertTrue(depositDate.waitForExistence(timeout: 10), app.debugDescription)
+    precedes(depositOwner, depositDate, "The long Deposit owner must not overlap the date row.")
+    attach("Deposit with a long account at Accessibility Medium")
+
+    launch("booking-buy-long-owner")
+    let buyOwner = selection("phone.booking.owner", title: "Account or portfolio",
+      value: "Synthetic retirement portfolio for long-name testing")
+    let buyDate = app.datePickers.firstMatch
+    XCTAssertTrue(buyDate.waitForExistence(timeout: 10), app.debugDescription)
+    let emptySecurity = selection("phone.booking.security", title: "Security", value: "None")
+    let referenceAccount = selection("phone.booking.reference-account", title: "Reference Account",
+      value: "None")
+    precedes(buyOwner, buyDate, "The long Buy owner must not overlap the date row.")
+    precedes(buyDate, emptySecurity, "The date and security rows must stay separate.")
+    precedes(emptySecurity, referenceAccount, "The empty security and reference account rows must stay separate.")
+    attach("Buy with a long portfolio and empty selections at Accessibility Medium")
+
+    launch("booking-buy-long-security")
+    let longSecurity = selection("phone.booking.security", title: "Security",
+      value: "Synthetic global equity fund for long-name testing")
+    let longReference = selection("phone.booking.reference-account", title: "Reference Account",
+      value: "Synthetic settlement account for long-name testing")
+    precedes(longSecurity, longReference, "Long Buy selections must remain in distinct rows.")
+    attach("Buy with long security and reference account at Accessibility Medium")
   }
 
   @MainActor
@@ -2345,7 +2408,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.ledger.record-transaction"], in: app)
     let depotOwner = app.buttons["phone.booking.owner"].firstMatch
     XCTAssertTrue(depotOwner.waitForExistence(timeout: 10))
-    XCTAssertTrue(depotOwner.label.contains("Synthetisches Depot"), depotOwner.label)
+    XCTAssertTrue(accessibilityText(depotOwner).contains("Synthetisches Depot"), accessibilityText(depotOwner))
     tap(app.buttons["phone.task.cancel"], in: app)
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
     let depotScope = app.buttons["phone.journal.scope"].firstMatch
@@ -2366,7 +2429,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.ledger.record-transaction"], in: app)
     let contextualOwner = app.buttons["phone.booking.owner"].firstMatch
     XCTAssertTrue(contextualOwner.waitForExistence(timeout: 10))
-    XCTAssertTrue(contextualOwner.label.contains("Synthetisches Konto"), contextualOwner.label)
+    XCTAssertTrue(accessibilityText(contextualOwner).contains("Synthetisches Konto"), accessibilityText(contextualOwner))
     tap(app.buttons["phone.task.cancel"], in: app)
 
     tap(app.buttons["phone.ledger.open-transactions"], in: app)
@@ -2376,7 +2439,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.booking.new"], in: app)
     let bookingOwner = app.buttons["phone.booking.owner"].firstMatch
     XCTAssertTrue(bookingOwner.waitForExistence(timeout: 10))
-    XCTAssertTrue(bookingOwner.label.contains("Synthetisches Konto"), bookingOwner.label)
+    XCTAssertTrue(accessibilityText(bookingOwner).contains("Synthetisches Konto"), accessibilityText(bookingOwner))
   }
 
   @MainActor
@@ -2744,6 +2807,11 @@ final class CockpitPhoneUITests: XCTestCase {
     let save = app.buttons["phone.booking.save"]
     XCTAssertTrue(save.isEnabled && save.isHittable)
     save.tap()
+  }
+
+  @MainActor
+  private func accessibilityText(_ element: XCUIElement) -> String {
+    [element.label, element.value as? String ?? ""].joined(separator: " ")
   }
 
   @MainActor

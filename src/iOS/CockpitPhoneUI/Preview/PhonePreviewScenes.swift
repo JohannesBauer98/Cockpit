@@ -25,6 +25,7 @@ import PortfolioIO
     "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark",
+    "booking-deposit-long-name", "booking-buy-long-owner", "booking-buy-long-security",
     "security-edit", "security-edit-manual-quotes", "security-new", "account-edit", "portfolio-edit",
     "account-detail-privacy", "account-booking-new", "portfolio-booking-new", "ledger-portfolio-new",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
@@ -147,6 +148,26 @@ import PortfolioIO
       case "account-detail-privacy": model.hidden = true; route = .account(account.id)
       case "account-booking-new": route = .newLedgerBooking(.account(account.id))
       case "portfolio-booking-new": route = .newLedgerBooking(.portfolio(portfolio.id))
+      case "booking-deposit-long-name":
+        _ = model.session.updateDocument("Prepare long booking owner") { document in
+          document.accounts[0].name = "Synthetic reserve account for long-name testing"
+        }
+        route = .newContextBooking(BookingContext(owner: .account(account.id), type: "DEPOSIT"))
+      case "booking-buy-long-owner":
+        _ = model.session.updateDocument("Prepare long booking destinations") { document in
+          document.accounts[0].name = "Synthetic settlement account for long-name testing"
+          document.portfolios[0].name = "Synthetic retirement portfolio for long-name testing"
+          document.portfolios[0].referenceAccountId = nil
+        }
+        route = .newContextBooking(BookingContext(owner: .portfolio(portfolio.id), type: "BUY"))
+      case "booking-buy-long-security":
+        _ = model.session.updateDocument("Prepare long booking selections") { document in
+          document.accounts[0].name = "Synthetic settlement account for long-name testing"
+          document.portfolios[0].name = "Synthetic retirement portfolio for long-name testing"
+          document.securities[0].name = "Synthetic global equity fund for long-name testing"
+        }
+        route = .newContextBooking(BookingContext(owner: .portfolio(portfolio.id), type: "BUY",
+          securityId: security.id))
       case "ledger-portfolio-new": route = .editEntity(.portfolio, nil)
       case "portfolio-detail", "portfolio-detail-loading": route = .portfolio(portfolio.id)
       case "group-detail", "group-detail-loading": route = .group(group.id)
