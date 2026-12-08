@@ -1,6 +1,6 @@
 ---
 name: cockpit-issue
-description: Draft, open, or triage a Cockpit GitHub issue with observable acceptance criteria, review evidence, and a maintainer-selected implementation route.
+description: Draft, open, or triage a Cockpit GitHub issue with source-based UI design images for visible changes, observable acceptance criteria, review evidence, and a maintainer-selected implementation route.
 ---
 
 # Prepare the issue
@@ -11,6 +11,25 @@ opening one. Describe the affected workflow, current and expected behavior,
 platforms, scope, and checkable acceptance criteria. For a defect, include the
 smallest reproducible scenario with synthetic data. Specify the screenshot scenes
 or representative input and results a reviewer should compare.
+
+When drafting, opening or refining an issue that changes what a user sees or
+how they interact, include a **Proposed UI** image for each affected
+platform. For a platform-specific workflow, explain its scope. Omit images
+for internal changes. Ground each design in the owning SwiftUI view or the
+closest existing screen for a new route. Link the reference view in the issue
+and use an existing public screenshot when available. Follow the
+[UI guidelines](../../../docs/contributing/ui-guidelines.md) and
+[component catalog](../../../docs/contributing/ui-components.md).
+
+Read the owning SwiftUI view and the components it uses before drawing.
+Render the proposed screen or changed region as an image with legible labels,
+synthetic values and the actual platform's navigation, styling and controls.
+Show the state that demonstrates the acceptance criterion. For a changed
+interaction, show the result of the action. Embed the image in the proposal
+and identify it as a design. For a local draft, deliver the image alongside
+the text. During hosted triage, supply self-contained SVG artwork in the
+requested design fields. The runner renders and publishes the PNGs. Incorporate
+review feedback in the images accompanying each revised proposal.
 
 Opening an issue starts its first proposal in the **Cockpit issues** workflow.
 Use `status:to-refine` to request a revision. Consider the prior proposal and relevant comments. Include
