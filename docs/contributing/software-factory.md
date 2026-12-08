@@ -5,7 +5,9 @@ refinement, approval and implementation. [Cockpit PR review](../../.github/workf
 checks a pull request. For standalone simulator or device checks, use
 [Cockpit iPhone tests](../../.github/workflows/cockpit-iphone.yml).
 [Cockpit PR issue status](../../.github/workflows/cockpit-pr-status.yml)
-updates linked issues when a PR opens, changes or merges. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
+updates linked issues on same-repository PR opens, edits and reopens. Pushes to
+main resolve merged PRs and mark their linked issues implemented, including
+PRs from forks. Status updates run independently of platform reviews. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
 after a maintainer merges the change and pushes a version tag.
 
 ```mermaid

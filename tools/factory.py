@@ -286,6 +286,20 @@ def sync_pr_issues(pr):
             set_issue_status(issue, IN_REVIEW)
 
 
+def sync_status_event(event):
+    if "pull_request" in event:
+        numbers = [event["number"]]
+    else:
+        # A main push can land multiple merges, including PRs from forks.
+        numbers = set()
+        for commit in event["commits"]:
+            for pr in api(f"commits/{commit['id']}/pulls"):
+                if pr["base"]["ref"] == "main" and pr["merge_commit_sha"] == commit["id"]:
+                    numbers.add(pr["number"])
+    for number in numbers:
+        sync_pr_issues(api(f"pulls/{number}"))
+
+
 def specification_scenes(content):
     result = {}
     for platform in PLATFORMS:
@@ -857,7 +871,7 @@ def main():
         return
     if args.operation == "sync-pr-issues":
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
-        sync_pr_issues(api(f"pulls/{event['pull_request']['number']}"))
+        sync_status_event(event)
         return
     selection = json.loads(os.environ["FACTORY_PLAN"])
     if args.operation == "begin-refinement":
