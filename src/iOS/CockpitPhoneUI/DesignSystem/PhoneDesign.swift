@@ -279,23 +279,63 @@ struct PhoneBulkSelectionBar<Actions: View>: View {
 }
 
 struct PhoneSelectionMenu<Options: View>: View {
+  @Environment(\.colorScheme) private var scheme
   let title: String
   let selection: String
+  var showsTitle = false
   @ViewBuilder let options: () -> Options
 
   var body: some View {
     Menu(content: options) {
-      HStack(spacing: 12) {
-        Text(selection).fixedSize(horizontal: false, vertical: true)
-        Spacer(minLength: 0)
-        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
-          .accessibilityHidden(true)
+      Group {
+        if showsTitle {
+          HStack(spacing: 8) {
+            Text(title).foregroundStyle(.primary)
+              .lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
+            bookingSelection
+              .foregroundStyle(PhoneTheme.accent(scheme))
+              .frame(minWidth: 24, maxWidth: .infinity, alignment: .trailing)
+            indicator.fixedSize().foregroundStyle(PhoneTheme.accent(scheme))
+          }
+        } else {
+          HStack(spacing: 12) {
+            Text(selection).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            indicator
+          }
+        }
       }
       .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
       .contentShape(Rectangle())
     }
     .accessibilityLabel(title)
     .accessibilityValue(selection)
+  }
+
+  private var indicator: some View {
+    Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+      .accessibilityHidden(true)
+  }
+
+  private var bookingSelection: some View {
+    let name = selection.split(whereSeparator: \.isNewline).joined(separator: " ")
+    let value = Text(verbatim: name).lineLimit(1)
+    return ViewThatFits(in: .horizontal) {
+      value.fixedSize(horizontal: true, vertical: false)
+      value.hidden()
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .leading) {
+          value.fixedSize(horizontal: true, vertical: false)
+        }
+        .clipped()
+        .mask {
+          HStack(spacing: 0) {
+            Color.white
+            LinearGradient(colors: [.white, .clear], startPoint: .leading, endPoint: .trailing)
+              .frame(width: 16)
+          }
+        }
+    }
   }
 }
 

@@ -657,6 +657,19 @@ struct PhoneBookingEditor: View {
   }
 
   private var incomplete: Bool { owner.isEmpty || (!usesQuote && amount.isEmpty) }
+  private var ownerSelection: String {
+    if owner.hasPrefix("account:"), let account = model.document.accounts.first(where: { $0.id == ownerID }) {
+      return account.name
+    }
+    if owner.hasPrefix("portfolio:"), let portfolio = model.document.portfolios.first(where: { $0.id == ownerID }) {
+      return portfolio.name
+    }
+    return L10n.text("Select an account")
+  }
+  private var securitySelection: String { model.security(security)?.name ?? L10n.text("None") }
+  private var referenceAccountSelection: String {
+    model.document.accounts.first(where: { $0.id == peer })?.name ?? L10n.text("None")
+  }
 
   var body: some View {
     PhoneTaskLayout {
@@ -702,7 +715,8 @@ struct PhoneBookingEditor: View {
             }.pickerStyle(.menu).labelsHidden().accessibilityIdentifier("phone.booking.type")
           }.phoneControlRow()
           Divider().padding(.leading, 13)
-          LabeledContent(L10n.text("Account or portfolio")) {
+          PhoneSelectionMenu(title: L10n.text("Account or portfolio"), selection: ownerSelection,
+            showsTitle: true) {
             Picker(L10n.text("Account or portfolio"), selection: $owner) {
               Text(L10n.text("Select an account")).tag("")
               ForEach(model.document.accounts.filter {
@@ -711,8 +725,8 @@ struct PhoneBookingEditor: View {
               if copyDraft == nil {
                 ForEach(model.document.portfolios.filter { $0.retired != true }) { Text($0.name).tag("portfolio:" + $0.id) }
               }
-            }.pickerStyle(.menu).labelsHidden().accessibilityIdentifier("phone.booking.owner")
-          }.phoneControlRow()
+            }.pickerStyle(.inline)
+          }.phoneControlRow().accessibilityIdentifier("phone.booking.owner")
           .onChange(of: owner) { ownerChanged() }
         } else if let original {
           PhoneRow(title: bookingLabel(type), detail: model.owner(original), symbol: "list.bullet.rectangle")
@@ -734,17 +748,24 @@ struct PhoneBookingEditor: View {
           }.phoneControlRow()
         }
         if isPortfolio || type == "DIVIDENDS" || !security.isEmpty {
-          Divider()
-          Picker(L10n.text("Security"), selection: $security) {
-            Text(L10n.text("None")).tag("")
-            ForEach(model.document.securities) { Text($0.name).tag($0.id) }
+          Divider().padding(.leading, 13)
+          PhoneSelectionMenu(title: L10n.text("Security"), selection: securitySelection,
+            showsTitle: true) {
+            Picker(L10n.text("Security"), selection: $security) {
+              Text(L10n.text("None")).tag("")
+              ForEach(model.document.securities) { Text($0.name).tag($0.id) }
+            }.pickerStyle(.inline)
           }.phoneControlRow().accessibilityIdentifier("phone.booking.security")
         }
         if isTrade && original == nil {
-          Picker(L10n.text("Reference Account"), selection: $peer) {
-            Text(L10n.text("None")).tag("")
-            ForEach(AssetVisibility.active.accounts(in: model.document)) { Text($0.name).tag($0.id) }
-          }.phoneControlRow()
+          Divider().padding(.leading, 13)
+          PhoneSelectionMenu(title: L10n.text("Reference Account"), selection: referenceAccountSelection,
+            showsTitle: true) {
+            Picker(L10n.text("Reference Account"), selection: $peer) {
+              Text(L10n.text("None")).tag("")
+              ForEach(AssetVisibility.active.accounts(in: model.document)) { Text($0.name).tag($0.id) }
+            }.pickerStyle(.inline)
+          }.phoneControlRow().accessibilityIdentifier("phone.booking.reference-account")
             .onChange(of: peer) { if let account = model.document.accounts.first(where: { $0.id == peer }) { currency = account.currency } }
         }
         if type == "DIVIDENDS" {

@@ -118,6 +118,7 @@ PHONE_LEDGER = (
     'testWeightedAccountGroupIsAvailableToReportsAndJournal',
 )
 PHONE_BOOKINGS = (
+    'testBookingSelectionsKeepLongNamesInOneRowAtAccessibilityTextSize',
     'testNewDepositAppearsInTheJournal',
     'testDuplicateCashBookingAndReverseDelivery',
     'testForeignCurrencyTransferOpensBothLegsAndUndoRestoresThem',
