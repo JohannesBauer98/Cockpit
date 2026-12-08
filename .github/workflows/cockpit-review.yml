@@ -1,5 +1,24 @@
-name: Cockpit candidate checks
+name: Cockpit PR review
 on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      number:
+        type: string
+        description: Pull request number
+        required: true
+      macos_scenes:
+        type: string
+        description: Review screenshot scenes, optionally before=after
+      iphone_scenes:
+        type: string
+        description: Review screenshot scenes, optionally before=after
+      language:
+        type: choice
+        description: Review screenshot language
+        options: [en, de]
+        default: en
   workflow_call:
     inputs:
       plan:
@@ -24,8 +43,23 @@ on:
 
 permissions: {}
 
+concurrency:
+  # Serialize review and linked issue updates for the same PR.
+  group: cockpit-development-${{ inputs.plan && fromJSON(inputs.plan).number || inputs.number || github.event.issue.number || github.run_id }}
+  queue: max
+
+env:
+  FACTORY_ROUND: ${{ inputs.round || 'initial' }}
+
 jobs:
   candidate:
+    name: Select checks for the PR
+    if: >-
+      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      (inputs.plan != '' || github.event_name == 'workflow_dispatch' ||
+       (github.event.issue.pull_request &&
+        (github.event.comment.body == '/cockpit-review' || startsWith(github.event.comment.body, '/cockpit-review '))))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,9 +67,9 @@ jobs:
       pull-requests: read
       statuses: write
     env:
-      FACTORY_PLAN: ${{ inputs.plan }}
       GH_TOKEN: ${{ github.token }}
     outputs:
+      plan: ${{ inputs.plan || steps.target.outputs.plan }}
       review: ${{ steps.scope.outputs.review }}
       suites: ${{ steps.scope.outputs.suites }}
     steps:
@@ -43,11 +77,20 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Resolve the current PR commit
+        if: inputs.plan == ''
+        id: target
+        env:
+          FACTORY_RUNNER_ENABLED: ${{ vars.COCKPIT_FACTORY_MAC_ENABLED }}
+        run: python3 tools/factory.py plan .
       - name: Plan checks for the PR diff and mark the candidate in review
         id: scope
+        env:
+          FACTORY_PLAN: ${{ inputs.plan || steps.target.outputs.plan }}
         run: python3 tools/factory.py prepare-candidate .
 
   verify:
+    name: Verify ${{ matrix.suite }}
     needs: candidate
     if: needs.candidate.outputs.suites != '[]'
     strategy:
@@ -65,7 +108,6 @@ jobs:
     env:
       FACTORY_PLAN: ${{ needs.candidate.outputs.review }}
       SUITE: ${{ matrix.suite }}
-      FACTORY_ROUND: ${{ inputs.round }}
       COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
     steps:
       - *checkout
@@ -74,15 +116,16 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: "!cancelled()"
         with:
-          name: checks-${{ inputs.round }}-${{ matrix.suite }}
-          path: ${{ runner.temp }}/checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.round }}-${{ matrix.suite }}/
+          name: checks-${{ env.FACTORY_ROUND }}-${{ matrix.suite }}
+          path: ${{ runner.temp }}/checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.FACTORY_ROUND }}-${{ matrix.suite }}/
           overwrite: true
           if-no-files-found: error
           retention-days: 7
 
   review:
+    name: Publish PR review
     needs: [candidate, verify]
-    if: "!cancelled()"
+    if: "!cancelled() && needs.candidate.result != 'skipped' && (needs.candidate.outputs.plan != '' || inputs.plan != '')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: cockpit-factory
@@ -92,7 +135,7 @@ jobs:
       pull-requests: write
       statuses: write
     env:
-      FACTORY_PLAN: ${{ needs.candidate.outputs.review || inputs.plan }}
+      FACTORY_PLAN: ${{ needs.candidate.outputs.review || needs.candidate.outputs.plan || inputs.plan }}
       FACTORY_ALLOW_RETRY: ${{ inputs.allow_retry }}
     outputs:
       result: ${{ steps.report.outputs.result }}
@@ -108,7 +151,7 @@ jobs:
         if: needs.candidate.result == 'success' && needs.candidate.outputs.suites != '[]'
         continue-on-error: true
         with:
-          pattern: checks-${{ inputs.round }}-*
+          pattern: checks-${{ env.FACTORY_ROUND }}-*
           path: result
           merge-multiple: true
       - name: Review the base and candidate in a fresh read-only session
@@ -130,3 +173,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/factory.py report-check-failure .
+      - name: Require a passing review
+        if: inputs.plan == '' && steps.report.outputs.result != 'success'
+        run: exit 1

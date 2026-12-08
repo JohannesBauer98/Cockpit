@@ -316,6 +316,24 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with patch.dict(os.environ, FACTORY_ALLOW_RETRY="false"):
                 self.assertEqual(factory.verification_retry(plan, manifest), ("", {}))
 
+    def test_number_only_review_pins_the_head_at_start(self):
+        self.head = self.base
+        pr = self.api("pulls", "POST", {"head": "feature", "body": "Closes #7"})
+        with patch.object(factory, "api", side_effect=self.api):
+            comment_plan = self.plan("/cockpit-review", pr=True)
+            self.event.write_text(json.dumps({"inputs": {"number": "12"}}))
+            self.output.write_text("")
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+                factory.plan(self.repo)
+            selection = json.loads(self.output.read_text().splitlines()[0].removeprefix("plan="))
+            self.assertEqual(selection, comment_plan)
+            self.assertEqual((selection["number"], selection["head"]), (12, self.head))
+            pr["head"]["sha"] = "b" * 40
+            with self.assertRaisesRegex(ValueError, "current PR head"):
+                factory.prepare_candidate(selection, self.directory("candidate"))
+            with self.assertRaisesRegex(ValueError, "current PR head"):
+                self.plan("/cockpit-review " + self.head, pr=True)
+
     def test_cli_receives_only_the_selected_key_in_an_isolated_read_only_session(self):
         executable = self.root / "codex"
         executable.write_text("""#!/usr/bin/env python3

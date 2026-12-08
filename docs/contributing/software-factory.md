@@ -1,7 +1,10 @@
 # Cockpit software factory
 
-[Cockpit development](../../.github/workflows/cockpit-mac.yml) handles an issue and
-its PR review. [Cockpit PR issue status](../../.github/workflows/cockpit-pr-status.yml)
+[Cockpit issues](../../.github/workflows/cockpit-issues.yml) handles issue
+refinement, approval and implementation. [Cockpit PR review](../../.github/workflows/cockpit-review.yml)
+checks a pull request. For standalone simulator or device checks, use
+[Cockpit iPhone tests](../../.github/workflows/cockpit-iphone.yml).
+[Cockpit PR issue status](../../.github/workflows/cockpit-pr-status.yml)
 updates linked issues when a PR opens, changes or merges. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
 after a maintainer merges the change and pushes a version tag.
 
@@ -14,7 +17,7 @@ flowchart TD
     Approval -->|run:local| Local["Implement in a local Codex worktree"]
     Approval -->|run:runner| Runner["Mac runner implements the approved issue"]
     Runner --> Draft["Open or update draft PR"]
-    Local --> LocalPR["Open draft PR and request review of its head SHA"]
+    Local --> LocalPR["Open draft PR and request review by PR number"]
     Draft --> InReview["status:in-review"]
     LocalPR --> InReview
     InReview --> Checks["Select macOS, iPhone and hosted tooling checks from the PR diff"]
@@ -59,7 +62,7 @@ latest proposal is approved. The owner can apply the two labels in either order:
   definition and implementation skill. Link the issue in the draft PR. Include
   the definition marker described in the skill so review picks up its scenes.
 
-The Actions form on `main` also accepts `define` or `implement` with the issue
+The **Cockpit issues** Actions form on `main` also accepts `define` or `implement` with the issue
 number and, for implementation, an optional approval fingerprint. To revise a
 factory draft, request refinement if the scope changes and apply `status:ready`
 when the proposal is approved.
@@ -67,10 +70,13 @@ when the proposal is approved.
 ## Review a candidate
 
 A factory draft starts review automatically. For a local draft or an updated PR,
-comment `/cockpit-review FULL_HEAD_SHA` as owner. Alternatively choose `verify` in
-Actions with the PR number and reviewed SHA. The dispatch also accepts explicit
+open **Actions → Cockpit PR review → Run workflow** on `main` and enter the PR
+number, or run `gh workflow run cockpit-review.yml --ref main -f number=123`.
+The workflow records the current head of the open Cockpit PR targeting `main`.
+If the head changes, start a new review. The optional screenshot inputs accept
 space-separated `macos_scenes` and `iphone_scenes`, including `before=after`
-mappings. Use an open same-repository PR targeting `main`.
+mappings. As owner you can also comment `/cockpit-review` on the PR or use
+`/cockpit-review FULL_HEAD_SHA` to request a specific current commit.
 
 Review selects suites from the diff between the merge base and the requested
 PR head. Moving a file counts both its old and new paths.
@@ -99,8 +105,8 @@ new commit. If results are missing, the factory repeats verification on the same
 commit once. Further failures remain visible in the PR for manual follow-up.
 Failing checks or requested changes fail the `Cockpit development / review`
 commit status. Require this status in
-the `main` ruleset to enforce it at merge time. After changes, request review
-for the new SHA. Approval and merge are manual.
+the `main` ruleset to enforce it at merge time. After changes, request another
+review by PR number. Approval and merge are manual.
 
 ## Test the workflow changes
 

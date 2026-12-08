@@ -1,4 +1,4 @@
-name: Cockpit development
+name: Cockpit issues
 on:
   issues:
     types: [labeled]
@@ -8,61 +8,42 @@ on:
     inputs:
       operation:
         type: choice
-        description: Development operation
-        options: [define, implement, verify, iphone]
+        description: Issue operation
+        options: [define, implement]
         required: true
       number:
         type: string
-        description: Issue or pull request number
+        description: Issue number
+        required: true
       approval:
         type: string
         description: Definition fingerprint for implementation
-      reviewed_head:
-        type: string
-        description: Full PR head SHA for review
-      macos_scenes:
-        type: string
-        description: Review screenshot scenes, optionally before=after
-      iphone_scenes:
-        type: string
-        description: Review screenshot scenes, optionally before=after
-      ref:
-        type: string
-        description: Revision for standalone iPhone checks
-        default: main
-      checks:
-        type: choice
-        description: Standalone iPhone checks
-        options: [both, simulator, device]
       language:
         type: choice
-        description: Review screenshot language
+        description: Screenshot language for the resulting draft PR
         options: [en, de]
-      configuration:
-        type: choice
-        description: Standalone device build configuration
-        options: [Release, Debug]
+        default: en
 
 permissions: {}
 
 concurrency:
-  group: cockpit-development-${{ github.event.issue.number || inputs.number || github.run_id }}
+  group: cockpit-issues-${{ github.event.issue.number || inputs.number || github.run_id }}
   queue: max
 
 jobs:
   plan:
+    name: Select issue action
     if: >-
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      inputs.operation != 'iphone' &&
+      !github.event.issue.pull_request &&
       (github.event_name != 'issues' ||
        (github.event.issue.state == 'open' &&
         (github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready' ||
          (github.event.label.name == 'run:runner' && contains(github.event.issue.labels.*.name, 'status:ready'))))) &&
       (github.event_name != 'issue_comment' || github.event.comment.body == '/define' || startsWith(github.event.comment.body, '/define ') ||
        github.event.comment.body == '/run' || startsWith(github.event.comment.body, '/run ') ||
-       startsWith(github.event.comment.body, '/cockpit-review ') ||
-       (!github.event.issue.pull_request && github.event.issue.state == 'open' &&
+       (github.event.issue.state == 'open' &&
         !startsWith(github.event.comment.body, '/') &&
         (contains(github.event.issue.labels.*.name, 'status:to-refine') ||
          contains(github.event.issue.labels.*.name, 'status:needs-approval'))))
@@ -86,6 +67,7 @@ jobs:
         run: python3 tools/factory.py plan .
 
   define:
+    name: Refine issue
     needs: plan
     if: needs.plan.outputs.operation == 'define'
     concurrency:
@@ -121,6 +103,7 @@ jobs:
         run: python3 tools/factory.py post-definition "$RUNNER_TEMP/definition"
 
   approve-definition:
+    name: Record issue approval
     needs: plan
     if: needs.plan.outputs.operation == 'approve'
     concurrency:
@@ -144,6 +127,7 @@ jobs:
         run: python3 tools/factory.py approve-definition .
 
   implement:
+    name: Implement approved change
     needs: [plan, approve-definition]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
@@ -176,6 +160,7 @@ jobs:
           retention-days: 7
 
   draft:
+    name: Publish draft PR
     needs: [plan, approve-definition, implement]
     if: "!cancelled() && needs.implement.result == 'success'"
     runs-on: ubuntu-latest
@@ -209,17 +194,16 @@ jobs:
         run: python3 tools/factory.py publish result
 
   checks:
-    needs: [plan, draft]
-    if: >-
-      !cancelled() && needs.plan.result == 'success' &&
-      (needs.plan.outputs.operation == 'review' || needs.draft.result == 'success')
-    uses: ./.github/workflows/cockpit-checks.yml
-    with:
-      plan: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
-      round: initial
-      allow_retry: ${{ needs.draft.result == 'success' }}
+    name: Review draft PR
+    needs: draft
+    if: "!cancelled() && needs.draft.result == 'success'"
+    uses: ./.github/workflows/cockpit-review.yml
     secrets:
       COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
+    with:
+      plan: ${{ needs.draft.outputs.review }}
+      round: initial
+      allow_retry: true
     permissions: &check-permissions
       contents: write
       issues: write
@@ -227,6 +211,7 @@ jobs:
       statuses: write
 
   repair:
+    name: Correct failed checks
     needs: checks
     if: "!cancelled() && needs.checks.outputs.retry == 'repair'"
     runs-on: ${{ vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
@@ -245,6 +230,7 @@ jobs:
       - *upload-change
 
   repair-draft:
+    name: Update draft PR
     needs: [checks, repair]
     if: "!cancelled() && needs.repair.result == 'success'"
     runs-on: ubuntu-latest
@@ -263,19 +249,21 @@ jobs:
       - *publish-change
 
   recheck:
+    name: Repeat PR review
     needs: [checks, repair-draft]
     if: >-
       !cancelled() &&
       (needs.repair-draft.result == 'success' || needs.checks.outputs.retry == 'verify')
-    uses: ./.github/workflows/cockpit-checks.yml
+    uses: ./.github/workflows/cockpit-review.yml
+    secrets:
+      COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
     with:
       plan: ${{ needs.repair-draft.outputs.review || needs.checks.outputs.retry_plan }}
       round: retry
-    secrets:
-      COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
     permissions: *check-permissions
 
   conclusion:
+    name: Report final result
     needs: [checks, repair, repair-draft, recheck, draft]
     if: "!cancelled() && needs.checks.result != 'skipped'"
     runs-on: ubuntu-latest
@@ -295,62 +283,3 @@ jobs:
           (needs.recheck.result == 'skipped' && needs.checks.outputs.result != 'success') ||
           (needs.recheck.result != 'skipped' && needs.recheck.outputs.result != 'success')
         run: exit 1
-
-  simulator:
-    name: iPhone Simulator · Full UI suite
-    if: >-
-      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
-      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      github.event_name == 'workflow_dispatch' && inputs.operation == 'iphone' &&
-      vars.COCKPIT_FACTORY_MAC_ENABLED == 'true' && inputs.checks != 'device'
-    runs-on: ${{ vars.COCKPIT_FACTORY_IOS_RUNNER || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
-    permissions:
-      contents: read
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
-      - name: Build once and run the full iPhone UI suite
-        run: python3 tools/test-phone.py --create --selection-json null
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: cockpit-iphone-simulator-failure
-          path: |
-            .local/phone-tests/**/*.xcresult
-            .local/phone-tests/**/shard-*.log
-            .local/phone-tests/**/build.log
-            .local/phone-tests/**/tests.txt
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 7
-
-  device:
-    name: iPhone Device · Unsigned ${{ inputs.configuration }}
-    if: >-
-      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
-      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      github.event_name == 'workflow_dispatch' && inputs.operation == 'iphone' &&
-      vars.COCKPIT_FACTORY_MAC_ENABLED == 'true' && inputs.checks != 'simulator'
-    runs-on: ${{ vars.COCKPIT_FACTORY_IOS_RUNNER || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
-    permissions:
-      contents: read
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
-      - name: Build the device app without signing
-        shell: bash
-        env:
-          BUILD_REF: ${{ inputs.ref }}
-          CONFIGURATION: ${{ inputs.configuration }}
-        run: |
-          options=(--sdk iphoneos --configuration "$CONFIGURATION")
-          if [[ "$BUILD_REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            options+=(--version "${BASH_REMATCH[1]}")
-          fi
-          python3 tools/build-phone.py "${options[@]}"
