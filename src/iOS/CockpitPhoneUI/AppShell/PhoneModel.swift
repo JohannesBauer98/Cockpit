@@ -30,7 +30,7 @@ import PortfolioPersistence
   private var subscription: AnyCancellable?
   private var reportTask: Task<Void, Never>?
   private var providerTask: Task<Void, Never>?
-  private var quoteTask: Task<Void, Never>?
+  private(set) var quoteTask: Task<Void, Never>?
   private var dividendTask: Task<Void, Never>?
   let dividendDownloads: DividendDownloads
   let securitySearch: @Sendable (String, String, String?) async throws -> SecuritySearchResponse
@@ -610,6 +610,20 @@ import PortfolioPersistence
   }
 
   #if DEBUG
+  func prepareLinkedConflictFixture() {
+    withFileLoad(.portfolio) {
+      let source = self.session.dataDirectory.appendingPathComponent("Shared.sqlite")
+      let account = Account(id: "cash", name: "Synthetisches Konto", currency: "EUR")
+      var document = PortfolioDocument(accounts: [account])
+      try PortfolioStore.createNew(source).save(document, name: "Shared", recordHistory: false)
+      try await self.session.openLinkedDatabase(source)
+      // Another writer changes the source after the iPhone took its working copy.
+      document.transactions = [PortfolioCore.Transaction(id: "external", ownerType: "account", ownerId: account.id,
+        type: "DEPOSIT", date: "2025-06-26", amount: "32.19", currency: "EUR", shares: "0")]
+      try PortfolioStore.openExisting(source).save(document, name: "Shared")
+    }
+  }
+
   func openSample() {
     guard let sampleURL else { return }
     do { session.createPreviewDatabase(try newPortfolioURL(L10n.text("Example portfolio"))) }

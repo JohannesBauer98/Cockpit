@@ -78,16 +78,18 @@ PHONE_HOLDINGS = (
     'testSecuritiesDirectoryAndDetailOfferHoldingsAndContextualBooking',
     'testOverviewOpensAllHoldingsAndOffersFirstAccount',
 )
-PHONE_QUOTES = (
+PHONE_QUOTE_SWITCH = ('testSwitchingPortfoliosDiscardsAnOutstandingQuoteResponse',)
+PHONE_QUOTES = PHONE_QUOTE_SWITCH + (
     'testSecurityChartFollowsTouchAndChangesOnlyItsPeriod',
     'testManualQuotesSeparateLatestFromHistory',
     'testHistoricalQuoteCSVRoundTripThroughFiles',
     'testWatchlistQuoteUpdateAndRefreshAfterReopening',
 )
-PHONE_CSV = (
+PHONE_ACCOUNT_CSV = ('testAccountCSVImportKeepsTheLaunchingAccountLocked',
+                     'testAccountCSVImportCanCancelFilesAndRetryWithoutDuplicatingTheBooking')
+PHONE_CSV = PHONE_ACCOUNT_CSV + (
     'testNamedCSVTransferAndDuplicateProtection',
     'testMappedCSVImport',
-    'testAccountCSVImportKeepsTheLaunchingAccountLocked',
 )
 PHONE_PDF = ('testAccountPDFImportRoutesBothLegsToTheChosenAccounts',)
 PHONE_FLEX = ('testFlexMapsEachSourceAccount',)
@@ -96,6 +98,7 @@ PHONE_DOCUMENTS = (
     'testCloseAndReopenPortfolioFromTheRecentList',
     'testBackupRoundTripThroughFiles',
     'testLinkedPortfolioSavesBackToSelectedFile',
+    'testLinkedConflictPreservesExternalBookingAndRecoversLocalBookingAfterRelaunch',
     'testPortfolioExportCanBeCancelledAndRetried',
 )
 PHONE_OVERVIEW = (
@@ -129,7 +132,7 @@ PHONE_BOOKINGS = (
 PHONE_CURRENCIES = ('testCurrencyHistoryAndConverterUseDownloadedRates',)
 PHONE_FRESHNESS = ('testMarketFreshnessShowsTheQuoteDateUsedForValuation',)
 PHONE_SECURITY_DISCOVERY = ('testOnlineSecuritySearchDefaultsToYahooAndKeepsSelectedProvider',)
-PHONE_MARKET = (
+PHONE_MARKET = PHONE_QUOTE_SWITCH + (
     'testIndexCurrencyRepairReviewsAndCorrectsUnbookedYahooIndex',
     'testManuallyAddedSecurityAndProviderQuotes',
     'testWatchlistQuoteUpdateAndRefreshAfterReopening',
@@ -165,7 +168,7 @@ PHONE_RULES = (
       f'{SHARED_APP}/FeatureState/Imports/**'),
      PHONE_IMPORTS + ('testSecuritiesTransferLinksPortfoliosAndProtectsTheDestination',)),
     ((f'{PHONE_FEATURE}/Accounts/**', f'{SHARED_APP}/AppPresentation/Ledger*.swift'),
-     PHONE_LEDGER + PHONE_PDF + ('testAccountCSVImportKeepsTheLaunchingAccountLocked',)),
+     PHONE_LEDGER + PHONE_PDF + PHONE_ACCOUNT_CSV),
     ((f'{PHONE_FEATURE}/Bookings/**', f'{SHARED_APP}/FeatureState/Bookings/**',
       f'{SHARED_APP}/AppPresentation/Bookings/**', f'{PORTFOLIO}/PortfolioCore/Ledger/**'),
      PHONE_BOOKINGS + PHONE_LEDGER),
@@ -195,7 +198,12 @@ PHONE_RULES = (
      ('testPPIDSignInSignOutAndCancel', 'testProviderKeyCanBeStoredAndRemoved')),
     ((f'{PHONE_FEATURE}/Settings/Phone*Quote*.swift', f'{PHONE_FEATURE}/Settings/PhoneMarketData.swift',
       f'{SHARED_APP}/FeatureState/MarketData/**', f'{PORTFOLIO}/PortfolioMarketData/**'), PHONE_MARKET),
-    ((f'{PHONE_FEATURE}/Settings/PhoneSettings.swift', f'{SHARED_APP}/AppPresentation/Settings/SettingsDraft.swift'),
+    ((f'{PHONE_FEATURE}/Settings/PhoneSettings.swift',), (
+        'testBaseCurrencySavesAndPersistsAfterRelaunch', 'testLanguageSettingAppliesImmediatelyAndPersists',
+        'testInactiveSecurityVisibilityFollowsSettings', 'testSettingsHideValuesPersistsAndCanBeReversedFromOverview',
+        'testProviderKeyCanBeStoredAndRemoved', 'testPrivacyPolicyMovesToPortfolioReportSettings',
+    )),
+    ((f'{SHARED_APP}/AppPresentation/Settings/SettingsDraft.swift',),
      ('testBaseCurrencySavesAndPersistsAfterRelaunch',)),
     ((f'{PHONE_FEATURE}/Settings/**', f'{SHARED_APP}/AppContracts/AppLanguage.swift'),
      ('testLanguageSettingAppliesImmediatelyAndPersists', 'testInactiveSecurityVisibilityFollowsSettings',
@@ -212,7 +220,8 @@ PHONE_RULES = (
      ('testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts',)),
     ((f'{PHONE_UI}/AppShell/PhoneCSVExport.swift',), ('testJournalExportsSelectionAndDeletesSelectedRows',)),
     ((f'{PHONE_UI}/AppShell/PhoneRootView.swift',),
-     PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_TRANSACTION_LAUNCH),
+     PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_TRANSACTION_LAUNCH + PHONE_ACCOUNT_CSV),
+    ((f'{PHONE_UI}/AppShell/PhoneModel.swift',), PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_QUOTE_SWITCH),
     ((f'{PHONE_UI}/AppShell/PhoneBackupPicker.swift', f'{PHONE_UI}/AppShell/PhoneDocuments.swift',
       f'{SHARED_APP}/AppSession/**', f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
      PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_PDF),

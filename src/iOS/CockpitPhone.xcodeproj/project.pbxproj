@@ -16,6 +16,7 @@
 		A00000000000000000000021 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000001F /* LICENSE */; };
 		A00000000000000000000022 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020 /* NOTICE */; };
 		B00000000000000000000008 /* CockpitPhoneUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* CockpitPhoneUITests.swift */; };
+		B0000000000000000000000D /* CockpitPhoneUI in Frameworks */ = {isa = PBXBuildFile; productRef = B0000000000000000000000E /* CockpitPhoneUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0000000000000000000000D /* CockpitPhoneUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +148,9 @@
 				B0000000000000000000000B /* PBXTargetDependency */,
 			);
 			name = CockpitPhoneUITests;
+			packageProductDependencies = (
+				B0000000000000000000000E /* CockpitPhoneUI */,
+			);
 			productName = CockpitPhoneUITests;
 			productReference = B00000000000000000000006 /* CockpitPhoneUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -332,6 +337,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		A00000000000000000000011 /* CockpitPhoneUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000000010 /* XCLocalSwiftPackageReference "../.." */;
+			productName = CockpitPhoneUI;
+		};
+		B0000000000000000000000E /* CockpitPhoneUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A00000000000000000000010 /* XCLocalSwiftPackageReference "../.." */;
 			productName = CockpitPhoneUI;
