@@ -30,6 +30,22 @@ IMPLEMENTED = "status:implemented"
 ISSUE_STATUSES = {TO_REFINE, NEEDS_APPROVAL, READY, IN_REVIEW, IMPLEMENTED}
 PLATFORMS = ("macos", "iphone")
 APPROVAL_INSTRUCTIONS = "Approve with `status:ready`. The `run:runner` route starts implementation."
+CODEX_SECRET_NAME = re.compile(r"KEY|SECRET|TOKEN", re.IGNORECASE)
+CODEX_TOOL_EXCLUDES = ("CODEX_API_KEY", "OPENAI_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "CODEX_HOME")
+
+
+class CodexConfigurationError(RuntimeError):
+    """Report a safe, actionable authentication configuration failure."""
+
+
+def codex_api_key():
+    api_key = os.environ.get("CODEX_API_KEY", "").strip()
+    if not api_key:
+        raise CodexConfigurationError(
+            "Codex authentication is not configured. Set CODEX_API_KEY locally or pass "
+            "COCKPIT_FACTORY_OPENAI_API_KEY from the cockpit-factory GitHub environment."
+        )
+    return api_key
 
 
 def run(command, cwd, **options):
@@ -370,11 +386,12 @@ def plan(source):
 
 
 def ask_codex(source, prompt, workspace, *, writable=False, fields=None, images=()):
+    api_key = codex_api_key()
     command = ["codex", "--ask-for-approval", "never", "-c",
-               'shell_environment_policy.exclude=["CODEX_API_KEY","OPENAI_API_KEY","GH_TOKEN","GITHUB_TOKEN"]',
+               "shell_environment_policy.ignore_default_excludes=false", "-c",
+               "shell_environment_policy.exclude=" + json.dumps(CODEX_TOOL_EXCLUDES, separators=(",", ":")),
                "exec", "--ephemeral", "--sandbox", "workspace-write" if writable else "read-only"]
-    home = workspace / "codex-home"
-    home.mkdir(mode=0o700, exist_ok=True)
+    home = Path(tempfile.mkdtemp(prefix="codex-home-", dir=workspace))
     message = workspace / "response.txt"
     if fields:
         schema = workspace / "schema.json"
@@ -383,13 +400,20 @@ def ask_codex(source, prompt, workspace, *, writable=False, fields=None, images=
         command += ["--output-schema", str(schema)]
     for image in images:
         command += ["--image", str(image)]
-    codex_env = {key: value for key, value in os.environ.items() if key not in {"GH_TOKEN", "GITHUB_TOKEN"}}
-    run(command + ["--output-last-message", str(message), "-"], source, input=prompt,
-        env={**codex_env, "CODEX_HOME": str(home)})
-    response = message.read_text().strip()
-    if not response:
-        raise ValueError("Codex returned an empty response.")
-    return json.loads(response) if fields else response
+    codex_env = {key: value for key, value in os.environ.items() if not CODEX_SECRET_NAME.search(key)}
+    codex_env.update(CODEX_API_KEY=api_key, CODEX_HOME=str(home))
+    try:
+        run(command + ["--output-last-message", str(message), "-"], source, input=prompt, env=codex_env)
+        response = message.read_text().strip()
+        if not response:
+            raise ValueError("Codex returned an empty response.")
+        if api_key in response:
+            message.unlink(missing_ok=True)
+            raise RuntimeError("Codex returned authentication material; the response was discarded.")
+        return json.loads(response) if fields else response
+    finally:
+        message.unlink(missing_ok=True)
+        shutil.rmtree(home, ignore_errors=True)
 
 
 def define(plan, result, workspace):
@@ -815,6 +839,8 @@ def main():
     parser.add_argument("path", type=Path)
     args = parser.parse_args()
     path = args.path.resolve()
+    if args.operation in {"define", "implement", "inspect-review"}:
+        codex_api_key()
     if args.operation == "plan":
         plan(path)
         return
