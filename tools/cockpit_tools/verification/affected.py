@@ -217,7 +217,8 @@ PHONE_RULES = (
     ((f'{PHONE_UI}/AppShell/**', f'{PHONE_UI}/DesignSystem/**', 'src/iOS/CockpitPhone/**',
       'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
       *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
-      'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/cockpit-mac.yml',
+      'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/cockpit-issues.yml',
+      '.github/workflows/cockpit-review.yml', '.github/workflows/cockpit-iphone.yml',
       '.github/workflows/macOS.yml', 'Package.swift'), PHONE_SMOKE),
 )
 

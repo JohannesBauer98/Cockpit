@@ -1,8 +1,13 @@
 # Continuous integration and releases
 
-[Cockpit development](workflows/cockpit-mac.yml) refines issues and runs approved
-implementations, affected platform suites and independent PR reviews. See the
-[development and release diagram and runner setup](../docs/contributing/software-factory.md).
+- [Cockpit issues](workflows/cockpit-issues.yml) refines issues, records approval
+  and sends factory drafts to review.
+- [Cockpit PR review](workflows/cockpit-review.yml) checks the affected platforms
+  and posts an independent review on the PR. Select `main` and enter the PR number.
+- [Cockpit iPhone tests](workflows/cockpit-iphone.yml) runs a standalone
+  simulator suite, unsigned device build, or both for a selected revision.
+
+See the [development and release diagram and runner setup](../docs/contributing/software-factory.md).
 
 [Cockpit release](workflows/macOS.yml) builds both Store apps and the direct
 Mac download when the owner pushes a new version tag on a commit from `main`.
@@ -196,8 +201,8 @@ highlights.
 
 ## Run the iPhone checks on demand
 
-The [development workflow](workflows/cockpit-mac.yml) runs from `main` on
-the configured local iPhone runner when the owner selects the `iphone` operation. It runs
+The owner starts [Cockpit iPhone tests](workflows/cockpit-iphone.yml) from `main`
+on the configured local iPhone runner. It runs
 simulator checks and unsigned device builds independently of the release gate.
 Choose the inputs below.
 
@@ -208,8 +213,8 @@ Choose the inputs below.
 - `configuration`: `Release` (default) or `Debug` for the device build.
 
 ```sh
-gh workflow run cockpit-mac.yml --ref main -f operation=iphone -f ref=v0.5.0
-gh workflow run cockpit-mac.yml --ref main -f operation=iphone -f ref=main -f checks=simulator
+gh workflow run cockpit-iphone.yml --ref main -f ref=v0.5.0
+gh workflow run cockpit-iphone.yml --ref main -f ref=main -f checks=simulator
 ```
 
 To retry a failed release as `JohannesBauer98`, re-run the original tag
