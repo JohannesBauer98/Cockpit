@@ -71,13 +71,17 @@ def iphone(tmp, paths):
     summary = json.loads(output('xcrun', 'xcresulttool', 'get', 'test-results', 'summary', '--path', result))
     if not summary['passedTests'] or summary.get('skippedTests', 0):
         raise ValueError('Incomplete iPhone test execution')
-    archive = json.loads(output('xcrun', 'xccov', 'view', '--archive', '--json', result))
-    files = {}
-    for filename, rows in archive.items():
-        path = Path(filename).resolve()
-        if path.is_relative_to(ROOT) and (name := path.relative_to(ROOT).as_posix()) in paths:
-            files[name] = {row['line']: row['executionCount'] > 0 for row in rows if row['isExecutable']}
-    return files
+    # xccov can omit statically linked Swift package sources from its archive.
+    # Export the complete coverage map from the app that the UI tests exercised.
+    build = tmp / 'DerivedData/Build'
+    profile = build / 'ProfileData' / device / 'Coverage.profdata'
+    app = build / 'Products/Debug-iphonesimulator/Cockpit Portfolio.app'
+    binary = app / 'Cockpit Portfolio'
+    debug_dylib = app / 'Cockpit Portfolio.debug.dylib'
+    objects = ['-object', debug_dylib] if debug_dylib.exists() else []
+    data = output('xcrun', 'llvm-cov', 'export', '-format=lcov', '-skip-functions',
+                  '-instr-profile', profile, binary, *objects)
+    return read_lcov(data, paths)
 
 
 def python_tools(tmp, paths):
