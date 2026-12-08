@@ -25,7 +25,7 @@ import PortfolioIO
     "payments-chart-loading", "payments-matrix-loading", "trades-loading", "currency-history-loading",
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark",
-    "booking-deposit-long-name", "booking-buy-long-owner", "booking-buy-long-security",
+    "booking-deposit-long-name", "booking-deposit-long-name-dark", "booking-buy-long-owner", "booking-buy-long-security",
     "security-edit", "security-edit-manual-quotes", "security-new", "account-edit", "portfolio-edit",
     "account-detail-privacy", "account-booking-new", "portfolio-booking-new", "ledger-portfolio-new",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
@@ -148,7 +148,7 @@ import PortfolioIO
       case "account-detail-privacy": model.hidden = true; route = .account(account.id)
       case "account-booking-new": route = .newLedgerBooking(.account(account.id))
       case "portfolio-booking-new": route = .newLedgerBooking(.portfolio(portfolio.id))
-      case "booking-deposit-long-name":
+      case "booking-deposit-long-name", "booking-deposit-long-name-dark":
         _ = model.session.updateDocument("Prepare long booking owner") { document in
           document.accounts[0].name = "Synthetic reserve account for long-name testing"
         }

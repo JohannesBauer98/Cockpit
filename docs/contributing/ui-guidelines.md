@@ -347,8 +347,10 @@ card with compact rows.
 Use `PhoneSelectionMenu` for long selections such as a benchmark security:
 let the selected name wrap at large text sizes and announce it as the
 control's accessibility value. Set `showsTitle` when the field name must
-remain visible in a compact form row. Use the brighter phone accent on dark
-surfaces for selected navigation and icon labels.
+remain visible in a compact booking row. Align the selected name and chevron
+at the trailing edge in the adaptive phone accent. Fade only the end of a
+name that exceeds the available width. Keep its menu and accessibility value complete.
+Use the brighter phone accent on dark surfaces for selected navigation and icon labels.
 Use `PhoneScopeMenu` for grouped journal and reporting scopes. Keep the
 account, portfolio and group choices in the same order and mark the current
 choice with a check.

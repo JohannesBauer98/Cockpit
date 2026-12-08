@@ -218,7 +218,7 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  func testBookingSelectionsWrapLongNamesAtAccessibilityTextSize() {
+  func testBookingSelectionsKeepLongNamesInOneRowAtAccessibilityTextSize() {
     continueAfterFailure = false
     let app = XCUIApplication()
 
@@ -233,7 +233,7 @@ final class CockpitPhoneUITests: XCTestCase {
       let element = app.buttons[identifier].firstMatch
       XCTAssertTrue(element.waitForExistence(timeout: 15), app.debugDescription)
       XCTAssertTrue(element.label.contains(title), accessibilityText(element))
-      XCTAssertTrue(accessibilityText(element).contains(value), accessibilityText(element))
+      XCTAssertEqual(element.value as? String, value, accessibilityText(element))
       XCTAssertGreaterThanOrEqual(element.frame.minX, app.frame.minX - 1)
       XCTAssertLessThanOrEqual(element.frame.maxX, app.frame.maxX + 1)
       return element
@@ -269,6 +269,8 @@ final class CockpitPhoneUITests: XCTestCase {
     precedes(buyOwner, buyDate, "The long Buy owner must not overlap the date row.")
     precedes(buyDate, emptySecurity, "The date and security rows must stay separate.")
     precedes(emptySecurity, referenceAccount, "The empty security and reference account rows must stay separate.")
+    let emptySecurityHeight = emptySecurity.frame.height
+    let emptyReferenceHeight = referenceAccount.frame.height
     attach("Buy with a long portfolio and empty selections at Accessibility Medium")
 
     launch("booking-buy-long-security")
@@ -277,7 +279,17 @@ final class CockpitPhoneUITests: XCTestCase {
     let longReference = selection("phone.booking.reference-account", title: "Reference Account",
       value: "Synthetic settlement account for long-name testing")
     precedes(longSecurity, longReference, "Long Buy selections must remain in distinct rows.")
+    XCTAssertEqual(longSecurity.frame.height, emptySecurityHeight, accuracy: 1)
+    XCTAssertEqual(longReference.frame.height, emptyReferenceHeight, accuracy: 1)
     attach("Buy with long security and reference account at Accessibility Medium")
+
+    tap(longSecurity, in: app)
+    tap(app.buttons["None"].firstMatch, in: app)
+    XCTAssertEqual(longSecurity.value as? String, "None")
+    tap(longSecurity, in: app)
+    let fund = "Synthetic global equity fund for long-name testing"
+    tap(app.buttons[fund].firstMatch, in: app)
+    XCTAssertEqual(longSecurity.value as? String, fund)
   }
 
   @MainActor

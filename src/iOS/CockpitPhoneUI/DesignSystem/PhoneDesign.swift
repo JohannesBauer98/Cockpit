@@ -279,6 +279,7 @@ struct PhoneBulkSelectionBar<Actions: View>: View {
 }
 
 struct PhoneSelectionMenu<Options: View>: View {
+  @Environment(\.colorScheme) private var scheme
   let title: String
   let selection: String
   var showsTitle = false
@@ -286,23 +287,45 @@ struct PhoneSelectionMenu<Options: View>: View {
 
   var body: some View {
     Menu(content: options) {
-      VStack(alignment: .leading, spacing: showsTitle ? 4 : 0) {
+      HStack(spacing: showsTitle ? 8 : 12) {
         if showsTitle {
-          Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-        }
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          Text(title).foregroundStyle(.primary)
+            .lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
+          bookingSelection
+            .frame(minWidth: 24, maxWidth: .infinity, alignment: .trailing)
+        } else {
           Text(selection).fixedSize(horizontal: false, vertical: true)
           Spacer(minLength: 0)
-          Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
-            .accessibilityHidden(true)
         }
+        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+          .fixedSize().accessibilityHidden(true)
       }
-      .padding(.vertical, showsTitle ? 6 : 0)
       .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
       .contentShape(Rectangle())
     }
+    .tint(PhoneTheme.accent(scheme))
     .accessibilityLabel(title)
     .accessibilityValue(selection)
+  }
+
+  private var bookingSelection: some View {
+    ViewThatFits(in: .horizontal) {
+      Text(selection).fixedSize(horizontal: true, vertical: false)
+      Text(selection).lineLimit(1).hidden()
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .leading) {
+          Text(selection).fixedSize(horizontal: true, vertical: false)
+        }
+        .clipped()
+        .mask {
+          HStack(spacing: 0) {
+            Color.white
+            LinearGradient(colors: [.white, .clear], startPoint: .leading, endPoint: .trailing)
+              .frame(width: 16)
+          }
+        }
+    }
+    .foregroundStyle(PhoneTheme.accent(scheme))
   }
 }
 
