@@ -464,10 +464,20 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   private var headerTitle: some View {
-    let isOverview = renderedRoute == .home || renderedRoute == .section(.overview)
-    return Text(pageTitle).font(isOverview ? .largeTitle.bold() : .title2.bold())
+    Text(pageTitle).font(usesLargeTabTitle ? .largeTitle.bold() : .title2.bold())
       .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("phone.page.title")
+  }
+
+  private var usesLargeTabTitle: Bool {
+    switch renderedRoute {
+    case .home, .section(.overview):
+      return true
+    case .section(.performance):
+      return path.count == 1
+    default:
+      return false
+    }
   }
 
   private var privacyButton: some View {
