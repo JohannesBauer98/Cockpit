@@ -1,7 +1,8 @@
 # Cockpit software factory
 
 [Cockpit development](../../.github/workflows/cockpit-mac.yml) handles an issue and
-its PR. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
+its PR review. [Cockpit PR issue status](../../.github/workflows/cockpit-pr-status.yml)
+updates linked issues when a PR opens, changes or merges. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
 after a maintainer merges the change and pushes a version tag.
 
 ```mermaid
@@ -16,7 +17,7 @@ flowchart TD
     Local --> LocalPR["Open draft PR and request review of its head SHA"]
     Draft --> InReview["status:in-review"]
     LocalPR --> InReview
-    InReview --> Checks["Run the full suites for platforms affected by the PR diff"]
+    InReview --> Checks["Select macOS, iPhone and hosted tooling checks from the PR diff"]
     Checks --> Review["Publish before/after evidence, independent review and commit status"]
     Review -->|"Failed check in a factory draft"| Retry["One correction and recheck in the same draft"]
     Review -->|"Missing result in a factory draft"| Retry
@@ -71,12 +72,21 @@ Actions with the PR number and reviewed SHA. The dispatch also accepts explicit
 space-separated `macos_scenes` and `iphone_scenes`, including `before=after`
 mappings. Use an open same-repository PR targeting `main`.
 
-The workflow uses the affected-checks planner on the diff from the PR's
-merge base to its head. iPhone-only and macOS-only changes run their own full
-suite. Shared code and changes touching both platforms run both. The macOS job
-runs tooling tests, the app build, native and view checks, and SwiftPM XCTest.
-The iPhone job runs the full simulator UI suite and an unsigned device build. Each selected platform
-captures the approved scenes at the merge base and PR head with the same
+Review selects suites from the diff between the merge base and the requested
+PR head. Moving a file counts both its old and new paths.
+
+| Changed inputs | Checks |
+| --- | --- |
+| macOS sources, resources, native checks, SwiftPM tests or reference cases | macOS build, native and view checks, then SwiftPM tests |
+| iOS sources, Xcode project, resources or UI tests | Full iPhone simulator UI suite, then an unsigned device build |
+| Shared sources, package manifest or resources bundled by both apps | Both Apple suites |
+| Tools, Python tooling tests or workflow definitions | Python tooling tests on hosted Linux. Platform build and test scripts also select the app they exercise. |
+| Documentation or website alone | Hosted review only |
+
+To preview the selection from a PR checkout, run
+`python3 tools/affected-checks.py --candidate --base origin/main`. This prints
+the suite names. Each selected Apple suite captures the approved scenes at
+the merge base and PR head with the same
 synthetic fixture and language. Images use immutable links on the existing
 `cockpit-review-evidence` branch. One runner can process both jobs in sequence.
 

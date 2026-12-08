@@ -2,6 +2,7 @@
 import argparse
 from fnmatch import fnmatchcase
 import json
+import os
 import re
 import subprocess
 
@@ -18,19 +19,36 @@ PHONE_TOOLS = (
     f'{TOOLING}/iphone/**',
 )
 SHARED_ENTRY_TOOLS = ('tools/__init__.py', 'tools/_entry.py', f'{TOOLING}/__init__.py')
+MAC_SUITE_INPUTS = (
+    'src/macOS/**', 'tests/macOS/**', 'tests/Checks/**', 'tests/Unit/**',
+    'tests/Support/ReferenceCases/**', 'tests/Support/BuildProducts/**', *MAC_BUILD_TOOLS,
+    'tools/capture-screenshots.py', f'{TOOLING}/macos/capture.py',
+    'tools/verify-mac.py', f'{TOOLING}/verification/macos.py', f'{TOOLING}/verification/mac_checks.py',
+)
 PLATFORM_PATHS = {
     'macos': (
-        'src/macOS/**', 'tests/macOS/**', 'tests/Checks/**', 'tests/Unit/**',
-        'tests/Support/ReferenceCases/**', *MAC_BUILD_TOOLS, *MAC_DMG_TOOLS,
-        'tools/check-native.py', f'{TOOLING}/verification/native.py',
-        'tools/capture-screenshots.py', f'{TOOLING}/macos/capture.py',
-        'tools/verify-mac.py', f'{TOOLING}/verification/macos.py',
-        'tools/native_checks.py', f'{TOOLING}/verification/mac_checks.py',
-        'tools/test_native_builds.py', 'tests/Tooling/test_native_builds.py', 'tests/Support/BuildProducts/**',
+        *MAC_SUITE_INPUTS, *MAC_DMG_TOOLS, 'tools/check-native.py', f'{TOOLING}/verification/native.py',
+        'tools/native_checks.py', 'tools/test_native_builds.py', 'tests/Tooling/test_native_builds.py',
     ),
-    'iphone': (
-        'src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS,
+    'iphone': ('src/iOS/**', 'tests/iOS/**', *PHONE_TOOLS),
+}
+# Candidate reviews run full suites only for paths owned by that suite.
+# The Xcode project bundles the two reference files and the license notices.
+SHARED_CANDIDATE_INPUTS = (
+    'Package.swift', 'src/Shared/**', 'LICENSE', 'NOTICE', 'src/reference/fixtures/synthetic.xml',
+    'src/reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt',
+    *SHARED_ENTRY_TOOLS, f'{TOOLING}/toolchain.py',
+)
+CANDIDATE_SUITES = {
+    'macos': (
+        *SHARED_CANDIDATE_INPUTS, *MAC_SUITE_INPUTS, 'src/reference/cases/**', 'src/reference/fixtures/**',
+        'ThirdParty/**',
+        'tools/check-app-boundaries.py', f'{TOOLING}/verification/app_boundaries.py',
+        'tools/generate-*.py', f'{TOOLING}/generation/**', f'{TOOLING}/reference/catalog.py',
+        'tools/oracle/upstream.py', 'tools/oracle/upstream.json',
     ),
+    'iphone': (*SHARED_CANDIDATE_INPUTS, *PLATFORM_PATHS['iphone']),
+    'tooling': ('tools/**', 'tests/Tooling/**', '.github/workflows/**'),
 }
 PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
 # PortfolioChecks has no dependencies on the app targets. UI-only edits still
@@ -209,6 +227,14 @@ def matches(path, patterns):
     return any(fnmatchcase(path, pattern) for pattern in patterns)
 
 
+def candidate_suites(paths):
+    # Reference manifests checksum every case file, including its notices.
+    inputs = [path for path in paths if not path.endswith('.md') or '/Resources/' in path
+              or path.startswith(('src/reference/cases/', 'ThirdParty/'))]
+    return [suite for suite, patterns in CANDIDATE_SUITES.items()
+            if any(matches(path, patterns) for path in inputs)]
+
+
 def plan(paths, *, full=False, package=False, platform='both', changed_tests=None):
     if full or package:
         iphone = platform != 'macos'
@@ -255,7 +281,7 @@ def changed_phone_methods(before, after):
     return selected
 
 
-def changed_paths(base):
+def changed_paths(base, *, cwd=ROOT):
     commands = [['git', 'diff', '--no-renames', '--name-only', '-z']]
     if base:
         commands[0].append(f'{base}...HEAD')
@@ -265,7 +291,7 @@ def changed_paths(base):
             ['git', 'ls-files', '--others', '--exclude-standard', '-z'],
         ]
     return {path for command in commands
-            for path in subprocess.check_output(command, cwd=ROOT).decode().split('\0') if path}
+            for path in os.fsdecode(subprocess.check_output(command, cwd=cwd)).split('\0') if path}
 
 
 def suite_at(revision):
@@ -277,6 +303,7 @@ def suite_at(revision):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--candidate', action='store_true', help='List full PR review suites for the current checkout')
     parser.add_argument('--base', help='Compare committed changes with this base')
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--package', action='store_true', help='Require checks and a release disk image')
@@ -287,6 +314,11 @@ def main():
         parser.error('Use --platform with --full; --package requires macOS.')
     if args.base and args.paths:
         parser.error('Choose either --base or explicit paths.')
+    if args.candidate:
+        if args.full or args.package or args.platform != 'both':
+            parser.error('--candidate selects suites from changed paths.')
+        print(json.dumps(candidate_suites(args.paths or changed_paths(args.base, cwd=None))))
+        return
     paths = args.paths or ([] if args.full or args.package else changed_paths(args.base))
     changed_tests = None
     if PHONE_SUITE in paths and not args.paths:

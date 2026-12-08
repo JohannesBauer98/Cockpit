@@ -37,59 +37,48 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     outputs:
       review: ${{ steps.scope.outputs.review }}
-      platforms: ${{ steps.scope.outputs.platforms }}
+      suites: ${{ steps.scope.outputs.suites }}
     steps:
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Select affected platforms from the PR diff
+      - name: Plan checks for the PR diff and mark the candidate in review
         id: scope
         run: python3 tools/factory.py prepare-candidate .
-      - name: Mark linked issues as in review
-        run: python3 tools/factory.py mark-review .
-      - name: Mark the candidate as under review
-        env:
-          REVIEW_STATE: pending
-        run: python3 tools/factory.py status .
 
   verify:
     needs: candidate
-    if: needs.candidate.outputs.platforms != '[]'
+    if: needs.candidate.outputs.suites != '[]'
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(needs.candidate.outputs.platforms) }}
+        suite: ${{ fromJSON(needs.candidate.outputs.suites) }}
     continue-on-error: true
     runs-on: >-
-      ${{ (matrix.platform == 'iphone' && vars.COCKPIT_FACTORY_IOS_RUNNER)
+      ${{ (matrix.suite == 'tooling' && 'ubuntu-latest')
+      || (matrix.suite == 'iphone' && vars.COCKPIT_FACTORY_IOS_RUNNER)
       || vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
     timeout-minutes: 180
     permissions:
       contents: read
     env:
       FACTORY_PLAN: ${{ needs.candidate.outputs.review }}
-      PLATFORM: ${{ matrix.platform }}
+      SUITE: ${{ matrix.suite }}
       FACTORY_ROUND: ${{ inputs.round }}
       COCKPIT_EXAMPLE_XML: src/reference/fixtures/synthetic.xml
     steps:
       - *checkout
-      - name: Run platform suite and compare requested scenes
-        run: python3 tools/factory.py verify "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$FACTORY_ROUND-$PLATFORM"
+      - name: Run selected checks and compare requested scenes
+        run: python3 tools/factory.py verify "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$FACTORY_ROUND-$SUITE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: "!cancelled()"
         with:
-          name: checks-${{ inputs.round }}-${{ matrix.platform }}
-          path: ${{ runner.temp }}/checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.round }}-${{ matrix.platform }}/
+          name: checks-${{ inputs.round }}-${{ matrix.suite }}
+          path: ${{ runner.temp }}/checks-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.round }}-${{ matrix.suite }}/
           overwrite: true
           if-no-files-found: error
           retention-days: 7
-      - name: Require each reported check to pass
-        run: |
-          python3 - "$RUNNER_TEMP/checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$FACTORY_ROUND-$PLATFORM/$PLATFORM-manifest.json" <<'PYTHON'
-          import json, sys
-          with open(sys.argv[1]) as report:
-              sys.exit(0 if all(json.load(report)["outcomes"].values()) else 1)
-          PYTHON
 
   review:
     needs: [candidate, verify]
@@ -116,7 +105,7 @@ jobs:
         continue-on-error: true
         run: npm install --global @openai/codex@0.166.0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: needs.candidate.result == 'success' && needs.candidate.outputs.platforms != '[]'
+        if: needs.candidate.result == 'success' && needs.candidate.outputs.suites != '[]'
         continue-on-error: true
         with:
           pattern: checks-${{ inputs.round }}-*
