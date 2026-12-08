@@ -3,7 +3,7 @@ on:
   pull_request_target:
     types: [opened, reopened, synchronize]
   workflow_run:
-    workflows: [PR line coverage]
+    workflows: [Line coverage]
     types: [completed]
 
 permissions: {}

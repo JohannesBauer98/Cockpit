@@ -1,92 +1,91 @@
-name: PR line coverage
+name: Line coverage
+run-name: >-
+  ${{ github.event_name == 'push' && format('Overall coverage · {0}', github.ref_name) || format('Changed-line coverage · PR #{0}', github.event.number) }}
 on:
   pull_request:
     types: [opened, reopened, synchronize]
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
 
 concurrency:
-  group: line-coverage-${{ github.event.pull_request.number }}
+  group: line-coverage-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  revisions:
+  plan:
+    if: github.event_name == 'pull_request' || (github.event.created && !github.event.deleted)
     runs-on: ubuntu-latest
     outputs:
-      base: ${{ steps.merge.outputs.base }}
+      suites: ${{ steps.plan.outputs.suites }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - id: merge
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          merge_base=$(git merge-base HEAD "$BASE")
-          echo "base=$merge_base" >> "$GITHUB_OUTPUT"
+      - id: plan
+        run: python3 .github/line-coverage/summarize.py plan "$RUNNER_TEMP/coverage"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage-plan
+          path: ${{ runner.temp }}/coverage/plan.json
+          retention-days: 7
 
   measure:
-    needs: revisions
+    needs: plan
+    if: needs.plan.outputs.suites != '[]'
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        side: [base, head]
-        suite: [macos, iphone, python, website]
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
     runs-on: ${{ (matrix.suite == 'iphone' || matrix.suite == 'macos') && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: harness
-          sparse-checkout: .github/line-coverage
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          ref: ${{ matrix.side == 'base' && needs.revisions.outputs.base || github.event.pull_request.head.sha }}
-          path: source
-          persist-credentials: false
+          name: coverage-plan
+          path: ${{ runner.temp }}/plan
       - if: matrix.suite == 'python'
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install 'coverage==7.10.7'
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Measure executable lines
-        working-directory: source
         env:
           SUITE: ${{ matrix.suite }}
-        run: python3 ../harness/.github/line-coverage/collect.py "$SUITE" "$RUNNER_TEMP/coverage"
+        run: python3 .github/line-coverage/collect.py "$SUITE" "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/plan/plan.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ matrix.side }}-${{ matrix.suite }}
+          name: ${{ matrix.suite }}
           path: ${{ runner.temp }}/coverage/lines.json
           if-no-files-found: error
           retention-days: 7
 
   report:
-    needs: [revisions, measure]
-    if: ${{ !cancelled() && needs.revisions.result == 'success' }}
+    needs: [plan, measure]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout: .github/line-coverage
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           path: ${{ runner.temp }}/coverage
-      - env:
-          BASE: ${{ needs.revisions.outputs.base }}
-          HEAD_REVISION: ${{ github.event.pull_request.head.sha }}
-        run: python3 .github/line-coverage/summarize.py "$BASE" "$HEAD_REVISION" "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/report.json"
+      - run: python3 .github/line-coverage/summarize.py report "$RUNNER_TEMP/coverage"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: coverage-report
-          path: ${{ runner.temp }}/report.json
+          name: ${{ github.event_name == 'push' && 'release-coverage-report' || 'coverage-report' }}
+          path: ${{ runner.temp }}/coverage/report.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: ${{ github.event_name == 'push' && 90 || 7 }}

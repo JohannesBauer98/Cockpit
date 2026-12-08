@@ -26,14 +26,14 @@ class CoverageReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for suite, lines in [('iphone', {'1': False, '2': True}), ('macos', {'1': True, '3': False})]:
-                artifact = root / f'head-{suite}'
+                artifact = root / suite
                 artifact.mkdir()
                 (artifact / 'lines.json').write_text(json.dumps({
                     'revision': 'head', 'files': {'src/Shared/Value.swift': lines}}))
-            merged, missing = summary.measure(root, 'head', 'head')
+            merged, missing = summary.measure(root, summary.SUITES, 'head')
             self.assertEqual(summary.totals(merged), {'Swift app': [2, 3]})
             self.assertEqual(missing, ['python', 'website'])
-            self.assertEqual(summary.measure(root, 'head', 'older')[0], {})
+            self.assertEqual(summary.measure(root, summary.SUITES, 'older')[0], {})
 
     def test_renamed_file_only_counts_added_executable_lines(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -55,21 +55,52 @@ class CoverageReportTests(unittest.TestCase):
                 source.write('// new comment\nlet fourth = 4\n')
             head = commit()
             with patch.object(summary, 'git', git):
-                new, old = next(summary.changes(base, head))
-                result = summary.changed_lines(base, head, new, old, {1: True, 2: True, 3: True, 5: False})
-            self.assertEqual(old, 'src/Shared/Old name.swift')
+                scope = summary.diff_scope(base, head)
+                self.assertEqual(set(scope), {'src/Shared/New name.swift'})
+                result = summary.changed_lines({1: True, 2: True, 3: True, 5: False}, scope.popitem()[1])
             self.assertEqual(result, {5: False})
 
     def test_incomplete_measurement_suppresses_percentages_and_empty_diff_is_na(self):
-        report = dict(base='a'*40, head='b'*40, missing_base=[], missing_head=['iphone'],
-                      base_counts={'Swift app': [8, 10]}, head_counts={'Swift app': [9, 10]}, changes=[])
+        report = dict(base='a'*40, head='b'*40, missing_head=['iphone'], changes=[])
         def render():
             return publisher.render(report, 'owner/project', 'https://example.com/run')
         self.assertIn('PR results missing: iphone', render())
-        self.assertNotIn('90.0%', render())
+        self.assertNotIn('%', render())
         report['missing_head'] = []
         self.assertIn('no changed executable lines in scope', render())
-        self.assertIn('+10.0 pp', render())
+        self.assertNotIn('Overall', render())
         report['changes'] = [{'file': 'tools/report sample.py', 'counts': [1, 3], 'uncovered': [7, 8]}]
         self.assertIn('33.3% · 1 of 3', render())
         self.assertIn('report%20sample.py#L7-L8', render())
+
+    def test_pull_request_plans_only_measure_changed_production_sources(self):
+        event = {'number': 218, 'pull_request': {'base': {'sha': 'base'}}}
+        for paths, expected in [
+            ({}, []),
+            ({'src/iOS/View.swift': [(1, 2)]}, ['iphone']),
+            ({'src/macOS/View.swift': None}, ['macos']),
+            ({'src/Shared/Value.swift': None}, ['iphone', 'macos']),
+            ({'tools/build.py': None, 'src/website/out/main.js': None}, ['python', 'website']),
+        ]:
+            with self.subTest(paths=paths), patch.object(summary, 'git', return_value='sha'), \
+                    patch.object(summary, 'diff_scope', return_value=paths):
+                self.assertEqual(summary.plan(event)['suites'], expected)
+
+    def test_release_measures_all_suites_once_and_withholds_partial_total(self):
+        with patch.object(summary, 'git', return_value='sha'), \
+                patch.dict('os.environ', GITHUB_REF_NAME='v1.2.3'):
+            plan = summary.plan({'ref': 'refs/tags/v1.2.3'})
+        self.assertEqual(plan, {'tag': 'v1.2.3', 'head': 'sha', 'suites': list(summary.SUITES)})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for suite in plan['suites']:
+                (root / suite).mkdir()
+                (root / suite / 'lines.json').write_text(json.dumps({
+                    'revision': 'sha', 'files': {'src/Shared/Value.swift': {'1': True, '2': False}}}))
+            report = summary.report_for(plan, root)
+            self.assertIn('Overall line coverage: 50.0%', summary.release_summary(report))
+            self.assertNotIn('changes', report)
+            (root / 'iphone/lines.json').unlink()
+            incomplete = summary.release_summary(summary.report_for(plan, root))
+            self.assertIn('Incomplete', incomplete)
+            self.assertNotIn('%', incomplete)

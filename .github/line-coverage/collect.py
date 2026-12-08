@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from summarize import area, changed_lines, suites_for
+
 ROOT = Path.cwd().resolve()
 sys.path.insert(0, str(ROOT))
 
@@ -111,24 +113,27 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('suite', choices=COLLECTORS)
     parser.add_argument('directory', type=Path)
+    parser.add_argument('plan', type=Path)
     args = parser.parse_args()
     tmp = args.directory.resolve()
     tmp.mkdir(parents=True, exist_ok=True)
-    paths = tracked()
-    if args.suite == 'python':
-        paths = {p for p in paths if p.startswith('tools/') and p.endswith('.py')}
-    elif args.suite == 'website':
-        paths = {p for p in paths if p.startswith('src/website/out/') and p.endswith('.js')}
-    else:
-        paths = {p for p in paths if p.startswith(('src/Shared/', 'src/macOS/', 'src/iOS/'))
-                 and p.endswith('.swift') and not p.startswith('src/iOS/PreviewHost/')}
+    plan = json.loads(args.plan.read_text())
+    revision = output('git', 'rev-parse', 'HEAD')
+    if revision != plan['head'] or args.suite not in plan['suites']:
+        raise ValueError('Coverage plan does not match this revision or suite')
+    diff = plan.get('paths')
+    candidates = tracked() if diff is None else diff.keys()
+    paths = {p for p in candidates if area(p) and args.suite in suites_for(p)}
     files = COLLECTORS[args.suite](tmp, paths)
-    expected_root = {'macos': 'src/macOS/', 'iphone': 'src/iOS/', 'python': 'tools/', 'website': 'src/website/'}
-    if not any(lines for p, lines in files.items() if p.startswith(expected_root[args.suite])):
-        raise ValueError(f'No executable lines found for {args.suite}')
+    if diff is None:
+        expected_root = {'macos': 'src/macOS/', 'iphone': 'src/iOS/', 'python': 'tools/', 'website': 'src/website/'}
+        if not any(lines for p, lines in files.items() if p.startswith(expected_root[args.suite])):
+            raise ValueError(f'No executable lines found for {args.suite}')
     if args.suite in ('python', 'website') and paths - files.keys():
         raise ValueError(f'Missing instrumented files: {sorted(paths - files.keys())}')
-    result = {'revision': output('git', 'rev-parse', 'HEAD'), 'files': files}
+    if diff is not None:
+        files = {path: changed_lines(lines, diff[path]) for path, lines in files.items()}
+    result = {'revision': revision, 'files': files}
     (tmp / 'lines.json').write_text(json.dumps(result, separators=(',', ':')))
 
 

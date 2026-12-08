@@ -9,7 +9,6 @@ import tempfile
 from urllib.parse import quote, urlencode
 
 MARKER = '<!-- cockpit-pr-line-coverage -->'
-AREAS = ['Swift app', 'Python tools', 'Website JavaScript']
 SUITES = {'macos', 'iphone', 'python', 'website'}
 
 
@@ -48,34 +47,18 @@ def ranges(numbers):
 
 
 def render(report, repo, url):
-    old, new = (report[key] for key in ('base_counts', 'head_counts'))
-    base_missing, head_missing = (set(report[key]) for key in ('missing_base', 'missing_head'))
-    if (base_missing | head_missing) - SUITES or (set(old) | set(new)) - set(AREAS):
-        raise ValueError('Unknown coverage area')
-    base = combine(old.values())
-    head = combine(new.values())
+    missing = set(report['missing_head'])
+    if missing - SUITES:
+        raise ValueError('Unknown coverage suite')
     rows = report['changes']
     changed = combine(r['counts'] for r in rows)
-    delta = '—'
-    if not (base_missing or head_missing) and base[1] and head[1]:
-        delta = f'{100 * (head[0]/head[1] - base[0]/base[1]):+.1f} pp'
-    message = ['### Test coverage', '']
-    for side, missing in [('PR', head_missing), ('Base', base_missing)]:
-        if missing:
-            message += [f'**Incomplete · {side} results missing: {", ".join(sorted(missing))}**', '']
-    changed_metric = (f'{percent(changed)} · {changed[0]:,} of {changed[1]:,}' if changed[1]
-                      else 'N/A · no changed executable lines in scope')
-    message += ['| Metric | This PR | Base | Change |', '|---|---:|---:|---:|',
-                f'| Overall line coverage | {"Incomplete" if head_missing else percent(head)} | '
-                f'{"Incomplete" if base_missing else percent(base)} | {delta} |',
-                f'| Changed lines covered | {"Incomplete" if head_missing else changed_metric} | — | — |']
-    if not head_missing:
-        message += ['', '<details><summary>Coverage by area</summary>', '',
-                    '| Area | Covered executable lines |', '|---|---:|']
-        for name in AREAS:
-            h, t = count(new.get(name, [0, 0]))
-            message.append(f'| {name} | {h:,} / {t:,} ({percent((h, t))}) |')
-        message += ['', '</details>']
+    message = ['### Changed-line test coverage', '']
+    if missing:
+        message.append(f'**Incomplete** · PR results missing: {", ".join(sorted(missing))}')
+    else:
+        metric = (f'{percent(changed)} · {changed[0]:,} of {changed[1]:,} changed executable lines covered'
+                  if changed[1] else 'N/A · no changed executable lines in scope')
+        message.append(f'**{metric}**')
         misses = [r for r in rows if r['uncovered']]
         if misses:
             message += ['', f'**{changed[1] - changed[0]:,} changed executable lines were not exercised.**',
@@ -98,7 +81,7 @@ def render(report, repo, url):
         if misses:
             message += ['', 'Showing up to 20 files and six line ranges per file. All lines are in the report artifact.']
     message += ['', f'Measured at `{report["head"][:12]}` · merge base `{report["base"][:12]}` · '
-                f'[Run and full report]({url})']
+                f'[Run and changed-line report]({url})']
     return '\n'.join(message)
 
 
@@ -142,9 +125,9 @@ def main():
         attempt = run['run_attempt'] if run else 0
         status = f'<!-- coverage-run={run_id}/{attempt} -->'
         url = f'https://github.com/{repo}/actions/runs/{run_id}'
-        message = f'### Test coverage\n\nAwaiting measurements for `{sha[:12]}`.'
+        message = f'### Changed-line test coverage\n\nAwaiting measurements for `{sha[:12]}`.'
         if run:
-            message = f'### Test coverage\n\n**Incomplete** · No complete report for `{sha[:12]}`. [Coverage run]({url})'
+            message = f'### Changed-line test coverage\n\n**Incomplete** · No complete report for `{sha[:12]}`. [Coverage run]({url})'
             if report:
                 if report.get('pr') != number or report.get('head') != sha:
                     continue
