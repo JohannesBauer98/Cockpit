@@ -296,11 +296,16 @@ def specification_scenes(content):
     return result
 
 
-def review_target(number, head):
+def review_pr(number):
     pr = api(f"pulls/{number}")
     if (pr["state"] != "open" or pr["base"]["ref"] != "main"
             or any((pr[side]["repo"] or {}).get("full_name") != REPOSITORY for side in ("base", "head"))):
         raise ValueError("Choose an open PR from a Cockpit branch targeting main.")
+    return pr
+
+
+def review_target(number, head):
+    pr = review_pr(number)
     if not SHA.fullmatch(head) or pr["head"]["sha"] != head:
         raise ValueError("The authorized SHA must match the current PR head.")
     return pr
@@ -309,8 +314,8 @@ def review_target(number, head):
 def request(event_name, event):
     if event_name == "workflow_dispatch":
         inputs = event["inputs"]
-        operation = "review" if inputs["operation"] == "verify" else inputs["operation"]
-        return operation, inputs.get("number", ""), inputs.get("approval", ""), inputs.get("reviewed_head", "")
+        # Only the issue workflow has an operation selector.
+        return inputs.get("operation", "review"), inputs.get("number", ""), inputs.get("approval", ""), ""
     number = str(event["issue"]["number"])
     if event_name == "issues":
         label = event.get("label", {}).get("name")
@@ -323,8 +328,8 @@ def request(event_name, event):
         return "skip", number, "", ""
     command = event["comment"]["body"].strip().split()
     if "pull_request" in event["issue"]:
-        if len(command) == 2 and command[0] == "/cockpit-review":
-            return "review", number, "", command[1]
+        if command[:1] == ["/cockpit-review"] and len(command) <= 2:
+            return "review", number, "", command[1] if len(command) == 2 else ""
     elif command[:1] == ["/define"]:
         return "define", number, "", ""
     elif command[:1] == ["/run"] and len(command) <= 2:
@@ -333,7 +338,7 @@ def request(event_name, event):
         if command and issue_labels(event["issue"]) & {TO_REFINE, NEEDS_APPROVAL}:
             return "define", number, "", ""
         return "skip", number, "", ""
-    raise ValueError("Use /define or /run APPROVAL on the issue, or /cockpit-review HEAD_SHA on the PR.")
+    raise ValueError("Use /define or /run APPROVAL on the issue, or /cockpit-review on the PR.")
 
 
 def require_runner():
@@ -373,9 +378,9 @@ def plan(source):
                              latest_only=True)
         selection = implementation_plan(source, selection, spec)
     elif operation == "review":
-        pr = review_target(number, head)
+        pr = review_target(number, head) if head else review_pr(number)
         inputs = event.get("inputs", {})
-        selection.update(head=head, base=pr["base"]["sha"], scenes={
+        selection.update(head=pr["head"]["sha"], base=pr["base"]["sha"], scenes={
             platform: scene_pairs(inputs.get(f"{platform}_scenes", "")) for platform in PLATFORMS})
         link = re.search(r"^<!-- cockpit-issue (\d+) ([0-9a-f]{20}) -->$", pr["body"] or "", re.MULTILINE)
         if link:

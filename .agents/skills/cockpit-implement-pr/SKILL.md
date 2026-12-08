@@ -21,7 +21,8 @@ the supplied failure details. Leave publication and verification to the workflow
 For the `run:local` route, confirm `status:ready` and the selected definition.
 Add `<!-- cockpit-issue NUMBER FINGERPRINT -->` and `Closes #NUMBER` to the PR
 body to reuse the approved comparison plan. The owner starts the same full
-review by commenting `/cockpit-review FULL_HEAD_SHA`.
+review by entering the PR number in **Cockpit PR review** or commenting
+`/cockpit-review` on the PR.
 
 Use [the PR template](../../../.github/PULL_REQUEST_TEMPLATE.md). For UI
 changes, capture the same user scenario with synthetic data at the base and head

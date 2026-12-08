@@ -38,3 +38,35 @@ python3 tools/dev.py verify
 Use [the folder map](docs/contributing/architecture.md#source-layout) to choose `src/Shared`, `src/macOS`, or `src/iOS`; put verification code under `tests/`. Keep the dependency direction in [Package.swift](Package.swift). Shared types and calculations belong in PortfolioCore. Import, storage, and provider targets depend on it independently. App and check targets compose those modules.
 
 Place new Swift files in the feature or adapter directory that owns the behavior. SwiftPM discovers sources recursively. Feature directories and scoped AGENTS.md/README.md files are discovered automatically. Update the manifest for other new targets or resources; feature targets must never depend on peers. Preserve macOS 14 and iOS 17 deployment targets. When platform verification is requested, include both platforms for shared targets unless the user narrows the scope; keep AppKit and UIKit at their platform edges. Keep the Xcode application iPhone-only.
+
+## Chat titles for coding tasks
+
+Write coding chat titles in English, even when the conversation is in another
+language. Use the same format in local and cloud sessions:
+
+`Icon [Type] Topic – next step or outcome`
+
+Choose a type that reflects the original request, such as `[Bug]`, `[Feature]`,
+`[Refactor]`, `[Review]`, `[Analysis]`, `[Release]`, or `[Configuration]`.
+Name the affected feature or behavior. Keep the type and topic stable as the
+task moves through implementation, review, and delivery.
+
+Use the icon and the text after the dash to show the current state:
+
+- 🔄 Work is in progress. Name the current action.
+  `🔄 [Bug] PDF import – investigate duplicate transactions`
+- 👉 Johannes needs to act. Name the specific action or decision.
+  `👉 [Bug] PDF import – review PR #164`
+- ⏳ An external result or approval is pending. Name what is pending and
+  include the agreed follow-up date when applicable.
+  `⏳ [Bug] PDF import – awaiting CI results for PR #164`
+- ✅ The requested outcome is complete. State what was delivered.
+  `✅ [Bug] PDF import – fixed duplicate transactions`
+
+Set the title as soon as the topic is clear. Check it when resuming the chat,
+before asking Johannes a question, and before the final response. Update it
+whenever the status, next step, or outcome changes.
+
+Use `set_thread_title` when available. If the session has no tool for renaming
+the chat, include the proposed title on its own line in the handoff or final
+response, using the format `Chat title: <title>`.
