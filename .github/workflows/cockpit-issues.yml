@@ -5,7 +5,7 @@ on:
   repository_dispatch:
     types: [cockpit-repair]
   issues:
-    types: [labeled]
+    types: [opened, labeled]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -39,7 +39,8 @@ jobs:
     name: Select issue action
     if: >-
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'repository_dispatch' && github.actor_id == '365493251' &&
+      ((github.event_name == 'issues' && github.event.action == 'opened' && github.event.issue.state == 'open') ||
+       (github.event_name == 'repository_dispatch' && github.actor_id == '365493251' &&
         (github.triggering_actor == 'cockpit-factory-publisher[bot]' || github.triggering_actor == 'JohannesBauer98')) ||
        (github.event_name != 'repository_dispatch' &&
         github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&

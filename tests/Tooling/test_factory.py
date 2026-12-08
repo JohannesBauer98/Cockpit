@@ -103,6 +103,24 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                               "user": {"login": "github-actions[bot]", "type": "Bot"}})
         return "/run " + factory.digest(factory.definition_text(body))
 
+    def test_opening_an_issue_starts_refinement_once_and_waits_for_approval(self):
+        self.issue["labels"] = [{"name": "bug"}]
+        self.event.write_text(json.dumps({"action": "opened", "issue": self.issue}))
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="issues", FACTORY_RUNNER_ENABLED="false"), \
+                patch.object(factory, "api", side_effect=self.api):
+            factory.plan(self.repo)
+            selection = json.loads(self.output.read_text().splitlines()[0].removeprefix("plan="))
+            self.assertEqual(selection["operation"], "define")
+            factory.begin_refinement(selection)
+            self.assertEqual(factory.issue_labels(self.issue), {factory.TO_REFINE, "bug"})
+            result = self.directory("definition")
+            (result / "definition.md").write_text("<!-- cockpit-definition example -->\nShow quote age")
+            factory.finish_refinement(selection, result)
+            self.output.write_text("")
+            factory.begin_refinement(selection)
+            self.assertEqual(self.output.read_text(), "")
+            self.assertEqual(factory.issue_labels(self.issue), {factory.NEEDS_APPROVAL, "bug"})
+
     def test_labels_start_definition_and_allow_either_order_for_runner_approval(self):
         with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
             self.definition()
