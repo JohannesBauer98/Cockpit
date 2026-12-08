@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from tools import factory
 
@@ -318,6 +318,30 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "current PR head"):
                 factory.review_target(12, expected, previous_head="b" * 40)
             pause.assert_not_called()
+
+    def test_published_head_rejects_the_previous_sha_after_the_last_retry(self):
+        self.head = self.base
+        pr = self.api("pulls", "POST", {"head": "codex/factory/issue-7", "draft": True, "body": "Closes #7"})
+        with patch.object(factory, "api", return_value=pr) as read, patch.object(factory.time, "sleep") as pause:
+            with self.assertRaisesRegex(ValueError, "current PR head"):
+                factory.review_target(12, "a" * 40, previous_head=self.base)
+        self.assertEqual(pause.call_args_list, [call(delay) for delay in (1, 2, 4, 8, 15, 20)])
+        self.assertEqual(read.call_args_list, [call("pulls/12")] * 7)
+
+    def test_repair_failure_reports_on_the_original_commit_after_the_draft_advances(self):
+        self.head = "b" * 40
+        self.api("pulls", "POST", {"head": "codex/factory/issue-7", "draft": True, "body": "Closes #7"})
+        previous = {"number": 12, "head": self.base}
+        with patch.object(factory, "api", side_effect=self.api):
+            factory.report_incomplete(previous, repair=True)
+            with self.assertRaisesRegex(ValueError, "current PR head"):
+                factory.report_incomplete(previous)
+        self.assertEqual(len(self.reviews), 1)
+        review = self.reviews[0]
+        self.assertEqual((review["event"], review["commit_id"]), ("COMMENT", self.base))
+        self.assertIn("automatic correction", review["body"])
+        self.assertIn("/actions/runs/12345", review["body"])
+        self.assertEqual(self.statuses, [])
 
     def test_cli_receives_definition_as_stdin_in_isolated_read_only_session(self):
         executable = self.root / "codex"
