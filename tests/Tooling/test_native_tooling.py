@@ -400,10 +400,18 @@ class NativeToolingTests(unittest.TestCase):
             generator.generate()
             path = generator.ROOT / 'tests/Checks/IO/NewBankChecks.swift'
             path.write_text('struct NewBankSuite: CheckSuite {\n  static let name = "io.pdf.newbank"\n}\n')
+            adapter = path.parent / 'PDF/Adapters/NewBank/FixtureChecks.swift'
+            adapter.parent.mkdir(parents=True)
+            adapter.write_text('struct FixtureSuite: CheckSuite {\n  static let name = "io.pdf.fixture"\n}\n')
             with self.assertRaisesRegex(SystemExit, 'Stale registries'):
                 generator.generate(check=True)
             generator.generate()
-            self.assertIn('NewBankSuite.self', path.with_name('IOSuites.swift').read_text())
+            registry = path.with_name('IOSuites.swift').read_text()
+            serial, adapters = registry.split('static let pdfAdapters:')
+            self.assertIn('NewBankSuite.self', serial)
+            self.assertNotIn('FixtureSuite.self', serial)
+            self.assertIn('FixtureSuite.self', adapters)
+            self.assertNotIn('NewBankSuite.self', adapters)
             generator.generate(check=True)
 
     def test_pdf_registry_is_fresh(self):

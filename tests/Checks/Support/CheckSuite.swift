@@ -26,3 +26,21 @@ func checkSelection(_ value: String?, valid: Set<String>, label: String) throws 
   }
   return selected
 }
+
+/// Sum checks over independent inputs, bounding simultaneous fixture loads on large runners.
+func concurrentCheckCount<Input: Sendable>(
+  _ inputs: [Input], run: @escaping @Sendable (Input) async throws -> Int
+) async throws -> Int {
+  let workers = min(8, ProcessInfo.processInfo.activeProcessorCount, inputs.count)
+  return try await withThrowingTaskGroup(of: Int.self) { group in
+    var count = 0
+    for (index, input) in inputs.enumerated() {
+      if index >= workers, let subtotal = try await group.next() {
+        count += subtotal
+      }
+      group.addTask { try await run(input) }
+    }
+    for try await subtotal in group { count += subtotal }
+    return count
+  }
+}
