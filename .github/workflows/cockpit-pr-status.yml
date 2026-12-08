@@ -1,0 +1,33 @@
+name: Cockpit PR issue status
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, reopened, closed]
+
+permissions: {}
+
+concurrency:
+  group: cockpit-development-${{ github.event.pull_request.number }}
+  queue: max
+
+jobs:
+  sync-pull-request:
+    if: >-
+      github.repository_id == '1448094784' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      ((github.event.action == 'closed' && github.event.pull_request.merged) ||
+       (github.event.action != 'closed' && github.event.pull_request.head.repo.id == github.event.repository.id))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Update the status of linked issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py sync-pr-issues .

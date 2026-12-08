@@ -28,7 +28,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         self.event = self.root / "event"
         for mock in (patch.object(factory, "GIT_URL", str(self.repo)), patch.dict(os.environ, {
             "GITHUB_EVENT_PATH": str(self.event), "GITHUB_EVENT_NAME": "issue_comment",
-            "GITHUB_OUTPUT": str(self.output), "FACTORY_RUNNER_ENABLED": "true", "PLATFORM": "macos"})):
+            "GITHUB_OUTPUT": str(self.output), "FACTORY_RUNNER_ENABLED": "true", "SUITE": "macos"})):
             mock.start()
             self.addCleanup(mock.stop)
         self.comments = []
@@ -190,20 +190,23 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                    "base": {"ref": "main", "repo": {"full_name": factory.REPOSITORY}},
                    "head": {"repo": {"full_name": factory.REPOSITORY}}}
         with patch.object(factory, "api", side_effect=self.api):
-            factory.sync_pr_issues(12)
+            factory.sync_pr_issues(self.pr)
             self.assertEqual(factory.issue_labels(self.issue), {factory.IN_REVIEW, "run:runner"})
             self.pr["state"] = "closed"
-            factory.sync_pr_issues(12)
+            factory.sync_pr_issues(self.pr)
             self.assertNotIn(factory.IMPLEMENTED, factory.issue_labels(self.issue))
             self.pr["merged"] = True
             self.issue["state"] = "closed"
-            factory.sync_pr_issues(12)
+            factory.sync_pr_issues(self.pr)
             self.assertEqual(factory.issue_labels(self.issue), {factory.IMPLEMENTED, "run:runner"})
 
     def test_issue_to_draft_to_both_platforms_and_review(self):
         def implement(source, prompt, workspace, **options):
             self.assertIn("A date appears", prompt)
-            (source / "change").write_text("approved change")
+            for relative in ("src/Shared/Quote.swift", "tests/Tooling/test_quote.py"):
+                path = source / relative
+                path.parent.mkdir(parents=True)
+                path.write_text("approved change")
 
         with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
             plan = self.plan(self.definition())
@@ -217,9 +220,12 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             self.assertEqual({key: value for key, value in review.items() if key != "factory"},
                              self.plan("/cockpit-review " + self.head, pr=True))
             self.assertNotEqual(review["head"], review["base"])
-            factory.prepare_candidate(review, Path(factory.__file__).resolve().parents[1], self.directory("candidate"))
-            self.assertIn('platforms=["macos","iphone"]', self.output.read_text())
-            review["platforms"] = list(factory.PLATFORMS)
+            run_id = "synthetic-review-run"
+            with patch.dict(os.environ, FACTORY_PLAN=json.dumps(review), GITHUB_RUN_ID=run_id), patch.object(
+                    sys, "argv", ["factory.py", "prepare-candidate", "."]):
+                factory.main()
+            review = json.loads(self.output.read_text().split("review=")[-1].splitlines()[0])
+            self.assertEqual(review["suites"], ["macos", "iphone", "tooling"])
             reports = self.directory("reports")
             commands = []
 
@@ -229,25 +235,30 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                     return False, ["Simulator failed"]
                 return True, []
 
-            for platform in ("macos", "iphone"):
-                with patch.dict(os.environ, PLATFORM=platform), patch.object(factory, "run_platform_check", side_effect=execute):
-                    factory.verify(review, reports, self.directory(platform))
-            self.assertEqual(commands, list(factory.platform_checks("macos").values())
-                             + list(factory.platform_checks("iphone").values()))
+            for suite in review["suites"]:
+                with patch.dict(os.environ, SUITE=suite), patch.object(factory, "run_platform_check", side_effect=execute):
+                    if suite == "iphone":
+                        with self.assertRaisesRegex(ValueError, "iphone verification failed"):
+                            factory.verify(review, reports, self.directory(suite))
+                    else:
+                        factory.verify(review, reports, self.directory(suite))
+            self.assertEqual(commands, [command for suite in review["suites"]
+                                        for command in factory.suite_checks(suite).values()])
             assessment = {"before": "No date", "after": "Date shown", "findings": "Simulator failed", "verdict": "pass"}
             with patch.object(factory, "ask_codex", return_value=assessment):
                 factory.inspect_review(review, reports, self.directory("reviewer"))
             manifest = json.loads((reports / "manifest.json").read_text())
-            run_id = "synthetic-review-run"
             with patch.dict(os.environ, GITHUB_RUN_ID=run_id):
                 factory.publish_verification(review, reports, manifest)
             self.assertIn("result=failure", self.output.read_text())
             self.assertEqual(self.statuses, [(f"statuses/{self.head}", {
-                "context": "Cockpit development / review", "state": "failure",
-                "target_url": f"https://github.com/{factory.REPOSITORY}/actions/runs/{run_id}"})])
+                "context": "Cockpit development / review", "state": state,
+                "target_url": f"https://github.com/{factory.REPOSITORY}/actions/runs/{run_id}"})
+                for state in ("pending", "failure")])
             posted = self.reviews[0]
             self.assertEqual(posted["commit_id"], self.head)
-            for value in ("No date", "Date shown", "Simulator failed", "iPhone simulator UI tests · Failed"):
+            for value in ("No date", "Date shown", "Simulator failed", "iPhone simulator UI tests · Failed",
+                          "Tooling tests · Passed"):
                 self.assertIn(value, posted["body"])
             self.pr["head"]["sha"] = self.base
             with self.assertRaisesRegex(ValueError, "current PR head"):
@@ -268,14 +279,15 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             plan = {"operation": "review", "number": 12, "issue": 7, "approval": approval, "head": self.head,
                     "base": self.base, "factory": True, "scenes": {"macos": [], "iphone": []}}
             self.output.write_text("")
-            factory.prepare_candidate(plan, Path(factory.__file__).resolve().parents[1], self.directory("scope"))
+            with patch.dict(os.environ, GITHUB_RUN_ID="synthetic-review-run"):
+                factory.prepare_candidate(plan, self.directory("scope"))
             plan = json.loads(self.output.read_text().splitlines()[0].removeprefix("review="))
-            self.assertEqual(plan["platforms"], ["iphone"])
+            self.assertEqual(plan["suites"], ["iphone"])
             reports = self.directory("missing")
             with patch.object(factory, "ask_codex", side_effect=ValueError("Reviewer unavailable")):
                 factory.inspect_review(plan, reports, self.directory("reviewer"))
             manifest = json.loads((reports / "manifest.json").read_text())
-            self.assertEqual(manifest["outcomes"], dict.fromkeys(factory.platform_checks("iphone")))
+            self.assertEqual(manifest["outcomes"], dict.fromkeys(factory.suite_checks("iphone")))
             with patch.dict(os.environ, FACTORY_ALLOW_RETRY="true"):
                 self.assertEqual(factory.verification_retry(plan, manifest), ("verify", plan))
                 factory.publish_verification(plan, reports, manifest)
@@ -291,7 +303,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             factory.api("pulls", "POST", {"head": branch, "draft": True,
                                          "body": f"<!-- cockpit-issue 7 {approval} -->\nCloses #7"})
             plan = {"number": 12, "issue": 7, "approval": approval, "head": self.head, "base": self.base,
-                    "factory": True, "platforms": ["iphone"]}
+                    "factory": True, "suites": ["iphone"]}
             manifest = {"outcomes": {"iPhone device build": False}, "review": None,
                         "diagnostics": {"iPhone device build": ["Settings.swift:115:94: error: extra argument"]}}
             with patch.dict(os.environ, FACTORY_ALLOW_RETRY="true"):
@@ -384,7 +396,7 @@ Path(args[args.index("--output-last-message") + 1]).write_text('{"finding":"chec
             return {scenes[0]: image}
 
         result = self.directory("captures")
-        with patch.object(factory, "platform_checks", return_value={}), patch.object(factory, "capture", capture):
+        with patch.object(factory, "suite_checks", return_value={}), patch.object(factory, "capture", capture):
             factory.verify(plan, result, self.directory("capture-work"))
         self.assertEqual((result / "macos-1-before.png").read_text(), base + " before-scene")
         self.assertEqual((result / "macos-1-after.png").read_text(), head + " after-scene")

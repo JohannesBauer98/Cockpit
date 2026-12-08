@@ -253,8 +253,8 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 | Operation | Runner |
 | --- | --- |
-| Issue definition, review and publication | GitHub-hosted Linux |
-| Implementation and full PR checks | Existing local Mac runner or the configured platform labels. See [setup](../docs/contributing/software-factory.md#one-time-mac-runner-setup). |
+| Issue definition, linked issue updates, Python tooling checks, review and publication | GitHub-hosted Linux |
+| Implementation and affected macOS or iPhone suites | Existing local Mac runner or the configured platform labels. See [setup](../docs/contributing/software-factory.md#one-time-mac-runner-setup). |
 | Release packaging and Store uploads | Hosted `macos-26` for macOS and `xcode-27` for iPhone by default. To use separately trusted release runners, set `COCKPIT_RELEASE_MACOS_RUNNER` and/or `COCKPIT_RELEASE_IOS_RUNNER` to their existing labels. |
 | Release planning, Store status and GitHub publication | GitHub-hosted Linux |
 

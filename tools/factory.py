@@ -17,6 +17,13 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 
+# Support both the script entry point and the package imported by tooling tests.
+if __package__:
+    from .cockpit_tools.verification import affected
+else:
+    from cockpit_tools.verification import affected
+
+
 REPOSITORY = "JohannesBauer98/Cockpit"
 GIT_URL = f"https://github.com/{REPOSITORY}.git"
 EVIDENCE_BRANCH = "cockpit-review-evidence"
@@ -262,8 +269,7 @@ def approve_and_plan(source, selection):
     output("implementation", json.dumps(implementation_plan(source, selection, spec), separators=(",", ":")))
 
 
-def sync_pr_issues(number):
-    pr = api(f"pulls/{number}")
+def sync_pr_issues(pr):
     if pr["base"]["ref"] != "main" or pr["base"]["repo"]["full_name"] != REPOSITORY:
         return
     if not pr["merged"] and (pr["state"] != "open" or (pr["head"]["repo"] or {}).get("full_name") != REPOSITORY):
@@ -469,19 +475,16 @@ def write_manifest(result, manifest):
     (result / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
 
-def prepare_candidate(plan, source, workspace):
+def prepare_candidate(plan, workspace):
+    checkout(workspace, plan["head"], plan["base"])
     pr = review_target(plan["number"], plan["head"])
     if pr["base"]["sha"] != plan["base"]:
         raise ValueError("The PR base moved. Request a new review.")
-    checkout(workspace, plan["head"], plan["base"])
-    diff = run(["git", "diff", "--no-renames", "--name-only", "-z", f"{plan['base']}...{plan['head']}"],
-               workspace, stdout=subprocess.PIPE).stdout
-    paths = [path for path in diff.split("\0") if path]
-    affected = json.loads(run([sys.executable, "tools/affected-checks.py", "--", *paths],
-                              source, stdout=subprocess.PIPE).stdout)
-    platforms = [platform for platform in PLATFORMS if affected[platform]]
-    output("review", json.dumps({**plan, "platforms": platforms}, separators=(",", ":")))
-    output("platforms", json.dumps(platforms, separators=(",", ":")))
+    suites = affected.candidate_suites(affected.changed_paths(plan["base"], cwd=workspace))
+    sync_pr_issues(pr)
+    commit_status(plan, "pending")
+    output("review", json.dumps({**plan, "suites": suites}, separators=(",", ":")))
+    output("suites", json.dumps(suites, separators=(",", ":")))
 
 
 def implement(plan, result, workspace):
@@ -525,16 +528,17 @@ def capture(source, platform, scenes, language, directory):
     return {scene: directory / language / f"{scene}.png" for scene in scenes}
 
 
-def platform_checks(platform):
+def suite_checks(suite):
     python = sys.executable
-    if platform == "macos":
-        return {"Tooling tests": [python, "tools/dev.py", "check", "--tooling"],
-                "macOS build, native and view checks": [python, "tools/verify-mac.py"],
+    if suite == "tooling":
+        return {"Tooling tests": [python, "tools/dev.py", "check", "--tooling"]}
+    if suite == "macos":
+        return {"macOS build, native and view checks": [python, "tools/verify-mac.py"],
                 "Swift package tests": ["swift", "test", "--scratch-path", ".local/swift/build"]}
-    if platform == "iphone":
+    if suite == "iphone":
         return {"iPhone simulator UI tests": [python, "tools/test-phone.py", "--create", "--selection-json", "null"],
                 "iPhone device build": [python, "tools/build-phone.py", "--sdk", "iphoneos"]}
-    raise ValueError("Choose macos or iphone.")
+    raise ValueError(f"Unknown verification suite: {suite}")
 
 
 def run_platform_check(command, source):
@@ -562,33 +566,35 @@ def verify(plan, result, workspace):
     baseline = git(after, "merge-base", plan["base"], plan["head"])
     outcomes = {}
     diagnostics = {}
-    platform = os.environ["PLATFORM"]
-    for label, command in platform_checks(platform).items():
+    suite = os.environ.get("SUITE") or os.environ["PLATFORM"]
+    for label, command in suite_checks(suite).items():
         outcomes[label], details = run_platform_check(command, after)
         if details:
             diagnostics[label] = details
-    pairs = plan["scenes"][platform]
+    pairs = [] if suite == "tooling" else plan["scenes"][suite]
     if pairs:
         git(after, "worktree", "add", "--quiet", "--detach", str(before), baseline)
-        label = f"{platform} screenshots"
+        label = f"{suite} screenshots"
         try:
             fixture = "src/reference/fixtures/synthetic.xml"
             if git(before, "rev-parse", f"HEAD:{fixture}") != git(after, "rev-parse", f"HEAD:{fixture}"):
                 raise ValueError("The revisions use different synthetic portfolios. Record a manual comparison with matching inputs.")
-            paths = [capture(source, platform, [pair[index] for pair in pairs], plan["language"],
-                             workspace / f"capture-{platform}-{index}")
+            paths = [capture(source, suite, [pair[index] for pair in pairs], plan["language"],
+                             workspace / f"capture-{suite}-{index}")
                      for index, source in enumerate((before, after))]
             for index, (old, new) in enumerate(pairs, 1):
-                shutil.copyfile(paths[0][old], result / f"{platform}-{index}-before.png")
-                shutil.copyfile(paths[1][new], result / f"{platform}-{index}-after.png")
+                shutil.copyfile(paths[0][old], result / f"{suite}-{index}-before.png")
+                shutil.copyfile(paths[1][new], result / f"{suite}-{index}-after.png")
             outcomes[label] = True
         except (ValueError, OSError, subprocess.CalledProcessError) as error:
             print(f"{label}: {error}", file=sys.stderr)
-            for image in result.glob(f"{platform}-*.png"):
+            for image in result.glob(f"{suite}-*.png"):
                 image.unlink()
             outcomes[label] = False
-    (result / f"{platform}-manifest.json").write_text(json.dumps({
+    (result / f"{suite}-manifest.json").write_text(json.dumps({
         "head": plan["head"], "baseline": baseline, "outcomes": outcomes, "diagnostics": diagnostics}))
+    if not all(outcomes.values()):
+        raise ValueError(f"{suite} verification failed. See the check report for details.")
 
 
 def publish_implementation(plan, result, manifest, workspace):
@@ -681,12 +687,12 @@ def inspect_review(plan, result, workspace):
     outcomes = {}
     diagnostics = {}
     images = []
-    for platform in plan["platforms"]:
-        pairs = plan["scenes"][platform]
-        expected = set(platform_checks(platform))
+    for suite in plan["suites"]:
+        pairs = [] if suite == "tooling" else plan["scenes"][suite]
+        expected = set(suite_checks(suite))
         if pairs:
-            expected.add(f"{platform} screenshots")
-        report = result / f"{platform}-manifest.json"
+            expected.add(f"{suite} screenshots")
+        report = result / f"{suite}-manifest.json"
         outcomes.update(dict.fromkeys(sorted(expected)))
         try:
             data = json.loads(report.read_text())
@@ -695,7 +701,7 @@ def inspect_review(plan, result, workspace):
                     or any(type(value) is not bool for value in checks.values())):
                 raise ValueError("Unexpected revisions or checks")
         except (OSError, KeyError, TypeError, AttributeError, ValueError):
-            print(f"{platform}: no valid check report for this PR revision.", file=sys.stderr)
+            print(f"{suite}: no valid check report for this PR revision.", file=sys.stderr)
             continue
         outcomes.update(checks)
         details = data.get("diagnostics", {})
@@ -703,13 +709,13 @@ def inspect_review(plan, result, workspace):
             for label, messages in details.items():
                 if checks.get(label) is False and isinstance(messages, list):
                     diagnostics[label] = [message[:400] for message in messages[:12] if isinstance(message, str)]
-        if checks.get(f"{platform} screenshots"):
-            platform_images = [result / f"{platform}-{index}-{side}.png"
+        if checks.get(f"{suite} screenshots"):
+            platform_images = [result / f"{suite}-{index}-{side}.png"
                                for index in range(1, len(pairs) + 1) for side in ("before", "after")]
             if all(image.is_file() for image in platform_images):
                 images.extend(platform_images)
             else:
-                outcomes[f"{platform} screenshots"] = None
+                outcomes[f"{suite} screenshots"] = None
     spec = approved_spec(open_issue(plan["issue"]), plan["approval"]) if "issue" in plan else pr["body"]
     try:
         review = ask_codex(source,
@@ -846,7 +852,7 @@ def main():
         return
     if args.operation == "sync-pr-issues":
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
-        sync_pr_issues(event["pull_request"]["number"])
+        sync_pr_issues(api(f"pulls/{event['pull_request']['number']}"))
         return
     selection = json.loads(os.environ["FACTORY_PLAN"])
     if args.operation == "begin-refinement":
@@ -859,8 +865,7 @@ def main():
         approve_and_plan(path, selection)
         return
     if args.operation == "mark-review":
-        review_target(selection["number"], selection["head"])
-        sync_pr_issues(selection["number"])
+        sync_pr_issues(review_target(selection["number"], selection["head"]))
         return
     if args.operation == "status":
         commit_status(selection, os.environ["REVIEW_STATE"])
@@ -871,7 +876,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cockpit-factory-", dir=os.environ.get("RUNNER_TEMP")) as temporary:
         workspace = Path(temporary)
         if args.operation == "prepare-candidate":
-            prepare_candidate(selection, path, workspace)
+            prepare_candidate(selection, workspace)
         elif args.operation == "publish":
             manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
             if selection["operation"] == "implement":
