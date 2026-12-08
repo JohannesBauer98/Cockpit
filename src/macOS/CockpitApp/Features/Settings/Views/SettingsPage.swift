@@ -89,16 +89,6 @@ package struct SettingsPage: View {
         LanguageSettingRow()
         Divider()
         ActionLine(
-          symbol: "hand.raised", title: L10n.text("Privacy Policy"),
-          detail: L10n.text("How Cockpit handles your data.")
-        ) {
-          Link(destination: PrivacyPolicy.url) {
-            Label(L10n.text("Open in Browser"), systemImage: "arrow.up.right")
-          }
-          .accessibilityLabel(L10n.text("Open Privacy Policy in Browser"))
-        }
-        Divider()
-        ActionLine(
           symbol: "rectangle.leftthird.inset.filled", title: L10n.text("Sidebar"),
           detail: L10n.text("Arrange groups and choose which destinations appear.")
         ) {
@@ -124,6 +114,16 @@ package struct SettingsPage: View {
             Text("FIFO").tag("fifo")
             Text(L10n.text("Moving Average")).tag("movingAverage")
           }.labelsHidden().frame(maxWidth: 210)
+        }
+        Divider()
+        ActionLine(
+          symbol: "hand.raised", title: L10n.text("Privacy Policy"),
+          detail: L10n.text("How Cockpit handles your data.")
+        ) {
+          Link(destination: PrivacyPolicy.url) {
+            Label(L10n.text("Open in Browser"), systemImage: "arrow.up.right")
+          }
+          .accessibilityLabel(L10n.text("Open Privacy Policy in Browser"))
         }
 
       }.padding(14)

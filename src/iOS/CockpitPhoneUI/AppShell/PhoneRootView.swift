@@ -13,7 +13,7 @@ import UIKit
 #endif
 
 enum PhoneRoute: Hashable {
-  case home, menu, documents, create, search, reportSettings, overviewReportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
+  case home, menu, documents, create, search, reportSettings, settingsReportSettings, overviewReportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
   case section(AppSection), watchlistAll, currencyConverter(Date)
   case security(String), account(String), portfolio(String), group(String), watchlist(String), plan(String)
   case holdings, overviewHoldings, holding(PhoneHoldingKey, entirePortfolio: Bool = false), trade(PhoneTradeSelection)
@@ -35,7 +35,7 @@ enum PhoneRoute: Hashable {
     case .documents: L10n.text("Portfolios")
     case .create: L10n.text("New portfolio")
     case .search: L10n.text("Search")
-    case .reportSettings, .overviewReportSettings, .ledgerReportSettings: L10n.text("Report settings")
+    case .reportSettings, .settingsReportSettings, .overviewReportSettings, .ledgerReportSettings: L10n.text("Report settings")
     case .importSetup: L10n.text("Import destinations")
     case .review: L10n.text("Import preview")
     case .confirmXML: L10n.text("Review PP XML")
@@ -236,6 +236,7 @@ private struct PhoneExportRequest: Identifiable {
       .securityEvents, .securityNote, .stockSplit, .editEntity(.security, _): .section(.securities)
     case .booking, .copyBooking, .editBooking, .journal, .newLedgerBooking: .section(.transactions)
     case .benchmark, .riskReturn, .performanceBreakdown, .chartProfiles(.performance): .section(.performance)
+    case .settingsReportSettings: .section(.settings)
     case .quoteRefresh, .ppAccount, .apiKeys, .marketData, .section(.settings), .section(.transactions),
       .section(.allocation), .section(.dashboards), .section(.trades), .section(.payments): .menu
     default: .home
@@ -680,6 +681,7 @@ private struct PhoneExportRequest: Identifiable {
     case .create: PhoneCreate(close: back)
     case .search: PhoneSearch(push: push)
     case .reportSettings: PhoneReportSettings()
+    case .settingsReportSettings: PhoneReportSettings(showsPrivacyPolicy: true)
     case .overviewReportSettings, .ledgerReportSettings: PhoneReportSettings(showsScope: false)
     case .section(.transfer):
       PhoneTransfer(exportedFilename: exportedFilename, choose: { beginImport($0) },

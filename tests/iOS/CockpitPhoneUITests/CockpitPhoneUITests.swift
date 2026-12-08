@@ -272,6 +272,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(filter, in: app)
     tap(app.buttons["Report settings"], in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Report settings")
+    XCTAssertFalse(app.buttons["phone.settings.privacy-policy"].exists)
     tap(app.buttons["Back"], in: app)
     XCTAssertTrue(holding.waitForExistence(timeout: 10))
     let search = app.textFields["Search Securities or Portfolios"]
@@ -303,6 +304,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.overview.period"], in: app)
     tap(app.buttons["Report settings"], in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Report settings")
+    XCTAssertFalse(app.buttons["phone.settings.privacy-policy"].exists)
     let recalculate = app.buttons["phone.report.recalculate"]
     tap(recalculate, in: app)
     XCTAssertTrue(recalculate.wait(for: \.isEnabled, toEqual: true, timeout: 15))
@@ -1801,6 +1803,24 @@ final class CockpitPhoneUITests: XCTestCase {
     openCurrencySettings()
     XCTAssertEqual(field.value as? String, "USD")
     XCTAssertFalse(save.isEnabled)
+  }
+
+  @MainActor
+  func testPrivacyPolicyMovesToPortfolioReportSettings() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    app.buttons["More"].tap()
+    tap(app.buttons["phone.section.settings"], in: app)
+    XCTAssertFalse(app.buttons["phone.settings.privacy-policy"].exists)
+    tap(app.buttons["Report settings"], in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Report settings")
+    let basis = app.buttons["phone.report.cost-basis"]
+    let privacy = app.buttons["phone.settings.privacy-policy"]
+    XCTAssertTrue(basis.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(privacy.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertGreaterThan(privacy.frame.minY, basis.frame.maxY)
+    XCTAssertGreaterThan(app.buttons["phone.report.recalculate"].frame.minY, privacy.frame.maxY)
   }
 
   @MainActor

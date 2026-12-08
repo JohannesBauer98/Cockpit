@@ -68,7 +68,10 @@ import PortfolioIO
       case "menu", "menu-dark": route = .menu
       case "search": route = .search
       case "onboarding": route = .onboarding
-      case "report-settings", "report-settings-dark":
+      case "report-settings":
+        model.period = .yearToDate
+        route = .settingsReportSettings
+      case "report-settings-dark":
         model.period = .yearToDate
         route = .reportSettings
       case "history": route = .history
