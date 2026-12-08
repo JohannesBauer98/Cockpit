@@ -133,7 +133,7 @@ import ReferenceCases
   try expect(
     (try? invalidCurrency.prepare(in: reassigned, original: buy)) == nil,
     "A staged account in another currency is kept in the draft but blocked before saving")
-  var deliveryDocument = PortfolioDocument(securities: [example], accounts: [cashA],
+  var deliveryDocument = PortfolioDocument(securities: [example], accounts: [cashA, cashB],
     portfolios: [portfolioA, portfolioB],
     transactions: [Transaction(id: "delivery", ownerType: "portfolio", ownerId: portfolioA.id,
       type: "DELIVERY_INBOUND", date: "2025-06-30T09:30", amount: "100.00",
