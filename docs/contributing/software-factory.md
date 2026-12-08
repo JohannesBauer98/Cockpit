@@ -12,10 +12,10 @@ after a maintainer merges the change and pushes a version tag.
 
 ```mermaid
 flowchart TD
-    Issue["Owner sets status:to-refine"] --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
+    Issue["Issue opened"] --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
     Spec --> Pending["status:needs-approval"]
     Pending --> Approval{"Owner approves the definition with status:ready and selects one route"}
-    Pending -->|Owner adds feedback| Issue
+    Pending -->|Owner adds feedback| Spec
     Approval -->|run:local| Local["Implement in a local Codex worktree"]
     Approval -->|run:runner| Runner["Mac runner implements the approved issue"]
     Runner --> Draft["Open or update draft PR"]
@@ -37,12 +37,12 @@ flowchart TD
 ## Define and approve the issue
 
 Use the [Cockpit issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml).
-As the owner, set `status:to-refine` when the issue is ready for refinement. The hosted agent uses
+Opening an issue automatically starts refinement for any author. The hosted agent uses
 the [issue skill](../../.agents/skills/cockpit-issue/SKILL.md).
 
 | Issue status | Transition |
 | --- | --- |
-| `status:to-refine` | The owner adds this label to start definition or refinement and revoke approval. |
+| `status:to-refine` | The workflow sets this label at the start of refinement. The owner can apply it to request a revision and revoke approval. |
 | `status:needs-approval` | Posting a proposal puts the issue up for approval. Review the acceptance criteria, comparison and scene IDs. |
 | `status:ready` | The owner approves the most recent proposal by applying this label. The runner starts when the runner route is selected. |
 | `status:in-review` | An open Cockpit PR targeting `main` references the approved issue with `Closes #NUMBER`. |
@@ -124,8 +124,8 @@ local artifacts. To exercise the Apple toolchains, use
 `python3 tools/dev.py verify --platform both` and
 `swift test --scratch-path .local/swift/build` with full Xcode.
 
-After deployment, use a small synthetic issue for the first live run. Apply
-`status:to-refine`, approve the bot's proposal with `status:ready` and
+After deployment, open a small synthetic issue for the first live run. Wait
+for the automatic proposal, approve it with `status:ready` and
 `run:runner`, then open the draft PR's review for the affected platform results
 and comparison evidence. Use the release workflow's
 `inspect-version` operation on an existing tag for a read-only Store check.

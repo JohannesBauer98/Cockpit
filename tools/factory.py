@@ -208,6 +208,8 @@ def approved_spec(issue, approval="", *, before_comment=None, latest_only=False)
 def begin_refinement(plan):
     issue = open_issue(plan["number"])
     labels = issue_labels(issue)
+    if plan.get("opened") and any(is_definition(comment) for comment in issue_comments(issue["number"])):
+        return
     if plan["label_request"] and TO_REFINE not in labels:
         return
     if plan["automatic"] and (labels & ISSUE_STATUSES) not in ({TO_REFINE}, {NEEDS_APPROVAL}):
@@ -332,6 +334,8 @@ def request(event_name, event):
         return inputs.get("operation", "review"), inputs.get("number", ""), inputs.get("approval", ""), ""
     number = str(event["issue"]["number"])
     if event_name == "issues":
+        if event.get("action") == "opened":
+            return "define", number, "", ""
         label = event.get("label", {}).get("name")
         if label == READY:
             return "approve", number, "", ""
@@ -396,6 +400,7 @@ def plan(source):
         body = comment.get("body", "").strip()
         selection.update(feedback=body.removeprefix("/define").strip(),
                          feedback_comment=comment.get("id"),
+                         opened=event_name == "issues" and event.get("action") == "opened",
                          automatic=event_name == "issue_comment" and not body.startswith("/"),
                          label_request=event.get("label", {}).get("name") == TO_REFINE)
     elif operation == "implement":

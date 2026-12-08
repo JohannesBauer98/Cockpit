@@ -12,8 +12,8 @@ platforms, scope, and checkable acceptance criteria. For a defect, include the
 smallest reproducible scenario with synthetic data. Specify the screenshot scenes
 or representative input and results a reviewer should compare.
 
-In the **Cockpit issues** workflow, use `status:to-refine` to request a proposal
-or revision. Consider the prior proposal and relevant comments. Include
+Opening an issue starts its first proposal in the **Cockpit issues** workflow.
+Use `status:to-refine` to request a revision. Consider the prior proposal and relevant comments. Include
 observable acceptance criteria and a concrete before/after comparison.
 Select matching capture scenes for each affected UI platform and choose a
 comparable baseline scene for a new screen. Post the proposal for
