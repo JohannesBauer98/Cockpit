@@ -607,6 +607,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let backup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Database backup")).firstMatch
     tap(backup, in: app)
     let folder = saveExportInLocalFiles(app, prefix: "Cockpit-Linked")
+    let exported = app.descendants(matching: .any).matching(identifier: "phone.export.saved").firstMatch
+    XCTAssertTrue(exported.waitForExistence(timeout: 10), app.debugDescription)
 
     openPortfolioSwitcher(app)
     tap(app.buttons["phone.portfolio.link"], in: app)
@@ -614,7 +616,7 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
     addDeposit("71.28", in: app)
     assertJournalAmount("71,28", in: app)
-    tap(app.buttons["More"], in: app)
+    tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.section.settings"], in: app)
     let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Saved to linked file")).firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 25), app.debugDescription)
@@ -2002,11 +2004,11 @@ final class CockpitPhoneUITests: XCTestCase {
     importExample(app)
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.settings"], in: app)
-    XCTAssertFalse(app.buttons["phone.settings.privacy-policy"].exists)
+    let privacy = app.links["phone.settings.privacy-policy"]
+    XCTAssertFalse(privacy.exists)
     tap(app.buttons["Report settings"], in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Report settings")
     let basis = app.buttons["phone.report.cost-basis"]
-    let privacy = app.buttons["phone.settings.privacy-policy"]
     XCTAssertTrue(basis.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertTrue(privacy.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertGreaterThan(privacy.frame.minY, basis.frame.maxY)
@@ -2831,7 +2833,7 @@ final class CockpitPhoneUITests: XCTestCase {
 
   @MainActor
   private func openPortfolioSwitcher(_ app: XCUIApplication) {
-    tap(app.buttons["More"], in: app)
+    tap(app.buttons["phone.tab.more"], in: app)
     tap(app.buttons["phone.manage.switch-portfolio"], in: app)
   }
 
