@@ -105,6 +105,7 @@ jobs:
       - name: Refine scope, acceptance criteria and evidence
         if: steps.start.outputs.active == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
         run: python3 tools/factory.py define "$RUNNER_TEMP/definition"
       - name: Post the definition for approval
