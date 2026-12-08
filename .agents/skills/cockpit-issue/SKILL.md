@@ -21,14 +21,16 @@ and use an existing public screenshot when available. Follow the
 [UI guidelines](../../../docs/contributing/ui-guidelines.md) and
 [component catalog](../../../docs/contributing/ui-components.md).
 
-Read the owning SwiftUI view and the components it uses before drawing.
+Read the owning SwiftUI view and the components it uses before preparing the preview.
 Render the proposed screen or changed region as an image with legible labels,
 synthetic values and the actual platform's navigation, styling and controls.
 Show the state that demonstrates the acceptance criterion. For a changed
 interaction, show the result of the action. Embed the image in the proposal
 and identify it as a design. For a local draft, deliver the image alongside
-the text. During hosted triage, supply self-contained SVG artwork in the
-requested design fields. The runner renders and publishes the PNGs. Incorporate
+the text. During hosted triage, supply temporary Swift edits to the actual views
+and their screenshot scenes. Select the most representative after scene first
+for each affected platform. The runner builds the proposed Mac or iPhone app,
+captures that scene with synthetic data, and publishes the PNG. Incorporate
 review feedback in the images accompanying each revised proposal.
 
 Opening an issue starts its first proposal in the **Cockpit issues** workflow.
