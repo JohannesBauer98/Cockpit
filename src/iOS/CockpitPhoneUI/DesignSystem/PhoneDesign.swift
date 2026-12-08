@@ -293,10 +293,10 @@ struct PhoneSelectionMenu<Options: View>: View {
             Text(title).foregroundStyle(.primary)
               .lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
             bookingSelection
+              .foregroundStyle(PhoneTheme.accent(scheme))
               .frame(minWidth: 24, maxWidth: .infinity, alignment: .trailing)
-            indicator.fixedSize()
+            indicator.fixedSize().foregroundStyle(PhoneTheme.accent(scheme))
           }
-          .foregroundStyle(PhoneTheme.accent(scheme))
         } else {
           HStack(spacing: 12) {
             Text(selection).fixedSize(horizontal: false, vertical: true)
