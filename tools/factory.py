@@ -485,7 +485,10 @@ def prepare_candidate(plan, workspace):
     pr = review_target(plan["number"], plan["head"])
     if pr["base"]["sha"] != plan["base"]:
         raise ValueError("The PR base moved. Request a new review.")
-    suites = affected.candidate_suites(affected.changed_paths(plan["base"], cwd=workspace))
+    paths = affected.changed_paths(plan["base"], cwd=workspace)
+    suites = affected.candidate_suites(paths)
+    if "iphone" in suites:
+        plan = {**plan, "iphone_tests": affected.candidate_phone_tests(paths, plan["base"], workspace)}
     sync_pr_issues(pr)
     commit_status(plan, "pending")
     output("review", json.dumps({**plan, "suites": suites}, separators=(",", ":")))
@@ -533,7 +536,7 @@ def capture(source, platform, scenes, language, directory):
     return {scene: directory / language / f"{scene}.png" for scene in scenes}
 
 
-def suite_checks(suite):
+def suite_checks(suite, iphone_tests=None):
     python = sys.executable
     if suite == "tooling":
         return {"Tooling tests": [python, "tools/dev.py", "check", "--tooling"]}
@@ -541,7 +544,7 @@ def suite_checks(suite):
         return {"macOS build, native and view checks": [python, "tools/verify-mac.py"],
                 "Swift package tests": ["swift", "test", "--scratch-path", ".local/swift/build"]}
     if suite == "iphone":
-        return {"iPhone simulator UI tests": [python, "tools/test-phone.py", "--create", "--selection-json", "null"],
+        return {"iPhone simulator UI tests": [python, "tools/test-phone.py", "--create", "--selection-json", json.dumps(iphone_tests)],
                 "iPhone device build": [python, "tools/build-phone.py", "--sdk", "iphoneos"]}
     raise ValueError(f"Unknown verification suite: {suite}")
 
@@ -572,7 +575,7 @@ def verify(plan, result, workspace):
     outcomes = {}
     diagnostics = {}
     suite = os.environ.get("SUITE") or os.environ["PLATFORM"]
-    for label, command in suite_checks(suite).items():
+    for label, command in suite_checks(suite, plan.get("iphone_tests")).items():
         outcomes[label], details = run_platform_check(command, after)
         if details:
             diagnostics[label] = details
@@ -809,6 +812,10 @@ def publish_verification(plan, result, manifest):
     lines += [f"- {label} · {states[passed]}" for label, passed in outcomes.items()]
     if not outcomes:
         lines += ["No application platforms are affected by this diff."]
+    if "iphone" in plan.get("suites", []):
+        tests = plan.get("iphone_tests")
+        scope = ", ".join(f"`{name}`" for name in tests) if tests else "full suite"
+        lines += ["", f"Planned iPhone UI tests: {scope}"]
     if rows:
         lines += ["", f"Language `{plan['language']}` · synthetic portfolio", "",
                   "| Platform | Before | After |", "| --- | --- | --- |"]
