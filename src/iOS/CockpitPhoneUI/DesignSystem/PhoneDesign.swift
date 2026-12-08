@@ -287,25 +287,34 @@ struct PhoneSelectionMenu<Options: View>: View {
 
   var body: some View {
     Menu(content: options) {
-      HStack(spacing: showsTitle ? 8 : 12) {
+      Group {
         if showsTitle {
-          Text(title).foregroundStyle(.primary)
-            .lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
-          bookingSelection
-            .frame(minWidth: 24, maxWidth: .infinity, alignment: .trailing)
+          HStack(spacing: 8) {
+            Text(title).foregroundStyle(.primary)
+              .lineLimit(1).minimumScaleFactor(0.65).layoutPriority(1)
+            bookingSelection
+              .frame(minWidth: 24, maxWidth: .infinity, alignment: .trailing)
+            indicator.fixedSize()
+          }
+          .foregroundStyle(PhoneTheme.accent(scheme))
         } else {
-          Text(selection).fixedSize(horizontal: false, vertical: true)
-          Spacer(minLength: 0)
+          HStack(spacing: 12) {
+            Text(selection).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            indicator
+          }
         }
-        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
-          .fixedSize().accessibilityHidden(true)
       }
       .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.touchSize, alignment: .leading)
       .contentShape(Rectangle())
     }
-    .tint(PhoneTheme.accent(scheme))
     .accessibilityLabel(title)
     .accessibilityValue(selection)
+  }
+
+  private var indicator: some View {
+    Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold))
+      .accessibilityHidden(true)
   }
 
   private var bookingSelection: some View {
@@ -325,7 +334,6 @@ struct PhoneSelectionMenu<Options: View>: View {
           }
         }
     }
-    .foregroundStyle(PhoneTheme.accent(scheme))
   }
 }
 
