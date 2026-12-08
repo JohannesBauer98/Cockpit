@@ -12,7 +12,7 @@ on:
       operation:
         type: choice
         description: Release operation
-        options: [inspect-version, upload, prepare-version, upload-and-prepare-version, publish, package]
+        options: [inspect-version, testflight-internal, upload, prepare-version, upload-and-prepare-version, publish, package]
         required: true
       tag:
         type: string
@@ -193,7 +193,7 @@ jobs:
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
       ((github.event_name == 'push' && needs.native-result.result == 'success') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-        contains(fromJSON('["upload","upload-and-prepare-version","prepare-version","inspect-version"]'), inputs.operation)))
+        contains(fromJSON('["testflight-internal","upload","upload-and-prepare-version","prepare-version","inspect-version"]'), inputs.operation)))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -210,10 +210,18 @@ jobs:
         id: source
         shell: bash
         env:
+          OPERATION: ${{ inputs.operation }}
           TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
           VERSION: ${{ inputs.version }}
           PLATFORM: ${{ inputs.platform || 'both' }}
         run: |
+          if [[ "$OPERATION" == testflight-internal ]]; then
+            if [[ -n "$TAG" ]]; then
+              echo '::error::Leave the tag empty for an internal iPhone build from main.'
+              exit 1
+            fi
+            PLATFORM=iphone
+          fi
           if [[ -n "$TAG" ]]; then
             if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || -n "$VERSION" ]]; then
               echo '::error::Enter a vMAJOR.MINOR.PATCH tag or a version for main.'
@@ -250,6 +258,7 @@ jobs:
       !cancelled() && needs.store-source.result == 'success' && github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98'
     runs-on: >-
       ${{ (inputs.operation == 'prepare-version' || inputs.operation == 'inspect-version') && 'ubuntu-24.04'
+      || (inputs.operation == 'testflight-internal' && 'cockpit-macos-release')
       || (matrix.platform == 'iphone' && (vars.COCKPIT_RELEASE_IOS_RUNNER || 'xcode-27') || (vars.COCKPIT_RELEASE_MACOS_RUNNER || 'macos-26')) }}
     timeout-minutes: 60
     environment: app-store-connect
@@ -270,19 +279,15 @@ jobs:
         if: inputs.operation != 'prepare-version' && inputs.operation != 'inspect-version'
         shell: bash
         env:
+          INTERNAL_TESTFLIGHT: ${{ inputs.operation == 'testflight-internal' }}
           PLATFORM: ${{ matrix.platform }}
           VERSION: ${{ needs.store-source.outputs.version }}
           APPLE_DEVELOPMENT_TEAM: ${{ vars.APPLE_DEVELOPMENT_TEAM }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ inputs.operation != 'testflight-internal' && secrets.APP_STORE_CONNECT_KEY_ID || '' }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ inputs.operation != 'testflight-internal' && secrets.APP_STORE_CONNECT_ISSUER_ID || '' }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ inputs.operation != 'testflight-internal' && secrets.APP_STORE_CONNECT_PRIVATE_KEY || '' }}
         run: |
-          for name in APPLE_DEVELOPMENT_TEAM APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_PRIVATE_KEY; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Configure $name for App Store Connect uploads. See .github/WORKFLOWS.md."
-              exit 1
-            fi
-          done
+          : "${APPLE_DEVELOPMENT_TEAM:?Configure APPLE_DEVELOPMENT_TEAM before uploading.}"
           bundle_id=de.cockpit-portfolio
           archive_settings=()
           case "$PLATFORM" in
@@ -306,17 +311,28 @@ jobs:
 
           work_dir=$(mktemp -d "$RUNNER_TEMP/cockpit-app-store.XXXXXX")
           trap 'rm -rf -- "$work_dir"' EXIT
-          key_path="$work_dir/AuthKey.p8"
-          (umask 077; printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key_path")
-          unset APP_STORE_CONNECT_PRIVATE_KEY
-          authentication=(
-            -allowProvisioningUpdates
-            -authenticationKeyPath "$key_path"
-            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID"
-            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
-          )
+          export_authentication=(-allowProvisioningUpdates)
+          archive_authentication=()
+          if [[ "$INTERNAL_TESTFLIGHT" != true ]]; then
+            for name in APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_PRIVATE_KEY; do
+              if [[ -z "${!name}" ]]; then
+                echo "::error::Configure $name for App Store Connect uploads. See .github/WORKFLOWS.md."
+                exit 1
+              fi
+            done
+            key_path="$work_dir/AuthKey.p8"
+            (umask 077; printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key_path")
+            unset APP_STORE_CONNECT_PRIVATE_KEY
+            export_authentication+=(
+              -authenticationKeyPath "$key_path"
+              -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID"
+              -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+            )
+            archive_authentication=("${export_authentication[@]}")
+          fi
 
           build_number=$(python3 - "$work_dir/ExportOptions.plist" "$APPLE_DEVELOPMENT_TEAM" <<'PY'
+          import os
           import plistlib
           import sys
           from datetime import datetime, timezone
@@ -335,6 +351,7 @@ jobs:
                   "signingStyle": "automatic",
                   "teamID": sys.argv[2],
                   "manageAppVersionAndBuildNumber": False,
+                  "testFlightInternalTestingOnly": os.environ["INTERNAL_TESTFLIGHT"] == "true",
               }, options)
           PY
           )
@@ -342,7 +359,7 @@ jobs:
           xcodebuild -version
           xcodebuild archive -project "$project" -scheme "$scheme" -configuration Release \
             -destination "$destination" -archivePath "$archive" -derivedDataPath "$work_dir/DerivedData" \
-            "${authentication[@]}" "${archive_settings[@]}" DEVELOPMENT_TEAM="$APPLE_DEVELOPMENT_TEAM" \
+            "${archive_authentication[@]}" "${archive_settings[@]}" DEVELOPMENT_TEAM="$APPLE_DEVELOPMENT_TEAM" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$build_number"
 
           metadata="$archive/Info.plist"
@@ -354,12 +371,12 @@ jobs:
           fi
 
           xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work_dir/export" \
-            -exportOptionsPlist "$work_dir/ExportOptions.plist" "${authentication[@]}"
+            -exportOptionsPlist "$work_dir/ExportOptions.plist" "${export_authentication[@]}"
 
           printf '### App Store Connect upload\n\nCockpit Portfolio %s (%s) for %s was uploaded. Check processing in [App Store Connect](https://appstoreconnect.apple.com/apps).\n' \
             "$VERSION" "$build_number" "$PLATFORM" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: inputs.operation != 'upload'
+        if: inputs.operation != 'upload' && inputs.operation != 'testflight-internal'
         with:
           ref: ${{ github.workflow_sha }}
           path: release-workflow
@@ -367,7 +384,7 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Resolve the App Store version
-        if: inputs.operation != 'upload'
+        if: inputs.operation != 'upload' && inputs.operation != 'testflight-internal'
         env:
           PLATFORM: ${{ matrix.platform }}
           VERSION: ${{ needs.store-source.outputs.version }}
