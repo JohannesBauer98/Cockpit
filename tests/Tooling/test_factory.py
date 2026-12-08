@@ -284,7 +284,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         with patch.object(factory, "api", side_effect=self.api):
             definition = self.definition()
             approval = definition.split()[-1]
-            path = self.repo / "src/iOS/Settings.swift"
+            path = self.repo / "src/iOS/CockpitPhoneUI/Features/Settings/PhoneSettings.swift"
             path.parent.mkdir(parents=True)
             path.write_text("// Settings")
             factory.git(self.repo, "add", ".")
@@ -298,6 +298,10 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                 factory.prepare_candidate(plan, self.directory("scope"))
             plan = json.loads(self.output.read_text().splitlines()[0].removeprefix("review="))
             self.assertEqual(plan["suites"], ["iphone"])
+            selected = plan["iphone_tests"]
+            self.assertIn("testBaseCurrencySavesAndPersistsAfterRelaunch", selected)
+            self.assertEqual(json.loads(factory.suite_checks("iphone", selected)["iPhone simulator UI tests"][-1]),
+                             selected)
             reports = self.directory("missing")
             with patch.object(factory, "ask_codex", side_effect=ValueError("Reviewer unavailable")):
                 factory.inspect_review(plan, reports, self.directory("reviewer"))
@@ -307,6 +311,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                 self.assertEqual(factory.verification_retry(plan, manifest), ("verify", plan))
                 factory.publish_verification(plan, reports, manifest)
                 self.assertIn("iPhone simulator UI tests · No check result reported", self.reviews[0]["body"])
+                self.assertIn(selected[0], self.reviews[0]["body"])
                 self.assertNotIn("macOS build", self.reviews[0]["body"])
 
     def test_failed_checks_prepare_one_repair_of_the_exact_factory_draft(self):

@@ -294,11 +294,34 @@ def changed_paths(base, *, cwd=ROOT):
             for path in os.fsdecode(subprocess.check_output(command, cwd=cwd)).split('\0') if path}
 
 
-def suite_at(revision):
+def suite_at(revision, *, cwd=ROOT):
     command = ['git', 'ls-tree', '--name-only', revision, '--', PHONE_SUITE]
-    if not subprocess.check_output(command, cwd=ROOT):
+    if not subprocess.check_output(command, cwd=cwd):
         return ''
-    return subprocess.check_output(['git', 'show', f'{revision}:{PHONE_SUITE}'], cwd=ROOT, text=True)
+    return subprocess.check_output(['git', 'show', f'{revision}:{PHONE_SUITE}'], cwd=cwd, text=True)
+
+
+def candidate_phone_tests(paths, base, cwd):
+    """Use focused mappings for known app changes and full coverage for broad inputs."""
+    inputs = {path for path in paths if 'iphone' in candidate_suites([path])}
+    broad = ('Package.swift', 'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/*.xcconfig',
+             *PHONE_TOOLS, *SHARED_ENTRY_TOOLS)
+    if not inputs or any(matches(path, broad) for path in inputs):
+        return None
+    changed = None
+    if PHONE_SUITE in inputs:
+        baseline = subprocess.check_output(['git', 'merge-base', base, 'HEAD'], cwd=cwd, text=True).strip()
+        before, after = suite_at(baseline, cwd=cwd), suite_at('HEAD', cwd=cwd)
+        def helpers(source):
+            return [line for line in PHONE_METHOD.sub('', source).splitlines() if line.strip()]
+
+        if not after or helpers(before) != helpers(after):
+            return None
+        changed = changed_phone_methods(before, after)
+    selection = plan(inputs, changed_tests=changed)
+    if selection['iphone_unmapped']:
+        return None
+    return selection['iphone_tests'] or None
 
 
 def main():

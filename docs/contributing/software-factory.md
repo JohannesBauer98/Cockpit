@@ -86,14 +86,17 @@ PR head. Moving a file counts both its old and new paths.
 | Changed inputs | Checks |
 | --- | --- |
 | macOS sources, resources, native checks, SwiftPM tests or reference cases | macOS build, native and view checks, then SwiftPM tests |
-| iOS sources, Xcode project, resources or UI tests | Full iPhone simulator UI suite, then an unsigned device build |
+| iOS sources, Xcode project, resources or UI tests | Affected simulator UI tests, then an unsigned device build |
 | Shared sources, package manifest or resources bundled by both apps | Both Apple suites |
 | Tools, Python tooling tests or workflow definitions | Python tooling tests on hosted Linux. Platform build and test scripts also select the app they exercise. |
 | Documentation or website alone | Hosted review only |
 
 To preview the selection from a PR checkout, run
 `python3 tools/affected-checks.py --candidate --base origin/main`. This prints
-the suite names. Each selected Apple suite captures the approved scenes at
+the suite names. For iPhone, review maps changed app paths and XCTest methods to
+simulator tests and lists the selection in the PR report. Project, toolchain,
+shared test-helper and unmapped iPhone changes use the full simulator suite.
+Each selected Apple suite captures the approved scenes at
 the merge base and PR head with the same
 synthetic fixture and language. Images use immutable links on the existing
 `cockpit-review-evidence` branch. One runner can process both jobs in sequence.
