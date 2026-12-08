@@ -27,12 +27,13 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         self.event = self.root / "event"
         for mock in (patch.object(factory, "GIT_URL", str(self.repo)), patch.dict(os.environ, {
             "GITHUB_EVENT_PATH": str(self.event), "GITHUB_EVENT_NAME": "issue_comment",
-            "GITHUB_OUTPUT": str(self.output), "FACTORY_RUNNER_ENABLED": "true", "PLATFORM": "macos"})):
+            "GITHUB_RUN_ID": "12345", "GITHUB_OUTPUT": str(self.output), "FACTORY_RUNNER_ENABLED": "true", "PLATFORM": "macos"})):
             mock.start()
             self.addCleanup(mock.stop)
         self.comments = []
         self.pr = None
         self.reviews = []
+        self.statuses = []
 
     def api(self, path, method="GET", data=None):
         if path == "issues/7":
@@ -63,7 +64,17 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         if path == "pulls/12/reviews" and method == "POST":
             self.reviews.append(data)
             return {}
+        if path.startswith("statuses/") and method == "POST":
+            self.assertEqual(path, f"statuses/{self.head}")
+            self.statuses.append(data)
+            return {}
         self.fail(f"Unexpected API call {method} {path}")
+
+    def assert_failed_review_status(self):
+        self.assertEqual(self.statuses, [{
+            "context": "Cockpit development / review", "state": "failure",
+            "target_url": f"https://github.com/{factory.REPOSITORY}/actions/runs/12345",
+        }])
 
     def directory(self, name):
         path = self.root / name
@@ -242,6 +253,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "current PR head"):
                 factory.publish_verification(review, reports, manifest)
             self.assertEqual(len(self.reviews), 1)
+            self.assert_failed_review_status()
 
     def test_iphone_diff_and_missing_report_retry_only_the_selected_scope(self):
         with patch.object(factory, "api", side_effect=self.api):
@@ -270,6 +282,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                 factory.publish_verification(plan, reports, manifest)
                 self.assertIn("iPhone simulator UI tests · No check result reported", self.reviews[0]["body"])
                 self.assertNotIn("macOS build", self.reviews[0]["body"])
+                self.assert_failed_review_status()
 
     def test_failed_checks_prepare_one_repair_of_the_exact_factory_draft(self):
         with patch.object(factory, "api", side_effect=self.api):
