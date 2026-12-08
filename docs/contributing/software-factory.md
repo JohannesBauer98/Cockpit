@@ -80,6 +80,12 @@ when the proposal is approved.
 
 ## Review a candidate
 
+Both routes open the draft with the issue link, an implementation summary, a
+concrete before/after scenario and the verification status at creation. The
+factory takes the summary and scenario from the implementation agent. For local
+drafts, fill in the [PR template](../../.github/PULL_REQUEST_TEMPLATE.md)
+when creating the PR and name the checks still pending.
+
 Publishing a factory draft ends the issue run and starts a separate **Cockpit PR review**
 run for the published commit. The PR links to that run when checks start. For a local draft or an updated PR,
 open **Actions → Cockpit PR review → Run workflow** on `main` and enter the PR
