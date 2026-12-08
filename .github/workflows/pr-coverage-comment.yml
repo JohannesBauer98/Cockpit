@@ -1,0 +1,33 @@
+name: Publish PR coverage comment
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [Line coverage]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: >-
+      github.event_name == 'pull_request_target'
+      || github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: coverage-comment-${{ github.event.pull_request.head.repo.full_name || github.event.workflow_run.head_repository.full_name }}-${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
+      queue: max
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      # Only the publisher from the default branch runs with a write token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/line-coverage
+          persist-credentials: false
+      - run: python3 -I .github/line-coverage/publish.py
+        env:
+          GH_TOKEN: ${{ github.token }}

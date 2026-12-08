@@ -14,6 +14,40 @@ Mac download when the owner pushes a new version tag on a commit from `main`.
 Scheduled runs of this same workflow publish eligible drafts. Manual operations
 on `main` support Store retries, draft recovery and rebuilding an existing tag.
 
+## Line coverage on pull requests and release tags
+
+Each opened, reopened or updated pull request gets one bot comment with the
+percentage of changed executable lines exercised at the PR head and links to
+uncovered lines. Git supplies the added or modified line ranges relative to
+the merge base. The base revision is never built for coverage. A new push
+cancels the superseded run.
+
+Only suites that can measure the changed source files run. Shared Swift uses
+both macOS and iPhone, platform-specific Swift uses its own platform, Python
+tools use the tooling tests, and website JavaScript uses Node test discovery.
+Each selected suite runs its regular tests so a hit from another feature in
+that suite still counts. Only lines in the diff enter its PR artifact. Docs,
+test-only edits, pure renames and deletions have no executable additions in
+scope and skip measurement. The comment then shows N/A. A missing selected
+suite produces an incomplete result. The PR report artifact is kept for seven
+days.
+
+Pushing a new release tag matching `vMAJOR.MINOR.PATCH` runs all four suites
+once against the tagged commit. The **Line coverage** run publishes overall
+line coverage and counts by area in the job summary. The
+`release-coverage-report` artifact contains the commit, tag and counts for
+90 days (subject to the repository retention limit). Missing results are
+listed in the summary and suppress the overall percentage. This workflow
+runs independently of release publication.
+
+Both modes count each executable line once across platforms. The measured
+scope includes instrumented Swift app sources under `src/Shared`, `src/macOS`
+and `src/iOS` (excluding the preview host), Python under `tools` and JavaScript
+under `src/website/out`. A separate default-branch workflow updates PR comments
+with a write token. Fork code runs only on GitHub-hosted measurement runners.
+GitHub may require approval for fork runs or withhold them pending merge
+conflict resolution. Coverage is informational with no required minimum.
+
 ## Start a release
 
 As `JohannesBauer98`, push an unused version tag on a commit from `main`
