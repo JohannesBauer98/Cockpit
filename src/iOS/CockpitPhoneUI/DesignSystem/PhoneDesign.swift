@@ -318,12 +318,14 @@ struct PhoneSelectionMenu<Options: View>: View {
   }
 
   private var bookingSelection: some View {
-    ViewThatFits(in: .horizontal) {
-      Text(selection).fixedSize(horizontal: true, vertical: false)
-      Text(selection).lineLimit(1).hidden()
+    let name = selection.split(whereSeparator: \.isNewline).joined(separator: " ")
+    let value = Text(verbatim: name).lineLimit(1)
+    return ViewThatFits(in: .horizontal) {
+      value.fixedSize(horizontal: true, vertical: false)
+      value.hidden()
         .frame(maxWidth: .infinity)
         .overlay(alignment: .leading) {
-          Text(selection).fixedSize(horizontal: true, vertical: false)
+          value.fixedSize(horizontal: true, vertical: false)
         }
         .clipped()
         .mask {

@@ -256,7 +256,12 @@ final class CockpitPhoneUITests: XCTestCase {
     let depositDate = app.datePickers.firstMatch
     XCTAssertTrue(depositDate.waitForExistence(timeout: 10), app.debugDescription)
     precedes(depositOwner, depositDate, "The long Deposit owner must not overlap the date row.")
+    let depositOwnerHeight = depositOwner.frame.height
     attach("Deposit with a long account at Accessibility Medium")
+
+    launch("test-booking-account-line-break")
+    let multilineOwner = selection("phone.booking.owner", title: "Account or portfolio", value: "A\nB")
+    XCTAssertEqual(multilineOwner.frame.height, depositOwnerHeight, accuracy: 1)
 
     launch("booking-buy-long-owner")
     let buyOwner = selection("phone.booking.owner", title: "Account or portfolio",

@@ -148,9 +148,10 @@ import PortfolioIO
       case "account-detail-privacy": model.hidden = true; route = .account(account.id)
       case "account-booking-new": route = .newLedgerBooking(.account(account.id))
       case "portfolio-booking-new": route = .newLedgerBooking(.portfolio(portfolio.id))
-      case "booking-deposit-long-name", "booking-deposit-long-name-dark":
+      case "booking-deposit-long-name", "booking-deposit-long-name-dark", "test-booking-account-line-break":
         _ = model.session.updateDocument("Prepare long booking owner") { document in
-          document.accounts[0].name = "Synthetic reserve account for long-name testing"
+          document.accounts[0].name = id == "test-booking-account-line-break"
+            ? "A\nB" : "Synthetic reserve account for long-name testing"
         }
         route = .newContextBooking(BookingContext(owner: .account(account.id), type: "DEPOSIT"))
       case "booking-buy-long-owner":
