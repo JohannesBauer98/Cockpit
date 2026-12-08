@@ -94,13 +94,14 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         plan = self.plan("/define")
         definition = {"specification": "Show age", "acceptance_criteria": "A date appears",
                       "comparison": "Same synthetic quote", "macos_scenes": "", "iphone_scenes": "",
+                      "macos_design": "", "iphone_design": "",
                       "changes": "Include the quote age."}
         result = self.directory("definition")
         with patch.object(factory, "ask_codex", return_value=definition):
             factory.define(plan, result, self.root)
-        body = (result / "definition.md").read_text()
-        self.comments.append({"id": 10, "created_at": "t1", "updated_at": "t1", "body": body,
-                              "user": {"login": "github-actions[bot]", "type": "Bot"}})
+        with patch.dict(self.issue, labels=[{"name": factory.TO_REFINE}]):
+            factory.finish_refinement(plan, result)
+        body = self.comments[-1]["body"]
         return "/run " + factory.digest(factory.definition_text(body))
 
     def test_opening_an_issue_starts_refinement_once_and_waits_for_approval(self):
@@ -182,7 +183,9 @@ class DevelopmentWorkflowTests(unittest.TestCase):
 
     def test_publishing_a_revised_definition_requires_fresh_approval(self):
         response = {"specification": "Show quote age and source", "acceptance_criteria": "Both appear",
-                    "comparison": "Same quote", "macos_scenes": "", "iphone_scenes": "",
+                    "comparison": "Same quote", "macos_scenes": "overview", "iphone_scenes": "",
+                    "macos_design": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">'
+                                    '<text x="10" y="40">Last quote: 2 days ago</text></svg>', "iphone_design": "",
                     "changes": "Include the quote source."}
         with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
             old_command = self.definition()
@@ -191,10 +194,18 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             refinement = self.plan("/define Show the quote source as well")
             factory.begin_refinement(refinement)
             result = self.directory("revision")
-            with patch.object(factory, "ask_codex", return_value=response) as agent:
+            with patch.object(factory, "ask_codex", return_value=response) as agent, \
+                    patch.object(factory, "run") as renderer:
                 factory.define(refinement, result, self.root)
                 self.assertIn("Please include the quote source.", agent.call_args.args[1])
-            factory.finish_refinement(refinement, result)
+                self.assertEqual(renderer.call_args.kwargs["input"], response["macos_design"])
+                self.assertIn(str(result / "macos.png"), renderer.call_args.args[0])
+            with patch.object(factory, "publish_images", return_value="https://example.test/commit") as publish:
+                factory.finish_refinement(refinement, result)
+                publish.assert_called_once_with(7, refinement["revision"], result, ["macos.png"], collection="issues")
+            proposal = factory.definition_text(self.comments[-1]["body"])
+            self.assertIn("![Proposed macOS interface](https://example.test/commit/macos.png)", proposal)
+            self.assertNotIn("Proposed UI for iPhone", proposal)
             self.assertEqual(factory.issue_labels(self.issue), {factory.NEEDS_APPROVAL, "run:runner"})
             self.issue["labels"].append({"name": factory.READY})
             factory.approve_definition({"number": 7, "during_refinement": False})

@@ -39,6 +39,11 @@ flowchart TD
 Use the [Cockpit issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml).
 Opening an issue automatically starts refinement for any author. The hosted agent uses
 the [issue skill](../../.agents/skills/cockpit-issue/SKILL.md).
+For visible changes, both skill-assisted issue drafts and hosted proposals include a
+design image for each affected platform. Codex reads the relevant SwiftUI views
+and draws the proposed screen. The hosted runner renders the artwork as PNGs
+and embeds them in the approval comment using commit-pinned links on
+`cockpit-review-evidence`. Owner feedback can revise the images before approval.
 
 | Issue status | Transition |
 | --- | --- |
