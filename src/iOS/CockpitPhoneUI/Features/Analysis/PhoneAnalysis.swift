@@ -222,6 +222,7 @@ struct PhoneReportSettingsSheet: View {
 struct PhoneReportSettings: View {
   @EnvironmentObject private var model: PhoneModel
   var showsScope = true
+  var showsPrivacyPolicy = false
   var body: some View {
     PhoneSection(L10n.text("Reporting period")) {
       PhoneCard {
@@ -250,6 +251,10 @@ struct PhoneReportSettings: View {
           }
           Divider().padding(.horizontal, 14)
           costBasis
+          if showsPrivacyPolicy {
+            Divider().padding(.horizontal, 14)
+            PhonePrivacyPolicyLink()
+          }
         }
       }
     } else {

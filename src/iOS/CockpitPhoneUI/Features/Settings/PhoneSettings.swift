@@ -183,6 +183,17 @@ private struct PhoneLanguagePreference: View {
   }
 }
 
+struct PhonePrivacyPolicyLink: View {
+  var body: some View {
+    Link(destination: PrivacyPolicy.url) {
+      PhoneSettingsRow(title: L10n.text("Privacy Policy"), symbol: "hand.raised", accessorySymbol: "arrow.up.right")
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint(L10n.text("Open in Browser"))
+    .accessibilityIdentifier("phone.settings.privacy-policy")
+  }
+}
+
 struct PhoneSettings: View {
   @EnvironmentObject private var model: PhoneModel
   let push: (PhoneRoute) -> Void
@@ -197,13 +208,6 @@ struct PhoneSettings: View {
     PhoneSettingsSection(L10n.text("General", key: "phone.settings.general")) {
       PhoneCard {
         PhoneLanguagePreference()
-        PhoneSettingsDivider()
-        Link(destination: PrivacyPolicy.url) {
-          PhoneSettingsRow(title: L10n.text("Privacy Policy"), symbol: "hand.raised", accessorySymbol: "arrow.up.right")
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(L10n.text("Open in Browser"))
-        .accessibilityIdentifier("phone.settings.privacy-policy")
       }
     }
     PhoneSettingsSection(L10n.text("Quotes & providers")) {
@@ -252,7 +256,7 @@ struct PhoneSettings: View {
           .phoneControlRow()
           PhoneSettingsDivider(alignsWithIcon: false)
         }
-        button(L10n.text("Report settings"), "slider.horizontal.3", .reportSettings)
+        button(L10n.text("Report settings"), "slider.horizontal.3", .settingsReportSettings)
         PhoneSettingsDivider()
         button(L10n.text("History"), "clock.arrow.circlepath", .history)
         if let status = model.session.linkedFileStatus {
