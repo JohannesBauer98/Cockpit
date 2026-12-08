@@ -194,6 +194,11 @@ class NativeToolingTests(unittest.TestCase):
             result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_adding_a_test_with_a_blank_separator_selects_only_the_new_method(self):
+        before = 'class Suite {\n  func testFirst() {\n    first()\n  }\n}\n'
+        after = before[:-2] + '\n  func testAdded() {\n    added()\n  }\n}\n'
+        self.assertEqual(planner.changed_phone_methods(before, after), {'testAdded'})
+
     def test_phone_suite_diff_runs_edited_methods_and_smoke_for_helper_changes(self):
         import json
         import subprocess

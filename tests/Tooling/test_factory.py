@@ -280,6 +280,35 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                 factory.publish_verification(review, reports, manifest)
             self.assertEqual(len(self.reviews), 1)
 
+    def test_pr_selects_header_workflows_from_the_merge_base(self):
+        planner = factory.affected
+        path = self.repo / planner.PHONE_ROOT
+        path.parent.mkdir(parents=True)
+        source = (planner.ROOT / planner.PHONE_ROOT).read_text()
+        path.write_text(source)
+        factory.git(self.repo, "add", ".")
+        factory.git(self.repo, "commit", "-qm", "root view")
+        base = factory.git(self.repo, "rev-parse", "HEAD")
+
+        def select(edit, *other_paths):
+            path.write_text(edit)
+            factory.git(self.repo, "add", ".")
+            factory.git(self.repo, "commit", "-qm", "candidate edit")
+            return planner.candidate_phone_tests([planner.PHONE_ROOT, *other_paths], base, self.repo)
+
+        title = source.replace("Text(pageTitle).font(", "Text(pageTitle).bold().font(")
+        self.assertNotEqual(title, source)
+        self.assertEqual(select(title), list(planner.PHONE_TRANSACTION_LAUNCH))
+        privacy = title.replace('accessibilityIdentifier("phone.privacy")',
+                                'accessibilityIdentifier("phone.header.privacy")')
+        pdf = "src/Shared/Portfolio/PortfolioIO/PDF/Example.swift"
+        self.assertEqual(select(privacy, pdf), sorted((*planner.PHONE_TRANSACTION_LAUNCH,
+                                                      "testGermanPrivacy", *planner.PHONE_PDF)))
+        broader = privacy.replace("exportedFilename = nil", 'exportedFilename = ""')
+        self.assertEqual(select(broader), planner.plan([planner.PHONE_ROOT])["iphone_tests"])
+        self.assertIsNone(planner.candidate_phone_tests(
+            [planner.PHONE_ROOT, "src/Shared/NewModule/Unmapped.swift"], base, self.repo))
+
     def test_iphone_diff_and_missing_report_retry_only_the_selected_scope(self):
         with patch.object(factory, "api", side_effect=self.api):
             definition = self.definition()

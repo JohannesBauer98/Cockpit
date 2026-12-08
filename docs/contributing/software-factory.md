@@ -95,7 +95,12 @@ PR head. Moving a file counts both its old and new paths.
 To preview the selection from a PR checkout, run
 `python3 tools/affected-checks.py --candidate --base origin/main`. This prints
 the suite names. For iPhone, review maps changed app paths and XCTest methods to
-simulator tests and lists the selection in the PR report. Project, toolchain,
+simulator tests and lists the selection in the PR report. For changes confined
+to the title, privacy button or navigation actions in `PhoneRootView`, review
+compares property bodies at the merge base and PR head. A title-only edit runs
+the test that checks the risk report, transaction and performance titles.
+Changes elsewhere in the root view use its broader workflow selection.
+Other changed files contribute their own tests. Project, toolchain,
 shared test-helper and unmapped iPhone changes use the full simulator suite.
 Each selected Apple suite captures the approved scenes at
 the merge base and PR head with the same

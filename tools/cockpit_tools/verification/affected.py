@@ -136,6 +136,19 @@ PHONE_IMPORTS = PHONE_CSV + PHONE_PDF + PHONE_FLEX + PHONE_XML
 
 # First match per path. List specific screens before their feature directories.
 PHONE_UI = 'src/iOS/CockpitPhoneUI'
+PHONE_ROOT = PHONE_UI + '/AppShell/PhoneRootView.swift'
+PHONE_SEARCH = ('testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts',)
+PHONE_HEADER_TESTS = {
+    'headerTitle': PHONE_TRANSACTION_LAUNCH,
+    'navigationTitle': PHONE_TRANSACTION_LAUNCH,
+    'privacyButton': ('testGermanPrivacy',),
+    'navigationActions': PHONE_TRANSACTION_LAUNCH + PHONE_SEARCH + ('testGermanPrivacy',),
+}
+# Recognize only the existing multi-line computed-property layout. Keeping the
+# declaration and closing brace in the comparison makes structural edits fall back.
+HEADER_PROPERTY = re.compile(
+    r'^(?P<declaration>  (?:@ViewBuilder )?private var (?P<name>' + '|'.join(PHONE_HEADER_TESTS) +
+    r'): some View \{\n)(?P<body>(?:(?:    [^\n]*)?\n)*)  \}$', re.MULTILINE)
 PHONE_FEATURE = PHONE_UI + '/Features'
 SHARED_APP = 'src/Shared/App'
 PORTFOLIO = 'src/Shared/Portfolio'
@@ -207,9 +220,9 @@ PHONE_RULES = (
         'testSecurityChartFollowsTouchAndChangesOnlyItsPeriod',
     )),
     ((f'{PHONE_UI}/AppShell/PhoneSearch.swift', f'{SHARED_APP}/AppPresentation/WorkbenchSearchIndex.swift'),
-     ('testGlobalSearchOpensPortfoliosAndTransactionsWithoutExposingHiddenAmounts',)),
+     PHONE_SEARCH),
     ((f'{PHONE_UI}/AppShell/PhoneCSVExport.swift',), ('testJournalExportsSelectionAndDeletesSelectedRows',)),
-    ((f'{PHONE_UI}/AppShell/PhoneRootView.swift',),
+    ((PHONE_ROOT,),
      PHONE_SMOKE + PHONE_DOCUMENTS + PHONE_XML + PHONE_TRANSACTION_LAUNCH),
     ((f'{PHONE_UI}/AppShell/PhoneBackupPicker.swift', f'{PHONE_UI}/AppShell/PhoneDocuments.swift',
       f'{SHARED_APP}/AppSession/**', f'{PORTFOLIO}/PortfolioPersistence/**', f'{PORTFOLIO}/CSQLite/**'),
@@ -236,7 +249,7 @@ def candidate_suites(paths):
             if any(matches(path, patterns) for path in inputs)]
 
 
-def plan(paths, *, full=False, package=False, platform='both', changed_tests=None):
+def plan(paths, *, full=False, package=False, platform='both', changed_tests=None, header_tests=None):
     if full or package:
         iphone = platform != 'macos'
         return {'macos': platform != 'iphone', 'iphone': iphone, 'package': package,
@@ -252,6 +265,9 @@ def plan(paths, *, full=False, package=False, platform='both', changed_tests=Non
     phone_paths = sorted({path for path in relevant if not matches(path, PLATFORM_PATHS['macos'])})
     tests, unmapped = set(), []
     for path in phone_paths:
+        if path == PHONE_ROOT and header_tests:
+            tests.update(header_tests)
+            continue
         if path == PHONE_SUITE and changed_tests:
             tests.update(changed_tests)
             continue
@@ -273,11 +289,15 @@ def phone_methods(source):
     return {match[1]: match[0] for match in PHONE_METHOD.finditer(source)}
 
 
+def phone_helpers(source):
+    return [line for line in PHONE_METHOD.sub('', source).splitlines() if line.strip()]
+
+
 def changed_phone_methods(before, after):
     previous = phone_methods(before)
     selected = {name for name, body in phone_methods(after).items() if previous.get(name) != body}
     # Changes outside test methods can affect every test using the helpers.
-    if PHONE_METHOD.sub('', before) != PHONE_METHOD.sub('', after) or not selected:
+    if phone_helpers(before) != phone_helpers(after) or not selected:
         selected.update(PHONE_SMOKE)
     return selected
 
@@ -295,11 +315,28 @@ def changed_paths(base, *, cwd=ROOT):
             for path in os.fsdecode(subprocess.check_output(command, cwd=cwd)).split('\0') if path}
 
 
-def suite_at(revision, *, cwd=ROOT):
-    command = ['git', 'ls-tree', '--name-only', revision, '--', PHONE_SUITE]
+def changed_header_tests(before, after):
+    # Any difference outside the recognized bodies keeps the whole-file rule.
+    skeleton = r'\g<declaration>  }'
+    if HEADER_PROPERTY.sub(skeleton, before) != HEADER_PROPERTY.sub(skeleton, after):
+        return None
+    tests = set()
+    seen = set()
+    for old, new in zip(HEADER_PROPERTY.finditer(before), HEADER_PROPERTY.finditer(after)):
+        name = new['name']
+        if name in seen or name != old['name']:
+            return None
+        seen.add(name)
+        if old['body'] != new['body']:
+            tests.update(PHONE_HEADER_TESTS[name])
+    return tests
+
+
+def source_at(revision, path, *, cwd=ROOT):
+    command = ['git', 'ls-tree', '--name-only', revision, '--', path]
     if not subprocess.check_output(command, cwd=cwd):
         return ''
-    return subprocess.check_output(['git', 'show', f'{revision}:{PHONE_SUITE}'], cwd=cwd, text=True)
+    return subprocess.check_output(['git', 'show', f'{revision}:{path}'], cwd=cwd, text=True)
 
 
 def candidate_phone_tests(paths, base, cwd):
@@ -309,17 +346,18 @@ def candidate_phone_tests(paths, base, cwd):
              *PHONE_TOOLS, *SHARED_ENTRY_TOOLS)
     if not inputs or any(matches(path, broad) for path in inputs):
         return None
-    changed = None
-    if PHONE_SUITE in inputs:
+    changed = header_tests = None
+    if inputs.intersection((PHONE_SUITE, PHONE_ROOT)):
         baseline = subprocess.check_output(['git', 'merge-base', base, 'HEAD'], cwd=cwd, text=True).strip()
-        before, after = suite_at(baseline, cwd=cwd), suite_at('HEAD', cwd=cwd)
-        def helpers(source):
-            return [line for line in PHONE_METHOD.sub('', source).splitlines() if line.strip()]
-
-        if not after or helpers(before) != helpers(after):
+    if PHONE_ROOT in inputs:
+        header_tests = changed_header_tests(source_at(baseline, PHONE_ROOT, cwd=cwd),
+                                            source_at('HEAD', PHONE_ROOT, cwd=cwd))
+    if PHONE_SUITE in inputs:
+        before, after = source_at(baseline, PHONE_SUITE, cwd=cwd), source_at('HEAD', PHONE_SUITE, cwd=cwd)
+        if not after or phone_helpers(before) != phone_helpers(after):
             return None
         changed = changed_phone_methods(before, after)
-    selection = plan(inputs, changed_tests=changed)
+    selection = plan(inputs, changed_tests=changed, header_tests=header_tests)
     if selection['iphone_unmapped']:
         return None
     return selection['iphone_tests'] or None
@@ -348,11 +386,11 @@ def main():
     if PHONE_SUITE in paths and not args.paths:
         if args.base:
             before = subprocess.check_output(['git', 'merge-base', args.base, 'HEAD'], cwd=ROOT, text=True).strip()
-            after = suite_at('HEAD')
+            after = source_at('HEAD', PHONE_SUITE)
         else:
             before = 'HEAD'
             suite = ROOT / PHONE_SUITE
             after = suite.read_text() if suite.is_file() else ''
-        changed_tests = changed_phone_methods(suite_at(before), after)
+        changed_tests = changed_phone_methods(source_at(before, PHONE_SUITE), after)
     print(json.dumps(plan(paths, full=args.full, package=args.package, platform=args.platform,
                           changed_tests=changed_tests)))
