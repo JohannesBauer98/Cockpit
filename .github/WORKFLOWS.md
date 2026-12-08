@@ -14,6 +14,39 @@ Mac download when the owner pushes a new version tag on a commit from `main`.
 Scheduled runs of this same workflow publish eligible drafts. Manual operations
 on `main` support Store retries, draft recovery and rebuilding an existing tag.
 
+## Pull request line coverage
+
+Each opened, reopened or updated pull request gets one bot comment. A read-only
+workflow measures the exact PR head and its Git merge base on fresh hosted
+runners. Each revision runs SwiftPM XCTest, native and Mac view checks, the
+iPhone simulator UI suite, Python tooling tests and Node test discovery.
+The merge base is measured with the same collector as the PR. This requires
+two Mac and two iPhone measurements per update. A new push cancels obsolete
+measurements for the same PR.
+
+The overall percentage divides covered executable lines by measured executable
+lines. Coverage from Swift binaries and both platforms is combined by path and
+line number. The scope includes instrumented Swift app sources under
+`src/Shared`, `src/macOS` and `src/iOS` (excluding the preview host), Python
+under `tools` and JavaScript under `src/website/out`. Python and website
+files with no hits still contribute to the denominator. Fixtures, tests,
+markup, styles, workflows, shell scripts and upstream reference code are
+outside these metrics. The website component can legitimately report zero.
+
+Changed-line coverage uses executable lines added or modified since the merge
+base, follows renames and excludes deletions. The comment links uncovered
+ranges to the measured revision. A zero denominator is displayed as N/A.
+Missing component results suppress the corresponding overall percentage
+and delta. The run's `coverage-report` artifact contains all changed files
+with executable changes, counts and uncovered line numbers for seven days.
+
+A separate default-branch workflow publishes the comment using the run and
+open PR identity. It handles fork runs on GitHub-hosted runners and never
+executes PR code with the comment token. The publisher becomes available
+after it lands on the default branch. GitHub may require approval for fork
+workflows or withhold the measurement run while the PR has a merge conflict.
+No minimum percentage or branch protection rule is configured.
+
 ## Start a release
 
 As `JohannesBauer98`, push an unused version tag on a commit from `main`
