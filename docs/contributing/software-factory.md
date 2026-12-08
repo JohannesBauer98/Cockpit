@@ -94,14 +94,23 @@ PR head. Moving a file counts both its old and new paths.
 
 To preview the selection from a PR checkout, run
 `python3 tools/affected-checks.py --candidate --base origin/main`. This prints
-the suite names. For iPhone, review maps changed app paths and XCTest methods to
-simulator tests and lists the selection in the PR report. For changes confined
-to the title, privacy button or navigation actions in `PhoneRootView`, review
-compares property bodies at the merge base and PR head. A title-only edit runs
-the test that checks the risk report, transaction and performance titles.
-Changes elsewhere in the root view use its broader workflow selection.
-Other changed files contribute their own tests. Project, toolchain,
-shared test-helper and unmapped iPhone changes use the full simulator suite.
+the suite names. The PR report lists the planned iPhone UI methods.
+
+Add new UI tests to the Xcode test target under `tests/iOS/CockpitPhoneUITests/`.
+PR review reads the candidate's Swift sources. Added and edited test methods run
+in their own PR. A change to a private test helper selects its callers, including
+tests that reach it through other helpers. Target configuration, shared setup,
+ambiguous test declarations and unmapped app paths use the full simulator suite.
+
+For app edits, the planner keeps workflow mappings for shared code and system
+interactions. New methods participate without a registry entry. The planner
+compares their literal UI identifiers, including those in helpers, with controls
+in affected features and their existing tests. Edits confined to labeled SwiftUI
+properties can narrow the file-level selection to the controls in those properties.
+Tests without a recognized identifier join every affected iPhone app review.
+The selection estimates impact from source. The standalone iPhone workflow can
+run every test discovered by Xcode.
+
 Each selected Apple suite captures the approved scenes at
 the merge base and PR head with the same
 synthetic fixture and language. Images use immutable links on the existing

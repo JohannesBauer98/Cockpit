@@ -75,7 +75,8 @@ def parse_tests(text):
     if lines and lines[0] == 'Plan CockpitPhone':
         lines.pop(0)
     tests = [line.removesuffix('()') for line in lines]
-    if not tests or len(set(tests)) != len(tests) or any(not test.startswith(SUITE + 'test') for test in tests):
+    if not tests or len(set(tests)) != len(tests) or any(
+            not re.fullmatch(r'CockpitPhoneUITests/\w+/test\w+', test) for test in tests):
         raise ValueError('Unexpected XCTest discovery output')
     return tests
 
@@ -165,10 +166,10 @@ def run() -> None:
         tests = enumerate_tests(specification, first, run_dir)
         discovered = len(tests)
         if only:
-            selected = {SUITE + name for name in only}
-            if selected - set(tests):
-                parser.error('Unknown iPhone tests: ' + ', '.join(sorted(selected - set(tests))))
-            tests = [test for test in tests if test in selected]
+            tests = [test for test in tests if test.rsplit('/', 1)[1] in only]
+            missing = set(only) - {test.rsplit('/', 1)[1] for test in tests}
+            if missing:
+                parser.error('Unknown iPhone tests: ' + ', '.join(sorted(missing)))
         groups = shards(tests, workers)
         simulators = [first] + [stack.enter_context(disposable_simulator()) for _ in groups[1:]]
         assignments = list(enumerate(zip(simulators, groups), 1))

@@ -280,37 +280,92 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                 factory.publish_verification(review, reports, manifest)
             self.assertEqual(len(self.reviews), 1)
 
-    def test_pr_selects_header_workflows_from_the_merge_base(self):
+    def test_new_phone_test_is_selected_by_its_diff_then_by_its_workflow(self):
         planner = factory.affected
-        path = self.repo / planner.PHONE_ROOT
-        path.parent.mkdir(parents=True)
-        source = (planner.ROOT / planner.PHONE_ROOT).read_text()
-        path.write_text(source)
-        factory.git(self.repo, "add", ".")
-        factory.git(self.repo, "commit", "-qm", "root view")
-        base = factory.git(self.repo, "rev-parse", "HEAD")
+        def write(path, source):
+            target = self.repo / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(source)
 
-        def select(edit, *other_paths):
-            path.write_text(edit)
+        def commit():
             factory.git(self.repo, "add", ".")
             factory.git(self.repo, "commit", "-qm", "candidate edit")
-            return planner.candidate_phone_tests([planner.PHONE_ROOT, *other_paths], base, self.repo)
+            return factory.git(self.repo, "rev-parse", "HEAD")
 
-        title = source.replace("Text(pageTitle).font(", "Text(pageTitle).bold().font(")
-        self.assertNotEqual(title, source)
-        self.assertEqual(select(title), list(planner.PHONE_TRANSACTION_LAUNCH))
-        privacy = title.replace('accessibilityIdentifier("phone.privacy")',
-                                'accessibilityIdentifier("phone.header.privacy")')
-        pdf = "src/Shared/Portfolio/PortfolioIO/PDF/Example.swift"
-        self.assertEqual(select(privacy, pdf), sorted((*planner.PHONE_TRANSACTION_LAUNCH,
-                                                      "testGermanPrivacy", *planner.PHONE_PDF)))
-        broader = privacy.replace("exportedFilename = nil", 'exportedFilename = ""')
-        self.assertEqual(select(broader), planner.plan([planner.PHONE_ROOT])["iphone_tests"])
+        def select(base):
+            paths = planner.changed_paths(base, cwd=self.repo)
+            return planner.candidate_phone_tests(paths, base, self.repo)
+
+        suite = """final class CockpitPhoneUITests: XCTestCase {
+  func testGermanPrivacy() {
+    tap("phone.privacy")
+  }
+  func testBaseCurrencySavesAndPersistsAfterRelaunch() {
+    tap("phone.currency")
+  }
+}
+"""
+        view = """struct Shell {
+  private var arbitraryName: some View {
+    button.accessibilityIdentifier("phone.privacy")
+  }
+}
+"""
+        root = 'src/iOS/CockpitPhoneUI/AppShell/PhoneRootView.swift'
+        settings = 'src/iOS/CockpitPhoneUI/Features/Settings/PhoneSettings.swift'
+        write(root, view)
+        write(settings, '// Settings')
+        write(planner.PHONE_SUITE, suite)
+        base = commit()
+        new_file = planner.PHONE_TEST_DIR + 'NewTests.swift'
+        new_tests = """final class NewTests: XCTestCase {
+  func testBrandNew() {
+    openControls()
+  }
+  private func openControls() {
+    tapPrivacy()
+  }
+  private func tapPrivacy() {
+    tap("phone.privacy")
+  }
+}
+"""
+        write(new_file, new_tests)
+        with_test = commit()
+        self.assertEqual(select(base), ["testBrandNew"])
+
+        write(new_file, new_tests.replace('tap("phone.privacy")', 'assertVisible("phone.privacy")'))
+        with_helper = commit()
+        self.assertEqual(select(with_test), ["testBrandNew"])
+
+        write(root, view.replace("button.", "button.bold()."))
+        with_view = commit()
+        self.assertEqual(select(with_helper), ["testBrandNew", "testGermanPrivacy"])
+
+        write(settings, '// Updated settings')
+        commit()
+        self.assertEqual(select(with_view), ["testBaseCurrencySavesAndPersistsAfterRelaunch"])
+        self.assertEqual(select(with_helper), ["testBaseCurrencySavesAndPersistsAfterRelaunch",
+                                               "testBrandNew", "testGermanPrivacy"])
+
+        # A new test with no stable identifier stays eligible on app edits.
+        write(new_file, new_tests.replace('testBrandNew', 'testWithoutIdentifiers')
+              .replace('tap("phone.privacy")', 'assertVisible("Hide amounts")'))
+        without_identifiers = commit()
+        write(settings, '// Another settings change')
+        commit()
+        self.assertIn("testWithoutIdentifiers", select(without_identifiers))
         self.assertIsNone(planner.candidate_phone_tests(
-            [planner.PHONE_ROOT, "src/Shared/NewModule/Unmapped.swift"], base, self.repo))
+            [settings, "src/Shared/UnknownArea.swift"], without_identifiers, self.repo))
 
     def test_iphone_diff_and_missing_report_retry_only_the_selected_scope(self):
         with patch.object(factory, "api", side_effect=self.api):
+            suite = self.repo / factory.affected.PHONE_SUITE
+            suite.parent.mkdir(parents=True)
+            suite.write_text((factory.affected.ROOT / factory.affected.PHONE_SUITE).read_text())
+            factory.git(self.repo, "add", ".")
+            factory.git(self.repo, "commit", "-qm", "existing test suite")
+            self.base = factory.git(self.repo, "rev-parse", "HEAD")
             definition = self.definition()
             approval = definition.split()[-1]
             path = self.repo / "src/iOS/CockpitPhoneUI/Features/Settings/PhoneSettings.swift"
