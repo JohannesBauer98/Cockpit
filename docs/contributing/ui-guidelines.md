@@ -309,7 +309,9 @@ that order. Use the task header for the booking editor. Use compact rows
 with a title, secondary context and at most one trailing figure, then open a
 dedicated detail page. Group edit fields vertically and keep their validation
 state when a commit fails.
-Dismiss the keyboard before changing the active screen.
+Dismiss the keyboard before changing the active screen. In the iPhone entity
+and quote editors, end text input without animation before starting the save
+so a quick commit can safely remove the editor.
 Show file destinations before asking for files, then preview and commit
 separately. Use `PhoneCard`, `PhoneRow` and `PhoneAction` for these patterns,
 and the same `FinancialValue` and `FinancialContent` as on Mac.

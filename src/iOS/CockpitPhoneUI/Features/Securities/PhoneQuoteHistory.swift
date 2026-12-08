@@ -174,6 +174,7 @@ struct PhoneQuoteEditor: View {
 
   private func save(_ price: Price?, replacing confirmed: Price? = nil) async {
     guard !saving, !hidden, model.session.requireCurrentDocument(stamp) else { return }
+    dismissKeyboard(animated: false)
     saving = true
     defer { saving = false }
     var collision: Price?

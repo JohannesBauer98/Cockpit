@@ -8,9 +8,6 @@ import PortfolioIO
 import PortfolioMarketData
 import SwiftUI
 import UniformTypeIdentifiers
-#if os(iOS)
-import UIKit
-#endif
 
 enum PhoneRoute: Hashable {
   case home, menu, documents, create, search, reportSettings, settingsReportSettings, overviewReportSettings, ledgerReportSettings, importSetup, review, confirmXML, confirmBackup
@@ -660,12 +657,6 @@ private struct PhoneExportRequest: Identifiable {
     if route == .confirmXML { model.xmlRequest = nil }
     if route == .confirmBackup { backupToRestore = nil }
     if path.count > 1 { path.removeLast() } else { path = [.home] }
-  }
-
-  private func dismissKeyboard() {
-    #if os(iOS)
-    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    #endif
   }
 
   private func clearPendingImport() {
