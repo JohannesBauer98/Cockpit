@@ -1,0 +1,23 @@
+name: Assign new issues and pull requests
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  assign:
+    if: github.repository_id == '1448094784'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      # Fork PRs use the base workflow. This job only updates GitHub metadata.
+      - name: Add Johannes as an assignee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/assignees" -f 'assignees[]=JohannesBauer98' --silent
