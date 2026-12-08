@@ -71,7 +71,8 @@ when the proposal is approved.
 
 ## Review a candidate
 
-A factory draft starts review automatically. For a local draft or an updated PR,
+Publishing a factory draft ends the issue run and starts a separate **Cockpit PR review**
+run for the published commit. The PR links to that run when checks start. For a local draft or an updated PR,
 open **Actions → Cockpit PR review → Run workflow** on `main` and enter the PR
 number, or run `gh workflow run cockpit-review.yml --ref main -f number=123`.
 The workflow records the current head of the open Cockpit PR targeting `main`.
@@ -105,8 +106,8 @@ A fresh hosted Codex session uses the [review skill](../../.agents/skills/cockpi
 Its PR review records the revisions, check outcomes, behavioral comparison,
 available screenshot pairs and findings. Missing check reports appear in the PR
 with a link to the Actions run. A failed check on a factory draft passes the
-failure details to one automatic correction on that draft, then verifies the
-new commit. If results are missing, the factory repeats verification on the same
+failure details to a separate **Correct draft PR** run. It updates the same draft
+and starts a final review of the corrected commit. If results are missing, the factory repeats verification on the same
 commit once. Further failures remain visible in the PR for manual follow-up.
 Failing checks or requested changes fail the `Cockpit development / review`
 commit status. Require this status in
@@ -160,8 +161,9 @@ runner is registered.
    Start the registered runner while the MacBook is awake and connected. Jobs
    wait for a matching online runner. Mac screenshots need a GUI session.
 4. Configure `COCKPIT_FACTORY_OPENAI_API_KEY` in the `cockpit-factory`
-   environment for definition, implementation and independent review. The reusable
-   check callers pass only this named secret to the review workflow. Install
+   environment for definition, implementation and independent review. Factory handoffs use repository dispatches
+   from the existing `cockpit-factory-publisher[bot]` installation. The hosted
+   review job requests a Contents-write installation token only for a follow-up. Install
    the existing factory GitHub App on Cockpit with Contents and Pull requests
    write access and Issues read access. Configure its client ID in
    `COCKPIT_FACTORY_APP_CLIENT_ID` and its private key in

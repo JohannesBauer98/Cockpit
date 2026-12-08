@@ -1,5 +1,9 @@
 name: Cockpit issues
+run-name: >-
+  ${{ github.event_name == 'repository_dispatch' && format('Correct draft PR #{0}', github.event.client_payload.plan.repair.pr) || format('Issue #{0}', github.event.issue.number || inputs.number) }}
 on:
+  repository_dispatch:
+    types: [cockpit-repair]
   issues:
     types: [labeled]
   issue_comment:
@@ -27,7 +31,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: cockpit-issues-${{ github.event.issue.number || inputs.number || github.run_id }}
+  group: cockpit-issues-${{ github.event.client_payload.plan.number || github.event.issue.number || inputs.number || github.run_id }}
   queue: max
 
 jobs:
@@ -35,18 +39,21 @@ jobs:
     name: Select issue action
     if: >-
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
-      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      !github.event.issue.pull_request &&
-      (github.event_name != 'issues' ||
-       (github.event.issue.state == 'open' &&
-        (github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready' ||
-         (github.event.label.name == 'run:runner' && contains(github.event.issue.labels.*.name, 'status:ready'))))) &&
-      (github.event_name != 'issue_comment' || github.event.comment.body == '/define' || startsWith(github.event.comment.body, '/define ') ||
-       github.event.comment.body == '/run' || startsWith(github.event.comment.body, '/run ') ||
-       (github.event.issue.state == 'open' &&
-        !startsWith(github.event.comment.body, '/') &&
-        (contains(github.event.issue.labels.*.name, 'status:to-refine') ||
-         contains(github.event.issue.labels.*.name, 'status:needs-approval'))))
+      ((github.event_name == 'repository_dispatch' && github.actor_id == '365493251' &&
+        (github.triggering_actor == 'cockpit-factory-publisher[bot]' || github.triggering_actor == 'JohannesBauer98')) ||
+       (github.event_name != 'repository_dispatch' &&
+        github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+        !github.event.issue.pull_request &&
+        (github.event_name != 'issues' ||
+         (github.event.issue.state == 'open' &&
+          (github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready' ||
+           (github.event.label.name == 'run:runner' && contains(github.event.issue.labels.*.name, 'status:ready'))))) &&
+        (github.event_name != 'issue_comment' || github.event.comment.body == '/define' || startsWith(github.event.comment.body, '/define ') ||
+         github.event.comment.body == '/run' || startsWith(github.event.comment.body, '/run ') ||
+         (github.event.issue.state == 'open' &&
+          !startsWith(github.event.comment.body, '/') &&
+          (contains(github.event.issue.labels.*.name, 'status:to-refine') ||
+           contains(github.event.issue.labels.*.name, 'status:needs-approval'))))))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -141,17 +148,15 @@ jobs:
       pull-requests: read
     env:
       FACTORY_PLAN: ${{ needs.approve-definition.outputs.implementation || needs.plan.outputs.plan }}
-      FACTORY_ROUND: initial
+      FACTORY_ROUND: ${{ github.event_name == 'repository_dispatch' && 'repair' || 'initial' }}
     steps:
       - *checkout
-      - &implement-change
-        name: Implement the approved issue in a disposable checkout
+      - name: Implement the approved issue in a disposable checkout
         env:
           CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/factory.py implement "$RUNNER_TEMP/change-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$FACTORY_ROUND"
-      - &upload-change
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: implementation-${{ env.FACTORY_ROUND }}
           path: ${{ runner.temp }}/change-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.FACTORY_ROUND }}/
@@ -162,24 +167,23 @@ jobs:
   draft:
     name: Publish draft PR
     needs: [plan, approve-definition, implement]
-    if: "!cancelled() && needs.implement.result == 'success'"
+    if: "!cancelled() && (needs.implement.result == 'success' || (github.event_name == 'repository_dispatch' && needs.implement.result == 'failure'))"
     runs-on: ubuntu-latest
     environment: cockpit-factory
     permissions:
       contents: read
-    outputs:
-      review: ${{ steps.draft.outputs.review }}
+      pull-requests: write
     env:
       FACTORY_PLAN: ${{ needs.approve-definition.outputs.implementation || needs.plan.outputs.plan }}
-      FACTORY_ROUND: initial
+      FACTORY_ROUND: ${{ github.event_name == 'repository_dispatch' && 'repair' || 'initial' }}
     steps:
       - *checkout
-      - &download-change
+      - if: needs.implement.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: implementation-${{ env.FACTORY_ROUND }}
           path: result
-      - &app-token
+      - if: needs.implement.result == 'success'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: token
         with:
@@ -187,99 +191,29 @@ jobs:
           private-key: ${{ secrets.COCKPIT_FACTORY_APP_PRIVATE_KEY }}
           owner: JohannesBauer98
           repositories: Cockpit
-      - &publish-change
+      - if: needs.implement.result == 'success'
         id: draft
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
         run: python3 tools/factory.py publish result
-
-  checks:
-    name: Review draft PR
-    needs: draft
-    if: "!cancelled() && needs.draft.result == 'success'"
-    uses: ./.github/workflows/cockpit-review.yml
-    secrets:
-      COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
-    with:
-      plan: ${{ needs.draft.outputs.review }}
-      round: initial
-      allow_retry: true
-    permissions: &check-permissions
-      contents: write
-      issues: write
-      pull-requests: write
-      statuses: write
-
-  repair:
-    name: Correct failed checks
-    needs: checks
-    if: "!cancelled() && needs.checks.outputs.retry == 'repair'"
-    runs-on: ${{ vars.COCKPIT_FACTORY_MACOS_RUNNER || 'cockpit-macos-factory' }}
-    timeout-minutes: 120
-    environment: cockpit-factory
-    permissions:
-      contents: read
-      issues: read
-      pull-requests: read
-    env:
-      FACTORY_PLAN: ${{ needs.checks.outputs.retry_plan }}
-      FACTORY_ROUND: repair
-    steps:
-      - *checkout
-      - *implement-change
-      - *upload-change
-
-  repair-draft:
-    name: Update draft PR
-    needs: [checks, repair]
-    if: "!cancelled() && needs.repair.result == 'success'"
-    runs-on: ubuntu-latest
-    environment: cockpit-factory
-    permissions:
-      contents: read
-    outputs:
-      review: ${{ steps.draft.outputs.review }}
-    env:
-      FACTORY_PLAN: ${{ needs.checks.outputs.retry_plan }}
-      FACTORY_ROUND: repair
-    steps:
-      - *checkout
-      - *download-change
-      - *app-token
-      - *publish-change
-
-  recheck:
-    name: Repeat PR review
-    needs: [checks, repair-draft]
-    if: >-
-      !cancelled() &&
-      (needs.repair-draft.result == 'success' || needs.checks.outputs.retry == 'verify')
-    uses: ./.github/workflows/cockpit-review.yml
-    secrets:
-      COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
-    with:
-      plan: ${{ needs.repair-draft.outputs.review || needs.checks.outputs.retry_plan }}
-      round: retry
-    permissions: *check-permissions
-
-  conclusion:
-    name: Report final result
-    needs: [checks, repair, repair-draft, recheck, draft]
-    if: "!cancelled() && needs.checks.result != 'skipped'"
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - *checkout
-      - name: Report an incomplete correction on the draft
-        if: needs.repair.result == 'failure' || needs.repair-draft.result == 'failure'
+      - name: Start review of the published commit
+        id: dispatch
+        if: steps.draft.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          FACTORY_PLAN: ${{ steps.draft.outputs.review }}
+          DISPATCH_EVENT: ${{ github.event_name == 'repository_dispatch' && 'cockpit-review-final' || 'cockpit-review-initial' }}
+        run: python3 tools/factory.py dispatch .
+      - name: Report an incomplete correction
+        if: >-
+          !cancelled() && github.event_name == 'repository_dispatch' &&
+          (needs.implement.result == 'failure' || (failure() && steps.draft.outcome != 'success'))
         env:
           GH_TOKEN: ${{ github.token }}
-          FACTORY_PLAN: ${{ needs.draft.outputs.review }}
         run: python3 tools/factory.py report-repair-failure .
-      - name: Require successful verification of the final candidate
-        if: >-
-          (needs.recheck.result == 'skipped' && needs.checks.outputs.result != 'success') ||
-          (needs.recheck.result != 'skipped' && needs.recheck.outputs.result != 'success')
-        run: exit 1
+      - name: Report a missed review handoff
+        if: failure() && steps.dispatch.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FACTORY_PLAN: ${{ steps.draft.outputs.review }}
+        run: python3 tools/factory.py report-dispatch-failure .

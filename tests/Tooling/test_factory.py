@@ -336,6 +336,27 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with patch.dict(os.environ, FACTORY_ALLOW_RETRY="false"):
                 self.assertEqual(factory.verification_retry(plan, manifest), ("", {}))
 
+    def test_review_handoff_pins_the_published_commit_across_runs(self):
+        self.head = self.base
+        pr = self.api("pulls", "POST", {"head": "codex/factory/issue-7", "body": "Closes #7"})
+        selection = {"operation": "review", "number": 12, "head": self.head, "base": self.base,
+                     "language": "de", "factory": True, "scenes": {"iphone": [], "macos": []}}
+        for event in ("cockpit-review-initial", "cockpit-review-final"):
+            with patch.object(factory, "api") as send:
+                factory.dispatch({**selection, "suites": ["iphone"], "iphone_tests": []}, event)
+                payload = {"plan": selection}
+                send.assert_called_once_with("dispatches", "POST", {"event_type": event, "client_payload": payload})
+            self.event.write_text(json.dumps({"action": event, "client_payload": payload}))
+            self.output.write_text("")
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="repository_dispatch"), patch.object(
+                    factory, "api", side_effect=self.api):
+                factory.plan(self.repo)
+                self.assertEqual(json.loads(self.output.read_text().splitlines()[0][5:]), selection)
+        pr["head"]["sha"] = "b" * 40
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="repository_dispatch"), patch.object(
+                factory, "api", side_effect=self.api), self.assertRaisesRegex(ValueError, "current PR head"):
+            factory.plan(self.repo)
+
     def test_number_only_review_pins_the_head_at_start(self):
         self.head = self.base
         pr = self.api("pulls", "POST", {"head": "feature", "body": "Closes #7"})
