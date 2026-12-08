@@ -112,7 +112,19 @@ You can also start the workflow from the repository root.
 gh workflow run macOS.yml --ref main -f operation=upload -f version=0.5.7 -f platform=both
 ```
 
-Choose `upload` for TestFlight builds. The default `inspect-version` reads Store status. Select
+For an internal-only iPhone build, select `testflight-internal` on `main`, enter
+the version and leave the tag empty. This operation always targets iPhone.
+The `cockpit-macos-release` runner archives the dispatch commit using its
+installed development identity and provisioning profile for `de.cockpit-portfolio`.
+Its signed-in Xcode account uploads with `testFlightInternalTestingOnly` enabled.
+Keep the runner online with its signing keychain available, and renew its
+development profile in Xcode before expiration.
+
+```sh
+gh workflow run macOS.yml --ref main -f operation=testflight-internal -f version=0.5.10
+```
+
+Choose `upload` for a standard TestFlight upload. The default `inspect-version` reads Store status. Select
 `upload-and-prepare-version` for both operations, `prepare-version` to
 create missing version records with manual publication, or
 `inspect-version` to read the current Store status. Use `prepare-version`
@@ -146,7 +158,7 @@ version for new uploads, create a higher version tag.
    [Submit an app](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)
    · [Release after approval](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option)
 
-The Xcode export uses the standard App Store Connect method. You can promote
+Standard uploads use the App Store Connect export method. You can promote
 the same build you tested internally to App Review. For Mac TestFlight, use a
 copy of a test portfolio to exercise opening a file outside the sandbox,
 saving an edit, and reopening it after quitting. See the
@@ -260,7 +272,8 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 | --- | --- |
 | Issue definition, linked issue updates, Python tooling checks, review and publication | GitHub-hosted Linux |
 | Implementation and affected macOS or iPhone suites | Existing local Mac runner or the configured platform labels. See [setup](../docs/contributing/software-factory.md#one-time-mac-runner-setup). |
-| Release packaging and Store uploads | Hosted `macos-26` for macOS and `xcode-27` for iPhone by default. To use separately trusted release runners, set `COCKPIT_RELEASE_MACOS_RUNNER` and/or `COCKPIT_RELEASE_IOS_RUNNER` to their existing labels. |
+| Internal-only iPhone upload from main | Dedicated Mac with the `cockpit-macos-release` runner label and the installed signing identity |
+| Release packaging and standard Store uploads | Hosted `macos-26` for macOS and `xcode-27` for iPhone by default. To use separately trusted release runners, set `COCKPIT_RELEASE_MACOS_RUNNER` and/or `COCKPIT_RELEASE_IOS_RUNNER` to their existing labels. |
 | Release planning, Store status and GitHub publication | GitHub-hosted Linux |
 
 Keep release signing and Store API credentials separate from runners that execute PR code.
