@@ -7,6 +7,7 @@ import re
 import subprocess
 
 from .. import ROOT
+from . import phone_impact
 
 TOOLING = 'tools/cockpit_tools'
 MAC_BUILD_TOOLS = (
@@ -62,7 +63,8 @@ PACKAGE_PATHS = (
     'tools/oracle/upstream.json', 'LICENSE', 'NOTICE',
 )
 
-PHONE_SUITE = 'tests/iOS/CockpitPhoneUITests/CockpitPhoneUITests.swift'
+PHONE_TEST_DIR = 'tests/iOS/CockpitPhoneUITests/'
+PHONE_SUITE = PHONE_TEST_DIR + 'CockpitPhoneUITests.swift'
 # XCTest methods are declared at class indentation, with any attributes above.
 PHONE_METHOD = re.compile(r'(?ms)(?:^  @[^\n]+\n)*^  func (test\w+)\(\)[^\n]*\{\n.*?^  }[ \t]*$')
 PHONE_SMOKE = (
@@ -273,11 +275,15 @@ def phone_methods(source):
     return {match[1]: match[0] for match in PHONE_METHOD.finditer(source)}
 
 
+def phone_helpers(source):
+    return [line for line in PHONE_METHOD.sub('', source).splitlines() if line.strip()]
+
+
 def changed_phone_methods(before, after):
     previous = phone_methods(before)
     selected = {name for name, body in phone_methods(after).items() if previous.get(name) != body}
     # Changes outside test methods can affect every test using the helpers.
-    if PHONE_METHOD.sub('', before) != PHONE_METHOD.sub('', after) or not selected:
+    if phone_helpers(before) != phone_helpers(after) or not selected:
         selected.update(PHONE_SMOKE)
     return selected
 
@@ -295,34 +301,95 @@ def changed_paths(base, *, cwd=ROOT):
             for path in os.fsdecode(subprocess.check_output(command, cwd=cwd)).split('\0') if path}
 
 
-def suite_at(revision, *, cwd=ROOT):
-    command = ['git', 'ls-tree', '--name-only', revision, '--', PHONE_SUITE]
+def source_at(revision, path, *, cwd=ROOT):
+    command = ['git', 'ls-tree', '--name-only', revision, '--', path]
     if not subprocess.check_output(command, cwd=cwd):
         return ''
-    return subprocess.check_output(['git', 'show', f'{revision}:{PHONE_SUITE}'], cwd=cwd, text=True)
+    return subprocess.check_output(['git', 'show', f'{revision}:{path}'], cwd=cwd, text=True)
+
+
+def test_sources_at(revision, cwd):
+    listing = subprocess.check_output(['git', 'ls-tree', '-rz', '--name-only', revision, '--', PHONE_TEST_DIR],
+                                      cwd=cwd)
+    paths = [path for path in os.fsdecode(listing).split('\0') if path.endswith('.swift')]
+    return phone_impact.TestSources({path: source_at(revision, path, cwd=cwd) for path in paths})
+
+
+def workflow_controls(cwd):
+    """Associate control IDs in feature sources with the existing file-level rules."""
+    command = ['git', 'grep', '--no-color', '-z', '-F', '.accessibilityIdentifier(', 'HEAD', '--', PHONE_UI]
+    result = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE)
+    if result.returncode == 1:  # no control identifiers in this checkout
+        return {}
+    result.check_returncode()
+    by_path = {}
+    for line in os.fsdecode(result.stdout).splitlines():
+        path, _, source = line.partition('\0')
+        by_path.setdefault(path.removeprefix('HEAD:'), set()).update(phone_impact.CONTROL.findall(source))
+    by_method = {}
+    for path, controls in by_path.items():
+        scope = plan([path])
+        if not scope['iphone_unmapped']:
+            for method in scope['iphone_tests']:
+                by_method.setdefault(method, set()).update(controls)
+    return by_method
 
 
 def candidate_phone_tests(paths, base, cwd):
-    """Use focused mappings for known app changes and full coverage for broad inputs."""
+    """Select from the candidate's tests. None delegates the full list to XCTest."""
     inputs = {path for path in paths if 'iphone' in candidate_suites([path])}
     broad = ('Package.swift', 'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/*.xcconfig',
              *PHONE_TOOLS, *SHARED_ENTRY_TOOLS)
     if not inputs or any(matches(path, broad) for path in inputs):
         return None
-    changed = None
-    if PHONE_SUITE in inputs:
-        baseline = subprocess.check_output(['git', 'merge-base', base, 'HEAD'], cwd=cwd, text=True).strip()
-        before, after = suite_at(baseline, cwd=cwd), suite_at('HEAD', cwd=cwd)
-        def helpers(source):
-            return [line for line in PHONE_METHOD.sub('', source).splitlines() if line.strip()]
 
-        if not after or helpers(before) != helpers(after):
-            return None
-        changed = changed_phone_methods(before, after)
-    selection = plan(inputs, changed_tests=changed)
-    if selection['iphone_unmapped']:
+    suite_files = {path for path in inputs if path.startswith(PHONE_TEST_DIR) and path.endswith('.swift')}
+    app_files = inputs - suite_files
+    plans = {path: plan([path]) for path in app_files}
+    if any(scope['iphone_unmapped'] for scope in plans.values()):
         return None
-    return selection['iphone_tests'] or None
+    suite = test_sources_at('HEAD', cwd)
+    if not suite.supported or not suite.tests:
+        return None
+    baseline = subprocess.check_output(['git', 'merge-base', base, 'HEAD'], cwd=cwd, text=True).strip()
+    selected = set()
+    if suite_files:
+        changed = suite.changed_tests(test_sources_at(baseline, cwd))
+        if changed is None:
+            return None
+        selected.update(changed)
+
+    # Existing workflow mappings also cover interactions with no stable UI ID
+    # (file pickers, system dialogs, and financial behavior in shared modules).
+    registered = {name for _, methods in PHONE_RULES for name in methods} & suite.tests
+    inferred = suite.tests - registered
+    feature_ids = workflow_controls(cwd) if inferred and app_files else {}
+    known_ids = {key for name in registered for key in suite.identifiers[name]}
+    known_ids.update(key for controls in feature_ids.values() for key in controls)
+    for path, scope in plans.items():
+        workflows = set(scope['iphone_tests']) & suite.tests
+        if not workflows:
+            return None
+        ids = {key for name in workflows for key in suite.identifiers[name]}
+        ids.update(key for name in workflows for key in feature_ids.get(name, ()))
+        if path.startswith(PHONE_UI + '/') and path.endswith('.swift'):
+            before = source_at(baseline, path, cwd=cwd)
+            after = source_at('HEAD', path, cwd=cwd)
+            changed_views = phone_impact.changed_controls(before, after)
+            matches_by_view = [{name for name in workflows if suite.identifiers[name] & controls}
+                               for controls in changed_views]
+            if matches_by_view and all(matches_by_view):
+                workflows = set.union(*matches_by_view)
+                ids = set.union(*changed_views)
+            else:
+                ids.update(phone_impact.CONTROL.findall(before))
+                ids.update(phone_impact.CONTROL.findall(after))
+        selected.update(workflows)
+        for name in inferred:
+            anchors = suite.identifiers[name]
+            if anchors & ids or not anchors & known_ids:
+                selected.add(name)
+    return sorted(selected) or None
 
 
 def main():
@@ -348,11 +415,11 @@ def main():
     if PHONE_SUITE in paths and not args.paths:
         if args.base:
             before = subprocess.check_output(['git', 'merge-base', args.base, 'HEAD'], cwd=ROOT, text=True).strip()
-            after = suite_at('HEAD')
+            after = source_at('HEAD', PHONE_SUITE)
         else:
             before = 'HEAD'
             suite = ROOT / PHONE_SUITE
             after = suite.read_text() if suite.is_file() else ''
-        changed_tests = changed_phone_methods(suite_at(before), after)
+        changed_tests = changed_phone_methods(source_at(before, PHONE_SUITE), after)
     print(json.dumps(plan(paths, full=args.full, package=args.package, platform=args.platform,
                           changed_tests=changed_tests)))

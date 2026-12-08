@@ -15,7 +15,7 @@ def copy_planner(root):
     files = (
         '.gitignore', 'tools/__init__.py', 'tools/_entry.py', 'tools/affected-checks.py',
         'tools/cockpit_tools/__init__.py', 'tools/cockpit_tools/verification/__init__.py',
-        'tools/cockpit_tools/verification/affected.py',
+        'tools/cockpit_tools/verification/affected.py', 'tools/cockpit_tools/verification/phone_impact.py',
     )
     for relative in files:
         path = root / relative
@@ -133,13 +133,34 @@ class NativeToolingTests(unittest.TestCase):
             focused['iphone_tests'] + planner.plan([pdf])['iphone_tests'] + list(planner.PHONE_SMOKE))))
         self.assertEqual(combined['iphone_unmapped'], [unmapped])
 
-    def test_phone_workflow_mapping_covers_all_current_test_methods(self):
+    def test_phone_suite_discovery_includes_methods_without_a_workflow_rule(self):
         source = (ROOT / planner.PHONE_SUITE).read_text()
         import re
         declared = set(re.findall(r'^  func (test\w+)\(\)', source, flags=re.MULTILINE))
         self.assertTrue(declared)
-        self.assertEqual(set(planner.phone_methods(source)), declared)
-        self.assertEqual({test for _, names in planner.PHONE_RULES for test in names}, declared)
+        snapshot = planner.phone_impact.TestSources({planner.PHONE_SUITE: source})
+        self.assertTrue(snapshot.supported)
+        self.assertEqual(snapshot.tests, declared)
+
+    def test_helper_reached_from_setup_requires_full_discovery(self):
+        source = """final class ExampleTests: XCTestCase {
+  override func setUp() {
+    prepare()
+  }
+  private func prepare() {
+    resetState()
+  }
+  private func resetState() {
+    reset(1)
+  }
+  func testExample() {
+    check()
+  }
+}
+"""
+        snapshot = planner.phone_impact.TestSources
+        self.assertIsNone(snapshot({'Suite.swift': source.replace('reset(1)', 'reset(2)')})
+                          .changed_tests(snapshot({'Suite.swift': source})))
 
     def test_phone_export_presentation_selects_file_workflows(self):
         selected = planner.plan(['src/iOS/CockpitPhoneUI/AppShell/PhoneRootView.swift'])
@@ -194,6 +215,11 @@ class NativeToolingTests(unittest.TestCase):
             result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_adding_a_test_with_a_blank_separator_selects_only_the_new_method(self):
+        before = 'class Suite {\n  func testFirst() {\n    first()\n  }\n}\n'
+        after = before[:-2] + '\n  func testAdded() {\n    added()\n  }\n}\n'
+        self.assertEqual(planner.changed_phone_methods(before, after), {'testAdded'})
+
     def test_phone_suite_diff_runs_edited_methods_and_smoke_for_helper_changes(self):
         import json
         import subprocess
@@ -231,6 +257,8 @@ class NativeToolingTests(unittest.TestCase):
                  'testAccountExample', 'testExample', 'testOtherExample']
         lines = [phone.SUITE + name + '()' for name in names]
         tests = phone.parse_tests('Plan CockpitPhone\n\t' + '\n\t'.join(lines))
+        extra = 'CockpitPhoneUITests/AnotherFeatureTests/testExample'
+        self.assertEqual(phone.parse_tests(extra + '()'), [extra])
         groups = phone.shards(tests, 2)
         self.assertEqual(len(groups), 2)
         self.assertEqual(sorted(test for group in groups for test in group), sorted(tests))
