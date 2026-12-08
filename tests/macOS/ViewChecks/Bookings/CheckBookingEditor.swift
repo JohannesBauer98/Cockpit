@@ -71,6 +71,79 @@ import ReferenceCases
         $0.ownerType == "portfolio"
       }?.units.first?.amount) == Decimal(1),
     "A shared quote-based draft commits both linked legs with cent precision")
+  let cashA = Account(id: "cash-a", name: "Cash A", currency: "EUR")
+  let cashB = Account(id: "cash-b", name: "Cash B", currency: "EUR")
+  let chf = Account(id: "cash-chf", name: "CHF Cash", currency: "CHF")
+  let portfolioA = Portfolio(id: "portfolio-a", name: "Portfolio A", referenceAccountId: cashA.id)
+  let portfolioB = Portfolio(id: "portfolio-b", name: "Portfolio B", referenceAccountId: cashB.id)
+  let example = Security(id: "example", name: "Example Fund", currency: "EUR")
+  let link = "trade-link"
+  let buy = Transaction(id: "buy", ownerType: "portfolio", ownerId: portfolioA.id, type: "BUY",
+    date: "2025-06-30T09:30", amount: "101.00", currency: "EUR", shares: "10",
+    securityId: example.id, note: "Assignment", crossEntryId: link,
+    units: [TransactionUnit(type: "FEE", amount: "1.00", currency: "EUR")])
+  let cash = Transaction(id: "cash", ownerType: "account", ownerId: cashA.id, type: "BUY",
+    date: buy.date, amount: buy.amount, currency: buy.currency, shares: "0",
+    securityId: example.id, note: buy.note, crossEntryId: link)
+  var reassigned = PortfolioDocument(securities: [example], accounts: [cashA, cashB, chf],
+    portfolios: [portfolioA, portfolioB], transactions: [buy, cash])
+  var movedPortfolio = buy
+  movedPortfolio.ownerId = portfolioB.id
+  try LedgerCommands.upsert(movedPortfolio, in: &reassigned, peerAccountId: cashA.id)
+  try expect(
+    reassigned.transactions.first { $0.id == buy.id }?.ownerId == portfolioB.id
+      && reassigned.transactions.first { $0.id == cash.id }?.ownerId == cashA.id
+      && reassigned.transactions.allSatisfy { $0.crossEntryId == link && $0.amount == "101.00" },
+    "Editing an existing linked buy can move only the portfolio side and preserves the cash leg")
+  var movedAccount = PortfolioDocument(securities: [example], accounts: [cashA, cashB, chf],
+    portfolios: [portfolioA, portfolioB], transactions: [buy, cash])
+  try LedgerCommands.upsert(buy, in: &movedAccount, peerAccountId: cashB.id)
+  try expect(
+    movedAccount.transactions.first { $0.id == buy.id }?.ownerId == portfolioA.id
+      && movedAccount.transactions.first { $0.id == cash.id }?.ownerId == cashB.id,
+    "Editing an existing linked buy can move only the settlement account")
+  try LedgerCommands.upsert(movedPortfolio, in: &reassigned, peerAccountId: cashB.id)
+  try expect(
+    reassigned.transactions.first { $0.id == buy.id }?.ownerId == portfolioB.id
+      && reassigned.transactions.first { $0.id == cash.id }?.ownerId == cashB.id
+      && reassigned.transactions.first { $0.id == buy.id }?.units == buy.units,
+    "Editing an existing linked buy can move both assignments without changing booked values")
+  let sell = Transaction(id: "sell", ownerType: "portfolio", ownerId: portfolioA.id, type: "SELL",
+    date: "2025-07-01T09:30", amount: "80.00", currency: "EUR", shares: "5",
+    securityId: example.id, crossEntryId: "sell-link")
+  let sellCash = Transaction(id: "sell-cash", ownerType: "account", ownerId: cashA.id,
+    type: "SELL", date: sell.date, amount: sell.amount, currency: sell.currency, shares: "0",
+    securityId: example.id, crossEntryId: sell.crossEntryId)
+  var sellDocument = PortfolioDocument(securities: [example], accounts: [cashA, cashB],
+    portfolios: [portfolioA, portfolioB], transactions: [sell, sellCash])
+  var movedSell = sell
+  movedSell.ownerId = portfolioB.id
+  try LedgerCommands.upsert(movedSell, in: &sellDocument, peerAccountId: cashB.id)
+  try expect(
+    sellDocument.transactions.first { $0.id == sell.id }?.ownerId == portfolioB.id
+      && sellDocument.transactions.first { $0.id == sellCash.id }?.ownerId == cashB.id
+      && sellDocument.transactions.allSatisfy { $0.crossEntryId == "sell-link" },
+    "Supported linked sells can move portfolio and account assignments as one edit")
+  let invalidCurrency = BookingSettlementDraft(
+    ownerType: "portfolio", ownerId: portfolioB.id, type: "BUY",
+    date: WorkbenchFormat.day("2025-06-30")!, time: "09:30", amount: buy.amount,
+    currency: buy.currency, shares: buy.shares, securityId: example.id, note: buy.note ?? "",
+    peer: chf.id, target: "", targetAmount: "", fee: "1.00", tax: "",
+    foreignGross: ForeignGrossDraft(), exDate: DividendExDateDraft(), trade: BookingTradeDraft())
+  try expect(
+    (try? invalidCurrency.prepare(in: reassigned, original: buy)) == nil,
+    "A staged account in another currency is kept in the draft but blocked before saving")
+  var deliveryDocument = PortfolioDocument(securities: [example], accounts: [cashA],
+    portfolios: [portfolioA, portfolioB],
+    transactions: [Transaction(id: "delivery", ownerType: "portfolio", ownerId: portfolioA.id,
+      type: "DELIVERY_INBOUND", date: "2025-06-30T09:30", amount: "100.00",
+      currency: "EUR", shares: "10", securityId: example.id)])
+  var delivery = deliveryDocument.transactions[0]
+  delivery.ownerId = portfolioB.id
+  try LedgerCommands.upsert(delivery, in: &deliveryDocument)
+  try expect(
+    deliveryDocument.transactions.count == 1 && deliveryDocument.transactions[0].ownerId == portfolioB.id,
+    "Cashless securities entries can move portfolios without creating a settlement row")
   var invalidReference = booking
   invalidReference.peer = ""
   try expect((try? invalidReference.prepare(in: document, original: nil)) == nil,

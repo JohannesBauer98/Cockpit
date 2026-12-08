@@ -10,6 +10,7 @@ package struct TransactionEditor: View {
   package let row: PortfolioCore.Transaction?
   private let copyDraft: BookingCopyDraft?
   private let linkedTransfer: PortfolioCore.Transaction?
+  private let linkedTrade: PortfolioCore.Transaction?
   @ObservedObject package var model: FeatureModel
   package let session: EditorSession
   @Environment(\.dismiss) private var dismiss
@@ -54,6 +55,8 @@ package struct TransactionEditor: View {
     self.copyDraft = copyDraft
     let linkedTransfer = BookingSettlementDraft.counterpart(of: row, in: model.document)
     self.linkedTransfer = linkedTransfer
+    let linkedTrade = BookingSettlementDraft.tradeCounterpart(of: row, in: model.document)
+    self.linkedTrade = linkedTrade
     let defaults = BookingDefaults(model.document, context: context)
     let seed = row ?? copyDraft?.source
     _ownerType = State(initialValue: seed?.ownerType ?? defaults.ownerType)
@@ -75,7 +78,7 @@ package struct TransactionEditor: View {
     _shares = State(initialValue: row?.shares ?? initialDraft?.shares ?? "")
     _securityId = State(initialValue: row?.securityId ?? defaults.securityId)
     _note = State(initialValue: seed?.note ?? "")
-    _peer = State(initialValue: defaults.peerAccountId)
+    _peer = State(initialValue: linkedTrade?.ownerId ?? defaults.peerAccountId)
     _targetAmount = State(initialValue: linkedTransfer?.amount ?? "")
     _fee = State(
       initialValue: row?.units.first(where: { $0.type == "FEE" })?.amount ?? initialDraft?.fees
@@ -96,6 +99,14 @@ package struct TransactionEditor: View {
   private var activePortfolios: [Portfolio] { AssetVisibility.active.portfolios(in: document) }
   private var isPortfolio: Bool { ownerType == "portfolio" }
   private var isTrade: Bool { isPortfolio && ["BUY", "SELL"].contains(type) }
+  private var canEditOwnerAssignment: Bool {
+    guard let row, row.ownerType == "portfolio" else { return false }
+    if isTrade { return linkedTrade != nil }
+    return row.crossEntryId == nil && ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(row.type)
+  }
+  private var canEditReferenceAccountAssignment: Bool {
+    row != nil && isTrade && linkedTrade != nil
+  }
   private var includesSecurity: Bool {
     isPortfolio || type == "DIVIDENDS" || row?.securityId != nil
   }
@@ -114,6 +125,10 @@ package struct TransactionEditor: View {
   }
   private var targetCurrency: String? {
     linkedTransfer?.currency ?? document.accounts.first { $0.id == target }?.currency
+  }
+  private var referenceAccountChoices: [Account] {
+    let retained = row == nil ? "" : linkedTrade?.ownerId ?? peer
+    return document.accounts.filter { $0.retired != true || $0.id == retained }
   }
 
   private var effectiveSession: EditorSession { continuationSession ?? session }
@@ -208,10 +223,10 @@ package struct TransactionEditor: View {
       ownerId = selected
     }
     .onChange(of: ownerId) { _, value in
-      updateOwnerDefaults(value)
+      if row == nil { updateOwnerDefaults(value) }
     }
     .onChange(of: peer) { _, value in
-      if let account = document.accounts.first(where: { $0.id == value }) {
+      if row == nil, let account = document.accounts.first(where: { $0.id == value }) {
         currency = account.currency
       }
     }
@@ -278,21 +293,23 @@ package struct TransactionEditor: View {
             Text(assetStatusLabel(labels.account($0.id), retired: $0.retired)).tag($0.id)
           }
         }
-      }.disabled(row != nil)
+      }.disabled(row != nil && !canEditOwnerAssignment)
     }
-    if row == nil && isTrade {
+    if isTrade && (row == nil || canEditReferenceAccountAssignment) {
       BookingField(L10n.text("Reference Account")) {
         Picker(L10n.text("Reference Account"), selection: $peer) {
           Text(L10n.text("Please select")).tag("")
-          ForEach(activeAccounts) { Text(labels.account($0.id)).tag($0.id) }
+          ForEach(referenceAccountChoices) {
+            Text(assetStatusLabel(labels.account($0.id), retired: $0.retired)).tag($0.id)
+          }
         }
       }
-    } else if isTrade, let row,
-      let other = document.transactions.first(where: {
-        $0.crossEntryId != nil && $0.crossEntryId == row.crossEntryId && $0.ownerType == "account"
-      })
+    } else if isTrade, let linkedTrade
     {
-      BookingField(L10n.text("Reference Account")) { Text(labels.account(other.ownerId)) }
+      BookingField(L10n.text("Reference Account")) {
+        Text(assetStatusLabel(labels.account(linkedTrade.ownerId),
+          retired: document.accounts.first { $0.id == linkedTrade.ownerId }?.retired))
+      }
     }
     HStack(alignment: .top, spacing: 16) {
       BookingField(L10n.text("Date")) {

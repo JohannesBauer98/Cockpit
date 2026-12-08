@@ -631,6 +631,14 @@ struct PhoneBookingEditor: View {
 
   private var isPortfolio: Bool { owner.hasPrefix("portfolio:") }
   private var ownerID: String { String(owner.split(separator: ":", maxSplits: 1).last ?? "") }
+  private var canEditOwnerAssignment: Bool {
+    guard let original, original.ownerType == "portfolio" else { return false }
+    if isTrade { return counterpart != nil }
+    return original.crossEntryId == nil && ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(original.type)
+  }
+  private var canEditReferenceAccountAssignment: Bool {
+    original != nil && isTrade && counterpart != nil
+  }
   private var types: [String] {
     if copyDraft != nil { return BookingCopyDraft.types }
     return isPortfolio ? portfolioBookingTypes : accountBookingTypes
@@ -645,7 +653,8 @@ struct PhoneBookingEditor: View {
     ForeignGrossDraft.pair(type: type, securityCurrency: model.security(security)?.currency, bookingCurrency: currency)
   }
   private var counterpart: PortfolioCore.Transaction? {
-    BookingSettlementDraft.counterpart(of: original, in: model.document)
+    if isTrade { return BookingSettlementDraft.tradeCounterpart(of: original, in: model.document) }
+    return BookingSettlementDraft.counterpart(of: original, in: model.document)
   }
   private var destinationCurrency: String? {
     counterpart?.currency ?? model.document.accounts.first { $0.id == targetOwner }?.currency
@@ -657,6 +666,18 @@ struct PhoneBookingEditor: View {
   }
 
   private var incomplete: Bool { owner.isEmpty || (!usesQuote && amount.isEmpty) }
+  private var validationMessage: String? {
+    guard original != nil else { return nil }
+    guard expected == model.stamp, model.isReady else {
+      return L10n.text(
+        "The portfolio has changed since this draft was opened. Close the draft and reopen the editor."
+      )
+    }
+    do {
+      _ = try preparedBooking()
+      return nil
+    } catch { return error.localizedDescription }
+  }
   private var ownerSelection: String {
     if owner.hasPrefix("account:"), let account = model.document.accounts.first(where: { $0.id == ownerID }) {
       return account.name
@@ -670,6 +691,14 @@ struct PhoneBookingEditor: View {
   private var referenceAccountSelection: String {
     model.document.accounts.first(where: { $0.id == peer })?.name ?? L10n.text("None")
   }
+  private var portfolioChoices: [Portfolio] {
+    let retained = original?.ownerType == "portfolio" ? original?.ownerId ?? "" : ""
+    return model.document.portfolios.filter { $0.retired != true || $0.id == retained }
+  }
+  private var referenceAccountChoices: [Account] {
+    let retained = original == nil ? "" : counterpart?.ownerId ?? peer
+    return model.document.accounts.filter { $0.retired != true || $0.id == retained }
+  }
 
   var body: some View {
     PhoneTaskLayout {
@@ -681,12 +710,12 @@ struct PhoneBookingEditor: View {
         PhoneAction(title: L10n.text(copyDraft == nil ? "Save transaction" : "Save as New Transaction"),
           symbol: "checkmark") { Task { await save() } }
           .accessibilityIdentifier("phone.booking.save")
-          .disabled(incomplete || saving)
+          .disabled(incomplete || validationMessage != nil || saving)
         if original == nil && copyDraft == nil {
           Button(L10n.text("Save & New")) { Task { await save(andNew: true) } }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(incomplete ? Color.secondary : PhoneTheme.accent(scheme))
-            .frame(minHeight: 44).disabled(incomplete || saving)
+            .frame(minHeight: 44).disabled(incomplete || validationMessage != nil || saving)
         }
       }
     }
@@ -696,6 +725,7 @@ struct PhoneBookingEditor: View {
       if let original {
         foreignGross = ForeignGrossDraft(original: original, pair: foreignPair)
         targetAmount = counterpart?.amount ?? ""
+        peer = counterpart?.ownerId ?? ""
       } else {
         if copyDraft != nil, !model.document.accounts.contains(where: { $0.id == ownerID && $0.retired != true }) {
           owner = ""
@@ -729,7 +759,23 @@ struct PhoneBookingEditor: View {
           }.phoneControlRow().accessibilityIdentifier("phone.booking.owner")
           .onChange(of: owner) { ownerChanged() }
         } else if let original {
-          PhoneRow(title: bookingLabel(type), detail: model.owner(original), symbol: "list.bullet.rectangle")
+          PhoneRow(title: L10n.text("Type"), symbol: "list.bullet.rectangle",
+            value: bookingLabel(type), sensitive: false)
+          if canEditOwnerAssignment {
+            Divider().padding(.leading, 13)
+            PhoneSelectionMenu(title: L10n.text("Portfolio"), selection: ownerSelection,
+              showsTitle: true) {
+              Picker(L10n.text("Portfolio"), selection: $owner) {
+                ForEach(portfolioChoices) {
+                  Text(assetStatusLabel($0.name, retired: $0.retired)).tag("portfolio:" + $0.id)
+                }
+              }.pickerStyle(.inline)
+            }.phoneControlRow().accessibilityIdentifier("phone.booking.owner")
+          } else {
+            Divider().padding(.leading, 13)
+            PhoneRow(title: original.ownerType == "portfolio" ? L10n.text("Portfolio") : L10n.text("Account"),
+              value: model.owner(original), sensitive: false)
+          }
         }
         Divider().padding(.leading, 13)
         DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date)
@@ -757,16 +803,29 @@ struct PhoneBookingEditor: View {
             }.pickerStyle(.inline)
           }.phoneControlRow().accessibilityIdentifier("phone.booking.security")
         }
-        if isTrade && original == nil {
+        if isTrade && (original == nil || canEditReferenceAccountAssignment) {
           Divider().padding(.leading, 13)
           PhoneSelectionMenu(title: L10n.text("Reference Account"), selection: referenceAccountSelection,
             showsTitle: true) {
             Picker(L10n.text("Reference Account"), selection: $peer) {
               Text(L10n.text("None")).tag("")
-              ForEach(AssetVisibility.active.accounts(in: model.document)) { Text($0.name).tag($0.id) }
+              ForEach(referenceAccountChoices) {
+                Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
+              }
             }.pickerStyle(.inline)
           }.phoneControlRow().accessibilityIdentifier("phone.booking.reference-account")
-            .onChange(of: peer) { if let account = model.document.accounts.first(where: { $0.id == peer }) { currency = account.currency } }
+            .onChange(of: peer) {
+              if original == nil, let account = model.document.accounts.first(where: { $0.id == peer }) {
+                currency = account.currency
+              }
+            }
+          if let validationMessage {
+            Divider().padding(.leading, 13)
+            Text(validationMessage)
+              .font(.footnote).foregroundStyle(WorkbenchStyle.negative)
+              .padding(.horizontal, 13).padding(.vertical, 8)
+              .accessibilityIdentifier("phone.booking.validation")
+          }
         }
         if type == "DIVIDENDS" {
           if let day = WorkbenchFormat.day(exDate.day) {
@@ -865,6 +924,14 @@ struct PhoneBookingEditor: View {
     }
   }
 
+  private func preparedBooking() throws -> PreparedBooking {
+    try BookingSettlementDraft(ownerType: isPortfolio ? "portfolio" : "account",
+      ownerId: ownerID, type: type, date: date, time: time, amount: amount, currency: currency,
+      shares: shares, securityId: security, note: note, peer: peer, target: targetOwner,
+      targetAmount: targetAmount, fee: fee, tax: tax, foreignGross: foreignGross,
+      exDate: exDate, trade: trade).prepare(in: model.document, original: original)
+  }
+
   private func save(andNew: Bool = false) async {
     guard !hidden, !saving, model.session.requireCurrentDocument(expected) else { return }
     saving = true
@@ -876,11 +943,7 @@ struct PhoneBookingEditor: View {
         if await model.bookings.saveTransactionInBackground(transaction) { close() }
         return
       }
-      let booking = try BookingSettlementDraft(ownerType: isPortfolio ? "portfolio" : "account",
-        ownerId: ownerID, type: type, date: date, time: time, amount: amount, currency: currency,
-        shares: shares, securityId: security, note: note, peer: peer, target: targetOwner,
-        targetAmount: targetAmount, fee: fee, tax: tax, foreignGross: foreignGross,
-        exDate: exDate, trade: trade).prepare(in: model.document, original: original)
+      let booking = try preparedBooking()
       if await model.bookings.saveTransactionInBackground(booking.transaction, peerAccountId: nonempty(peer),
         targetOwnerId: nonempty(targetOwner), targetAmount: booking.targetAmount) {
         if andNew {
