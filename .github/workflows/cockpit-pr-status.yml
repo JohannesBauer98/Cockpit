@@ -1,13 +1,15 @@
 name: Cockpit PR issue status
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [opened, edited, reopened, closed]
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened]
 
 permissions: {}
 
 concurrency:
-  group: cockpit-development-${{ github.event.pull_request.number }}
+  group: cockpit-issue-status-${{ github.event.number || github.ref }}
   queue: max
 
 jobs:
@@ -15,8 +17,7 @@ jobs:
     if: >-
       github.repository_id == '1448094784' &&
       github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      ((github.event.action == 'closed' && github.event.pull_request.merged) ||
-       (github.event.action != 'closed' && github.event.pull_request.head.repo.id == github.event.repository.id))
+      (github.event_name == 'push' || github.event.pull_request.head.repo.id == github.event.repository.id)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
       - name: Update the status of linked issues
         env:

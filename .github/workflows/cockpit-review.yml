@@ -44,7 +44,7 @@ on:
 permissions: {}
 
 concurrency:
-  # Serialize review and linked issue updates for the same PR.
+  # Serialize review rounds for the same PR.
   group: cockpit-development-${{ inputs.plan && fromJSON(inputs.plan).number || inputs.number || github.event.issue.number || github.run_id }}
   queue: max
 

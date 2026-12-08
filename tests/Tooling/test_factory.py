@@ -200,6 +200,21 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             factory.sync_pr_issues(self.pr)
             self.assertEqual(factory.issue_labels(self.issue), {factory.IMPLEMENTED, "run:runner"})
 
+    def test_merge_push_syncs_linked_issue_once(self):
+        self.head = self.base
+        pr = self.api("pulls", "POST", {"head": "feature", "body": "Closes #7"})
+        with patch.object(factory, "api", side_effect=self.api):
+            factory.sync_status_event({"number": 12, "pull_request": {}})
+        self.assertIn(factory.IN_REVIEW, factory.issue_labels(self.issue))
+        pr.update(state="closed", merged=True, merge_commit_sha=self.head)
+        def merged_api(path, *args):
+            if path.startswith("commits/"):
+                return [pr]
+            return self.api(path, *args)
+        with patch.object(factory, "api", side_effect=merged_api):
+            factory.sync_status_event({"commits": [{"id": "a" * 40}, {"id": self.head}]})
+        self.assertEqual(factory.issue_labels(self.issue), {factory.IMPLEMENTED, "run:runner"})
+
     def test_issue_to_draft_to_both_platforms_and_review(self):
         def implement(source, prompt, workspace, **options):
             self.assertIn("A date appears", prompt)
