@@ -24,6 +24,25 @@ def copy_planner(root):
 
 
 class NativeToolingTests(unittest.TestCase):
+    def test_candidate_suites_follow_build_inputs(self):
+        cases = [
+            ([], []),
+            (['docs/contributing/screenshots.md', 'src/iOS/AGENTS.md', 'src/website/index.html'], []),
+            (['tests/iOS/Example.swift', 'docs/images/phone.png'], ['iphone']),
+            (['src/macOS/Resources/Cockpit.icns', 'src/iOS/README.md'], ['macos']),
+            (['src/Shared/App/Chart.swift'], ['macos', 'iphone']),
+            (['Package.swift'], ['macos', 'iphone']),
+            (['src/reference/cases/pdf/fintechgroupbank-cash/synthetic-cash.txt'], ['macos', 'iphone']),
+            (['src/reference/cases/pdf/akfbank/NOTICE.md'], ['macos']),
+            (['.github/workflows/cockpit-checks.yml', 'tests/Tooling/test_factory.py'], ['tooling']),
+            (['tools/build-mac.py'], ['macos', 'tooling']),
+            (['tools/test-phone.py'], ['iphone', 'tooling']),
+            (['src/iOS/Screen.swift', 'tools/cockpit_tools/verification/affected.py'], ['iphone', 'tooling']),
+        ]
+        for paths, expected in cases:
+            with self.subTest(paths=paths):
+                self.assertEqual(planner.candidate_suites(paths), expected)
+
     def test_plan_scopes_platforms_and_packages_mac_release_inputs(self):
         cases = [
             ([], (True, True, False)),
@@ -160,12 +179,16 @@ class NativeToolingTests(unittest.TestCase):
             self.assertTrue(result['iphone'])
             self.assertFalse(result['package'])
             self.assertEqual(result['iphone_unmapped'], ['src/iOS/Move.swift'])
+            candidate = [sys.executable, str(ROOT / 'tools/affected-checks.py'), '--candidate', '--base']
+            self.assertEqual(json.loads(subprocess.check_output(candidate + [base], cwd=root)), ['macos', 'iphone'])
             git('rm', str(phone))
             git('commit', '-qm', 'delete')
             result = json.loads(subprocess.check_output(command + ['HEAD^'], cwd=root))
             self.assertFalse(result['macos'])
             self.assertTrue(result['iphone'])
             self.assertFalse(result['package'])
+            self.assertEqual(json.loads(subprocess.check_output(candidate + ['HEAD^'], cwd=root)), ['iphone'])
+            self.assertEqual(json.loads(subprocess.check_output(candidate + ['HEAD'], cwd=root)), [])
             result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
