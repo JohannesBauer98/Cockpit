@@ -242,6 +242,8 @@ jobs:
       plan: ${{ needs.draft.outputs.review || needs.plan.outputs.plan }}
       round: initial
       allow_retry: ${{ needs.draft.result == 'success' }}
+    secrets:
+      COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
     permissions: &check-permissions
       contents: write
       issues: write
@@ -293,6 +295,8 @@ jobs:
     with:
       plan: ${{ needs.repair-draft.outputs.review || needs.checks.outputs.retry_plan }}
       round: retry
+    secrets:
+      COCKPIT_FACTORY_OPENAI_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
     permissions: *check-permissions
 
   conclusion:

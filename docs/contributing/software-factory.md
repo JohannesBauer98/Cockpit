@@ -139,7 +139,8 @@ runner is registered.
    Start the registered runner while the MacBook is awake and connected. Jobs
    wait for a matching online runner. Mac screenshots need a GUI session.
 4. Configure `COCKPIT_FACTORY_OPENAI_API_KEY` in the `cockpit-factory`
-   environment for definition, implementation and independent review. Install
+   environment for definition, implementation and independent review. The reusable
+   check callers pass only this named secret to the review workflow. Install
    the existing factory GitHub App on Cockpit with Contents and Pull requests
    write access and Issues read access. Configure its client ID in
    `COCKPIT_FACTORY_APP_CLIENT_ID` and its private key in
