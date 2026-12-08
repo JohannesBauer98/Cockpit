@@ -72,6 +72,15 @@ jobs:
         env:
           FACTORY_PLAN: ${{ steps.target.outputs.plan }}
         run: python3 tools/factory.py prepare-candidate .
+      - name: Link the review run on the PR
+        continue-on-error: true
+        env:
+          PR_NUMBER: ${{ fromJSON(steps.scope.outputs.review).number }}
+          PR_HEAD: ${{ fromJSON(steps.scope.outputs.review).head }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          printf -v body '[Review run for `%.12s`](%s)' "$PR_HEAD" "$run_url"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$body" --jq .html_url
 
   verify:
     name: Verify ${{ matrix.suite }}

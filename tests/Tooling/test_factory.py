@@ -444,7 +444,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             plan = {"operation": "review", "number": 12, "issue": 7, "approval": approval, "head": self.head,
                     "base": self.base, "factory": True, "scenes": {"macos": [], "iphone": []}}
             self.output.write_text("")
-            with patch.dict(os.environ, GITHUB_RUN_ID="synthetic-review-run"):
+            with patch.dict(os.environ, GITHUB_RUN_ID="synthetic-review-run", GITHUB_EVENT_NAME="repository_dispatch"):
                 factory.prepare_candidate(plan, self.directory("scope"))
             plan = json.loads(self.output.read_text().splitlines()[0].removeprefix("review="))
             self.assertEqual(plan["suites"], ["iphone"])

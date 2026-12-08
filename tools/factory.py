@@ -589,10 +589,6 @@ def prepare_candidate(plan, workspace):
         plan = {**plan, "iphone_tests": affected.candidate_phone_tests(paths, plan["base"], workspace)}
     sync_pr_issues(pr)
     commit_status(plan, "pending")
-    if os.environ.get("GITHUB_EVENT_NAME") == "repository_dispatch":
-        url = f"https://github.com/{REPOSITORY}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-        api(f"issues/{plan['number']}/comments", "POST", {
-            "body": f"[Review run for `{plan['head'][:12]}`]({url})"})
     output("review", json.dumps({**plan, "suites": suites}, separators=(",", ":")))
     output("suites", json.dumps(suites, separators=(",", ":")))
 
