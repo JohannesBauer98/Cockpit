@@ -3800,3 +3800,4 @@
 "Operating payments at the ownership share in portfolio currency" = "Laufende Zahlungen · Eigentumsanteil in Portfoliowährung";
 "Property account" = "Objektkonto";
 "Create the portfolio in Cockpit’s Portfolios folder. You can then save a backup anywhere you choose." = "Lege das Vermögen im Ordner „Portfolios“ von Cockpit an. Danach kannst du eine Sicherung an einem Ort deiner Wahl speichern.";
+"Choose a %@ reference account for this %@ transaction." = "Wähle ein %@-Verrechnungskonto für diese %@-Buchung.";

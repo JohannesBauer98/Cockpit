@@ -57,6 +57,16 @@ package struct BookingSettlementDraft {
     }
   }
 
+  package static func tradeCounterpart(of row: Transaction?, in document: PortfolioDocument) -> Transaction? {
+    guard let row, row.ownerType == "portfolio", ["BUY", "SELL"].contains(row.type),
+      let group = row.crossEntryId
+    else { return nil }
+    return document.transactions.first {
+      $0.crossEntryId == group && $0.id != row.id && $0.ownerType == "account"
+        && $0.type == row.type
+    }
+  }
+
   package static func editableCharges(_ row: Transaction?) -> Bool {
     let units = row?.units.filter { $0.type == "FEE" || $0.type == "TAX" } ?? []
     return Set(units.map(\.type)).count == units.count
@@ -81,6 +91,7 @@ package struct BookingSettlementDraft {
     let foreignPair = ForeignGrossDraft.pair(type: type,
       securityCurrency: document.securities.first { $0.id == securityId }?.currency, bookingCurrency: currency)
     let linkedTransfer = Self.counterpart(of: row, in: document)
+    let linkedTrade = Self.tradeCounterpart(of: row, in: document)
     let targetCurrency = linkedTransfer?.currency ?? document.accounts.first { $0.id == target }?.currency
     guard !ownerId.isEmpty else {
       throw ViewInputError(L10n.text("Select an account or portfolio."))
@@ -101,6 +112,12 @@ package struct BookingSettlementDraft {
       document.accounts.first(where: { $0.id == peer })?.currency != currency
     {
       throw ViewInputError(L10n.text("The currency must match the reference account."))
+    }
+    if isTrade, row != nil, linkedTrade != nil,
+      document.accounts.first(where: { $0.id == peer })?.currency != currency
+    {
+      throw ViewInputError(
+        L10n.text("Choose a %@ reference account for this %@ transaction.", currency, currency))
     }
     let enteredAmount =
       try calculation?.total

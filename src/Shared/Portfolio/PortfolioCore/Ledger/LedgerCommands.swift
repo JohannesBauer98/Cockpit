@@ -177,7 +177,10 @@ public enum LedgerCommands {
     var t = input
     if let index = document.transactions.firstIndex(where: { $0.id == t.id }) {
       let old = document.transactions[index]
-      guard old.ownerId == t.ownerId && old.ownerType == t.ownerType && old.type == t.type else {
+      let ownerChanged = old.ownerId != t.ownerId || old.ownerType != t.ownerType
+      guard old.ownerType == t.ownerType && old.type == t.type,
+        !ownerChanged || canChangeAssignment(from: old, to: t, in: document)
+      else {
         throw LedgerError.invalid("Buchungsart und Konto lassen sich nachträglich nicht ändern.")
       }
       t.crossEntryId = old.crossEntryId
@@ -188,6 +191,17 @@ public enum LedgerCommands {
         })
       {
         var peer = document.transactions[peerIndex]
+        if t.ownerType == "portfolio", ["BUY", "SELL"].contains(t.type),
+          let peerAccountId
+        {
+          guard let account = document.accounts.first(where: { $0.id == peerAccountId }),
+            account.currency == t.currency
+          else {
+            throw LedgerError.invalid(
+              "Ein Verrechnungskonto in der Buchungswährung ist erforderlich.")
+          }
+          peer.ownerId = account.id
+        }
         if t.date != old.date { peer.date = t.date }
         if t.note != old.note { peer.note = t.note }
         if t.securityId != old.securityId { peer.securityId = t.securityId }
@@ -313,6 +327,20 @@ public enum LedgerCommands {
         document.plans[index].manuallyBookedMonths = retained.isEmpty ? nil : retained
       }
     }
+  }
+  private static func canChangeAssignment(
+    from old: Transaction, to updated: Transaction, in document: PortfolioDocument
+  ) -> Bool {
+    guard old.ownerType == "portfolio", updated.ownerType == "portfolio",
+      document.portfolios.contains(where: { $0.id == updated.ownerId })
+    else { return false }
+    if ["BUY", "SELL"].contains(old.type), let group = old.crossEntryId {
+      return document.transactions.contains {
+        $0.crossEntryId == group && $0.id != old.id && $0.ownerType == "account"
+          && $0.type == old.type
+      }
+    }
+    return old.crossEntryId == nil && ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(old.type)
   }
   private static func validateConversionEdit(from old: Transaction, to updated: Transaction) throws
   {
