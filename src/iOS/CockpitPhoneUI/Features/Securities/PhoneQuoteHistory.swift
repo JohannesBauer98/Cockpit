@@ -119,7 +119,8 @@ struct PhoneQuoteEditor: View {
   var body: some View {
     FinancialContent(minHeight: 110) {
       PhoneCard {
-        PhoneField(label: L10n.text("Quote in %@", security.currency), value: $amount, decimal: true).padding(13)
+        PhoneField(label: L10n.text("Quote in %@", security.currency), value: $amount, decimal: true,
+          showsKeyboardDone: true).padding(13)
         DatePicker(L10n.text("Date"), selection: $date, displayedComponents: .date).phoneControlRow()
         if target == .latest, let details = security.latestDetails,
            details.high != nil || details.low != nil || details.volume != nil {

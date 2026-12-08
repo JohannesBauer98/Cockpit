@@ -1,11 +1,21 @@
 """Shared iPhone build paths, bundle validation and simulator lifecycle."""
 from contextlib import contextmanager
+import fcntl
 import json
+from pathlib import Path
 import plistlib
 import subprocess
 from uuid import UUID, uuid4
 
 from .. import ROOT
+
+PHONE_CACHE = Path.home() / 'Library' / 'Caches' / 'Cockpit' / 'iPhone'
+
+
+def compilation_cache_settings():
+    PHONE_CACHE.mkdir(parents=True, exist_ok=True)
+    return ['COMPILATION_CACHE_ENABLE_CACHING=YES',
+            f'COMPILATION_CACHE_CAS_PATH={PHONE_CACHE / "CompilationCache.noindex"}']
 
 
 def derived_data(sdk):
@@ -25,7 +35,7 @@ def verify_app(sdk, configuration='Debug', version=None):
     return app
 
 
-def make_simulator() -> UUID:
+def simulator_configuration():
     runtimes = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'runtimes', '-j']))['runtimes']
     ios_prefix = 'com.apple.CoreSimulator.SimRuntime.iOS-'
 
@@ -42,17 +52,44 @@ def make_simulator() -> UUID:
         phones = [d for d in runtime.get('supportedDeviceTypes', []) if d.get('productFamily') == 'iPhone']
         if phones:
             preferred = next((d for d in phones if d['name'].endswith(('17e', '16e'))), phones[0])
-            created = subprocess.check_output([
-                'xcrun', 'simctl', 'create', f'Cockpit CI {uuid4()}',
-                preferred['identifier'], runtime['identifier'],
-            ], text=True)
-            return UUID(created.strip())
+            return preferred['identifier'], runtime['identifier']
     raise SystemExit('Install an iOS Simulator runtime in Xcode before running iPhone UI tests.')
+
+
+def make_simulator(name, device_type, runtime):
+    created = subprocess.check_output(['xcrun', 'simctl', 'create', name, device_type, runtime], text=True)
+    return str(UUID(created.strip())).upper()
+
+
+@contextmanager
+def simulator_pool():
+    """Lease the local test devices until discovery and all shards finish."""
+    directory = PHONE_CACHE / 'simulators'
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / 'pool.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield directory
+
+
+def pooled_simulator(directory, index, device_type, runtime):
+    record = directory / f'{runtime}-{device_type}-{index}.udid'
+    if record.exists():
+        saved = record.read_text().strip()
+        devices = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', '-j']))
+        for device in devices['devices'].get(runtime, []):
+            if (device['udid'].upper() == saved and device.get('isAvailable')
+                    and device.get('deviceTypeIdentifier') == device_type):
+                return saved
+    device = make_simulator(f'Cockpit UI Tests {index}', device_type, runtime)
+    temporary = record.with_suffix('.tmp')
+    temporary.write_text(device)
+    temporary.replace(record)
+    return device
 
 
 @contextmanager
 def disposable_simulator(existing=None):
-    device = str(existing or make_simulator()).upper()
+    device = str(existing or make_simulator(f'Cockpit CI {uuid4()}', *simulator_configuration())).upper()
     try:
         yield device
     finally:

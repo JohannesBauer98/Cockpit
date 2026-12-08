@@ -58,7 +58,7 @@ class DevelopmentTests(unittest.TestCase):
             dev.run(['verify', '--open', 'src/iOS/CockpitPhoneUI/Features/Securities/PhoneHoldings.swift'])
         commands = [call.args[1][1:] for call in step.call_args_list]
         self.assertEqual([command[0] for command in commands], ['-m', 'tools/test-phone.py', 'tools/build-phone.py'])
-        self.assertEqual(commands[1][:-1], ['tools/test-phone.py', '--create', '--selection-json'])
+        self.assertEqual(commands[1][:-1], ['tools/test-phone.py', '--selection-json'])
         self.assertIn('testHoldingsSearchAndReportSettings', json.loads(commands[1][-1]))
         self.assertEqual(commands[2], ['tools/build-phone.py', '--sdk', 'iphoneos'])
 
@@ -66,7 +66,7 @@ class DevelopmentTests(unittest.TestCase):
         with patch.object(dev, 'run_step') as step:
             dev.run(['verify', '--platform', 'iphone'])
         simulator = step.call_args_list[1].args[1][1:]
-        self.assertEqual(simulator, ['tools/test-phone.py', '--create', '--selection-json', 'null'])
+        self.assertEqual(simulator, ['tools/test-phone.py', '--selection-json', 'null'])
 
     def test_mac_only_does_not_verify_iphone_or_launch_by_default(self):
         with patch.object(dev, 'run_step') as step:
