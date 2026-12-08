@@ -6,7 +6,7 @@ import re
 import subprocess
 
 from .. import ROOT
-from .toolchain import derived_data, verify_app
+from .toolchain import compilation_cache_settings, derived_data, verify_app
 
 DESTINATIONS = {
     'iphonesimulator': 'generic/platform=iOS Simulator',
@@ -30,7 +30,7 @@ def run() -> None:
         'xcodebuild', '-project', 'src/iOS/CockpitPhone.xcodeproj', '-scheme', 'CockpitPhone',
         '-destination', DESTINATIONS[args.sdk], '-derivedDataPath', str(derived_data(args.sdk)),
         '-configuration', args.configuration, '-showBuildTimingSummary',
-        'CODE_SIGNING_ALLOWED=NO', *version_settings, 'build',
+        'CODE_SIGNING_ALLOWED=NO', *compilation_cache_settings(), *version_settings, 'build',
     ], cwd=ROOT, check=True)
     verify_app(args.sdk, args.configuration, args.version)
 

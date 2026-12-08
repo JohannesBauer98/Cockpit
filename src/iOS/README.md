@@ -25,14 +25,34 @@ Use **Open example portfolio** for the public synthetic data. The
 
 Run `python3 tools/dev.py verify` from the repository root for the affected
 apps. An iPhone-only change runs the simulator tests and device build without
-starting the Mac app. Run `python3 tools/test-phone.py --create` to
-exercise all discovered UI scenarios on two disposable iPhone simulators.
-Xcode builds and signs the test products once so each simulator can use its
-own Keychain. The tests use no Apple account and save separate XCTest result
-bundles and logs under `.local/phone-tests`. Use `--workers 1` for a serial run
-or `--only testMappedCSVImport` for a focused run. See the [screenshot guide](../../docs/contributing/screenshots.md) for visual evidence.
-The runner prefers a standard iOS runtime when Xcode also has a runtime
-dedicated to a particular device.
+starting the Mac app. For a focused iteration or a full UI regression run:
+
+```sh
+python3 tools/test-phone.py --only CockpitPhoneUITests/CockpitPhoneUITests/testMappedCSVImport
+python3 tools/test-phone.py
+```
+
+Fully qualified target/class/method selections go directly to XCTest. Short method
+names and full runs use discovery. Each worker checks the identities and outcomes
+in its result bundle against the selected methods. A selection uses one dedicated simulator by default. The full suite distributes
+all discovered tests across two. Repeat `--only` to run several methods or pass
+`--workers 1` for a serial run. The runner leases its devices across local
+worktrees, matches the iOS runtime and device type, and leaves them booted.
+Concurrent pooled runs wait for the lease. Before testing, each worker removes
+the previous Cockpit app container and resets the test device's Keychain.
+The simulator's Files storage persists. Use `--create` for disposable devices
+as in factory and standalone CI checks. Use `--simulator UDID` to manage a
+dedicated simulator yourself. You can shut down or delete pooled devices in
+Xcode between runs. The runner boots or replaces them on demand.
+
+Xcode builds and signs the test products once per run and uses the same
+products for every worker. Local iPhone builds and test builds share Xcode's
+compilation cache under `~/Library/Caches/Cockpit/iPhone/CompilationCache.noindex`.
+DerivedData stays in each worktree. Each run writes the build log, test
+identifiers and per-worker XCTest results under `.local/phone-tests`. Compare the
+printed build, simulator preparation and test times for repeated runs of the
+same selection. See the [screenshot guide](../../docs/contributing/screenshots.md)
+for visual evidence.
 
 See [Verification](../../docs/contributing/verification.md) for check scope
 and [Mac and iPhone workflow coverage](../../docs/contributing/workflow-coverage.md)

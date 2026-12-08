@@ -153,7 +153,7 @@ def run(argv: list[str] | None = None) -> None:
         run('Mac app build (debug)', [py, 'tools/build-mac.py', '--debug', '--output', str(APP)])
     if iphone:
         run('iPhone simulator build and UI tests',
-            [py, 'tools/test-phone.py', '--create', '--selection-json', json.dumps(iphone_tests)])
+            [py, 'tools/test-phone.py', '--selection-json', json.dumps(iphone_tests)])
         run('iPhone device build (debug)', [py, 'tools/build-phone.py', '--sdk', 'iphoneos'])
     if args.action in {'open', 'smoke'} or (macos and args.open):
         local = ROOT / '.local'

@@ -44,7 +44,7 @@ planner and cache inputs for its implementation path.
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
 | `python3 tools/build-mac.py` | Build and sign the macOS app at `dist/Cockpit Portfolio.app`; Release by default, `--debug` for Debug |
 | `python3 tools/build-phone.py [--sdk iphoneos]` | Build the unsigned iPhone app for simulator (default) or device with full Xcode |
-| `python3 tools/test-phone.py --create` | Build iPhone test products once and run the full UI suite across two disposable simulators |
+| `python3 tools/test-phone.py` | Build iPhone test products once and run the full UI suite across two reusable simulators |
 | `python3 tools/build-dmg.py` | Build and verify `dist/Cockpit-<version>-macOS-<architecture>.dmg` from the built app's metadata; `--prebuilt` packages the release build from `check-native.py --all-products` |
 | `python3 tools/release-native.py` | Verify both Swift configurations, build the app, and record a release checkpoint |
 | `python3 tools/package-native.py <new-directory>` | Package a committed checkpoint and its matching app and source |

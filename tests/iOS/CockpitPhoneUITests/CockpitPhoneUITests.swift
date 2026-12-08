@@ -1690,7 +1690,8 @@ final class CockpitPhoneUITests: XCTestCase {
     let previousValue = field.value as? String ?? ""
     XCTAssertFalse(previousValue.isEmpty)
     field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previousValue.count) + "151.25")
-    saveFromFocusedField(in: app)
+    finishNumericField(in: app)
+    tap(app.buttons["Save"], in: app)
     let kept = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "151,25")).firstMatch
     XCTAssertTrue(kept.waitForExistence(timeout: 10), app.debugDescription)
 
@@ -2054,7 +2055,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let field = app.textFields["Quote in EUR"]
     tap(field, in: app)
     field.typeText(value)
-    tap(app.buttons["Save"], in: app)
+    saveFromFocusedField(in: app)
   }
 
   @MainActor

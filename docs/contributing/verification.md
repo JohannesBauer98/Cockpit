@@ -32,7 +32,7 @@ A filtered check does not establish release verification.
 | Manual app verification | `python3 tools/dev.py verify` | Uses the local platform plan to run the Mac debug integration gate, iPhone simulator and device verification, or both. Python tooling runs in every scope. |
 | Mac visible smoke test | `python3 tools/dev.py verify --open` | Runs an isolated Mac smoke session when macOS is in scope; press Enter after exercising the workflows to quit the test instance |
 | iPhone SDK builds | `python3 tools/build-phone.py` and `python3 tools/build-phone.py --sdk iphoneos` | Unsigned simulator and device builds, including the iPhone-only device-family assertion |
-| iPhone UI suite | `python3 tools/test-phone.py --create` | Run real interactions across two disposable simulators with the bundled public XML; per-simulator XCTest results record executed scenarios |
+| iPhone UI suite | `python3 tools/test-phone.py` | Run real interactions across two reusable simulators with the bundled public XML; per-simulator XCTest results record executed scenarios |
 | iPhone visible smoke test | Run the shared `CockpitPhone` scheme on a dedicated iPhone simulator | Touch flows, layout, and platform integration actually exercised using a separate synthetic database |
 | Release tooling | `python3 -m unittest discover -s tests/Tooling -p 'test_native_release.py'` | Check summary validation, verification inputs, and PDF corpus counts |
 | Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
@@ -59,7 +59,7 @@ verify only the Mac app.
 | Affected code | Local verification |
 | --- | --- |
 | Mac only | All view language modes and the signed debug Mac build; native debug checks and local OAuth when domain checks are selected |
-| iPhone only | Selected UI tests on one disposable iPhone simulator and an unsigned device build |
+| iPhone only | Selected UI tests on one reusable iPhone simulator and an unsigned device build |
 | Shared or both app targets | Both sets of checks and builds |
 
 Python tooling tests run in each case. `verify` clears `PP_CHECK_MODULES`,

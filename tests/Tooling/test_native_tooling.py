@@ -7,6 +7,7 @@ from unittest.mock import patch
 from tools.cockpit_tools import ROOT, toolchain as native_toolchain
 from tools.cockpit_tools.generation import check_registry, pdf_registry, view_registry
 from tools.cockpit_tools.iphone import test as phone
+from tools.cockpit_tools.iphone import toolchain as phone_toolchain
 from tools.cockpit_tools.verification import affected as planner, app_boundaries as validator, ci_result
 
 
@@ -277,6 +278,49 @@ class NativeToolingTests(unittest.TestCase):
             phone.parse_tests('Plan CockpitPhone\n')
         with self.assertRaises(ValueError):
             phone.parse_tests(lines[0] + '\nUnexpectedOtherSuite/Test/testExample()')
+
+    def test_phone_pool_reuses_only_its_available_device_for_this_runtime(self):
+        import json
+        import tempfile
+        from uuid import uuid4
+
+        original, replacement = (str(uuid4()).upper() for _ in range(2))
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(phone_toolchain, 'make_simulator', side_effect=[original, replacement]) as create, \
+                patch.object(phone_toolchain.subprocess, 'check_output') as listing:
+            args = (Path(temporary), 1, 'phone-type', 'runtime')
+            self.assertEqual(phone_toolchain.pooled_simulator(*args), original)
+            device = {'udid': original, 'deviceTypeIdentifier': 'phone-type', 'isAvailable': True}
+            listing.return_value = json.dumps({'devices': {'runtime': [device]}})
+            self.assertEqual(phone_toolchain.pooled_simulator(*args), original)
+            create.assert_called_once()
+            listing.return_value = json.dumps({'devices': {'other-runtime': [device]}})
+            self.assertEqual(phone_toolchain.pooled_simulator(*args), replacement)
+            self.assertEqual(create.call_count, 2)
+
+    def test_phone_explicit_ids_skip_discovery_and_short_names_keep_all_matches(self):
+        import tempfile
+        primary = phone.SUITE + 'testExample'
+        other = 'CockpitPhoneUITests/OtherTests/testExample'
+        all_tests = [primary, other, phone.SUITE + 'testOther']
+        with tempfile.TemporaryDirectory() as temporary, patch.object(phone, 'enumerate_tests', return_value=all_tests) as discover:
+            directory = Path(temporary)
+            self.assertEqual(phone.select_tests([primary], None, None, directory), [primary])
+            self.assertEqual((directory / 'tests.txt').read_text().splitlines(), [primary])
+            discover.assert_not_called()
+            self.assertEqual(phone.select_tests([], None, None, directory), all_tests)
+            self.assertEqual(phone.select_tests([primary, 'testExample'], None, None, directory), [primary, other])
+            with self.assertRaisesRegex(SystemExit, 'testMissing'):
+                phone.select_tests(['testMissing'], None, None, directory)
+
+    def test_phone_results_preserve_exact_test_ids_status_and_multiplicity(self):
+        prefix = 'test://com.apple.xcode/CockpitPhone/'
+        first = phone.SUITE + 'testExample'
+        second = 'CockpitPhoneUITests/OtherTests/testExample'
+        cases = [{'nodeType': 'Test Case', 'nodeIdentifierURL': prefix + test, 'result': status}
+                 for test, status in [(first, 'Passed'), (second, 'Skipped'), (first, 'Passed')]]
+        nodes = [{'nodeType': 'Test Plan', 'children': [{'nodeType': 'Test Suite', 'children': cases}]}]
+        self.assertEqual(list(phone.recorded_cases(nodes)), [(first, 'Passed'), (second, 'Skipped'), (first, 'Passed')])
 
     def test_phone_selection_requires_explicit_full_or_nonempty_methods(self):
         import argparse
