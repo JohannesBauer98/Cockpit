@@ -134,7 +134,7 @@ def main():
     if diff is not None:
         files = {path: changed_lines(lines, diff[path]) for path, lines in files.items()}
     result = {'revision': revision, 'files': files}
-    (tmp / 'lines.json').write_text(json.dumps(result, separators=(',', ':')))
+    (tmp / f'{args.suite}.json').write_text(json.dumps(result, separators=(',', ':')))
 
 
 if __name__ == '__main__':

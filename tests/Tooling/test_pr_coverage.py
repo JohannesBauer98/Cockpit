@@ -22,13 +22,22 @@ publisher = module('publish')
 
 
 class CoverageReportTests(unittest.TestCase):
+    def test_report_with_only_downloaded_plan(self):
+        plan = {'pr': 218, 'base': 'base', 'head': 'head', 'paths': {}, 'suites': []}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'plan.json').write_text(json.dumps(plan))
+            with patch('sys.argv', ['summarize.py', 'report', directory]):
+                summary.main()
+            report = json.loads((root / 'report.json').read_text())
+            self.assertEqual(report, {'pr': 218, 'base': 'base', 'head': 'head',
+                                      'missing_head': [], 'changes': []})
+
     def test_shared_lines_count_once_and_either_platform_can_cover_them(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for suite, lines in [('iphone', {'1': False, '2': True}), ('macos', {'1': True, '3': False})]:
-                artifact = root / suite
-                artifact.mkdir()
-                (artifact / 'lines.json').write_text(json.dumps({
+                (root / f'{suite}.json').write_text(json.dumps({
                     'revision': 'head', 'files': {'src/Shared/Value.swift': lines}}))
             merged, missing = summary.measure(root, summary.SUITES, 'head')
             self.assertEqual(summary.totals(merged), {'Swift app': [2, 3]})
@@ -94,13 +103,12 @@ class CoverageReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for suite in plan['suites']:
-                (root / suite).mkdir()
-                (root / suite / 'lines.json').write_text(json.dumps({
+                (root / f'{suite}.json').write_text(json.dumps({
                     'revision': 'sha', 'files': {'src/Shared/Value.swift': {'1': True, '2': False}}}))
             report = summary.report_for(plan, root)
             self.assertIn('Overall line coverage: 50.0%', summary.release_summary(report))
             self.assertNotIn('changes', report)
-            (root / 'iphone/lines.json').unlink()
+            (root / 'iphone.json').unlink()
             incomplete = summary.release_summary(summary.report_for(plan, root))
             self.assertIn('Incomplete', incomplete)
             self.assertNotIn('%', incomplete)

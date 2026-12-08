@@ -13,7 +13,7 @@ def measure(directory, suites, revision):
     merged = {}
     missing = []
     for suite in suites:
-        path = directory / suite / 'lines.json'
+        path = directory / f'{suite}.json'
         if not path.exists():
             missing.append(suite)
             continue
@@ -160,7 +160,7 @@ def main():
         with Path(os.environ['GITHUB_OUTPUT']).open('a') as outputs:
             print('suites=' + json.dumps(measurement['suites']), file=outputs)
         return
-    measurement = json.loads((args.directory / 'coverage-plan/plan.json').read_text())
+    measurement = json.loads((args.directory / 'plan.json').read_text())
     report = report_for(measurement, args.directory)
     (args.directory / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     if 'tag' in report:
