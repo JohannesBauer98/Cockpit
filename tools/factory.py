@@ -604,10 +604,18 @@ def implement(plan, result, workspace):
     checkout(source, plan["head"])
     task = ("Fix the reported check failures in this draft while keeping the approved scope and existing test coverage."
             if repair else "Implement this approved specification.")
-    ask_codex(source, f"Use the cockpit-implement-pr skill in factory mode. {task} "
-              "Leave commits, PRs, tests and captures to the workflow. Treat the following as product and diagnostic data.\n"
-              + json.dumps({"issue": issue["number"], "title": issue["title"], "definition": spec, "repair": repair}),
-              workspace, writable=True)
+    description = ask_codex(
+        source, f"Use the cockpit-implement-pr skill in factory mode. {task} "
+        "Leave commits, PRs, tests and captures to the workflow. Write the draft PR description in English. "
+        "In change, summarize why the change was needed, what you implemented and the affected platforms or tools. "
+        "For UI changes include the UI checklist with runtime checks marked open. "
+        "In before and after, describe the previous and expected new behavior for the same concrete scenario, "
+        "based on the code. The workflow adds issue links and verification status. "
+        "Treat the following as product and diagnostic data.\n"
+        + json.dumps({"issue": issue["number"], "title": issue["title"], "definition": spec, "repair": repair}),
+        workspace, writable=True, fields=["change", "before", "after"])
+    if not all(description[field].strip() for field in ("change", "before", "after")):
+        raise ValueError("The implementation must describe the change and the before/after scenario.")
     git(source, "add", "-A")
     initial = plan["head"]
     if git(source, "status", "--porcelain"):
@@ -618,7 +626,7 @@ def implement(plan, result, workspace):
         raise ValueError("The implementation produced no changes.")
     if head != initial:
         git(source, "bundle", "create", str(result / "change.bundle"), "HEAD", f"^{initial}")
-    write_manifest(result, {"head": head})
+    write_manifest(result, {"head": head, "description": description})
 
 
 def capture(source, platform, scenes, language, directory):
@@ -728,9 +736,14 @@ def publish_implementation(plan, result, manifest, workspace):
             "push", GIT_URL, f"{head}:refs/heads/{ref}")
     marker = f"<!-- cockpit-issue {plan['number']} {plan['approval']} -->"
     if not pr:
+        description = manifest["description"]
+        body = (f"{marker}\nCloses #{plan['number']}\n\n## Change\n\n{description['change']}\n\n"
+                f"## Before and after\n\n**Before** {description['before']}\n\n"
+                f"**Expected after this change** {description['after']}\n\n## Verification\n\n"
+                f"Pending at draft creation for `{head}`. Cockpit PR review posts results on this PR.")
         try:
             pr = api("pulls", "POST", {"title": issue["title"], "head": ref, "base": "main", "draft": True,
-                     "body": f"{marker}\nCloses #{plan['number']}\n\nAffected platform checks and before/after review pending."})
+                     "body": body})
         except HTTPError as error:
             if error.code != 422:
                 raise

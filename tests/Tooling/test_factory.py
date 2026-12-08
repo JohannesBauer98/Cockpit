@@ -288,6 +288,8 @@ class DevelopmentWorkflowTests(unittest.TestCase):
                 path = source / relative
                 path.parent.mkdir(parents=True)
                 path.write_text("approved change")
+            return {"change": "Show quote age on Mac and iPhone.",
+                    "before": "A saved quote had no date.", "after": "The same quote shows its date."}
 
         with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
             plan = self.plan(self.definition())
@@ -297,6 +299,9 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             change = json.loads((result / "manifest.json").read_text())
             self.head = change["head"]
             factory.publish_implementation(plan, result, change, self.directory("publisher"))
+            for value in ("Closes #7", "Show quote age on Mac and iPhone.", "A saved quote had no date.",
+                          "The same quote shows its date.", "## Verification", "Pending at draft creation", self.head):
+                self.assertIn(value, self.pr["body"])
             review = json.loads(self.output.read_text().split("review=")[-1])
             self.assertEqual({key: value for key, value in review.items() if key != "factory"},
                              self.plan("/cockpit-review " + self.head, pr=True))

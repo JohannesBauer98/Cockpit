@@ -14,6 +14,7 @@ Reading source, reviewing diffs, and maintaining test code remain part of implem
 4. Plan product features for both platforms. Put shared behavior in the package and give each platform an equivalent workflow. Document any OS-specific exception with its scope and reason. Keep platform-only code in its owning target. Maintain relevant tests with the implementation without executing them automatically.
 5. At completion, report the changed areas, any checks actually requested and performed, and outstanding findings. State explicitly when tests and builds were not run. Verification is not a condition for handing over the implementation or creating a PR. For a requested verification, select only the requested scope, reuse the worktree and SwiftPM cache, and avoid clean builds or duplicate checks. See the [verification guide](docs/contributing/verification.md) for manual commands and their platform coverage.
 6. For UI changes, follow the [UI guidelines](docs/contributing/ui-guidelines.md), reuse existing components and interaction patterns, and document new shared patterns there. Include the completed UI checklist in the change report or PR description.
+7. Open each draft PR with the completed [PR template](.github/PULL_REQUEST_TEMPLATE.md) in the creation request. Explain the problem, implemented change and affected scope, compare the previous and expected behavior for one concrete scenario, and identify pending checks. Add results for the reviewed commit after verification.
 
 Manual commands (only when requested or run by the user):
 
