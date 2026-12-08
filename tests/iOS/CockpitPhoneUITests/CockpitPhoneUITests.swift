@@ -1601,7 +1601,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let previousValue = field.value as? String ?? ""
     XCTAssertFalse(previousValue.isEmpty)
     field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previousValue.count) + "151.25")
-    tap(app.buttons["Save"], in: app)
+    saveFromFocusedField(in: app)
     let kept = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "151,25")).firstMatch
     XCTAssertTrue(kept.waitForExistence(timeout: 10), app.debugDescription)
 
@@ -2501,7 +2501,7 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.ledger.edit-details"], in: app)
     tap(name, in: app)
     name.typeText(" updated")
-    tap(app.buttons["Save"], in: app)
+    saveFromFocusedField(in: app)
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Temporary savings updated"))
       .firstMatch.waitForExistence(timeout: 10))
     tap(app.buttons["phone.ledger.edit-details"], in: app)
@@ -2694,6 +2694,19 @@ final class CockpitPhoneUITests: XCTestCase {
   private func tap(_ element: XCUIElement, in app: XCUIApplication) {
     reveal(element, in: app)
     element.tap()
+  }
+
+  @MainActor
+  private func saveFromFocusedField(in app: XCUIApplication,
+                                    file: StaticString = #filePath, line: UInt = #line) {
+    let save = app.buttons["Save"]
+    reveal(save, in: app)
+    let clock = ContinuousClock()
+    let started = clock.now
+    save.tap()
+    // XCTest returns from a tap even when its 60-second animation wait expires.
+    XCTAssertLessThan(started.duration(to: clock.now), .seconds(60),
+      "Saving from the focused field stalled during the UI transition.", file: file, line: line)
   }
 
   @MainActor

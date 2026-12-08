@@ -623,6 +623,7 @@ struct PhoneEntityEditor: View {
     defer { saving = false }
     do {
       let name = try WorkbenchFormat.validatedName(name)
+      dismissKeyboard(animated: false)
       let id = id ?? suggested?.id ?? UUID().uuidString
       let ok = await model.session.saveEditorChangesInBackground("Updated portfolio details",
         statusMessage: L10n.text("Saved locally")) { document in

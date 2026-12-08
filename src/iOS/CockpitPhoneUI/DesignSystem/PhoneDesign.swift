@@ -2,6 +2,9 @@ import AppCharts
 import AppContracts
 import AppPresentation
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 enum PhoneTheme {
   static let ink = Color(red: 0.06, green: 0.23, blue: 0.21)
@@ -494,6 +497,16 @@ struct PhoneSecurityTitle: View {
       // The view, available width, or accessibility preference changed.
     }
   }
+}
+
+@MainActor
+func dismissKeyboard(animated: Bool = true) {
+  #if os(iOS)
+  func resign() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+  }
+  if animated { resign() } else { UIView.performWithoutAnimation(resign) }
+  #endif
 }
 
 struct PhoneField: View {
