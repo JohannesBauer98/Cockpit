@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -33,6 +34,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         self.comments = []
         self.pr = None
         self.reviews = []
+        self.statuses = []
 
     def api(self, path, method="GET", data=None):
         if path == "issues/7":
@@ -62,6 +64,10 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             return self.pr
         if path == "pulls/12/reviews" and method == "POST":
             self.reviews.append(data)
+            return {}
+        if path.startswith("statuses/") and method == "POST":
+            self.assertEqual(path, f"statuses/{self.head}")
+            self.statuses.append((path, data))
             return {}
         self.fail(f"Unexpected API call {method} {path}")
 
@@ -232,8 +238,13 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with patch.object(factory, "ask_codex", return_value=assessment):
                 factory.inspect_review(review, reports, self.directory("reviewer"))
             manifest = json.loads((reports / "manifest.json").read_text())
-            factory.publish_verification(review, reports, manifest)
+            run_id = "synthetic-review-run"
+            with patch.dict(os.environ, GITHUB_RUN_ID=run_id):
+                factory.publish_verification(review, reports, manifest)
             self.assertIn("result=failure", self.output.read_text())
+            self.assertEqual(self.statuses, [(f"statuses/{self.head}", {
+                "context": "Cockpit development / review", "state": "failure",
+                "target_url": f"https://github.com/{factory.REPOSITORY}/actions/runs/{run_id}"})])
             posted = self.reviews[0]
             self.assertEqual(posted["commit_id"], self.head)
             for value in ("No date", "Date shown", "Simulator failed", "iPhone simulator UI tests · Failed"):
@@ -293,13 +304,22 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with patch.dict(os.environ, FACTORY_ALLOW_RETRY="false"):
                 self.assertEqual(factory.verification_retry(plan, manifest), ("", {}))
 
-    def test_cli_receives_definition_as_stdin_in_isolated_read_only_session(self):
+    def test_cli_receives_only_the_selected_key_in_an_isolated_read_only_session(self):
         executable = self.root / "codex"
         executable.write_text("""#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
-assert Path(os.environ["CODEX_HOME"]).is_dir()
+home = Path(os.environ["CODEX_HOME"])
+assert home.is_dir() and not (home / "auth.json").exists()
+assert os.environ["CODEX_API_KEY"] == "synthetic-codex-key"
+assert not {"OPENAI_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "OTHER_SERVICE_TOKEN"} & os.environ.keys()
+assert all("synthetic-codex-key" not in arg for arg in args)
+overrides = [args[index + 1] for index, arg in enumerate(args) if arg == "-c"]
+assert "shell_environment_policy.ignore_default_excludes=false" in overrides
+exclude = next(value for value in overrides if value.startswith("shell_environment_policy.exclude="))
+assert all(name in exclude for name in
+           ("CODEX_API_KEY", "OPENAI_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "CODEX_HOME"))
 assert args[args.index("--sandbox") + 1] == "read-only"
 assert args[-1] == "-" and sys.stdin.read() == "Inspect the approved scenario"
 assert args[args.index("--image") + 1].endswith("before.png")
@@ -308,10 +328,42 @@ assert schema["required"] == ["finding"]
 Path(args[args.index("--output-last-message") + 1]).write_text('{"finding":"checked"}')
 """)
         executable.chmod(0o755)
-        with patch.dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"]):
-            result = factory.ask_codex(self.repo, "Inspect the approved scenario", self.directory("cli"),
+        workspace = self.directory("cli")
+        environment = {"PATH": str(self.root) + os.pathsep + os.environ["PATH"],
+                       "CODEX_API_KEY": "synthetic-codex-key", "OPENAI_API_KEY": "unused-openai-key",
+                       "GH_TOKEN": "unused-github-token", "GITHUB_TOKEN": "unused-actions-token",
+                       "OTHER_SERVICE_TOKEN": "unused-service-token"}
+        with patch.dict(os.environ, environment):
+            result = factory.ask_codex(self.repo, "Inspect the approved scenario", workspace,
                                        fields=["finding"], images=[self.root / "before.png"])
         self.assertEqual(result, {"finding": "checked"})
+        self.assertEqual(list(workspace.glob("codex-home-*")), [])
+        self.assertFalse((workspace / "response.txt").exists())
+
+    def test_missing_codex_key_fails_at_the_inspect_review_entry_point(self):
+        with patch.dict(os.environ, {"CODEX_API_KEY": " ", "FACTORY_PLAN": "{}"}), \
+                patch.object(sys, "argv", ["factory.py", "inspect-review", str(self.root)]), \
+                patch.object(factory, "inspect_review") as review:
+            with self.assertRaisesRegex(factory.CodexConfigurationError,
+                                        "COCKPIT_FACTORY_OPENAI_API_KEY"):
+                factory.main()
+        review.assert_not_called()
+
+    def test_codex_response_cannot_publish_the_api_key(self):
+        key = "synthetic-codex-key-that-must-not-escape"
+        workspace = self.directory("leak")
+
+        def execute(command, cwd, **options):
+            self.assertTrue(all(key not in argument for argument in command))
+            self.assertEqual(options["env"]["CODEX_API_KEY"], key)
+            Path(command[command.index("--output-last-message") + 1]).write_text(key)
+
+        with patch.dict(os.environ, CODEX_API_KEY=key), patch.object(factory, "run", side_effect=execute):
+            with self.assertRaisesRegex(RuntimeError, "response was discarded") as error:
+                factory.ask_codex(self.repo, "Inspect", workspace)
+        self.assertNotIn(key, str(error.exception))
+        self.assertFalse((workspace / "response.txt").exists())
+        self.assertEqual(list(workspace.glob("codex-home-*")), [])
 
     def test_selected_scenes_compare_merge_base_and_head(self):
         fixture = self.repo / "src/reference/fixtures/synthetic.xml"

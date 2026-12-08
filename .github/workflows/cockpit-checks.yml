@@ -11,6 +11,9 @@ on:
       allow_retry:
         type: boolean
         default: false
+    secrets:
+      COCKPIT_FACTORY_OPENAI_API_KEY:
+        required: true
     outputs:
       result:
         value: ${{ jobs.review.outputs.result }}
