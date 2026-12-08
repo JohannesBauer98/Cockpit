@@ -134,6 +134,9 @@ private struct PhoneExportRequest: Identifiable {
   @State private var exportedFilename: String?
   @State private var showsSecuritiesHoldings = false
   @State private var showsClassifications = false
+  #if DEBUG && os(iOS)
+  private var usesLinkedConflictFixture = false
+  #endif
   private var previewsReportLoading = false
   private var previewsExpandedUnassignedPositions = false
   private var previewWritePhase: PortfolioWritePhase?
@@ -202,7 +205,9 @@ private struct PhoneExportRequest: Identifiable {
             ]
           }), route: .home)
       } else {
-        self.init(preview: PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences, valuationDate: reportDate), route: .home)
+        let model = PhoneModel(directory: data, sampleURL: sampleURL, reportPreferences: preferences, valuationDate: reportDate)
+        self.init(preview: model, route: .home)
+        usesLinkedConflictFixture = args.contains("--phone-test-linked-conflict")
       }
       _hidesFinancialValues = AppStorage(wrappedValue: false, "hidesFinancialValues", store: preferences)
       _showsInactiveAssets = AppStorage(wrappedValue: false, "showsInactiveAssets", store: preferences)
@@ -357,6 +362,10 @@ private struct PhoneExportRequest: Identifiable {
     }
     .task {
       #if DEBUG && os(iOS)
+      if usesLinkedConflictFixture && model.session.recentPortfolios.isEmpty {
+        model.prepareLinkedConflictFixture()
+        return
+      }
       let arguments = ProcessInfo.processInfo.arguments
       model.start(openExampleIfEmpty: arguments.contains("--phone-test-session")
         && arguments.contains("--phone-test-open-example"))

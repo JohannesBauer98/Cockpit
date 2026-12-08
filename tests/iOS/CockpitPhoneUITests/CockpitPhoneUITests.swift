@@ -1,3 +1,11 @@
+#if DEBUG
+@testable import AppSession
+@testable import CockpitPhoneUI
+@testable import MarketDataState
+import PortfolioCore
+import PortfolioMarketData
+import PortfolioPersistence
+#endif
 import UIKit
 import XCTest
 
@@ -622,6 +630,37 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testLinkedConflictPreservesExternalBookingAndRecoversLocalBookingAfterRelaunch() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["--phone-test-session", UUID().uuidString, "--phone-test-linked-conflict",
+                           "-interfaceLanguage", "en", "-AppleLanguages", "(en)"]
+    app.launch()
+    XCTAssertTrue(app.buttons["phone.privacy"].waitForExistence(timeout: 15))
+    addDeposit("71.28", in: app)
+    let conflict = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@",
+      "The linked file has a newer or conflicting version.")).firstMatch
+    XCTAssertTrue(conflict.waitForExistence(timeout: 20), app.debugDescription)
+
+    reopenPortfolio(app)
+    openJournal(app)
+    func bookings(_ amount: String) -> XCUIElementQuery {
+      app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Deposit", amount))
+    }
+    XCTAssertTrue(bookings("32,19").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertEqual(bookings("71,28").count, 0)
+    openPortfolioSwitcher(app)
+    let recovery = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+      "phone.portfolio.recent", "Recovered changes: Shared")).firstMatch
+    tap(recovery, in: app)
+    XCTAssertTrue(app.buttons["phone.tab.more"].waitForExistence(timeout: 15))
+    openJournal(app)
+    XCTAssertTrue(bookings("71,28").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertEqual(bookings("71,28").count, 1)
+    XCTAssertEqual(bookings("32,19").count, 0)
+  }
+
+  @MainActor
   func testPortfolioExportCanBeCancelledAndRetried() {
     continueAfterFailure = false
     let app = launch()
@@ -632,20 +671,7 @@ final class CockpitPhoneUITests: XCTestCase {
     for title in ["Database backup", "Export PP XML", "Database backup"] {
       let export = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
       tap(export, in: app)
-      let picker = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].firstMatch
-      XCTAssertTrue(picker.waitForExistence(timeout: 20), app.debugDescription)
-      // Compact system pickers put Cancel in the overflow menu. The host's
-      // non-button Cancel element at the same position only opens that menu.
-      let cancel = app.buttons["Cancel"].firstMatch
-      if !cancel.isHittable {
-        let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
-          ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
-        XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
-        overflow.tap()
-      }
-      XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
-      cancel.tap()
-      XCTAssertTrue(picker.waitForNonExistence(timeout: 15), app.debugDescription)
+      cancelFilesPicker(app)
       XCTAssertTrue(app.buttons["phone.tab.more"].waitForExistence(timeout: 10))
       XCTAssertTrue(app.buttons["phone.tab.more"].isHittable, app.debugDescription)
       XCTAssertFalse(app.descendants(matching: .any)["phone.export.saved"].exists,
@@ -655,6 +681,24 @@ final class CockpitPhoneUITests: XCTestCase {
     }
     openJournal(app)
     assertJournalAmount("12,34", in: app)
+  }
+
+  @MainActor
+  private func cancelFilesPicker(_ app: XCUIApplication) {
+    let picker = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].firstMatch
+    XCTAssertTrue(picker.waitForExistence(timeout: 20), app.debugDescription)
+    // Compact system pickers put Cancel in the overflow menu. The host's
+    // non-button Cancel element at the same position only opens that menu.
+    let cancel = app.buttons["Cancel"].firstMatch
+    if !cancel.isHittable {
+      let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
+        ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
+      XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
+      overflow.tap()
+    }
+    XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
+    cancel.tap()
+    XCTAssertTrue(picker.waitForNonExistence(timeout: 15), app.debugDescription)
   }
 
   @MainActor
@@ -1570,6 +1614,49 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Transactions or investment plans use this security."].waitForExistence(timeout: 10))
   }
 
+  #if DEBUG
+  @MainActor
+  func testSwitchingPortfoliosDiscardsAnOutstandingQuoteResponse() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let source = try PortfolioStore.createNew(directory.appendingPathComponent("A.sqlite"))
+    let destination = try PortfolioStore.createNew(directory.appendingPathComponent("B.sqlite"))
+    let price = Price(date: "2025-06-30", value: "12")
+    var security = Security(id: "same-security", name: "Holding", currency: "EUR", ticker: "TEST",
+      feed: "YAHOO", prices: [price])
+    try source.save(PortfolioDocument(securities: [security]), name: "A")
+    security.feed = "MANUAL"
+    try destination.save(PortfolioDocument(securities: [security]), name: "B")
+
+    var reply: CheckedContinuation<QuoteResult, Never>?
+    var downloads = QuoteDownloads()
+    downloads.today = { "2025-06-30" }
+    downloads.historical = { _, _, _, _ in
+      await withCheckedContinuation { reply = $0 }
+    }
+    downloads.latest = { _, _, _ in nil }
+    let model = PhoneModel(directory: directory, sampleURL: nil, reportPreferences: nil, quoteDownloads: downloads)
+    defer { model.session.closeDatabase() }
+    await model.session.openDatabase(source.url)
+    let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+    while reply == nil && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
+    let pending = try XCTUnwrap(reply)
+    let task = try XCTUnwrap(model.quoteTask)
+    await model.session.openDatabase(destination.url)
+    XCTAssertEqual(model.session.projectName, "B")
+    pending.resume(returning: QuoteResult(prices: [Price(date: "2025-06-30", value: "999")],
+      warnings: ["Late response from A"], source: "Fixture"))
+    await task.value
+
+    XCTAssertEqual(model.document.securities.first?.prices, [price])
+    XCTAssertEqual(try destination.snapshot().document.securities.first?.prices, [price])
+    XCTAssertNil(model.quoteStatus)
+    XCTAssertTrue(model.quoteWarnings.isEmpty)
+    XCTAssertNil(model.error)
+    XCTAssertFalse(model.quoteUpdating)
+  }
+  #endif
+
   @MainActor
   func testWatchlistQuoteUpdateAndRefreshAfterReopening() {
     continueAfterFailure = false
@@ -1886,6 +1973,29 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testSettingsHideValuesPersistsAndCanBeReversedFromOverview() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    func openDisplaySettings() {
+      tap(app.buttons["phone.tab.more"], in: app)
+      tap(app.buttons["phone.section.settings"], in: app)
+    }
+    openDisplaySettings()
+    let toggle = app.switches["Hide Values"]
+    setSwitch(toggle, to: true, in: app)
+    reopenPortfolio(app)
+    let privacy = app.buttons["phone.privacy"]
+    XCTAssertEqual(privacy.label, "Show Values")
+    XCTAssertTrue(app.staticTexts["Value hidden"].firstMatch.waitForExistence(timeout: 10))
+    tap(privacy, in: app)
+    XCTAssertEqual(privacy.label, "Hide Values")
+    openDisplaySettings()
+    reveal(toggle, in: app)
+    XCTAssertEqual(toggle.value as? String, "0")
+  }
+
+  @MainActor
   func testPrivacyPolicyMovesToPortfolioReportSettings() {
     continueAfterFailure = false
     let app = launch()
@@ -2043,6 +2153,54 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.import.commit"], in: app)
     openJournal(app)
     assertJournalAmount("41,73", in: app)
+  }
+
+  @MainActor
+  func testAccountCSVImportCanCancelFilesAndRetryWithoutDuplicatingTheBooking() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    addDeposit("47.26", in: app)
+    let deposits = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+      "Deposit", "47,26"))
+    let actions = app.buttons["phone.journal.actions"]
+    tap(app.buttons["phone.journal.select"], in: app)
+    tap(deposits.firstMatch, in: app)
+    tap(actions, in: app)
+    tap(app.buttons["Selection as CSV …"], in: app)
+    let folder = saveExportInLocalFiles(app, prefix: "Cockpit-Account-Import")
+    tap(actions, in: app)
+    tap(app.buttons["phone.journal.delete-selection"], in: app)
+    tap(app.sheets.buttons["Delete"], in: app)
+    XCTAssertTrue(deposits.firstMatch.waitForNonExistence(timeout: 10))
+
+    func chooseAccountCSV() {
+      openAccounts(app)
+      tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Synthetisches Konto")).firstMatch, in: app)
+      tap(app.buttons["Import transactions"], in: app)
+      tap(app.buttons["CSV transactions"], in: app)
+      let destination = app.buttons["phone.import.account"]
+      XCTAssertTrue(destination.label.contains("Synthetisches Konto"))
+      XCTAssertFalse(destination.isEnabled)
+      tap(app.buttons["phone.import.choose"], in: app)
+    }
+    chooseAccountCSV()
+    cancelFilesPicker(app)
+    XCTAssertTrue(app.buttons["phone.import.choose"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["phone.import.commit"].exists)
+    tap(app.buttons["Back"], in: app)
+    tap(app.buttons["phone.ledger.open-transactions"], in: app)
+    XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
+    XCTAssertEqual(deposits.count, 0)
+
+    chooseAccountCSV()
+    pickSavedFile(app, folder: folder, filePrefix: "Cockpit-Selected-Transactions")
+    tap(app.buttons["phone.import.commit"], in: app)
+    tap(app.buttons["Back"], in: app)
+    tap(app.buttons["phone.ledger.open-transactions"], in: app)
+    XCTAssertTrue(app.buttons["phone.journal.scope"].firstMatch.label.contains("Synthetisches Konto"))
+    XCTAssertTrue(deposits.firstMatch.waitForExistence(timeout: 10))
+    XCTAssertEqual(deposits.count, 1)
   }
 
   @MainActor

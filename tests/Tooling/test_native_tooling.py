@@ -133,6 +133,13 @@ class NativeToolingTests(unittest.TestCase):
             focused['iphone_tests'] + planner.plan([pdf])['iphone_tests'] + list(planner.PHONE_SMOKE))))
         self.assertEqual(combined['iphone_unmapped'], [unmapped])
 
+    def test_phone_settings_changes_select_display_language_and_currency_workflows(self):
+        tests = planner.plan(['src/iOS/CockpitPhoneUI/Features/Settings/PhoneSettings.swift'])['iphone_tests']
+        self.assertTrue({
+            'testBaseCurrencySavesAndPersistsAfterRelaunch', 'testLanguageSettingAppliesImmediatelyAndPersists',
+            'testInactiveSecurityVisibilityFollowsSettings', 'testSettingsHideValuesPersistsAndCanBeReversedFromOverview',
+        }.issubset(tests))
+
     def test_phone_suite_discovery_includes_methods_without_a_workflow_rule(self):
         source = (ROOT / planner.PHONE_SUITE).read_text()
         import re
