@@ -64,10 +64,12 @@ def git(cwd, *arguments):
 
 
 def api(path, method="GET", data=None):
-    """Use anonymous public reads and a scoped token for publishing."""
+    """Authenticate workflow requests while allowing anonymous local reads."""
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "Cockpit-Factory"}
     if token := os.environ.get("GH_TOKEN"):
         headers["Authorization"] = f"Bearer {token}"
+    elif os.environ.get("GITHUB_ACTIONS") == "true":
+        raise RuntimeError("Set GH_TOKEN for this workflow step before calling the GitHub API.")
     payload = None
     if data is not None:
         headers["Content-Type"] = "application/json"

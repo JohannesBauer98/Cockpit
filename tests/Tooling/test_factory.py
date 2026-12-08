@@ -71,6 +71,18 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             return {}
         self.fail(f"Unexpected API call {method} {path}")
 
+    def test_workflow_issue_reads_require_authentication(self):
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GH_TOKEN": ""}), patch.object(factory, "urlopen") as send:
+            with self.assertRaisesRegex(RuntimeError, "GH_TOKEN"):
+                factory.open_issue(7)
+            send.assert_not_called()
+
+            os.environ["GH_TOKEN"] = "test-token"
+            send.return_value.__enter__.return_value.read.return_value = json.dumps(self.issue).encode()
+            self.assertEqual(factory.open_issue(7), self.issue)
+            request = send.call_args.args[0]
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
+
     def directory(self, name):
         path = self.root / name
         path.mkdir()
