@@ -1,7 +1,7 @@
 # Continuous integration and releases
 
 - [Cockpit issues](workflows/cockpit-issues.yml) refines issues, records approval
-  and sends factory drafts to review.
+  and starts a separate review run for each published factory draft.
 - [Cockpit PR review](workflows/cockpit-review.yml) checks the affected platforms
   and posts an independent review on the PR. Select `main` and enter the PR number.
 - [Cockpit iPhone tests](workflows/cockpit-iphone.yml) runs a standalone

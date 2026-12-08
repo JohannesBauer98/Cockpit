@@ -363,6 +363,21 @@ def require_runner():
 def plan(source):
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     event_name = os.environ["GITHUB_EVENT_NAME"]
+    if event_name == "repository_dispatch":
+        # The workflow admits dispatches only from the factory publisher App.
+        require_runner()
+        selection = event["client_payload"]["plan"]
+        if event["action"] == "cockpit-repair":
+            require_repair_target(selection)
+            operation = "implement"
+        else:
+            review_target(selection["number"], selection["head"])
+            operation = "review"
+        if selection["operation"] != operation:
+            raise ValueError("The dispatched plan does not match the requested operation.")
+        output("plan", json.dumps(selection, separators=(",", ":")))
+        output("operation", operation)
+        return
     operation, raw_number, approval, head = request(event_name, event)
     if operation == "skip":
         return
@@ -505,6 +520,10 @@ def prepare_candidate(plan, workspace):
         plan = {**plan, "iphone_tests": affected.candidate_phone_tests(paths, plan["base"], workspace)}
     sync_pr_issues(pr)
     commit_status(plan, "pending")
+    if os.environ.get("GITHUB_EVENT_NAME") == "repository_dispatch":
+        url = f"https://github.com/{REPOSITORY}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+        api(f"issues/{plan['number']}/comments", "POST", {
+            "body": f"[Review run for `{plan['head'][:12]}`]({url})"})
     output("review", json.dumps({**plan, "suites": suites}, separators=(",", ":")))
     output("suites", json.dumps(suites, separators=(",", ":")))
 
@@ -786,6 +805,17 @@ def verification_retry(plan, manifest):
     return "", {}
 
 
+def dispatch(plan, event):
+    # The next review computes its suite and test selection from the pinned diff.
+    payload = {key: value for key, value in plan.items() if key not in {"suites", "iphone_tests"}}
+    if event == "cockpit-repair":
+        # Keep the repository_dispatch payload within GitHub's 64 KiB limit.
+        repair = plan["repair"]
+        payload["repair"] = {**repair, "findings": repair["findings"][:1000], "diagnostics": {
+            label: [line[:200] for line in lines[:3]] for label, lines in repair["diagnostics"].items()}}
+    api("dispatches", "POST", {"event_type": event, "client_payload": {"plan": payload}})
+
+
 def commit_status(plan, state):
     api(f"statuses/{plan['head']}", "POST", {
         "context": "Cockpit development / review", "state": state,
@@ -793,11 +823,12 @@ def commit_status(plan, state):
 
 
 def report_incomplete(plan, *, repair=False):
-    review_target(plan["number"], plan["head"])
+    number = plan["repair"]["pr"] if repair else plan["number"]
+    review_target(number, plan["head"])
     message = ("The automatic correction did not finish. The draft still needs a correction and a new review."
                if repair else "The check workflow could not publish a complete report for this commit.")
     run_url = f"https://github.com/{REPOSITORY}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-    api(f"pulls/{plan['number']}/reviews", "POST", {"event": "COMMENT", "commit_id": plan["head"],
+    api(f"pulls/{number}/reviews", "POST", {"event": "COMMENT", "commit_id": plan["head"],
         "body": f"## Cockpit factory verification\n\n{message}\n\n[GitHub Actions job logs]({run_url})"})
     if not repair:
         commit_status(plan, "failure")
@@ -867,7 +898,8 @@ def main():
     parser.add_argument("operation", choices=("plan", "begin-refinement", "define", "post-definition",
                                                "approve-definition", "sync-pr-issues", "mark-review", "implement",
                                                "prepare-candidate", "verify", "inspect-review", "publish", "status",
-                                               "report-check-failure", "report-repair-failure"))
+                                               "report-check-failure", "report-repair-failure", "dispatch",
+                                               "report-dispatch-failure"))
     parser.add_argument("path", type=Path)
     args = parser.parse_args()
     path = args.path.resolve()
@@ -881,6 +913,14 @@ def main():
         sync_status_event(event)
         return
     selection = json.loads(os.environ["FACTORY_PLAN"])
+    if args.operation == "dispatch":
+        dispatch(selection, os.environ["DISPATCH_EVENT"])
+        return
+    if args.operation == "report-dispatch-failure":
+        url = f"https://github.com/{REPOSITORY}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+        api(f"issues/{selection['number']}/comments", "POST", {
+            "body": f"The [factory run]({url}) could not start the next workflow for `{selection['head']}`."})
+        return
     if args.operation == "begin-refinement":
         begin_refinement(selection)
         return

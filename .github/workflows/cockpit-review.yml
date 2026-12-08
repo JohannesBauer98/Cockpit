@@ -1,5 +1,9 @@
 name: Cockpit PR review
+run-name: >-
+  ${{ format('Review PR #{0}', github.event.client_payload.plan.number || inputs.number || github.event.issue.number) }}
 on:
+  repository_dispatch:
+    types: [cockpit-review-initial, cockpit-review-final]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -19,47 +23,28 @@ on:
         description: Review screenshot language
         options: [en, de]
         default: en
-  workflow_call:
-    inputs:
-      plan:
-        type: string
-        required: true
-      round:
-        type: string
-        required: true
-      allow_retry:
-        type: boolean
-        default: false
-    secrets:
-      COCKPIT_FACTORY_OPENAI_API_KEY:
-        required: true
-    outputs:
-      result:
-        value: ${{ jobs.review.outputs.result }}
-      retry:
-        value: ${{ jobs.review.outputs.retry }}
-      retry_plan:
-        value: ${{ jobs.review.outputs.retry_plan }}
 
 permissions: {}
 
 concurrency:
   # Serialize review rounds for the same PR.
-  group: cockpit-development-${{ inputs.plan && fromJSON(inputs.plan).number || inputs.number || github.event.issue.number || github.run_id }}
+  group: cockpit-development-${{ github.event.client_payload.plan.number || inputs.number || github.event.issue.number || github.run_id }}
   queue: max
 
 env:
-  FACTORY_ROUND: ${{ inputs.round || 'initial' }}
+  FACTORY_ROUND: ${{ github.event.action == 'cockpit-review-final' && 'retry' || 'initial' }}
 
 jobs:
   candidate:
     name: Select checks for the PR
     if: >-
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
-      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-      (inputs.plan != '' || github.event_name == 'workflow_dispatch' ||
-       (github.event.issue.pull_request &&
-        (github.event.comment.body == '/cockpit-review' || startsWith(github.event.comment.body, '/cockpit-review '))))
+      ((github.event_name == 'repository_dispatch' && github.actor_id == '365493251' &&
+        (github.triggering_actor == 'cockpit-factory-publisher[bot]' || github.triggering_actor == 'JohannesBauer98')) ||
+       (github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+        (github.event_name == 'workflow_dispatch' ||
+         (github.event.issue.pull_request &&
+          (github.event.comment.body == '/cockpit-review' || startsWith(github.event.comment.body, '/cockpit-review '))))))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -69,7 +54,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     outputs:
-      plan: ${{ inputs.plan || steps.target.outputs.plan }}
+      plan: ${{ steps.target.outputs.plan }}
       review: ${{ steps.scope.outputs.review }}
       suites: ${{ steps.scope.outputs.suites }}
     steps:
@@ -78,7 +63,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Resolve the current PR commit
-        if: inputs.plan == ''
         id: target
         env:
           FACTORY_RUNNER_ENABLED: ${{ vars.COCKPIT_FACTORY_MAC_ENABLED }}
@@ -86,7 +70,7 @@ jobs:
       - name: Plan checks for the PR diff and mark the candidate in review
         id: scope
         env:
-          FACTORY_PLAN: ${{ inputs.plan || steps.target.outputs.plan }}
+          FACTORY_PLAN: ${{ steps.target.outputs.plan }}
         run: python3 tools/factory.py prepare-candidate .
 
   verify:
@@ -125,7 +109,7 @@ jobs:
   review:
     name: Publish PR review
     needs: [candidate, verify]
-    if: "!cancelled() && needs.candidate.result != 'skipped' && (needs.candidate.outputs.plan != '' || inputs.plan != '')"
+    if: "!cancelled() && needs.candidate.result != 'skipped' && needs.candidate.outputs.plan != ''"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: cockpit-factory
@@ -135,12 +119,8 @@ jobs:
       pull-requests: write
       statuses: write
     env:
-      FACTORY_PLAN: ${{ needs.candidate.outputs.review || needs.candidate.outputs.plan || inputs.plan }}
-      FACTORY_ALLOW_RETRY: ${{ inputs.allow_retry }}
-    outputs:
-      result: ${{ steps.report.outputs.result }}
-      retry: ${{ steps.report.outputs.retry }}
-      retry_plan: ${{ steps.report.outputs.retry_plan }}
+      FACTORY_PLAN: ${{ needs.candidate.outputs.review || needs.candidate.outputs.plan }}
+      FACTORY_ALLOW_RETRY: ${{ github.event.action == 'cockpit-review-initial' && github.run_attempt == '1' }}
     steps:
       - *checkout
       - name: Install Codex CLI
@@ -173,6 +153,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/factory.py report-check-failure .
+      - name: Authorize the requested follow-up
+        if: steps.report.outputs.retry != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        id: token
+        with:
+          client-id: ${{ vars.COCKPIT_FACTORY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.COCKPIT_FACTORY_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Start one correction or repeat verification
+        if: steps.report.outputs.retry != ''
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          FACTORY_PLAN: ${{ steps.report.outputs.retry_plan }}
+          DISPATCH_EVENT: ${{ steps.report.outputs.retry == 'repair' && 'cockpit-repair' || 'cockpit-review-final' }}
+        run: python3 tools/factory.py dispatch .
+      - name: Report a missed follow-up
+        if: failure() && steps.report.outputs.retry != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/factory.py report-dispatch-failure .
       - name: Require a passing review
-        if: inputs.plan == '' && steps.report.outputs.result != 'success'
+        if: steps.report.outputs.result != 'success'
         run: exit 1
