@@ -106,7 +106,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         plan = self.plan("/define")
         definition = {"specification": "Show age", "acceptance_criteria": "A date appears",
                       "comparison": "Same synthetic quote", "macos_scenes": "", "iphone_scenes": "",
-                      "macos_design": "", "iphone_design": "",
+                      "preview_edits": [],
                       "changes": "Include the quote age."}
         result = self.directory("definition")
         with patch.object(factory, "ask_codex", return_value=definition):
@@ -196,8 +196,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
     def test_publishing_a_revised_definition_requires_fresh_approval(self):
         response = {"specification": "Show quote age and source", "acceptance_criteria": "Both appear",
                     "comparison": "Same quote", "macos_scenes": "overview", "iphone_scenes": "",
-                    "macos_design": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">'
-                                    '<text x="10" y="40">Last quote: 2 days ago</text></svg>', "iphone_design": "",
+                    "preview_edits": [{"path": "src/macOS/QuoteView.swift", "before": "old", "after": "new"}],
                     "changes": "Include the quote source."}
         with patch.object(factory, "api", side_effect=self.api), patch.object(factory, "optional_ref", return_value=None):
             old_command = self.definition()
@@ -206,15 +205,16 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             refinement = self.plan("/define Show the quote source as well")
             factory.begin_refinement(refinement)
             result = self.directory("revision")
-            with patch.object(factory, "ask_codex", return_value=response) as agent, \
-                    patch.object(factory, "run") as renderer:
+            with patch.object(factory, "ask_codex", return_value=response) as agent:
                 factory.define(refinement, result, self.root)
                 self.assertIn("Please include the quote source.", agent.call_args.args[1])
-                self.assertEqual(renderer.call_args.kwargs["input"], response["macos_design"])
-                self.assertIn(str(result / "macos.png"), renderer.call_args.args[0])
+            preview = json.loads((result / "preview.json").read_text())
+            self.assertEqual(preview["scenes"], {"macos": "overview"})
+            self.assertEqual(preview["edits"], response["preview_edits"])
             with patch.object(factory, "publish_images", return_value="https://example.test/commit") as publish:
                 factory.finish_refinement(refinement, result)
-                publish.assert_called_once_with(7, refinement["revision"], result, ["macos.png"], collection="issues")
+                publish.assert_called_once_with(7, refinement["revision"], result / "images",
+                                                ["macos.png"], collection="issues")
             proposal = factory.definition_text(self.comments[-1]["body"])
             self.assertIn("![Proposed macOS interface](https://example.test/commit/macos.png)", proposal)
             self.assertNotIn("Proposed UI for iPhone", proposal)
@@ -225,6 +225,31 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "No matching definition"):
                 self.plan(old_command)
             self.assertEqual(self.plan("/run")["operation"], "implement")
+
+    def test_native_proposal_captures_each_platform_from_the_edited_source(self):
+        view = self.repo / "src/Shared/QuoteView.swift"
+        view.parent.mkdir(parents=True)
+        view.write_text('Text("Quote")')
+        preview = {"scenes": {"macos": "quote", "iphone": "phone-quote"}, "language": "de",
+                   "edits": [{"path": "src/Shared/QuoteView.swift", "before": 'Text("Quote")',
+                              "after": 'Text("Quote source")'}]}
+        folder = self.directory("preview")
+        (folder / "preview.json").write_text(json.dumps(preview))
+
+        def capture(source, platform, scenes, language, directory):
+            self.assertEqual(source, self.repo.resolve())
+            self.assertEqual(view.read_text(), 'Text("Quote source")')
+            self.assertEqual(language, "de")
+            self.assertEqual(scenes, [preview["scenes"][platform]])
+            directory.mkdir()
+            image = directory / "scene.png"
+            image.write_bytes(platform.encode())
+            return {scenes[0]: image}
+
+        with patch.object(factory, "capture", side_effect=capture):
+            factory.render_previews(self.repo, folder)
+        for platform in preview["scenes"]:
+            self.assertEqual((folder / "images" / f"{platform}.png").read_bytes(), platform.encode())
 
     def test_linked_pr_marks_review_and_only_a_merge_marks_implemented(self):
         self.pr = {"body": "Closes #7", "state": "open", "merged": False,
