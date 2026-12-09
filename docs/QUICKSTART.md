@@ -1,31 +1,37 @@
-# Try Cockpit Portfolio on macOS
+# Get started with Cockpit Portfolio on Mac
 
-Install **Cockpit Portfolio** from the [Mac App Store](https://apps.apple.com/app/id6843140192) and open it from **Applications**. Cockpit requires a Mac with Apple silicon and macOS 14 or later.
+## Install Cockpit
 
-On a new installation, an optional interactive guide explains the app using your own portfolio. With no file open, it shows empty views. You can create or open a file during the guide and continue with it. Use the real controls while the guide stays visible; changes apply to the open portfolio as usual. Skip or finish at any time, and use **Help → Replay Tour** to start it again.
+On an Apple silicon Mac with macOS 14 or later, open the [Mac App Store listing](https://apps.apple.com/app/id6843140192) and install **Cockpit Portfolio**. Open it from the Store or from **Applications** in Finder.
+
+## Create or open a portfolio
+
+- To create a portfolio, choose **New Portfolio File …**, enter a name, and choose **Create**. Cockpit saves the SQLite database in its **Portfolios** folder.
+- To open an existing Cockpit database, choose **Open File …** in the portfolio chooser and select the `.sqlite` file. With a portfolio open, use **File → Open Portfolio File …**.
+
+On a new installation, an optional interactive tour explains the app using your open portfolio. You can create or open a portfolio during the tour. To replay it later, choose **Help → Replay Tour**.
 
 On launch, Cockpit Portfolio reopens the last available portfolio on **Combined overview**. If the recent file is unavailable, use the portfolio chooser. From the sidebar, open **Securities & accounts** or **Real estate**. The workspace menu beside the brand includes all three destinations. Use **Settings** or **Customize Sidebar** at the bottom of each sidebar. Layouts are saved per workspace.
 
-## Open an example portfolio
+## Move a portfolio from an earlier direct download
 
-1. Select **New Portfolio File …** and choose a fresh local SQLite file. You can keep the default folder or choose a dedicated test directory.
-2. Choose **File → Import PP XML …** and select an unencrypted Portfolio Performance XML file. The app imports a copy into the active database and preserves the source XML.
-3. Switch to **Securities & accounts** and open **Overview** or **Transactions**. Select a report scope to see how the report changes. Open a transaction to inspect its values.
-4. Use the **File** menu to save a separate backup or export the current portfolio as PP XML. Choose **Close Portfolio File** to return to the file picker.
+1. In the earlier app, open your portfolio and choose **File → Back Up Database …**. Save the backup in **Documents** or another folder you can access from Finder.
+2. Open the backup in the App Store version with **File → Open Portfolio File …**. Cockpit links to the selected file and saves changes back to it. Keep a separate backup copy for recovery.
 
-For an isolated test session with a local build, run the following command from the directory containing that build.
+## Try the example or import Portfolio Performance XML
 
-```sh
-open -n --env COCKPIT_DATA_DIR="$PWD/Cockpit-Test-Data" "$PWD/Cockpit Portfolio.app"
-```
+1. Save the [example XML](https://raw.githubusercontent.com/JohannesBauer98/Cockpit/main/src/reference/fixtures/synthetic.xml) or an unencrypted export from Portfolio Performance, then create a new Cockpit portfolio for the import.
+2. Choose **File → Import → Import PP XML …** and select the XML file. The original XML stays separate from the Cockpit database.
+3. Switch to **Securities & accounts** and open **Overview** or **Transactions**. Select a report scope or open a transaction to inspect its values.
+4. Choose **File → Back Up Database …** to save a standalone SQLite copy, or **File → Export PP XML …** to export for Portfolio Performance.
 
 ## Use the same file on Mac and iPhone
 
-Use **Database backup** to save a standalone SQLite file in iCloud Drive,
-then open that file in Cockpit on Mac. On iPhone, choose **Open linked
-portfolio** and select the same file in Files. The Mac status bar shows
-when a change has been saved to the selected file. Let iCloud finish syncing
-before opening it on the other device. See the [file and recovery
+Use **File → Back Up Database …** to save a standalone SQLite file in iCloud
+Drive, then open that file in Cockpit on Mac. On iPhone, choose **Open linked
+portfolio** and select the same file in Files. Edit on one device at a time.
+The Mac status bar shows when a change has been saved to the selected file.
+Let iCloud finish syncing before opening it on the other device. See the [file and recovery
 instructions](https://github.com/JohannesBauer98/Cockpit/blob/main/docs/guides/portfolios.md#open-a-copy-or-link-a-portfolio)
 for how to handle a save conflict.
 
@@ -34,6 +40,7 @@ for how to handle a save conflict.
 The small status button to the left of Search and the privacy toggle shows whether the market data used at the selected valuation date is current. Green requires quotes for held securities and the exchange rates needed for holdings and nonzero cash balances. Historical dates use their trading calendar; today's valuation requires the last completed trading day. Missing or older data and failed retrievals show an amber status. Empty portfolios have a neutral status.
 
 Click the status to inspect quote and exchange-rate dates and refresh market data. The details distinguish the last completed request, last successful retrieval, and last download that changed saved data. These times describe the latest requested update, which can cover a selection of securities. Activity is remembered locally per database; older or imported files show **Not recorded** until an update has been made. Manual transaction imports do not establish completeness.
+
 ## Keep quotes current
 
 Opening a portfolio database automatically fetches historical and latest quotes for active securities with configured online sources. The app catches up from older saved quotes and revisits the last four weeks to fill recent gaps.

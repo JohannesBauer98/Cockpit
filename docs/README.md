@@ -5,6 +5,7 @@
 | I want to… | Start here |
 | --- | --- |
 | Install Cockpit and try an example on Mac | [Mac quickstart](QUICKSTART.md) |
+| Install Cockpit and try the built-in example on iPhone | [iPhone quickstart](guides/iphone-quickstart.md) |
 | Open, share, back up or recover a portfolio on Mac or iPhone | [Manage portfolios](guides/portfolios.md) |
 | Check whether my file can be imported | [Import formats and limits](guides/import-formats.md) |
 
