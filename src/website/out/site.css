@@ -296,22 +296,22 @@ dd { margin-block: .3rem 1.2rem; }
 .downloads h2 { font-size: clamp(1.45rem, 2.8vw, 2.2rem); }
 .download-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1.15rem; }
 .download-heading a { font-weight: 650; }
-.download-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, .45fr); gap: 1rem; }
-.download-release, .store-options { border: 1px solid var(--line); border-radius: 1.4rem; background: var(--panel); }
+.download-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1rem; }
 .download-release {
+  display: flex;
+  flex-direction: column;
   padding: clamp(1.15rem, 2.8vw, 1.8rem);
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
   background: linear-gradient(125deg, var(--wash), var(--panel) 70%);
 }
-.download-release-heading { display: flex; align-items: center; gap: 1rem; }
+.download-release-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: .85rem; }
 .download-release-heading img { width: clamp(3.2rem, 7vw, 5rem); flex: none; }
 .download-release-heading .platform { margin-bottom: .28rem; }
 .download-release > p { color: var(--muted); font-size: .875rem; margin: .6rem 0 0; }
-.download-release .hero-actions { margin-top: .85rem; }
-.download-release .hero-actions a { font-weight: 650; }
-.store-options { display: grid; align-content: center; padding: 1.1rem 1.25rem; }
-.store-option { display: flex; align-items: flex-start; gap: .75rem; min-width: 0; }
-.downloads .store-option h2 { font-size: 1.125rem; letter-spacing: -.025em; }
-.store-option p { color: var(--muted); font-size: .875rem; margin: .18rem 0 0; }
+.download-release .hero-actions { margin-top: auto; }
+.download-release .hero-actions a { flex: 1; justify-content: center; text-align: center; font-weight: 650; }
+.download-guide { margin: .85rem 0 0; font-size: .875rem; }
 .release-history { margin-top: clamp(2rem, 4vw, 2.85rem); }
 .release-history > ol { padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--panel); }
 .release-entry + .release-entry { border-top: 1px solid var(--line); }
@@ -342,12 +342,6 @@ dd { margin-block: .3rem 1.2rem; }
 .release-highlights { margin: 0 0 .6rem; padding-inline-start: 1.15rem; }
 .release-highlights li + li { margin-top: .16rem; }
 .release-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-.device-icon {
-  flex: none; width: 3rem; height: 3rem;
-  display: grid; place-items: center; color: var(--accent); background: var(--wash); border-radius: .8rem;
-}
-.device-icon::before { content: ""; border: 2px solid currentColor; }
-.device-icon.phone::before { width: .8rem; height: 1.4rem; border-radius: .25rem; }
 @media (max-width: 49rem) {
   .download-options { grid-template-columns: minmax(0, 1fr); }
 }
