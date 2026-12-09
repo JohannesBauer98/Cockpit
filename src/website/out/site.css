@@ -305,20 +305,17 @@ dd { margin-block: .3rem 1.2rem; }
 .download-release-heading { display: flex; align-items: center; gap: 1rem; }
 .download-release-heading img { width: clamp(3.2rem, 7vw, 5rem); flex: none; }
 .download-release-heading .platform { margin-bottom: .28rem; }
-.download-release > p { margin: .85rem 0 1rem; }
+.download-release > p { color: var(--muted); font-size: .875rem; margin: .6rem 0 0; }
+.download-release .hero-actions { margin-top: .85rem; }
 .download-release .hero-actions a { font-weight: 650; }
-#download-dmg { gap: .25em; }
-#download-size { white-space: nowrap; }
-.store-options { display: grid; align-content: center; gap: .8rem; padding: 1.1rem 1.25rem; }
+.store-options { display: grid; align-content: center; padding: 1.1rem 1.25rem; }
 .store-option { display: flex; align-items: flex-start; gap: .75rem; min-width: 0; }
-.store-option + .store-option { border-top: 1px solid var(--line); padding-top: .8rem; }
 .downloads .store-option h2 { font-size: 1.125rem; letter-spacing: -.025em; }
 .store-option p { color: var(--muted); font-size: .875rem; margin: .18rem 0 0; }
 .release-history { margin-top: clamp(2rem, 4vw, 2.85rem); }
 .release-history > ol { padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--panel); }
-.release-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
 .release-entry + .release-entry { border-top: 1px solid var(--line); }
-.release-entry[data-current] { grid-template-columns: minmax(0, 1fr); background: color-mix(in srgb, var(--wash) 32%, var(--panel)); border-radius: 1.2rem 1.2rem 0 0; }
+.release-entry[data-current] { background: color-mix(in srgb, var(--wash) 32%, var(--panel)); border-radius: 1.2rem 1.2rem 0 0; }
 .release-entry[data-current]:only-child { border-radius: 1.2rem; }
 .release-entry summary {
   display: grid; grid-template-columns: .75rem minmax(4.5rem, max-content) 8.25rem minmax(0, 1fr);
@@ -345,25 +342,14 @@ dd { margin-block: .3rem 1.2rem; }
 .release-highlights { margin: 0 0 .6rem; padding-inline-start: 1.15rem; }
 .release-highlights li + li { margin-top: .16rem; }
 .release-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-.release-dmg {
-  display: inline-flex; align-items: center; min-height: 44px; align-self: start;
-  margin: .43rem .95rem .43rem 0; padding: .35rem .8rem;
-  border: 1px solid var(--line); border-radius: 2rem; background: var(--panel);
-  font-size: .875rem; font-weight: 650; text-decoration: none;
-}
-.release-dmg[hidden] { display: none; }
 .device-icon {
-  position: relative; flex: none; width: 3rem; height: 3rem;
+  flex: none; width: 3rem; height: 3rem;
   display: grid; place-items: center; color: var(--accent); background: var(--wash); border-radius: .8rem;
 }
 .device-icon::before { content: ""; border: 2px solid currentColor; }
 .device-icon.phone::before { width: .8rem; height: 1.4rem; border-radius: .25rem; }
-.device-icon.mac::before { width: 1.5rem; height: 1rem; border-radius: .2rem; }
-.device-icon.mac::after { content: ""; width: .85rem; border-bottom: 2px solid currentColor; position: absolute; bottom: .7rem; }
 @media (max-width: 49rem) {
   .download-options { grid-template-columns: minmax(0, 1fr); }
-  .store-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .store-option + .store-option { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 .8rem; }
 }
 @media (max-width: 40rem) {
   .masthead nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -373,11 +359,8 @@ dd { margin-block: .3rem 1.2rem; }
   .release-entry summary { grid-template-columns: .65rem max-content minmax(0, 1fr); gap: .25rem .55rem; padding-inline: .75rem; }
   .release-current, .release-changes { grid-column: 2 / -1; }
   .release-notes { padding-inline-start: 1.95rem; }
-  .release-dmg { margin-inline-end: .65rem; }
 }
 @media (max-width: 29rem) {
-  .store-options { grid-template-columns: minmax(0, 1fr); }
-  .store-option + .store-option { border-top: 1px solid var(--line); border-left: 0; padding: .8rem 0 0; }
   .release-entry summary { grid-template-columns: .65rem minmax(0, 1fr); }
   .release-entry time { grid-column: 2; }
 }

@@ -22,7 +22,7 @@ The home pages show the Mac and iPhone portfolio overviews for 6 November 2026. 
 
 ## Downloads
 
-Both download pages read the public Cockpit GitHub release feed and select the highest stable version with an uploaded, nonempty, version-matching Apple Silicon DMG. The latest download shows its file size. The version history shows the five most recent eligible versions, with the latest release expanded by default. Each entry links to its original GitHub release and to its matching source ZIP when available. Previous versions also have a direct DMG link.
+Both download pages link to the App Store for Mac and iPhone. The version history reads the public Cockpit GitHub release feed and shows the five highest published stable version tags, with the latest expanded by default. Each entry links to its original GitHub release and to its matching source ZIP when available.
 
 To supply the highlights shown on both download pages, add these sections to the GitHub release description. Use up to three plain-text bullets per language.
 
@@ -38,6 +38,6 @@ To supply the highlights shown on both download pages, add these sections to the
 
 The site prefers highlights in the page language, followed by localized highlights already embedded in the page. It can also display English highlights or the first three entries under GitHub's generated `What's Changed` heading. Highlights are rendered as plain text, and the original GitHub notes remain available through the release link.
 
-If GitHub is unavailable or JavaScript is disabled, both pages show the verified downloads and highlights embedded in their HTML. Refresh both static fallbacks when updating the website for a new release.
+If GitHub is unavailable or JavaScript is disabled, both pages show the Store links and the release history embedded in their HTML. Refresh both history fallbacks when updating the website for a new release.
 
-The iPhone and Mac builds share App Store ID 6842915058. The Store cards use the newest published GitHub release marked available on both platforms. Publishing that release updates the version, DMG link, release history, and Store cards on both download pages. The release metadata is loaded on page visits, so routine releases use the existing website deployment.
+The iPhone and Mac builds share App Store ID 6842915058. The Store cards show a version number when a published GitHub release carries the `<!-- cockpit-app-stores-published -->` marker. Add the marker after confirming the version is available on both platforms. The release metadata is loaded on page visits, so routine releases use the existing website deployment.

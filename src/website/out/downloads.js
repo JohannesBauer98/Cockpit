@@ -36,14 +36,12 @@ function readReleases(feed) {
     if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) continue;
     const version = release.tag_name.slice(1);
     const published = new Date(release.published_at);
-    const dmg = uploadedAsset(release, `Cockpit-${version}-macOS-arm64.dmg`);
-    if (!release.published_at || !Number.isFinite(published.getTime()) || !dmg) continue;
+    if (!release.published_at || !Number.isFinite(published.getTime())) continue;
 
     const body = (release.body ?? "").split(/\r?\n/);
     releases.push({
       version,
       published,
-      dmg,
       source: uploadedAsset(release, "Cockpit-Quellcode.zip"),
       notes: `${releaseRoot}/tag/${release.tag_name}`,
       highlights: releaseHighlights(body),
@@ -97,10 +95,6 @@ function updateHistory(releases, locale) {
     published.dateTime = release.published.toISOString().slice(0, 10);
     published.textContent = formatter.format(release.published);
 
-    const download = item.querySelector(".release-dmg");
-    download.href = release.dmg.browser_download_url;
-    download.hidden = current;
-    item.querySelector(".release-dmg-version").textContent = ` (${tag})`;
     item.querySelector(".release-original").href = release.notes;
 
     const source = item.querySelector(".release-source");
@@ -130,22 +124,16 @@ async function updateDownloads() {
   if (!response.ok) return;
 
   const releases = readReleases(await response.json());
-  const [latest] = releases;
-  if (!latest) return;
+  if (!releases.length) return;
 
   const language = document.documentElement.lang;
   const locale = language === "en" ? "en-GB" : language;
-  const size = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  document.getElementById("download-version").textContent = latest.version;
-  document.getElementById("download-dmg").href = latest.dmg.browser_download_url;
-  document.getElementById("download-size").textContent = `${size.format(latest.dmg.size / 1024 ** 2)} MiB`;
 
   const storeRelease = releases.find(release => release.storesPublished);
   if (storeRelease) {
-    for (const card of document.querySelectorAll(".store-option")) {
-      card.querySelector("[data-store-version]").textContent = storeRelease.version;
-      card.querySelector("[data-store-pending]").hidden = true;
-      card.querySelector("[data-store-available]").hidden = false;
+    for (const label of document.querySelectorAll("[data-store-available]")) {
+      label.querySelector("[data-store-version]").textContent = storeRelease.version;
+      label.hidden = false;
     }
   }
 
@@ -153,5 +141,5 @@ async function updateDownloads() {
 }
 
 updateDownloads().catch(() => {
-  // The download pages include verified releases when GitHub is unavailable.
+  // Store links and the embedded release history remain available.
 });

@@ -13,10 +13,9 @@ if [[ "$current_tag_object" != "$RELEASE_TAG_OBJECT" ]]; then
   exit 1
 fi
 
-files=("$RELEASE_DIR/Cockpit-${tag#v}-macOS-arm64.dmg" "$RELEASE_DIR/Cockpit-Quellcode.zip")
-for file in "${files[@]}"; do
-  test -s "$file"
-done
+source_name="Cockpit-Quellcode.zip"
+source_archive="$RELEASE_DIR/$source_name"
+test -s "$source_archive"
 
 marker="<!-- cockpit-release-tag-object: $RELEASE_TAG_OBJECT -->"
 if release=$(gh release view "$tag" --json assets,body,isDraft); then
@@ -24,21 +23,23 @@ if release=$(gh release view "$tag" --json assets,body,isDraft); then
     echo '::error::A release for this tag already exists without the matching tag provenance.'
     exit 1
   fi
-  for file in "${files[@]}"; do
-    if ! jq -e --arg name "${file##*/}" \
-      'any(.assets[]; .name == $name and .state == "uploaded" and .size > 0)' <<< "$release" >/dev/null; then
-      if ! jq -e '.isDraft' <<< "$release" >/dev/null; then
-        echo "::error::The published release is missing a valid ${file##*/}."
-        exit 1
-      fi
-      gh release upload "$tag" "$file" --clobber
+  if jq -e --arg name "$source_name" '.isDraft and any(.assets[]; .name != $name)' <<< "$release" >/dev/null; then
+    echo '::error::The draft has assets other than the source archive. Remove them before staging a source-only release.'
+    exit 1
+  fi
+  if ! jq -e --arg name "$source_name" \
+    'any(.assets[]; .name == $name and .state == "uploaded" and .size > 0)' <<< "$release" >/dev/null; then
+    if ! jq -e '.isDraft' <<< "$release" >/dev/null; then
+      echo "::error::The published release is missing a valid $source_name."
+      exit 1
     fi
-  done
+    gh release upload "$tag" "$source_archive" --clobber
+  fi
 else
   release_notes=$(printf '%s\n\n%s\n' \
-    'Test build for Apple Silicon on macOS 14 or later. The app uses an ad hoc signature. macOS may block the first launch after download.' \
+    'Install Cockpit Portfolio for Mac and iPhone through the [App Store](https://apps.apple.com/app/id6842915058).' \
     "$marker")
-  gh release create "$tag" "${files[@]}" --verify-tag --target "$RELEASE_COMMIT" --draft --generate-notes \
+  gh release create "$tag" "$source_archive" --verify-tag --target "$RELEASE_COMMIT" --draft --generate-notes \
     --title "Cockpit Portfolio ${tag#v}" \
     --notes "$release_notes"
 fi
