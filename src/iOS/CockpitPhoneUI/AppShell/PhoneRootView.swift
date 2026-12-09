@@ -548,12 +548,7 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   private var navigationTitle: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      headerTitle(font: usesLargeTabTitle ? .largeTitle.bold() : .headline)
-      if model.isReady {
-        Text(model.session.projectName).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-      }
-    }
+    headerTitle(font: usesLargeTabTitle ? .largeTitle.bold() : .headline)
   }
 
   @ViewBuilder private var navigationActions: some View {
