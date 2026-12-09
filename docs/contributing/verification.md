@@ -82,10 +82,7 @@ include every view suite. Known app-only changes (`src/macOS/`,
 executable, which has no dependency on those app targets. Domain code, fixtures,
 shared test support, build configuration, and unknown paths retain all native
 suites. Mixed changes take the union. Explicit full runs and releases retain
-both suites. The [release workflow](../../.github/WORKFLOWS.md#start-a-release)
-uses the full plan for new version tags but runs only its Mac checks; the
-[manual iPhone workflow](../../.github/WORKFLOWS.md#run-the-iphone-checks-on-demand)
-runs the iPhone suite and device build. Only the README, Quickstart and PNGs
+both suites. Only the README, Quickstart and PNGs
 under `docs/images/` can skip both builds; Python tooling tests still run. An
 empty diff selects both apps. An invalid base fails planning. Both paths of a
 rename count so that moving a file between platforms checks both.

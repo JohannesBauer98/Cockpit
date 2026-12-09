@@ -56,7 +56,7 @@ PROSE_PATHS = ('README.md', 'docs/QUICKSTART.md', 'docs/images/*.png')
 # build the Mac app and run every view suite, but need not build this executable.
 MAC_APP_PATHS = ('src/macOS/**', 'src/Shared/App/**', 'tests/macOS/**')
 PACKAGE_PATHS = (
-    '.github/workflows/macOS.yml', 'Package.swift', 'src/macOS/Resources/**',
+    'Package.swift', 'src/macOS/Resources/**',
     'ThirdParty/**', *MAC_BUILD_TOOLS, *MAC_DMG_TOOLS, *SHARED_ENTRY_TOOLS,
     f'{TOOLING}/toolchain.py',
     'tools/release-native.py', 'tools/package-native.py', 'tools/native_release.py', f'{TOOLING}/release/**',
@@ -230,8 +230,7 @@ PHONE_RULES = (
       'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
       *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
       'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/cockpit-issues.yml',
-      '.github/workflows/cockpit-review.yml', '.github/workflows/cockpit-iphone.yml',
-      '.github/workflows/macOS.yml', 'Package.swift'), PHONE_SMOKE),
+      'Package.swift'), PHONE_SMOKE),
 )
 
 

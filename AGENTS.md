@@ -6,7 +6,7 @@ Cockpit is a native Swift and SwiftUI application for macOS and iPhone. Each por
 
 Tests, builds, verification, simulator runs, screenshot captures, and PP oracle runs are manual operations. Do not start them during implementation or at completion unless the user explicitly requests that operation. A feature, fix, commit, or PR request alone does not authorize them. The user may run the documented commands themselves. Do not interrupt implementation to request permission for routine checks; report what was not run. This policy applies to every scoped guide and command example in the repository. An explicitly requested operation includes its necessary build and validation prerequisites, but does not authorize unrelated checks or repeated runs after later edits.
 
-Reading source, reviewing diffs, and maintaining test code remain part of implementation. Source generators may run only when needed to update tracked generated source for the requested change; they must not be used to start tests, builds, captures, or oracle runs. Release CI remains triggered by an explicitly pushed new version tag.
+Reading source, reviewing diffs, and maintaining test code remain part of implementation. Source generators may run only when needed to update tracked generated source for the requested change; they must not be used to start tests, builds, captures, or oracle runs.
 
 1. Run `git status --short` and preserve existing work in the checkout. Divide independent work by module when using multiple agents. Agree on shared interfaces before changing them.
 2. Read the scoped `AGENTS.md`, the [development guide](docs/contributing/development.md), and relevant [comparison evidence](src/reference/README.md).

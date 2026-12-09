@@ -5,9 +5,12 @@ description: Trigger, monitor, or resume a Cockpit Portfolio release from a Git 
 
 # Cockpit release
 
-Read [the release runbook](../../../.github/WORKFLOWS.md) for signing, App Review,
-and release commands. Read [the website guide](../../../src/website/README.md)
-when editing the download pages.
+For current releases, follow the [manual release runbook](../../../.github/WORKFLOWS.md)
+and [download website guide](../../../src/website/README.md). Version tags on
+the current source tree do not trigger builds, uploads or publication.
+
+The Actions procedure below is historical. Use it to interpret existing runs
+for older tags, with the runbook from the tagged revision.
 
 ## Trigger or identify the release
 
