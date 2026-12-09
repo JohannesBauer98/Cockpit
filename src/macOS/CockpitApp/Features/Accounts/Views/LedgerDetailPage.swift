@@ -192,7 +192,7 @@ package struct AccountDetailPanel: View {
             LoadingValueLabel(isLoading: overview == nil && error == nil, width: 116, height: 16) {
               FinancialValue(WorkbenchFormat.money(
                 overview?.balances.first { $0.accountId == account.id }?.balance, account.currency))
-                .font(.system(size: 30, weight: .semibold)).monospacedDigit()
+                .font(.largeTitle.weight(.semibold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.65)
             }
             Text(L10n.text("As of %@", WorkbenchFormat.dayLabel(model.options.date)))

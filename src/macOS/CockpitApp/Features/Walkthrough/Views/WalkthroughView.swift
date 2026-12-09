@@ -20,11 +20,11 @@ package struct WalkthroughView: View {
     VStack(alignment: .leading, spacing: welcome ? 22 : 16) {
       HStack {
         Label(L10n.text("A quick look around"), systemImage: "sparkle")
-          .font(.system(size: 11, weight: .semibold)).tracking(0.3)
+          .font(.caption.weight(.semibold))
           .foregroundStyle(WorkbenchStyle.teal)
         Spacer()
         Button(action: onSkip) {
-          Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+          Image(systemName: "xmark").font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary).frame(width: 23, height: 23)
             .background(WorkbenchStyle.background, in: Circle())
         }
@@ -34,7 +34,7 @@ package struct WalkthroughView: View {
       }
       if welcome {
         Image(systemName: "chart.line.uptrend.xyaxis")
-          .font(.system(size: 31, weight: .medium)).foregroundStyle(WorkbenchStyle.teal)
+          .font(.largeTitle.weight(.medium)).foregroundStyle(WorkbenchStyle.teal)
           .frame(width: 68, height: 68)
           .background(WorkbenchStyle.teal.opacity(0.09), in: RoundedRectangle(cornerRadius: 20))
           .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(WorkbenchStyle.teal.opacity(0.12)))
@@ -42,13 +42,12 @@ package struct WalkthroughView: View {
       }
       VStack(alignment: .leading, spacing: 9) {
         Text(state.step.title)
-          .font(.system(size: welcome ? 27 : 20, weight: .semibold))
-          .tracking(welcome ? -0.5 : -0.25)
+          .font((welcome ? Font.largeTitle : .title).weight(.semibold))
           .accessibilityAddTraits(.isHeader).accessibilityFocused($headingFocused)
         Text(state.step == .file && hasOpenDocument
           ? L10n.text("This is your current portfolio. Use the File menu to open another file or make a backup.")
           : hasOpenDocument ? state.step.message : state.step.emptyMessage)
-          .font(.system(size: 13)).lineSpacing(3).foregroundStyle(.secondary)
+          .font(.body).foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
       }
       if welcome {
@@ -56,17 +55,17 @@ package struct WalkthroughView: View {
           Label(L10n.text("About 2 minutes"), systemImage: "clock")
           Text("·").accessibilityHidden(true)
           Text(L10n.text("At your own pace"))
-        }.font(.system(size: 11)).foregroundStyle(.secondary)
+        }.font(.caption).foregroundStyle(.secondary)
       } else if tried {
         Label(L10n.text("Tried it"), systemImage: "checkmark.circle.fill")
-          .font(.system(size: 11, weight: .medium)).foregroundStyle(WorkbenchStyle.teal)
+          .font(.caption.weight(.medium)).foregroundStyle(WorkbenchStyle.teal)
       } else if !isAtDestination, let section = state.step.section {
         Button(L10n.text("Show %@", section.title), action: onReveal)
-          .buttonStyle(.link).font(.system(size: 12))
+          .buttonStyle(.link).font(.subheadline)
           .accessibilityIdentifier("walkthrough-reveal")
       } else if !hasOpenDocument && state.step != .file {
         Button(L10n.text("Create your portfolio file …"), action: onNewFile)
-          .buttonStyle(.link).font(.system(size: 12))
+          .buttonStyle(.link).font(.subheadline)
           .accessibilityIdentifier("walkthrough-new")
       }
       VStack(spacing: 14) {
@@ -82,15 +81,15 @@ package struct WalkthroughView: View {
         HStack(spacing: 10) {
           if welcome {
             Button(L10n.text("Not now"), action: onSkip)
-              .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(.secondary)
+              .buttonStyle(.plain).font(.subheadline).foregroundStyle(.secondary)
           } else {
-            Text(state.step.progressLabel).font(.system(size: 11)).foregroundStyle(.secondary)
+            Text(state.step.progressLabel).font(.caption).foregroundStyle(.secondary)
               .accessibilityIdentifier("walkthrough-progress")
           }
           Spacer(minLength: 4)
           if !welcome {
             Button { state.back() } label: {
-              Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
+              Image(systemName: "chevron.left").font(.caption.weight(.semibold))
                 .frame(width: 22, height: 22)
             }.buttonStyle(.borderless).accessibilityLabel(L10n.text("Back"))
               .accessibilityIdentifier("walkthrough-back")
@@ -100,8 +99,8 @@ package struct WalkthroughView: View {
               Text(welcome ? L10n.text("Start tour")
                 : state.step == .finish ? L10n.text("Let's go") : L10n.text("Next"))
               Image(systemName: state.step == .finish ? "checkmark" : "arrow.right")
-                .font(.system(size: 10, weight: .semibold))
-            }.font(.system(size: 12, weight: .medium)).padding(.vertical, 3)
+                .font(.caption2.weight(.semibold))
+            }.font(.subheadline.weight(.medium)).padding(.vertical, 3)
           }
           .cockpitProminentButtonStyle().keyboardShortcut(.defaultAction)
           .accessibilityIdentifier("walkthrough-next")

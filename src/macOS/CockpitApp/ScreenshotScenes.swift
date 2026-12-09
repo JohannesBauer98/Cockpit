@@ -147,6 +147,7 @@ import SwiftUI
       Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0)
     })
     scenes.append(contentsOf: [
+      // Compare native page and metric text styles at standard, narrow, and wide widths.
       "overview-dark", "overview-narrow", "overview-wide", "overview-privacy",
       "sidebar-overview-wide", "sidebar-overview-narrow", "sidebar-overview-dark",
       "transaction-import-sheet",

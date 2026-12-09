@@ -182,7 +182,7 @@ package struct DashboardWidgetOptions: View {
           L10n.text("The imported selection contains unknown entries and is preserved.")
         )
         .font(.caption).foregroundStyle(.secondary)
-        Text(selection.code ?? "").font(.caption.monospaced()).textSelection(.enabled)
+        Text(selection.code ?? "").font(.caption).textSelection(.enabled)
       }
     }
   }

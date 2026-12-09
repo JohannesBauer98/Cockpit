@@ -44,7 +44,7 @@ struct WorkspaceMenu: View {
     } label: {
       HStack(spacing: 8) {
         Image(systemName: workspace.icon)
-          .font(.system(size: 16, weight: .semibold))
+          .font(.title3.weight(.semibold))
           .foregroundStyle(WorkbenchStyle.teal)
           .frame(width: 32, height: 32)
           .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))

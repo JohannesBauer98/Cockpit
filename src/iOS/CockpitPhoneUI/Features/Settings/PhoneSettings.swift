@@ -15,7 +15,7 @@ private enum PhoneSettingsStyle {
   static var primaryFont: Font { .body }
   static var secondaryFont: Font { .subheadline }
   static var sectionFont: Font { .footnote.weight(.semibold) }
-  static var iconFont: Font { .system(size: 17, weight: .semibold) }
+  static var iconFont: Font { .body.weight(.semibold) }
   static var accessoryFont: Font { .footnote.weight(.semibold) }
 }
 
@@ -140,6 +140,7 @@ private struct PhoneSettingsRow: View {
   private func leadingSymbol(_ symbol: String) -> some View {
     Image(systemName: symbol)
       .font(PhoneSettingsStyle.iconFont)
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       .symbolRenderingMode(.monochrome)
       .foregroundStyle(PhoneTheme.accent(scheme))
       .frame(width: PhoneSettingsStyle.iconSize, height: PhoneSettingsStyle.iconSize)

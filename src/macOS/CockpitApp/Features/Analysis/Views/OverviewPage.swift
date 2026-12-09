@@ -178,7 +178,7 @@ package struct OverviewHistoryPanel: View {
         Text(L10n.text("Total Assets")).font(.subheadline).foregroundStyle(.secondary)
         LoadingValueLabel(isLoading: isLoading, width: 126, height: 20) {
           FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
-            .font(.system(size: 32, weight: .semibold)).monospacedDigit()
+            .font(.largeTitle.weight(.semibold)).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.65)
         }
         Text(L10n.text("As of %@ · %@",
@@ -190,7 +190,7 @@ package struct OverviewHistoryPanel: View {
         Text(L10n.text("Time-Weighted Rate of Return")).font(.subheadline).foregroundStyle(.secondary)
         LoadingValueLabel(isLoading: isLoading, width: 92, height: 20) {
           Text(WorkbenchFormat.percent(overview?.twr, signed: true))
-            .font(.system(size: 32, weight: .semibold)).monospacedDigit()
+            .font(.largeTitle.weight(.semibold)).monospacedDigit()
             .foregroundStyle(WorkbenchFormat.percentColor(overview?.twr))
         }
         Text(L10n.text("%@ · time-weighted (TTWROR)", model.period.title))

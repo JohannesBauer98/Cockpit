@@ -5,7 +5,7 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-let workbenchPageTitleFont = Font.system(size: 29, weight: .semibold)
+let workbenchPageTitleFont = Font.largeTitle.weight(.semibold)
 
 struct PageHeadingLayout<Heading: View, Actions: View>: View {
   @ViewBuilder let heading: () -> Heading
@@ -40,7 +40,7 @@ package struct PageTitle<TitleAccessory: View, Actions: View>: View {
   package var heading: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 10) {
-        Text(title).font(workbenchPageTitleFont).tracking(-0.6)
+        Text(title).font(workbenchPageTitleFont)
           .accessibilityAddTraits(.isHeader)
         titleAccessory()
       }
@@ -117,7 +117,7 @@ package struct PanelTitle<Trailing: View>: View {
 
   private var heading: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(title).font(.system(size: 16, weight: .semibold)).accessibilityAddTraits(.isHeader)
+      Text(title).font(.headline).accessibilityAddTraits(.isHeader)
       if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
     }
   }
@@ -154,7 +154,7 @@ package struct MetricCard: View {
         Text(title).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
         Spacer(minLength: 0)
         Image(systemName: symbol)
-          .font(.system(size: 13, weight: .semibold))
+          .font(.body.weight(.semibold))
           .foregroundStyle(WorkbenchStyle.teal)
           .frame(width: 28, height: 28)
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
@@ -165,7 +165,7 @@ package struct MetricCard: View {
         Group {
           if masksValue { FinancialValue(value) } else { Text(value) }
         }
-        .font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+        .font(.title.weight(.semibold)).monospacedDigit().lineLimit(1)
         .foregroundStyle(valueColor)
         .minimumScaleFactor(0.60)
       }
@@ -221,7 +221,7 @@ package struct SymbolTile: View {
       Int(
         name.unicodeScalars.reduce(UInt32(0)) { $0 &+ $1.value }
           % UInt32(WorkbenchStyle.palette.count))]
-    Text(mark.uppercased()).font(.system(size: 10, weight: .bold, design: .rounded))
+    Text(mark.uppercased()).font(.caption2.bold())
       .foregroundStyle(.primary)
       .frame(width: 34, height: 34)
       .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 8))

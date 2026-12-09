@@ -9,7 +9,8 @@ package struct EmptyPanel<Actions: View>: View {
   package var body: some View {
     VStack(spacing: 9) {
       Image(systemName: symbol)
-        .font(.system(size: 20, weight: .medium))
+        .font(.title2.weight(.medium))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .foregroundStyle(WorkbenchStyle.teal)
         .frame(width: 46, height: 46)
         .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))

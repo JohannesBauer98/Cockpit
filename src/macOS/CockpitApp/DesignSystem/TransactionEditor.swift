@@ -425,7 +425,7 @@ package struct TransactionEditor: View {
       VStack(alignment: .leading, spacing: 8) {
         Text(type == "BUY" ? L10n.text("Total debit") : L10n.text("Total credit")).font(.headline)
         FinancialValue(WorkbenchFormat.money(calculation?.total, currency))
-          .font(.system(size: 28, weight: .semibold)).monospacedDigit()
+          .font(.title.weight(.semibold)).monospacedDigit()
         Text(settlementDetail).font(.caption).foregroundStyle(.secondary)
       }
       .padding(14).frame(maxWidth: .infinity, alignment: .leading)

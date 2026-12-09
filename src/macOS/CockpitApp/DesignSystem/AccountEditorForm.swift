@@ -28,7 +28,7 @@ struct AccountEditorForm: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 14) {
         Image(systemName: "building.columns")
-          .font(.system(size: 24, weight: .medium))
+          .font(.title.weight(.medium))
           .foregroundStyle(WorkbenchStyle.teal)
           .frame(width: 52, height: 52)
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))

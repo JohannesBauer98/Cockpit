@@ -96,7 +96,7 @@ package struct BookingEditorLayout<Content: View>: View {
   package var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 16) {
-        Image(systemName: symbol).font(.system(size: 28, weight: .medium))
+        Image(systemName: symbol).font(.largeTitle.weight(.medium))
           .foregroundStyle(WorkbenchStyle.teal).frame(width: 60, height: 60)
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
           .accessibilityHidden(true)

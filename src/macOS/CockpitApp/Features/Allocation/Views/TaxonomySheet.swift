@@ -123,7 +123,7 @@ package struct TaxonomySheet: View {
   private var header: some View {
     HStack(spacing: 14) {
       Image(systemName: "list.bullet.indent")
-        .font(.system(size: 24, weight: .medium))
+        .font(.title.weight(.medium))
         .foregroundStyle(WorkbenchStyle.teal)
         .frame(width: 52, height: 52)
         .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
@@ -315,7 +315,7 @@ package struct TaxonomySheet: View {
       }
       if list.entries.isEmpty {
         VStack(spacing: 8) {
-          Image(systemName: "tray").font(.system(size: 28)).foregroundStyle(.tertiary)
+          Image(systemName: "tray").font(.largeTitle).foregroundStyle(.tertiary)
             .accessibilityHidden(true)
           Text(list.totalCount == 0 ? L10n.text("No assignments yet")
             : L10n.text("No assignments match this status."))
