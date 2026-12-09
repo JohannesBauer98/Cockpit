@@ -1,6 +1,6 @@
 ---
 name: cockpit-release
-description: Trigger, monitor, or resume a Cockpit Portfolio release from a Git tag through the iPhone and Mac App Stores, the GitHub DMG, and the download website. Use when asked to release, tag, or check a specific Cockpit version.
+description: Trigger, monitor, or resume a Cockpit Portfolio release through the iPhone and Mac App Stores, the matching GitHub source release, and the download website. Use when asked to release, tag, or check a specific Cockpit version.
 ---
 
 # Cockpit release

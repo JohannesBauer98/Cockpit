@@ -1,6 +1,6 @@
 # Try Cockpit Portfolio on macOS
 
-Open the disk image and drag **Cockpit Portfolio** into **Applications**. If you received an app ZIP, extract it and open `Cockpit Portfolio.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build. If that happens, dismiss the alert and use **System Settings → Privacy & Security → Open Anyway** for Cockpit Portfolio, then confirm the launch. On older macOS versions, Control-clicking the app and choosing **Open** may also work. See [Apple’s instructions](https://support.apple.com/en-us/102445).
+Install **Cockpit Portfolio** from the [Mac App Store](https://apps.apple.com/app/id6842915058) and open it from **Applications**. Cockpit requires a Mac with Apple silicon and macOS 14 or later.
 
 On a new installation, an optional interactive guide explains the app using your own portfolio. With no file open, it shows empty views. You can create or open a file during the guide and continue with it. Use the real controls while the guide stays visible; changes apply to the open portfolio as usual. Skip or finish at any time, and use **Help → Replay Tour** to start it again.
 
@@ -13,7 +13,7 @@ On launch, Cockpit Portfolio reopens the last available portfolio on **Combined 
 3. Switch to **Securities & accounts** and open **Overview** or **Transactions**. Select a report scope to see how the report changes. Open a transaction to inspect its values.
 4. Use the **File** menu to save a separate backup or export the current portfolio as PP XML. Choose **Close Portfolio File** to return to the file picker.
 
-For an isolated test session, run the following command from the directory containing the app.
+For an isolated test session with a local build, run the following command from the directory containing that build.
 
 ```sh
 open -n --env COCKPIT_DATA_DIR="$PWD/Cockpit-Test-Data" "$PWD/Cockpit Portfolio.app"
