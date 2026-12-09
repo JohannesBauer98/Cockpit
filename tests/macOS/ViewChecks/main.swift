@@ -9,6 +9,11 @@ if let selected, selected.isEmpty || !selected.isSubset(of: known) {
   throw CheckFailure(description: "Unknown or empty view check suites")
 }
 for suite in ViewSuites.all where selected == nil || selected!.contains(suite.name) {
-  try await suite.run()
+  do {
+    try await suite.run()
+  } catch {
+    FileHandle.standardError.write(Data("View check failed (\(suite.name)): \(error)\n".utf8))
+    exit(EXIT_FAILURE)
+  }
 }
 print("\(count) native view and CSV checks passed.")
