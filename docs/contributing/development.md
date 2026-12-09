@@ -23,7 +23,6 @@ request includes the build's registry, architecture, and bundle checks.
 It does not include unrelated suites. Keep test code and screenshot scenes
 current during implementation. Source generators may update tracked source
 when needed for the change, but must not trigger builds or verification.
-Release CI still runs after the owner pushes a new version tag.
 
 ## Build and open an isolated session
 
@@ -117,5 +116,5 @@ Existing screens use AppInterface's compatibility FeatureModel; its callback bin
   [generator](../../tools/cockpit_tools/macos/icon.py). The build checks the
   generated assets in `src/macOS/Resources/`.
 - [Build a release candidate](../../.github/WORKFLOWS.md#package-a-local-release-candidate)
-  or see the [release runner settings](../../.github/WORKFLOWS.md#ci-runners).
+  or see the [factory runner settings](../../.github/WORKFLOWS.md#ci-runners).
 - [Find or clean up local files](workspace-storage.md).

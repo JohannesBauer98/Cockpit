@@ -40,4 +40,4 @@ The site prefers highlights in the page language, followed by localized highligh
 
 If GitHub is unavailable or JavaScript is disabled, both pages show the verified downloads and highlights embedded in their HTML. Refresh both static fallbacks when updating the website for a new release.
 
-The iPhone and Mac builds share App Store ID 6842915058. The Store cards use the newest release that [the release workflow](../../.github/workflows/macOS.yml) has marked available on both platforms. Publishing that release updates the version, DMG link, release history, and Store cards on both download pages. The release metadata is loaded on page visits, so routine releases use the existing website deployment.
+The iPhone and Mac builds share App Store ID 6842915058. The Store cards use the newest published GitHub release marked available on both platforms. Publishing that release updates the version, DMG link, release history, and Store cards on both download pages. The release metadata is loaded on page visits, so routine releases use the existing website deployment.

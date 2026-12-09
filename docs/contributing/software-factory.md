@@ -2,13 +2,12 @@
 
 [Cockpit issues](../../.github/workflows/cockpit-issues.yml) handles issue
 refinement, approval and implementation. [Cockpit PR review](../../.github/workflows/cockpit-review.yml)
-checks a pull request. For standalone simulator or device checks, use
-[Cockpit iPhone tests](../../.github/workflows/cockpit-iphone.yml).
+checks a pull request. For local iPhone checks, see the
+[verification guide](verification.md).
 [Cockpit PR issue status](../../.github/workflows/cockpit-pr-status.yml)
 updates linked issues on same-repository PR opens, edits and reopens. Pushes to
 main resolve merged PRs and mark their linked issues implemented, including
-PRs from forks. Status updates run independently of platform reviews. [Cockpit release](../../.github/workflows/macOS.yml) handles distribution
-after a maintainer merges the change and pushes a version tag.
+PRs from forks. Status updates run independently of platform reviews.
 
 ```mermaid
 flowchart TD
@@ -27,11 +26,6 @@ flowchart TD
     Review -->|"Failed check in a factory draft"| Retry["One correction and recheck in the same draft"]
     Review -->|"Missing result in a factory draft"| Retry
     Review -->|Owner approves and merges| Main["main · status:implemented"]
-    Main -->|Owner pushes a new version tag| Build["Build DMG and upload both Store builds"]
-    Build --> Staged["Stage GitHub draft"]
-    Build --> Apple["Submit, then release both approved Store versions"]
-    Apple --> Publish["Release workflow publishes the matching GitHub draft"]
-    Staged --> Publish
 ```
 
 ## Define and approve the issue
@@ -123,8 +117,7 @@ compares their literal UI identifiers, including those in helpers, with controls
 in affected features and their existing tests. Edits confined to labeled SwiftUI
 properties can narrow the file-level selection to the controls in those properties.
 Tests without a recognized identifier join every affected iPhone app review.
-The selection estimates impact from source. The standalone iPhone workflow can
-run every test discovered by Xcode.
+The selection estimates impact from source.
 
 Each selected Apple suite captures the approved scenes at
 the merge base and PR head with the same
@@ -156,8 +149,7 @@ local artifacts. To exercise the Apple toolchains, use
 After deployment, open a small synthetic issue for the first live run. Wait
 for the automatic proposal, approve it with `status:ready` and
 `run:runner`, then open the draft PR's review for the affected platform results
-and comparison evidence. Use the release workflow's
-`inspect-version` operation on an existing tag for a read-only Store check.
+and comparison evidence.
 
 ## One-time Mac runner setup
 
@@ -198,5 +190,3 @@ runner is registered.
    `COCKPIT_FACTORY_APP_CLIENT_ID` and its private key in
    `COCKPIT_FACTORY_APP_PRIVATE_KEY`. The hosted draft publisher uses this
    credential. Grant Workflows write only for approved workflow edits.
-5. The manual iPhone build and test commands and the release signing setup
-   are in the [Actions runbook](../../.github/WORKFLOWS.md).
