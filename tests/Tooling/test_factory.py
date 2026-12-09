@@ -300,11 +300,15 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             self.head = change["head"]
             factory.publish_implementation(plan, result, change, self.directory("publisher"))
             for value in ("Closes #7", "Show quote age on Mac and iPhone.", "A saved quote had no date.",
-                          "The same quote shows its date.", "## Verification", "Pending at draft creation", self.head):
+                          "The same quote shows its date.", "## Verification", "Checks have not been run", self.head):
                 self.assertIn(value, self.pr["body"])
-            review = json.loads(self.output.read_text().split("review=")[-1])
-            self.assertEqual({key: value for key, value in review.items() if key != "factory"},
-                             self.plan("/cockpit-review " + self.head, pr=True))
+            published = json.loads(self.output.read_text().split("published_pr=")[-1])
+            self.assertEqual(published, {"number": 12, "head": self.head})
+            with patch.dict(os.environ, FACTORY_PLAN=json.dumps(published)), patch.object(
+                    sys, "argv", ["factory.py", "mark-review", "."]):
+                factory.main()
+            self.assertIn(factory.IN_REVIEW, factory.issue_labels(self.issue))
+            review = self.plan("/cockpit-review " + self.head, pr=True)
             self.assertNotEqual(review["head"], review["base"])
             run_id = "synthetic-review-run"
             with patch.dict(os.environ, FACTORY_PLAN=json.dumps(review), GITHUB_RUN_ID=run_id), patch.object(

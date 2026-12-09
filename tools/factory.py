@@ -740,7 +740,7 @@ def publish_implementation(plan, result, manifest, workspace):
         body = (f"{marker}\nCloses #{plan['number']}\n\n## Change\n\n{description['change']}\n\n"
                 f"## Before and after\n\n**Before** {description['before']}\n\n"
                 f"**Expected after this change** {description['after']}\n\n## Verification\n\n"
-                f"Pending at draft creation for `{head}`. Cockpit PR review posts results on this PR.")
+                f"Checks have not been run for `{head}` at draft creation.")
         try:
             pr = api("pulls", "POST", {"title": issue["title"], "head": ref, "base": "main", "draft": True,
                      "body": body})
@@ -753,11 +753,7 @@ def publish_implementation(plan, result, manifest, workspace):
     elif marker not in (pr["body"] or ""):
         body = re.sub(r"^<!-- cockpit-issue [^\n]+ -->\n?", "", pr["body"] or "", flags=re.MULTILINE)
         api(f"pulls/{pr['number']}", "PATCH", {"body": f"{marker}\n{body}"})
-    current = review_target(pr["number"], head)
-    review = {"operation": "review", "number": pr["number"], "issue": plan["number"], "approval": plan["approval"],
-              "head": head, "base": current["base"]["sha"], "scenes": plan["scenes"], "language": plan["language"],
-              "factory": True}
-    output("review", json.dumps(review, separators=(",", ":")))
+    output("published_pr", json.dumps({"number": pr["number"], "head": head}))
     print(f"Draft PR: {pr['html_url']}")
 
 

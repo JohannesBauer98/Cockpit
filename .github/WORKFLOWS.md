@@ -1,9 +1,7 @@
 # Continuous integration and releases
 
 - [Cockpit issues](workflows/cockpit-issues.yml) refines issues, records approval
-  and starts a separate review run for each published factory draft.
-- [Cockpit PR review](workflows/cockpit-review.yml) checks the affected platforms
-  and posts an independent review on the PR. Select `main` and enter the PR number.
+  and publishes draft pull requests.
 - [Cockpit PR issue status](workflows/cockpit-pr-status.yml) synchronizes linked
   issue status for pull requests targeting `main` and pushes to `main`.
 - [Assign new issues and pull requests](workflows/default-assignee.yml) assigns
@@ -51,7 +49,7 @@ The local signature is ad hoc. Both the disk image and the directory created by 
 
 | Operation | Runner |
 | --- | --- |
-| Issue definition, linked issue updates, Python tooling checks, review and publication | GitHub-hosted Linux |
-| Implementation and affected macOS or iPhone suites | Existing local Mac runner or the configured platform labels. See [setup](../docs/contributing/software-factory.md#one-time-mac-runner-setup). |
+| Issue definition, linked issue updates and draft PR publication | GitHub-hosted Linux |
+| Approved implementation | Existing local Mac runner. See [setup](../docs/contributing/software-factory.md#one-time-mac-runner-setup). |
 
 Keep release signing and Store API credentials separate from runners that execute PR code.

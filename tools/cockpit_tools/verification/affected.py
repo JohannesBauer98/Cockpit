@@ -230,7 +230,7 @@ PHONE_RULES = (
       'src/iOS/CockpitPhone.xcodeproj/**', 'src/iOS/CockpitPhone.xcconfig', 'tests/iOS/**',
       *PHONE_TOOLS, 'tools/affected-checks.py', f'{TOOLING}/verification/affected.py',
       'tools/dev.py', f'{TOOLING}/development.py', '.github/workflows/cockpit-issues.yml',
-      '.github/workflows/cockpit-review.yml', 'Package.swift'), PHONE_SMOKE),
+      'Package.swift'), PHONE_SMOKE),
 )
 
 
