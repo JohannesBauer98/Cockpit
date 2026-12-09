@@ -7,7 +7,7 @@
 <p align="center">Track investments, cash and dividends on Mac and iPhone. Keep your portfolio in a local file you control.</p>
 
 <p align="center">
-  <a href="https://apps.apple.com/app/id6842915058"><img alt="View Cockpit in the Mac App Store" src="https://img.shields.io/badge/macOS-Mac_App_Store-214f43"></a>
+  <a href="https://apps.apple.com/app/id6843140192"><img alt="View Cockpit in the Mac App Store" src="https://img.shields.io/badge/macOS-Mac_App_Store-214f43"></a>
   <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple">
   <img alt="iPhone with iOS 17 or later" src="https://img.shields.io/badge/iPhone-iOS_17%2B-222222">
 </p>
@@ -37,7 +37,7 @@ Explore each workflow with native Mac and iPhone screenshots in the [feature gui
 
 | Platform | Requirements | First steps |
 | --- | --- | --- |
-| Mac | macOS 14 or later on Apple silicon | Install Cockpit from the [Mac App Store](https://apps.apple.com/app/id6842915058), then create a portfolio file. [Mac quickstart](docs/QUICKSTART.md) |
+| Mac | macOS 14 or later on Apple silicon | Install Cockpit from the [Mac App Store](https://apps.apple.com/app/id6843140192), then create a portfolio file. [Mac quickstart](docs/QUICKSTART.md) |
 | iPhone | iOS 17 or later | Choose **Open example portfolio** to explore the app with sample data. Check App Store availability or run the app in Xcode. [Download options](https://www.cockpit-portfolio.johannes-bauer.dev/en/download) · [iPhone setup](src/iOS/README.md) |
 
 Both apps support English and German. Each portfolio is a SQLite file and works without a Cockpit account. For optional online quotes, exchange rates and dividends, Cockpit contacts the selected providers and stores credentials in the system Keychain. To use the same file on both devices, keep it in iCloud Drive, edit on one device at a time and let it finish syncing before switching. [Portfolio files and backups](docs/guides/portfolios.md)

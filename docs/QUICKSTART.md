@@ -1,6 +1,6 @@
 # Try Cockpit Portfolio on macOS
 
-Install **Cockpit Portfolio** from the [Mac App Store](https://apps.apple.com/app/id6842915058) and open it from **Applications**. Cockpit requires a Mac with Apple silicon and macOS 14 or later.
+Install **Cockpit Portfolio** from the [Mac App Store](https://apps.apple.com/app/id6843140192) and open it from **Applications**. Cockpit requires a Mac with Apple silicon and macOS 14 or later.
 
 On a new installation, an optional interactive guide explains the app using your own portfolio. With no file open, it shows empty views. You can create or open a file during the guide and continue with it. Use the real controls while the guide stays visible; changes apply to the open portfolio as usual. Skip or finish at any time, and use **Help → Replay Tour** to start it again.
 

@@ -37,7 +37,7 @@ if release=$(gh release view "$tag" --json assets,body,isDraft); then
   fi
 else
   release_notes=$(printf '%s\n\n%s\n' \
-    'Install Cockpit Portfolio for Mac and iPhone through the [App Store](https://apps.apple.com/app/id6842915058).' \
+    'Install Cockpit Portfolio for Mac and iPhone through the [App Store](https://apps.apple.com/app/id6843140192).' \
     "$marker")
   gh release create "$tag" "$source_archive" --verify-tag --target "$RELEASE_COMMIT" --draft --generate-notes \
     --title "Cockpit Portfolio ${tag#v}" \

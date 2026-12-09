@@ -41,7 +41,7 @@ esac
             self.assertEqual(args[2:5], ["v1.2.3", str(root / source), "--verify-tag"])
             self.assertIn("--draft", args)
             self.assertTrue(all(legacy_dmg not in arg for arg in args))
-            self.assertIn("https://apps.apple.com/app/id6842915058", args[args.index("--notes") + 1])
+            self.assertIn("https://apps.apple.com/app/id6843140192", args[args.index("--notes") + 1])
 
             for draft, assets, code, uploads in (
                     (True, [source], 0, []), (True, [], 0, [source]),
