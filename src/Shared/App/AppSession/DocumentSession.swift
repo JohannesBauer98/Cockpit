@@ -308,14 +308,14 @@ import PortfolioPersistence
         linkedWrite = nil
         isPublishingLinkedFile = false
       }
-      while let link = linkedFile {
+      while let link = linkedFile, let location = store?.location {
         let savedRevision = revision
         do {
-          let updated = try await Task.detached(priority: .utility) {
+          let updated = try await Task.detached(priority: .utility) { [writer] in
             let signposter = OSSignposter(subsystem: "Cockpit", category: "Portfolio Persistence")
             let interval = signposter.beginInterval("Publish Linked Portfolio")
             defer { signposter.endInterval("Publish Linked Portfolio", interval) }
-            return try link.publish()
+            return try await link.publish(using: writer, location: location)
           }.value
           guard linkedFile?.workingFile == link.workingFile else { return }
           linkedFile = updated
