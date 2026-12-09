@@ -11,6 +11,33 @@ import XCTest
 
 final class CockpitPhoneUITests: XCTestCase {
   @MainActor
+  func testPageHeadersOmitPortfolioName() {
+    continueAfterFailure = false
+    for (language, overview, securities, search, back) in [
+      ("en", "Overview", "Securities", "Search", "Back"),
+      ("de", "Übersicht", "Wertpapiere", "Suchen", "Zurück"),
+    ] {
+      let app = launch(language: language)
+      importExample(app)
+      let title = app.staticTexts["phone.page.title"]
+      let portfolioSubtitle = app.staticTexts["synthetic"].firstMatch
+      XCTAssertTrue(title.wait(for: \.label, toEqual: overview, timeout: 10))
+      XCTAssertFalse(portfolioSubtitle.exists)
+      tap(app.buttons["phone.tab.securities"], in: app)
+      XCTAssertEqual(title.label, securities)
+      XCTAssertFalse(portfolioSubtitle.exists)
+      tap(app.buttons[search], in: app)
+      XCTAssertEqual(title.label, search)
+      XCTAssertFalse(portfolioSubtitle.exists)
+      tap(app.buttons[back], in: app)
+      XCTAssertEqual(title.label, securities)
+      openPortfolioSwitcher(app)
+      XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+        "phone.portfolio.recent", "synthetic")).firstMatch.exists)
+    }
+  }
+
+  @MainActor
   func testJournalExportsSelectionAndDeletesSelectedRows() {
     continueAfterFailure = false
     let app = launch()
@@ -527,13 +554,13 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(name, in: app)
     name.typeText("Other portfolio")
     tap(app.buttons["Create portfolio"], in: app)
-    XCTAssertTrue(app.staticTexts["Other portfolio"].firstMatch.waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["phone.overview.first-account"].waitForExistence(timeout: 15))
 
     openPortfolioSwitcher(app)
     let example = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
       "phone.portfolio.recent", "synthetic")).firstMatch
     tap(example, in: app)
-    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15))
+    assertExampleSecurity(app)
 
     app.terminate()
     app.launch()
@@ -564,36 +591,37 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(blankName, in: app)
     blankName.typeText("Blank before restore")
     tap(app.buttons["Create portfolio"], in: app)
-    XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["phone.overview.first-account"].waitForExistence(timeout: 15))
 
     openTransfer(app)
+    let record = app.buttons["phone.record-transaction"]
     tap(app.buttons["phone.import.restore-backup"], in: app)
     pickBackup(app, folder: folder)
     XCTAssertTrue(app.buttons["phone.backup.apply"].waitForExistence(timeout: 15), app.debugDescription)
     app.buttons["Cancel"].tap()
-    XCTAssertTrue(app.staticTexts["Blank before restore"].exists)
+    XCTAssertTrue(record.wait(for: \.isEnabled, toEqual: false, timeout: 10))
 
     tap(app.buttons["phone.import.restore-backup"], in: app)
     pickBackup(app, folder: folder)
     tap(app.buttons["phone.backup.apply"], in: app)
-    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(record.wait(for: \.isEnabled, toEqual: true, timeout: 15))
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.settings"], in: app)
     tap(app.buttons["History"], in: app)
     let undo = app.buttons["Undo Last Change"]
     let redo = app.buttons["Redo Change"]
     tap(undo, in: app)
-    XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(record.wait(for: \.isEnabled, toEqual: false, timeout: 10))
     tap(redo, in: app)
-    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(record.wait(for: \.isEnabled, toEqual: true, timeout: 10))
     tap(undo, in: app)
-    XCTAssertTrue(app.staticTexts["Blank before restore"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertTrue(record.wait(for: \.isEnabled, toEqual: false, timeout: 10))
 
     app.buttons["Overview"].tap()
     openPortfolioSwitcher(app)
     tap(app.buttons["Open a backup"], in: app)
     pickBackup(app, folder: folder)
-    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(record.wait(for: \.isEnabled, toEqual: true, timeout: 15))
     openJournal(app)
     assertJournalAmount("83,42", in: app)
   }
@@ -613,7 +641,8 @@ final class CockpitPhoneUITests: XCTestCase {
     openPortfolioSwitcher(app)
     tap(app.buttons["phone.portfolio.link"], in: app)
     pickBackup(app, folder: folder)
-    XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    let title = app.staticTexts["phone.page.title"]
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "Overview", timeout: 15))
     addDeposit("71.28", in: app)
     assertJournalAmount("71,28", in: app)
     tap(app.buttons["phone.tab.more"], in: app)
@@ -679,7 +708,6 @@ final class CockpitPhoneUITests: XCTestCase {
       XCTAssertFalse(app.descendants(matching: .any)["phone.export.saved"].exists,
         "Cancelling must not report that a file was saved")
       XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Import & Export")
-      XCTAssertTrue(app.staticTexts["synthetic"].firstMatch.exists)
     }
     openJournal(app)
     assertJournalAmount("12,34", in: app)
@@ -1376,7 +1404,10 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(app.buttons["phone.import.xml"], in: app)
     pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
     tap(app.buttons["phone.xml.cancel"], in: app)
-    XCTAssertTrue(app.staticTexts["Existing portfolio before XML"].firstMatch.exists)
+    openAccounts(app)
+    let localAccount = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Local account before XML")).firstMatch
+    XCTAssertTrue(localAccount.waitForExistence(timeout: 10))
+    openTransfer(app)
 
     tap(app.buttons["phone.import.xml"], in: app)
     pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
