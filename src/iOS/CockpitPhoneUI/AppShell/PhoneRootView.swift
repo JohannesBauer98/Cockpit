@@ -460,7 +460,7 @@ private struct PhoneExportRequest: Identifiable {
                 .phoneControlGlass(in: Circle())
             }
           }
-          headerTitle
+          headerTitle(font: .title2.bold())
         }.padding(.bottom, 2)
       } else {
         navigationHeader
@@ -469,8 +469,8 @@ private struct PhoneExportRequest: Identifiable {
     .padding(.horizontal, 16).padding(.vertical, 4)
   }
 
-  private var headerTitle: some View {
-    Text(pageTitle).font(usesLargeTabTitle ? .largeTitle.bold() : .title2.bold())
+  private func headerTitle(font: Font) -> some View {
+    Text(pageTitle).font(font)
       .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("phone.page.title")
   }
@@ -486,11 +486,16 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
+  private func navigationSymbol(_ name: String, weight: Font.Weight = .medium) -> some View {
+    Image(systemName: name)
+      .font(.subheadline.weight(weight))
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+      .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+  }
+
   private var privacyButton: some View {
     Button { hidesFinancialValues.toggle() } label: {
-      Image(systemName: hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
-        .font(.subheadline.weight(.medium))
-        .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+      navigationSymbol(hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
         .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
         .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
         .contentShape(Rectangle())
@@ -526,8 +531,7 @@ private struct PhoneExportRequest: Identifiable {
   @ViewBuilder private var leadingControl: some View {
     if path.count > 1 {
       Button(action: back) {
-        Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
-          .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+        navigationSymbol("chevron.left", weight: .semibold)
           .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
           .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
           .contentShape(Rectangle())
@@ -545,7 +549,7 @@ private struct PhoneExportRequest: Identifiable {
 
   private var navigationTitle: some View {
     VStack(alignment: .leading, spacing: 2) {
-      headerTitle
+      headerTitle(font: usesLargeTabTitle ? .largeTitle.bold() : .headline)
       if model.isReady {
         Text(model.session.projectName).font(.caption).foregroundStyle(.secondary).lineLimit(2)
       }
@@ -556,16 +560,14 @@ private struct PhoneExportRequest: Identifiable {
     if model.isReady {
       HStack(spacing: 0) {
         Button { push(.search) } label: {
-          Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
-            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+          navigationSymbol("magnifyingglass")
             .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
             .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
             .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(L10n.text("Search"))
         privacyButton
         Button { push(.newContextBooking(BookingContext())) } label: {
-          Image(systemName: "plus").font(.system(size: 15, weight: .medium))
-            .frame(width: PhoneControlMetrics.surfaceHeight, height: PhoneControlMetrics.surfaceHeight)
+          navigationSymbol("plus")
             .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
             .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
             .contentShape(Rectangle())
@@ -630,22 +632,23 @@ private struct PhoneExportRequest: Identifiable {
       path = [target]
     } label: {
       VStack(spacing: 1) {
-        Image(systemName: icon).font(.system(size: 16, weight: selected ? .semibold : .regular))
-          .frame(height: 18)
+        Image(systemName: icon).font(.subheadline.weight(selected ? .semibold : .regular))
+          .frame(minHeight: 18)
           .accessibilityHidden(true)
         Text(title).font(.caption2.weight(selected ? .bold : .medium))
           .multilineTextAlignment(.center)
           .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
           .minimumScaleFactor(0.82)
-          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-      }.foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
-        .padding(.vertical, 2)
-        .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
-        .background(
-          selected ? PhoneTheme.accent(scheme).opacity(scheme == .dark ? 0.19 : 0.13) : .clear,
-          in: Capsule())
-        .frame(minHeight: PhoneControlMetrics.touchSize)
-        .contentShape(Rectangle())
+      }
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+      .foregroundStyle(selected ? PhoneTheme.accent(scheme) : Color.secondary)
+      .padding(.vertical, 2)
+      .frame(maxWidth: .infinity, minHeight: PhoneControlMetrics.surfaceHeight)
+      .background(
+        selected ? PhoneTheme.accent(scheme).opacity(scheme == .dark ? 0.19 : 0.13) : .clear,
+        in: Capsule())
+      .frame(minHeight: PhoneControlMetrics.touchSize)
+      .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityLabel(title)

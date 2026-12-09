@@ -18,6 +18,23 @@ Pass new English display strings through `L10n.text` and add German translations
 
 The privacy toggle masks absolute balances and amounts across windows. Relative charts can remain visible without amount axes or absolute tooltips. Editors with masked financial inputs cannot save. Exports retain the original values.
 
+## Typography
+
+Use SwiftUI’s semantic system text styles so each platform chooses the font
+and point size. Use `largeTitle` for prominent page titles and headline
+values, `title` for prominent card values, `headline` for section and inline
+navigation titles, and `body`, `subheadline`, or `caption` for supporting text
+according to its role. Use `monospacedDigit()` for numeric alignment.
+
+Let iPhone text respond to Dynamic Type. In fixed navigation controls and
+icon tiles, the symbols and compact tab labels can stop at the largest standard
+size to fit their bounds. Keep the controls’ accessible labels and touch targets.
+
+For a manual comparison, use `overview`, `overview-narrow`, and
+`ledger-booking-new` on Mac and `overview`, `security-detail-long-name`, and
+`settings` on iPhone. Use the iPhone system text-size setting to cover default
+and accessibility sizes.
+
 ## Liquid Glass
 
 Use Apple's Liquid Glass for navigation, compact contextual controls and

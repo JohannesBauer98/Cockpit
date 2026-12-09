@@ -121,6 +121,7 @@ import PortfolioIO
         }
         route = .section(.securities)
       case "security-detail", "security-detail-loading": route = .security(security.id)
+      // Exercise the inline headline with a name wider than the navigation viewport.
       case "security-detail-long-name":
         _ = model.session.updateDocument("Preview long security name") { document in
           document.securities[0].name = "Berkshire Hathaway Inc. Class B — Synthetic Example"

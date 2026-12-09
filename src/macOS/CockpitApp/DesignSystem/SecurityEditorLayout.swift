@@ -17,7 +17,7 @@ struct SecurityEditorLayout<Content: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 12) {
         Image(systemName: "chart.line.uptrend.xyaxis")
-          .font(.system(size: 20, weight: .medium))
+          .font(.title.weight(.medium))
           .foregroundStyle(.white)
           .frame(width: 42, height: 42)
           .background(WorkbenchStyle.accent, in: RoundedRectangle(cornerRadius: 8))

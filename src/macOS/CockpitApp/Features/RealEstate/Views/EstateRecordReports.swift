@@ -45,7 +45,7 @@ extension EstateRecordsPage {
             Text(L10n.text("No units in holdings")).font(.headline)
           } else {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-              Text(rented.formatted()).font(.system(size: 26, weight: .semibold)).monospacedDigit()
+              Text(rented.formatted()).font(.title.weight(.semibold)).monospacedDigit()
               Text(L10n.text("of %lld rented", active)).foregroundStyle(.secondary)
             }.accessibilityElement(children: .combine)
           }
@@ -70,7 +70,7 @@ extension EstateRecordsPage {
       }
       unitSummaryCard("Planned units") {
         LoadingValueLabel(isLoading: loading, width: 60, height: 18, loadingLabel: L10n.text("Calculating…")) {
-          Text(planned.formatted()).font(.system(size: 26, weight: .semibold)).monospacedDigit()
+          Text(planned.formatted()).font(.title.weight(.semibold)).monospacedDigit()
         }
         if !loading, let next {
           Text(next.owner.name + " · " + L10n.text("Starts on %@", WorkbenchFormat.dayLabel(next.entry.day)))
@@ -120,7 +120,7 @@ extension EstateRecordsPage {
       unitSummaryCard("Open maintenance budget") {
         LoadingValueLabel(isLoading: loading && !hidden, width: 130, height: 18, loadingLabel: L10n.text("Calculating…")) {
           FinancialValue(estateMoney(budget, document.baseCurrency))
-            .font(.system(size: 26, weight: .semibold)).monospacedDigit()
+            .font(.title.weight(.semibold)).monospacedDigit()
         }
         if !loading { Text(budgetDetail).font(.caption).foregroundStyle(.secondary) }
       }

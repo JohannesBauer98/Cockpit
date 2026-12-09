@@ -30,7 +30,7 @@ package struct ActionLine<Action: View>: View {
   private var heading: some View {
     HStack(spacing: 10) {
       Image(systemName: symbol)
-        .font(.system(size: 15, weight: .semibold))
+        .font(.title3.weight(.semibold))
         .foregroundStyle(WorkbenchStyle.teal)
         .frame(width: 33, height: 33)
         .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))

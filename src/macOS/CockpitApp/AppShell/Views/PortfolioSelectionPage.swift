@@ -71,7 +71,7 @@ struct PortfolioSelectionPage: View {
     let path = entry.url.path
     return HStack(spacing: 12) {
       Image(systemName: available ? "externaldrive" : "externaldrive.badge.exclamationmark")
-        .font(.system(size: 16, weight: .medium))
+        .font(.title3.weight(.medium))
         .foregroundStyle(available ? WorkbenchStyle.teal : Color.secondary)
         .frame(width: 34, height: 34)
         .background(

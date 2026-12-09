@@ -154,13 +154,13 @@ private struct EstateValuationCard: View {
           Text(title).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
           Spacer()
           let tint = isConstruction ? WorkbenchStyle.gold : WorkbenchStyle.teal
-          Image(systemName: symbol).foregroundStyle(tint).font(.system(size: 13, weight: .semibold))
+          Image(systemName: symbol).foregroundStyle(tint).font(.body.weight(.semibold))
             .frame(width: 28, height: 28)
             .background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
             .accessibilityHidden(true)
         }
         LoadingValueLabel(isLoading: loading && !hidden, width: 116, height: 16, loadingLabel: L10n.text("Calculating…")) {
-          FinancialValue(estateMoney(amount, currency)).font(.system(size: 28, weight: .semibold))
+          FinancialValue(estateMoney(amount, currency)).font(.title.weight(.semibold))
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         }
         if isConstruction {

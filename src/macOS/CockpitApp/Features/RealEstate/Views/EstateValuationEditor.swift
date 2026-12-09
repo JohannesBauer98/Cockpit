@@ -95,7 +95,7 @@ package struct EstateValuationEditor: View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(spacing: 8) {
         TextField(L10n.text("Full market value"), text: value("amount"))
-          .font(.system(size: 27, weight: .semibold)).monospacedDigit().textFieldStyle(.plain)
+          .font(.title.weight(.semibold)).monospacedDigit().textFieldStyle(.plain)
           .accessibilityHint(property.currency)
         Text(property.currency == "EUR" ? "€" : property.currency)
           .foregroundStyle(.secondary).accessibilityHidden(true)
