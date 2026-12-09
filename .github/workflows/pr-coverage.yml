@@ -21,13 +21,25 @@ jobs:
     outputs:
       suites: ${{ steps.plan.outputs.suites }}
     steps:
+      # A PR head can predate the workflow. Load its scripts from the same
+      # merge (or tag) commit as the workflow and run them inside the source checkout.
+      - &checkout-coverage
+        name: Check out coverage scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/line-coverage
+          path: workflow
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: source
           fetch-depth: 0
           persist-credentials: false
       - id: plan
-        run: python3 .github/line-coverage/summarize.py plan "$RUNNER_TEMP/coverage"
+        working-directory: source
+        run: python3 ../workflow/.github/line-coverage/summarize.py plan "$RUNNER_TEMP/coverage"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: coverage-plan
@@ -45,9 +57,11 @@ jobs:
     runs-on: ${{ (matrix.suite == 'iphone' || matrix.suite == 'macos') && 'macos-26' || 'ubuntu-latest' }}
     timeout-minutes: 150
     steps:
+      - *checkout-coverage
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: source
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -61,7 +75,8 @@ jobs:
       - name: Measure executable lines
         env:
           SUITE: ${{ matrix.suite }}
-        run: python3 .github/line-coverage/collect.py "$SUITE" "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/plan/plan.json"
+        working-directory: source
+        run: python3 ../workflow/.github/line-coverage/collect.py "$SUITE" "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/plan/plan.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.suite }}
@@ -74,16 +89,12 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          sparse-checkout: .github/line-coverage
-          persist-credentials: false
+      - *checkout-coverage
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           path: ${{ runner.temp }}/coverage
           merge-multiple: true
-      - run: python3 .github/line-coverage/summarize.py report "$RUNNER_TEMP/coverage"
+      - run: python3 workflow/.github/line-coverage/summarize.py report "$RUNNER_TEMP/coverage"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ github.event_name == 'push' && 'release-coverage-report' || 'coverage-report' }}
