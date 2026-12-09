@@ -40,4 +40,4 @@ The site prefers highlights in the page language, followed by localized highligh
 
 If GitHub is unavailable or JavaScript is disabled, both pages show the Store links and the release history embedded in their HTML. Refresh both history fallbacks when updating the website for a new release.
 
-The iPhone and Mac builds share App Store ID 6842915058. The Store cards show a version number when a published GitHub release carries the `<!-- cockpit-app-stores-published -->` marker. Add the marker after confirming the version is available on both platforms. The release metadata is loaded on page visits, so routine releases use the existing website deployment.
+The iPhone and Mac builds share App Store ID 6843140192. The Store cards show a version number when a published GitHub release carries the `<!-- cockpit-app-stores-published -->` marker. Add the marker after confirming the version is available on both platforms. The release metadata is loaded on page visits, so routine releases use the existing website deployment.
