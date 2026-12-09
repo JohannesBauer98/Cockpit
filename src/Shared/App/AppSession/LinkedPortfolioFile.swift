@@ -71,10 +71,14 @@ struct LinkedPortfolioFile: Sendable {
     }
   }
 
-  func publish() throws -> Self {
+  func publish(using writer: PortfolioWriter, location: PortfolioStoreLocation) async throws -> Self {
     let snapshot = folder.appendingPathComponent("publish-\(UUID()).sqlite")
     defer { try? FileManager.default.removeItem(at: snapshot) }
-    try PortfolioStore.backupExisting(workingFile, to: snapshot)
+    // Only the SQLite snapshot shares the local save queue. A slow file
+    // provider must not hold that queue while it coordinates the replacement.
+    try await writer.write(to: location) { store in
+      try store.backup(to: snapshot, compact: false)
+    }
     let candidate = try Self.hash(snapshot)
     let resolved = try Self.resolve(bookmark)
     guard resolved.resolvingSymlinksInPath() == source.resolvingSymlinksInPath() else { throw LinkedError.conflict }

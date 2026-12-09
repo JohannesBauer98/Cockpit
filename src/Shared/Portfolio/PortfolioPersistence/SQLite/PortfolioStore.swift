@@ -475,10 +475,14 @@ public final class PortfolioStore {
     }
   }
   public func backup(to destination: URL) throws {
+    try backup(to: destination, compact: true)
+  }
+
+  package func backup(to destination: URL, compact: Bool) throws {
     if Self.refersToSameFile(url, destination) {
       throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
     }
-    try Self.backup(db, to: destination, compact: true)
+    try Self.backup(db, to: destination, compact: compact)
   }
 
   /// Export a consistent snapshot from a private workspace while another

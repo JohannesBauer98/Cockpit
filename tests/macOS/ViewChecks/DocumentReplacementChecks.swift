@@ -205,6 +205,7 @@ import PortfolioPersistence
   try expect(session.activeDatabaseURL?.resolvingSymlinksInPath() == source.resolvingSymlinksInPath()
     && session.recentPortfolios.first?.linkedBookmark != nil, "The selected file is the linked document")
   let local = Account(id: "local", name: "Local", currency: "EUR")
+  let openingRevision = session.documentRevision
   let localSaved = await session.updateDocumentInBackground("Save in linked workspace") { $0.accounts.append(local) }
   try expect(localSaved, "Save in the linked workspace")
   let renamed = await session.updateDocumentInBackground("Rename linked account") { $0.accounts[0].name = "New local name" }
@@ -215,6 +216,16 @@ import PortfolioPersistence
     && session.portfolioWritePhase == nil, "The last local revision reaches the linked file and clears its progress status")
   try expect(try PortfolioStore.readBackup(source).document.realEstate == estate,
     "Publishing account changes preserves the real estate records in the linked file")
+
+  // Inspect a copy so opening the store cannot modify the linked file.
+  let publishedCopy = folder.appendingPathComponent("published.sqlite")
+  try FileManager.default.copyItem(at: source, to: publishedCopy)
+  let published = try PortfolioStore.openExisting(publishedCopy)
+  let snapshot = try published.snapshot()
+  try expect(snapshot.info.revision == openingRevision + 2 && snapshot.info.revision == session.documentRevision
+    && snapshot.document == session.document, "The linked snapshot contains both committed edits at the current revision")
+  try published.undo(expectedRevision: snapshot.info.revision)
+  try expect(try published.read().accounts.first?.name == "Local", "The published snapshot can undo the second edit")
 
   await session.moveHistoryInBackground(redo: false)
   try await waitForStatus("Saved to linked file")
