@@ -27,7 +27,8 @@ import PortfolioIO
     "securities-holdings", "security-selection", "security-detail", "security-detail-long-name", "security-market", "quote-history", "quote-editor", "security-events", "security-note", "stock-split", "account-detail", "portfolio-detail", "group-detail", "watchlist-detail", "plan-detail",
     "booking-detail", "booking-trade-detail", "booking-copy", "booking-edit", "booking-new", "booking-new-dark",
     "booking-deposit-long-name", "booking-deposit-long-name-dark", "booking-buy-long-owner", "booking-buy-long-security",
-    "security-edit", "security-edit-manual-quotes", "security-new", "account-edit", "portfolio-edit",
+    "security-edit", "security-edit-manual-quotes", "security-edit-paused", "security-edit-paused-dark",
+    "security-edit-paused-privacy", "security-edit-resumed", "security-new", "account-edit", "portfolio-edit",
     "account-detail-privacy", "account-booking-new", "portfolio-booking-new", "ledger-portfolio-new",
     "group-edit", "watchlist-edit", "plan-edit", "pdf-destinations", "csv-destinations", "flex-destinations",
     "holdings-destinations", "securities-destinations", "quotes-destinations",
@@ -85,6 +86,15 @@ import PortfolioIO
       case "settings-language", "settings-privacy", "settings-portfolio-saving": route = .section(.settings)
       case "api-keys": route = .apiKeys
       case "pp-account": route = .ppAccount
+      case "security-edit-paused", "security-edit-paused-dark", "security-edit-paused-privacy", "security-edit-resumed":
+        var manual = Security(id: "00000000-0000-4000-8000-000000000004", name: "OpenAI",
+          currency: "USD", feed: "MANUAL", latestFeed: "MANUAL")
+        manual.skipsQuoteUpdates = id != "security-edit-resumed"
+        _ = model.session.updateDocument("Preview manual quote sources", statusMessage: nil) { document in
+          document.securities.append(manual)
+        }
+        model.hidden = id.hasSuffix("-privacy")
+        route = .editEntity(.security, manual.id)
       case "market-data", "security-edit-manual-quotes":
         _ = model.session.updateDocument("Preview manual quote updates", statusMessage: nil) { document in
           document.securities[0].skipsQuoteUpdates = true

@@ -25,6 +25,12 @@ package struct EntityEditor: View {
   @State private var deleting = false
   @State private var saving = false
   @State private var correctingCurrency = false
+  @State private var attributeForm = SecurityAttributeEditor.FormState()
+  @State private var showsDetails = false
+  @State private var showsTableSettings = false
+  @State private var showsHistoricalJSON = false
+  @State private var showsLatestJSON = false
+  @State private var reveal: SecurityEditorReveal?
   @State private var showsLatestTickerOverride = false
 
   package init(editor: NativeEditor, session: EditorSession, model: FeatureModel) {
@@ -131,17 +137,18 @@ package struct EntityEditor: View {
     }
     return SecurityEditorLayout(
       title: existing == nil ? L10n.text("Add Security") : L10n.text("Edit security"),
-      subtitle: subtitle, error: error, cancel: { dismiss() }, submit: save
+      subtitle: subtitle, error: error, reveal: reveal, cancel: { dismiss() }, submit: save
     ) {
-      VStack(alignment: .leading, spacing: 14) {
+      VStack(alignment: .leading, spacing: 10) {
         securitySectionTitle(L10n.text("Security Details"))
+          .id(SecurityEditorSection.identity)
         HStack(alignment: .top, spacing: 12) {
           securityField(L10n.text("Name"), $name)
           securityCurrencyField(offerBaseCurrency: existing == nil && suggested?.currency == "")
-            .frame(width: 120)
+            .frame(width: 138)
         }
         HStack(alignment: .top, spacing: 12) {
-          securityField("ISIN", $isin)
+          securityField("ISIN", $isin).frame(width: 224)
           securityField("WKN", $wkn)
           VStack(alignment: .leading, spacing: 8) { tickerFields }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -149,18 +156,10 @@ package struct EntityEditor: View {
         currencyContext(existing: existing, suggested: suggested)
         Divider()
         securitySectionTitle(L10n.text("Quote sources"))
-        Toggle(L10n.text("Skip quote updates"), isOn: $quoteSource.skipsQuoteUpdates)
-          .toggleStyle(.checkbox)
-          .accessibilityIdentifier("security.skip-quote-updates")
-        if quoteSource.skipsQuoteUpdates {
-          Text(
-            L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security.") + " "
-              + L10n.text("You can still enter quotes manually.")
-          )
-            .font(.caption).foregroundStyle(.secondary)
-        }
+          .id(SecurityEditorSection.sources)
+        pauseOnlineQuotes
         HStack(alignment: .top, spacing: 12) {
-          historicalFeedPicker
+          historicalFeedPicker.frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
           VStack(alignment: .leading, spacing: 6) {
             latestFeedPicker
             if quoteSource.latestQuote.feed.isEmpty {
@@ -168,14 +167,45 @@ package struct EntityEditor: View {
                 .font(.caption).foregroundStyle(.secondary)
             }
           }
-          .frame(maxWidth: .infinity, alignment: .topLeading)
+          .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
         }
         historicalFeedSettings
-        latestFeedSettings
+        VStack(alignment: .leading, spacing: 10) {
+          latestFeedSettings
+        }
+        .id(SecurityEditorSection.latest)
         Divider()
         securityAdditionalDetails
       }
     }
+  }
+
+  private var pauseOnlineQuotes: some View {
+    Toggle(isOn: $quoteSource.skipsQuoteUpdates) {
+      HStack(spacing: 10) {
+        if quoteSource.skipsQuoteUpdates {
+          Image(systemName: "pause.fill")
+            .foregroundStyle(WorkbenchStyle.teal)
+            .frame(width: 26, height: 26)
+            .background(WorkbenchStyle.teal.opacity(0.12), in: Circle())
+            .accessibilityHidden(true)
+        }
+        VStack(alignment: .leading, spacing: 3) {
+          Text(L10n.text("Pause online quotes")).fontWeight(.medium)
+          if quoteSource.skipsQuoteUpdates {
+            Text(L10n.text("You can still enter quotes manually. Freshness warnings are paused."))
+              .font(.subheadline).foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .toggleStyle(.switch)
+    .accessibilityIdentifier("security.skip-quote-updates")
+    .padding(.horizontal, 12).padding(.vertical, 9)
+    .background(WorkbenchStyle.teal.opacity(quoteSource.skipsQuoteUpdates ? 0.09 : 0.04),
+      in: RoundedRectangle(cornerRadius: 9))
   }
 
   private func securitySectionTitle(_ title: String) -> some View {
@@ -184,14 +214,16 @@ package struct EntityEditor: View {
 
   private func securityField(_ title: String, _ value: Binding<String>, prompt: Text? = nil) -> some View {
     BookingField(title) {
-      TextField(title, text: value, prompt: prompt)
+      TextField("", text: value, prompt: prompt).accessibilityLabel(title)
     }
   }
 
   private func securityCurrencyField(offerBaseCurrency: Bool) -> some View {
     BookingField(L10n.text("Currency")) {
-      HStack(spacing: 4) {
-        TextField(L10n.text("Currency"), text: $currency, prompt: Text("EUR"))
+      HStack(spacing: 0) {
+        TextField("", text: $currency, prompt: Text("EUR"))
+          .textFieldStyle(.plain)
+          .accessibilityLabel(L10n.text("Currency"))
         Menu {
           if offerBaseCurrency, let base = discoveryCurrency(model.document.baseCurrency) {
             Button(L10n.text("Use Base Currency %@", base)) { currency = base }
@@ -205,7 +237,12 @@ package struct EntityEditor: View {
             .labelStyle(.iconOnly)
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .accessibilityLabel(L10n.text("Choose Currency"))
       }
+      .padding(.horizontal, 6)
+      .frame(minHeight: 22)
+      .background(.background, in: RoundedRectangle(cornerRadius: 5))
+      .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color(nsColor: .separatorColor)))
     }
   }
 
@@ -239,6 +276,10 @@ package struct EntityEditor: View {
     }
   }
 
+  private func tradingPairExample(_ feed: String) -> String? {
+    feed == "KRAKEN" ? "XBTEUR" : quotePairExamples[feed]
+  }
+
   @ViewBuilder private var tickerFields: some View {
     if quoteSource.feed == "ECBSDW" {
       BookingField(L10n.text("ECB Data Series")) {
@@ -251,7 +292,7 @@ package struct EntityEditor: View {
         }
       }
       securityField(L10n.text("Data Series ID"), $ticker)
-    } else if let pair = quotePairExamples[quoteSource.feed] {
+    } else if let pair = tradingPairExample(quoteSource.feed) {
       securityField(L10n.text("Trading Pair"), $ticker, prompt: Text(pair))
     } else if quoteSource.feed == "TWELVEDATA" {
       securityField("Ticker", $ticker, prompt: Text("AAPL.XNAS"))
@@ -273,7 +314,8 @@ package struct EntityEditor: View {
         }
         ForEach(quoteProviders, id: \.0) { Text($0.1).tag($0.0) }
       }
-      .frame(maxWidth: .infinity)
+      .pickerStyle(.menu).labelsHidden()
+      .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
   }
 
@@ -329,11 +371,12 @@ package struct EntityEditor: View {
       securityField(L10n.text("HTTPS URL"), $quoteSource.feedURL)
     }
     if usesFeed("GENERIC_HTML_TABLE") {
-      DisclosureGroup(L10n.text("Optional Table Settings")) {
+      DisclosureGroup(L10n.text("Optional Table Settings"), isExpanded: $showsTableSettings) {
         securityField(L10n.text("Date Column (Starting at 1)"), $quoteSource.dateColumn)
         securityField(L10n.text("Price Column (Starting at 1)"), $quoteSource.priceColumn)
         securityField(L10n.text("Date Format"), $quoteSource.dateFormat, prompt: Text("dd.MM.yyyy"))
       }
+      .id(SecurityEditorSection.table)
     }
     if quoteSource.feed == "GENERIC-JSON" {
       securityField(
@@ -348,7 +391,7 @@ package struct EntityEditor: View {
         )
       )
       .font(.caption).foregroundStyle(.secondary)
-      DisclosureGroup(L10n.text("Optional JSON Settings")) {
+      DisclosureGroup(L10n.text("Optional JSON Settings"), isExpanded: $showsHistoricalJSON) {
         securityField(
           L10n.text("Date Format"), jsonSetting("GENERIC-JSON-DATE-FORMAT"),
           prompt: Text("yyyy-MM-dd"))
@@ -363,11 +406,12 @@ package struct EntityEditor: View {
         )
         jsonFactorHint
       }
+      .id(SecurityEditorSection.historicalJSON)
     }
   }
 
   private var securityAdditionalDetails: some View {
-    DisclosureGroup(L10n.text("Additional details")) {
+    DisclosureGroup(isExpanded: $showsDetails) {
       VStack(alignment: .leading, spacing: 12) {
         Picker(L10n.text("Trading Calendar"), selection: $quoteSource.calendar) {
           if !marketCalendars.contains(where: { $0.0 == quoteSource.calendar }) {
@@ -375,9 +419,11 @@ package struct EntityEditor: View {
           }
           ForEach(marketCalendars, id: \.0) { Text($0.1).tag($0.0) }
         }
-        SecurityAttributeEditor(draft: $securityAttributes, currency: currency)
+        SecurityAttributeEditor(draft: $securityAttributes, currency: currency, form: $attributeForm)
+          .id(SecurityEditorSection.attributes)
         BookingField(L10n.text("Note")) {
-          TextField(L10n.text("Note"), text: $note, axis: .vertical).lineLimit(2...4)
+          TextField("", text: $note, axis: .vertical).lineLimit(2...4)
+            .accessibilityLabel(L10n.text("Note"))
         }
         Toggle(L10n.text("Inactive"), isOn: $retired)
         if entity.1 != nil {
@@ -387,6 +433,23 @@ package struct EntityEditor: View {
         }
       }
       .padding(.top, 10)
+    } label: {
+      HStack {
+        Text(L10n.text("Additional details")).fontWeight(.medium)
+        Spacer()
+        if !showsDetails {
+          Text(L10n.text("Trading calendar, limits, reminders, note …"))
+            .font(.subheadline).foregroundStyle(.secondary)
+        }
+      }
+    }
+    .id(SecurityEditorSection.details)
+    .onChange(of: showsDetails) { _, expanded in
+      if expanded && reveal?.section != .attributes {
+        reveal = SecurityEditorReveal(section: .details)
+      } else if !expanded {
+        reveal = nil
+      }
     }
   }
 
@@ -413,7 +476,8 @@ package struct EntityEditor: View {
         }
         ForEach(latestQuoteProviders, id: \.0) { Text($0.1).tag($0.0) }
       }
-      .frame(maxWidth: .infinity)
+      .pickerStyle(.menu).labelsHidden()
+      .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
   }
 
@@ -444,7 +508,7 @@ package struct EntityEditor: View {
   }
 
   private var latestTickerField: some View {
-    if let pair = quotePairExamples[latestEffectiveFeed] {
+    if let pair = tradingPairExample(latestEffectiveFeed) {
       return securityField(
         L10n.text("Alternate Trading Pair"), $quoteSource.latestQuote.ticker, prompt: Text(pair))
     }
@@ -454,12 +518,13 @@ package struct EntityEditor: View {
   @ViewBuilder private var latestJSONFields: some View {
     latestJSONField("DATE", label: L10n.text("Path to Date"))
     latestJSONField("CLOSE", label: L10n.text("Path to Closing Price"))
-    DisclosureGroup(L10n.text("Optional JSON Fields")) {
+    DisclosureGroup(L10n.text("Optional JSON Fields"), isExpanded: $showsLatestJSON) {
       ForEach(latestJSONLabels, id: \.0) { field, label in
         latestJSONField(field, label: label)
       }
       jsonFactorHint
     }
+    .id(SecurityEditorSection.latestJSON)
   }
 
   private var jsonFactorHint: some View {
@@ -475,12 +540,69 @@ package struct EntityEditor: View {
         set: { quoteSource.latestQuote.json[field] = $0 }))
   }
 
+  // The shared drafts still decide whether Save succeeds. Only locate controls after a failure.
+  private func revealAttributeError() {
+    showsDetails = true
+    if let invalid = securityAttributes.definitions.first(where: { definition in
+      let entry = securityAttributes.entry(definition.id)
+      guard definition.kind == "limit", entry.changed, entry.enabled else { return false }
+      guard let limit = try? WorkbenchFormat.localizedDecimal(entry.limit, label: definition.name)
+      else { return true }
+      return (WorkbenchFormat.decimal(limit) ?? 0) <= 0
+    }) {
+      attributeForm.selected = invalid.id
+    }
+    reveal = SecurityEditorReveal(section: .attributes)
+  }
+
+  private func revealQuoteError(in row: Security, original: Security?) {
+    var section: SecurityEditorSection = .sources
+    var copy = row
+    func invalidColumn(_ column: String) -> Bool {
+      do {
+        _ = try storedColumn(column, label: "")
+        return false
+      } catch { return true }
+    }
+    if usesFeed("GENERIC_HTML_TABLE"),
+      invalidColumn(quoteSource.dateColumn) || invalidColumn(quoteSource.priceColumn) {
+      showsTableSettings = true
+      section = .table
+    } else if quoteSource.feed == "GENERIC-JSON",
+      (try? HistoricalJSONQuoteDraft.apply(quoteSource.jsonSettings, to: &copy, original: original)) == nil
+    {
+      if nonemptyJSONSetting(quoteSource.jsonSettings["GENERIC-JSON-DATE"]) != nil,
+        nonemptyJSONSetting(quoteSource.jsonSettings["GENERIC-JSON-CLOSE"]) != nil {
+        showsHistoricalJSON = true
+        section = .historicalJSON
+      }
+    } else if (try? quoteSource.latestQuote.apply(to: &copy, original: original)) == nil {
+      section = .latest
+      var latest = quoteSource.latestQuote
+      // Reveal optional fields only if the required URL and paths are valid.
+      latest.json = latest.json.filter { $0.key == "DATE" || $0.key == "CLOSE" }
+      if latest.feed == "GENERIC-JSON", (try? latest.apply(to: &copy, original: original)) != nil {
+        showsLatestJSON = true
+        section = .latestJSON
+      }
+    } else if quotePairExamples[quoteSource.feed] != nil
+      || ["ECBSDW", "EUROSTATHICP", "AMFIINDIA"].contains(quoteSource.feed) {
+      section = .identity
+    }
+    reveal = SecurityEditorReveal(section: section)
+  }
+
   private func save() {
     Task { await saveChanges() }
   }
 
   private func saveChanges() async {
     await updateDocument("\(entity.0) gespeichert") { document in
+      var validatingIdentity = false
+      if case .security = editor { validatingIdentity = true }
+      defer {
+        if validatingIdentity { reveal = SecurityEditorReveal(section: .identity) }
+      }
       let name = try WorkbenchFormat.validatedName(name)
       switch editor {
       case .security(let original, let suggested):
@@ -508,8 +630,19 @@ package struct EntityEditor: View {
         row.wkn = optional(wkn.uppercased())
         row.ticker = optional(ticker)
         row.retired = retired
-        try quoteSource.apply(to: &row, original: current)
-        try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
+        validatingIdentity = false
+        do {
+          try quoteSource.apply(to: &row, original: current)
+        } catch {
+          revealQuoteError(in: row, original: current)
+          throw error
+        }
+        do {
+          try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
+        } catch {
+          revealAttributeError()
+          throw error
+        }
         upsert(row, in: &document.securities)
       case .account(let current):
         try saveLedgerAccount(id: current?.id, name: name, currency: currency, note: optional(note),

@@ -2,10 +2,21 @@ import AppContracts
 import AppPresentation
 import SwiftUI
 
+enum SecurityEditorSection: Hashable {
+  case identity, sources, table, historicalJSON, latest, latestJSON, details, attributes
+}
+
+struct SecurityEditorReveal: Equatable {
+  let section: SecurityEditorSection
+  // A second Save should reveal the same invalid field after scrolling away.
+  let id = UUID()
+}
+
 struct SecurityEditorLayout<Content: View>: View {
   let title: String
   let subtitle: String?
   let error: String?
+  let reveal: SecurityEditorReveal?
   let cancel: () -> Void
   let submit: () -> Void
   @ViewBuilder var content: () -> Content
@@ -35,14 +46,24 @@ struct SecurityEditorLayout<Content: View>: View {
       if hidesFinancialValues {
         FinancialPrivacyNotice(minHeight: 160)
       } else {
-        ScrollView {
-          content()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        ScrollViewReader { proxy in
+          ScrollView {
+            content()
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(.horizontal, 20).padding(.vertical, 16)
+              .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+          }
+          .textFieldStyle(.roundedBorder)
+          .frame(height: min(max(contentHeight, 160), 440))
+          .onChange(of: reveal) { _, request in
+            guard let request else { return }
+            // Let the disclosure and its newly selected controls lay out first.
+            Task { @MainActor in
+              await Task.yield()
+              proxy.scrollTo(request.section, anchor: .top)
+            }
+          }
         }
-        .textFieldStyle(.roundedBorder)
-        .frame(height: min(max(contentHeight, 160), 440))
         if let error {
           Label(error, systemImage: "exclamationmark.circle")
             .font(.subheadline).foregroundStyle(WorkbenchStyle.negative)

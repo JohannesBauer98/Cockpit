@@ -1083,6 +1083,9 @@
 "Quote Source for New Security · %@" = "Kursquelle bei Übernahme · %@";
 "Quote Source" = "Kursquelle";
 "Quote sources" = "Kursquellen";
+"Pause online quotes" = "Online-Abruf pausieren";
+"You can still enter quotes manually. Freshness warnings are paused." = "Manuelle Kurseingabe bleibt möglich. Warnungen zur Kursaktualität sind pausiert.";
+"Trading calendar, limits, reminders, note …" = "Handelskalender, Kurslimits, Wiedervorlagen, Notiz …";
 "Skip quote updates" = "Kursaktualisierungen überspringen";
 "Cockpit skips online quote retrieval and quote freshness warnings for this security." = "Cockpit ruft für dieses Wertpapier keine Online-Kurse ab und meldet keine fehlenden oder veralteten Kurse.";
 "You can still enter quotes manually." = "Kurse lassen sich weiterhin manuell eingeben.";

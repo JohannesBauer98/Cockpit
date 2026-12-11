@@ -90,7 +90,7 @@ See [import formats and limits](import-formats.md) before preparing a file.
 ## Maintain quotes manually
 
 Open the security editor. Under **Quote sources** on Mac or **Quote Source**
-on iPhone, enable **Skip quote updates** and save. Cockpit skips online
+on iPhone, enable **Pause online quotes** and save. Cockpit skips online
 historical and latest quote retrieval and ignores their freshness for that
 security. You can still enter or import prices and use them for valuation.
 Turn the setting off to use the configured providers again.

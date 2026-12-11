@@ -210,6 +210,9 @@ import SwiftUI
        Scene(id: "security-new", section: .securities),
        Scene(id: "security-edit", section: .securities),
        Scene(id: "security-edit-manual-quotes", section: .securities),
+       Scene(id: "security-edit-paused", section: .securities),
+       Scene(id: "security-edit-paused-dark", section: .securities),
+       Scene(id: "security-edit-resumed", section: .securities),
        Scene(id: "security-edit-dark", section: .securities),
        Scene(id: "security-edit-privacy", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
@@ -626,6 +629,13 @@ import SwiftUI
           Security(id: "screenshot-nasdaq", name: "NASDAQ 100", currency: "EUR", ticker: "^NDX",
             feed: "YAHOO", prices: [Price(date: "2025-12-30", value: "21000")]),
         ]
+      }
+      if scene.id.hasPrefix("security-edit-paused") || scene.id == "security-edit-resumed" {
+        // Security editor scenes select the lowest ID in the public fixture.
+        var manual = Security(id: "00000000-0000-4000-8000-000000000004", name: "OpenAI",
+          currency: "USD", feed: "MANUAL", latestFeed: "MANUAL")
+        manual.skipsQuoteUpdates = scene.id != "security-edit-resumed"
+        document.securities.append(manual)
       }
       if ["security-edit-manual-quotes", "data-check"].contains(scene.id),
         let index = document.securities.indices.min(by: { document.securities[$0].id < document.securities[$1].id }) {

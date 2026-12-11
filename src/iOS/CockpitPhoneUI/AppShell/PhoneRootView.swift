@@ -228,7 +228,8 @@ private struct PhoneExportRequest: Identifiable {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters
     case "plan-book-month": .planMonth
-    case "security-edit-manual-quotes": .quoteSources
+    case "security-edit-manual-quotes", "security-edit-paused", "security-edit-paused-dark",
+      "security-edit-paused-privacy", "security-edit-resumed", "security-new": .quoteSources
     default: nil
     }
     _showsClassifications = State(initialValue: sceneID == "allocation-loading"

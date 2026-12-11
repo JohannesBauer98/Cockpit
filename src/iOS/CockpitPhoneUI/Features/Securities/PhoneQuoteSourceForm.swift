@@ -8,19 +8,29 @@ struct PhoneQuoteSourceForm: View {
   @State private var expanded = false
   @Binding var source: SecurityQuoteDraft
 
+  private var pauseTitle: String { L10n.text("Pause online quotes") }
+  private var pauseExplanation: String {
+    L10n.text("You can still enter quotes manually. Freshness warnings are paused.")
+  }
+
   var body: some View {
     PhoneCard {
       DisclosureGroup(L10n.text("Quote Source"), isExpanded: $expanded) {
         VStack(alignment: .leading, spacing: 8) {
-          Toggle(L10n.text("Skip quote updates"), isOn: $source.skipsQuoteUpdates)
-            .accessibilityIdentifier("phone.security.skip-quote-updates")
-          if source.skipsQuoteUpdates {
-            Text(
-              L10n.text("Cockpit skips online quote retrieval and quote freshness warnings for this security.") + " "
-                + L10n.text("You can still enter quotes manually.")
-            )
-              .font(.footnote).foregroundStyle(.secondary)
+          Toggle(isOn: $source.skipsQuoteUpdates) {
+            VStack(alignment: .leading, spacing: 4) {
+              Text(pauseTitle).fontWeight(.medium)
+              if source.skipsQuoteUpdates {
+                Text(pauseExplanation)
+                  .font(.footnote).foregroundStyle(.secondary)
+              }
+            }
+            .fixedSize(horizontal: false, vertical: true)
           }
+          .toggleStyle(.switch)
+          .frame(minHeight: PhoneControlMetrics.touchSize)
+          .accessibilityLabel(source.skipsQuoteUpdates ? pauseTitle + ". " + pauseExplanation : pauseTitle)
+          .accessibilityIdentifier("phone.security.skip-quote-updates")
           Divider()
           historical
           Divider()

@@ -7,21 +7,26 @@ import SwiftUI
 package struct SecurityAttributeEditor: View {
   @Binding package var draft: SecurityAttributeDraft
   package let currency: String
-  @State private var selected = ""
-  @State private var name = ""
-  @State private var kind = "limit"
-  @State private var error: String?
+  struct FormState {
+    var selected = ""
+    var name = ""
+    var kind = "limit"
+    var defining = false
+    var error: String?
+  }
+
+  @Binding var form: FormState
 
   package var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(L10n.text("Price Limits and Reminders"))
         .font(.headline).accessibilityAddTraits(.isHeader)
       if !draft.definitions.isEmpty {
-        Picker(L10n.text("Attribute"), selection: $selected) {
+        Picker(L10n.text("Attribute"), selection: $form.selected) {
           Text(L10n.text("Please select")).tag("")
           ForEach(draft.definitions) { item in Text(item.name).tag(item.id) }
         }
-        if let definition = draft.definitions.first(where: { $0.id == selected }) {
+        if let definition = draft.definitions.first(where: { $0.id == form.selected }) {
           Toggle(L10n.text("Set Value for This Security"), isOn: field(definition.id, \.enabled))
           if draft.entry(definition.id).enabled {
             if definition.kind == "date" {
@@ -43,16 +48,16 @@ package struct SecurityAttributeEditor: View {
           }
         }
       }
-      DisclosureGroup(L10n.text("Define New Attribute")) {
-        TextField(L10n.text("Attribute Name"), text: $name)
-        Picker(L10n.text("Type"), selection: $kind) {
+      DisclosureGroup(L10n.text("Define New Attribute"), isExpanded: $form.defining) {
+        TextField(L10n.text("Attribute Name"), text: $form.name)
+        Picker(L10n.text("Type"), selection: $form.kind) {
           Text(L10n.text("Price Limit")).tag("limit")
           Text(L10n.text("Reminder")).tag("date")
         }
         Button(L10n.text("Add Attribute"), action: add).disabled(
-          WorkbenchFormat.trimmed(name).isEmpty)
+          WorkbenchFormat.trimmed(form.name).isEmpty)
       }
-      if let error { Text(error).foregroundStyle(.red).font(.caption) }
+      if let error = form.error { Text(error).foregroundStyle(.red).font(.caption) }
     }
   }
 
@@ -68,13 +73,14 @@ package struct SecurityAttributeEditor: View {
 
   private func add() {
     do {
-      selected = try draft.addDefinition(name: name, kind: kind)
-      error = nil
-      name = ""
-    } catch let failure { error = failure.localizedDescription }
+      form.selected = try draft.addDefinition(name: form.name, kind: form.kind)
+      form.error = nil
+      form.name = ""
+    } catch let failure { form.error = failure.localizedDescription }
   }
 
-  package init(draft: Binding<SecurityAttributeDraft>, currency: String) {
+  init(draft: Binding<SecurityAttributeDraft>, currency: String, form: Binding<FormState>) {
+    self._form = form
     self._draft = draft
     self.currency = currency
   }
