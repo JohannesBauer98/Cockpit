@@ -1422,7 +1422,7 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
-  func testWatchlistOnlyPPXMLReplacementThroughFiles() {
+  func testWatchlistOnlyPPXMLReplacementThroughFiles() throws {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
@@ -1447,6 +1447,8 @@ final class CockpitPhoneUITests: XCTestCase {
       openTransfer(app)
       tap(app.buttons["phone.import.xml"], in: app)
       pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
+      let picker = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].firstMatch
+      XCTAssertTrue(picker.waitForNonExistence(timeout: 15), app.debugDescription)
       XCTAssertTrue(app.buttons["phone.xml.apply"].waitForExistence(timeout: 15))
       XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Review PP XML")
     }
@@ -1460,13 +1462,34 @@ final class CockpitPhoneUITests: XCTestCase {
     let ideas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ideas")).firstMatch
     XCTAssertTrue(ideas.waitForExistence(timeout: 10))
 
-    for dismissal in ["phone.xml.cancel", "Back"] {
-      review()
-      tap(app.buttons[dismissal], in: app)
+    func assertDismissedWithoutReplacement() {
+      XCTAssertTrue(app.buttons["phone.xml.apply"].waitForNonExistence(timeout: 10))
       XCTAssertTrue(app.buttons["phone.import.xml"].waitForExistence(timeout: 10))
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Import & Export")
       openWatchlists()
       XCTAssertTrue(ideas.waitForExistence(timeout: 10))
     }
+
+    review()
+    tap(app.buttons["phone.xml.cancel"], in: app)
+    assertDismissedWithoutReplacement()
+
+    review()
+    // Back belongs to the fixed review header. Scrolling the content cannot reveal it.
+    let candidates = app.buttons.matching(NSPredicate(format: "label == %@", "Back"))
+    let privacy = app.buttons["phone.privacy"]
+    func headerBack() -> XCUIElement? {
+      guard privacy.exists && privacy.isHittable else { return nil }
+      let header = privacy.frame
+      return candidates.allElementsBoundByIndex.first {
+        $0.isHittable && $0.frame.midX < header.minX && (header.minY...header.maxY).contains($0.frame.midY)
+      }
+    }
+    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in headerBack() != nil }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed, app.debugDescription)
+    try XCTUnwrap(headerBack()).tap()
+    assertDismissedWithoutReplacement()
+
     review()
     tap(app.buttons["phone.xml.apply"], in: app)
     XCTAssertTrue(app.buttons["Overview"].wait(for: \.isSelected, toEqual: true, timeout: 15))
