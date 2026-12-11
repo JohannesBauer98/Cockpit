@@ -39,6 +39,12 @@ package struct WatchlistChoices {
       : L10n.text("%@ selected · %@ hidden", String(selectedCount), String(hiddenCount))
   }
 
+  package var retentionNote: String? {
+    hiddenCount > 0
+      ? L10n.text("Inactive or unavailable securities stay on the watchlist when you save.")
+      : nil
+  }
+
   package init(
     in document: PortfolioDocument, original: Watchlist?, members: Set<String>,
     visibility: AssetVisibility, query: String
@@ -70,8 +76,8 @@ package func saveWatchlist(
 ) throws {
   let name = try WorkbenchFormat.validatedName(name)
   let retained = (original?.securityIds ?? []).filter(members.contains)
-  let existing = Set(retained)
-  let added = document.securities.map(\.id).filter { members.contains($0) && !existing.contains($0) }
+  var remaining = members.subtracting(retained)
+  let added = document.securities.compactMap { remaining.remove($0.id) }
   if let original {
     guard let index = document.watchlists.firstIndex(of: original) else {
       throw ViewInputError(L10n.text("The portfolio has changed since this draft was opened. Close the draft and reopen the editor."))

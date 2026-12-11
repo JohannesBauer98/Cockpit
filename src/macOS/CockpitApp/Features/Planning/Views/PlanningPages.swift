@@ -297,12 +297,13 @@ package struct WatchlistSheet: View {
       }
       VStack(alignment: .leading, spacing: 4) {
         Text(choices.title).font(.headline).accessibilityAddTraits(.isHeader)
-        if choices.hiddenCount > 0 {
-          Text(L10n.text("Hidden entries stay on the watchlist."))
+        if let note = choices.retentionNote {
+          Text(note).fixedSize(horizontal: false, vertical: true)
             .font(.subheadline).foregroundStyle(.secondary)
         }
       }
       SearchField(placeholder: L10n.text("Search for a security"), value: $search, maxWidth: .infinity)
+        .lineLimit(1)
       List(choices.rows) { item in
         Toggle(
           assetStatusLabel(item.name, retired: item.retired),

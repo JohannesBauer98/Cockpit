@@ -866,6 +866,7 @@ final class CockpitPhoneUITests: XCTestCase {
     let name = app.textFields["Name"]
     tap(name, in: app)
     name.typeText("Research list\n")
+    XCTAssertTrue(app.staticTexts["0 selected"].exists)
     let search = app.textFields["Search for a security"]
     tap(search, in: app)
     search.typeText("Beispielaktie\n")
@@ -886,6 +887,13 @@ final class CockpitPhoneUITests: XCTestCase {
     app.buttons["Back"].tap()
     tap(list, in: app)
     tap(app.buttons["Edit"], in: app)
+    XCTAssertTrue(app.staticTexts["1 selected"].waitForExistence(timeout: 5))
+    tap(app.switches["Synthetische Beispielaktie"], in: app)
+    XCTAssertTrue(app.staticTexts["0 selected"].exists)
+    tap(app.buttons["Cancel"], in: app)
+    XCTAssertTrue(member.waitForExistence(timeout: 5))
+    tap(app.buttons["Edit"], in: app)
+    XCTAssertTrue(app.staticTexts["1 selected"].waitForExistence(timeout: 5))
     tap(name, in: app)
     name.typeText(" updated\n")
     tap(app.switches["Synthetische Beispielaktie"], in: app)
@@ -1922,6 +1930,19 @@ final class CockpitPhoneUITests: XCTestCase {
     continueAfterFailure = false
     let app = launch()
     importExample(app)
+    let list = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Archive list")).firstMatch
+    func openWatchlists() {
+      tap(app.buttons["phone.tab.more"], in: app)
+      tap(app.buttons["phone.section.watchlists"], in: app)
+    }
+    openWatchlists()
+    tap(app.buttons["phone.watchlist.new"], in: app)
+    let name = app.textFields["Name"]
+    tap(name, in: app)
+    name.typeText("Archive list\n")
+    tap(app.switches["Synthetische Beispielaktie"], in: app)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertTrue(list.waitForExistence(timeout: 10))
     assertExampleSecurity(app)
     tap(app.buttons["Edit"], in: app)
     tap(app.switches["Active"], in: app)
@@ -1931,11 +1952,24 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["No securities found"].waitForExistence(timeout: 10))
     XCTAssertFalse(asset.exists)
 
+    openWatchlists()
+    tap(list, in: app)
+    tap(app.buttons["Edit"], in: app)
+    XCTAssertTrue(app.staticTexts["0 selected · 1 hidden"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["No visible securities."].exists)
+    tap(app.buttons["Save"], in: app)
+    XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 10))
+
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.settings"], in: app)
     tap(app.switches["Show Inactive Items"], in: app)
     app.buttons["Securities"].tap()
     XCTAssertTrue(asset.waitForExistence(timeout: 10))
+    openWatchlists()
+    tap(list, in: app)
+    tap(app.buttons["Edit"], in: app)
+    XCTAssertTrue(app.staticTexts["1 selected"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.switches["Synthetische Beispielaktie (inactive)"].exists)
   }
 
   @MainActor

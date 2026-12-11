@@ -520,13 +520,16 @@ import SwiftUI
           securityIds: document.securities.map(\.id).sorted())]
       }
       if scene.id == "watchlist-edit" {
-        let funds = (1...12).map { Security(id: "fund-\($0)", name: "Example Fund \($0)", currency: "EUR") }
+        // The public sample supplies the first of 40 unassigned securities.
+        document.securities.append(Security(id: "gamma", name: "Gamma", currency: "EUR"))
+        document.securities += (1...38).map { Security(id: "fund-\($0)", name: "Fund \($0)", currency: "EUR") }
+        let active = ["Alpha", "Beta"].map { Security(id: $0.lowercased(), name: $0, currency: "EUR") }
         let archived = (1...10).map {
           Security(id: "archived-\($0)", name: "Archived Fund \($0)", currency: "EUR", retired: true)
         }
-        document.securities += funds + archived
-        document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
-          securityIds: funds.suffix(2).map(\.id) + archived.map(\.id))]
+        let members = active + archived
+        document.securities += members
+        document.watchlists = [Watchlist(id: "preview-watchlist", name: "Aktien", securityIds: members.map(\.id))]
       }
       if scene.id == "watchlist-long-names" || scene.id.hasPrefix("watchlist-narrow") {
         document.watchlists = [

@@ -387,6 +387,7 @@ struct PhoneEntityEditor: View {
   @State private var deleting = false
   @State private var saving = false
   @State private var selectedSecurities: Set<String> = []
+  @State private var originalWatchlist: Watchlist?
   @State private var watchlistSearch = ""
 
   let onDelete: () -> Void
@@ -548,12 +549,12 @@ struct PhoneEntityEditor: View {
 
   private var watchlistChoices: some View {
     let choices = WatchlistChoices(
-      in: model.document, original: model.document.watchlists.first { $0.id == id },
+      in: model.document, original: originalWatchlist,
       members: selectedSecurities, visibility: visibility, query: watchlistSearch)
     let prompt = L10n.text("Search for a security")
     return PhoneSection(choices.title) {
-      if choices.hiddenCount > 0 {
-        Text(L10n.text("Hidden entries stay on the watchlist."))
+      if let note = choices.retentionNote {
+        Text(note)
           .font(.caption).foregroundStyle(.secondary)
       }
       PhoneSearchField(title: prompt, prompt: prompt, text: $watchlistSearch)
@@ -612,7 +613,8 @@ struct PhoneEntityEditor: View {
         groupWeights = GroupWeightDraft(row)
       }
     case .watchlist:
-      selectedSecurities = Set(document.watchlists.first { $0.id == id }?.securityIds ?? [])
+      originalWatchlist = document.watchlists.first { $0.id == id }
+      selectedSecurities = Set(originalWatchlist?.securityIds ?? [])
     case .plan: break
     }
   }
@@ -674,8 +676,7 @@ struct PhoneEntityEditor: View {
           try savePortfolioGroup(in: &document, original: original, id: id, name: name,
             accounts: selectedAccounts, portfolios: selectedPortfolios, weights: groupWeights)
         case .watchlist:
-          let original = document.watchlists.first { $0.id == self.id }
-          try saveWatchlist(original: original, name: name, members: selectedSecurities, in: &document)
+          try saveWatchlist(original: originalWatchlist, name: name, members: selectedSecurities, in: &document)
         case .plan: break
         }
       }

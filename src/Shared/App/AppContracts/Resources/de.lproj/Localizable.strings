@@ -2321,7 +2321,7 @@
 
 /* Watchlist browsing */
 "%@ selected · %@ hidden" = "%@ ausgewählt · %@ ausgeblendet";
-"Hidden entries stay on the watchlist." = "Ausgeblendete Einträge bleiben auf der Watchlist.";
+"Inactive or unavailable securities stay on the watchlist when you save." = "Inaktive oder nicht verfügbare Wertpapiere bleiben beim Speichern auf der Watchlist.";
 "All Watchlists" = "Alle Watchlists";
 "List order" = "Listenreihenfolge";
 "Sort by" = "Sortieren nach";

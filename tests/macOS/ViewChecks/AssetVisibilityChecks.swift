@@ -1,10 +1,12 @@
 import PaymentsState
 @testable import CockpitApp
+import AppContracts
 import AppPresentation
 import PortfolioCore
 
 @MainActor
 func checkAssetVisibility() throws {
+  try checkWatchlistDraft()
   let date = "2025-01-02"
   let active = Security(
     id: "active", name: "Offenes Wertpapier", currency: "EUR",
@@ -192,4 +194,71 @@ func checkAssetVisibility() throws {
   try require(
     activeContext.ownerId == activeAccount.id && legacyContext.ownerId == legacyAccount.id,
     "Active contexts and legacy accounts without a retired flag remain available")
+}
+
+@MainActor
+private func checkWatchlistDraft() throws {
+  let gamma = Security(id: "gamma", name: "Gamma", currency: "EUR", isin: "DE0000000123",
+    wkn: "ABC789", ticker: "GMM")
+  let others = (1...39).map { Security(id: "fund-\($0)", name: "Fund \($0)", currency: "EUR") }
+  let active = ["Alpha", "Beta"].map { Security(id: $0.lowercased(), name: $0, currency: "EUR") }
+  let archived = (1...10).map {
+    Security(id: "archived-\($0)", name: "Archived Fund \($0)", currency: "EUR", retired: true)
+  }
+  let catalogue = [gamma] + others + active + archived
+  let assigned = (active + archived).map(\.id)
+  for missing in [[], ["missing"]] {
+    let list = Watchlist(id: "list", name: "Aktien", securityIds: assigned + missing)
+    var document = PortfolioDocument(securities: catalogue)
+    document.watchlists = [list]
+    var draft = Set(list.securityIds)
+    func choices(_ query: String = "", _ visibility: AssetVisibility = .active) -> WatchlistChoices {
+      WatchlistChoices(in: document, original: list, members: draft, visibility: visibility, query: query)
+    }
+    let opening = choices()
+    try require(opening.selectedCount == 2 && opening.hiddenCount == 10 + missing.count
+      && opening.rows.map(\.id) == (active + [gamma] + others).map(\.id) && opening.retentionNote != nil,
+      "Active groups checked securities ahead of 40 other candidates in document order")
+    if missing.isEmpty {
+      try require(opening.title == (AppLanguage.current == .german
+        ? "2 ausgewählt · 10 ausgeblendet" : "2 selected · 10 hidden"), "Localize both counts")
+    }
+    let all = choices("", .all)
+    try require(all.selectedCount == 12 && all.hiddenCount == missing.count
+      && all.rows.map(\.id) == assigned + ([gamma] + others).map(\.id)
+      && (all.retentionNote == nil) == missing.isEmpty, "All still excludes unresolved IDs")
+    for query in [" gamma ", "gmm", "DE0000000123", "abc789"] {
+      let result = choices(query)
+      try require(result.rows == [gamma] && result.title == opening.title,
+        "Searching by name, ticker, ISIN or WKN keeps the original counts")
+    }
+    try require(choices("ZZZ999").emptyTitle == L10n.text("No matching securities")
+      && choices("  ").rows == opening.rows, "Clearing an unmatched query restores the catalogue")
+    var renamed = document
+    try saveWatchlist(original: list, name: "Renamed", members: draft, in: &renamed)
+    try require(renamed.watchlists[0].securityIds == list.securityIds, "Rename retains every assignment")
+    draft.remove("alpha")
+    try require(choices().selectedCount == 1 && choices().rows == opening.rows, "Alpha stays in place")
+    draft.insert(gamma.id)
+    try require(choices("Gamma").title == opening.title && choices().rows == opening.rows,
+      "Selecting through search does not move Gamma after clearing")
+    try saveWatchlist(original: list, name: list.name, members: draft, in: &document)
+    let saved = document.watchlists[0]
+    try require(saved.securityIds == ["beta"] + archived.map(\.id) + missing + ["gamma"],
+      "Saving the filtered draft retains hidden and unresolved IDs and appends Gamma")
+    let reopened = WatchlistChoices(in: document, original: saved, members: Set(saved.securityIds),
+      visibility: .active, query: "")
+    try require(reopened.title == opening.title && reopened.rows.prefix(2).map(\.id) == ["gamma", "beta"],
+      "Reopening orders the new members by document position")
+    for index in document.securities.indices { document.securities[index].retired = true }
+    let hidden = choices()
+    try require(hidden.selectedCount == 0 && hidden.hiddenCount == draft.count
+      && hidden.emptyTitle == L10n.text("No visible securities."), "All hidden differs from no matches")
+  }
+  var document = PortfolioDocument(securities: catalogue + [gamma])
+  let empty = WatchlistChoices(in: document, original: nil, members: [], visibility: .active, query: "")
+  try require(empty.title == L10n.text("%@ selected", "0") && empty.retentionNote == nil
+    && empty.rows.count == 42, "An empty draft deduplicates candidates and omits the hidden suffix")
+  try saveWatchlist(original: nil, name: "New", members: ["beta", "gamma"], in: &document)
+  try require(document.watchlists[0].securityIds == ["gamma", "beta"], "Append each new ID once in document order")
 }
