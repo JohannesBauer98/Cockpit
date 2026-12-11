@@ -1,6 +1,7 @@
 @testable import CockpitApp
+@testable import DesignSystem
 import Foundation
-import PortfolioCore
+@testable import PortfolioCore
 
 @MainActor
 func runTableSortingChecks() throws -> Int {
@@ -72,7 +73,41 @@ func runTableSortingChecks() throws -> Int {
   return 15
 }
 
+@MainActor
+private func checkSecurityGainSorting() throws {
+  typealias Position = SecurityPositionsPanel.Position
+  func position(_ id: String, gain: String, shares: String = "10") -> Position {
+    let holding = Holding(securityId: "stock", name: "Stock", currency: "EUR", shares: shares,
+      price: nil, value: nil, costBasis: nil, gain: gain, gainPercent: nil, portfolioId: id, warnings: [])
+    return Position(holding: holding, name: id)
+  }
+  let rows = [position("A", gain: "100"), position("B", gain: "-50"), position("C", gain: "9", shares: "5")]
+  // Resolve saved column IDs through the real table builder, just as SortableTable does.
+  let gain = TableColumnSort<Position>.decimal("gain", { _ in nil })
+  let shares = TableColumnSort<Position>.decimal("shares", { _ in nil })
+  func ids(_ rows: [Position], _ order: [TableColumnSort<Position>], hidden: Bool) -> [String] {
+    let catalog = TableSortCatalog<Position>()
+    _ = SecurityPositionsPanel.positionColumns(catalog, hidesFinancialValues: hidden)
+    return sortedTableRows(rows, using: catalog.resolve(order), hidingFinancialValues: hidden).map(\.id)
+  }
+  try require(ids(rows, [gain], hidden: false) == ["B", "C", "A"],
+    "Visible capital gains sort numerically from −50 through 9 to 100")
+  let swapped = [position("A", gain: "-50"), position("B", gain: "100")]
+  for positions in [rows, swapped] {
+    try require(ids(positions, [gain], hidden: true) == positions.map(\.id)
+      && ids(positions, [gain.reversedOrder], hidden: true) == positions.map(\.id),
+      "Neither direction ranks portfolios by hidden gains")
+  }
+  try require(ids(rows, [shares, gain], hidden: true) == ["C", "A", "B"],
+    "Visible shares still sort, but hidden gains cannot break ties")
+  try require(ids(rows, [gain.reversedOrder], hidden: false) == ["A", "C", "B"],
+    "Visible gains sort in descending numeric order")
+}
+
 struct TableSortingScenario: ViewCheckSuite {
   static let name = "design.sorting"
-  static func run() throws { count += try runTableSortingChecks() }
+  static func run() throws {
+    count += try runTableSortingChecks()
+    try checkSecurityGainSorting()
+  }
 }
