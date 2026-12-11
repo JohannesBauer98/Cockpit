@@ -7,6 +7,14 @@ import PortfolioMarketData
 /// The platform editors own their layout; feed identifiers and persisted configuration
 /// stay identical when a security is edited on either platform.
 package struct SecurityQuoteDraft {
+  // Report the current input so an editor can locate a thrown error without
+  // repeating validation, interpreting translated strings or changing the error.
+  package enum Field {
+    case ticker, currency, schemeCode, isin, assetClass, dataset
+    case historicalURL, tableColumns, historicalPaths, historicalOptions
+    case latestURL, latestPaths, latestOptions
+  }
+
   package var feed: String
   package var skipsQuoteUpdates: Bool
   package var coinID: String
@@ -42,13 +50,16 @@ package struct SecurityQuoteDraft {
   package var latestEffectiveFeed: String { latestQuote.effectiveFeed(historical: feed) }
   package func usesFeed(_ id: String) -> Bool { feed == id || latestEffectiveFeed == id }
 
-  package func apply(to row: inout Security, original current: Security?) throws {
+  package func apply(
+    to row: inout Security, original current: Security?, validating: (Field) -> Void = { _ in }
+  ) throws {
     let currency = row.currency
     if current == nil || current?.feed != nil || feed != "MANUAL" { row.feed = feed }
     if current?.calendar != nil || calendar != "default" { row.calendar = calendar }
     if quotePairExamples[feed] != nil,
       current?.feed != feed || row.ticker != current?.ticker
     {
+      validating(.ticker)
       let pattern = feed == "BITFINEX" ? #"^[A-Z0-9:]+$"# : #"^[A-Z0-9_]+$"#
       guard let pair = row.ticker?.uppercased(),
         pair.range(of: pattern, options: .regularExpression) != nil
@@ -56,6 +67,7 @@ package struct SecurityQuoteDraft {
       row.ticker = pair
     }
     if feed == "ECBSDW", current?.feed != feed || row.ticker != current?.ticker {
+      validating(.ticker)
       guard let series = row.ticker,
         ecbQuoteSeries.contains(where: { $0.id == series })
           || (series.range(of: #"^[A-Za-z0-9,._/-]+$"#, options: .regularExpression) != nil
@@ -65,6 +77,7 @@ package struct SecurityQuoteDraft {
       }
     }
     if feed == "EUROSTATHICP", current?.feed != feed || row.ticker != current?.ticker {
+      validating(.ticker)
       guard let region = row.ticker?.uppercased(),
         region.range(of: #"^[A-Z0-9_]{2,12}$"#, options: .regularExpression) != nil
       else { throw ViewInputError(L10n.text("Enter a valid Eurostat region code.")) }
@@ -77,9 +90,11 @@ package struct SecurityQuoteDraft {
         || currency != current?.currency
         || code != properties["SCHEMECODE"]
       {
+        validating(.currency)
         guard currency == "INR" else {
           throw ViewInputError(L10n.text("MFAPI requires INR as the security currency."))
         }
+        validating(.schemeCode)
         guard let code, code.range(of: #"^[0-9]+$"#, options: .regularExpression) != nil
         else { throw ViewInputError(L10n.text("Enter the numeric MFAPI scheme code.")) }
         properties["SCHEMECODE"] = code
@@ -90,9 +105,11 @@ package struct SecurityQuoteDraft {
       current?.feed != feed || latestQuote.feed != (current?.latestFeed ?? "")
         || currency != current?.currency || row.isin != current?.isin
     {
+      validating(.currency)
       guard currency == "INR" else {
         throw ViewInputError(L10n.text("AMFI India requires INR as the security currency."))
       }
+      validating(.isin)
       guard row.isin != nil else {
         throw ViewInputError(L10n.text("Enter the ISIN of the AMFI fund."))
       }
@@ -106,6 +123,7 @@ package struct SecurityQuoteDraft {
       let key = "SIFTINGASSETCLASS"
       var properties = row.feedProperties ?? [:]
       if siftingAssetClass != (properties[key] ?? "stocks") {
+        validating(.assetClass)
         guard siftingAssetClasses.contains(where: { $0.0 == siftingAssetClass }) else {
           throw ViewInputError(L10n.text("Select a valid Sifting asset class."))
         }
@@ -113,10 +131,14 @@ package struct SecurityQuoteDraft {
         row.feedProperties = properties
       }
     }
-    if usesFeed(QuandlQuoteDraft.feed) { try quandl.apply(to: &row, original: current) }
+    if usesFeed(QuandlQuoteDraft.feed) {
+      validating(.dataset)
+      try quandl.apply(to: &row, original: current)
+    }
     if quoteURLFeeds.contains(feed) {
       let url = optionalQuoteField(feedURL)
       if current?.feed != feed || url != current?.feedUrl {
+        validating(.historicalURL)
         guard let url, let address = URLComponents(string: url), address.scheme == "https",
           address.host != nil, address.user == nil, address.password == nil
         else {
@@ -128,10 +150,12 @@ package struct SecurityQuoteDraft {
     if usesFeed("GENERIC_HTML_TABLE") {
       var properties = row.feedProperties ?? [:]
       if dateColumn != displayedColumn(properties["DATE_COLUMN"]) {
+        validating(.tableColumns)
         properties["DATE_COLUMN"] = try storedColumn(
           dateColumn, label: L10n.text("Date Column"))
       }
       if priceColumn != displayedColumn(properties["PRICE_COLUMN"]) {
+        validating(.tableColumns)
         properties["PRICE_COLUMN"] = try storedColumn(
           priceColumn, label: L10n.text("Quote Column"))
       }
@@ -139,9 +163,10 @@ package struct SecurityQuoteDraft {
       row.feedProperties = properties.isEmpty ? nil : properties
     }
     if feed == "GENERIC-JSON" {
-      try HistoricalJSONQuoteDraft.apply(jsonSettings, to: &row, original: current)
+      try HistoricalJSONQuoteDraft.apply(
+        jsonSettings, to: &row, original: current, validating: validating)
     }
-    try latestQuote.apply(to: &row, original: current)
+    try latestQuote.apply(to: &row, original: current, validating: validating)
     row.skipsQuoteUpdates = skipsQuoteUpdates
   }
 }

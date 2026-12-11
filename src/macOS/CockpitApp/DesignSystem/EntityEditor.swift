@@ -372,6 +372,7 @@ package struct EntityEditor: View {
     }
     if quoteURLFeeds.contains(quoteSource.feed) {
       securityField(L10n.text("HTTPS URL"), $quoteSource.feedURL)
+        .id(SecurityEditorSection.historicalURL)
     }
     if usesFeed("GENERIC_HTML_TABLE") {
       DisclosureGroup(L10n.text("Optional Table Settings"), isExpanded: $showsTableSettings) {
@@ -385,6 +386,7 @@ package struct EntityEditor: View {
       securityField(
         L10n.text("JSON Path to Date"), jsonSetting("GENERIC-JSON-DATE"),
         prompt: Text("$.data[*].date"))
+        .id(SecurityEditorSection.historicalPaths)
       securityField(
         L10n.text("JSON Path to Closing Price"), jsonSetting("GENERIC-JSON-CLOSE"),
         prompt: Text("$.data[*].close"))
@@ -558,41 +560,14 @@ package struct EntityEditor: View {
     reveal = SecurityEditorReveal(section: .attributes)
   }
 
-  private func revealQuoteError(in row: Security, original: Security?) {
-    var section: SecurityEditorSection = .sources
-    var copy = row
-    func invalidColumn(_ column: String) -> Bool {
-      do {
-        _ = try storedColumn(column, label: "")
-        return false
-      } catch { return true }
+  private func revealQuoteError(_ request: SecurityEditorReveal) {
+    switch request.section {
+    case .table: showsTableSettings = true
+    case .historicalJSON: showsHistoricalJSON = true
+    case .latestJSON: showsLatestJSON = true
+    default: break
     }
-    if usesFeed("GENERIC_HTML_TABLE"),
-      invalidColumn(quoteSource.dateColumn) || invalidColumn(quoteSource.priceColumn) {
-      showsTableSettings = true
-      section = .table
-    } else if quoteSource.feed == "GENERIC-JSON",
-      (try? HistoricalJSONQuoteDraft.apply(quoteSource.jsonSettings, to: &copy, original: original)) == nil
-    {
-      if nonemptyJSONSetting(quoteSource.jsonSettings["GENERIC-JSON-DATE"]) != nil,
-        nonemptyJSONSetting(quoteSource.jsonSettings["GENERIC-JSON-CLOSE"]) != nil {
-        showsHistoricalJSON = true
-        section = .historicalJSON
-      }
-    } else if (try? quoteSource.latestQuote.apply(to: &copy, original: original)) == nil {
-      section = .latest
-      var latest = quoteSource.latestQuote
-      // Reveal optional fields only if the required URL and paths are valid.
-      latest.json = latest.json.filter { $0.key == "DATE" || $0.key == "CLOSE" }
-      if latest.feed == "GENERIC-JSON", (try? latest.apply(to: &copy, original: original)) != nil {
-        showsLatestJSON = true
-        section = .latestJSON
-      }
-    } else if quotePairExamples[quoteSource.feed] != nil
-      || ["ECBSDW", "EUROSTATHICP", "AMFIINDIA"].contains(quoteSource.feed) {
-      section = .identity
-    }
-    reveal = SecurityEditorReveal(section: section)
+    reveal = request
   }
 
   private func save() {
@@ -634,12 +609,8 @@ package struct EntityEditor: View {
         row.ticker = optional(ticker)
         row.retired = retired
         validatingIdentity = false
-        do {
-          try quoteSource.apply(to: &row, original: current)
-        } catch {
-          revealQuoteError(in: row, original: current)
-          throw error
-        }
+        try SecurityEditorReveal.apply(
+          quoteSource, to: &row, original: current, onFailure: revealQuoteError)
         do {
           try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
         } catch {

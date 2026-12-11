@@ -1,4 +1,5 @@
 @testable import CockpitApp
+@testable import DesignSystem
 import CoreGraphics
 import CoreText
 import Foundation
@@ -8,6 +9,7 @@ import PortfolioMarketData
 import PortfolioPersistence
 
 @MainActor func checkSecurityDiscoveryProviders() throws {
+  try checkSecurityEditorReveals()
   let newDraft = SecurityQuoteDraft()
   var newSecurity = Security(id: "new-yahoo", name: "New listing", currency: "EUR", ticker: "TEST.DE")
   try newDraft.apply(to: &newSecurity, original: nil)
@@ -201,4 +203,62 @@ import PortfolioPersistence
 struct CheckSecurityDiscoveryProvidersScenario: ViewCheckSuite {
   static let name = "securities.securitydiscoveryproviders"
   static func run() throws { try checkSecurityDiscoveryProviders() }
+}
+
+@MainActor private func checkSecurityEditorReveals() throws {
+  let original = Security(
+    id: "paused", name: "OpenAI", currency: "USD", feed: "MANUAL", latestFeed: "MANUAL")
+  var draft = SecurityQuoteDraft(original)
+  draft.skipsQuoteUpdates = true
+
+  @MainActor func failedSave(_ expected: SecurityEditorSection, currency: String = "USD") throws
+    -> SecurityEditorReveal
+  {
+    var row = original
+    row.currency = currency
+    var request: SecurityEditorReveal?
+    do {
+      try SecurityEditorReveal.apply(draft, to: &row, original: original) { request = $0 }
+    } catch {
+      guard let request else { throw CheckFailure(description: "Missing quote error target") }
+      try require(request.section == expected, "Expected \(expected), got \(request.section)")
+      return request
+    }
+    throw CheckFailure(description: "Invalid quote draft was accepted")
+  }
+
+  for provider in ["MFAPI", "AMFIINDIA"] {
+    for historical in [true, false] {
+      draft.feed = historical ? provider : "MANUAL"
+      draft.latestQuote.feed = historical ? "MANUAL" : provider
+      draft.schemeCode = "12345"
+      _ = try failedSave(.identity)
+      draft.schemeCode = ""
+      _ = try failedSave(provider == "MFAPI" ? .sources : .identity, currency: "INR")
+    }
+  }
+
+  draft.feed = "GENERIC_HTML_TABLE"
+  draft.dateColumn = "0"
+  draft.latestQuote.feed = "GENERIC-JSON"
+  draft.latestQuote.json = ["FACTOR": "0"]
+  let first = try failedSave(.historicalURL)
+  let repeated = try failedSave(.historicalURL)
+  try require(first != repeated, "Repeated Save must request another scroll to the same field")
+  draft.feedURL = "https://example.invalid/history"
+  _ = try failedSave(.table)
+  draft.dateColumn = "1"
+  draft.feed = "GENERIC-JSON"
+  draft.jsonSettings = ["GENERIC-JSON-FACTOR": "0"]
+  _ = try failedSave(.historicalPaths)
+  draft.jsonSettings["GENERIC-JSON-DATE"] = "$.date"
+  draft.jsonSettings["GENERIC-JSON-CLOSE"] = "$.close"
+  _ = try failedSave(.historicalJSON)
+  draft.jsonSettings["GENERIC-JSON-FACTOR"] = "1"
+  _ = try failedSave(.latest)
+  draft.latestQuote.url = "https://example.invalid/latest"
+  _ = try failedSave(.latest)
+  draft.latestQuote.json["DATE"] = "$.date"
+  draft.latestQuote.json["CLOSE"] = "$.close"
+  _ = try failedSave(.latestJSON)
 }

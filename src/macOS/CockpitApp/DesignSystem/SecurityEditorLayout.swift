@@ -1,15 +1,44 @@
 import AppContracts
 import AppPresentation
+import MarketDataState
+import PortfolioCore
 import SwiftUI
 
 enum SecurityEditorSection: Hashable {
-  case identity, sources, table, historicalJSON, latest, latestJSON, details, attributes
+  case identity, sources, historicalURL, table, historicalPaths, historicalJSON
+  case latest, latestJSON, details, attributes
+
+  static func target(for field: SecurityQuoteDraft.Field) -> Self {
+    switch field {
+    case .ticker, .currency, .isin: .identity
+    case .schemeCode, .assetClass, .dataset: .sources
+    case .historicalURL: .historicalURL
+    case .tableColumns: .table
+    case .historicalPaths: .historicalPaths
+    case .historicalOptions: .historicalJSON
+    case .latestURL, .latestPaths: .latest
+    case .latestOptions: .latestJSON
+    }
+  }
 }
 
 struct SecurityEditorReveal: Equatable {
   let section: SecurityEditorSection
   // A second Save should reveal the same invalid field after scrolling away.
   let id = UUID()
+
+  static func apply(
+    _ draft: SecurityQuoteDraft, to row: inout Security, original: Security?,
+    onFailure: (Self) -> Void
+  ) throws {
+    var target = SecurityEditorSection.sources
+    do {
+      try draft.apply(to: &row, original: original) { target = .target(for: $0) }
+    } catch {
+      onFailure(Self(section: target))
+      throw error
+    }
+  }
 }
 
 struct SecurityEditorLayout<Content: View>: View {
