@@ -20,11 +20,12 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 
 ## Typography
 
-Use SwiftUI’s semantic system text styles so each platform chooses the font
-and point size. Use `largeTitle` for prominent page titles and headline
-values, `title` for prominent card values, `headline` for section and inline
-navigation titles, and `body`, `subheadline`, or `caption` for supporting text
-according to its role. Use `monospacedDigit()` for numeric alignment.
+Use [`WorkbenchStyle.pageTitleFont`](../../src/Shared/App/AppCharts/WorkbenchStyle.swift) for every page, including context menus that serve as titles, task headers and scrolling security names. The bold system styles start at 22 pt (`.title` on Mac and `.title2` on iPhone). Preserve system spacing and Dynamic Type across tabs and navigation depths. Allow long labels to wrap. Use `phoneInlineNavigationTitle` for native sheet navigation bars and the `SheetLayout` title style for Mac dialogs.
+
+Use SwiftUI’s semantic system text styles for other roles. Use `largeTitle` for headline
+values, `title` for prominent card values, `headline` for sections, and
+`body`, `subheadline`, or `caption` for supporting text. Use `monospacedDigit()`
+for numeric alignment.
 
 Let iPhone text respond to Dynamic Type. In fixed navigation controls and
 icon tiles, the symbols and compact tab labels can stop at the largest standard
@@ -50,7 +51,7 @@ materials and bordered prominence available as fallbacks.
 | Mac workbench | `RootView` uses WorkbenchSplit beneath the unified window toolbar. Use a single solid background across the detail column and group report controls separately from global search, quote status and privacy. All 15 sections and their detail views use this workbench. `PageTitle`, `ContextPageTitle`, `Panel` and `MetricCard` provide the content styling. |
 | Mac toolbar and sidebar | The window toolbar provides data freshness, search, privacy and the Record Transaction plus across workbench pages and details. Show the valuation date on pages that use it. Reporting scope controls belong to their report pages. Fit the sidebar content and brand inside the split column's viewport. Use an 18-point symbol slot and single-line labels with full-name help, including the fixed footer. |
 | Mac sidebar colors | Use one inset glass surface for the sidebar, with the adaptive panel color as its fallback. Use green `WorkbenchStyle.teal` symbols and primary text. Mark the current destination with semibold text and an 18-percent green rounded rectangle, including Settings in the fixed footer. `SidebarActionRow` shares this appearance across destinations and Settings. `WorkbenchSplit` clips each pane to its own viewport below the toolbar; the status bar sits below the split. Keep customization secondary. This styling is macOS-specific; iPhone retains its existing navigation pattern. Capture the overview, dark sidebar and `sidebar-plans` scenes when visual verification is requested. |
-| iPhone navigation | `PhoneRootView` uses the same glass controls for the header and four-tab bar across primary pages, More destinations and pushed details. Use its safe-area bar for the floating tabs. Long localized page titles can move to their own row at accessibility text sizes. Security titles retain their fixed control positions. |
+| iPhone navigation | `PhoneRootView` uses the same glass controls for the header and four-tab bar across primary pages, More destinations and pushed details. Use its safe-area bar for the floating tabs. Page titles move below the controls at accessibility text sizes or when the title does not fit beside the controls. Security titles retain their fixed control positions. |
 | File chooser, search and help | Use the platform page and panel components for portfolio selection, new portfolios, loading and search. Guided help keeps its contextual placement and uses shared action styling. File pickers, alerts and external sign-in use their system presentations. |
 | Editors and import review | Use `SheetLayout` or the feature editor on Mac and `PhoneCard` and `PhoneAction` on iPhone. `PhoneTaskLayout` gives save and import actions a fixed footer below the scroll view and above the bottom safe area. The task header provides Cancel and replaces the tab bar for booking and import-review routes. |
 

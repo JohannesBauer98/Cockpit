@@ -95,6 +95,7 @@ struct RootView: View {
     sidebarPreferences: SidebarPreferences, startsEditingSidebar: Bool = false,
     startsWithSidebar: Bool = true, startsWithWorkspaceSettings: Bool = false,
     screenshotLedgerDetail: LedgerDetailTarget? = nil, screenshotInspectorSelection: String? = nil,
+    screenshotContextualImport: BookingImportLaunch? = nil,
     screenshotEditor: NativeEditor? = nil,
     screenshotAdditionalSecuritySelection: String? = nil,
     screenshotQuotePeriod: ReportPeriod = .year,
@@ -135,6 +136,7 @@ struct RootView: View {
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
     _ledgerDetail = State(initialValue: screenshotLedgerDetail)
+    _contextualImport = State(initialValue: screenshotContextualImport)
     _editor = State(initialValue: screenshotEditor.map { NativeEditorPresentation($0, model: model) })
     _bookingScope = State(initialValue: screenshotBookingScope)
     self.sidebarPreferences = sidebarPreferences

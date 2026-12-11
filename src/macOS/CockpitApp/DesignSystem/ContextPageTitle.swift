@@ -78,7 +78,7 @@ package struct ContextPageTitle<Choices: View, Options: View, Actions: View>: Vi
       HStack(spacing: 8) {
         Menu(content: choices) {
           HStack(spacing: 6) {
-            Text(title).font(workbenchPageTitleFont)
+            Text(title).font(WorkbenchStyle.pageTitleFont)
               .lineLimit(2).truncationMode(.tail)
             Image(systemName: "chevron.down").font(.caption.weight(.semibold))
               .foregroundStyle(WorkbenchStyle.teal)

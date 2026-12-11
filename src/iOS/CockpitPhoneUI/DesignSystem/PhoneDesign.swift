@@ -440,7 +440,7 @@ struct PhoneSecurityTitle: View {
   var body: some View {
     let distance = scrolls && scenePhase == .active ? titleWidth - availableWidth + 2 * edge : 0
     Text(title)
-      .font(.headline)
+      .font(WorkbenchStyle.pageTitleFont)
       .lineLimit(1)
       .foregroundStyle(scrolls ? Color.clear : Color.primary)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -453,7 +453,7 @@ struct PhoneSecurityTitle: View {
         if !reduceMotion {
           Color.clear
             .overlay(alignment: .leading) {
-              Text(title).font(.headline).lineLimit(1).fixedSize()
+              Text(title).font(WorkbenchStyle.pageTitleFont).lineLimit(1).fixedSize()
                 .foregroundStyle(.primary)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { titleWidth = $0 }
                 .padding(.horizontal, edge)
@@ -676,7 +676,7 @@ struct PhoneSheetHeader: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      Text(title).font(.title2.bold())
+      Text(title).font(WorkbenchStyle.pageTitleFont)
         .accessibilityAddTraits(.isHeader)
       Spacer(minLength: 0)
       Button(action: dismiss) {

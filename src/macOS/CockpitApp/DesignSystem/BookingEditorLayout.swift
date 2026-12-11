@@ -101,7 +101,7 @@ package struct BookingEditorLayout<Content: View>: View {
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 5) {
-          Text(title).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
+          Text(title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
           if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
         }
         Spacer()

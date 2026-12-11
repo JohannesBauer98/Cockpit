@@ -460,7 +460,7 @@ private struct PhoneExportRequest: Identifiable {
                 .phoneControlGlass(in: Circle())
             }
           }
-          headerTitle(font: .title2.bold())
+          headerTitle
         }.padding(.bottom, 2)
       } else {
         navigationHeader
@@ -469,21 +469,10 @@ private struct PhoneExportRequest: Identifiable {
     .padding(.horizontal, 16).padding(.vertical, 4)
   }
 
-  private func headerTitle(font: Font) -> some View {
-    Text(pageTitle).font(font)
+  private var headerTitle: some View {
+    Text(pageTitle).font(WorkbenchStyle.pageTitleFont)
       .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("phone.page.title")
-  }
-
-  private var usesLargeTabTitle: Bool {
-    switch renderedRoute {
-    case .home, .section(.overview):
-      return true
-    case .section(.performance):
-      return path.count == 1
-    default:
-      return false
-    }
   }
 
   private func navigationSymbol(_ name: String, weight: Font.Weight = .medium) -> some View {
@@ -505,26 +494,34 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   @ViewBuilder private var navigationHeader: some View {
-    if typeSize.isAccessibilitySize && !isSecurityDetail {
-      VStack(alignment: .leading, spacing: 4) {
-        HStack {
-          leadingControl
-          Spacer(minLength: 0)
-          navigationActions
-        }
-        navigationTitle
-      }
-    } else {
+    if isSecurityDetail {
       HStack(spacing: 8) {
         leadingControl
-        if isSecurityDetail {
-          PhoneSecurityTitle(title: pageTitle).id(pageTitle)
-        } else {
-          navigationTitle
-          Spacer(minLength: 2)
-        }
+        PhoneSecurityTitle(title: pageTitle).id(pageTitle)
         navigationActions
       }
+    } else if typeSize.isAccessibilitySize {
+      stackedNavigationHeader
+    } else {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) {
+          leadingControl
+          headerTitle.frame(maxWidth: .infinity, alignment: .leading)
+          navigationActions
+        }
+        stackedNavigationHeader
+      }
+    }
+  }
+
+  private var stackedNavigationHeader: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack {
+        leadingControl
+        Spacer(minLength: 0)
+        navigationActions
+      }
+      headerTitle
     }
   }
 
@@ -545,10 +542,6 @@ private struct PhoneExportRequest: Identifiable {
         .background(PhoneTheme.ink, in: RoundedRectangle(cornerRadius: 13))
         .accessibilityHidden(true)
     }
-  }
-
-  private var navigationTitle: some View {
-    headerTitle(font: usesLargeTabTitle ? .largeTitle.bold() : .headline)
   }
 
   @ViewBuilder private var navigationActions: some View {

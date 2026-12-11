@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -16,7 +17,7 @@ struct PhoneOnboarding: View {
       VStack(alignment: .leading, spacing: 14) {
         Label(step.progressLabel, systemImage: step.symbol).font(.caption.weight(.semibold))
           .foregroundStyle(.secondary).accessibilityIdentifier("phone.tour.progress")
-        Text(step.title).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
+        Text(step.title).font(WorkbenchStyle.pageTitleFont).accessibilityAddTraits(.isHeader)
           .accessibilityFocused($headingFocused)
         Text(message).font(.body).foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)

@@ -87,6 +87,13 @@ currency controls are disabled.
 Use `group-panels`, `group-panels-dark` and `group-panels-narrow` on Mac for
 the account group summary and the side-by-side or stacked report panels.
 
+For Mac page titles, compare `groups-empty` with `groups` and `dashboard-empty`
+with `dashboard` to cover fixed headings and context menus. Use `account-import`
+for the import page opened from a ledger. On iPhone, compare `overview`,
+`performance`, `securities` and `groups` with `overview-report-settings`,
+`ledger-report-settings`, `overview-holdings`, `watchlist-all` and
+`security-plan-new` for narrow title rows and longer translations.
+
 Use `dashboard-chart-settings` on both platforms for the chart settings
 inspector. On Mac, `dashboard-chart-settings-narrow` and
 `dashboard-chart-settings-dark` cover reduced width and Dark appearance.

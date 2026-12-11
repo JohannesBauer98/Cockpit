@@ -12,12 +12,10 @@ struct PhoneDocuments: View {
   let locateBackup: (RecentPortfolio) -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(L10n.text("Your portfolios, on this iPhone")).font(.title.weight(.bold))
-      Text(L10n.text("Create a portfolio or bring an exported Cockpit backup from your Mac."))
-        .font(.subheadline).foregroundStyle(.secondary)
-    }
-    .padding(.bottom, 8)
+    PhonePanelHeading(
+      title: L10n.text("Your portfolios, on this iPhone"),
+      subtitle: L10n.text("Create a portfolio or bring an exported Cockpit backup from your Mac.")
+    ).padding(.bottom, 8)
     if !model.session.recentPortfolios.isEmpty {
       PhoneSection(L10n.text("Recent portfolios")) {
         PhoneCard {
