@@ -1422,6 +1422,67 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testWatchlistOnlyPPXMLReplacementThroughFiles() {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openTransfer(app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Export PP XML")).firstMatch, in: app)
+    let folder = saveExportInLocalFiles(app, prefix: "Cockpit-Watchlist")
+    XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "phone.export.saved").firstMatch
+      .waitForExistence(timeout: 12))
+
+    openPortfolioSwitcher(app)
+    tap(app.buttons["New portfolio"], in: app)
+    let name = app.textFields["Portfolio name"]
+    tap(name, in: app)
+    name.typeText("Sandbox")
+    tap(app.buttons["Create portfolio"], in: app)
+
+    func openWatchlists() {
+      tap(app.buttons["phone.tab.more"], in: app)
+      tap(app.buttons["phone.section.watchlists"], in: app)
+    }
+    func review() {
+      openTransfer(app)
+      tap(app.buttons["phone.import.xml"], in: app)
+      pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
+      XCTAssertTrue(app.buttons["phone.xml.apply"].waitForExistence(timeout: 15))
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Review PP XML")
+    }
+    openWatchlists()
+    tap(app.buttons["phone.watchlist.new"], in: app)
+    let field = app.textFields["Name"]
+    tap(field, in: app)
+    field.typeText("Ideas\n")
+    waitForKeyboardToClose(in: app)
+    tap(app.buttons["Save"], in: app)
+    let ideas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ideas")).firstMatch
+    XCTAssertTrue(ideas.waitForExistence(timeout: 10))
+
+    for dismissal in ["phone.xml.cancel", "Back"] {
+      review()
+      tap(app.buttons[dismissal], in: app)
+      XCTAssertTrue(app.buttons["phone.import.xml"].waitForExistence(timeout: 10))
+      openWatchlists()
+      XCTAssertTrue(ideas.waitForExistence(timeout: 10))
+    }
+    review()
+    tap(app.buttons["phone.xml.apply"], in: app)
+    XCTAssertTrue(app.buttons["Overview"].wait(for: \.isSelected, toEqual: true, timeout: 15))
+    openWatchlists()
+    XCTAssertTrue(app.staticTexts["No watchlists"].waitForExistence(timeout: 10))
+    tap(app.buttons["phone.tab.more"], in: app)
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["History"], in: app)
+    tap(app.buttons["Undo Last Change"], in: app)
+    XCTAssertTrue(app.buttons["Redo Change"].wait(for: \.isEnabled, toEqual: true, timeout: 10))
+    openWatchlists()
+    tap(ideas, in: app)
+    XCTAssertTrue(app.staticTexts["No securities assigned yet."].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   func testPPXMLRoundTripThroughFilesAndCancelReplacement() {
     continueAfterFailure = false
     let app = launch()
