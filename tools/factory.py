@@ -28,6 +28,10 @@ REPOSITORY = "JohannesBauer98/Cockpit"
 GIT_URL = f"https://github.com/{REPOSITORY}.git"
 EVIDENCE_BRANCH = "cockpit-review-evidence"
 SHA = re.compile(r"[0-9a-f]{40}")
+MULTICA_MIRROR = re.compile(
+    r"Tracked in \[Cockpit Software Factory · (JOHA-[1-9][0-9]*)\]"
+    r"\(https://multica\.ai/johannes-bauer/issues/\1\)\.(?=\s|$)"
+)
 SCENE = re.compile(r"[a-z][a-z-]{0,69}")
 TO_REFINE = "status:to-refine"
 NEEDS_APPROVAL = "status:needs-approval"
@@ -346,6 +350,23 @@ def review_target(number, head):
     return pr
 
 
+def is_multica_mirror(event):
+    """Only the original author's identity counts, even if the owner triggered the event."""
+    repository = event.get("repository")
+    if not isinstance(repository, dict) or repository.get("full_name") != REPOSITORY:
+        return False
+    owner = repository.get("owner")
+    author = event["issue"].get("user")
+    body = event["issue"].get("body")
+    if not isinstance(owner, dict) or not isinstance(author, dict) or not isinstance(body, str):
+        return False
+    owner_id = owner.get("id")
+    return (type(owner_id) is int and owner_id > 0 and type(author.get("id")) is int
+            and author["id"] == owner_id
+            and author.get("login") == owner.get("login") == REPOSITORY.split("/")[0]
+            and MULTICA_MIRROR.match(body) is not None)
+
+
 def request(event_name, event):
     if event_name == "workflow_dispatch":
         inputs = event["inputs"]
@@ -354,6 +375,8 @@ def request(event_name, event):
     number = str(event["issue"]["number"])
     if event_name == "issues":
         if event.get("action") == "opened":
+            if is_multica_mirror(event):
+                return "skip", number, "", ""
             return "define", number, "", ""
         label = event.get("label", {}).get("name")
         if label == READY:
