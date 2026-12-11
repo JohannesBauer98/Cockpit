@@ -181,7 +181,9 @@ package struct EntityEditor: View {
   }
 
   private var pauseOnlineQuotes: some View {
-    Toggle(isOn: $quoteSource.skipsQuoteUpdates) {
+    let title = L10n.text("Pause online quotes")
+    let explanation = L10n.text("You can still enter quotes manually. Freshness warnings are paused.")
+    return Toggle(isOn: $quoteSource.skipsQuoteUpdates) {
       HStack(spacing: 10) {
         if quoteSource.skipsQuoteUpdates {
           Image(systemName: "pause.fill")
@@ -191,9 +193,9 @@ package struct EntityEditor: View {
             .accessibilityHidden(true)
         }
         VStack(alignment: .leading, spacing: 3) {
-          Text(L10n.text("Pause online quotes")).fontWeight(.medium)
+          Text(title).fontWeight(.medium)
           if quoteSource.skipsQuoteUpdates {
-            Text(L10n.text("You can still enter quotes manually. Freshness warnings are paused."))
+            Text(explanation)
               .font(.subheadline).foregroundStyle(.secondary)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -202,6 +204,7 @@ package struct EntityEditor: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .toggleStyle(.switch)
+    .accessibilityLabel(quoteSource.skipsQuoteUpdates ? title + ". " + explanation : title)
     .accessibilityIdentifier("security.skip-quote-updates")
     .padding(.horizontal, 12).padding(.vertical, 9)
     .background(WorkbenchStyle.teal.opacity(quoteSource.skipsQuoteUpdates ? 0.09 : 0.04),
