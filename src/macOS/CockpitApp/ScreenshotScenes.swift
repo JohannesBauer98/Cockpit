@@ -21,7 +21,10 @@ import SwiftUI
   struct Scene {
     let id: String
     let section: AppSection?
+    var showsSecurityPositions: Bool { id == "security-detail" || id == "security-detail-privacy" }
+
     var size: NSSize {
+      if showsSecurityPositions { return NSSize(width: 1360, height: 1100) }
       if id == "estate-design-holdings" { return NSSize(width: 1400, height: 915) }
       if id == "estate-design-holdings-narrow" { return NSSize(width: 1010, height: 1120) }
       if id.hasPrefix("estate-design-journal") { return NSSize(width: 1400, height: 900) }
@@ -202,6 +205,7 @@ import SwiftUI
     scenes.append(contentsOf: ["currency-converter", "currency-converter-dark",
       "currency-converter-narrow", "currency-converter-privacy"].map { Scene(id: $0, section: .currencies) })
     scenes.append(contentsOf: [Scene(id: "security-detail", section: .securities),
+       Scene(id: "security-detail-privacy", section: .securities),
        Scene(id: "security-discovery", section: .securities),
        Scene(id: "security-new", section: .securities),
        Scene(id: "security-edit", section: .securities),
@@ -484,6 +488,19 @@ import SwiftUI
             id: "screenshot-portfolio-return"),
           ChartProfileDraft.create(.assets, name: L10n.text("Portfolio review"),
             id: "screenshot-portfolio-assets")]
+      }
+      if scene.showsSecurityPositions, let security = document.securities.first {
+        // Ten shares at €100 in each portfolio, with gains of +€100 and −€50.
+        document.securities[0].prices.append(Price(date: "2025-12-31", value: "100"))
+        document.portfolios = [
+          Portfolio(id: "a", name: "Portfolio A", referenceAccountId: document.accounts.first?.id),
+          Portfolio(id: "b", name: "Portfolio B", referenceAccountId: document.accounts.first?.id),
+        ]
+        document.transactions = document.portfolios.map { portfolio in
+          Transaction(id: "delivery-\(portfolio.id)", ownerType: "portfolio", ownerId: portfolio.id,
+            type: "DELIVERY_INBOUND", date: "2025-01-02", amount: portfolio.id == "a" ? "900" : "1050",
+            currency: "EUR", shares: "10", securityId: security.id)
+        }
       }
       if scene.id.hasPrefix("security-selection"), !document.securities.isEmpty {
         document.securities[0].feed = "YAHOO"
@@ -792,7 +809,8 @@ import SwiftUI
         model.marketDataCoordinator.quoteNotices = issues.warnings
       }
       let editsSecurity = scene.id.hasPrefix("security-edit")
-      let opensSecurity = editsSecurity || ["security-detail", "security-detail-loading", "readme-security"].contains(scene.id)
+      let opensSecurity = editsSecurity || scene.showsSecurityPositions
+        || ["security-detail-loading", "readme-security"].contains(scene.id)
         || scene.id.hasPrefix("security-chart-")
       let focusedSecurity = opensSecurity ? document.securities.min { $0.id < $1.id } : nil
       let hidesValues = scene.id.hasSuffix("-privacy")

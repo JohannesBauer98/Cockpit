@@ -6,6 +6,7 @@ import SwiftUI
 package struct SecurityPositionsPanel: View {
   @ObservedObject package var model: FeatureModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @Environment(\.previewsReportLoading) private var previewsReportLoading
   package let security: Security
   @State private var completed: Key?
@@ -19,7 +20,7 @@ package struct SecurityPositionsPanel: View {
     let costMethod: String
   }
 
-  private struct Position: Identifiable {
+  struct Position: Identifiable {
     var id: String { holding.portfolioId ?? "" }
     let holding: Holding
     let name: String
@@ -79,7 +80,7 @@ package struct SecurityPositionsPanel: View {
     Group {
       if positions.showsHistoricalCost {
         SortableTable(rows) { sort in
-          positionColumns(sort)
+          Self.positionColumns(sort, hidesFinancialValues: hidesFinancialValues)
           TableColumn(
             L10n.text("Cost basis in %@ (historical)", positions.reportCurrency),
             sortUsing: sort.decimal(
@@ -93,16 +94,18 @@ package struct SecurityPositionsPanel: View {
           }.width(min: 150, ideal: 180)
         }
       } else {
-        SortableTable(rows) { sort in positionColumns(sort) }
+        SortableTable(rows) { sort in
+          Self.positionColumns(sort, hidesFinancialValues: hidesFinancialValues)
+        }
       }
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
       .frame(height: tableHeight(rows.count, maxHeight: 240))
   }
 
   @TableColumnBuilder<Position, TableColumnSort<Position>>
-  private func positionColumns(_ sort: TableSortCatalog<Position>) -> some TableColumnContent<
-    Position, TableColumnSort<Position>
-  > {
+  static func positionColumns(_ sort: TableSortCatalog<Position>, hidesFinancialValues: Bool)
+    -> some TableColumnContent<Position, TableColumnSort<Position>>
+  {
     TableColumn(L10n.text("Portfolio"), sortUsing: sort.text("portfolio", { $0.name })) {
       Text($0.name).lineLimit(1)
     }.width(min: 125)
@@ -120,12 +123,11 @@ package struct SecurityPositionsPanel: View {
       FinancialValue(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency))
         .monospacedDigit()
     }.width(min: 82, ideal: 110)
-    TableColumn(
-      L10n.text("Capital Gain"),
-      sortUsing: sort.decimal("gain", financial: false, { $0.holding.gain })
-    ) {
-      Text(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
-        .foregroundStyle(WorkbenchFormat.percentColor($0.holding.gainPercent))
+    TableColumn(L10n.text("Capital Gain"), sortUsing: sort.decimal("gain", { $0.holding.gain })) {
+      FinancialValue(WorkbenchFormat.money($0.holding.gain, $0.holding.currency))
+        .monospacedDigit()
+        .foregroundStyle(
+          hidesFinancialValues ? .primary : WorkbenchFormat.percentColor($0.holding.gainPercent))
     }.width(min: 88, ideal: 120)
   }
 
