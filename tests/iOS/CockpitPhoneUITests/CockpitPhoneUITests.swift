@@ -38,6 +38,56 @@ final class CockpitPhoneUITests: XCTestCase {
   }
 
   @MainActor
+  func testPageTitleTypographyAcrossAllSections() {
+    continueAfterFailure = false
+    let app = launch(openExample: true)
+    let title = app.staticTexts["phone.page.title"]
+    XCTAssertTrue(app.buttons["phone.tab.more"].waitForExistence(timeout: 15))
+    let lineHeight = UIFont.preferredFont(forTextStyle: .title2).lineHeight
+
+    func checkTitle(_ expected: String) {
+      XCTAssertTrue(title.wait(for: \.label, toEqual: expected, timeout: 10), expected)
+      let frame = title.frame
+      XCTAssertEqual(frame.height, lineHeight, accuracy: 1.5, expected)
+      XCTAssertGreaterThanOrEqual(frame.minX, app.frame.minX)
+      let search = app.buttons["Search"].firstMatch.frame
+      XCTAssertTrue(frame.maxX <= search.minX || frame.minY >= search.maxY, expected)
+    }
+
+    checkTitle("Overview")
+    tap(app.buttons["phone.tab.performance"], in: app)
+    checkTitle("Performance")
+    tap(app.buttons["phone.tab.securities"], in: app)
+    checkTitle("Securities")
+    tap(app.buttons["phone.tab.more"], in: app)
+    checkTitle("More")
+    for (id, name) in [
+      ("transactions", "Transactions"), ("accounts", "Accounts"), ("groups", "Account Groups"),
+      ("watchlists", "Watchlists"), ("plans", "Investment Plans"), ("dashboards", "Dashboards"),
+      ("allocation", "Allocation"), ("payments", "Payments"), ("trades", "Trades"),
+      ("currencies", "Currencies"), ("transfer", "Import & Export"), ("settings", "Settings"),
+    ] {
+      tap(app.buttons["phone.section." + id], in: app)
+      checkTitle(name)
+      tap(app.buttons["Back"], in: app)
+    }
+  }
+
+  @MainActor
+  func testPageTitleScalesBelowActionsAtAccessibilitySize() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["--phone-scene", "groups", "-interfaceLanguage", "de",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+    app.launch()
+    let title = app.staticTexts["phone.page.title"]
+    XCTAssertTrue(title.waitForExistence(timeout: 15))
+    XCTAssertGreaterThan(title.frame.height, UIFont.preferredFont(forTextStyle: .title2).lineHeight)
+    XCTAssertGreaterThanOrEqual(title.frame.minY, app.buttons["phone.privacy"].frame.maxY)
+    XCTAssertTrue(app.frame.contains(title.frame))
+  }
+
+  @MainActor
   func testJournalExportsSelectionAndDeletesSelectedRows() {
     continueAfterFailure = false
     let app = launch()

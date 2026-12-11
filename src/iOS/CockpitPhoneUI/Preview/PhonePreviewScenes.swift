@@ -10,6 +10,7 @@ import PortfolioIO
 /// The gallery and simulator use the same screens and public synthetic data.
 @MainActor enum PhonePreviewScenes {
   static let extraScenes = [
+    "overview-report-settings", "ledger-report-settings", "overview-holdings", "watchlist-all", "security-plan-new",
     "launch", "documents", "create", "menu", "menu-dark", "search", "onboarding", "report-settings", "report-settings-dark", "history", "api-keys", "pp-account",
     "settings-language", "settings-privacy", "settings-portfolio-saving", "market-data", "quote-refresh", "index-currency-repair", "payments-chart-controls", "allocation-scope",
     "transactions-date-filter", "transactions-dark", "dashboard-chart-settings", "currency-converter",
@@ -69,6 +70,11 @@ import PortfolioIO
       case "menu", "menu-dark": route = .menu
       case "search": route = .search
       case "onboarding": route = .onboarding
+      case "overview-report-settings": route = .overviewReportSettings
+      case "ledger-report-settings": route = .ledgerReportSettings
+      case "overview-holdings": route = .overviewHoldings
+      case "watchlist-all": route = .watchlistAll
+      case "security-plan-new": route = .newSecurityPlan(security.id)
       case "report-settings":
         model.period = .yearToDate
         route = .settingsReportSettings

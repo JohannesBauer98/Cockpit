@@ -5,8 +5,6 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-let workbenchPageTitleFont = Font.largeTitle.weight(.semibold)
-
 struct PageHeadingLayout<Heading: View, Actions: View>: View {
   @ViewBuilder let heading: () -> Heading
   @ViewBuilder let actions: () -> Actions
@@ -40,7 +38,7 @@ package struct PageTitle<TitleAccessory: View, Actions: View>: View {
   package var heading: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 10) {
-        Text(title).font(workbenchPageTitleFont)
+        Text(title).font(WorkbenchStyle.pageTitleFont)
           .accessibilityAddTraits(.isHeader)
         titleAccessory()
       }

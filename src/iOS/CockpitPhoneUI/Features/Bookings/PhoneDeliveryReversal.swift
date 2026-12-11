@@ -1,3 +1,4 @@
+import AppCharts
 import AppContracts
 import AppPresentation
 import PortfolioCore
@@ -23,7 +24,7 @@ struct PhoneDeliveryReversalReview: View {
     let currency = preview.before.currency
     ScrollView {
       VStack(alignment: .leading, spacing: 14) {
-        Text(L10n.text("Reverse Delivery")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+        Text(L10n.text("Reverse Delivery")).font(WorkbenchStyle.pageTitleFont).accessibilityAddTraits(.isHeader)
         Text("\(bookingLabel(preview.before.type)) → \(bookingLabel(preview.after.type))").font(.headline)
         Text(L10n.text("The existing transaction changes direction. Shares, gross amount, fees and taxes stay the same."))
           .font(.subheadline).foregroundStyle(.secondary)

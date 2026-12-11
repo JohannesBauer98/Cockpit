@@ -42,7 +42,7 @@ package struct WalkthroughView: View {
       }
       VStack(alignment: .leading, spacing: 9) {
         Text(state.step.title)
-          .font((welcome ? Font.largeTitle : .title).weight(.semibold))
+          .font(WorkbenchStyle.pageTitleFont)
           .accessibilityAddTraits(.isHeader).accessibilityFocused($headingFocused)
         Text(state.step == .file && hasOpenDocument
           ? L10n.text("This is your current portfolio. Use the File menu to open another file or make a backup.")

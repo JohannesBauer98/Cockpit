@@ -186,6 +186,9 @@ import SwiftUI
       .map { Scene(id: $0, section: .accounts) })
     scenes.append(contentsOf: ["account-balance-chart-loading", "accounts-loading", "portfolio-detail-loading"]
       .map { Scene(id: $0, section: .accounts) })
+    scenes.append(Scene(id: "dashboard-empty", section: .dashboards))
+    scenes.append(Scene(id: "account-import", section: .transfer))
+    scenes.append(Scene(id: "groups-empty", section: .groups))
     scenes.append(Scene(id: "group-report-loading", section: .groups))
     scenes.append(contentsOf: ["group-panels", "group-panels-narrow", "group-panels-dark"]
       .map { Scene(id: $0, section: .groups) })
@@ -523,7 +526,9 @@ import SwiftUI
             ]),
           ]), at: 0)
       }
-      if document.dashboards.isEmpty {
+      if scene.id == "dashboard-empty" {
+        document.dashboards = []
+      } else if document.dashboards.isEmpty {
         document.dashboards = [Dashboard(id: "screenshot-dashboard", name: "Cockpit Example", columns: [
           DashboardColumn(widgets: [DashboardWidget(type: "TOTAL_SUM"), DashboardWidget(type: "TTWROR")]),
           DashboardColumn(widgets: [DashboardWidget(type: "INVESTED_CAPITAL"), DashboardWidget(type: "DELTA")]),
@@ -574,7 +579,9 @@ import SwiftUI
           document.taxonomies[0].root.children[1].assignments.removeAll()
         }
       }
-      if scene.section == .groups, document.portfolioGroups?.isEmpty != false {
+      if scene.id == "groups-empty" {
+        document.portfolioGroups = []
+      } else if scene.section == .groups, document.portfolioGroups?.isEmpty != false {
         document.portfolioGroups = [PortfolioGroup(
           id: "screenshot-group", name: "Cockpit Example",
           portfolioIds: document.portfolios.map(\.id).sorted(),
@@ -814,6 +821,9 @@ import SwiftUI
         } else if scene.id.hasPrefix("portfolio-") || scene.id == "readme-accounts" {
           document.portfolios.first.map { .portfolio($0.id) }
         } else { nil }
+      let contextualImport = scene.id == "account-import" ? document.accounts.first.map {
+        BookingImportLaunch(project: model.documentIdentity, target: .account($0.id), format: .csv)
+      } : nil
       let ledgerEditor: NativeEditor? = switch scene.id {
       case "ledger-account-edit": document.accounts.first.map { .account($0) }
       case "ledger-booking-new": .transaction(nil, context: BookingContext(owner: ledgerDetail))
@@ -872,7 +882,7 @@ import SwiftUI
           : journalSelection ?? (scene.id == "readme-journal"
             ? document.transactions.max { $0.date < $1.date }?.id
             : scene.id.hasPrefix("plan-inline") ? document.plans.first?.id : nil),
-        screenshotEditor: ledgerEditor,
+        screenshotContextualImport: contextualImport, screenshotEditor: ledgerEditor,
         screenshotAdditionalSecuritySelection: scene.id == "security-selection-multiple"
           ? "screenshot-selection-bonds" : nil,
         screenshotQuotePeriod: scene.id.hasPrefix("security-chart-custom") ? .custom

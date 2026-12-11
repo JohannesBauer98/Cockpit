@@ -235,7 +235,7 @@ struct PhoneDashboardEditor: View {
         }
       }
       .onAppear { showsWidgetPreview = false }
-      .navigationTitle(widgetTitle(widget))
+      .phoneInlineNavigationTitle(widgetTitle(widget))
       .toolbar { Button(L10n.text("Done")) { presented = nil } }
       .confirmationDialog(L10n.text("Remove Widget"), isPresented: $deletingWidget, titleVisibility: .visible) {
         Button(L10n.text("Remove Widget"), role: .destructive) {
@@ -354,7 +354,7 @@ private struct PhoneDashboardLibrary: View {
         }
       }
       .searchable(text: $query, prompt: L10n.text("Search"))
-      .navigationTitle(L10n.text("Add widget"))
+      .phoneInlineNavigationTitle(L10n.text("Add widget"))
       .toolbar { Button(L10n.text("Cancel")) { dismiss() } }
     }
   }

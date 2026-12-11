@@ -7,6 +7,13 @@ import UIKit
 #endif
 
 package enum WorkbenchStyle {
+  // Both native styles start at 22 pt. Let the system handle scaling and spacing.
+  #if os(macOS)
+  package static let pageTitleFont = Font.title.bold()
+  #else
+  package static let pageTitleFont = Font.title2.bold()
+  #endif
+
   #if os(macOS)
   package static let accent = Color(
     nsColor: NSColor(srgbRed: 0.12, green: 0.40, blue: 0.37, alpha: 1))
