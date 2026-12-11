@@ -298,6 +298,14 @@ second account navigator. Watchlist navigation reserves 250 points for names
 and counts in wide windows. Below 810 points of panel width, put the list
 picker in the member table header. Use the same selection across window sizes.
 The `watchlist-narrow` and `watchlist-narrow-dark` scenes cover this layout.
+
+In the watchlist editor on both platforms, count visible selections before
+applying search. Report hidden assignments separately and retain them on save.
+Show existing members first and keep rows in place while editing. For Mac
+sheets with a scrolling list, use `SheetLayout` with `usesForm: false` so
+the list owns scrolling and the search field stays above it. The
+`watchlist-edit` scene covers the editor on both platforms.
+
 Classification charts retain their original arrangement above the
 full-width actual/target comparison.
 

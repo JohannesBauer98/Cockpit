@@ -2320,6 +2320,8 @@
 "Asset type" = "Anlagentyp";
 
 /* Watchlist browsing */
+"%@ selected · %@ hidden" = "%@ ausgewählt · %@ ausgeblendet";
+"Hidden entries stay on the watchlist." = "Ausgeblendete Einträge bleiben auf der Watchlist.";
 "All Watchlists" = "Alle Watchlists";
 "List order" = "Listenreihenfolge";
 "Sort by" = "Sortieren nach";

@@ -285,27 +285,43 @@ package struct WatchlistSheet: View {
   }
 
   package var body: some View {
+    let choices = WatchlistChoices(
+      in: model.document, original: row, members: members, visibility: visibility, query: search)
     SheetLayout(
       title: row == nil ? L10n.text("Add watchlist") : L10n.text("Edit watchlist"),
-      subtitle: nil,
-      error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: save
+      error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: save,
+      submitting: saving, usesForm: false
     ) {
-      TextField("Name", text: $name)
-      Section(L10n.text("%@ selected", String(members.count))) {
-        SearchField(placeholder: L10n.text("Search for a security"), value: $search)
-        ForEach(
-          watchlistCandidates(in: model.document, visibility: visibility, query: search)
-        ) { item in
-          Toggle(
-            assetStatusLabel(item.name, retired: item.retired),
-            isOn: Binding(
-              get: { members.contains(item.id) },
-              set: { selected in
-                if selected { members.insert(item.id) } else { members.remove(item.id) }
-              })
-          ).toggleStyle(.checkbox)
+      LabeledContent(L10n.text("Name")) {
+        TextField(L10n.text("Name"), text: $name).labelsHidden().textFieldStyle(.roundedBorder)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        Text(choices.title).font(.headline).accessibilityAddTraits(.isHeader)
+        if choices.hiddenCount > 0 {
+          Text(L10n.text("Hidden entries stay on the watchlist."))
+            .font(.subheadline).foregroundStyle(.secondary)
         }
       }
+      SearchField(placeholder: L10n.text("Search for a security"), value: $search, maxWidth: .infinity)
+      List(choices.rows) { item in
+        Toggle(
+          assetStatusLabel(item.name, retired: item.retired),
+          isOn: Binding(
+            get: { members.contains(item.id) },
+            set: { selected in
+              if selected { members.insert(item.id) } else { members.remove(item.id) }
+            })
+        ).toggleStyle(.checkbox).padding(.vertical, 4)
+      }
+      .listStyle(.inset)
+      .frame(minHeight: 140, idealHeight: 260, maxHeight: 260)
+      .overlay {
+        if let emptyTitle = choices.emptyTitle {
+          Text(emptyTitle).foregroundStyle(.secondary)
+        }
+      }
+      .clipShape(RoundedRectangle(cornerRadius: 8))
+      .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WorkbenchStyle.panelBorder).allowsHitTesting(false))
       if row != nil {
         Button(L10n.text("Delete watchlist …"), role: .destructive) { deleting = true }
       }

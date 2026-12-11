@@ -547,14 +547,21 @@ struct PhoneEntityEditor: View {
   }
 
   private var watchlistChoices: some View {
-    PhoneSection(L10n.text("%@ selected", String(selectedSecurities.count))) {
-      PhoneField(label: L10n.text("Search for a security"), value: $watchlistSearch)
-      let candidates = watchlistCandidates(in: model.document, visibility: visibility, query: watchlistSearch)
-      if candidates.isEmpty {
-        PhoneEmpty(title: L10n.text("No matching securities"), symbol: "magnifyingglass")
+    let choices = WatchlistChoices(
+      in: model.document, original: model.document.watchlists.first { $0.id == id },
+      members: selectedSecurities, visibility: visibility, query: watchlistSearch)
+    let prompt = L10n.text("Search for a security")
+    return PhoneSection(choices.title) {
+      if choices.hiddenCount > 0 {
+        Text(L10n.text("Hidden entries stay on the watchlist."))
+          .font(.caption).foregroundStyle(.secondary)
+      }
+      PhoneSearchField(title: prompt, prompt: prompt, text: $watchlistSearch)
+      if let emptyTitle = choices.emptyTitle {
+        PhoneEmpty(title: emptyTitle, symbol: "magnifyingglass")
       } else {
         PhoneCard {
-          ForEach(candidates) { row in
+          ForEach(choices.rows) { row in
             Toggle(assetStatusLabel(row.name, retired: row.retired), isOn: Binding(
               get: { selectedSecurities.contains(row.id) },
               set: { if $0 { selectedSecurities.insert(row.id) } else { selectedSecurities.remove(row.id) } }

@@ -870,6 +870,12 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(search, in: app)
     search.typeText("Beispielaktie\n")
     tap(app.switches["Synthetische Beispielaktie"], in: app)
+    XCTAssertTrue(app.staticTexts["1 selected"].waitForExistence(timeout: 5))
+    tap(app.buttons["Clear search"], in: app)
+    tap(search, in: app)
+    search.typeText("No match\n")
+    XCTAssertTrue(app.staticTexts["No matching securities"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["1 selected"].exists)
     tap(app.buttons["Save"], in: app)
     let list = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Research list")).firstMatch
     tap(app.buttons["phone.watchlist.all"], in: app)

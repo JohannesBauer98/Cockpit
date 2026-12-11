@@ -198,7 +198,13 @@ import PortfolioIO
       case "account-edit": route = .editEntity(.account, account.id)
       case "portfolio-edit": route = .editEntity(.portfolio, portfolio.id)
       case "group-edit": route = .editEntity(.group, group.id)
-      case "watchlist-edit": route = .editEntity(.watchlist, watchlist.id)
+      case "watchlist-edit":
+        _ = model.session.updateDocument("Prepare watchlist editor") { document in
+          let archived = Security(id: "archived-fund", name: "Archived Fund", currency: "EUR", retired: true)
+          document.securities += [Security(id: "fund", name: "Example Fund", currency: "EUR"), archived]
+          document.watchlists[0].securityIds.append(archived.id)
+        }
+        route = .editEntity(.watchlist, watchlist.id)
       case "plan-edit": route = .editEntity(.plan, plan.id)
       case "pdf-destinations": route = .importSetup
       case "csv-destinations": route = .importSetup; kind = .csv

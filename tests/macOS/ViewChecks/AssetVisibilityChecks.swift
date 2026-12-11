@@ -50,6 +50,36 @@ func checkAssetVisibility() throws {
     "All watchlists use the first occurrence of each listed member and preserve individual list order")
 
   watchlistDocument.watchlists = watchlists
+  let first = watchlists[0]
+  let selection = Set(first.securityIds)
+  let choices = WatchlistChoices(in: watchlistDocument, original: first, members: selection,
+    visibility: .active, query: "")
+  try require(choices.selectedCount == activeMembership.byList[first.id]?.count
+    && choices.hiddenCount == 2 && choices.rows.map(\.id) == [active.id, unlisted.id],
+    "The editor counts visible members once and groups inactive and unresolved assignments as hidden")
+  let filtered = WatchlistChoices(in: watchlistDocument, original: first, members: selection,
+    visibility: .active, query: " unlisted ")
+  try require(filtered.rows.map(\.id) == [unlisted.id] && filtered.selectedCount == 1
+    && filtered.hiddenCount == 2 && filtered.emptyTitle == nil,
+    "Searching for an unselected security does not change either membership count")
+  let noMatches = WatchlistChoices(in: watchlistDocument, original: first, members: selection,
+    visibility: .all, query: "no match")
+  try require(noMatches.rows.isEmpty && noMatches.emptyTitle != nil
+    && noMatches.selectedCount == allMembership.byList[first.id]?.count && noMatches.hiddenCount == 1,
+    "Showing inactive securities counts them even with no matches and excludes missing references")
+  let changed = selection.subtracting([active.id]).union([unlisted.id])
+  let edited = WatchlistChoices(in: watchlistDocument, original: first, members: changed,
+    visibility: .active, query: "")
+  try require(edited.rows.map(\.id) == choices.rows.map(\.id) && edited.selectedCount == 1,
+    "Toggling securities leaves rows in place")
+  try saveWatchlist(original: first, name: first.name, members: changed, in: &watchlistDocument)
+  try require(watchlistDocument.watchlists[0].securityIds == [inactive.id, "missing", unlisted.id],
+    "Saving the visible selection retains hidden and unresolved members in order")
+  let reopened = WatchlistChoices(in: watchlistDocument, original: watchlistDocument.watchlists[0],
+    members: changed, visibility: .active, query: "")
+  try require(reopened.rows.map(\.id) == [unlisted.id, active.id],
+    "Reopening a watchlist places existing members first")
+
   let original = watchlists[1]
   try saveWatchlist(original: original, name: "Renamed", members: [active.id, inactive.id, unlisted.id],
     in: &watchlistDocument)
