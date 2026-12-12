@@ -787,12 +787,25 @@ final class CockpitPhoneUITests: XCTestCase {
     let folder = prefix + "-" + UUID().uuidString.prefix(8)
     let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
       ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
-    XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(overflow.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
     overflow.tap()
-    app.buttons["New Folder"].firstMatch.tap()
-    let field = app.textViews["DOC.inlineRenameField"].firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
-    field.typeText(folder + "\n")
+    let newFolder = app.buttons["New Folder"].firstMatch
+    XCTAssertTrue(newFolder.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
+    newFolder.tap()
+    // Files can present a naming alert or edit the new cell inline. Never type
+    // into the export filename field while waiting for the folder editor.
+    let alert = app.alerts["New Folder"]
+    let inline = app.descendants(matching: .any).matching(identifier: "DOC.inlineRenameField").firstMatch
+    let editor = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      inline.exists || alert.textFields.firstMatch.exists
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [editor], timeout: 20), .completed, app.debugDescription)
+    if alert.exists {
+      alert.textFields.firstMatch.typeText(folder)
+      alert.buttons["Create"].tap()
+    } else {
+      inline.typeText(folder + "\n")
+    }
     let currentFolder = app.navigationBars.descendants(matching: .any)
       .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
     if !currentFolder.waitForExistence(timeout: 5) {
@@ -1475,19 +1488,20 @@ final class CockpitPhoneUITests: XCTestCase {
     assertDismissedWithoutReplacement()
 
     review()
-    // Back belongs to the fixed review header. Scrolling the content cannot reveal it.
-    let candidates = app.buttons.matching(NSPredicate(format: "label == %@", "Back"))
-    let privacy = app.buttons["phone.privacy"]
-    func headerBack() -> XCUIElement? {
-      guard privacy.exists && privacy.isHittable else { return nil }
-      let header = privacy.frame
-      return candidates.allElementsBoundByIndex.first {
-        $0.isHittable && $0.frame.midX < header.minX && (header.minY...header.maxY).contains($0.frame.midY)
-      }
-    }
-    let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in headerBack() != nil }, object: nil)
-    XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed, app.debugDescription)
-    try XCTUnwrap(headerBack()).tap()
+    // After Files closes, XCTest can report the visible glass button as
+    // non-hittable. Send a real touch to its center in the app's coordinates.
+    let back = app.buttons.matching(NSPredicate(format: "label == %@", "Back"))
+    XCTAssertTrue(back.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    let bounds = app.frame
+    let title = app.staticTexts["phone.page.title"].frame
+    let button = try XCTUnwrap(back.allElementsBoundByIndex.first {
+      let frame = $0.frame
+      return $0.isEnabled && !frame.isEmpty && bounds.contains(frame)
+        && frame.midX < bounds.midX && frame.minY <= title.maxY
+    }, app.debugDescription)
+    let frame = button.frame
+    let center = CGVector(dx: frame.midX - bounds.minX, dy: frame.midY - bounds.minY)
+    app.coordinate(withNormalizedOffset: .zero).withOffset(center).tap()
     assertDismissedWithoutReplacement()
 
     review()
