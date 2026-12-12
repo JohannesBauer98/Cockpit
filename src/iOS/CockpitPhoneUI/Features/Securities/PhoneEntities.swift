@@ -387,6 +387,7 @@ struct PhoneEntityEditor: View {
   @State private var deleting = false
   @State private var saving = false
   @State private var selectedSecurities: Set<String> = []
+  @State private var originalWatchlist: Watchlist?
   @State private var watchlistSearch = ""
 
   let onDelete: () -> Void
@@ -547,14 +548,21 @@ struct PhoneEntityEditor: View {
   }
 
   private var watchlistChoices: some View {
-    PhoneSection(L10n.text("%@ selected", String(selectedSecurities.count))) {
-      PhoneField(label: L10n.text("Search for a security"), value: $watchlistSearch)
-      let candidates = watchlistCandidates(in: model.document, visibility: visibility, query: watchlistSearch)
-      if candidates.isEmpty {
-        PhoneEmpty(title: L10n.text("No matching securities"), symbol: "magnifyingglass")
+    let choices = WatchlistChoices(
+      in: model.document, original: originalWatchlist,
+      members: selectedSecurities, visibility: visibility, query: watchlistSearch)
+    let prompt = L10n.text("Search for a security")
+    return PhoneSection(choices.title) {
+      if let note = choices.retentionNote {
+        Text(note)
+          .font(.caption).foregroundStyle(.secondary)
+      }
+      PhoneSearchField(title: prompt, prompt: prompt, text: $watchlistSearch)
+      if let emptyTitle = choices.emptyTitle {
+        PhoneEmpty(title: emptyTitle, symbol: "magnifyingglass")
       } else {
         PhoneCard {
-          ForEach(candidates) { row in
+          ForEach(choices.rows) { row in
             Toggle(assetStatusLabel(row.name, retired: row.retired), isOn: Binding(
               get: { selectedSecurities.contains(row.id) },
               set: { if $0 { selectedSecurities.insert(row.id) } else { selectedSecurities.remove(row.id) } }
@@ -605,7 +613,8 @@ struct PhoneEntityEditor: View {
         groupWeights = GroupWeightDraft(row)
       }
     case .watchlist:
-      selectedSecurities = Set(document.watchlists.first { $0.id == id }?.securityIds ?? [])
+      originalWatchlist = document.watchlists.first { $0.id == id }
+      selectedSecurities = Set(originalWatchlist?.securityIds ?? [])
     case .plan: break
     }
   }
@@ -667,8 +676,7 @@ struct PhoneEntityEditor: View {
           try savePortfolioGroup(in: &document, original: original, id: id, name: name,
             accounts: selectedAccounts, portfolios: selectedPortfolios, weights: groupWeights)
         case .watchlist:
-          let original = document.watchlists.first { $0.id == self.id }
-          try saveWatchlist(original: original, name: name, members: selectedSecurities, in: &document)
+          try saveWatchlist(original: originalWatchlist, name: name, members: selectedSecurities, in: &document)
         case .plan: break
         }
       }

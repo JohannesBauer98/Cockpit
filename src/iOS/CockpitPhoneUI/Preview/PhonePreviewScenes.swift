@@ -198,7 +198,20 @@ import PortfolioIO
       case "account-edit": route = .editEntity(.account, account.id)
       case "portfolio-edit": route = .editEntity(.portfolio, portfolio.id)
       case "group-edit": route = .editEntity(.group, group.id)
-      case "watchlist-edit": route = .editEntity(.watchlist, watchlist.id)
+      case "watchlist-edit":
+        guard model.session.updateDocument("Prepare watchlist editor", statusMessage: nil, { document in
+          // The public sample supplies the first of 40 unassigned securities.
+          document.securities.append(Security(id: "gamma", name: "Gamma", currency: "EUR"))
+          document.securities += (1...38).map { Security(id: "fund-\($0)", name: "Fund \($0)", currency: "EUR") }
+          let active = ["Alpha", "Beta"].map { Security(id: $0.lowercased(), name: $0, currency: "EUR") }
+          let archived = (1...10).map {
+            Security(id: "archived-\($0)", name: "Archived Fund \($0)", currency: "EUR", retired: true)
+          }
+          let members = active + archived
+          document.securities += members
+          document.watchlists = [Watchlist(id: watchlist.id, name: "Aktien", securityIds: members.map(\.id))]
+        }) else { throw ViewInputError(model.error ?? "Could not prepare the watchlist.") }
+        route = .editEntity(.watchlist, watchlist.id)
       case "plan-edit": route = .editEntity(.plan, plan.id)
       case "pdf-destinations": route = .importSetup
       case "csv-destinations": route = .importSetup; kind = .csv

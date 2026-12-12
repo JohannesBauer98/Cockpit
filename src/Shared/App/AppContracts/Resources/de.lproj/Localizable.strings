@@ -2320,6 +2320,8 @@
 "Asset type" = "Anlagentyp";
 
 /* Watchlist browsing */
+"%@ selected · %@ hidden" = "%@ ausgewählt · %@ ausgeblendet";
+"Hidden securities stay on the watchlist when you save." = "Ausgeblendete Wertpapiere bleiben beim Speichern auf der Watchlist.";
 "All Watchlists" = "Alle Watchlists";
 "List order" = "Listenreihenfolge";
 "Sort by" = "Sortieren nach";

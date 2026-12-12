@@ -7,6 +7,7 @@ import FeatureAccounts
 import FeatureAllocation
 import FeatureAnalysis
 import FeatureImports
+import FeaturePlanning
 import FeatureRealEstate
 import FeatureWalkthrough
 import PortfolioIO
@@ -275,6 +276,7 @@ import SwiftUI
        Scene(id: "readme-journal", section: .transactions),
        Scene(id: "readme-pdf-import", section: .transfer)])
     scenes.append(contentsOf: [Scene(id: "watchlist-long-names", section: .watchlists),
+       Scene(id: "watchlist-edit", section: .watchlists),
        Scene(id: "watchlist-narrow", section: .watchlists),
        Scene(id: "watchlist-narrow-dark", section: .watchlists)])
     scenes.append(contentsOf: [Scene(id: "plan-inline", section: .plans),
@@ -516,6 +518,18 @@ import SwiftUI
       if document.watchlists.isEmpty {
         document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
           securityIds: document.securities.map(\.id).sorted())]
+      }
+      if scene.id == "watchlist-edit" {
+        // The public sample supplies the first of 40 unassigned securities.
+        document.securities.append(Security(id: "gamma", name: "Gamma", currency: "EUR"))
+        document.securities += (1...38).map { Security(id: "fund-\($0)", name: "Fund \($0)", currency: "EUR") }
+        let active = ["Alpha", "Beta"].map { Security(id: $0.lowercased(), name: $0, currency: "EUR") }
+        let archived = (1...10).map {
+          Security(id: "archived-\($0)", name: "Archived Fund \($0)", currency: "EUR", retired: true)
+        }
+        let members = active + archived
+        document.securities += members
+        document.watchlists = [Watchlist(id: "preview-watchlist", name: "Aktien", securityIds: members.map(\.id))]
       }
       if scene.id == "watchlist-long-names" || scene.id.hasPrefix("watchlist-narrow") {
         document.watchlists = [
@@ -1054,6 +1068,14 @@ import SwiftUI
               .environment(\.hidesFinancialValues, hidesValues)
               .tint(WorkbenchStyle.accent)
               .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if scene.id == "watchlist-edit" {
+            Color.black.opacity(0.18)
+            WatchlistSheet(row: document.watchlists.first, model: model)
+              .environment(\.assetVisibility, .active)
+              .tint(WorkbenchStyle.accent)
+              .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 18))
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
           if scene.id.hasPrefix("plan-editor-") {
