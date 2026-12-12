@@ -27,13 +27,47 @@ package struct WatchlistMembership {
   }
 }
 
-package func watchlistCandidates(
-  in document: PortfolioDocument, visibility: AssetVisibility, query: String
-) -> [Security] {
-  let search = WorkbenchFormat.trimmed(query)
-  return visibility.securities(in: document).filter { row in
-    search.isEmpty || [row.name, row.isin, row.ticker, row.wkn].compactMap { $0 }
-      .contains { $0.localizedStandardContains(search) }
+package struct WatchlistChoices {
+  package let rows: [Security]
+  package let selectedCount: Int
+  package let hiddenCount: Int
+  package let emptyTitle: String?
+
+  package var title: String {
+    hiddenCount == 0
+      ? L10n.text("%@ selected", String(selectedCount))
+      : L10n.text("%@ selected · %@ hidden", String(selectedCount), String(hiddenCount))
+  }
+
+  package var retentionNote: String? {
+    hiddenCount > 0
+      ? L10n.text("Hidden securities stay on the watchlist when you save.")
+      : nil
+  }
+
+  package init(
+    in document: PortfolioDocument, original: Watchlist?, members: Set<String>,
+    visibility: AssetVisibility, query: String
+  ) {
+    let visible = visibility.securities(in: document)
+    // Keep rows in place while toggling. Search only changes which rows are shown.
+    let initial = Set(original?.securityIds ?? [])
+    let search = WorkbenchFormat.trimmed(query)
+    var visibleIDs = Set<String>()
+    var existing: [Security] = []
+    var others: [Security] = []
+    for row in visible {
+      guard visibleIDs.insert(row.id).inserted else { continue }
+      guard search.isEmpty || [row.name, row.isin, row.ticker, row.wkn].compactMap({ $0 })
+        .contains(where: { $0.localizedStandardContains(search) }) else { continue }
+      if initial.contains(row.id) { existing.append(row) } else { others.append(row) }
+    }
+    selectedCount = members.intersection(visibleIDs).count
+    hiddenCount = members.count - selectedCount
+    rows = existing + others
+    emptyTitle = rows.isEmpty
+      ? (search.isEmpty ? L10n.text("No visible securities.") : L10n.text("No matching securities"))
+      : nil
   }
 }
 
@@ -42,8 +76,8 @@ package func saveWatchlist(
 ) throws {
   let name = try WorkbenchFormat.validatedName(name)
   let retained = (original?.securityIds ?? []).filter(members.contains)
-  let existing = Set(retained)
-  let added = document.securities.map(\.id).filter { members.contains($0) && !existing.contains($0) }
+  var remaining = members.subtracting(retained)
+  let added = document.securities.compactMap { remaining.remove($0.id) }
   if let original {
     guard let index = document.watchlists.firstIndex(of: original) else {
       throw ViewInputError(L10n.text("The portfolio has changed since this draft was opened. Close the draft and reopen the editor."))

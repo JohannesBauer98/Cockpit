@@ -240,6 +240,7 @@ package struct SheetLayout<Content: View>: View {
   package let cancel: () -> Void
   package let submit: () -> Void
   package var submitting = false
+  private let usesForm: Bool
   @ViewBuilder package var content: () -> Content
 
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
@@ -255,10 +256,14 @@ package struct SheetLayout<Content: View>: View {
       Divider()
       if hidesFinancialValues {
         FinancialPrivacyNotice(minHeight: 160)
-      } else {
+      } else if usesForm {
         Form { content() }
           .formStyle(.grouped)
           .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
+          .disabled(submitting)
+      } else {
+        VStack(alignment: .leading, spacing: 12) { content() }
+          .padding(WorkbenchStyle.panelInset)
           .disabled(submitting)
       }
       if !hidesFinancialValues, let error {
@@ -283,6 +288,7 @@ package struct SheetLayout<Content: View>: View {
   package init(
     title: String, subtitle: String? = nil, error: String? = nil, actionTitle: String,
     cancel: @escaping () -> Void, submit: @escaping () -> Void, submitting: Bool = false,
+    usesForm: Bool = true,
     @ViewBuilder content: @escaping () -> Content
   ) {
     self.title = title
@@ -292,6 +298,7 @@ package struct SheetLayout<Content: View>: View {
     self.cancel = cancel
     self.submit = submit
     self.submitting = submitting
+    self.usesForm = usesForm
     self.content = content
   }
 }
