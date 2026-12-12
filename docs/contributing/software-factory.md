@@ -26,7 +26,20 @@ flowchart TD
 ## Define and approve the issue
 
 Use the [Cockpit issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml).
-Opening an issue automatically starts refinement for any author. The hosted agent uses
+Opening an ordinary issue automatically starts refinement for any author.
+For a mirror already managed in Multica, the repository owner must open the
+issue and start the body at the first character with this exact sentence.
+
+`Tracked in [Cockpit Software Factory · JOHA-2](https://multica.ai/johannes-bauer/issues/JOHA-2).`
+
+Use the same positive JOHA number in both places without leading zeros.
+Further text can follow after whitespace, as in [#235](https://github.com/JohannesBauer98/Cockpit/issues/235).
+Only automatic refinement on opening is skipped. The link grants no approval.
+Explicit owner actions, approval checks and PR synchronization still apply.
+Reference the Multica key in the PR and put `Closes #235` on its own line
+with the actual mirror number. Multica manages completion after merge.
+
+The hosted agent uses
 the [issue skill](../../.agents/skills/cockpit-issue/SKILL.md).
 For visible changes, both skill-assisted issue drafts and hosted proposals include a
 design image for each affected platform. Codex reads the relevant SwiftUI views

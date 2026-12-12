@@ -116,6 +116,63 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         body = self.comments[-1]["body"]
         return "/run " + factory.digest(factory.definition_text(body))
 
+    def mirror_opening(self):
+        owner = {"id": 72865412, "login": "JohannesBauer98"}
+        body = ("Tracked in [Cockpit Software Factory · JOHA-2](https://multica.ai/johannes-bauer/issues/JOHA-2). "
+                "High priority. Multica owns delivery and review for this issue.\n\n## Idea or problem")
+        return {"action": "opened", "repository": {"full_name": "JohannesBauer98/Cockpit", "owner": owner},
+                "sender": owner, "issue": dict(self.issue, number=235, user=owner.copy(), body=body, labels=[])}
+
+    def test_owner_mirror_opening_stops_before_issue_lookup(self):
+        event = self.mirror_opening()
+        body = event["issue"]["body"]
+        for text in (body, body.split(" High priority")[0].replace("JOHA-2", "JOHA-101")):
+            with self.subTest(body=text), patch.dict(os.environ, GITHUB_EVENT_NAME="issues"), \
+                    patch.object(factory, "api") as api:
+                event["issue"]["body"] = text
+                self.event.write_text(json.dumps(event))
+                self.output.write_text("")
+                factory.plan(self.repo)
+                api.assert_not_called()
+                self.assertEqual(self.output.read_text(), "")
+
+    def test_only_exact_owner_mirrors_skip_automatic_refinement(self):
+        event = self.mirror_opening()
+        issue = event["issue"]
+        repository = event["repository"]
+        body = issue["body"]
+        contributor = {"login": "contributor", "id": 123}
+        ordinary = [
+            dict(issue, user=contributor), dict(issue, user=contributor, body="Ordinary issue"),
+            dict(issue, user=None), dict(issue, user={}), dict(issue, user=dict(issue["user"], id=123)),
+            dict(issue, user=dict(issue["user"], login="contributor")),
+            {key: value for key, value in issue.items() if key != "user"},
+            {key: value for key, value in issue.items() if key != "body"},
+        ]
+        for text in [None, "", "Ordinary issue", " " + body, "See also\n" + body,
+                     body.replace("multica.ai", "multica.ai.example"), body.replace("https:", "http:"),
+                     body.replace("johannes-bauer", "other"), body.replace("Cockpit Software Factory", "Other"),
+                     body.replace("JOHA-2", "JOHA-3", 1), body.replace(").", ")"), body.replace(").", ").extra"),
+                     *(body.replace("JOHA-2", key) for key in ("JOHA-0", "JOHA-01", "JOHA--1", "JOHA-2a", "JOHA-٢"))]:
+            ordinary.append(dict(issue, body=text))
+        for candidate in ordinary:
+            with self.subTest(issue=candidate):
+                self.assertEqual(factory.request("issues", dict(event, issue=candidate)), ("define", "235", "", ""))
+        for repo in [None, {}, dict(repository, owner=None), dict(repository, full_name="JohannesBauer98/Other")]:
+            with self.subTest(repository=repo):
+                self.assertEqual(factory.request("issues", dict(event, repository=repo))[0], "define")
+
+    def test_mirror_link_does_not_override_explicit_controls(self):
+        event = self.mirror_opening()
+        for label, action in [(factory.TO_REFINE, "define"), (factory.READY, "approve")]:
+            labeled = dict(event, action="labeled", label={"name": label})
+            self.assertEqual(factory.request("issues", labeled)[0], action)
+        for command, action in [("/define", "define"), ("/run", "implement")]:
+            comment = dict(event, action="created", comment={"body": command})
+            self.assertEqual(factory.request("issue_comment", comment)[0], action)
+        dispatch = dict(event, inputs={"operation": "define", "number": "235"})
+        self.assertEqual(factory.request("workflow_dispatch", dispatch)[0], "define")
+
     def test_opening_an_issue_starts_refinement_once_and_waits_for_approval(self):
         self.issue["labels"] = [{"name": "bug"}]
         self.event.write_text(json.dumps({"action": "opened", "issue": self.issue}))
