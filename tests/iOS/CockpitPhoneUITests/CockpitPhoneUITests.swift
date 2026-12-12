@@ -805,12 +805,44 @@ final class CockpitPhoneUITests: XCTestCase {
     let folder = prefix + "-" + UUID().uuidString.prefix(8)
     let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
       ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
-    XCTAssertTrue(overflow.waitForExistence(timeout: 10), app.debugDescription)
-    overflow.tap()
-    app.buttons["New Folder"].firstMatch.tap()
-    let field = app.textViews["DOC.inlineRenameField"].firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
-    field.typeText(folder + "\n")
+    // Files can present a naming alert or edit the new cell inline. Never type
+    // into the export filename field while waiting for the folder editor.
+    let alert = app.alerts["New Folder"]
+    let inline = app.descendants(matching: .any).matching(identifier: "DOC.inlineRenameField").firstMatch
+    func requestFolder() -> XCTWaiter.Result {
+      XCTAssertTrue(overflow.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
+      overflow.tap()
+      let newFolder = app.buttons["New Folder"].firstMatch
+      XCTAssertTrue(newFolder.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
+      newFolder.tap()
+      let editor = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        inline.exists || alert.textFields.firstMatch.exists
+      }, object: nil)
+      return XCTWaiter.wait(for: [editor], timeout: 20)
+    }
+
+    // Files can leave an empty untitled folder with no editor. If a new
+    // placeholder appears, ask once for a fresh editor without touching
+    // any existing folders on the reusable test simulator.
+    let placeholders = app.collectionViews.cells.matching(NSPredicate(
+      format: "label MATCHES[c] %@", "untitled folder( [0-9]+)?, 0 items"
+    ))
+    let existing = Set(placeholders.allElementsBoundByIndex.map(\.identifier))
+    var result = requestFolder()
+    if result == .timedOut, !inline.exists, !alert.exists, overflow.isHittable,
+       placeholders.allElementsBoundByIndex.contains(where: { !existing.contains($0.identifier) }) {
+      result = requestFolder()
+    }
+    guard result == .completed else {
+      XCTFail("Files did not present a folder editor. " + app.debugDescription)
+      return folder
+    }
+    if alert.exists {
+      alert.textFields.firstMatch.typeText(folder)
+      alert.buttons["Create"].tap()
+    } else {
+      inline.typeText(folder + "\n")
+    }
     let currentFolder = app.navigationBars.descendants(matching: .any)
       .matching(NSPredicate(format: "label BEGINSWITH %@", folder)).firstMatch
     if !currentFolder.waitForExistence(timeout: 5) {
@@ -1464,6 +1496,91 @@ final class CockpitPhoneUITests: XCTestCase {
       "Dividend", "12,34")).firstMatch
     tap(booking, in: app)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Transaction details")
+  }
+
+  @MainActor
+  func testWatchlistOnlyPPXMLReplacementThroughFiles() throws {
+    continueAfterFailure = false
+    let app = launch()
+    importExample(app)
+    openTransfer(app)
+    tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Export PP XML")).firstMatch, in: app)
+    let folder = saveExportInLocalFiles(app, prefix: "Cockpit-Watchlist")
+    XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "phone.export.saved").firstMatch
+      .waitForExistence(timeout: 12))
+
+    openPortfolioSwitcher(app)
+    tap(app.buttons["New portfolio"], in: app)
+    let name = app.textFields["Portfolio name"]
+    tap(name, in: app)
+    name.typeText("Sandbox")
+    tap(app.buttons["Create portfolio"], in: app)
+
+    func openWatchlists() {
+      tap(app.buttons["phone.tab.more"], in: app)
+      tap(app.buttons["phone.section.watchlists"], in: app)
+    }
+    func review() {
+      openTransfer(app)
+      tap(app.buttons["phone.import.xml"], in: app)
+      pickSavedFile(app, folder: folder, filePrefix: "Cockpit")
+      let picker = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"].firstMatch
+      XCTAssertTrue(picker.waitForNonExistence(timeout: 15), app.debugDescription)
+      XCTAssertTrue(app.buttons["phone.xml.apply"].waitForExistence(timeout: 15))
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Review PP XML")
+    }
+    openWatchlists()
+    tap(app.buttons["phone.watchlist.new"], in: app)
+    let field = app.textFields["Name"]
+    tap(field, in: app)
+    field.typeText("Ideas\n")
+    waitForKeyboardToClose(in: app)
+    tap(app.buttons["Save"], in: app)
+    let ideas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ideas")).firstMatch
+    XCTAssertTrue(ideas.waitForExistence(timeout: 10))
+
+    func assertDismissedWithoutReplacement() {
+      XCTAssertTrue(app.buttons["phone.xml.apply"].waitForNonExistence(timeout: 10))
+      XCTAssertTrue(app.buttons["phone.import.xml"].waitForExistence(timeout: 10))
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Import & Export")
+      openWatchlists()
+      XCTAssertTrue(ideas.waitForExistence(timeout: 10))
+    }
+
+    review()
+    tap(app.buttons["phone.xml.cancel"], in: app)
+    assertDismissedWithoutReplacement()
+
+    review()
+    // After Files closes, XCTest can report the visible glass button as
+    // non-hittable. Send a real touch to its center in the app's coordinates.
+    let back = app.buttons.matching(NSPredicate(format: "label == %@", "Back"))
+    XCTAssertTrue(back.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    let bounds = app.frame
+    let title = app.staticTexts["phone.page.title"].frame
+    let button = try XCTUnwrap(back.allElementsBoundByIndex.first {
+      let frame = $0.frame
+      return $0.isEnabled && !frame.isEmpty && bounds.contains(frame)
+        && frame.midX < bounds.midX && frame.minY <= title.maxY
+    }, app.debugDescription)
+    let frame = button.frame
+    let center = CGVector(dx: frame.midX - bounds.minX, dy: frame.midY - bounds.minY)
+    app.coordinate(withNormalizedOffset: .zero).withOffset(center).tap()
+    assertDismissedWithoutReplacement()
+
+    review()
+    tap(app.buttons["phone.xml.apply"], in: app)
+    XCTAssertTrue(app.buttons["Overview"].wait(for: \.isSelected, toEqual: true, timeout: 15))
+    openWatchlists()
+    XCTAssertTrue(app.staticTexts["No watchlists"].waitForExistence(timeout: 10))
+    tap(app.buttons["phone.tab.more"], in: app)
+    tap(app.buttons["phone.section.settings"], in: app)
+    tap(app.buttons["History"], in: app)
+    tap(app.buttons["Undo Last Change"], in: app)
+    XCTAssertTrue(app.buttons["Redo Change"].wait(for: \.isEnabled, toEqual: true, timeout: 10))
+    openWatchlists()
+    tap(ideas, in: app)
+    XCTAssertTrue(app.staticTexts["No securities assigned yet."].waitForExistence(timeout: 10))
   }
 
   @MainActor

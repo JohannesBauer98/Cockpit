@@ -843,10 +843,18 @@ import PortfolioPersistence
     imported.exchangeRates = current.exchangeRates
     try LedgerCommands.validate(imported)
     return XMLImportRequest(
-      document: imported, url: url, expected: stamp,
-      replacesData: current.rawXml != nil || !current.transactions.isEmpty
-        || !current.accounts.isEmpty || !current.securities.isEmpty || !current.portfolios.isEmpty
-        || current.realEstate?.isEmpty == false)
+      document: imported, url: url, expected: stamp, replacesData: hasDataReplacedByXML(current))
+  }
+
+  // Rates carry over. Warnings and format versions alone do not represent saved user choices.
+  private nonisolated static func hasDataReplacedByXML(_ document: PortfolioDocument) -> Bool {
+    document.rawXml != nil || document.baseCurrency != PortfolioDocument().baseCurrency
+      || !document.securities.isEmpty || !document.accounts.isEmpty || !document.portfolios.isEmpty
+      || !document.transactions.isEmpty || document.realEstate?.isEmpty == false
+      || !document.watchlists.isEmpty || !document.taxonomies.isEmpty || !document.dashboards.isEmpty
+      || !document.plans.isEmpty || document.chartProfiles?.isEmpty == false
+      || document.portfolioGroups?.isEmpty == false || document.properties?.isEmpty == false
+      || document.securityAttributeDefinitions?.isEmpty == false
   }
 
   @discardableResult package func applyXMLImport(_ request: XMLImportRequest) -> Bool {

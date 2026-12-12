@@ -93,7 +93,8 @@ PHONE_CSV = PHONE_ACCOUNT_CSV + (
 )
 PHONE_PDF = ('testAccountPDFImportRoutesBothLegsToTheChosenAccounts',)
 PHONE_FLEX = ('testFlexMapsEachSourceAccount',)
-PHONE_XML = ('testSampleImportAndReopen', 'testPPXMLRoundTripThroughFilesAndCancelReplacement')
+PHONE_XML = ('testSampleImportAndReopen', 'testPPXMLRoundTripThroughFilesAndCancelReplacement',
+             'testWatchlistOnlyPPXMLReplacementThroughFiles')
 PHONE_DOCUMENTS = (
     'testCloseAndReopenPortfolioFromTheRecentList',
     'testBackupRoundTripThroughFiles',

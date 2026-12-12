@@ -4,6 +4,7 @@ import Foundation
 import PortfolioCore
 import PortfolioIO
 import PortfolioPersistence
+import ReferenceCases
 
 @MainActor func runDocumentReplacementChecks() throws -> Int {
   var count = 0
@@ -38,6 +39,141 @@ import PortfolioPersistence
     && (try store.snapshot().document.accounts) == revised.accounts,
     "Store optimistic revision still protects changes outside the current AppModel")
   return count
+}
+
+@MainActor private func runXMLReplacementDecisionChecks() async throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-xml-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let store = try PortfolioStore.createNew(folder.appendingPathComponent("Sandbox.sqlite"))
+  let model = AppModel(store: store)
+  let session = model.documentSession
+  let input = ReferenceCase.resolve("reference/synthetic.xml")
+  let sample = try session.prepareXMLImport(input).document
+  let rates = [ExchangeRate(date: "2025-01-02", baseCurrency: "EUR", currency: "USD", rate: "1.03")]
+  // Isolate each field in memory, even when a valid ledger would also require related records.
+  let cases: [(String, PortfolioDocument)] = [
+    ("watchlist", .init(watchlists: [.init(id: "list", name: "Ideas")])),
+    ("dashboard", .init(dashboards: [.init(id: "dashboard", name: "Returns")])),
+    ("taxonomy", .init(taxonomies: [.init(id: "tax", name: "Regions", root: .init(id: "root", name: "All"))])),
+    ("chart", .init(chartProfiles: [.init(id: "chart", set: .assets, name: "Assets", seriesWire: "")])),
+    ("plan", .init(plans: [.init(id: "plan", name: "Savings", start: "2025-01-01", amount: "20")])),
+    ("group", .init(portfolioGroups: [.init(id: "group", name: "Family", portfolioIds: [], accountIds: [])])),
+    ("property", .init(properties: ["setting": "value"])),
+    ("attribute", .init(securityAttributeDefinitions: [
+      .init(id: "text-field", name: "Notes", kind: "java.lang.String", target: "name.abuchen.portfolio.model.Security")
+    ])),
+    ("currency", .init(baseCurrency: "USD")),
+    ("source", .init(rawXml: "<client/>")),
+    ("security", .init(securities: sample.securities)),
+    ("account", .init(accounts: sample.accounts)),
+    ("portfolio", .init(portfolios: sample.portfolios)),
+    ("transaction", .init(transactions: sample.transactions)),
+    ("real estate", .init(realEstate: [.init(name: "House", debtFree: true)]))
+  ]
+  for (field, document) in cases {
+    session.document = document
+    let sync = try session.prepareXMLImport(input)
+    let background = try await session.prepareXMLImportInBackground(input)
+    try require(sync.replacesData && background.replacesData, "Either path must protect a standalone \(field)")
+  }
+
+  let metadata = PortfolioDocument(version: 69, warnings: ["Synthetic warning"], exchangeRates: rates,
+    properties: [:], securityAttributeDefinitions: [], portfolioGroups: [], portfolioGroupsMetadataVersion: 1,
+    transactionMetadataVersion: 1, chartProfiles: [], chartProfilesMetadataVersion: 1, realEstate: [])
+  for document in [PortfolioDocument(), metadata] {
+    session.document = document
+    let sync = try session.prepareXMLImport(input)
+    let background = try await session.prepareXMLImportInBackground(input)
+    try require(!sync.replacesData && !background.replacesData, "Empty collections and metadata need no review")
+    try require(sync.document.exchangeRates == document.exchangeRates
+      && background.document.exchangeRates == document.exchangeRates, "Both paths retain rates")
+  }
+  try store.save(PortfolioDocument(exchangeRates: rates), name: "Sandbox")
+  try require(model.reload(), "Load the named rates-only portfolio with history")
+  var prompted = false
+  session.confirmXMLReplacement = { _, _ in prompted = true; return false }
+  session.importXML(input)
+  let saved = try store.snapshot()
+  try require(!prompted && saved.document.exchangeRates == rates && saved.document.transactions.count == 9,
+    "The first import applies directly and preserves exchange rates")
+}
+
+@MainActor private func runWatchlistXMLReplacementChecks() async throws {
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-ideas-" + UUID().uuidString)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let store = try PortfolioStore.createNew(folder.appendingPathComponent("Sandbox.sqlite"))
+  let ideas = PortfolioDocument(watchlists: [.init(id: "ideas", name: "Ideas")])
+  try store.save(ideas, name: "Sandbox")
+  try store.save(PortfolioDocument(), name: "Temporary")
+  try store.undo()
+  let model = AppModel(store: store)
+  let session = model.documentSession
+  let input = ReferenceCase.resolve("reference/synthetic.xml")
+  let stamp = DocumentStamp(session)
+  let history = try store.history().map(\.id)
+  func expectUnchanged() throws {
+    let reopened = try PortfolioStore.openExisting(store.url)
+    let snapshot = try reopened.snapshot()
+    let persistedHistory = try reopened.history().map(\.id)
+    let canRedo = try reopened.canRedo()
+    try require(session.activeDatabaseURL == store.url && DocumentStamp(session) == stamp
+      && session.projectName == "Sandbox" && session.document == ideas
+      && session.history.map(\.id) == history && session.redoAvailable, "Review preserves the active portfolio")
+    try require(snapshot.info.revision == stamp.revision && snapshot.info.name == "Sandbox"
+      && snapshot.document == ideas && persistedHistory == history && canRedo, "Review leaves SQLite untouched")
+  }
+
+  var prompts = 0
+  session.confirmXMLReplacement = { _, _ in
+    prompts += 1
+    return false
+  }
+  let request = try await session.prepareXMLImportInBackground(input)
+  try require(request.replacesData && request.document.securities.count == 1
+    && request.document.transactions.count == 9, "Review the public sample before replacing Ideas")
+  try expectUnchanged()
+  session.importXML(input)
+  try expectUnchanged()
+  await session.importXMLInBackground(input, expected: stamp)
+  try expectUnchanged()
+  try require(prompts == 2, "Cancel and retry ask both times")
+
+  session.confirmXMLReplacement = { _, _ in prompts += 1; return true }
+  await session.importXMLInBackground(input, expected: stamp)
+  let replayed = await session.applyXMLImportInBackground(request)
+  let reopened = try PortfolioStore.openExisting(store.url)
+  let saved = try reopened.snapshot()
+  let savedHistory = try reopened.history()
+  let canRedo = try reopened.canRedo()
+  try require(prompts == 3 && !replayed && session.documentIdentity != stamp.identity
+    && saved.info.revision == stamp.revision + 1 && session.documentRevision == saved.info.revision
+    && saved.info.name == "synthetic" && saved.document == request.document && session.document == saved.document
+    && savedHistory.count == history.count + 1 && !canRedo, "Confirmation commits once and rejects replay")
+  await session.moveHistoryInBackground(redo: false)
+  let undone = try reopened.snapshot()
+  try require(undone.document == ideas && undone.info.name == "Sandbox" && session.document == ideas
+    && session.projectName == "Sandbox" && session.redoAvailable, "One Undo restores Sandbox and Ideas")
+
+  let stale = try session.prepareXMLImport(input)
+  try require(session.updateDocument("Rename") { $0.watchlists[0].name = "Edited" }, "Save an intervening edit")
+  try require(!session.applyXMLImport(stale), "A stale request cannot replace the edit")
+  let edited = try store.snapshot()
+  try require(edited.document.watchlists.first?.name == "Edited" && edited.info.revision == stale.expected.revision + 1,
+    "Only the intervening edit was written")
+  let conflict = try session.prepareXMLImport(input)
+  let externalRevision = try reopened.save(ideas, name: "External")
+  let applied = await session.applyXMLImportInBackground(conflict)
+  let external = try store.snapshot()
+  try require(!applied && external.info.revision == externalRevision && external.info.name == "External"
+    && external.document == ideas, "SQLite refuses to overwrite an external revision")
+  let other = try PortfolioStore.createNew(folder.appendingPathComponent("Other.sqlite"))
+  await session.openDatabase(other.url)
+  let switched = try other.snapshot()
+  try require(session.activeDatabaseURL == other.url && !session.applyXMLImport(conflict),
+    "Switching documents invalidates the preview")
+  let after = try other.snapshot()
+  try require(after.info.revision == switched.info.revision && after.document == switched.document,
+    "A request from another file leaves the new file untouched")
 }
 
 @MainActor private func runRealEstateImportProtectionChecks() async throws {
@@ -276,6 +412,8 @@ struct DocumentReplacementChecksScenario: ViewCheckSuite {
   static let name = "session.documentreplacementchecks"
   static func run() async throws {
     count += try runDocumentReplacementChecks()
+    try await runXMLReplacementDecisionChecks()
+    try await runWatchlistXMLReplacementChecks()
     try await runRealEstateImportProtectionChecks()
     count += try await runBackgroundWriterChecks()
     try await runBackgroundBackupRevisionCheck()
