@@ -787,19 +787,38 @@ final class CockpitPhoneUITests: XCTestCase {
     let folder = prefix + "-" + UUID().uuidString.prefix(8)
     let overflow = app.buttons.matching(NSPredicate(format: "identifier IN %@",
       ["TopOverflowBarButtonItem", "BottomOverflowBarButtonItem"])).firstMatch
-    XCTAssertTrue(overflow.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
-    overflow.tap()
-    let newFolder = app.buttons["New Folder"].firstMatch
-    XCTAssertTrue(newFolder.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
-    newFolder.tap()
     // Files can present a naming alert or edit the new cell inline. Never type
     // into the export filename field while waiting for the folder editor.
     let alert = app.alerts["New Folder"]
     let inline = app.descendants(matching: .any).matching(identifier: "DOC.inlineRenameField").firstMatch
-    let editor = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-      inline.exists || alert.textFields.firstMatch.exists
-    }, object: nil)
-    XCTAssertEqual(XCTWaiter.wait(for: [editor], timeout: 20), .completed, app.debugDescription)
+    func requestFolder() -> XCTWaiter.Result {
+      XCTAssertTrue(overflow.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
+      overflow.tap()
+      let newFolder = app.buttons["New Folder"].firstMatch
+      XCTAssertTrue(newFolder.wait(for: \.isHittable, toEqual: true, timeout: 10), app.debugDescription)
+      newFolder.tap()
+      let editor = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        inline.exists || alert.textFields.firstMatch.exists
+      }, object: nil)
+      return XCTWaiter.wait(for: [editor], timeout: 20)
+    }
+
+    // Files can leave an empty untitled folder with no editor. If a new
+    // placeholder appears, ask once for a fresh editor without touching
+    // any existing folders on the reusable test simulator.
+    let placeholders = app.collectionViews.cells.matching(NSPredicate(
+      format: "label MATCHES[c] %@", "untitled folder( [0-9]+)?, 0 items"
+    ))
+    let existing = Set(placeholders.allElementsBoundByIndex.map(\.identifier))
+    var result = requestFolder()
+    if result == .timedOut, !inline.exists, !alert.exists, overflow.isHittable,
+       placeholders.allElementsBoundByIndex.contains(where: { !existing.contains($0.identifier) }) {
+      result = requestFolder()
+    }
+    guard result == .completed else {
+      XCTFail("Files did not present a folder editor. " + app.debugDescription)
+      return folder
+    }
     if alert.exists {
       alert.textFields.firstMatch.typeText(folder)
       alert.buttons["Create"].tap()
