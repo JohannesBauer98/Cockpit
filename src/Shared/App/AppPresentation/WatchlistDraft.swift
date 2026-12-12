@@ -41,7 +41,7 @@ package struct WatchlistChoices {
 
   package var retentionNote: String? {
     hiddenCount > 0
-      ? L10n.text("Inactive or unavailable securities stay on the watchlist when you save.")
+      ? L10n.text("Hidden securities stay on the watchlist when you save.")
       : nil
   }
 

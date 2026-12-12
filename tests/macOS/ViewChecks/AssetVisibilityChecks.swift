@@ -227,6 +227,19 @@ private func checkWatchlistDraft() throws {
     try require(all.selectedCount == 12 && all.hiddenCount == missing.count
       && all.rows.map(\.id) == assigned + ([gamma] + others).map(\.id)
       && (all.retentionNote == nil) == missing.isEmpty, "All still excludes unresolved IDs")
+    if !missing.isEmpty {
+      let edited = draft.subtracting([archived[0].id])
+      let updated = WatchlistChoices(in: document, original: list, members: edited, visibility: .all, query: "")
+      let note = AppLanguage.current == .german
+        ? "Ausgeblendete Wertpapiere bleiben beim Speichern auf der Watchlist."
+        : "Hidden securities stay on the watchlist when you save."
+      try require(updated.selectedCount == 11 && updated.hiddenCount == 1 && updated.retentionNote == note,
+        "After deselecting a visible inactive security, only hidden securities are promised retention")
+      var saved = document
+      try saveWatchlist(original: list, name: list.name, members: edited, in: &saved)
+      try require(saved.watchlists[0].securityIds == active.map(\.id) + archived.dropFirst().map(\.id) + missing,
+        "Save removes the deselected inactive security and retains the unresolved ID in order")
+    }
     for query in [" gamma ", "gmm", "DE0000000123", "abc789"] {
       let result = choices(query)
       try require(result.rows == [gamma] && result.title == opening.title,
