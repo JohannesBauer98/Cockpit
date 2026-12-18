@@ -32,7 +32,8 @@ import Foundation
       for: .applicationSupportDirectory, in: .userDomainMask)[0])
     // Migration writes its marker even for new installs. All other prior preferences are evidence
     // of an existing installation, including an intentionally empty recent-file list.
-    let domain = UserDefaults.standard.persistentDomain(forName: AppIdentity.bundleIdentifier) ?? [:]
+    let identifier = Bundle.main.bundleIdentifier ?? AppIdentity.bundleIdentifier
+    let domain = UserDefaults.standard.persistentDomain(forName: identifier) ?? [:]
     let existing = domain.keys.contains {
       $0 != "cockpitPreferencesMigrated" && $0 != Self.key
     }

@@ -22,6 +22,13 @@ destination, and set the version and build in its `.xcconfig`. Choose a build
 number higher than the last uploaded build for that platform. Use **App Store
 Connect** distribution in Xcode Organizer.
 
+Both Xcode apps use `dev.johannes-bauer.cockpit` for Debug and Release. Select
+the App Store Connect record for that ID when distributing to TestFlight.
+The 0.5.10 builds used `de.cockpit-portfolio` and have separate app
+containers. Export any portfolios you need before removing the old app.
+The standalone Mac build from `tools/build-mac.py` keeps its own identity
+(`de.johannes.cockpit`) and preference migration.
+
 ## Stage a GitHub source release
 
 From the repository root, use the existing, pushed version tag for the Store
