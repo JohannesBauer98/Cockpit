@@ -495,32 +495,28 @@ private struct PhoneExportRequest: Identifiable {
 
   @ViewBuilder private var navigationHeader: some View {
     if isSecurityDetail {
-      HStack(spacing: 8) {
-        PhoneSecurityTitle(title: pageTitle).id(pageTitle)
-        navigationControl
-        navigationActions
-      }
+      navigationRow { PhoneSecurityTitle(title: pageTitle).id(pageTitle) }
     } else if typeSize.isAccessibilitySize {
       stackedNavigationHeader
     } else {
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          headerTitle.frame(maxWidth: .infinity, alignment: .leading)
-          navigationControl
-          navigationActions
-        }
+        navigationRow { headerTitle.frame(maxWidth: .infinity, alignment: .leading) }
         stackedNavigationHeader
       }
     }
   }
 
+  private func navigationRow(@ViewBuilder center: () -> some View) -> some View {
+    HStack(spacing: 8) {
+      navigationControl
+      center()
+      navigationActions
+    }
+  }
+
   private var stackedNavigationHeader: some View {
     VStack(alignment: .leading, spacing: 4) {
-      HStack {
-        navigationControl
-        Spacer(minLength: 0)
-        navigationActions
-      }
+      navigationRow { Spacer(minLength: 0) }
       headerTitle
     }
   }
