@@ -166,7 +166,10 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(period, in: app)
     tap(app.buttons["Custom period"], in: app)
     XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
-    tap(app.buttons["Cancel"], in: app)
+    let cancel = app.buttons["Cancel"]
+    XCTAssertLessThan(cancel.frame.midX, app.frame.midX)
+    XCTAssertGreaterThan(app.buttons["chart.period.apply"].frame.midX, app.frame.midX)
+    tap(cancel, in: app)
     XCTAssertEqual(period.value as? String, "Entire period")
     tap(period, in: app)
     tap(app.buttons["Custom period"], in: app)

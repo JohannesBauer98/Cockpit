@@ -319,6 +319,10 @@ Use `PhoneDialogAction` with `PhoneSheetHeader` for custom sheets and
 when dismissing without selecting or saving. Place Done on the right when
 closing a sheet whose changes already apply. Task headers reuse the Cancel
 button before the title and keep Save or Import in the fixed footer.
+Use `DialogActionButtonStyle` for compact iPhone dialog actions, including
+chart sheets. Cancel uses primary text on neutral glass. Confirmations use
+white text on `WorkbenchStyle.accent` in both appearances. Hide the native
+toolbar background behind these capsules on iOS 26 and later.
 Move long titles below the controls when space is limited or accessibility
 text sizes are active. Keyboard Done still dismisses only the keyboard.
 

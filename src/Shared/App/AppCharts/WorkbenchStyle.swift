@@ -62,3 +62,28 @@ extension WorkbenchFormat {
     return value < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal
   }
 }
+
+/// Shared by the phone shell and chart sheets, including native toolbar items.
+package struct DialogActionButtonStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var enabled
+
+  package init() {}
+
+  package func makeBody(configuration: Configuration) -> some View {
+    let label = configuration.label.font(.subheadline.weight(.semibold))
+      .padding(.horizontal, 12)
+      .frame(minHeight: 36)
+    return Group {
+      if configuration.role == .cancel {
+        label.foregroundStyle(.primary)
+          .cockpitGlass(in: Capsule(), interactive: enabled, fallback: .regularMaterial)
+      } else {
+        label.foregroundStyle(.white)
+          .cockpitGlass(in: Capsule(), interactive: enabled, fallback: WorkbenchStyle.accent, tint: WorkbenchStyle.accent)
+      }
+    }
+    .frame(minWidth: 44, minHeight: 44)
+    .contentShape(Rectangle())
+    .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.72 : 1)
+  }
+}

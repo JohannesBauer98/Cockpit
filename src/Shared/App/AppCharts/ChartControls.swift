@@ -304,18 +304,26 @@ package struct ChartDateRangeEditor: View {
       .frame(width: 360, height: 145)
       #endif
       HStack(spacing: 12) {
-        Spacer(minLength: 0)
-        Button(L10n.text("Cancel"), role: .cancel) { dismiss() }
-          .buttonStyle(.bordered).keyboardShortcut(.cancelAction)
-        Button(applyTitle) {
+        let cancel = Button(L10n.text("Cancel"), role: .cancel) { dismiss() }
+          .keyboardShortcut(.cancelAction)
+        let confirm = Button(applyTitle) {
           guard start <= end else { return }
           apply(start...end)
           dismiss()
         }
-        .buttonStyle(.borderedProminent).tint(WorkbenchStyle.accent)
         .keyboardShortcut(.defaultAction)
         .disabled(start > end)
         .accessibilityIdentifier("chart.period.apply")
+
+        #if os(iOS)
+        cancel.buttonStyle(DialogActionButtonStyle())
+        Spacer(minLength: 0)
+        confirm.buttonStyle(DialogActionButtonStyle())
+        #else
+        Spacer(minLength: 0)
+        cancel.buttonStyle(.bordered)
+        confirm.buttonStyle(.borderedProminent).tint(WorkbenchStyle.accent)
+        #endif
       }
       #if os(iOS)
       .padding(.horizontal, 18).padding(.vertical, 8)

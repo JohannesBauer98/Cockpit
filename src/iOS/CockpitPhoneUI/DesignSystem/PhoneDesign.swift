@@ -687,8 +687,20 @@ struct PhoneDialogToolbar: ToolbarContent {
   let dismiss: () -> Void
 
   var body: some ToolbarContent {
+    #if compiler(>=6.2)
+    if #available(iOS 26, macOS 26, *) {
+      item.sharedBackgroundVisibility(.hidden)
+    } else {
+      item
+    }
+    #else
+    item
+    #endif
+  }
+
+  private var item: some ToolbarContent {
     ToolbarItem(placement: action == .cancel ? .cancellationAction : .confirmationAction) {
-      let button = Button(action.title, role: action.role, action: dismiss)
+      let button = PhoneDialogButton(action: action, dismiss: dismiss)
       if let identifier {
         button.accessibilityIdentifier(identifier)
       } else {
@@ -703,23 +715,8 @@ struct PhoneDialogButton: View {
   let dismiss: () -> Void
 
   var body: some View {
-    Button(role: action.role, action: dismiss) {
-      let label = Text(action.title).font(.subheadline.weight(.semibold))
-        .padding(.horizontal, 12)
-        .frame(minHeight: PhoneControlMetrics.surfaceHeight)
-      Group {
-        if action == .done {
-          label.foregroundStyle(.white)
-            .cockpitGlass(in: Capsule(), interactive: true, fallback: WorkbenchStyle.accent, tint: WorkbenchStyle.accent)
-        } else {
-          label.foregroundStyle(.primary)
-            .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
-        }
-      }
-      .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
-      .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
+    Button(action.title, role: action.role, action: dismiss)
+      .buttonStyle(DialogActionButtonStyle())
   }
 }
 
