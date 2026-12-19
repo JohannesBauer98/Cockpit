@@ -13,7 +13,7 @@ When the portfolio chooser appears, choose one of these actions.
 - **Open a backup** opens an independent copy of a Cockpit SQLite backup. In Files, use **Browse** to find it under **iCloud Drive** or **On My iPhone**.
 - **Open linked portfolio** opens a Cockpit SQLite file in Files and saves your changes back to that file.
 
-Tap **Get started** for the in-app tour. With a portfolio open, use **More → Manage App → Get started** to reopen the tour or **More → Manage App → Switch portfolio** to go back to the chooser.
+Tap **Get started** for a six-step tour. Use **Next** to visit each page, **Back** to revisit a step, or **×** to leave. With an open portfolio, drag across the overview chart, explore classifications or tap the eye to hide amounts. You can continue without selecting a file or importing anything. With a portfolio open, use **More → Manage App → Get started** to reopen the tour or **More → Manage App → Switch portfolio** to go back to the chooser.
 
 ## Import your data
 

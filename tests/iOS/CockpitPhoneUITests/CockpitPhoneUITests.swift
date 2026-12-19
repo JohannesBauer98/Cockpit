@@ -581,31 +581,96 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   func testFirstRunGuideCanBeReplayedAndOpensTheRelevantScreen() {
     continueAfterFailure = false
-    let app = launch()
-    tap(app.buttons["Get started"], in: app)
+    let app = launch(reportDate: "2025-06-30")
     let progress = app.descendants(matching: .any).matching(identifier: "phone.tour.progress").firstMatch
     let next = app.buttons["phone.tour.next"]
-    XCTAssertTrue(progress.label.contains("Step 1 of 6"), progress.label)
+    func check(_ step: Int, _ title: String) {
+      XCTAssertEqual(progress.label, "Step \(step) of 6")
+      XCTAssertEqual(app.staticTexts["phone.page.title"].label, title)
+      XCTAssertTrue(next.isHittable)
+    }
+
+    tap(app.buttons["Get started"], in: app)
+    check(1, "Portfolios")
     tap(next, in: app)
-    XCTAssertTrue(progress.label.contains("Step 2 of 6"), progress.label)
-    XCTAssertTrue(app.buttons["phone.tour.destination"].exists)
+    check(2, "Portfolios")
     tap(app.buttons["phone.tour.previous"], in: app)
-    XCTAssertTrue(progress.label.contains("Step 1 of 6"), progress.label)
+    check(1, "Portfolios")
     tap(app.buttons["phone.tour.skip"], in: app)
     importExample(app)
 
     tap(app.buttons["More"], in: app)
     tap(app.buttons["phone.section.settings"], in: app)
     tap(app.buttons["Get started"], in: app)
-    for _ in 0..<4 { tap(next, in: app) }
-    XCTAssertTrue(progress.label.contains("Step 5 of 6"), progress.label)
-    tap(app.buttons["phone.tour.destination"], in: app)
-    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Allocation")
-    tap(app.buttons["Back"], in: app)
-    XCTAssertTrue(progress.label.contains("Step 5 of 6"), progress.label)
+    check(1, "Overview")
     tap(next, in: app)
+    check(2, "Portfolios")
+    XCTAssertTrue(app.buttons["New portfolio"].isHittable)
     tap(next, in: app)
+    check(3, "Overview")
+    let plot = app.descendants(matching: .any)["chart.wealth.plot"].firstMatch
+    XCTAssertTrue(plot.waitForExistence(timeout: 10))
+    plot.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).press(forDuration: 0.05,
+      thenDragTo: plot.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
+    XCTAssertTrue(app.descendants(matching: .any)["chart.wealth.detail"].firstMatch.waitForExistence(timeout: 5))
+    tap(next, in: app)
+    check(4, "Import & Export")
+    tap(app.buttons["phone.import.pdf"], in: app)
+    XCTAssertFalse(progress.exists)
+    tap(app.buttons["phone.header.back"], in: app)
+    check(4, "Import & Export")
+    tap(next, in: app)
+    check(5, "Allocation")
+    tap(app.buttons["Classifications"], in: app)
+    XCTAssertTrue(app.buttons["New Classification"].exists)
+    tap(next, in: app)
+    check(6, "Overview")
+    let eye = app.buttons["phone.privacy"]
+    XCTAssertTrue(eye.isHittable, app.debugDescription)
+    eye.tap()
+    XCTAssertEqual(app.buttons["phone.privacy"].label, "Show Values")
+    tap(next, in: app)
+    XCTAssertFalse(progress.exists)
     XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Settings")
+  }
+
+  @MainActor
+  func testLiveTourWithoutPortfolioDisablesImportAndCanOpenExample() {
+    continueAfterFailure = false
+    let app = launch()
+    let next = app.buttons["phone.tour.next"]
+    tap(app.buttons["Get started"], in: app)
+    for _ in 0..<3 { tap(next, in: app) }
+    XCTAssertFalse(app.buttons["phone.import.pdf"].isEnabled)
+    tap(next, in: app)
+    XCTAssertEqual(app.staticTexts["phone.page.title"].label, "Allocation")
+    tap(next, in: app)
+    tap(next, in: app)
+    XCTAssertFalse(next.exists)
+    tap(app.buttons["Get started"], in: app)
+    tap(next, in: app)
+    tap(app.buttons["phone.portfolio.example"], in: app)
+    XCTAssertTrue(app.buttons["phone.privacy"].waitForExistence(timeout: 15))
+    XCTAssertEqual(app.staticTexts["phone.tour.progress"].firstMatch.label, "Step 3 of 6")
+  }
+
+  @MainActor
+  func testLiveTourGermanLargeText() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments = ["--phone-scene", "onboarding", "-interfaceLanguage", "de",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+    app.launch()
+    let progress = app.staticTexts["phone.tour.progress"].firstMatch
+    XCTAssertTrue(progress.waitForExistence(timeout: 15))
+    for step in 1...6 {
+      XCTAssertEqual(progress.label, "Schritt \(step) von 6")
+      let next = app.buttons["phone.tour.next"]
+      if !next.isHittable { app.scrollViews.containing(.button, identifier: "phone.tour.next").firstMatch.swipeUp() }
+      XCTAssertTrue(next.isHittable)
+      next.tap()
+    }
+    XCTAssertFalse(progress.exists)
   }
 
   @MainActor

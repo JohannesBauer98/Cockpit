@@ -38,6 +38,7 @@ struct PhoneAllocation: View {
     PhoneSegmentedControl(title: L10n.text("View"), options: [false, true],
       selection: $showsClassifications, subdued: true) { L10n.text($0 ? "Classifications" : "Market Values") }
       .accessibilityIdentifier("phone.allocation.presentation")
+      .phoneTourTarget(.analysis)
     if showsClassifications {
       classifications
     } else if let overview = model.overview, !previewsReportLoading {

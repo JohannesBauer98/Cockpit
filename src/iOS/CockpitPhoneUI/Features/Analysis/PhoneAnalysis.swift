@@ -19,7 +19,7 @@ struct PhoneOverview: View {
     let overview = previewsReportLoading ? nil : model.homeOverview
     let isLoading = previewsReportLoading || (model.reporting && overview == nil)
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
-    hero(overview, isLoading: isLoading)
+    hero(overview, isLoading: isLoading).phoneTourTarget(.overview)
     if isLoading || overview != nil {
       PhoneMetricPair(
         first: PhoneMetric(title: L10n.text("Securities"),

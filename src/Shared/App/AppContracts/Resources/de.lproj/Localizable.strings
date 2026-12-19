@@ -3803,3 +3803,16 @@
 "Property account" = "Objektkonto";
 "Create the portfolio in Cockpit’s Portfolios folder. You can then save a backup anywhere you choose." = "Lege das Vermögen im Ordner „Portfolios“ von Cockpit an. Danach kannst du eine Sicherung an einem Ort deiner Wahl speichern.";
 "Choose a %@ reference account for this %@ transaction." = "Wähle ein %@-Verrechnungskonto für diese %@-Buchung.";
+
+/* iPhone guided tour */
+"Explore Cockpit" = "Cockpit entdecken";
+"Choose a portfolio" = "Portfolio auswählen";
+"Explore the chart" = "Diagramm erkunden";
+"Review your import" = "Import prüfen";
+"Explore your allocation" = "Aufteilung erkunden";
+"Keep amounts private" = "Beträge ausblenden";
+"Create a portfolio, open a file or continue with this portfolio." = "Erstelle ein Portfolio, öffne eine Datei oder nutze dein aktuelles Portfolio.";
+"Drag across the chart to see past values." = "Streiche über das Diagramm, um frühere Werte zu sehen.";
+"Choose a format to review your data before importing." = "Wähle ein Format, um deine Daten vor dem Import zu prüfen.";
+"Switch between market values and your own classifications." = "Wechsle zwischen Marktwerten und deinen eigenen Klassifizierungen.";
+"Once you open a portfolio, tap the eye to hide amounts." = "Im geöffneten Portfolio kannst du mit dem Auge Beträge ausblenden.";
