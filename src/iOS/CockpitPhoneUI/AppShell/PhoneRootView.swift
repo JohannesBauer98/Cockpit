@@ -496,8 +496,8 @@ private struct PhoneExportRequest: Identifiable {
   @ViewBuilder private var navigationHeader: some View {
     if isSecurityDetail {
       HStack(spacing: 8) {
-        navigationControl
         PhoneSecurityTitle(title: pageTitle).id(pageTitle)
+        navigationControl
         navigationActions
       }
     } else if typeSize.isAccessibilitySize {
@@ -505,19 +505,13 @@ private struct PhoneExportRequest: Identifiable {
     } else {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {
-          if !isSectionPage { navigationControl }
           headerTitle.frame(maxWidth: .infinity, alignment: .leading)
-          if isSectionPage { navigationControl }
+          navigationControl
           navigationActions
         }
         stackedNavigationHeader
       }
     }
-  }
-
-  private var isSectionPage: Bool {
-    if case .section = renderedRoute { return true }
-    return false
   }
 
   private var stackedNavigationHeader: some View {
@@ -540,6 +534,7 @@ private struct PhoneExportRequest: Identifiable {
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
+      .accessibilityIdentifier("phone.header.back")
     } else if !model.isReady {
       Image(systemName: "chart.xyaxis.line")
         .font(.title3.weight(.semibold))
