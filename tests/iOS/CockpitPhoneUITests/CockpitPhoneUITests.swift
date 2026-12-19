@@ -22,12 +22,15 @@ final class CockpitPhoneUITests: XCTestCase {
       let title = app.staticTexts["phone.page.title"]
       let portfolioSubtitle = app.staticTexts["synthetic"].firstMatch
       XCTAssertTrue(title.wait(for: \.label, toEqual: overview, timeout: 10))
+      let overviewX = title.frame.minX
       XCTAssertFalse(portfolioSubtitle.exists)
       tap(app.buttons["phone.tab.securities"], in: app)
       XCTAssertEqual(title.label, securities)
       XCTAssertFalse(portfolioSubtitle.exists)
       tap(app.buttons[search], in: app)
       XCTAssertEqual(title.label, search)
+      XCTAssertEqual(title.frame.minX, overviewX, accuracy: 1)
+      XCTAssertLessThanOrEqual(title.frame.maxX, app.buttons[back].frame.minX)
       XCTAssertFalse(portfolioSubtitle.exists)
       tap(app.buttons[back], in: app)
       XCTAssertEqual(title.label, securities)
@@ -45,13 +48,20 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.buttons["phone.tab.more"].waitForExistence(timeout: 15))
     let lineHeight = UIFont.preferredFont(forTextStyle: .title2).lineHeight
 
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "Overview", timeout: 10))
+    let overview = title.frame
+
     func checkTitle(_ expected: String) {
       XCTAssertTrue(title.wait(for: \.label, toEqual: expected, timeout: 10), expected)
       let frame = title.frame
       XCTAssertEqual(frame.height, lineHeight, accuracy: 1.5, expected)
-      XCTAssertGreaterThanOrEqual(frame.minX, app.frame.minX)
-      let search = app.buttons["Search"].firstMatch.frame
-      XCTAssertTrue(frame.maxX <= search.minX || frame.minY >= search.maxY, expected)
+      XCTAssertEqual(frame.minX, overview.minX, accuracy: 1, expected)
+      if ["Performance", "Securities", "More", "Allocation"].contains(expected) {
+        XCTAssertEqual(frame.midY, overview.midY, accuracy: 1, expected)
+      }
+      let back = app.buttons["phone.header.back"]
+      let control = back.exists ? back.frame : app.buttons["Search"].firstMatch.frame
+      XCTAssertTrue(frame.maxX <= control.minX || frame.minY >= control.maxY, expected)
     }
 
     checkTitle("Overview")
@@ -265,12 +275,12 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(record.exists)
     let plus = record.frame
     XCTAssertLessThanOrEqual(title.frame.height, back.height)
-    XCTAssertGreaterThanOrEqual(title.frame.minX, back.maxX)
-    XCTAssertLessThanOrEqual(title.frame.maxX, search.minX)
+    XCTAssertEqual(title.frame.minX, app.frame.minX + 16, accuracy: 1)
+    XCTAssertLessThanOrEqual(title.frame.maxX, back.minX)
+    XCTAssertLessThanOrEqual(back.maxX, search.minX)
     XCTAssertGreaterThanOrEqual(plus.minX, eye.maxX)
 
-    let viewport = CGRect(x: back.maxX + 8, y: back.minY,
-      width: search.minX - back.maxX - 16, height: back.height)
+    let viewport = title.frame
     let screenWidth = app.frame.width
     func titlePixels(in screenshot: XCUIScreenshot) -> Data? {
       guard let image = screenshot.image.cgImage else { return nil }
@@ -1523,16 +1533,11 @@ final class CockpitPhoneUITests: XCTestCase {
     review()
     // After Files closes, XCTest can report the visible glass button as
     // non-hittable. Send a real touch to its center in the app's coordinates.
-    let back = app.buttons.matching(NSPredicate(format: "label == %@", "Back"))
-    XCTAssertTrue(back.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    let back = app.buttons["phone.header.back"]
+    XCTAssertTrue(back.waitForExistence(timeout: 10), app.debugDescription)
     let bounds = app.frame
-    let title = app.staticTexts["phone.page.title"].frame
-    let button = try XCTUnwrap(back.allElementsBoundByIndex.first {
-      let frame = $0.frame
-      return $0.isEnabled && !frame.isEmpty && bounds.contains(frame)
-        && frame.midX < bounds.midX && frame.minY <= title.maxY
-    }, app.debugDescription)
-    let frame = button.frame
+    let frame = back.frame
+    XCTAssertTrue(back.isEnabled && !frame.isEmpty && bounds.contains(frame), app.debugDescription)
     let center = CGVector(dx: frame.midX - bounds.minX, dy: frame.midY - bounds.minY)
     app.coordinate(withNormalizedOffset: .zero).withOffset(center).tap()
     assertDismissedWithoutReplacement()

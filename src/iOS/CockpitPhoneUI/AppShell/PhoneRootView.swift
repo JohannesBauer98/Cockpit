@@ -496,8 +496,8 @@ private struct PhoneExportRequest: Identifiable {
   @ViewBuilder private var navigationHeader: some View {
     if isSecurityDetail {
       HStack(spacing: 8) {
-        leadingControl
         PhoneSecurityTitle(title: pageTitle).id(pageTitle)
+        navigationControl
         navigationActions
       }
     } else if typeSize.isAccessibilitySize {
@@ -505,8 +505,8 @@ private struct PhoneExportRequest: Identifiable {
     } else {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {
-          leadingControl
           headerTitle.frame(maxWidth: .infinity, alignment: .leading)
+          navigationControl
           navigationActions
         }
         stackedNavigationHeader
@@ -517,7 +517,7 @@ private struct PhoneExportRequest: Identifiable {
   private var stackedNavigationHeader: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack {
-        leadingControl
+        navigationControl
         Spacer(minLength: 0)
         navigationActions
       }
@@ -525,7 +525,7 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
-  @ViewBuilder private var leadingControl: some View {
+  @ViewBuilder private var navigationControl: some View {
     if path.count > 1 {
       Button(action: back) {
         navigationSymbol("chevron.left", weight: .semibold)
@@ -534,6 +534,7 @@ private struct PhoneExportRequest: Identifiable {
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain).accessibilityLabel(L10n.text("Back"))
+      .accessibilityIdentifier("phone.header.back")
     } else if !model.isReady {
       Image(systemName: "chart.xyaxis.line")
         .font(.title3.weight(.semibold))
