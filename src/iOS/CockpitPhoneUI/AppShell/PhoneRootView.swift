@@ -496,7 +496,7 @@ private struct PhoneExportRequest: Identifiable {
   @ViewBuilder private var navigationHeader: some View {
     if isSecurityDetail {
       HStack(spacing: 8) {
-        leadingControl
+        navigationControl
         PhoneSecurityTitle(title: pageTitle).id(pageTitle)
         navigationActions
       }
@@ -505,8 +505,9 @@ private struct PhoneExportRequest: Identifiable {
     } else {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) {
-          leadingControl
+          if !isSectionPage { navigationControl }
           headerTitle.frame(maxWidth: .infinity, alignment: .leading)
+          if isSectionPage { navigationControl }
           navigationActions
         }
         stackedNavigationHeader
@@ -514,10 +515,15 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
+  private var isSectionPage: Bool {
+    if case .section = renderedRoute { return true }
+    return false
+  }
+
   private var stackedNavigationHeader: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack {
-        leadingControl
+        navigationControl
         Spacer(minLength: 0)
         navigationActions
       }
@@ -525,7 +531,7 @@ private struct PhoneExportRequest: Identifiable {
     }
   }
 
-  @ViewBuilder private var leadingControl: some View {
+  @ViewBuilder private var navigationControl: some View {
     if path.count > 1 {
       Button(action: back) {
         navigationSymbol("chevron.left", weight: .semibold)

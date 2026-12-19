@@ -45,11 +45,17 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(app.buttons["phone.tab.more"].waitForExistence(timeout: 15))
     let lineHeight = UIFont.preferredFont(forTextStyle: .title2).lineHeight
 
+    XCTAssertTrue(title.wait(for: \.label, toEqual: "Overview", timeout: 10))
+    let overview = title.frame
+
     func checkTitle(_ expected: String) {
       XCTAssertTrue(title.wait(for: \.label, toEqual: expected, timeout: 10), expected)
       let frame = title.frame
       XCTAssertEqual(frame.height, lineHeight, accuracy: 1.5, expected)
-      XCTAssertGreaterThanOrEqual(frame.minX, app.frame.minX)
+      XCTAssertEqual(frame.minX, overview.minX, accuracy: 1, expected)
+      if ["Performance", "Securities", "More", "Allocation"].contains(expected) {
+        XCTAssertEqual(frame.midY, overview.midY, accuracy: 1, expected)
+      }
       let search = app.buttons["Search"].firstMatch.frame
       XCTAssertTrue(frame.maxX <= search.minX || frame.minY >= search.maxY, expected)
     }
