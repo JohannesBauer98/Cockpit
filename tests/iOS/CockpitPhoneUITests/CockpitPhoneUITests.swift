@@ -29,8 +29,8 @@ final class CockpitPhoneUITests: XCTestCase {
       XCTAssertFalse(portfolioSubtitle.exists)
       tap(app.buttons[search], in: app)
       XCTAssertEqual(title.label, search)
-      XCTAssertEqual(title.frame.minX, overviewX, accuracy: 1)
-      XCTAssertLessThanOrEqual(title.frame.maxX, app.buttons[back].frame.minX)
+      XCTAssertEqual(app.buttons[back].frame.minX, overviewX, accuracy: 1)
+      XCTAssertLessThanOrEqual(app.buttons[back].frame.maxX, title.frame.minX)
       XCTAssertFalse(portfolioSubtitle.exists)
       tap(app.buttons[back], in: app)
       XCTAssertEqual(title.label, securities)
@@ -55,13 +55,18 @@ final class CockpitPhoneUITests: XCTestCase {
       XCTAssertTrue(title.wait(for: \.label, toEqual: expected, timeout: 10), expected)
       let frame = title.frame
       XCTAssertEqual(frame.height, lineHeight, accuracy: 1.5, expected)
-      XCTAssertEqual(frame.minX, overview.minX, accuracy: 1, expected)
       if ["Performance", "Securities", "More", "Allocation"].contains(expected) {
         XCTAssertEqual(frame.midY, overview.midY, accuracy: 1, expected)
       }
       let back = app.buttons["phone.header.back"]
-      let control = back.exists ? back.frame : app.buttons["Search"].firstMatch.frame
-      XCTAssertTrue(frame.maxX <= control.minX || frame.minY >= control.maxY, expected)
+      let search = app.buttons["Search"].firstMatch.frame
+      if back.exists {
+        XCTAssertEqual(back.frame.minX, overview.minX, accuracy: 1, expected)
+        XCTAssertTrue(back.frame.maxX <= frame.minX || back.frame.maxY <= frame.minY, expected)
+      } else {
+        XCTAssertEqual(frame.minX, overview.minX, accuracy: 1, expected)
+      }
+      XCTAssertTrue(frame.maxX <= search.minX || frame.minY >= search.maxY, expected)
     }
 
     checkTitle("Overview")
@@ -275,9 +280,9 @@ final class CockpitPhoneUITests: XCTestCase {
     XCTAssertTrue(record.exists)
     let plus = record.frame
     XCTAssertLessThanOrEqual(title.frame.height, back.height)
-    XCTAssertEqual(title.frame.minX, app.frame.minX + 16, accuracy: 1)
-    XCTAssertLessThanOrEqual(title.frame.maxX, back.minX)
-    XCTAssertLessThanOrEqual(back.maxX, search.minX)
+    XCTAssertEqual(back.minX, app.frame.minX + 16, accuracy: 1)
+    XCTAssertLessThanOrEqual(back.maxX, title.frame.minX)
+    XCTAssertLessThanOrEqual(title.frame.maxX, search.minX)
     XCTAssertGreaterThanOrEqual(plus.minX, eye.maxX)
 
     let viewport = title.frame
