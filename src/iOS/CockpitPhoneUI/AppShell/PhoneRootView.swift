@@ -271,7 +271,8 @@ private struct PhoneExportRequest: Identifiable {
 
   private var route: PhoneRoute { path.last ?? .home }
   private var renderedRoute: PhoneRoute {
-    !model.isReady && route == .home ? .documents : route
+    if route == .onboarding { return walkthroughStep.phoneRoute(ready: model.isReady) }
+    return !model.isReady && route == .home ? .documents : route
   }
 
   private var showsTask: Bool {
@@ -323,8 +324,10 @@ private struct PhoneExportRequest: Identifiable {
         ScrollView {
           VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
             content(renderedRoute)
+              .disabled(route == .onboarding && walkthroughStep.isWorkbench && !model.isReady)
           }
             .padding(.horizontal, 16).padding(.vertical, PhoneControlMetrics.pageVerticalInset)
+            .padding(.bottom, route == .onboarding && walkthroughStep != .welcome && walkthroughStep != .finish ? 260 : 0)
             .frame(maxWidth: 580)
             .frame(maxWidth: .infinity)
         }
@@ -333,11 +336,19 @@ private struct PhoneExportRequest: Identifiable {
         #if os(iOS)
         .scrollDismissesKeyboard(.interactively)
         #endif
+        .overlayPreferenceValue(PhoneTourAnchor.self) { anchor in
+          if route == .onboarding {
+            PhoneOnboarding(step: walkthroughStep, anchor: anchor,
+              move: { walkthroughStep = $0 }, close: back)
+              .id(walkthroughStep)
+          }
+        }
         .phoneBottomBar {
           if model.isReady { bottomBar }
         }
       }
     }
+    .environment(\.phoneTour, route == .onboarding ? walkthroughStep : nil)
     .allowsHitTesting(model.fileLoad == nil)
     .accessibilityHidden(model.fileLoad != nil)
     .overlay {
@@ -407,7 +418,12 @@ private struct PhoneExportRequest: Identifiable {
       selectedPerformanceProfile = ""
       selectedBenchmark = ""
       tradeFilters = PhoneTradeFilters()
-      if renderedRoute != .home { path = [.home] }
+      if path.contains(.onboarding), [.file, .overview].contains(walkthroughStep), model.isReady {
+        walkthroughStep = .overview
+        path = [.home, .onboarding]
+      } else if route != .home {
+        path = [.home]
+      }
     }
     .onChange(of: model.xmlRequest?.id) {
       if model.xmlRequest != nil { push(.confirmXML) }
@@ -460,6 +476,11 @@ private struct PhoneExportRequest: Identifiable {
   private var privacyButton: some View {
     Button { hidesFinancialValues.toggle() } label: {
       navigationSymbol(hidesFinancialValues || model.hidden ? "eye.slash" : "eye")
+        .background {
+          if route == .onboarding && walkthroughStep == .finish {
+            Circle().stroke(PhoneTheme.accent(scheme), lineWidth: 2).allowsHitTesting(false)
+          }
+        }
         .background(Color.primary.opacity(isSecurityDetail ? 0.055 : 0), in: Circle())
         .frame(width: PhoneControlMetrics.touchSize, height: PhoneControlMetrics.touchSize)
         .contentShape(Rectangle())
@@ -506,7 +527,7 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   @ViewBuilder private var navigationControl: some View {
-    if path.count > 1 {
+    if path.count > 1 && route != .onboarding {
       Button(action: back) {
         navigationSymbol("chevron.left", weight: .semibold)
           .cockpitGlass(in: Circle(), interactive: true, fallback: .regularMaterial)
@@ -552,6 +573,7 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   private var selectedTab: PhoneRoute {
+    if route == .onboarding { return renderedRoute == .home ? .home : .menu }
     for ancestor in path.reversed() {
       switch ancestor {
       case .home, .section(.overview): return .home
@@ -786,7 +808,7 @@ private struct PhoneExportRequest: Identifiable {
     case .history: PhoneHistory()
     case .marketData: PhoneMarketData(push: push)
     case .indexCurrencyRepair(let id): PhoneIndexCurrencyRepair(securityID: id, close: back)
-    case .onboarding: PhoneOnboarding(step: $walkthroughStep, push: push, close: back)
+    case .onboarding: EmptyView() // The tour renders its destination in place.
     case .apiKeys: PhoneAPIKeys()
     case .ppAccount: PhonePPAccount(account: model.ppAccount)
     case .quoteRefresh: PhoneQuoteRefreshPage()

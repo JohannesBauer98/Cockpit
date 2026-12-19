@@ -18,6 +18,7 @@ struct PhoneTransfer: View {
           Button { choose(kind) } label: {
             PhoneRow(title: kind.title, detail: subtitle(kind), symbol: kind.symbol, next: true)
           }.buttonStyle(.plain).disabled(model.analyzing)
+            .phoneTourTarget(kind == .pdf ? .imports : nil)
             .accessibilityIdentifier("phone.import.\(kind.rawValue)")
           if kind != PhoneImportKind.allCases.last { Divider().padding(.leading, 54) }
         }
