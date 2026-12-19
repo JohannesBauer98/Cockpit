@@ -162,6 +162,7 @@ struct PhoneTrades: View {
     }
     .onAppear {
       if previewSheet == .tradeFilters { presentedSheet = .filters }
+      if previewSheet == .tradeReportSettings { presentedSheet = .reportSettings }
     }
   }
 
@@ -209,7 +210,7 @@ struct PhoneTrades: View {
 
   private var filterSheet: some View {
     VStack(spacing: 6) {
-      PhoneSheetHeader(title: L10n.text("Filters"), actionTitle: L10n.text("Done")) { presentedSheet = nil }
+      PhoneSheetHeader(title: L10n.text("Filters"), action: .done) { presentedSheet = nil }
       ScrollView {
         PhoneCard {
           resultMenu

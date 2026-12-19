@@ -58,7 +58,8 @@ use `report-settings` for the Settings → Portfolio entry point that contains t
 
 Use `overview-ytd`, `dashboards-glass`, `trades-controls`,
 `payments-chart-controls` and `allocation` to review the compact report
-controls. In the simulator, the `trades-filters` and `allocation-scope-picker`
+controls. In the simulator, the `trades-report-settings`,
+`trades-filters` and `allocation-scope-picker`
 scenes open their corresponding sheets. Use `overview-dark`, `dashboards-glass-dark`,
 `trades-controls-dark`, `payments-chart-controls-dark` and
 `allocation-market-values-dark` to review the same controls in Dark appearance.

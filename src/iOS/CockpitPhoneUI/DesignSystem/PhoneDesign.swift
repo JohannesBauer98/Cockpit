@@ -668,30 +668,102 @@ extension View {
   }
 }
 
-struct PhoneSheetHeader: View {
-  @Environment(\.colorScheme) private var scheme
-  let title: String
-  let actionTitle: String
+enum PhoneDialogAction {
+  case cancel, done
+
+  var title: String {
+    switch self {
+    case .cancel: L10n.text("Cancel")
+    case .done: L10n.text("Done")
+    }
+  }
+
+  var role: ButtonRole? { self == .cancel ? .cancel : nil }
+}
+
+struct PhoneDialogToolbar: ToolbarContent {
+  let action: PhoneDialogAction
+  var identifier: String?
+  let dismiss: () -> Void
+
+  var body: some ToolbarContent {
+    ToolbarItem(placement: action == .cancel ? .cancellationAction : .confirmationAction) {
+      let button = Button(action.title, role: action.role, action: dismiss)
+      if let identifier {
+        button.accessibilityIdentifier(identifier)
+      } else {
+        button
+      }
+    }
+  }
+}
+
+struct PhoneDialogButton: View {
+  let action: PhoneDialogAction
   let dismiss: () -> Void
 
   var body: some View {
-    HStack(spacing: 12) {
-      Text(title).font(WorkbenchStyle.pageTitleFont)
-        .accessibilityAddTraits(.isHeader)
-      Spacer(minLength: 0)
-      Button(action: dismiss) {
-        Text(actionTitle).font(.subheadline.weight(.semibold))
-          .foregroundStyle(PhoneTheme.accent(scheme))
-          .padding(.horizontal, 12)
-          .frame(minHeight: PhoneControlMetrics.surfaceHeight)
-          .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
-          .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
-          .contentShape(Rectangle())
+    Button(role: action.role, action: dismiss) {
+      let label = Text(action.title).font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 12)
+        .frame(minHeight: PhoneControlMetrics.surfaceHeight)
+      Group {
+        if action == .done {
+          label.foregroundStyle(.white)
+            .cockpitGlass(in: Capsule(), interactive: true, fallback: WorkbenchStyle.accent, tint: WorkbenchStyle.accent)
+        } else {
+          label.foregroundStyle(.primary)
+            .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
+        }
       }
-      .buttonStyle(.plain)
+      .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+  }
+}
+
+struct PhoneSheetHeader: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let title: String
+  let action: PhoneDialogAction
+  let dismiss: () -> Void
+
+  var body: some View {
+    Group {
+      if typeSize.isAccessibilitySize {
+        stacked
+      } else {
+        ViewThatFits(in: .horizontal) {
+          row { heading }
+          stacked
+        }
+      }
     }
     .padding(.horizontal, 16)
     .padding(.top, PhoneControlMetrics.pageVerticalInset)
+  }
+
+  private var heading: some View {
+    Text(title).font(WorkbenchStyle.pageTitleFont)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
+  }
+
+  private var stacked: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      row { EmptyView() }
+      heading
+    }
+  }
+
+  private func row(@ViewBuilder content: () -> some View) -> some View {
+    HStack(spacing: 8) {
+      if action == .cancel { PhoneDialogButton(action: action, dismiss: dismiss) }
+      content()
+      Spacer(minLength: 0)
+      if action == .done { PhoneDialogButton(action: action, dismiss: dismiss) }
+    }
   }
 }
 

@@ -227,6 +227,7 @@ private struct PhoneExportRequest: Identifiable {
     previewSheet = switch sceneID {
     case "allocation-scope-picker": .allocationScope
     case "trades-filters": .tradeFilters
+    case "trades-report-settings": .tradeReportSettings
     case "plan-book-month": .planMonth
     case "security-edit-manual-quotes": .quoteSources
     default: nil
@@ -439,34 +440,8 @@ private struct PhoneExportRequest: Identifiable {
   }
 
   private var header: some View {
-    Group {
-      if showsTask {
-        VStack(alignment: .leading, spacing: 0) {
-          HStack {
-            Button(role: .cancel, action: back) {
-              Text(L10n.text("Cancel"))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(PhoneTheme.accent(scheme))
-                .padding(.horizontal, 12)
-                .frame(minHeight: PhoneControlMetrics.surfaceHeight)
-                .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
-                .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("phone.task.cancel")
-            Spacer(minLength: 0)
-            if model.isReady {
-              privacyButton
-                .phoneControlGlass(in: Circle())
-            }
-          }
-          headerTitle
-        }.padding(.bottom, 2)
-      } else {
-        navigationHeader
-      }
-    }
-    .padding(.horizontal, 16).padding(.vertical, 4)
+    navigationHeader
+      .padding(.horizontal, 16).padding(.vertical, 4)
   }
 
   private var headerTitle: some View {
@@ -508,9 +483,18 @@ private struct PhoneExportRequest: Identifiable {
 
   private func navigationRow(@ViewBuilder center: () -> some View) -> some View {
     HStack(spacing: 8) {
-      navigationControl
+      if showsTask {
+        PhoneDialogButton(action: .cancel, dismiss: back)
+          .accessibilityIdentifier("phone.task.cancel")
+      } else {
+        navigationControl
+      }
       center()
-      navigationActions
+      if showsTask {
+        if model.isReady { privacyButton.phoneControlGlass(in: Circle()) }
+      } else {
+        navigationActions
+      }
     }
   }
 
@@ -953,7 +937,7 @@ private struct PhoneExportRequest: Identifiable {
 }
 
 enum PhonePreviewSheet: Equatable, Sendable {
-  case allocationScope, tradeFilters, planMonth, quoteSources
+  case allocationScope, tradeFilters, tradeReportSettings, planMonth, quoteSources
 }
 
 private enum PhonePreviewSheetKey: EnvironmentKey {
