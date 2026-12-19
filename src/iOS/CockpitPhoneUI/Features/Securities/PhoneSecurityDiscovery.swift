@@ -68,9 +68,7 @@ struct PhoneSecurityDiscovery: View {
       }
       .phoneInlineNavigationTitle(L10n.text("Search online"))
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(L10n.text("Cancel")) { dismiss() }
-        }
+        PhoneDialogToolbar(action: .cancel) { dismiss() }
       }
       .navigationDestination(isPresented: $showsEditor) {
         if let suggestion {

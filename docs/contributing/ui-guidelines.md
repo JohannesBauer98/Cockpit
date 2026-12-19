@@ -314,6 +314,18 @@ the implementation and records pending manual UI verification.
 
 ## iPhone patterns
 
+Use `PhoneDialogAction` with `PhoneSheetHeader` for custom sheets and
+`PhoneDialogToolbar` for native navigation bars. Place Cancel on the left
+when dismissing without selecting or saving. Place Done on the right when
+closing a sheet whose changes already apply. Task headers reuse the Cancel
+button before the title and keep Save or Import in the fixed footer.
+Use `DialogActionButtonStyle` for compact iPhone dialog actions, including
+chart sheets. Cancel uses primary text on neutral glass. Confirmations use
+white text on `WorkbenchStyle.accent` in both appearances. Hide the native
+toolbar background behind these capsules on iOS 26 and later.
+Move long titles below the controls when space is limited or accessibility
+text sizes are active. Keyboard Done still dismisses only the keyboard.
+
 Keep Overview, Performance, Securities and More in the bottom navigation.
 Fade scrolling content into the canvas under the glass tab bar to keep its
 labels readable.

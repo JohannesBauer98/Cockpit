@@ -668,30 +668,99 @@ extension View {
   }
 }
 
-struct PhoneSheetHeader: View {
-  @Environment(\.colorScheme) private var scheme
-  let title: String
-  let actionTitle: String
+enum PhoneDialogAction {
+  case cancel, done
+
+  var title: String {
+    switch self {
+    case .cancel: L10n.text("Cancel")
+    case .done: L10n.text("Done")
+    }
+  }
+
+  var role: ButtonRole? { self == .cancel ? .cancel : nil }
+}
+
+struct PhoneDialogToolbar: ToolbarContent {
+  let action: PhoneDialogAction
+  var identifier: String?
+  let dismiss: () -> Void
+
+  var body: some ToolbarContent {
+    #if compiler(>=6.2)
+    if #available(iOS 26, macOS 26, *) {
+      item.sharedBackgroundVisibility(.hidden)
+    } else {
+      item
+    }
+    #else
+    item
+    #endif
+  }
+
+  private var item: some ToolbarContent {
+    ToolbarItem(placement: action == .cancel ? .cancellationAction : .confirmationAction) {
+      let button = PhoneDialogButton(action: action, dismiss: dismiss)
+      if let identifier {
+        button.accessibilityIdentifier(identifier)
+      } else {
+        button
+      }
+    }
+  }
+}
+
+struct PhoneDialogButton: View {
+  let action: PhoneDialogAction
   let dismiss: () -> Void
 
   var body: some View {
-    HStack(spacing: 12) {
-      Text(title).font(WorkbenchStyle.pageTitleFont)
-        .accessibilityAddTraits(.isHeader)
-      Spacer(minLength: 0)
-      Button(action: dismiss) {
-        Text(actionTitle).font(.subheadline.weight(.semibold))
-          .foregroundStyle(PhoneTheme.accent(scheme))
-          .padding(.horizontal, 12)
-          .frame(minHeight: PhoneControlMetrics.surfaceHeight)
-          .cockpitGlass(in: Capsule(), interactive: true, fallback: .regularMaterial)
-          .frame(minWidth: PhoneControlMetrics.touchSize, minHeight: PhoneControlMetrics.touchSize)
-          .contentShape(Rectangle())
+    Button(action.title, role: action.role, action: dismiss)
+      .buttonStyle(DialogActionButtonStyle())
+  }
+}
+
+struct PhoneSheetHeader: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let title: String
+  let action: PhoneDialogAction
+  let dismiss: () -> Void
+
+  var body: some View {
+    Group {
+      if typeSize.isAccessibilitySize {
+        stacked
+      } else {
+        ViewThatFits(in: .horizontal) {
+          row { heading }
+          stacked
+        }
       }
-      .buttonStyle(.plain)
     }
     .padding(.horizontal, 16)
     .padding(.top, PhoneControlMetrics.pageVerticalInset)
+  }
+
+  private var heading: some View {
+    Text(title).font(WorkbenchStyle.pageTitleFont)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
+  }
+
+  private var stacked: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      row { EmptyView() }
+      heading
+    }
+  }
+
+  private func row(@ViewBuilder content: () -> some View) -> some View {
+    HStack(spacing: 8) {
+      if action == .cancel { PhoneDialogButton(action: action, dismiss: dismiss) }
+      content()
+      Spacer(minLength: 0)
+      if action == .done { PhoneDialogButton(action: action, dismiss: dismiss) }
+    }
   }
 }
 

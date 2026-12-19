@@ -166,7 +166,10 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(period, in: app)
     tap(app.buttons["Custom period"], in: app)
     XCTAssertTrue(app.datePickers["chart.period.from"].firstMatch.waitForExistence(timeout: 10))
-    tap(app.buttons["Cancel"], in: app)
+    let cancel = app.buttons["Cancel"]
+    XCTAssertLessThan(cancel.frame.midX, app.frame.midX)
+    XCTAssertGreaterThan(app.buttons["chart.period.apply"].frame.midX, app.frame.midX)
+    tap(cancel, in: app)
     XCTAssertEqual(period.value as? String, "Entire period")
     tap(period, in: app)
     tap(app.buttons["Custom period"], in: app)
@@ -1303,7 +1306,9 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(record, in: app)
     XCTAssertTrue(title.wait(for: \.label, toEqual: "New transaction", timeout: 10))
     XCTAssertFalse(record.exists)
-    tap(app.buttons["phone.task.cancel"], in: app)
+    let cancel = app.buttons["phone.task.cancel"]
+    XCTAssertLessThan(cancel.frame.midX, app.frame.midX)
+    tap(cancel, in: app)
     XCTAssertTrue(title.wait(for: \.label, toEqual: "Risk and Return", timeout: 10))
     XCTAssertTrue(record.isHittable)
     tap(app.buttons["Back"], in: app)
@@ -1384,12 +1389,14 @@ final class CockpitPhoneUITests: XCTestCase {
     let reportScope = app.buttons["phone.report.scope"].firstMatch
     XCTAssertTrue(reportScope.waitForExistence(timeout: 10))
     XCTAssertEqual(reportScope.label, "Entire Portfolio")
+    XCTAssertGreaterThan(app.buttons["Done"].frame.midX, app.frame.midX)
     tap(app.buttons["Done"], in: app)
     tap(app.buttons["phone.trade.filters"], in: app)
     let sort = app.buttons["phone.trade.sort"]
     tap(sort, in: app)
     tap(app.buttons["Start date"], in: app)
     XCTAssertEqual(sort.value as? String, "Start date")
+    XCTAssertGreaterThan(app.buttons["Done"].frame.midX, app.frame.midX)
     tap(app.buttons["Done"], in: app)
     tap(app.buttons["Open"], in: app)
     tap(app.buttons["phone.trade.open"].firstMatch, in: app)
@@ -2638,6 +2645,15 @@ final class CockpitPhoneUITests: XCTestCase {
     app.buttons["More"].tap()
     tap(app.buttons["phone.section.allocation"], in: app)
     let scope = app.buttons["phone.allocation.scope"]
+    XCTAssertTrue(scope.waitForExistence(timeout: 10))
+    let originalScope = scope.label
+    tap(scope, in: app)
+    let cancel = app.buttons["Cancel"]
+    XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+    XCTAssertLessThan(cancel.frame.midX, app.frame.midX)
+    tap(cancel, in: app)
+    XCTAssertTrue(cancel.waitForNonExistence(timeout: 10))
+    XCTAssertEqual(scope.label, originalScope)
     tap(scope, in: app)
     let search = app.textFields["phone.scope.search"]
     tap(search, in: app)

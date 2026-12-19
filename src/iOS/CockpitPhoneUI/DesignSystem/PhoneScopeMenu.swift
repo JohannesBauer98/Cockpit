@@ -122,9 +122,7 @@ struct PhoneScopeMenu<Scope: Equatable, Trigger: View>: View {
       }
       .phoneInlineNavigationTitle(L10n.text("Select Scope"))
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(L10n.text("Cancel")) { showing = false }
-        }
+        PhoneDialogToolbar(action: .cancel) { showing = false }
       }
     }
   }
@@ -132,7 +130,7 @@ struct PhoneScopeMenu<Scope: Equatable, Trigger: View>: View {
   private var glassPicker: some View {
     let matching = filteredSections
     return VStack(spacing: 4) {
-      PhoneSheetHeader(title: L10n.text("Select Scope"), actionTitle: L10n.text("Cancel")) { showing = false }
+      PhoneSheetHeader(title: L10n.text("Select Scope"), action: .cancel) { showing = false }
       searchField
       ScrollView {
         LazyVStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {

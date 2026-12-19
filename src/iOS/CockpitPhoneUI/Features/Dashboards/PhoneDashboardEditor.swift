@@ -98,7 +98,7 @@ struct PhoneDashboardEditor: View {
               PhoneDashboardWidgets(dashboard: draft, onSecurity: { _ in }).padding(16)
             }
             .phoneInlineNavigationTitle(L10n.text("Preview"))
-            .toolbar { Button(L10n.text("Done")) { presented = nil } }
+            .toolbar { PhoneDialogToolbar(action: .done) { presented = nil } }
           }
         case .library(let index):
           PhoneDashboardLibrary { kind in
@@ -236,7 +236,7 @@ struct PhoneDashboardEditor: View {
       }
       .onAppear { showsWidgetPreview = false }
       .phoneInlineNavigationTitle(widgetTitle(widget))
-      .toolbar { Button(L10n.text("Done")) { presented = nil } }
+      .toolbar { PhoneDialogToolbar(action: .done) { presented = nil } }
       .confirmationDialog(L10n.text("Remove Widget"), isPresented: $deletingWidget, titleVisibility: .visible) {
         Button(L10n.text("Remove Widget"), role: .destructive) {
           guard !hidden, model.stamp == expected, contains(position) else { return }
@@ -259,10 +259,7 @@ struct PhoneDashboardEditor: View {
           .phoneInlineNavigationTitle(L10n.text("Chart Profiles"))
           .navigationBarBackButtonHidden()
           .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-              Button(L10n.text("Cancel")) { profilePath = [] }
-                .accessibilityIdentifier("phone.dashboard.profile.cancel")
-            }
+            PhoneDialogToolbar(action: .cancel, identifier: "phone.dashboard.profile.cancel") { profilePath = [] }
           }
       }
     }
@@ -355,7 +352,7 @@ private struct PhoneDashboardLibrary: View {
       }
       .searchable(text: $query, prompt: L10n.text("Search"))
       .phoneInlineNavigationTitle(L10n.text("Add widget"))
-      .toolbar { Button(L10n.text("Cancel")) { dismiss() } }
+      .toolbar { PhoneDialogToolbar(action: .cancel) { dismiss() } }
     }
   }
 }

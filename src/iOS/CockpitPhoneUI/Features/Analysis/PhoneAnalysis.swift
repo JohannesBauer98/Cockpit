@@ -204,7 +204,7 @@ struct PhoneReportSettingsSheet: View {
 
   var body: some View {
     VStack(spacing: 4) {
-      PhoneSheetHeader(title: L10n.text("Report settings"), actionTitle: L10n.text("Done")) { dismiss() }
+      PhoneSheetHeader(title: L10n.text("Report settings"), action: .done) { dismiss() }
       ScrollView {
         VStack(alignment: .leading, spacing: PhoneControlMetrics.sectionSpacing) {
           PhoneReportSettings()

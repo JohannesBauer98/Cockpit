@@ -17,7 +17,7 @@ import PortfolioIO
     "performance-chart-controls", "performance-chart-controls-dark", "allocation-classifications", "allocation-classifications-dark",
     "risk-return-dark",
     "allocation-classifications-unassigned", "classification-editor-main",
-    "dashboards-glass", "dashboards-glass-dark", "trades-controls", "trades-controls-dark", "trades-filters",
+    "dashboards-glass", "dashboards-glass-dark", "trades-controls", "trades-controls-dark", "trades-filters", "trades-report-settings",
     "allocation-scope-picker", "allocation-market-values-dark", "payments-chart-controls-dark",
     "overview-loading", "portfolio-updating", "allocation-loading",
     "securities-holdings-loading", "securities-directory-loading", "security-detail-loading",
@@ -337,7 +337,7 @@ import PortfolioIO
       case "performance-income", "performance-income-loading": route = .performanceBreakdown(.income)
       case "performance-securities", "performance-securities-loading": route = .performanceBreakdown(.securities)
       case "trades-loading": route = .section(.trades)
-      case "trades-controls", "trades-controls-dark", "trades-filters":
+      case "trades-controls", "trades-controls-dark", "trades-filters", "trades-report-settings":
         model.valuationDate = WorkbenchFormat.day("2025-06-30")!
         model.period = .yearToDate
         route = .section(.trades)

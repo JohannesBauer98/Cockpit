@@ -107,7 +107,7 @@ private struct PhoneBookPlanMonthSheet: View {
       }
       .phoneInlineNavigationTitle(L10n.text("Book month"))
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L10n.text("Cancel")) { dismiss() } }
+        PhoneDialogToolbar(action: .cancel) { dismiss() }
       }
     }.disabled(saving)
       .interactiveDismissDisabled(saving)

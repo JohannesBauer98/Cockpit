@@ -477,10 +477,16 @@ private struct ChartProfileSeriesPicker: View {
     let matches = options.filter { $0.matches(search) }
     VStack(alignment: .leading, spacing: 12) {
       HStack {
+        let cancel = Button(L10n.text("Cancel"), role: .cancel) { dismiss() }
+          .keyboardShortcut(.cancelAction)
+        #if os(iOS)
+        cancel.buttonStyle(DialogActionButtonStyle())
+        #endif
         Text(L10n.text("Add Series")).font(.headline).accessibilityAddTraits(.isHeader)
         Spacer(minLength: 8)
-        Button(L10n.text("Cancel"), role: .cancel) { dismiss() }
-          .keyboardShortcut(.cancelAction)
+        #if os(macOS)
+        cancel
+        #endif
       }
       if searchable && !options.isEmpty {
         TextField(L10n.text("Search Benchmarks"), text: $search)
