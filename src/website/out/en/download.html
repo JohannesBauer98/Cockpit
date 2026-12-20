@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mac and iPhone downloads · Cockpit Portfolio</title>
-  <meta name="description" content="Find Cockpit Portfolio in the Mac App Store and the App Store for iPhone, and browse the release history.">
+  <title>Cockpit for Mac and iPhone · Cockpit Portfolio</title>
+  <meta name="description" content="Cockpit Portfolio 1.0 is in review with Apple for Mac and iPhone. See system requirements and what’s new.">
   <link rel="canonical" href="https://www.cockpit-portfolio.johannes-bauer.dev/en/download">
   <link rel="alternate" hreflang="de" href="https://www.cockpit-portfolio.johannes-bauer.dev/download">
   <link rel="alternate" hreflang="en" href="https://www.cockpit-portfolio.johannes-bauer.dev/en/download">
@@ -15,8 +15,8 @@
   <meta property="og:site_name" content="Cockpit Portfolio">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
-  <meta property="og:title" content="Mac and iPhone downloads · Cockpit Portfolio">
-  <meta property="og:description" content="Find Cockpit Portfolio in the Mac App Store and the App Store for iPhone, and browse the release history.">
+  <meta property="og:title" content="Cockpit for Mac and iPhone · Cockpit Portfolio">
+  <meta property="og:description" content="Cockpit Portfolio 1.0 is in review with Apple for Mac and iPhone. See system requirements and what’s new.">
   <meta property="og:url" content="https://www.cockpit-portfolio.johannes-bauer.dev/en/download">
   <meta property="og:image" content="https://www.cockpit-portfolio.johannes-bauer.dev/images/app-icon.png">
   <meta property="og:image:alt" content="Cockpit Portfolio">
@@ -41,11 +41,12 @@
   </header>
   <main class="wrap downloads" id="inhalt">
     <div class="download-heading">
-      <h1>Download Cockpit</h1>
+      <h1>Cockpit for Mac and iPhone</h1>
       <a href="#versionsverlauf">Version history</a>
     </div>
+    <p class="review-intro">Apple is reviewing version 1.0 for both platforms. We’ll add the store links here when the apps are available.</p>
     <div class="download-options">
-      <section class="download-release" aria-labelledby="download-title">
+      <section class="download-release" id="mac" aria-labelledby="download-title">
         <div class="download-release-heading">
           <img src="../images/app-icon.png" width="80" height="80" alt="">
           <div>
@@ -53,12 +54,9 @@
             <h2 id="download-title">Cockpit for Mac</h2>
           </div>
         </div>
-        <div class="hero-actions">
-          <a class="primary" href="https://apps.apple.com/app/id6849798180">View in the Mac App Store</a>
-        </div>
-        <p data-store-available hidden>Version <span data-store-version></span></p>
+        <p class="review-state">Mac App Store · In review</p>
       </section>
-      <section class="download-release" aria-labelledby="phone-download-title">
+      <section class="download-release" id="iphone" aria-labelledby="phone-download-title">
         <div class="download-release-heading">
           <img src="../images/app-icon.png" width="80" height="80" alt="">
           <div>
@@ -66,21 +64,40 @@
             <h2 id="phone-download-title">Cockpit for iPhone</h2>
           </div>
         </div>
-        <div class="hero-actions">
-          <a class="primary" href="https://apps.apple.com/app/id6849798180">View in the App Store</a>
-        </div>
-        <p data-store-available hidden>Version <span data-store-version></span></p>
+        <p class="review-state">App Store · In review</p>
       </section>
     </div>
-    <p class="download-guide"><a href="https://github.com/JohannesBauer98/Cockpit/blob/main/docs/QUICKSTART.md">Mac quickstart</a></p>
     <section class="release-history" id="versionsverlauf" aria-labelledby="history-title">
       <div class="download-heading">
         <h2 id="history-title">Version history</h2>
         <a href="https://github.com/JohannesBauer98/Cockpit/releases">All releases on GitHub</a>
       </div>
       <ol id="release-history" role="list">
-        <li class="release-entry" data-version="0.5.6" data-current>
+        <li class="release-entry" data-version="1.0.0" data-review data-current>
           <details open>
+            <summary>
+              <span class="release-version">v1.0</span>
+              <span class="release-platforms">Mac · iPhone</span>
+              <span class="release-current">In review</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>A new six-step iPhone tour walks you through your portfolio, from opening a file to hiding balances.</li>
+                <li>Explore your portfolio with redesigned navigation and interactive charts on Mac. On iPhone, Back, Cancel and Done now appear in consistent positions.</li>
+                <li>Before a Portfolio Performance XML import replaces saved settings such as your base currency, Cockpit asks you to confirm.</li>
+                <li>Watchlists show existing selections first. Hidden securities stay on the list when you save.</li>
+                <li>Exclude individual securities from quote updates and enter their prices manually.</li>
+                <li>When you hide amounts on Mac, capital gains in security details stay hidden too.</li>
+              </ul>
+              <div class="release-links">
+                <a href="https://github.com/JohannesBauer98/Cockpit/compare/v0.5.6...v1.0.0">All changes since v0.5.6</a>
+                <a href="https://github.com/JohannesBauer98/Cockpit/tree/v1.0.0">Source on GitHub</a>
+              </div>
+            </div>
+          </details>
+        </li>
+        <li class="release-entry" data-version="0.5.6">
+          <details>
             <summary>
               <span class="release-version">v0.5.6</span>
               <time datetime="2026-11-27">27 Nov 2026</time>

@@ -18,11 +18,13 @@ The German and English legal notices use the operator’s [published contact det
 
 The feature descriptions follow the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
 
-The home pages show the Mac and iPhone portfolio overviews for 6 November 2026. Each language version uses native screenshots captured with the matching app language, including the full-size image links. The Mac images come from the signed debug app. The iPhone images come from the iOS Simulator. Both runs use the generated Cockpit-Demo.xml portfolio, with the dedicated synthetic real estate and statement fixtures for those workflows. For the iPhone run, the simulator app was given the demo XML as its sample portfolio. See the [capture notes](../../docs/contributing/screenshots.md) for the scene catalog.
+The home and feature pages use localized Mac and iPhone screenshots from the 1.0 Store preparation, with synthetic portfolios. The combined Mac overview and the iPhone investment plan sheet retain their earlier localized captures. See the [capture notes](../../docs/contributing/screenshots.md) for the scene catalog.
 
 ## Downloads
 
-Both download pages link to the App Store for Mac and iPhone. The version history reads the public Cockpit GitHub release feed and shows the five highest published stable version tags, with the latest expanded by default. Each entry links to its original GitHub release and to its matching source ZIP when available.
+During Apple review, the two home pages link to the Mac and iPhone availability sections on the corresponding download page. The embedded v1.0 entry uses the Git tag v1.0.0 and compares against v0.5.6, the last public stable release. The GitHub feed supplements this entry with up to five other published stable releases. The embedded entries remain visible when JavaScript or GitHub is unavailable.
+
+Once both apps are live, confirm the Store URLs for record 6849798180. Replace the review messages and metadata in both download pages, restore the Store links and remove the pinned entry’s data-review attribute. Give that entry the standard published release markup, date and links. Keep its data-version aligned with the three-part GitHub tag.
 
 To supply the highlights shown on both download pages, add these sections to the GitHub release description. Use up to three plain-text bullets per language.
 
@@ -37,7 +39,3 @@ To supply the highlights shown on both download pages, add these sections to the
 ```
 
 The site prefers highlights in the page language, followed by localized highlights already embedded in the page. It can also display English highlights or the first three entries under GitHub's generated `What's Changed` heading. Highlights are rendered as plain text, and the original GitHub notes remain available through the release link.
-
-If GitHub is unavailable or JavaScript is disabled, both pages show the Store links and the release history embedded in their HTML. Refresh both history fallbacks when updating the website for a new release.
-
-The iPhone and Mac builds share App Store ID 6849798180. The Store cards show a version number when a published GitHub release carries the `<!-- cockpit-app-stores-published -->` marker. Add the marker after confirming the version is available on both platforms. The release metadata is loaded on page visits, so routine releases use the existing website deployment.

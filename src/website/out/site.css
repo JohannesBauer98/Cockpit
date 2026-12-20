@@ -279,7 +279,7 @@ dd { margin-block: .3rem 1.2rem; }
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
-.legal { max-width: 46rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
+.legal { padding-block: clamp(2.5rem, 6vw, 5rem); }
 .legal h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
 .legal h3 { margin: 1.5rem 0 .5rem; font-size: 1.2rem; letter-spacing: -.015em; }
 .legal h2 { margin: 2rem 0 .6rem; font-size: 1.65rem; letter-spacing: -.025em; }
@@ -308,10 +308,16 @@ dd { margin-block: .3rem 1.2rem; }
 .download-release-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: .85rem; }
 .download-release-heading img { width: clamp(3.2rem, 7vw, 5rem); flex: none; }
 .download-release-heading .platform { margin-bottom: .28rem; }
-.download-release > p { color: var(--muted); font-size: .875rem; margin: .6rem 0 0; }
-.download-release .hero-actions { margin-top: auto; }
-.download-release .hero-actions a { flex: 1; justify-content: center; text-align: center; font-weight: 650; }
-.download-guide { margin: .85rem 0 0; font-size: .875rem; }
+.review-intro { max-width: 64ch; margin: 0 0 1.5rem; color: var(--muted); }
+.download-release:target { outline: 2px solid var(--accent); outline-offset: 3px; }
+.review-state {
+  margin: auto 0 0; padding-top: .9rem; border-top: 1px solid var(--line);
+  font-size: 1rem; color: var(--accent); font-weight: 650;
+}
+.release-platforms { font-size: .875rem; color: var(--muted); }
+.release-entry[data-review] .release-highlights { max-width: 78ch; margin-bottom: 1rem; }
+.release-entry[data-review] .release-highlights li + li { margin-top: .55rem; }
+.release-entry[data-review] li::marker { color: var(--accent); }
 .release-history { margin-top: clamp(2rem, 4vw, 2.85rem); }
 .release-history > ol { padding: 0; margin: 0; list-style: none; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--panel); }
 .release-entry + .release-entry { border-top: 1px solid var(--line); }
@@ -356,5 +362,5 @@ dd { margin-block: .3rem 1.2rem; }
 }
 @media (max-width: 29rem) {
   .release-entry summary { grid-template-columns: .65rem minmax(0, 1fr); }
-  .release-entry time { grid-column: 2; }
+  .release-entry time, .release-platforms { grid-column: 2; }
 }

@@ -45,7 +45,6 @@ function readReleases(feed) {
       source: uploadedAsset(release, "Cockpit-Quellcode.zip"),
       notes: `${releaseRoot}/tag/${release.tag_name}`,
       highlights: releaseHighlights(body),
-      storesPublished: body.includes("<!-- cockpit-app-stores-published -->"),
     });
   }
 
@@ -79,10 +78,13 @@ function updateHistory(releases, locale) {
     timeZone: "UTC",
   });
   const language = locale.startsWith("de") ? "de" : "en";
-  const recent = releases.slice(0, 5).map((release, index) => {
+  // A GitHub release can precede App Store approval. Keep the review note until the stores go live.
+  const review = history.querySelector("[data-review]");
+  const publishedReleases = releases.filter(release => release.version !== review?.dataset.version);
+  const recent = publishedReleases.slice(0, 5).map((release, index) => {
     const fallback = existing.get(release.version);
     const item = fallback ?? template.content.firstElementChild.cloneNode(true);
-    const current = index === 0;
+    const current = !review && index === 0;
     const tag = `v${release.version}`;
     if (!fallback || item.hasAttribute("data-current") !== current) {
       item.querySelector("details").open = current;
@@ -109,6 +111,7 @@ function updateHistory(releases, locale) {
     return item;
   });
 
+  if (review) recent.unshift(review);
   if (recent.length === existing.size && recent.every((item, index) => item === history.children[index])) return;
 
   const focused = document.activeElement;
@@ -129,17 +132,9 @@ async function updateDownloads() {
   const language = document.documentElement.lang;
   const locale = language === "en" ? "en-GB" : language;
 
-  const storeRelease = releases.find(release => release.storesPublished);
-  if (storeRelease) {
-    for (const label of document.querySelectorAll("[data-store-available]")) {
-      label.querySelector("[data-store-version]").textContent = storeRelease.version;
-      label.hidden = false;
-    }
-  }
-
   updateHistory(releases, locale);
 }
 
 updateDownloads().catch(() => {
-  // Store links and the embedded release history remain available.
+  // Review status and the embedded release history remain available.
 });
