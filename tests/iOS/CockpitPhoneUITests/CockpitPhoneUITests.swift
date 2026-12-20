@@ -137,7 +137,11 @@ final class CockpitPhoneUITests: XCTestCase {
     let dividend = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Dividend", "12,34")).firstMatch
     let fee = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Fees", "1,23")).firstMatch
     tap(dividend, in: app)
-    tap(fee, in: app)
+    // The selection bar pushes the fee row down as it appears.
+    XCTAssertTrue(actions.waitForExistence(timeout: 10))
+    tapSettledRow(fee, in: app)
+    XCTAssertTrue(dividend.isSelected)
+    XCTAssertTrue(fee.isSelected)
     tap(actions, in: app)
     XCTAssertFalse(app.buttons["Current view as CSV …"].exists)
     tap(app.buttons["Selection as CSV …"], in: app)
@@ -2724,7 +2728,9 @@ final class CockpitPhoneUITests: XCTestCase {
     tap(search, in: app)
     search.typeText("Konto")
     XCTAssertFalse(app.buttons["Synthetisches Depot"].exists)
-    tap(app.buttons["Synthetisches Konto"], in: app)
+    // The keyboard expands the sheet after the search result becomes hittable.
+    tapSettledRow(app.buttons["Synthetisches Konto"], in: app)
+    XCTAssertTrue(search.waitForNonExistence(timeout: 10))
     XCTAssertTrue(scope.label.contains("Synthetisches Konto"))
     tap(scope, in: app)
     tap(app.buttons["Entire Portfolio"], in: app)
@@ -3183,6 +3189,24 @@ final class CockpitPhoneUITests: XCTestCase {
   @MainActor
   private func tap(_ element: XCUIElement, in app: XCUIApplication) {
     reveal(element, in: app)
+    element.tap()
+  }
+
+  @MainActor
+  private func tapSettledRow(_ element: XCUIElement, in app: XCUIApplication) {
+    reveal(element, in: app)
+    var position = element.frame
+    var since = ContinuousClock.now
+    let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+      let frame = element.frame
+      if frame != position || !element.isHittable {
+        position = frame
+        since = .now
+        return false
+      }
+      return since.duration(to: .now) >= .milliseconds(500)
+    }, object: nil)
+    XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 5), .completed)
     element.tap()
   }
 

@@ -10,8 +10,8 @@ from .icon import verified_app_icon
 from .. import ROOT
 from ..toolchain import macos_sdk, swift_environment, swiftpm_command
 
-DEFAULT_VERSION = "0.4.4"
-DEFAULT_BUILD_NUMBER = "0.4.4"
+DEFAULT_VERSION = "1.0.0"
+DEFAULT_BUILD_NUMBER = "2536.1.6"
 
 
 def main() -> None:
