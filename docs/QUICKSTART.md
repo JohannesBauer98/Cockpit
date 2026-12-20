@@ -2,7 +2,7 @@
 
 ## Install Cockpit
 
-On an Apple silicon Mac with macOS 14 or later, open the [Mac App Store listing](https://apps.apple.com/app/id6843140192) and install **Cockpit Portfolio**. Open it from the Store or from **Applications** in Finder.
+On an Apple silicon Mac with macOS 14 or later, open the [Mac App Store listing](https://apps.apple.com/app/id6849798180) and install **Cockpit Portfolio**. Open it from the Store or from **Applications** in Finder.
 
 ## Create or open a portfolio
 

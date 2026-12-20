@@ -23,9 +23,12 @@ number higher than the last uploaded build for that platform. Use **App Store
 Connect** distribution in Xcode Organizer.
 
 Both Xcode apps use `dev.johannes-bauer.cockpit` for Debug and Release. Select
-the App Store Connect record for that ID when distributing to TestFlight.
-The 0.5.10 builds used `de.cockpit-portfolio` and have separate app
-containers. Export any portfolios you need before removing the old app.
+the App Store Connect record 6849798180 for that ID when distributing to TestFlight.
+The legacy Store record (6843140192) uses `de.cockpit-portfolio`, including
+the iPhone 0.5.11 (2536.1.4) TestFlight build. These installations have
+separate app containers. Export any portfolios you need before removing
+the old app. Check the bundle ID in the archive and in App Store Connect
+before uploading. Do not change the archive identity to match the old record.
 The standalone Mac build from `tools/build-mac.py` keeps its own identity
 (`de.johannes.cockpit`) and preference migration.
 
