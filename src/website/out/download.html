@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Downloads für Mac und iPhone · Cockpit Portfolio</title>
-  <meta name="description" content="Finde Cockpit Portfolio im Mac App Store und im App Store für iPhone und sieh dir den Versionsverlauf an.">
+  <title>Cockpit für Mac und iPhone · Cockpit Portfolio</title>
+  <meta name="description" content="Apple prüft Cockpit Portfolio 1.0 für Mac und iPhone. Hier findest du die Systemanforderungen und alle Neuerungen.">
   <link rel="canonical" href="https://www.cockpit-portfolio.johannes-bauer.dev/download">
   <link rel="alternate" hreflang="de" href="https://www.cockpit-portfolio.johannes-bauer.dev/download">
   <link rel="alternate" hreflang="en" href="https://www.cockpit-portfolio.johannes-bauer.dev/en/download">
@@ -15,8 +15,8 @@
   <meta property="og:site_name" content="Cockpit Portfolio">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
-  <meta property="og:title" content="Downloads für Mac und iPhone · Cockpit Portfolio">
-  <meta property="og:description" content="Finde Cockpit Portfolio im Mac App Store und im App Store für iPhone und sieh dir den Versionsverlauf an.">
+  <meta property="og:title" content="Cockpit für Mac und iPhone · Cockpit Portfolio">
+  <meta property="og:description" content="Apple prüft Cockpit Portfolio 1.0 für Mac und iPhone. Hier findest du die Systemanforderungen und alle Neuerungen.">
   <meta property="og:url" content="https://www.cockpit-portfolio.johannes-bauer.dev/download">
   <meta property="og:image" content="https://www.cockpit-portfolio.johannes-bauer.dev/images/app-icon.png">
   <meta property="og:image:alt" content="Cockpit Portfolio">
@@ -41,11 +41,12 @@
   </header>
   <main class="wrap downloads" id="inhalt">
     <div class="download-heading">
-      <h1>Cockpit herunterladen</h1>
+      <h1>Cockpit für Mac und iPhone</h1>
       <a href="#versionsverlauf">Zum Versionsverlauf</a>
     </div>
+    <p class="review-intro">Apple prüft Version 1.0 für beide Plattformen. Sobald die Apps verfügbar sind, findest du hier die Links zu den Stores.</p>
     <div class="download-options">
-      <section class="download-release" aria-labelledby="download-title">
+      <section class="download-release" id="mac" aria-labelledby="download-title">
         <div class="download-release-heading">
           <img src="images/app-icon.png" width="80" height="80" alt="">
           <div>
@@ -53,12 +54,9 @@
             <h2 id="download-title">Cockpit für Mac</h2>
           </div>
         </div>
-        <div class="hero-actions">
-          <a class="primary" href="https://apps.apple.com/app/id6849798180">Im Mac App Store ansehen</a>
-        </div>
-        <p data-store-available hidden>Version <span data-store-version></span></p>
+        <p class="review-state">Mac App Store · In Prüfung</p>
       </section>
-      <section class="download-release" aria-labelledby="phone-download-title">
+      <section class="download-release" id="iphone" aria-labelledby="phone-download-title">
         <div class="download-release-heading">
           <img src="images/app-icon.png" width="80" height="80" alt="">
           <div>
@@ -66,21 +64,40 @@
             <h2 id="phone-download-title">Cockpit für iPhone</h2>
           </div>
         </div>
-        <div class="hero-actions">
-          <a class="primary" href="https://apps.apple.com/app/id6849798180">Im App Store ansehen</a>
-        </div>
-        <p data-store-available hidden>Version <span data-store-version></span></p>
+        <p class="review-state">App Store · In Prüfung</p>
       </section>
     </div>
-    <p class="download-guide"><a href="https://github.com/JohannesBauer98/Cockpit/blob/main/docs/QUICKSTART.md">Kurzanleitung für Mac</a></p>
     <section class="release-history" id="versionsverlauf" aria-labelledby="history-title">
       <div class="download-heading">
         <h2 id="history-title">Versionsverlauf</h2>
         <a href="https://github.com/JohannesBauer98/Cockpit/releases">Alle Releases auf GitHub</a>
       </div>
       <ol id="release-history" role="list">
-        <li class="release-entry" data-version="0.5.6" data-current>
+        <li class="release-entry" data-version="1.0.0" data-review data-current>
           <details open>
+            <summary>
+              <span class="release-version">v1.0</span>
+              <span class="release-platforms">Mac · iPhone</span>
+              <span class="release-current">In Prüfung</span>
+            </summary>
+            <div class="release-notes">
+              <ul class="release-highlights">
+                <li>Die neue iPhone-Tour führt dich in sechs Schritten durch dein Portfolio, vom Öffnen einer Datei bis zum Ausblenden von Beträgen.</li>
+                <li>Auf dem Mac erleichtern die neue Navigation und interaktive Diagramme die Auswertung. Auf dem iPhone findest du „Zurück“, „Abbrechen“ und „Fertig“ an einheitlichen Stellen.</li>
+                <li>Beim XML-Import aus Portfolio Performance fragt Cockpit nach, bevor es gespeicherte Einstellungen wie deine Basiswährung ersetzt.</li>
+                <li>In Watchlists stehen bereits ausgewählte Wertpapiere oben. Ausgeblendete Titel bleiben beim Speichern erhalten.</li>
+                <li>Du kannst einzelne Wertpapiere von Kursupdates ausnehmen und ihre Kurse von Hand pflegen.</li>
+                <li>Wenn du Beträge ausblendest, bleiben auf dem Mac auch die Kursgewinne in den Wertpapierdetails verborgen.</li>
+              </ul>
+              <div class="release-links">
+                <a href="https://github.com/JohannesBauer98/Cockpit/compare/v0.5.6...v1.0.0">Alle Änderungen seit v0.5.6</a>
+                <a href="https://github.com/JohannesBauer98/Cockpit/tree/v1.0.0">Quellcode auf GitHub</a>
+              </div>
+            </div>
+          </details>
+        </li>
+        <li class="release-entry" data-version="0.5.6">
+          <details>
             <summary>
               <span class="release-version">v0.5.6</span>
               <time datetime="2026-11-27">27. Nov. 2026</time>
