@@ -7,8 +7,8 @@
 <p align="center">Track investments, cash and dividends on Mac and iPhone. Keep your portfolio in a local file you control.</p>
 
 <p align="center">
-  <a href="https://apps.apple.com/app/id6843140192"><img alt="View Cockpit in the Mac App Store" src="https://img.shields.io/badge/macOS-Mac_App_Store-214f43"></a>
-  <a href="https://apps.apple.com/app/id6843140192"><img alt="View Cockpit in the App Store for iPhone" src="https://img.shields.io/badge/iPhone-App_Store-214f43"></a>
+  <a href="https://apps.apple.com/app/id6849798180"><img alt="View Cockpit in the Mac App Store" src="https://img.shields.io/badge/macOS-Mac_App_Store-214f43"></a>
+  <a href="https://apps.apple.com/app/id6849798180"><img alt="View Cockpit in the App Store for iPhone" src="https://img.shields.io/badge/iPhone-App_Store-214f43"></a>
 </p>
 
 <p align="center">
@@ -36,8 +36,8 @@ Explore each workflow with native Mac and iPhone screenshots in the [feature gui
 
 | Platform | Requirements | Install | First steps |
 | --- | --- | --- | --- |
-| Mac | macOS 14 or later on Apple silicon | [Mac App Store](https://apps.apple.com/app/id6843140192) | [Mac quickstart](docs/QUICKSTART.md) |
-| iPhone | iOS 17 or later | [App Store](https://apps.apple.com/app/id6843140192) | [iPhone quickstart](docs/guides/iphone-quickstart.md) |
+| Mac | macOS 14 or later on Apple silicon | [Mac App Store](https://apps.apple.com/app/id6849798180) | [Mac quickstart](docs/QUICKSTART.md) |
+| iPhone | iOS 17 or later | [App Store](https://apps.apple.com/app/id6849798180) | [iPhone quickstart](docs/guides/iphone-quickstart.md) |
 
 Both apps support English and German. Each portfolio is a SQLite file and works without a Cockpit account. For optional online quotes, exchange rates and dividends, Cockpit contacts the selected providers and stores credentials in the system Keychain. To use the same file on both devices, keep it in iCloud Drive, edit on one device at a time and let it finish syncing before switching. [Portfolio files and backups](docs/guides/portfolios.md)
 

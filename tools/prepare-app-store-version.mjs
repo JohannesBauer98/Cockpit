@@ -1,7 +1,7 @@
 import { sign } from "node:crypto";
 import { appendFileSync } from "node:fs";
 
-const appId = "6843140192";
+const bundleId = "dev.johannes-bauer.cockpit";
 const api = "https://api.appstoreconnect.apple.com";
 const {
   PLATFORM, VERSION, OPERATION, RELEASE_TAGS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY,
@@ -52,6 +52,16 @@ function requireSuccess({ response, payload }) {
   const details = payload.errors?.map(error => `${error.code}: ${error.detail || error.title}`).join("; ");
   throw new Error(`App Store Connect returned HTTP ${response.status}${details ? ` (${details})` : ""}`);
 }
+
+const appQuery = new URLSearchParams({
+  "filter[bundleId]": bundleId,
+  "fields[apps]": "bundleId",
+});
+const apps = requireSuccess(await request("GET", `/v1/apps?${appQuery}`));
+if (apps.length !== 1 || apps[0].attributes?.bundleId !== bundleId || !apps[0].id) {
+  throw new Error(`Expected one App Store Connect record for ${bundleId}.`);
+}
+const appId = apps[0].id;
 
 async function findVersion(platform, versionString) {
   const query = new URLSearchParams({

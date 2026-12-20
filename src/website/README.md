@@ -12,7 +12,7 @@ For other static hosts, publish the contents of `out/` with `index.html` at the 
 
 The iPhone and Mac app privacy policy has a stable URL in [German](out/app-datenschutz.html) and [English](out/en/app-privacy.html). Both are linked from the site footer. Update both language versions when the app’s data handling changes.
 
-The German and English legal notices use the operator’s [published contact details](https://www.johannes-bauer.dev/rechtliches). Before publishing, complete the hosting paragraphs in both privacy notices with the actual hosting arrangement, log retention and applicable international transfer information.
+The German and English legal notices use the operator’s [published contact details](https://www.johannes-bauer.dev/rechtliches). Keep both notices in sync with the ChatGPT Sites hosting arrangement, Cloudflare delivery, retention criteria and international transfer safeguards. Revisit them if the provider, agreement or logging configuration changes.
 
 ## Content and screenshots
 
@@ -40,4 +40,4 @@ The site prefers highlights in the page language, followed by localized highligh
 
 If GitHub is unavailable or JavaScript is disabled, both pages show the Store links and the release history embedded in their HTML. Refresh both history fallbacks when updating the website for a new release.
 
-The iPhone and Mac builds share App Store ID 6843140192. The Store cards show a version number when a published GitHub release carries the `<!-- cockpit-app-stores-published -->` marker. Add the marker after confirming the version is available on both platforms. The release metadata is loaded on page visits, so routine releases use the existing website deployment.
+The iPhone and Mac builds share App Store ID 6849798180. The Store cards show a version number when a published GitHub release carries the `<!-- cockpit-app-stores-published -->` marker. Add the marker after confirming the version is available on both platforms. The release metadata is loaded on page visits, so routine releases use the existing website deployment.

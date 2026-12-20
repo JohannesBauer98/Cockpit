@@ -2,7 +2,7 @@
 
 ## Install Cockpit
 
-On an iPhone with iOS 17 or later, open the [App Store listing](https://apps.apple.com/app/id6843140192) and install **Cockpit Portfolio**. Then tap **Open** or launch it from the Home Screen.
+On an iPhone with iOS 17 or later, open the [App Store listing](https://apps.apple.com/app/id6849798180) and install **Cockpit Portfolio**. Then tap **Open** or launch it from the Home Screen.
 
 ## Open your first portfolio
 
