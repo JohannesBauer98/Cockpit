@@ -31,9 +31,15 @@ python3 tools/dev.py verify
 - Write identifiers, source copy, and maintained documentation in English. Put German translations in localization resources. Preserve upstream identifiers, source document text, and persisted values.
 - Represent financial values as decimal strings or scaled integers. Preserve PP metadata and references during XML interchange. Surface transformations the destination format cannot represent reliably.
 - Keep private XML, databases, and test inputs under `.local/`. Keep temporary analysis in `work/experiments/<topic>/` and run output in `work/runs/<date>-<topic>/`. The pinned `work/pp-<version>` source is a retained reference dependency. Never put `.local/` or `work/` in a release archive or commit.
-- Before removing completed experiments, promote reusable tools to `tools/`, reviewed public fixtures and comparisons to `src/reference/`, and local evidence to `.local/evidence/`. Preserve referenced bytes, hashes, and historical execution dates. See [workspace storage](docs/contributing/workspace-storage.md).
 - When explicitly requested, run portfolio checks and UI smoke tests with `src/reference/fixtures/synthetic.xml`, the default for local runs and CI. Use the feature fixtures under `src/reference/` for specific workflows. Import into a separate database under `.local/` and export to a distinct path. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands.
 - The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.
+
+## Cockpit workspace cleanup
+
+- Reuse SwiftPM and Xcode build directories and caches across tasks. Keep shared caches and DerivedData during routine cleanup. Skip directories used by active builds, tests, or app sessions.
+- Before handing off a task, review its outputs in `work/experiments/`, `work/runs/`, and `.local/`. Remove disposable copies, one-off build products, and temporary logs, screenshots, and recordings once they are no longer needed for delivery, review, or diagnosis.
+- Before removing completed experiments, promote reusable tools to `tools/`, reviewed public fixtures and comparisons to `src/reference/`, and local evidence to `.local/evidence/`. Preserve referenced bytes, hashes, and historical execution dates. See [workspace storage](docs/contributing/workspace-storage.md).
+- Preserve portfolio databases, XML files, private inputs, the pinned PP source, release archives, and cleanup backups. Never delete an entire run or session directory just because it contains generated files.
 
 ## Swift package instructions
 
