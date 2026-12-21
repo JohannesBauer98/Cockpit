@@ -99,36 +99,66 @@ package func decimalValue(_ s: String) -> Decimal { Decimal(string: s, locale: L
 package func decimalString(_ d: Decimal) -> String { NSDecimalNumber(decimal: d).stringValue }
 package func rounded(_ d: Decimal, scale: Int = 2, mode: Decimal.RoundingMode = .plain) -> Decimal { var x = d, result = Decimal(); NSDecimalRound(&result, &x, scale, mode); return result }
 package func absolute(_ s: String) -> String { decimalString(abs(decimalValue(s))) }
+private func importTickerPrefix(_ value: String?) -> String? {
+    value?.split(separator: ".", maxSplits: 1).first.map(String.init)
+}
+
+package struct ImportSecurityIndex: Sendable {
+    private var byISIN: [String: [Security]] = [:]
+    private var byTicker: [String: [Security]] = [:]
+    private var byWKN: [String: [Security]] = [:]
+    private var byName: [String: [Security]] = [:]
+
+    package init(_ securities: [Security]) {
+        for security in securities { register(security) }
+    }
+
+    package mutating func register(_ security: Security) {
+        if let isin = security.isin, !isin.isEmpty { byISIN[isin, default: []].append(security) }
+        if let ticker = importTickerPrefix(security.ticker), !ticker.isEmpty { byTicker[ticker, default: []].append(security) }
+        if let wkn = security.wkn, !wkn.isEmpty { byWKN[wkn, default: []].append(security) }
+        if !security.name.isEmpty { byName[security.name, default: []].append(security) }
+    }
+
+    fileprivate func resolve(name: String?, isin: String?, wkn: String?, ticker: String?, currency: String) throws -> Security? {
+        var ambiguous = false
+        for matches in [isin.flatMap { byISIN[$0] }, importTickerPrefix(ticker).flatMap { byTicker[$0] }, wkn.flatMap { byWKN[$0] }] {
+            guard let matches else { continue }
+            let active = matches.filter { $0.retired != true }, candidates = active.isEmpty ? matches : active
+            if candidates.count == 1 { return candidates[0] }
+            if candidates.count > 1 { ambiguous = true }
+        }
+        if ambiguous { throw PortfolioIOError.invalid("Wertpapierkennung ist mehreren vorhandenen Wertpapieren zugeordnet") }
+        if let name, !name.isEmpty, let matches = byName[name], matches.count == 1, let found = matches.first {
+            func differs(_ a: String?, _ b: String?) -> Bool {
+                if let a, let b { return a.caseInsensitiveCompare(b) != .orderedSame }
+                return false
+            }
+            if !differs(isin, found.isin) && !differs(wkn, found.wkn)
+                && !differs(importTickerPrefix(ticker), importTickerPrefix(found.ticker))
+                && found.currency == currency { return found }
+        }
+        return nil
+    }
+}
+
 package func importSecurity(_ result: inout ImportPreview, _ context: ImportContext, name: String?, isin: String? = nil, wkn: String? = nil, ticker: String? = nil, currency: String) throws -> Security {
+    var index = ImportSecurityIndex(context.existingSecurities + result.securities)
+    return try importSecurity(&result, context, name: name, isin: isin, wkn: wkn, ticker: ticker, currency: currency, index: &index)
+}
+
+package func importSecurity(_ result: inout ImportPreview, _ context: ImportContext, name: String?, isin: String? = nil, wkn: String? = nil, ticker: String? = nil, currency: String, index: inout ImportSecurityIndex) throws -> Security {
     let isin = isin.flatMap { $0.isEmpty ? nil : $0.uppercased() }, ticker = ticker.flatMap { $0.isEmpty ? nil : $0 }
     if let isin, regexFirst(isin, "^[A-Z]{2}[A-Z0-9]{9}[0-9]$") == nil { throw PortfolioIOError.invalid("Ungültiges ISIN-Format") }
     if let wkn, regexFirst(wkn, "^[A-Z0-9]{6}$") == nil { throw PortfolioIOError.invalid("Ungültiges WKN-Format") }
     // PP SecurityCache tries each identifying attribute, even after an ISIN miss.
     // A unique active security takes precedence over retired duplicates.
-    let securities = context.existingSecurities + result.securities
-    func tickerPrefix(_ value: String?) -> String? { value?.split(separator: ".", maxSplits: 1).first.map(String.init) }
-    var ambiguous = false
-    for (key, field) in [(isin, { (s: Security) in s.isin }), (tickerPrefix(ticker), { (s: Security) in tickerPrefix(s.ticker) }), (wkn, { (s: Security) in s.wkn })] {
-        guard let key, !key.isEmpty else { continue }
-        let matches = securities.filter { field($0) == key }
-        let active = matches.filter { $0.retired != true }, candidates = active.isEmpty ? matches : active
-        if candidates.count == 1 { return candidates[0] }
-        if candidates.count > 1 { ambiguous = true }
-    }
-    if ambiguous { throw PortfolioIOError.invalid("Wertpapierkennung ist mehreren vorhandenen Wertpapieren zugeordnet") }
-    if let name, !name.isEmpty {
-        let matches = securities.filter { $0.name == name }
-        if matches.count == 1 {
-            let found = matches[0]
-            func differs(_ a: String?, _ b: String?) -> Bool { if let a, let b { return a.caseInsensitiveCompare(b) != .orderedSame }; return false }
-            if !differs(isin, found.isin) && !differs(wkn, found.wkn) && !differs(tickerPrefix(ticker), tickerPrefix(found.ticker)) && found.currency == currency { return found }
-        }
-    }
+    if let security = try index.resolve(name: name, isin: isin, wkn: wkn, ticker: ticker, currency: currency) { return security }
     guard !(name ?? "").isEmpty || isin != nil || wkn != nil || ticker != nil else { throw PortfolioIOError.invalid("Wertpapierkennung fehlt") }
     let security = Security(id: UUID().uuidString.lowercased(), name: (name?.isEmpty == false ? name : nil) ?? ticker ?? isin ?? wkn!, currency: try importCurrency(currency), isin: isin, wkn: wkn, ticker: ticker, feed: "MANUAL")
     result.securities.append(security); return security
 }
-package func appendImportTransaction(_ result: inout ImportPreview, _ context: ImportContext, type: String, date: String, amount: String, currency: String, shares: String = "0", securityID: String? = nil, units: [TransactionUnit] = [], note: String? = nil) throws {
+package func appendImportTransaction(_ result: inout ImportPreview, _ context: ImportContext, type: String, date: String, amount: String, currency: String, shares: String = "0", securityID: String? = nil, resolvedSecurity: Security? = nil, resolvedSecurityIsAuthoritative: Bool = false, units: [TransactionUnit] = [], note: String? = nil) throws {
     let isDelivery = ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
     guard isDelivery || !context.accountId.isEmpty else { throw PortfolioIOError.invalid("Zielkonto fehlt") }
     _ = try importNumber(amount, locale: "en", precision: 2)
@@ -144,8 +174,18 @@ package func appendImportTransaction(_ result: inout ImportPreview, _ context: I
     }
     if !isDelivery, let target = context.accountCurrency, target != currency { throw PortfolioIOError.invalid("Kontowährung \(target) stimmt nicht mit \(currency) überein") }
     let isPortfolio = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
-    if (isPortfolio || type == "DIVIDENDS"), let security = (context.existingSecurities + result.securities).first(where: { $0.id == securityID }), security.currency != currency {
-        guard units.contains(where: { $0.type == "GROSS_VALUE" && $0.forexCurrency == security.currency && $0.forexAmount != nil && $0.exchangeRate != nil }) else { throw PortfolioIOError.invalid("Abweichende Wertpapierwährung benötigt einen belegten Bruttobetrag und Wechselkurs") }
+    if isPortfolio || type == "DIVIDENDS" {
+        let security: Security?
+        if resolvedSecurityIsAuthoritative {
+            guard resolvedSecurity?.id == securityID else { throw PortfolioIOError.invalid("Wertpapierzuordnung ist inkonsistent") }
+            security = resolvedSecurity
+        } else {
+            security = resolvedSecurity.flatMap { $0.id == securityID ? $0 : nil }
+                ?? (context.existingSecurities + result.securities).first(where: { $0.id == securityID })
+        }
+        if let security, security.currency != currency {
+            guard units.contains(where: { $0.type == "GROSS_VALUE" && $0.forexCurrency == security.currency && $0.forexAmount != nil && $0.exchangeRate != nil }) else { throw PortfolioIOError.invalid("Abweichende Wertpapierwährung benötigt einen belegten Bruttobetrag und Wechselkurs") }
+        }
     }
     if isPortfolio && (context.portfolioId?.isEmpty != false || securityID == nil || decimalValue(shares) <= 0) { throw PortfolioIOError.invalid("Depotbuchung benötigt Depot, Wertpapier und positive Stückzahl") }
     var tx = Transaction(id: UUID().uuidString.lowercased(), ownerType: isPortfolio ? "portfolio" : "account", ownerId: isPortfolio ? context.portfolioId! : context.accountId, type: type, date: date, amount: amount, currency: currency, shares: shares, securityId: securityID, note: note, units: units)

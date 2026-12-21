@@ -68,6 +68,23 @@ func runCSVFXChecks() throws -> Int {
     let badSecond = base.merging(["isin": "US5949181045", "name": "Rejected second security", "shares": "0"]) { _, new in new }
     let partial = parseCSV(csv([base, badSecond]), context: context, mapping: mapping)
     try require(partial.errors.count == 1 && partial.transactions.count == 2 && partial.securities.count == 1 && partial.securities[0].isin == "US0378331005", "Partial preview keeps valid pair but rejected row cannot mutate securities"); count += 1
+    let repeatedSecurity = parseCSV(csv([base, base]), context: context, mapping: mapping)
+    try require(repeatedSecurity.errors.isEmpty && repeatedSecurity.securities.count == 1
+        && repeatedSecurity.transactions.count == 4
+        && Set(repeatedSecurity.transactions.compactMap(\.securityId)).count == 1,
+        "Indexed CSV security lookup reuses one security across valid rows"); count += 1
+    let excessiveRows = "Datum;Typ;Betrag;Währung\n"
+        + String(repeating: "2025-01-01;DEPOSIT;1;EUR\n", count: 10_001)
+    let rowLimited = parseCSV(excessiveRows, context: context, mapping: mapping)
+    try require(rowLimited.transactions.isEmpty && rowLimited.securities.isEmpty
+        && rowLimited.errors.contains(where: { $0.contains("10.000 Buchungszeilen") }),
+        "CSV row budget rejects oversized previews before constructing transactions"); count += 1
+    let oversizedCell = "Datum;Typ;Betrag;Währung;Notiz\n2025-01-01;DEPOSIT;1;EUR;"
+        + String(repeating: "a", count: 64 * 1_024 + 1)
+    let cellLimited = parseCSV(oversizedCell, context: context, mapping: mapping)
+    try require(cellLimited.transactions.isEmpty && cellLimited.securities.isEmpty
+        && cellLimited.errors.contains(where: { $0.contains("64 KiB") }),
+        "CSV cell budget rejects oversized fields before constructing transactions"); count += 1
     let clean = parseCSV(text, context: context, mapping: mapping)
     var document = PortfolioDocument()
     document.accounts = [Account(id: "a", name: "EUR account", currency: "EUR")]

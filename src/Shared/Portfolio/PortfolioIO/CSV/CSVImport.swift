@@ -14,24 +14,142 @@ public struct CSVMapping: Sendable {
     public var namedTargets: CSVNamedTargets?
     public init(columns: [String: String] = [:], delimiter: Character? = nil, decimalSeparator: Character? = nil, transferTargets: CSVTransferTargets? = nil, accountTarget: Account? = nil, portfolioTarget: Portfolio? = nil, namedTargets: CSVNamedTargets? = nil) { self.columns = columns; self.delimiter = delimiter; self.decimalSeparator = decimalSeparator; self.transferTargets = transferTargets; self.accountTarget = accountTarget; self.portfolioTarget = portfolioTarget; self.namedTargets = namedTargets }
 }
-public func readCSV(_ text: String, delimiter: Character) throws -> [[String]] {
-    let input = Array(text.trimmingPrefix("\u{feff}")); var rows: [[String]] = [], row: [String] = [], cell = "", quoted = false, afterQuote = false, index = 0
-    while index < input.count {
-        let ch = input[index]; index += 1
-        if quoted { if ch == "\"" { if index < input.count && input[index] == "\"" { cell.append(ch); index += 1 } else { quoted = false; afterQuote = true } } else { cell.append(ch) }; continue }
-        if ch == "\"" { guard cell.isEmpty && !afterQuote else { throw PortfolioIOError.invalid("Unerwartetes CSV-Anführungszeichen") }; quoted = true; continue }
-        if ch == delimiter { row.append(cell); cell = ""; afterQuote = false; continue }
-        if ch == "\n" || ch == "\r" || ch == "\r\n" { if ch == "\r", index < input.count, input[index] == "\n" { index += 1 }; row.append(cell); if row.contains(where: { !$0.isEmpty }) { rows.append(row) }; row = []; cell = ""; afterQuote = false; continue }
-        guard !afterQuote || ch.isWhitespace else { throw PortfolioIOError.invalid("Zeichen nach geschlossenem CSV-Feld") }; if !afterQuote { cell.append(ch) }
+private struct CSVReadLimits {
+    let maximumUTF8Bytes: Int?
+    let maximumRows: Int?
+    let maximumColumns: Int?
+    let maximumCellUTF8Bytes: Int?
+
+    static let unrestricted = CSVReadLimits(
+        maximumUTF8Bytes: nil, maximumRows: nil, maximumColumns: nil, maximumCellUTF8Bytes: nil)
+    static let transactionImport = CSVReadLimits(
+        maximumUTF8Bytes: 64 * 1_024 * 1_024,
+        maximumRows: 10_001,
+        maximumColumns: 256,
+        maximumCellUTF8Bytes: 64 * 1_024)
+}
+
+private struct CSVRowReader {
+    private let input: Substring
+    private let delimiter: Character
+    private let limits: CSVReadLimits
+    private var index: Substring.Index
+    private var row: [String] = []
+    private var cell = ""
+    private var cellUTF8Bytes = 0
+    private var quoted = false
+    private var afterQuote = false
+    private var finished = false
+    private var returnedRows = 0
+    private var scannedCharacters = 0
+
+    init(_ text: String, delimiter: Character, limits: CSVReadLimits) throws {
+        if let maximum = limits.maximumUTF8Bytes, text.utf8.count > maximum {
+            throw PortfolioIOError.invalid("CSV-Datei ist größer als 64 MiB")
+        }
+        let content = text.first == "\u{feff}" ? text.dropFirst() : text[...]
+        input = content
+        self.delimiter = delimiter
+        self.limits = limits
+        index = content.startIndex
     }
-    guard !quoted else { throw PortfolioIOError.invalid("Nicht geschlossenes CSV-Feld") }; row.append(cell); if row.contains(where: { !$0.isEmpty }) { rows.append(row) }; return rows
+
+    mutating func next() throws -> [String]? {
+        guard !finished else { return nil }
+        while index < input.endIndex {
+            let character = input[index]
+            input.formIndex(after: &index)
+            scannedCharacters += 1
+            if scannedCharacters.isMultiple(of: 4_096), Task.isCancelled { throw CancellationError() }
+            if quoted {
+                if character == "\"" {
+                    if index < input.endIndex, input[index] == "\"" {
+                        try append("\"")
+                        input.formIndex(after: &index)
+                    } else {
+                        quoted = false
+                        afterQuote = true
+                    }
+                } else {
+                    try append(character)
+                }
+                continue
+            }
+            if character == "\"" {
+                guard cell.isEmpty && !afterQuote else {
+                    throw PortfolioIOError.invalid("Unerwartetes CSV-Anführungszeichen")
+                }
+                quoted = true
+                continue
+            }
+            if character == delimiter {
+                try finishCell()
+                afterQuote = false
+                continue
+            }
+            if character == "\n" || character == "\r" || character == "\r\n" {
+                if character == "\r", index < input.endIndex, input[index] == "\n" {
+                    input.formIndex(after: &index)
+                }
+                try finishCell()
+                afterQuote = false
+                if let completed = try finishRow() { return completed }
+                continue
+            }
+            guard !afterQuote || character.isWhitespace else {
+                throw PortfolioIOError.invalid("Zeichen nach geschlossenem CSV-Feld")
+            }
+            if !afterQuote { try append(character) }
+        }
+        finished = true
+        guard !quoted else { throw PortfolioIOError.invalid("Nicht geschlossenes CSV-Feld") }
+        try finishCell()
+        return try finishRow()
+    }
+
+    private mutating func append(_ character: Character) throws {
+        cellUTF8Bytes += character.utf8.count
+        if let maximum = limits.maximumCellUTF8Bytes, cellUTF8Bytes > maximum {
+            throw PortfolioIOError.invalid("CSV-Feld ist größer als 64 KiB")
+        }
+        cell.append(character)
+    }
+
+    private mutating func finishCell() throws {
+        if let maximum = limits.maximumColumns, row.count >= maximum {
+            throw PortfolioIOError.invalid("CSV enthält mehr als 256 Spalten")
+        }
+        row.append(cell)
+        cell = ""
+        cellUTF8Bytes = 0
+    }
+
+    private mutating func finishRow() throws -> [String]? {
+        let completed = row
+        row = []
+        guard completed.contains(where: { !$0.isEmpty }) else { return nil }
+        returnedRows += 1
+        if let maximum = limits.maximumRows, returnedRows > maximum {
+            throw PortfolioIOError.invalid("CSV enthält mehr als 10.000 Buchungszeilen")
+        }
+        return completed
+    }
+}
+
+public func readCSV(_ text: String, delimiter: Character) throws -> [[String]] {
+    var reader = try CSVRowReader(text, delimiter: delimiter, limits: .unrestricted)
+    var rows: [[String]] = []
+    while let row = try reader.next() { rows.append(row) }
+    return rows
 }
 public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping = CSVMapping()) -> ImportPreview {
     var result = ImportPreview(source: "CSV")
     do {
-        let first = text.components(separatedBy: .newlines).first ?? "", delimiter = mapping.delimiter ?? (first.contains(";") ? ";" : first.contains("\t") ? "\t" : ",")
-        var rows = try readCSV(text, delimiter: delimiter); guard rows.count > 1 else { throw PortfolioIOError.invalid("CSV enthält keine Buchungen") }
-        let headers = rows.removeFirst().map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let first = text.prefix { $0 != "\n" && $0 != "\r" && $0 != "\r\n" }
+        let delimiter = mapping.delimiter ?? (first.contains(";") ? ";" : first.contains("\t") ? "\t" : ",")
+        var inspection = try CSVRowReader(text, delimiter: delimiter, limits: .transactionImport)
+        guard let headerRow = try inspection.next() else { throw PortfolioIOError.invalid("CSV enthält keine Buchungen") }
+        let headers = headerRow.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard Set(headers).count == headers.count else { throw PortfolioIOError.invalid("Doppelte Spaltenüberschrift") }
         var columns = ["date": "Datum", "type": "Typ", "owner": "Konto/Depot", "security": "Wertpapier", "isin": "ISIN", "ticker": "Ticker", "amount": "Betrag", "currency": "Währung", "shares": "Stück", "note": "Notiz", "fee": "Gebühren", "tax": "Steuern", "gross": "Bruttobetrag", "currencyGross": "Bruttowährung", "exchangeRate": "Wechselkurs", "account": "Konto", "account2nd": "Gegenkonto", "portfolio": "Depot", "portfolio2nd": "Gegendepot"].merging(mapping.columns) { _, new in new }
         let fxLabels = [("gross", ["Bruttobetrag"]), ("currencyGross", ["Bruttowährung", "Währung Bruttobetrag"]), ("exchangeRate", ["Wechselkurs"])]
@@ -42,16 +160,32 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
         }
         for field in ["date", "type", "amount"] { guard headers.contains(columns[field]!) else { throw PortfolioIOError.invalid("Pflichtspalte fehlt: \(columns[field]!)") } }
         func get(_ row: [String], _ key: String) -> String { guard let column = columns[key], let index = headers.firstIndex(of: column), row.indices.contains(index) else { return "" }; return row[index] }
-        if mapping.namedTargets == nil {
-            let owners = Set(rows.map { get($0, "owner") }.filter { !$0.isEmpty })
-            guard owners.count <= 1 else { throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.") }
-            if !owners.isEmpty { result.warnings.append("Kontoname wird dem ausgewählten Zielkonto/Depot zugeordnet.") }
+        var dataRowCount = 0
+        var ownerName: String?
+        while let row = try inspection.next() {
+            dataRowCount += 1
+            if mapping.namedTargets == nil {
+                let owner = get(row, "owner")
+                if let ownerName, !owner.isEmpty, owner != ownerName {
+                    throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.")
+                }
+                if ownerName == nil, !owner.isEmpty { ownerName = owner }
+            }
         }
+        guard dataRowCount > 0 else { throw PortfolioIOError.invalid("CSV enthält keine Buchungen") }
+        if mapping.namedTargets == nil, ownerName != nil { result.warnings.append("Kontoname wird dem ausgewählten Zielkonto/Depot zugeordnet.") }
         let aliases = ["KAUF": "BUY", "VERKAUF": "SELL", "EINZAHLUNG": "DEPOSIT", "AUSZAHLUNG": "REMOVAL", "ENTNAHME": "REMOVAL", "DIVIDENDE": "DIVIDENDS", "DIVIDENDEN": "DIVIDENDS", "ZINSEN": "INTEREST", "GEBÜHREN": "FEES", "STEUERN": "TAXES", "STEUERERSTATTUNG": "TAX_REFUND", "EINLIEFERUNG": "DELIVERY_INBOUND", "AUSLIEFERUNG": "DELIVERY_OUTBOUND"]
         let supported: Set<String> = ["BUY", "SELL", "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES", "TAX_REFUND", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND", "TRANSFER_IN", "TRANSFER_OUT"]
-        for (index, row) in rows.enumerated() {
+        var rows = try CSVRowReader(text, delimiter: delimiter, limits: .transactionImport)
+        _ = try rows.next()
+        var securityIndex = ImportSecurityIndex(context.existingSecurities)
+        var index = 0
+        while let row = try rows.next() {
+            defer { index += 1 }
+            let securityCount = result.securities.count
+            let transactionCount = result.transactions.count
+            let warningCount = result.warnings.count
             do {
-                var candidate = result
                 guard row.count == headers.count else { throw PortfolioIOError.invalid("Falsche Spaltenanzahl") }
                 let rawType = get(row, "type").trimmingCharacters(in: .whitespaces).uppercased(), type = aliases[rawType] ?? rawType
                 guard supported.contains(type) else { throw PortfolioIOError.invalid("Nicht unterstützter Buchungstyp: \(rawType)") }
@@ -91,11 +225,11 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                        let selected = portfolioTarget, selected.id != primary.id {
                         throw PortfolioIOError.invalid("Ausgewähltes Depot widerspricht dem primären Übertragsdepot")
                     }
-                    try appendCSVTransfer(&candidate, context: context, targets: transferTargets, type: type, date: date, amount: amount, currency: code, shares: shares,
+                    try appendCSVTransfer(&result, context: context, securityIndex: &securityIndex, targets: transferTargets, type: type, date: date, amount: amount, currency: code, shares: shares,
                         name: get(row, "security"), isin: get(row, "isin"), ticker: get(row, "ticker"), note: get(row, "note"), hasCostFields: !get(row, "fee").isEmpty || !get(row, "tax").isEmpty,
                         gross: get(row, "gross"), grossCurrency: get(row, "currencyGross"), exchangeRate: get(row, "exchangeRate"), locale: locale, ownerName: get(row, "owner"),
                         primaryAccountName: get(row, "account"), secondaryAccountName: get(row, "account2nd"), primaryPortfolioName: get(row, "portfolio"), secondaryPortfolioName: get(row, "portfolio2nd"))
-                    result = candidate
+                    for security in result.securities[securityCount...] { securityIndex.register(security) }
                     continue
                 }
                 let isPortfolio = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
@@ -144,7 +278,7 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 if !isPortfolio {
                     let retained: Set<String> = type == "DIVIDENDS" ? ["TAX", "FEE"] : type == "INTEREST" ? ["TAX"] : []
                     let ignored = units.filter { !retained.contains($0.type) }
-                    if !ignored.isEmpty { candidate.warnings.append("Zeile \(index + 2): PP übernimmt bei \(type) die gefüllten Kostenfelder \(ignored.map(\.type).joined(separator: ", ")) nicht; sie sind nicht als Einheiten enthalten.") }
+                    if !ignored.isEmpty { result.warnings.append("Zeile \(index + 2): PP übernimmt bei \(type) die gefüllten Kostenfelder \(ignored.map(\.type).joined(separator: ", ")) nicht; sie sind nicht als Einheiten enthalten.") }
                     units = units.filter { retained.contains($0.type) }.sorted { $0.type == "TAX" && $1.type != "TAX" }
                 }
                 let gross = get(row, "gross"), grossCurrency = get(row, "currencyGross"), exchangeRate = get(row, "exchangeRate")
@@ -156,8 +290,8 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 let name = get(row, "security"), isin = get(row, "isin"), ticker = get(row, "ticker")
                 let retainsSecurity = isPortfolio || ["DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type)
                 let hasSecurity = !name.isEmpty || !isin.isEmpty || !ticker.isEmpty
-                if !retainsSecurity && hasSecurity { candidate.warnings.append("Zeile \(index + 2): PP verknüpft bei \(type) kein Wertpapier; Kennungen werden nicht übernommen.") }
-                let security = !retainsSecurity || !hasSecurity ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: isPortfolio ? (fx?.forexCurrency ?? code) : code)
+                if !retainsSecurity && hasSecurity { result.warnings.append("Zeile \(index + 2): PP verknüpft bei \(type) kein Wertpapier; Kennungen werden nicht übernommen.") }
+                let security = !retainsSecurity || !hasSecurity ? nil : try importSecurity(&result, context, name: name, isin: isin, ticker: ticker, currency: isPortfolio ? (fx?.forexCurrency ?? code) : code, index: &securityIndex)
                 if rateOnly {
                     fx = try csvRateOnlyUnit(type: type, currency: code, amount: amount, units: units,
                         securityCurrency: security?.currency, exchangeRate: exchangeRate, locale: locale)
@@ -168,10 +302,18 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 } else if hasFXFields, security?.currency != code {
                     throw PortfolioIOError.invalid("CSV: vorhandenes Wertpapier widerspricht der angegebenen Bruttowährung")
                 }
-                try appendImportTransaction(&candidate, context, type: type, date: date, amount: amount, currency: code, shares: isPortfolio || type == "DIVIDENDS" ? shares : "0", securityID: security?.id, units: units, note: get(row, "note").isEmpty ? nil : get(row, "note"))
-                result = candidate
-            } catch { result.errors.append("Zeile \(index + 2): \(error.localizedDescription)") }
+                try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: code, shares: isPortfolio || type == "DIVIDENDS" ? shares : "0", securityID: security?.id, resolvedSecurity: security, resolvedSecurityIsAuthoritative: true, units: units, note: get(row, "note").isEmpty ? nil : get(row, "note"))
+                for security in result.securities[securityCount...] { securityIndex.register(security) }
+            } catch {
+                result.securities.removeLast(result.securities.count - securityCount)
+                result.transactions.removeLast(result.transactions.count - transactionCount)
+                result.warnings.removeLast(result.warnings.count - warningCount)
+                result.errors.append("Zeile \(index + 2): \(error.localizedDescription)")
+            }
         }
+    } catch is CancellationError {
+        result = ImportPreview(source: "CSV")
+        result.errors.append("CSV-Import wurde abgebrochen")
     } catch { result.errors.append(error.localizedDescription) }
     return result
 }

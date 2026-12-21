@@ -10,6 +10,7 @@ public enum CSVTransferTargets: Sendable {
 }
 
 func appendCSVTransfer(_ result: inout ImportPreview, context: ImportContext,
+                       securityIndex: inout ImportSecurityIndex,
                        targets: CSVTransferTargets?, type: String, date: String, amount: String,
                        currency: String, shares: String, name: String, isin: String, ticker: String,
                        note: String, hasCostFields: Bool, gross: String, grossCurrency: String,
@@ -17,14 +18,13 @@ func appendCSVTransfer(_ result: inout ImportPreview, context: ImportContext,
                        primaryAccountName: String, secondaryAccountName: String,
                        primaryPortfolioName: String, secondaryPortfolioName: String) throws {
     guard let targets else { throw PortfolioIOError.invalid("Übertrag benötigt zwei ausdrücklich ausgewählte Ziele") }
-    var candidate = result
     let hasFX = [gross, grossCurrency, exchangeRate].contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     let hasSecurity = !name.isEmpty || !isin.isEmpty || !ticker.isEmpty
     func validateName(_ raw: String, _ expected: String) throws {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if !name.isEmpty && name != expected { throw PortfolioIOError.invalid("CSV-Zielname \(name) stimmt nicht mit \(expected) überein") }
     }
-    if hasCostFields { candidate.warnings.append("Gebühren und Steuern des Übertrags werden wie in PP nicht übernommen.") }
+    if hasCostFields { result.warnings.append("Gebühren und Steuern des Übertrags werden wie in PP nicht übernommen.") }
     let cross = UUID().uuidString.lowercased()
     switch targets {
     case let .accounts(primary, secondary):
@@ -35,8 +35,8 @@ func appendCSVTransfer(_ result: inout ImportPreview, context: ImportContext,
         try validateName(primaryAccountName, primary.name)
         try validateName(secondaryAccountName, secondary.name)
         guard primaryPortfolioName.isEmpty && secondaryPortfolioName.isEmpty else { throw PortfolioIOError.invalid("Depotnamen sind bei Kontoüberträgen nicht zugeordnet") }
-        if hasSecurity { candidate.warnings.append("Wertpapierfelder des Kontoübertrags werden wie in PP nicht übernommen.") }
-        if decimalValue(shares) != 0 { candidate.warnings.append("Stückzahl des Kontoübertrags wird wie in PP nicht übernommen.") }
+        if hasSecurity { result.warnings.append("Wertpapierfelder des Kontoübertrags werden wie in PP nicht übernommen.") }
+        if decimalValue(shares) != 0 { result.warnings.append("Stückzahl des Kontoübertrags wird wie in PP nicht übernommen.") }
         let source = type == "TRANSFER_OUT" ? primary : secondary
         let target = type == "TRANSFER_OUT" ? secondary : primary
         guard source.currency == currency else { throw PortfolioIOError.invalid("CSV-Buchungswährung stimmt nicht mit dem Quellkonto überein") }
@@ -59,7 +59,7 @@ func appendCSVTransfer(_ result: inout ImportPreview, context: ImportContext,
         } else if target.currency != currency { throw PortfolioIOError.invalid("Kontoübertrag zwischen Währungen benötigt belegtes Fremdwährungsbrutto und Wechselkurs") }
         let sourceTransaction = Transaction(id: UUID().uuidString.lowercased(), ownerType: "account", ownerId: source.id, type: "TRANSFER_OUT", date: date, amount: amount, currency: currency, shares: "0", note: note.isEmpty ? nil : note, crossEntryId: cross, units: sourceUnits)
         let targetTransaction = Transaction(id: UUID().uuidString.lowercased(), ownerType: "account", ownerId: target.id, type: "TRANSFER_IN", date: date, amount: targetAmount, currency: target.currency, shares: "0", note: note.isEmpty ? nil : note, crossEntryId: cross)
-        candidate.transactions += [sourceTransaction, targetTransaction]
+        result.transactions += [sourceTransaction, targetTransaction]
     case let .portfolios(primary, secondary):
         guard !primary.id.isEmpty, !secondary.id.isEmpty, primary.id != secondary.id,
               primary.id == context.portfolioId else { throw PortfolioIOError.invalid("Depotübertrag benötigt zwei verschiedene Depots und das ausgewählte Primärdepot") }
@@ -72,12 +72,11 @@ func appendCSVTransfer(_ result: inout ImportPreview, context: ImportContext,
         if !grossCode.isEmpty && !csvFXCurrencies.contains(grossCode) { throw PortfolioIOError.invalid("Unbekannte Bruttowährung des Depotübertrags") }
         if !gross.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { _ = try importNumber(gross, locale: locale, precision: 2) }
         if !exchangeRate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { _ = try importNumber(exchangeRate, locale: locale, precision: 12) }
-        let security = try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: grossCode.isEmpty ? currency : grossCode)
-        if hasFX { candidate.warnings.append("Bruttobetrag und Wechselkurs des Depotübertrags werden wie in PP nicht als Einheiten übernommen; die Bruttowährung wird bei neuen Wertpapieren berücksichtigt.") }
-        if type == "TRANSFER_IN" { candidate.warnings.append("PP überträgt auch bei TRANSFER_IN vom ausgewählten Primärdepot zum Gegendepot.") }
+        let security = try importSecurity(&result, context, name: name, isin: isin, ticker: ticker, currency: grossCode.isEmpty ? currency : grossCode, index: &securityIndex)
+        if hasFX { result.warnings.append("Bruttobetrag und Wechselkurs des Depotübertrags werden wie in PP nicht als Einheiten übernommen; die Bruttowährung wird bei neuen Wertpapieren berücksichtigt.") }
+        if type == "TRANSFER_IN" { result.warnings.append("PP überträgt auch bei TRANSFER_IN vom ausgewählten Primärdepot zum Gegendepot.") }
         let sourceTransaction = Transaction(id: UUID().uuidString.lowercased(), ownerType: "portfolio", ownerId: primary.id, type: "TRANSFER_OUT", date: date, amount: amount, currency: currency, shares: shares, securityId: security.id, note: note.isEmpty ? nil : note, crossEntryId: cross)
         let targetTransaction = Transaction(id: UUID().uuidString.lowercased(), ownerType: "portfolio", ownerId: secondary.id, type: "TRANSFER_IN", date: date, amount: amount, currency: currency, shares: shares, securityId: security.id, note: note.isEmpty ? nil : note, crossEntryId: cross)
-        candidate.transactions += [sourceTransaction, targetTransaction]
+        result.transactions += [sourceTransaction, targetTransaction]
     }
-    result = candidate
 }
