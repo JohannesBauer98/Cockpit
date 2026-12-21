@@ -96,14 +96,14 @@ jobs:
       - name: Install Codex CLI
         if: steps.start.outputs.active == 'true'
         run: npm install --global @openai/codex@0.166.0
-      - name: Refine scope, acceptance criteria and native preview changes
+      - name: Refine scope, acceptance criteria and native UI references
         id: proposal
         if: steps.start.outputs.active == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CODEX_API_KEY: ${{ secrets.COCKPIT_FACTORY_OPENAI_API_KEY }}
         run: python3 tools/factory.py define "$RUNNER_TEMP/definition"
-      - name: Save the proposed definition and Swift edits
+      - name: Save the proposed definition and scene selection
         if: steps.start.outputs.active == 'true'
         id: draft
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -114,7 +114,7 @@ jobs:
           retention-days: 7
 
   render-previews:
-    name: Capture proposed SwiftUI screens
+    name: Capture current native UI references
     needs: define
     if: needs.define.outputs.render == 'true'
     runs-on: macos-26
@@ -130,7 +130,7 @@ jobs:
           artifact-ids: ${{ needs.define.outputs.draft }}
           path: ${{ runner.temp }}/definition
           merge-multiple: true
-      - name: Build and capture the proposed app screens
+      - name: Build and capture the current app screens
         run: python3 tools/factory.py render-previews "$RUNNER_TEMP/definition"
       - name: Save native screenshots
         id: images
