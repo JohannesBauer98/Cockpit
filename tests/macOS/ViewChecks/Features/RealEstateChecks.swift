@@ -1,6 +1,6 @@
 import Foundation
 import AppContracts
-import FeatureRealEstate
+@testable import FeatureRealEstate
 import PortfolioCore
 import PortfolioIO
 import PortfolioPersistence
@@ -76,11 +76,67 @@ struct RealEstateChecks: ViewCheckSuite {
     try checkJournalPaymentRegressions()
     try checkOccupancyAndValuationBoundaries()
     try checkCombinedDebtEventBoundaries()
+    try checkWorkbookBudgetBounds()
     if let workbook = ProcessInfo.processInfo.environment["COCKPIT_LUMA9_WORKBOOK"] {
       try checkLocalWorkbook(at: workbook, in: folder)
       count += 2
     }
-    count += 106
+    count += 114
+  }
+
+  private static func checkWorkbookBudgetBounds() throws {
+    var expansion = WorkbookBudget()
+    try expansion.consumeExpandedBytes(8_000_000)
+    try expansion.consumeExpandedBytes(8_000_000)
+    try expansion.consumeExpandedBytes(8_000_000)
+    guard (try? expansion.consumeExpandedBytes(1)) == nil else {
+      throw CheckFailure(description: "Reject aggregate workbook expansion beyond the shared byte budget")
+    }
+
+    var metadata = WorkbookBudget()
+    guard (try? metadata.consumeMetadata(WorkbookBudget.maximumMetadataRecords + 1)) == nil else {
+      throw CheckFailure(description: "Reject excessive workbook relationship metadata")
+    }
+    var strings = WorkbookBudget()
+    guard (try? strings.consumeSharedStrings(WorkbookBudget.maximumSharedStrings + 1)) == nil else {
+      throw CheckFailure(description: "Reject excessive shared-string objects")
+    }
+    var sheets = WorkbookBudget()
+    guard (try? sheets.consumeSheets(WorkbookBudget.maximumSheets + 1)) == nil else {
+      throw CheckFailure(description: "Reject excessive worksheet objects")
+    }
+    var rows = WorkbookBudget()
+    for _ in 0..<5 { try rows.consumeRows(20_000) }
+    guard (try? rows.consumeRows(1)) == nil else {
+      throw CheckFailure(description: "Reject excessive aggregate worksheet rows")
+    }
+    var cells = WorkbookBudget()
+    try cells.consumeCells(150_000)
+    try cells.consumeCells(150_000)
+    guard (try? cells.consumeCells(1)) == nil else {
+      throw CheckFailure(description: "Reject excessive aggregate worksheet cells")
+    }
+    var text = WorkbookBudget()
+    try text.consumeRetainedTextBytes(8_000_000)
+    try text.consumeRetainedTextBytes(8_000_000)
+    guard (try? text.consumeRetainedTextBytes(1)) == nil else {
+      throw CheckFailure(description: "Reject excessive retained workbook text")
+    }
+    var objects = WorkbookBudget()
+    try objects.consumeRows(WorkbookBudget.maximumRows)
+    try objects.consumeCells(WorkbookBudget.maximumCells)
+    guard (try? objects.consumeMetadata(1)) == nil else {
+      throw CheckFailure(description: "Reject excessive aggregate workbook objects")
+    }
+
+    var supported = WorkbookBudget()
+    try supported.consumeExpandedBytes(12_000_000)
+    try supported.consumeMetadata(64)
+    try supported.consumeSharedStrings(20_000)
+    try supported.consumeSheets(13)
+    try supported.consumeRows(25_000)
+    try supported.consumeCells(200_000)
+    try supported.consumeRetainedTextBytes(8_000_000)
   }
 
   private static func checkWorkspacePresentation() throws {
