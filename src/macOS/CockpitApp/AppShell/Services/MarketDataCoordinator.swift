@@ -184,6 +184,7 @@ import UniformTypeIdentifiers
       do {
         batch = try await QuoteUpdateBatch.download(
           securities, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAuthentication,
+          automatic: automatic,
           isCurrent: { identity == documentIdentity && revision == requestRevision },
           didFinish: { quoteProgress += 1 })
       } catch {

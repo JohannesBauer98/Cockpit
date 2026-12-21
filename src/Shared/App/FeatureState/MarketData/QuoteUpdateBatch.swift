@@ -9,6 +9,15 @@ package func hasQuoteSource(_ security: Security, mode: QuoteUpdateMode = .both)
     || (mode != .historical && canRequestLatestQuote(for: security))
 }
 
+// Opening imported XML or SQLite must not contact addresses supplied by the file.
+// A manual update is the explicit trust action for these configurable providers.
+private let manualTrustQuoteFeeds: Set<String> = ["GENERIC_HTML_TABLE", "GENERIC-JSON"]
+
+package func canAutomaticallyDownloadQuotes(for security: Security, latest: Bool) -> Bool {
+  let feed = latest ? latestQuoteFeed(for: security) : (security.feed ?? "MANUAL")
+  return !manualTrustQuoteFeeds.contains(feed)
+}
+
 private func downloadWarning(_ message: String, for security: Security, latest: Bool = false) -> QuoteWarning {
   let identity = quoteWarningIdentity(security, latest: latest)
   let text = latest ? L10n.text("%@, latest quote: %@", identity, message)
@@ -24,7 +33,7 @@ package struct QuoteUpdateBatch: Sendable {
   @MainActor package static func download(
     _ securities: [Security], mode: QuoteUpdateMode, asOf today: String,
     using quoteDownloads: QuoteDownloads, ppAuthentication: PPAuthentication,
-    isCurrent: () -> Bool, didFinish: () -> Void
+    automatic: Bool, isCurrent: () -> Bool, didFinish: () -> Void
   ) async throws -> Self {
     func checkCurrent() throws {
       try Task.checkCancellation()
@@ -35,6 +44,18 @@ package struct QuoteUpdateBatch: Sendable {
     var latestQuotes: [(Security, LatestQuote)] = []
     var messages: [QuoteWarning] = []
     var currencyIssues = QuoteCurrencyIssues()
+    var skippedAutomaticSources: Set<String> = []
+    func shouldDownload(_ security: Security, latest: Bool) -> Bool {
+      guard automatic, !canAutomaticallyDownloadQuotes(for: security, latest: latest) else {
+        return true
+      }
+      if skippedAutomaticSources.insert(security.id).inserted {
+        messages.append(QuoteWarning(L10n.text(
+          "%@: Custom quote sources are not retrieved automatically. Review the configured address, then update quotes manually.",
+          quoteWarningIdentity(security, latest: latest)), securityIDs: [security.id]))
+      }
+      return false
+    }
     func access(for security: Security) async throws -> (String?, String?) {
       let token =
         security.feed == "PP" && ppQuoteRequiresAuthentication(security.ticker ?? "")
@@ -46,7 +67,9 @@ package struct QuoteUpdateBatch: Sendable {
     }
     for security in securities where !security.skipsQuoteUpdates {
       try checkCurrent()
-      if mode != .latest && (security.feed ?? "MANUAL") != "MANUAL" {
+      if mode != .latest && (security.feed ?? "MANUAL") != "MANUAL"
+        && shouldDownload(security, latest: false)
+      {
         do {
           let (token, key) = try await access(for: security)
           try checkCurrent()
@@ -66,7 +89,9 @@ package struct QuoteUpdateBatch: Sendable {
         }
       }
       try checkCurrent()
-      if mode != .historical && canRequestLatestQuote(for: security) {
+      if mode != .historical && canRequestLatestQuote(for: security)
+        && shouldDownload(security, latest: true)
+      {
         do {
           let configured = configuredLatestSecurity(for: security)
           let (token, key) = try await access(for: configured)

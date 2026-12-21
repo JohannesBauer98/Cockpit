@@ -326,7 +326,8 @@ import PortfolioPersistence
       do {
         let batch = try await QuoteUpdateBatch.download(
           selected, mode: mode, asOf: today, using: quoteDownloads, ppAuthentication: ppAccount.authentication,
-          isCurrent: { stamp == expected }, didFinish: { quoteProgress += 1 })
+          automatic: automatic, isCurrent: { stamp == expected },
+          didFinish: { quoteProgress += 1 })
         guard expected == stamp else {
           if expected.identity == stamp.identity { quoteNotices = [interrupted] }
           return
