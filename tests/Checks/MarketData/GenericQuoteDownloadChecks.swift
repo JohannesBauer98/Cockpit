@@ -159,8 +159,26 @@ func runGenericQuoteDownloadChecks() async throws -> Int {
   rejected = false
   do { _ = try await cancelled.value } catch is CancellationError { rejected = true }
   try check(rejected, "Cancellation after response returns no partial prices")
+  let blockedAddresses = [
+    "0.0.0.0", "10.0.0.1", "100.64.0.1", "127.0.0.1", "169.254.1.1",
+    "172.16.0.1", "192.168.0.1", "198.18.0.1", "224.0.0.1", "240.0.0.1",
+    "::", "::1", "::ffff:127.0.0.1", "::ffff:192.168.0.1", "64:ff9b::a00:1",
+    "2001:db8::1", "2002:0a00:1::", "3fff::1", "fc00::1", "fe80::1", "ff02::1",
+  ]
+  try check(
+    blockedAddresses.allSatisfy { !publicQuoteAddressIsAllowed($0) },
+    "Loopback, private, link-local, carrier-grade, mapped, multicast and reserved addresses are denied")
+  let publicAddresses = ["1.1.1.1", "8.8.8.8", "2606:4700:4700::1111"]
+  try check(
+    publicAddresses.allSatisfy(publicQuoteAddressIsAllowed)
+      && publicQuoteResolvedAddressesAreAllowed(publicAddresses),
+    "Ordinary public IPv4 and IPv6 destinations remain eligible for generic quote retrieval")
+  try check(
+    !publicQuoteResolvedAddressesAreAllowed(["1.1.1.1", "10.0.0.1"]),
+    "A hostname with any non-public DNS result is rejected instead of selecting its public answer")
   for template in [
-    "https://{PAGE}.local/quotes", "http://example.org/{PAGE}",
+    "https://{PAGE}.local/quotes", "https://[::ffff:127.0.0.1]/{PAGE}",
+    "https://[fc00::1]/{PAGE}", "http://example.org/{PAGE}",
     "https://user:secret@example.org/{PAGE}",
   ] {
     security.feedUrl = template
