@@ -178,6 +178,29 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
 
 public func exportCSV(_ document: PortfolioDocument) -> String {
     func quoted(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
-    let rows = [["Datum", "Typ", "Konto/Depot", "Wertpapier", "Betrag", "Währung", "Stück", "Notiz"]] + document.transactions.map { tx in [tx.date, tx.type, document.accounts.first { $0.id == tx.ownerId }?.name ?? document.portfolios.first { $0.id == tx.ownerId }?.name ?? tx.ownerId, document.securities.first { $0.id == tx.securityId }?.name ?? "", tx.amount, tx.currency, tx.shares, tx.note ?? ""] }
+    func spreadsheetText(_ text: String) -> String {
+        let formulaMarkers = CharacterSet(charactersIn: "=+-@")
+        guard let first = text.unicodeScalars.first else { return text }
+        // A leading apostrophe is the spreadsheet literal-text marker; retain the original text after it.
+        if formulaMarkers.contains(first) || first.properties.generalCategory == .control { return "'" + text }
+        let firstVisible = text.unicodeScalars.first {
+            !CharacterSet.whitespacesAndNewlines.contains($0)
+                && $0.properties.generalCategory != .control
+                && $0.properties.generalCategory != .format
+        }
+        return firstVisible.map { formulaMarkers.contains($0) } == true ? "'" + text : text
+    }
+    let rows = [["Datum", "Typ", "Konto/Depot", "Wertpapier", "Betrag", "Währung", "Stück", "Notiz"]] + document.transactions.map { tx in
+        [
+            tx.date,
+            tx.type,
+            spreadsheetText(document.accounts.first { $0.id == tx.ownerId }?.name ?? document.portfolios.first { $0.id == tx.ownerId }?.name ?? tx.ownerId),
+            spreadsheetText(document.securities.first { $0.id == tx.securityId }?.name ?? ""),
+            tx.amount,
+            tx.currency,
+            tx.shares,
+            spreadsheetText(tx.note ?? ""),
+        ]
+    }
     return "\u{feff}" + rows.map { $0.map(quoted).joined(separator: ";") }.joined(separator: "\r\n")
 }

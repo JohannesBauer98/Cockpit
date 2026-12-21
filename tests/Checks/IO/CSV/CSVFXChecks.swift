@@ -83,7 +83,7 @@ func runCSVFXChecks() throws -> Int {
         let roundtrip = try parsePortfolioXML(exportPortfolioXML(withoutNote))
         try require(preview.errors.isEmpty && preview.transactions.count == 2 && roundtrip.transactions.count == 2 && preview.transactions.allSatisfy { $0.note == nil } && roundtrip.transactions.allSatisfy { $0.note == nil }, "Absent/empty CSV note is nil and survives XML export"); count += 1
     }
-    return count + (try runCSVExplicitMatrixChecks())
+    return count + (try runCSVExplicitMatrixChecks()) + (try runCSVExportSecurityChecks())
 }
 
 struct CSVFXCheckSuite: CheckSuite {
