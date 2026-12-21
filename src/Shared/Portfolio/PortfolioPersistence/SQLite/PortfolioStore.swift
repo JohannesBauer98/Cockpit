@@ -99,6 +99,8 @@ public final class PortfolioStore {
     self.url = url
     let directory = url.deletingLastPathComponent()
     let existingLocation: PortfolioStoreLocation?
+    var existingFile = stat()
+    let fileAlreadyExists = lstat(url.path, &existingFile) == 0
     if openingExisting {
       var file = stat()
       guard url.isFileURL, lstat(url.path, &file) == 0 else {
@@ -119,6 +121,8 @@ public final class PortfolioStore {
         at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
       existingLocation = nil
     }
+    try SQLiteResourcePolicy.validateFiles(
+      at: url, requireMainFile: fileAlreadyExists || openingExisting)
     let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX
       | (openingExisting ? 0 : SQLITE_OPEN_CREATE)
     guard sqlite3_open_v2(url.path, &db, flags, nil) == SQLITE_OK else {
@@ -128,6 +132,8 @@ public final class PortfolioStore {
       throw message
     }
     do {
+      try SQLiteResourcePolicy.applyConnectionLimits(db)
+      try SQLiteResourcePolicy.validateFiles(at: url, requireMainFile: true)
       let openedLocation = try PortfolioStoreLocation(url)
       if let existingLocation, openedLocation != existingLocation { throw StoreError.conflict }
       location = openedLocation
@@ -136,10 +142,8 @@ public final class PortfolioStore {
       }
       sqlite3_busy_timeout(db, 5000)
       let version = try PortfolioSchema.readVersion(db)
-      if openingExisting {
-        guard version > 0 else { throw StoreError.invalidData }
-        try validateExistingSchema(version: version)
-      }
+      if version > 0 { try validateExistingSchema(version: version) }
+      else if openingExisting { throw StoreError.invalidData }
       try enableRollbackJournal()
       try execute("PRAGMA foreign_keys=ON")
       if version < PortfolioSchema.currentVersion { try migrate() }
@@ -238,7 +242,7 @@ public final class PortfolioStore {
       defer { sqlite3_finalize(read) }
       sqlite3_bind_int64(read, 1, id)
       guard sqlite3_step(read) == SQLITE_ROW else { throw failure() }
-      let blob = data(read, 0)
+      let blob = try SQLiteResourcePolicy.blob(read, 0)
       sqlite3_reset(read)
       if blob.starts(with: HistoryDelta.magic) {
         let delta: HistoryDelta
@@ -267,7 +271,7 @@ public final class PortfolioStore {
     for id in ids {
       var document: PortfolioDocument?
       try sql.rows("SELECT document FROM \(table.rawValue) WHERE id=?", [.integer(id)]) {
-        document = try SnapshotBlocks(db: db).read(RowSQL.blob($0, 0))
+        document = try SnapshotBlocks(db: db).read(SQLiteResourcePolicy.blob($0, 0))
       }
       guard let document else { throw StoreError.invalidData }
       try LedgerCommands.validate(document)
@@ -284,7 +288,6 @@ public final class PortfolioStore {
     let count = try scalar(
       "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (\(tables.joined(separator: ",")))")
     guard count == tables.count else { throw StoreError.invalidData }
-    try LedgerCommands.validate(snapshot().document)
     let project = try prepare("SELECT updated_at FROM project LIMIT 0")
     sqlite3_finalize(project)
     let history = try prepare("SELECT id,description,created_at,document,name FROM history LIMIT 0")
@@ -293,6 +296,60 @@ public final class PortfolioStore {
       let redo = try prepare("SELECT id,description,created_at,document,name FROM redo_history LIMIT 0")
       sqlite3_finalize(redo)
     }
+    try validateStoredResources(version: version)
+    try LedgerCommands.validate(snapshot().document)
+  }
+
+  private func validateStoredResources(version: Int64) throws {
+    let project = try prepare("SELECT id,document,name,updated_at FROM project LIMIT 2")
+    defer { sqlite3_finalize(project) }
+    guard sqlite3_step(project) == SQLITE_ROW, sqlite3_column_int64(project, 0) == 1 else {
+      throw StoreError.invalidData
+    }
+    _ = try SQLiteResourcePolicy.blobByteCount(project, 1)
+    _ = try SQLiteResourcePolicy.textByteCount(
+      project, 2, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)
+    _ = try SQLiteResourcePolicy.textByteCount(
+      project, 3, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)
+    guard sqlite3_step(project) == SQLITE_DONE else { throw StoreError.invalidData }
+
+    var metadataBytes = 0
+    let historyCount = try validateHistoryResources(.history, metadataBytes: &metadataBytes)
+    let redoCount: Int
+    if version >= 2 {
+      redoCount = try validateHistoryResources(.redo, metadataBytes: &metadataBytes)
+    } else { redoCount = 0 }
+    guard historyCount + redoCount <= SQLiteResourcePolicy.maximumHistoryEntries,
+      metadataBytes <= SQLiteResourcePolicy.maximumHistoryMetadataBytes
+    else { throw StoreError.invalidData }
+  }
+
+  private func validateHistoryResources(
+    _ table: HistoryTable, metadataBytes: inout Int
+  ) throws -> Int {
+    let limit = SQLiteResourcePolicy.maximumHistoryEntries + 1
+    let statement = try prepare(
+      "SELECT description,created_at,document,name FROM \(table.rawValue) LIMIT \(limit)")
+    defer { sqlite3_finalize(statement) }
+    var rows = 0
+    var status = sqlite3_step(statement)
+    while status == SQLITE_ROW {
+      rows += 1
+      guard rows <= SQLiteResourcePolicy.maximumHistoryEntries else {
+        throw StoreError.invalidData
+      }
+      for column: Int32 in [0, 1, 3] {
+        let count = try SQLiteResourcePolicy.textByteCount(
+          statement, column, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)
+        guard count <= SQLiteResourcePolicy.maximumHistoryMetadataBytes - metadataBytes
+        else { throw StoreError.invalidData }
+        metadataBytes += count
+      }
+      _ = try SQLiteResourcePolicy.blobByteCount(statement, 2)
+      status = sqlite3_step(statement)
+    }
+    guard status == SQLITE_DONE else { throw failure() }
+    return rows
   }
 
   private func enableRollbackJournal() throws {
@@ -312,7 +369,10 @@ public final class PortfolioStore {
     let stmt = try prepare("SELECT name,revision FROM project WHERE id=1")
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
-    return StoreInfo(name: string(stmt, 0), revision: sqlite3_column_int64(stmt, 1))
+    return StoreInfo(
+      name: try SQLiteResourcePolicy.text(
+        stmt, 0, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes),
+      revision: sqlite3_column_int64(stmt, 1))
   }
   public func read() throws -> PortfolioDocument {
     try snapshot().document
@@ -325,21 +385,24 @@ public final class PortfolioStore {
       if result != SQLITE_DONE { throw failure() }
       throw StoreError.invalidData
     }
-    return data(stmt, 0)
+    return try SQLiteResourcePolicy.blob(stmt, 0)
   }
   /// One SQL statement keeps the document and its optimistic-lock revision together.
   public func snapshot() throws -> (document: PortfolioDocument, info: StoreInfo) {
     let stmt = try prepare("SELECT document,name,revision FROM project WHERE id=1")
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
-    let reference = data(stmt, 0)
+    let reference = try SQLiteResourcePolicy.blob(stmt, 0)
     let document = try SnapshotBlocks(db: db).read(reference)
     if cachedRowState == nil, reference.starts(with: RowStorage.magic) {
       cachedRowState = RowStorage.State(reference: reference, document: document)
     }
     return (
       document,
-      StoreInfo(name: string(stmt, 1), revision: sqlite3_column_int64(stmt, 2))
+      StoreInfo(
+        name: try SQLiteResourcePolicy.text(
+          stmt, 1, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes),
+        revision: sqlite3_column_int64(stmt, 2))
     )
   }
   @discardableResult public func save(
@@ -355,6 +418,7 @@ public final class PortfolioStore {
     recordHistory: Bool = true, expectedRevision: Int64?,
     beforeWrite: () throws -> Void
   ) throws -> Int64 {
+    try validateMetadata(name, description)
     try LedgerCommands.validate(document)
     let json = try encodeSnapshotJSON(document)
     let reference = RowStorage.reference(to: json)
@@ -408,6 +472,7 @@ public final class PortfolioStore {
   private enum HistoryTable: String { case history, redo = "redo_history" }
 
   private func record(_ table: HistoryTable, description: String, name: String, reference: Data) throws {
+    try validateMetadata(name, description)
     let stmt = try prepare(
       "INSERT INTO \(table.rawValue)(description,created_at,document,name) VALUES(?,?,?,?)")
     defer { sqlite3_finalize(stmt) }
@@ -422,15 +487,24 @@ public final class PortfolioStore {
     try RowStorage(db: db).collect()
   }
   public func history() throws -> [HistoryEntry] {
-    let stmt = try prepare("SELECT id,description,created_at FROM history ORDER BY id DESC")
+    let limit = SQLiteResourcePolicy.maximumHistoryEntries + 1
+    let stmt = try prepare(
+      "SELECT id,description,created_at FROM history ORDER BY id DESC LIMIT \(limit)")
     defer { sqlite3_finalize(stmt) }
     var result: [HistoryEntry] = []
+    result.reserveCapacity(SQLiteResourcePolicy.maximumHistoryEntries)
     var status = sqlite3_step(stmt)
     while status == SQLITE_ROW {
+      guard result.count < SQLiteResourcePolicy.maximumHistoryEntries else {
+        throw StoreError.invalidData
+      }
       result.append(
         HistoryEntry(
-          id: sqlite3_column_int64(stmt, 0), description: string(stmt, 1),
-          createdAt: string(stmt, 2)))
+          id: sqlite3_column_int64(stmt, 0),
+          description: try SQLiteResourcePolicy.text(
+            stmt, 1, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes),
+          createdAt: try SQLiteResourcePolicy.text(
+            stmt, 2, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)))
       status = sqlite3_step(stmt)
     }
     guard status == SQLITE_DONE else { throw failure() }
@@ -439,7 +513,9 @@ public final class PortfolioStore {
   public func undo(expectedRevision: Int64? = nil) throws {
     try moveHistory(from: .history, to: .redo, expectedRevision: expectedRevision)
   }
-  public func canRedo() throws -> Bool { try scalar("SELECT count(*) FROM redo_history") > 0 }
+  public func canRedo() throws -> Bool {
+    try scalar("SELECT EXISTS(SELECT 1 FROM redo_history LIMIT 1)") > 0
+  }
 
   public func redo(expectedRevision: Int64? = nil) throws {
     try moveHistory(from: .redo, to: .history, expectedRevision: expectedRevision)
@@ -461,10 +537,14 @@ public final class PortfolioStore {
       let old = try info()
       try requireRevision(expectedRevision, actual: old.revision)
       let id = sqlite3_column_int64(stmt, 0)
-      let reference = data(stmt, 1)
+      let reference = try SQLiteResourcePolicy.blob(stmt, 1)
       try LedgerCommands.validate(SnapshotBlocks(db: db).read(reference))
-      try record(destination, description: string(stmt, 3), name: old.name, reference: projectBlob())
-      _ = try writeProject(reference, name: string(stmt, 2), previousRevision: old.revision)
+      let description = try SQLiteResourcePolicy.text(
+        stmt, 3, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)
+      let name = try SQLiteResourcePolicy.text(
+        stmt, 2, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)
+      try record(destination, description: description, name: old.name, reference: projectBlob())
+      _ = try writeProject(reference, name: name, previousRevision: old.revision)
       try execute("DELETE FROM \(source.rawValue) WHERE id=\(id)")
       if destination == .history { try pruneHistory() }
       try collectUnreferencedSnapshots()
@@ -489,12 +569,15 @@ public final class PortfolioStore {
   /// connection may be saving a later revision.
   public static func backupExisting(_ source: URL, to destination: URL) throws {
     guard !refersToSameFile(source, destination) else { throw StoreError.invalidData }
+    try SQLiteResourcePolicy.validateFiles(at: source, requireMainFile: true)
     var input: OpaquePointer?
     guard sqlite3_open_v2(source.path, &input, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
       sqlite3_close(input)
       throw StoreError.invalidData
     }
     defer { sqlite3_close(input) }
+    try SQLiteResourcePolicy.applyConnectionLimits(input)
+    try SQLiteResourcePolicy.validateFiles(at: source, requireMainFile: true)
     sqlite3_busy_timeout(input, 5000)
     try backup(input, to: destination)
   }
@@ -527,12 +610,15 @@ public final class PortfolioStore {
   }
   public static func readBackup(_ source: URL) throws -> (document: PortfolioDocument, name: String)
   {
+    try SQLiteResourcePolicy.validateFiles(at: source, requireMainFile: true)
     var input: OpaquePointer?
     guard sqlite3_open_v2(source.path, &input, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
       sqlite3_close(input)
       throw StoreError.sqlite("Sicherung konnte nicht gelesen werden.")
     }
     defer { sqlite3_close(input) }
+    try SQLiteResourcePolicy.applyConnectionLimits(input)
+    try SQLiteResourcePolicy.validateFiles(at: source, requireMainFile: true)
     _ = try PortfolioSchema.readVersion(input)
     var statement: OpaquePointer?
     guard
@@ -540,13 +626,18 @@ public final class PortfolioStore {
         == SQLITE_OK
     else { throw StoreError.invalidData }
     defer { sqlite3_finalize(statement) }
-    guard sqlite3_step(statement) == SQLITE_ROW, let bytes = sqlite3_column_blob(statement, 0),
-      let name = sqlite3_column_text(statement, 1)
-    else { throw StoreError.invalidData }
-    let data = Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, 0)))
+    guard sqlite3_step(statement) == SQLITE_ROW else { throw StoreError.invalidData }
+    let data = try SQLiteResourcePolicy.blob(statement, 0)
+    let name = try SQLiteResourcePolicy.text(
+      statement, 1, maximum: SQLiteResourcePolicy.maximumHistoryTextBytes)
     let document = try SnapshotBlocks(db: input).read(data)
     try LedgerCommands.validate(document)
-    return (document, String(cString: name))
+    return (document, name)
+  }
+
+  private func validateMetadata(_ values: String...) throws {
+    guard values.allSatisfy({ $0.utf8.count <= SQLiteResourcePolicy.maximumHistoryTextBytes })
+    else { throw StoreError.invalidData }
   }
   private func execute(_ sql: String) throws {
     guard sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK else { throw failure() }
@@ -579,11 +670,6 @@ public final class PortfolioStore {
   private func string(_ stmt: OpaquePointer, _ index: Int32) -> String {
     guard let text = sqlite3_column_text(stmt, index) else { return "" }
     return String(cString: text)
-  }
-  private func data(_ stmt: OpaquePointer, _ index: Int32) -> Data {
-    let count = Int(sqlite3_column_bytes(stmt, index))
-    guard count > 0, let bytes = sqlite3_column_blob(stmt, index) else { return Data() }
-    return Data(bytes: bytes, count: count)
   }
   private func failure() -> StoreError {
     StoreError.sqlite(db.map { String(cString: sqlite3_errmsg($0)) } ?? "Datenbank geschlossen")

@@ -85,6 +85,74 @@ func runDocumentCodecChecks() throws -> Int {
   }
   return 12 + (try checkCompactHistory(in: directory)) + (try checkRowStorage(in: directory))
     + (try checkRowStorageTransitions(in: directory)) + (try checkRowStorageIdentity(in: directory))
+    + (try checkOpeningResourcePolicy(in: directory))
+}
+
+private func checkOpeningResourcePolicy(in directory: URL) throws -> Int {
+  let source = directory.appendingPathComponent("resource-policy.sqlite")
+  let store = try PortfolioStore.createNew(source)
+  let document = PortfolioDocument(securities: [
+    Security(id: "bounded", name: "Bounded", currency: "EUR", prices: [
+      Price(date: "2026-01-02", value: "12.34")
+    ])
+  ])
+  try store.save(document, name: "Resource policy", recordHistory: false)
+  let ordinary = try PortfolioStore.openExisting(source)
+  try require(try ordinary.read() == document && ordinary.history().isEmpty,
+    "Ordinary portfolios remain readable under the opening resource policy")
+
+  let excessiveHistory = directory.appendingPathComponent("excessive-history.sqlite")
+  try store.backup(to: excessiveHistory)
+  try codecSQL(excessiveHistory, """
+    WITH RECURSIVE entries(value) AS (
+      VALUES(1) UNION ALL SELECT value+1 FROM entries WHERE value<31
+    )
+    INSERT INTO history(description,created_at,document,name)
+      SELECT 'Entry ' || value,'2026-01-02T00:00:00Z',project.document,'Resource policy'
+      FROM entries CROSS JOIN project;
+    """)
+  let excessiveHistoryBytes = try Data(contentsOf: excessiveHistory)
+  var rejected = false
+  do { _ = try PortfolioStore.openExisting(excessiveHistory) }
+  catch StoreError.invalidData { rejected = true }
+  try require(try rejected && Data(contentsOf: excessiveHistory) == excessiveHistoryBytes,
+    "More than thirty retained history states are rejected before the database is changed")
+
+  let oversizedHistory = directory.appendingPathComponent("oversized-history.sqlite")
+  try store.backup(to: oversizedHistory)
+  try codecSQL(oversizedHistory, """
+    INSERT INTO history(description,created_at,document,name)
+      SELECT replace(hex(zeroblob(16385)),'00','x'),'2026-01-02T00:00:00Z',document,'Resource policy'
+      FROM project;
+    """)
+  let oversizedHistoryBytes = try Data(contentsOf: oversizedHistory)
+  rejected = false
+  do { _ = try PortfolioStore.openExisting(oversizedHistory) }
+  catch StoreError.invalidData { rejected = true }
+  try require(try rejected && Data(contentsOf: oversizedHistory) == oversizedHistoryBytes,
+    "Oversized history text is rejected before Swift history strings are materialized")
+
+  let unusedSeries = directory.appendingPathComponent("unused-series.sqlite")
+  try store.backup(to: unusedSeries)
+  try codecSQL(unusedSeries, """
+    INSERT INTO quote_series(kind,owner)
+      VALUES('security',replace(hex(zeroblob(1048576)),'00','x'));
+    """)
+  try require(try PortfolioStore.openExisting(unusedSeries).read() == document,
+    "Unreferenced quote metadata is ignored while the referenced quote series remains readable")
+
+  let oversizedSeries = directory.appendingPathComponent("oversized-series.sqlite")
+  try store.backup(to: oversizedSeries)
+  try codecSQL(oversizedSeries, """
+    UPDATE quote_series SET owner=replace(hex(zeroblob(16385)),'00','x');
+    """)
+  let oversizedSeriesBytes = try Data(contentsOf: oversizedSeries)
+  rejected = false
+  do { _ = try PortfolioStore.openExisting(oversizedSeries) }
+  catch StoreError.invalidData { rejected = true }
+  try require(try rejected && Data(contentsOf: oversizedSeries) == oversizedSeriesBytes,
+    "Oversized active series metadata is rejected before owner strings are materialized")
+  return 5
 }
 
 private func checkCompactHistory(in directory: URL) throws -> Int {

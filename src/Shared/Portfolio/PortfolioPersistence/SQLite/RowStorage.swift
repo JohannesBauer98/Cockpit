@@ -143,20 +143,61 @@ struct RowStorage {
     return result
   }
 
+  private func validateCurrentState(
+    fields: [FieldKey: Field], document: PortfolioDocument
+  ) throws {
+    var budget = SQLiteResourcePolicy.ReadBudget()
+    for (key, value) in fields {
+      try requireStorageText(key.field)
+      try requireStorageText(key.item)
+      try budget.consume(
+        rowBytes: key.field.utf8.count + key.item.utf8.count + value.data.count + 1)
+    }
+    for security in document.securities where !security.prices.isEmpty {
+      try requireStorageText(security.id)
+      try budget.consume(rowBytes: "security".utf8.count + security.id.utf8.count)
+      for price in security.prices {
+        try requireStorageText(price.date)
+        try requireStorageText(price.value)
+        try budget.consume(rowBytes: price.date.utf8.count + price.value.utf8.count)
+      }
+    }
+    var rateOwners: Set<String> = []
+    for rate in document.exchangeRates ?? [] {
+      let owner = String(
+        decoding: try JSONEncoder().encode([rate.baseCurrency, rate.currency]), as: UTF8.self)
+      try requireStorageText(owner)
+      if rateOwners.insert(owner).inserted {
+        try budget.consume(rowBytes: "fx".utf8.count + owner.utf8.count)
+      }
+      try requireStorageText(rate.date)
+      try requireStorageText(rate.rate)
+      try budget.consume(rowBytes: rate.date.utf8.count + rate.rate.utf8.count)
+    }
+  }
+
+  private func requireStorageText(_ value: String) throws {
+    guard value.utf8.count <= SQLiteResourcePolicy.maximumStorageTextBytes
+    else { throw StoreError.invalidData }
+  }
+
   func store(_ document: PortfolioDocument, reference: Data,
     cached: State?) throws -> State? {
     let sql = RowSQL(db)
-    if try sql.integer("SELECT id FROM row_states WHERE reference=?", [.blob(reference)]) != nil { return nil }
+    if try sql.integer("SELECT id FROM row_states WHERE reference=? LIMIT 2", [.blob(reference)]) != nil {
+      return nil
+    }
     // Diff against the last physical state, which can differ from the visible
     // state after undo. Interval versions remain valid when a new branch is saved.
     var previous: State?
     try sql.rows("SELECT reference FROM row_states ORDER BY id DESC LIMIT 1") { statement in
-      let last = RowSQL.blob(statement, 0)
+      let last = try SQLiteResourcePolicy.blob(statement, 0, maximum: 37)
       if let cached, cached.reference == last { previous = cached }
       else { previous = try State(reference: last, document: read(last)) }
     }
     var saved = State(reference: reference, document: document)
     let new = try fields(document)
+    try validateCurrentState(fields: new, document: document)
     saved.fields = new
     let old = try previous.map { try $0.fields ?? fields($0.document) } ?? [:]
     try sql.run("INSERT INTO row_states(reference) VALUES(?)", [.blob(reference)])
@@ -187,7 +228,6 @@ struct RowStorage {
     let newSeries = try series(newQuotes)
     if oldSeries.isEmpty, newSeries.isEmpty { return saved }
     var days: [String: Int64] = [:]
-    try sql.rows("SELECT day,id FROM quote_days") { days[RowSQL.text($0, 0)] = sqlite3_column_int64($0, 1) }
     try sql.prepared("UPDATE quote_values SET until=? WHERE series=? AND day=? AND occurrence=? AND until IS NULL") { close in
       try sql.prepared("INSERT INTO quote_values VALUES(?,?,?,?,NULL,?,?)") { insert in
         for key in Set(oldSeries.keys).union(newSeries.keys) {
@@ -195,13 +235,20 @@ struct RowStorage {
           let after = newSeries[key] ?? []
           if before.elementsEqual(after, by: { $0.0 == $1.0 && $0.1 == $1.1 }) { continue }
           try sql.run("INSERT OR IGNORE INTO quote_series(kind,owner) VALUES(?,?)", [.text(key.kind), .text(key.owner)])
-          guard let id = try sql.integer("SELECT id FROM quote_series WHERE kind=? AND owner=?", [.text(key.kind), .text(key.owner)])
+          guard let id = try sql.integer(
+            "SELECT id FROM quote_series WHERE kind=? AND owner=? LIMIT 2",
+            [.text(key.kind), .text(key.owner)])
           else { throw StoreError.invalidData }
           let oldValues = indexed(before), newValues = indexed(after)
           for day in Set(oldValues.keys).union(newValues.keys) where oldValues[day] != newValues[day] {
             let dayID: Int64
-            if let saved = days[day.day] { dayID = saved }
-            else {
+            if let saved = days[day.day] {
+              dayID = saved
+            } else if let saved = try sql.integer(
+              "SELECT id FROM quote_days WHERE day=? LIMIT 2", [.text(day.day)]) {
+              dayID = saved
+              days[day.day] = saved
+            } else {
               try sql.run("INSERT INTO quote_days(day) VALUES(?)", [.text(day.day)])
               dayID = sqlite3_last_insert_rowid(db)
               days[day.day] = dayID
@@ -223,19 +270,34 @@ struct RowStorage {
   func read(_ reference: Data) throws -> PortfolioDocument {
     guard reference.starts(with: Self.magic), reference.count == 37 else { throw StoreError.invalidData }
     let sql = RowSQL(db)
-    guard let state = try sql.integer("SELECT id FROM row_states WHERE reference=?", [.blob(reference)])
+    guard let state = try sql.integer(
+      "SELECT id FROM row_states WHERE reference=? LIMIT 2", [.blob(reference)])
     else { throw StoreError.invalidData }
     var root: [String: Any] = [:]
     var arrays: [String: [(Int, Any, String)]] = [:]
     var latest: [String: Latest] = [:]
-    var totalBytes = 0
-    try sql.rows("SELECT field,item,position,payload FROM document_fields WHERE since<=? AND (until IS NULL OR until>?)",
-      [.integer(state), .integer(state)]) { statement in
-      let field = RowSQL.text(statement, 0), item = RowSQL.text(statement, 1)
+    var budget = SQLiteResourcePolicy.ReadBudget()
+    let rowLimit = Int64(SQLiteResourcePolicy.maximumStorageRows + 1)
+    try sql.rows("""
+      SELECT field,item,position,payload FROM document_fields
+      WHERE since<=? AND (until IS NULL OR until>?) LIMIT ?
+      "", [.integer(state), .integer(state), .integer(rowLimit)]) { statement in
+      let fieldBytes = try SQLiteResourcePolicy.textByteCount(statement, 0)
+      let itemBytes = try SQLiteResourcePolicy.textByteCount(statement, 1)
+      let storedBytes = try SQLiteResourcePolicy.blobByteCount(statement, 3)
+      guard storedBytes > 0, let payload = sqlite3_column_blob(statement, 3) else {
+        throw StoreError.invalidData
+      }
+      let decodedBytes = try unpackedSnapshotBlockSize(
+        UnsafeRawBufferPointer(start: payload, count: storedBytes), limit: maximumDocumentBytes)
+      try budget.consume(
+        rowBytes: fieldBytes + itemBytes + max(storedBytes, decodedBytes))
+      let field = try SQLiteResourcePolicy.text(statement, 0)
+      let item = try SQLiteResourcePolicy.text(statement, 1)
       let position = Int(sqlite3_column_int64(statement, 2))
-      let data = try unpackSnapshotBlock(RowSQL.blob(statement, 3), limit: maximumDocumentBytes)
-      totalBytes += data.count
-      guard totalBytes <= maximumDocumentBytes else { throw StoreError.invalidData }
+      let data = try unpackSnapshotBlock(
+        SQLiteResourcePolicy.blob(statement, 3), limit: decodedBytes)
+      guard data.count == decodedBytes else { throw StoreError.invalidData }
       if field == "$latest" {
         guard position == -1, latest[item] == nil else { throw StoreError.invalidData }
         latest[item] = try JSONDecoder().decode(Latest.self, from: data)
@@ -277,25 +339,41 @@ struct RowStorage {
     var prices: [String: [(Int, Price, Int)]] = [:]
     var rates: [(Int, ExchangeRate, Int, Int64)] = []
     var owners: [Int64: (String, String, [String]?)] = [:]
-    try sql.rows("SELECT id,kind,owner FROM quote_series") { statement in
-      let kind = RowSQL.text(statement, 1), owner = RowSQL.text(statement, 2)
-      guard kind == "security" || kind == "fx" else { throw StoreError.invalidData }
-      let pair = kind == "fx" ? try JSONDecoder().decode([String].self, from: Data(owner.utf8)) : nil
-      if let pair {
-        guard pair.count == 2,
-          owner == String(decoding: try JSONEncoder().encode(pair), as: UTF8.self)
-        else { throw StoreError.invalidData }
+    try sql.rows("""
+      SELECT quote_values.series,quote_days.day,quote_values.position,quote_values.value,
+        quote_values.occurrence,quote_series.kind,quote_series.owner
+      FROM quote_values
+      JOIN quote_days ON quote_days.id=quote_values.day
+      JOIN quote_series ON quote_series.id=quote_values.series
+      WHERE quote_values.since<=? AND (quote_values.until IS NULL OR quote_values.until>?)
+      LIMIT ?
+      "", [.integer(state), .integer(state), .integer(rowLimit)]) { statement in
+      let series = sqlite3_column_int64(statement, 0)
+      let metadata: (String, String, [String]?)
+      if let saved = owners[series] { metadata = saved }
+      else {
+        let kindBytes = try SQLiteResourcePolicy.textByteCount(statement, 5, maximum: 16)
+        let ownerBytes = try SQLiteResourcePolicy.textByteCount(statement, 6)
+        try budget.consume(rowBytes: kindBytes + ownerBytes)
+        let kind = try SQLiteResourcePolicy.text(statement, 5, maximum: 16)
+        let owner = try SQLiteResourcePolicy.text(statement, 6)
+        guard kind == "security" || kind == "fx" else { throw StoreError.invalidData }
+        let pair = kind == "fx"
+          ? try JSONDecoder().decode([String].self, from: Data(owner.utf8)) : nil
+        if let pair {
+          guard pair.count == 2,
+            owner == String(decoding: try JSONEncoder().encode(pair), as: UTF8.self)
+          else { throw StoreError.invalidData }
+        }
+        metadata = (kind, owner, pair)
+        owners[series] = metadata
       }
-      owners[sqlite3_column_int64(statement, 0)] = (kind, owner, pair)
-    }
-    try sql.rows("SELECT series,quote_days.day,position,value,occurrence FROM quote_values JOIN quote_days ON quote_days.id=quote_values.day WHERE since<=? AND (until IS NULL OR until>?)",
-      [.integer(state), .integer(state)]) { statement in
-      guard let (kind, owner, pair) = owners[sqlite3_column_int64(statement, 0)] else { throw StoreError.invalidData }
-      let day = RowSQL.text(statement, 1), value = RowSQL.text(statement, 3)
-      // Count a lower bound here; the canonical encoder checks the exact final
-      // size. Overestimating per-row overhead would reject valid legacy files.
-      totalBytes += day.utf8.count + value.utf8.count + 1
-      guard totalBytes <= maximumDocumentBytes else { throw StoreError.invalidData }
+      let dayBytes = try SQLiteResourcePolicy.textByteCount(statement, 1)
+      let valueBytes = try SQLiteResourcePolicy.textByteCount(statement, 3)
+      try budget.consume(rowBytes: dayBytes + valueBytes)
+      let day = try SQLiteResourcePolicy.text(statement, 1)
+      let value = try SQLiteResourcePolicy.text(statement, 3)
+      let (kind, owner, pair) = metadata
       let position = Int(sqlite3_column_int64(statement, 2))
       let occurrence = Int(sqlite3_column_int64(statement, 4))
       if kind == "security" {
@@ -303,7 +381,7 @@ struct RowStorage {
         prices[owner, default: []].append((position, Price(date: day, value: value), occurrence))
       } else if let pair {
         rates.append((position, ExchangeRate(date: day, baseCurrency: pair[0], currency: pair[1], rate: value),
-          occurrence, sqlite3_column_int64(statement, 0)))
+          occurrence, series))
       }
     }
     for (owner, values) in prices {
@@ -402,16 +480,11 @@ struct RowSQL {
   }
   func integer(_ query: String, _ values: [Value] = []) throws -> Int64? {
     var result: Int64?
-    try rows(query, values) { result = sqlite3_column_int64($0, 0) }
+    try rows(query, values) {
+      guard result == nil else { throw StoreError.invalidData }
+      result = sqlite3_column_int64($0, 0)
+    }
     return result
-  }
-  static func blob(_ statement: OpaquePointer, _ column: Int32) -> Data {
-    guard let bytes = sqlite3_column_blob(statement, column) else { return Data() }
-    return Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, column)))
-  }
-  static func text(_ statement: OpaquePointer, _ column: Int32) -> String {
-    guard let bytes = sqlite3_column_text(statement, column) else { return "" }
-    return String(decoding: UnsafeBufferPointer(start: bytes, count: Int(sqlite3_column_bytes(statement, column))), as: UTF8.self)
   }
   func failure() -> StoreError { .sqlite(db.map { String(cString: sqlite3_errmsg($0)) } ?? "Database is closed") }
 }
