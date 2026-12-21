@@ -31,7 +31,10 @@ struct LinkedPortfolioFile: Sendable {
     dataDirectory.appendingPathComponent("LinkedPortfolios", isDirectory: true)
   }
 
-  static func open(_ selected: URL, bookmark: Data?, dataDirectory: URL) throws -> Self {
+  static func open(
+    _ selected: URL, bookmark: Data?, dataDirectory: URL,
+    checkCancellation: PortfolioFileCopy.CancellationCheck = { try Task.checkCancellation() }
+  ) throws -> Self {
     let source = try bookmark.map(resolve) ?? selected
     let folder = root(dataDirectory).appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
@@ -43,9 +46,9 @@ struct LinkedPortfolioFile: Sendable {
         let link = try source.bookmarkData(options: bookmarkOptions, includingResourceValuesForKeys: nil, relativeTo: nil)
         return try coordinate(source, writing: false) { url in
           try checkStandalone(url)
-          try FileManager.default.copyItem(at: url, to: local)
-          try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: local.path)
-          return try Self(source: source, bookmark: link, workingFile: local, fingerprint: hash(local),
+          let fingerprint = try PortfolioFileCopy.copy(from: url, to: local,
+            checkCancellation: checkCancellation)
+          return try Self(source: source, bookmark: link, workingFile: local, fingerprint: fingerprint,
             workspaceLease: workspaceLease)
         }
       }
@@ -79,14 +82,15 @@ struct LinkedPortfolioFile: Sendable {
     try await writer.write(to: location) { store in
       try store.backup(to: snapshot, compact: false)
     }
-    let candidate = try Self.hash(snapshot)
+    let candidate = try Self.hash(snapshot, byteLimit: PortfolioFileCopy.maximumBytes)
     let resolved = try Self.resolve(bookmark)
     guard resolved.resolvingSymlinksInPath() == source.resolvingSymlinksInPath() else { throw LinkedError.conflict }
     let source = resolved
     return try Self.access(source) {
       try Self.coordinate(source, writing: true) { url in
         try Self.checkStandalone(url)
-        guard try Self.hash(url) == fingerprint else { throw LinkedError.conflict }
+        guard try Self.hash(url, byteLimit: PortfolioFileCopy.maximumBytes) == fingerprint
+        else { throw LinkedError.conflict }
         try Data(contentsOf: snapshot, options: .mappedIfSafe).write(to: url, options: .atomic)
         let updatedBookmark = (try? source.bookmarkData(options: Self.bookmarkOptions,
           includingResourceValuesForKeys: nil, relativeTo: nil)) ?? bookmark
@@ -190,12 +194,33 @@ struct LinkedPortfolioFile: Sendable {
       header[18] == 1, header[19] == 1 else { throw LinkedError.notStandalone }
   }
 
-  private static func hash(_ url: URL) throws -> String {
+  private static func hash(_ url: URL, byteLimit: Int64? = nil) throws -> String {
+    if let byteLimit,
+      let sourceSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+      Int64(sourceSize) > byteLimit
+    {
+      throw PortfolioFileCopyError.tooLarge
+    }
     let file = try FileHandle(forReadingFrom: url)
     defer { try? file.close() }
     var digest = SHA256()
-    while let chunk = try file.read(upToCount: 1024 * 1024), !chunk.isEmpty {
+    var hashedBytes: Int64 = 0
+    while true {
+      try Task.checkCancellation()
+      let readCount: Int
+      if let byteLimit {
+        let remaining = byteLimit - hashedBytes
+        guard remaining >= 0 else { throw PortfolioFileCopyError.tooLarge }
+        readCount = Int(min(Int64(1_024 * 1_024), remaining + 1))
+      } else {
+        readCount = 1_024 * 1_024
+      }
+      guard let chunk = try file.read(upToCount: readCount), !chunk.isEmpty else { break }
+      if let byteLimit, Int64(chunk.count) > byteLimit - hashedBytes {
+        throw PortfolioFileCopyError.tooLarge
+      }
       digest.update(data: chunk)
+      hashedBytes += Int64(chunk.count)
     }
     return digest.finalize().map { String(format: "%02x", $0) }.joined()
   }
