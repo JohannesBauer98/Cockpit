@@ -83,6 +83,16 @@ class DevelopmentWorkflowTests(unittest.TestCase):
             request = send.call_args.args[0]
             self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
 
+    def test_issue_workflow_requires_owner_before_planning(self):
+        workflow = (Path(__file__).parents[2] / ".github/workflows/cockpit-issues.yml").read_text()
+        owner_gate = """      github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      !github.event.issue.pull_request &&
+      ((github.event_name == 'issues' && github.event.action == 'opened'"""
+        self.assertIn(owner_gate, workflow)
+        self.assertIn("  define:\n    name: Refine issue\n    needs: plan\n    if: needs.plan.outputs.operation == 'define'",
+                      workflow)
+
     def directory(self, name):
         path = self.root / name
         path.mkdir()
