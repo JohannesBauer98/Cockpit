@@ -112,50 +112,6 @@ public func parseHTMLQuotes(
   return QuoteResult(prices: prices, source: "HTML-Kurstabelle")
 }
 
-private final class QuoteRedirectPolicy: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-  func urlSession(
-    _ session: URLSession, task: URLSessionTask,
-    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
-    completionHandler: @escaping (URLRequest?) -> Void
-  ) {
-    guard request.url?.scheme == "https", request.url?.host == task.originalRequest?.url?.host
-    else {
-      completionHandler(nil)
-      return
-    }
-    completionHandler(request)
-  }
-}
-func validatedPublicQuoteURL(_ text: String) throws -> URL {
-  guard let url = URL(string: text), url.scheme == "https",
-    let host = url.host?.lowercased(), url.user == nil, url.password == nil
-  else {
-    throw MarketDataError.invalid(
-      "Die HTML-Kursquelle benötigt eine öffentliche HTTPS-Adresse ohne eingebettete Zugangsdaten.")
-  }
-  guard host != "localhost", !host.hasSuffix(".local"), !host.hasSuffix(".localhost"),
-    host.range(
-      of: #"^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[?::1)"#,
-      options: .regularExpression) == nil
-  else {
-    throw MarketDataError.invalid("Lokale Netzwerkadressen sind als Kursquelle nicht zugelassen.")
-  }
-  return url
-}
-func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
-  let url = try validatedPublicQuoteURL(text)
-  let session = URLSession(
-    configuration: .ephemeral, delegate: QuoteRedirectPolicy(), delegateQueue: nil)
-  defer { session.invalidateAndCancel() }
-  var request = URLRequest(url: url)
-  request.timeoutInterval = 35
-  let (data, response) = try await boundedResponse(
-    for: request, session: session, limit: 20 * 1024 * 1024)
-  guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-    throw MarketDataError.invalid("Die HTML-Kursquelle ist nicht erreichbar.")
-  }
-  return data
-}
 public func downloadHTMLQuotes(for security: Security) async throws -> QuoteResult {
   try await downloadGenericQuotes(for: security, format: .html)
 }
