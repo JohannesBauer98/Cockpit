@@ -591,10 +591,10 @@ import PortfolioPersistence
       let url = folder.appendingPathComponent(source.lastPathComponent)
       var accepted = false
       defer { if !accepted { try? FileManager.default.removeItem(at: folder) } }
-      let prepared = try await DocumentSession.prepareDatabaseOpen(url) {
+      let prepared = try await DocumentSession.prepareDatabaseOpen(url) { checkCancellation in
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
-        try Self.copyStandaloneBackup(from: source, to: url)
+        try Self.copyStandaloneBackup(from: source, to: url, checkCancellation: checkCancellation)
       }
       guard self.canFinishOpening(identity) else { return }
       self.session.activatePreparedDatabase(prepared, replacing: entry)
@@ -602,11 +602,21 @@ import PortfolioPersistence
     }
   }
 
-  private nonisolated static func copyStandaloneBackup(from source: URL, to url: URL) throws {
-    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try FileManager.default.copyItem(at: source, to: url)
-    try validateStandaloneHeader(url)
-    _ = try PortfolioStore.readBackup(url)
+  private nonisolated static func copyStandaloneBackup(
+    from source: URL, to url: URL,
+    checkCancellation: PortfolioFileCopy.CancellationCheck = { try Task.checkCancellation() }
+  ) throws {
+    try validateStandaloneHeader(source)
+    do {
+      _ = try PortfolioFileCopy.copy(from: source, to: url, checkCancellation: checkCancellation)
+      try validateStandaloneHeader(url)
+      try checkCancellation()
+      _ = try PortfolioStore.readBackup(url)
+      try checkCancellation()
+    } catch {
+      try? FileManager.default.removeItem(at: url)
+      throw error
+    }
   }
 
   #if DEBUG

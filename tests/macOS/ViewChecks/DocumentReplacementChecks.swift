@@ -1,10 +1,76 @@
 import AppContracts
+@testable import AppSession
 @testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
 import PortfolioPersistence
 import ReferenceCases
+
+private enum ExpectedPortfolioCopyCancellation: Error { case cancelled }
+
+private final class PortfolioCopyCancellationCheck: @unchecked Sendable {
+  private let lock = NSLock()
+  private var checks = 0
+
+  func check() throws {
+    lock.lock()
+    checks += 1
+    let shouldCancel = checks == 3
+    lock.unlock()
+    if shouldCancel { throw ExpectedPortfolioCopyCancellation.cancelled }
+  }
+}
+
+private func runPortfolioFileCopyChecks() throws {
+  let files = FileManager.default
+  let folder = files.temporaryDirectory.appendingPathComponent("cockpit-file-copy-" + UUID().uuidString)
+  defer { try? files.removeItem(at: folder) }
+  try files.createDirectory(at: folder, withIntermediateDirectories: true)
+
+  let source = folder.appendingPathComponent("source.sqlite")
+  let copied = folder.appendingPathComponent("copied.sqlite")
+  try Data("abc".utf8).write(to: source)
+  let fingerprint = try PortfolioFileCopy.copyForTesting(from: source, to: copied, byteLimit: 3)
+  try require(try Data(contentsOf: copied) == Data("abc".utf8)
+    && fingerprint == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "A portfolio at the physical limit is copied completely and fingerprinted in the same pass")
+
+  let oversized = folder.appendingPathComponent("oversized.sqlite")
+  let oversizedDestination = folder.appendingPathComponent("oversized-copy.sqlite")
+  _ = files.createFile(atPath: oversized.path, contents: nil)
+  let sparse = try FileHandle(forWritingTo: oversized)
+  try sparse.truncate(atOffset: UInt64(PortfolioFileCopy.maximumBytes + 1))
+  try sparse.close()
+  do {
+    try PortfolioFileCopy.copy(from: oversized, to: oversizedDestination)
+    throw CheckFailure(description: "An oversized portfolio passed the physical-size preflight.")
+  } catch PortfolioFileCopyError.tooLarge {
+    try require(!files.fileExists(atPath: oversizedDestination.path),
+      "An oversized regular file is rejected before a destination is retained")
+  }
+
+  let streamedDestination = folder.appendingPathComponent("streamed-copy.sqlite")
+  do {
+    try PortfolioFileCopy.copyForTesting(
+      from: URL(fileURLWithPath: "/dev/zero"), to: streamedDestination, byteLimit: 3)
+    throw CheckFailure(description: "A stream with undersized metadata bypassed the byte counter.")
+  } catch PortfolioFileCopyError.tooLarge {
+    try require(!files.fileExists(atPath: streamedDestination.path),
+      "The streaming counter rejects limit-plus-one bytes even when source metadata reports no size")
+  }
+
+  let cancelledDestination = folder.appendingPathComponent("cancelled-copy.sqlite")
+  let cancellation = PortfolioCopyCancellationCheck()
+  do {
+    try PortfolioFileCopy.copyForTesting(from: URL(fileURLWithPath: "/dev/zero"), to: cancelledDestination,
+      byteLimit: 2 * 1_024 * 1_024, checkCancellation: cancellation.check)
+    throw CheckFailure(description: "A cancelled portfolio copy continued.")
+  } catch ExpectedPortfolioCopyCancellation.cancelled {
+    try require(!files.fileExists(atPath: cancelledDestination.path),
+      "Cancellation after the first chunk removes the interrupted destination")
+  }
+}
 
 @MainActor func runDocumentReplacementChecks() throws -> Int {
   var count = 0
@@ -411,6 +477,7 @@ import ReferenceCases
 struct DocumentReplacementChecksScenario: ViewCheckSuite {
   static let name = "session.documentreplacementchecks"
   static func run() async throws {
+    try runPortfolioFileCopyChecks()
     count += try runDocumentReplacementChecks()
     try await runXMLReplacementDecisionChecks()
     try await runWatchlistXMLReplacementChecks()

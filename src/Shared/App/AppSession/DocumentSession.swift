@@ -209,11 +209,19 @@ import PortfolioPersistence
   }
 
   package nonisolated static func prepareDatabaseOpen(
-    _ url: URL, prepareFile: @escaping @Sendable () throws -> Void = {}
+    _ url: URL,
+    prepareFile: @escaping @Sendable (PortfolioFileCopy.CancellationCheck) throws -> Void = { _ in }
   ) async throws -> sending PreparedDatabaseOpen {
-    try await prepareDatabase {
-      try prepareFile()
-      return try PortfolioStore.openExisting(url)
+    let cancellation = PortfolioFileCopyCancellation()
+    return try await withTaskCancellationHandler {
+      try await prepareDatabase {
+        try cancellation.check()
+        try prepareFile(cancellation.check)
+        try cancellation.check()
+        return try PortfolioStore.openExisting(url)
+      }
+    } onCancel: {
+      cancellation.cancel()
     }
   }
 
@@ -238,21 +246,29 @@ import PortfolioPersistence
   private nonisolated static func prepareLinkedOpen(
     _ source: URL, bookmark: Data?, directory: URL
   ) async throws -> sending (LinkedPortfolioFile, PreparedDatabaseOpen) {
-    try await withCheckedThrowingContinuation { continuation in
-      DispatchQueue.global(qos: .userInitiated).async {
-        do {
-          let link = try LinkedPortfolioFile.open(source, bookmark: bookmark, dataDirectory: directory)
+    let cancellation = PortfolioFileCopyCancellation()
+    return try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        DispatchQueue.global(qos: .userInitiated).async {
           do {
-            let store = try PortfolioStore.openExisting(link.workingFile)
-            let loaded = try LoadedPortfolio(store: store)
-            try LedgerCommands.validate(loaded.document)
-            continuation.resume(returning: (link, PreparedDatabaseOpen(store: store, loaded: loaded)))
-          } catch {
-            link.discardIfSynced()
-            throw error
-          }
-        } catch { continuation.resume(throwing: error) }
+            try cancellation.check()
+            let link = try LinkedPortfolioFile.open(source, bookmark: bookmark, dataDirectory: directory,
+              checkCancellation: cancellation.check)
+            do {
+              let store = try PortfolioStore.openExisting(link.workingFile)
+              let loaded = try LoadedPortfolio(store: store)
+              try LedgerCommands.validate(loaded.document)
+              try cancellation.check()
+              continuation.resume(returning: (link, PreparedDatabaseOpen(store: store, loaded: loaded)))
+            } catch {
+              link.discardIfSynced()
+              throw error
+            }
+          } catch { continuation.resume(throwing: error) }
+        }
       }
+    } onCancel: {
+      cancellation.cancel()
     }
   }
 
