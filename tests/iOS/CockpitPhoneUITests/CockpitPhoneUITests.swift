@@ -1916,6 +1916,47 @@ final class CockpitPhoneUITests: XCTestCase {
 
   #if DEBUG
   @MainActor
+  func testCustomQuoteSourcesRequireManualUpdateAfterOpening() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let store = try PortfolioStore.createNew(directory.appendingPathComponent("Custom.sqlite"))
+    let price = Price(date: "2025-06-30", value: "12")
+    let security = Security(
+      id: "custom", name: "Custom", currency: "EUR", feed: "GENERIC-JSON",
+      feedUrl: "https://example.org/{PAGE}",
+      feedProperties: ["GENERIC-JSON-DATE": "$[*][0]", "GENERIC-JSON-CLOSE": "$[*][1]"],
+      prices: [price])
+    try store.save(PortfolioDocument(securities: [security]), name: "Custom")
+
+    var historyCalls = 0
+    var latestCalls = 0
+    var downloads = QuoteDownloads()
+    downloads.today = { price.date }
+    downloads.historical = { _, _, _, _ in
+      historyCalls += 1
+      return QuoteResult(prices: [price], source: "Fixture")
+    }
+    downloads.latest = { _, _, _ in
+      latestCalls += 1
+      return LatestQuote(price: price, source: "Fixture")
+    }
+    let model = PhoneModel(
+      directory: directory, sampleURL: nil, reportPreferences: nil, quoteDownloads: downloads)
+    defer { model.session.closeDatabase() }
+    await model.session.openDatabase(store.url)
+    await model.quoteTask?.value
+
+    XCTAssertEqual(historyCalls, 0)
+    XCTAssertEqual(latestCalls, 0)
+    XCTAssertEqual(model.quoteWarnings.count, 1)
+
+    model.updateQuotes([security], mode: .both)
+    await model.quoteTask?.value
+    XCTAssertEqual(historyCalls, 1)
+    XCTAssertEqual(latestCalls, 1)
+  }
+
+  @MainActor
   func testSwitchingPortfoliosDiscardsAnOutstandingQuoteResponse() async throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: directory) }

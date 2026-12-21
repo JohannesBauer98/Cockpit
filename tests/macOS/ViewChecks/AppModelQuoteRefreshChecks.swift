@@ -83,6 +83,20 @@ import PortfolioPersistence
     try expect(quoteFreshnessWarnings([security], asOf: "2026-11-08").count == 2,
       "Future dates, invalid dates and non-positive quotes cannot establish freshness")
   }
+  var customPolicy = Security(
+    id: "custom-policy", name: "Custom policy", currency: "EUR", feed: "GENERIC-JSON")
+  try expect(!canAutomaticallyDownloadQuotes(for: customPolicy, latest: false)
+    && !canAutomaticallyDownloadQuotes(for: customPolicy, latest: true),
+    "Automatic updates reject inherited generic JSON history and latest sources")
+  customPolicy.feed = "YAHOO"
+  customPolicy.latestFeed = "GENERIC_HTML_TABLE"
+  try expect(canAutomaticallyDownloadQuotes(for: customPolicy, latest: false)
+    && !canAutomaticallyDownloadQuotes(for: customPolicy, latest: true),
+    "Automatic updates retain a built-in history source while rejecting a separate generic latest source")
+  customPolicy.latestFeed = "YAHOO"
+  try expect(canAutomaticallyDownloadQuotes(for: customPolicy, latest: false)
+    && canAutomaticallyDownloadQuotes(for: customPolicy, latest: true),
+    "Automatic updates preserve built-in history and latest providers")
 
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
     "vermoegen-quote-refresh-" + UUID().uuidString, isDirectory: true)
@@ -291,6 +305,33 @@ import PortfolioPersistence
   try expect(try refreshStore.read().securities[0].prices == [existing, missing, closed]
     && fixture.historyCalls.last == "2000-01-01", "A full backfill saves a completed day")
   backfill.endDatabaseSession()
+
+  let customStore = try PortfolioStore.createNew(
+    directory.appendingPathComponent("custom-quotes.sqlite"))
+  let custom = Security(
+    id: "custom", name: "Custom fixture", currency: "EUR", feed: "GENERIC-JSON",
+    feedUrl: "https://example.org/{PAGE}",
+    feedProperties: ["GENERIC-JSON-DATE": "$[*][0]", "GENERIC-JSON-CLOSE": "$[*][1]"],
+    prices: [Price(date: "2026-11-08", value: "12")])
+  try customStore.save(PortfolioDocument(securities: [custom]), name: "Custom quotes",
+    description: "Fixture", recordHistory: false)
+  downloads.today = { "2026-11-08" }
+  fixture.response = custom.prices
+  fixture.live = LatestQuote(price: custom.prices[0], source: "Offline fixture")
+  let customCalls = (fixture.historyCalls.count, fixture.latestCalls)
+  let customModel = AppModel(dataDirectory: directory, catalogDefaults: nil,
+    automaticQuotes: true, quoteDownloads: downloads)
+  await customModel.openDatabase(customStore.url)
+  try await waitFor { !customModel.quoteUpdating }
+  try expect((fixture.historyCalls.count, fixture.latestCalls) == customCalls
+    && customModel.quoteWarnings.count == 1,
+    "Opening a portfolio leaves custom quote addresses inactive and explains the manual trust step")
+  customModel.updateAllQuotes()
+  try await waitFor { !customModel.quoteUpdating }
+  try expect(fixture.historyCalls.count == customCalls.0 + 1
+    && fixture.latestCalls == customCalls.1 + 1,
+    "A manual quote update still retrieves configured custom history and latest sources")
+  customModel.endDatabaseSession()
 
   let rate = ExchangeRate(date: "2026-11-05", baseCurrency: "EUR", currency: "USD", rate: "1.1")
   let correction = ExchangeRate(date: rate.date, baseCurrency: "EUR", currency: "USD", rate: "1.2")

@@ -1083,6 +1083,7 @@
 "Quote Source for New Security · %@" = "Kursquelle bei Übernahme · %@";
 "Quote Source" = "Kursquelle";
 "Quote sources" = "Kursquellen";
+"%@: Custom quote sources are not retrieved automatically. Review the configured address, then update quotes manually." = "%@: Benutzerdefinierte Kursquellen werden nicht automatisch abgerufen. Prüfe die hinterlegte Adresse und aktualisiere die Kurse anschließend manuell.";
 "Skip quote updates" = "Kursaktualisierungen überspringen";
 "Cockpit skips online quote retrieval and quote freshness warnings for this security." = "Cockpit ruft für dieses Wertpapier keine Online-Kurse ab und meldet keine fehlenden oder veralteten Kurse.";
 "You can still enter quotes manually." = "Kurse lassen sich weiterhin manuell eingeben.";
