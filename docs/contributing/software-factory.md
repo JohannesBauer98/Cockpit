@@ -10,7 +10,8 @@ PRs from forks.
 
 ```mermaid
 flowchart TD
-    Issue["Issue opened"] --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
+    Issue["Issue opened"] --> Authorization{"Owner opened or authorizes refinement"}
+    Authorization --> Spec["Definition agent writes specification, acceptance criteria and comparison plan"]
     Spec --> Pending["status:needs-approval"]
     Pending --> Approval{"Owner approves the definition with status:ready and selects one route"}
     Pending -->|Owner adds feedback| Spec
@@ -26,7 +27,9 @@ flowchart TD
 ## Define and approve the issue
 
 Use the [Cockpit issue form](../../.github/ISSUE_TEMPLATE/cockpit-change.yml).
-Opening an ordinary issue automatically starts refinement for any author.
+Opening an ordinary issue automatically starts refinement only when the repository
+owner opens it. Issues from other authors wait until the owner applies
+`status:to-refine`; issue creation alone does not start the factory.
 For a mirror already managed in Multica, the repository owner must open the
 issue and start the body at the first character with this exact sentence.
 

@@ -36,10 +36,10 @@ jobs:
     name: Select issue action
     if: >-
       github.repository_id == '1448094784' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
+      !github.event.issue.pull_request &&
       ((github.event_name == 'issues' && github.event.action == 'opened' && github.event.issue.state == 'open') ||
-       (github.actor_id == '72865412' && github.triggering_actor == 'JohannesBauer98' &&
-        !github.event.issue.pull_request &&
-        (github.event_name != 'issues' ||
+       ((github.event_name != 'issues' ||
          (github.event.issue.state == 'open' &&
           (github.event.label.name == 'status:to-refine' || github.event.label.name == 'status:ready' ||
            (github.event.label.name == 'run:runner' && contains(github.event.issue.labels.*.name, 'status:ready'))))) &&
