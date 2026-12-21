@@ -8,38 +8,63 @@ package enum RealEstateWorkbook {
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
     let archive = try WorkbookArchive(url: url)
-    let book = try archive.xml("xl/workbook.xml")
-    let relations = try archive.xml("xl/_rels/workbook.xml.rels")
-    let paths = Dictionary((relations.rootElement()?.elements("Relationship") ?? []).compactMap {
-      element -> (String, String)? in
-      guard let id = element.attribute("Id"), let target = element.attribute("Target") else { return nil }
-      return (id, target.hasPrefix("/") ? String(target.dropFirst()) : "xl/" + target)
-    }, uniquingKeysWith: { first, _ in first })
-    let strings = (try? archive.xml("xl/sharedStrings.xml").rootElement()?.elements("si")) ?? []
-    let shared = strings.map { $0.textValues }
+    var budget = WorkbookBudget()
+    let book = try archive.xml("xl/workbook.xml", budget: &budget)
+    let relations = try archive.xml("xl/_rels/workbook.xml.rels", budget: &budget)
+    let relationElements = relations.rootElement()?.elements("Relationship") ?? []
+    try budget.consumeMetadata(relationElements.count)
+    var paths: [String: String] = [:]
+    for element in relationElements {
+      guard let id = element.attribute("Id"), let target = element.attribute("Target") else { continue }
+      let path = target.hasPrefix("/") ? String(target.dropFirst()) : "xl/" + target
+      try budget.consumeRetainedText(id)
+      try budget.consumeRetainedText(path)
+      if paths[id] == nil { paths[id] = path }
+    }
+    let strings = try archive.optionalXML("xl/sharedStrings.xml", budget: &budget)?
+      .rootElement()?.elements("si") ?? []
+    try budget.consumeSharedStrings(strings.count)
+    var shared: [String] = []
+    shared.reserveCapacity(strings.count)
+    for string in strings {
+      let value = string.textValues
+      try budget.consumeRetainedText(value)
+      shared.append(value)
+    }
     let sheets = book.rootElement()?.elements("sheets").first?.elements("sheet") ?? []
-    guard !sheets.isEmpty, sheets.count <= 64 else { throw invalid() }
+    guard !sheets.isEmpty else { throw invalid() }
+    try budget.consumeSheets(sheets.count)
 
     let originals = try sheets.map { sheet -> RealEstateSourceSheet in
       guard let title = sheet.attribute("name"), let id = sheet.attribute("r:id"),
         let path = paths[id], path.hasPrefix("xl/worksheets/"),
         path.range(of: #"^xl/worksheets/[A-Za-z0-9_.-]+\.xml$"#, options: .regularExpression) != nil
       else { throw invalid() }
-      let xml = try archive.xml(path)
+      try budget.consumeRetainedText(title)
+      let xml = try archive.xml(path, budget: &budget)
       let rows = xml.rootElement()?.elements("sheetData").first?.elements("row") ?? []
       guard rows.count <= 20_000 else { throw invalid() }
-      return RealEstateSourceSheet(id: title, rows: rows.compactMap { row in
+      try budget.consumeRows(rows.count)
+      return RealEstateSourceSheet(id: title, rows: try rows.compactMap { row in
+        let elements = row.elements("c")
+        try budget.consumeCells(elements.count)
         guard let id = row.attribute("r").flatMap(Int.init) else { return nil }
         var cells: [String: String] = [:]
-        for cell in row.elements("c") {
+        for cell in elements {
           guard let address = cell.attribute("r") else { continue }
           let value = cell.elements("v").first?.stringValue
+          let retained: String?
           switch cell.attribute("t") {
           case "s":
-            if let index = value.flatMap(Int.init), shared.indices.contains(index) { cells[address] = shared[index] }
-          case "inlineStr": cells[address] = cell.elements("is").first?.textValues
-          case "e": continue
-          default: cells[address] = value
+            retained = value.flatMap(Int.init).flatMap { shared.indices.contains($0) ? shared[$0] : nil }
+          case "inlineStr": retained = cell.elements("is").first?.textValues
+          case "e": retained = nil
+          default: retained = value
+          }
+          if let retained {
+            try budget.consumeRetainedText(address)
+            try budget.consumeRetainedText(retained)
+            cells[address] = retained
           }
         }
         return cells.isEmpty ? nil : RealEstateSourceRow(id: id, cells: cells)
@@ -140,6 +165,82 @@ package enum RealEstateWorkbook {
   }
 }
 
+struct WorkbookBudget {
+  // The product control uses 13 sheets. These cumulative limits retain broad
+  // structural headroom without multiplying the former per-member allowances.
+  static let maximumExpandedBytes = 24_000_000
+  static let maximumMetadataRecords = 512
+  static let maximumSharedStrings = 100_000
+  static let maximumSheets = 64
+  static let maximumRows = 100_000
+  static let maximumCells = 300_000
+  static let maximumRetainedTextBytes = 16_000_000
+  static let maximumObjects = 400_000
+
+  private var expandedBytes = 0
+  private var metadataRecords = 0
+  private var sharedStrings = 0
+  private var sheets = 0
+  private var rows = 0
+  private var cells = 0
+  private var retainedTextBytes = 0
+  private var objects = 0
+  private var exceeded = false
+
+  init() {}
+
+  mutating func consumeExpandedBytes(_ count: Int) throws {
+    try consume(count, counter: \.expandedBytes, maximum: Self.maximumExpandedBytes)
+  }
+
+  mutating func consumeMetadata(_ count: Int) throws {
+    try consume(count, counter: \.metadataRecords, maximum: Self.maximumMetadataRecords)
+    try consumeObjects(count)
+  }
+
+  mutating func consumeSharedStrings(_ count: Int) throws {
+    try consume(count, counter: \.sharedStrings, maximum: Self.maximumSharedStrings)
+    try consumeObjects(count)
+  }
+
+  mutating func consumeSheets(_ count: Int) throws {
+    try consume(count, counter: \.sheets, maximum: Self.maximumSheets)
+    try consumeObjects(count)
+  }
+
+  mutating func consumeRows(_ count: Int) throws {
+    try consume(count, counter: \.rows, maximum: Self.maximumRows)
+    try consumeObjects(count)
+  }
+
+  mutating func consumeCells(_ count: Int) throws {
+    try consume(count, counter: \.cells, maximum: Self.maximumCells)
+    try consumeObjects(count)
+  }
+
+  mutating func consumeRetainedText(_ value: String) throws {
+    try consumeRetainedTextBytes(value.utf8.count)
+  }
+
+  mutating func consumeRetainedTextBytes(_ count: Int) throws {
+    try consume(count, counter: \.retainedTextBytes, maximum: Self.maximumRetainedTextBytes)
+  }
+
+  private mutating func consumeObjects(_ count: Int) throws {
+    try consume(count, counter: \.objects, maximum: Self.maximumObjects)
+  }
+
+  private mutating func consume(_ count: Int, counter: WritableKeyPath<Self, Int>, maximum: Int) throws {
+    guard !exceeded, count >= 0, count <= maximum,
+      self[keyPath: counter] <= maximum - count
+    else {
+      exceeded = true
+      throw RealEstateWorkbook.invalid()
+    }
+    self[keyPath: counter] += count
+  }
+}
+
 private struct WorkbookArchive {
   let url: URL
   init(url: URL) throws {
@@ -150,7 +251,20 @@ private struct WorkbookArchive {
     }
   }
 
-  func xml(_ path: String) throws -> XMLDocument {
+  func xml(_ path: String, budget: inout WorkbookBudget) throws -> XMLDocument {
+    guard let document = try extractedXML(path, budget: &budget, optional: false) else {
+      throw RealEstateWorkbook.invalid()
+    }
+    return document
+  }
+
+  func optionalXML(_ path: String, budget: inout WorkbookBudget) throws -> XMLDocument? {
+    try extractedXML(path, budget: &budget, optional: true)
+  }
+
+  private func extractedXML(_ path: String, budget: inout WorkbookBudget,
+    optional: Bool
+  ) throws -> XMLDocument? {
     try Task.checkCancellation()
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
@@ -168,9 +282,17 @@ private struct WorkbookArchive {
         process.waitUntilExit()
         throw RealEstateWorkbook.invalid()
       }
+      do {
+        try budget.consumeExpandedBytes(chunk.count)
+      } catch {
+        if process.isRunning { process.terminate() }
+        process.waitUntilExit()
+        throw error
+      }
       data.append(chunk)
     }
     process.waitUntilExit()
+    if optional, process.terminationStatus != 0, data.isEmpty { return nil }
     guard process.terminationStatus == 0, !data.isEmpty else { throw RealEstateWorkbook.invalid() }
     return try XMLDocument(data: data, options: [.nodeLoadExternalEntitiesNever])
   }
