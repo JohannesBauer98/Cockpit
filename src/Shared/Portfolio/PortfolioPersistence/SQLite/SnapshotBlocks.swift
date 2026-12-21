@@ -8,6 +8,7 @@ struct SnapshotBlocks {
   let db: OpaquePointer?
   private static let magic = Data("VPPS1".utf8)
   private static let maxBlock = 128 * 1024
+  private static let maxParts: Int64 = 4_096
   static func reference(to json: Data) -> Data { magic + Data(SHA256.hash(data: json)) }
 
   func read(_ reference: Data) throws -> PortfolioDocument {
@@ -30,11 +31,9 @@ struct SnapshotBlocks {
     var json = Data()
     var status = sqlite3_step(stmt)
     while status == SQLITE_ROW {
-      guard sqlite3_column_int64(stmt, 0) == position, let bytes = sqlite3_column_blob(stmt, 1)
+      guard position < Self.maxParts, sqlite3_column_int64(stmt, 0) == position
       else { throw StoreError.invalidData }
-      let count = Int(sqlite3_column_bytes(stmt, 1))
-      guard count <= Self.maxBlock + 1 else { throw StoreError.invalidData }
-      let blob = Data(bytes: bytes, count: count)
+      let blob = try SQLiteResourcePolicy.blob(stmt, 1, maximum: Self.maxBlock + 1)
       let block = try unpackSnapshotBlock(blob, limit: Self.maxBlock)
       guard !block.isEmpty, json.count <= maximumDocumentBytes - block.count else {
         throw StoreError.invalidData

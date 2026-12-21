@@ -44,6 +44,26 @@ func unpackSnapshotBlock(_ data: Data, limit: Int) throws -> Data {
   return try unpackSnapshotBytes(data, limit: limit)
 }
 
+/// Reads the declared output size without copying or decompressing a SQLite cell.
+func unpackedSnapshotBlockSize(_ bytes: UnsafeRawBufferPointer, limit: Int) throws -> Int {
+  guard let base = bytes.bindMemory(to: UInt8.self).baseAddress, !bytes.isEmpty else {
+    throw StoreError.invalidData
+  }
+  if base[0] == 0 {
+    guard bytes.count - 1 <= limit else { throw StoreError.invalidData }
+    return bytes.count - 1
+  }
+  guard bytes.count > 13,
+    Data(bytes: base, count: documentMagic.count) == documentMagic
+  else { throw StoreError.invalidData }
+  var count: UInt64 = 0
+  for index in 5..<13 { count = (count << 8) | UInt64(base[index]) }
+  guard count > 0, count <= UInt64(limit), count <= UInt64(Int.max) else {
+    throw StoreError.invalidData
+  }
+  return Int(count)
+}
+
 func unpackSnapshotBytes(_ data: Data, limit: Int = maximumDocumentBytes) throws -> Data {
   guard data.count <= limit else { throw StoreError.invalidData }
   if data.starts(with: documentMagic) {
