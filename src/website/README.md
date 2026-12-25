@@ -18,13 +18,15 @@ The German and English legal notices use the operator’s [published contact det
 
 The feature descriptions follow the [workflow inventory](../../docs/contributing/workflow-coverage.md), [import coverage](../../docs/guides/import-formats.md) and [Mac real estate guide](../macOS/CockpitApp/Features/RealEstate/README.md).
 
-The home and feature pages use localized Mac and iPhone screenshots from the 1.0 Store preparation, with synthetic portfolios. The combined Mac overview and the iPhone investment plan sheet retain their earlier localized captures. See the [capture notes](../../docs/contributing/screenshots.md) for the scene catalog.
+The home and feature pages use localized Mac and iPhone screenshots from the 1.0 Store preparation, with synthetic portfolios. The homepage uses the current Mac property cash flow capture. Planning shows the Mac allocation view. The earlier combined overview and iPhone plan sheet images are retained for existing links. Use fresh captures in both languages before featuring those scenes again. See the [capture notes](../../docs/contributing/screenshots.md) for the scene catalog.
+
+Keep the same section IDs and topic destinations in both languages. The comparison links to the seven feature topics. The FAQ links to the platform guides on the download page, which include links to the longer English guides. Match action labels to AppContracts and distinguish a linked file from a backup copy.
 
 ## Downloads
 
 During Apple review, the two home pages link to the Mac and iPhone availability sections on the corresponding download page. The embedded v1.0 entry uses the Git tag v1.0.0 and compares against v0.5.6, the last public stable release. The GitHub feed supplements this entry with up to five other published stable releases. The embedded entries remain visible when JavaScript or GitHub is unavailable.
 
-Once both apps are live, confirm the Store URLs for record 6849798180. Replace the review messages and metadata in both download pages, restore the Store links and remove the pinned entry’s data-review attribute. Give that entry the standard published release markup, date and links. Keep its data-version aligned with the three-part GitHub tag.
+Once both apps are live, update the availability text in the root README and both quickstarts. Confirm the Store URLs for record 6849798180. Replace the review messages and metadata in both download pages, restore the Store links and remove the pinned entry’s data-review attribute. Give that entry the standard published release markup, date and links. Keep its data-version aligned with the three-part GitHub tag.
 
 To supply the highlights shown on both download pages, add these sections to the GitHub release description. Use up to three plain-text bullets per language.
 
