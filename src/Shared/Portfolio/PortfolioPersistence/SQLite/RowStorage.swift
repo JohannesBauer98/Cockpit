@@ -281,7 +281,7 @@ struct RowStorage {
     try sql.rows("""
       SELECT field,item,position,payload FROM document_fields
       WHERE since<=? AND (until IS NULL OR until>?) LIMIT ?
-      "", [.integer(state), .integer(state), .integer(rowLimit)]) { statement in
+      """, [.integer(state), .integer(state), .integer(rowLimit)]) { statement in
       let fieldBytes = try SQLiteResourcePolicy.textByteCount(statement, 0)
       let itemBytes = try SQLiteResourcePolicy.textByteCount(statement, 1)
       let storedBytes = try SQLiteResourcePolicy.blobByteCount(statement, 3)
@@ -347,7 +347,7 @@ struct RowStorage {
       JOIN quote_series ON quote_series.id=quote_values.series
       WHERE quote_values.since<=? AND (quote_values.until IS NULL OR quote_values.until>?)
       LIMIT ?
-      "", [.integer(state), .integer(state), .integer(rowLimit)]) { statement in
+      """, [.integer(state), .integer(state), .integer(rowLimit)]) { statement in
       let series = sqlite3_column_int64(statement, 0)
       let metadata: (String, String, [String]?)
       if let saved = owners[series] { metadata = saved }
