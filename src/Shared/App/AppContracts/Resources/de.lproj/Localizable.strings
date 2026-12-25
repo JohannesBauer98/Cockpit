@@ -287,7 +287,7 @@
 "Choose Currency" = "Währung wählen";
 "Choose PDF files …" = "PDF-Dateien wählen …";
 "Choose XML file …" = "XML-Datei auswählen …";
-"Choose a Portfolio File" = "Vermögen auswählen";
+"Choose a Portfolio File" = "Portfoliodatei auswählen";
 "Choose a Portfolio Performance XML file" = "Portfolio-Performance-XML auswählen";
 "Choose a Cockpit database backup. You can restore the current state with Undo." = "Eine Cockpit-Datenbanksicherung auswählen. Der aktuelle Stand bleibt über Rückgängig erreichbar.";
 "Choose a broader grouping or a shorter reporting period." = "Wähle eine gröbere Gruppierung oder einen kürzeren Berichtszeitraum.";
@@ -310,7 +310,7 @@
 "Clear Selection" = "Auswahl leeren";
 "Clear search" = "Suche leeren";
 "Clear selection" = "Auswahl aufheben";
-"Close Portfolio File" = "Vermögen schließen";
+"Close Portfolio File" = "Portfoliodatei schließen";
 "Close" = "Schließen";
 "Closed" = "Abgeschlossen";
 "Closing Value" = "Endwert";
@@ -355,7 +355,7 @@
 "Could not calculate holdings" = "Bestände konnten nicht berechnet werden";
 "Could not calculate portfolio values" = "Depot konnte nicht berechnet werden";
 "Could not check quote quality" = "Kursqualität konnte nicht geprüft werden";
-"Could not save the recent portfolios: %@" = "Die Auswahl der Vermögen konnte nicht gespeichert werden: %@";
+"Could not save the recent portfolios: %@" = "Die Liste der zuletzt geöffneten Portfolios konnte nicht gespeichert werden: %@";
 "Could not value the account group" = "Kontengruppe konnte nicht bewertet werden";
 "Count by Month" = "Anzahl je Monat";
 "Count by Year" = "Anzahl je Jahr";
@@ -513,7 +513,7 @@
 "ECB Data Portal" = "EZB-Datenportal";
 "ECB Data Series" = "EZB-Datenreihe";
 "Each point shows the volatility and return of a series in the reporting period." = "Jeder Punkt zeigt die Schwankung und Rendite einer Datenreihe im Berichtszeitraum.";
-"Each portfolio is stored in its own SQLite file." = "Jedes Vermögen wird in einer eigenen SQLite-Datei gespeichert.";
+"Each portfolio is stored in its own SQLite file." = "Jedes Portfolio wird in einer eigenen SQLite-Datei gespeichert.";
 "Each row creates a purchase in the portfolio and a corresponding debit in the cash account. The CSV value is the total purchase amount for the row. If a quote is supplied, it is saved as a historical quote." = "Jede Zeile erzeugt einen Kauf im Depot und eine passende Kontobelastung. Der CSV-Wert ist der gesamte Kaufbetrag für die Zeile. Ein optionaler Kurs wird als historischer Kurs gespeichert.";
 "Earlier Periods" = "Frühere Zeiträume";
 "Earliest First" = "Früheste zuerst";
@@ -758,7 +758,7 @@
 "JSON Path to Date" = "JSON-Pfad zum Datum";
 "JSON Quote Source" = "JSON-Kursquelle";
 "JSON paths support fields, array indices, wildcards and basic filters. Quote updates report unsupported expressions." = "JSON-Pfade unterstützen Felder, Array-Indizes, Platzhalter und einfache Filter. Nicht unterstützte Ausdrücke meldet der Abruf.";
-"Known Portfolio Files" = "Bekannte Vermögen";
+"Known Portfolio Files" = "Bekannte Portfoliodateien";
 "Label" = "Beschriftung";
 "Language" = "Sprache";
 "Large" = "Groß";
@@ -854,7 +854,7 @@
 "Net" = "Netto";
 "New API Key" = "Neuer API-Schlüssel";
 "New Net Amount" = "Neuer Nettobetrag";
-"New Portfolio File …" = "Neues Vermögen …";
+"New Portfolio File …" = "Neue Portfoliodatei …";
 "New Profile" = "Neues Profil";
 "New number of shares" = "Neue Stückzahl";
 "New" = "Neu";
@@ -873,7 +873,7 @@
 "No Matching Trades" = "Keine passenden Trades";
 "No Open Holdings" = "Keine offenen Positionen";
 "No Payments in This Period" = "Keine Zahlungen im Zeitraum";
-"No Portfolio Files Listed" = "Noch kein Vermögen in der Liste";
+"No Portfolio Files Listed" = "Noch keine Portfoliodateien in der Liste";
 "No Related Transactions" = "Keine zugehörigen Buchungen";
 "No Results in Partial Response" = "Keine Treffer in der Teilantwort";
 "No Results" = "Keine Treffer";
@@ -908,7 +908,7 @@
 "No months with a position that can be valued in the selected period." = "Keine Monate mit einem auswertbaren Bestand im gewählten Zeitraum.";
 "No new quotes saved" = "Keine neuen Kurse übernommen";
 "No new transactions selected for import." = "Keine neuen Buchungen zur Übernahme ausgewählt.";
-"No portfolio open" = "Kein Vermögen geöffnet";
+"No portfolio open" = "Kein Portfolio geöffnet";
 "No portfolio selected" = "Kein Depot ausgewählt";
 "No portfolios" = "Keine Depots";
 "No positive positions on the valuation date." = "Keine positiven Positionen am Stichtag.";
@@ -954,17 +954,17 @@
 "Open Allocation" = "Allokation öffnen";
 "Open Data Provider Settings …" = "Datenanbieter-Einstellungen öffnen …";
 "Open File …" = "Datei öffnen …";
-"Open Portfolio File …" = "Vermögen öffnen …";
+"Open Portfolio File …" = "Portfoliodatei öffnen …";
 "Open Positions" = "Offene Positionen";
 "Open Website in Browser" = "Webseite im Browser öffnen";
 "Open a Cockpit database" = "Eine Cockpit-Datenbank öffnen";
 "Open account" = "Konto öffnen";
 "Open an existing cash or portfolio and start the import again." = "Öffne ein vorhandenes Konto oder Depot und starte den Import erneut.";
-"Open an existing file or create a new portfolio." = "Öffne eine vorhandene Datei oder lege ein neues Vermögen an.";
+"Open an existing file or create a new portfolio." = "Öffne eine vorhandene Datei oder lege ein neues Portfolio an.";
 "Open as new draft" = "Als neuen Entwurf öffnen";
 "Open details for %@" = "Details zu %@ öffnen";
 "Open details" = "Details öffnen";
-"Open portfolio %@" = "Vermögen %@ öffnen";
+"Open portfolio %@" = "Portfolio %@ öffnen";
 "Open positions and completed trades by portfolio." = "Offene Positionen und realisierte Handelsabschlüsse je Depot.";
 "Open positions as of the valuation date" = "Offene Positionen zum Stichtag";
 "Open positions in the selected portfolios" = "Offene Positionen der ausgewählten Depots";
@@ -3802,7 +3802,7 @@
 "Payment summary for this selection" = "Zahlungsübersicht der Auswahl";
 "Operating payments at the ownership share in portfolio currency" = "Laufende Zahlungen · Eigentumsanteil in Portfoliowährung";
 "Property account" = "Objektkonto";
-"Create the portfolio in Cockpit’s Portfolios folder. You can then save a backup anywhere you choose." = "Lege das Vermögen im Ordner „Portfolios“ von Cockpit an. Danach kannst du eine Sicherung an einem Ort deiner Wahl speichern.";
+"Create the portfolio in Cockpit’s Portfolios folder. You can then save a backup anywhere you choose." = "Lege das Portfolio im Ordner „Portfolios“ von Cockpit an. Danach kannst du eine Sicherung an einem Ort deiner Wahl speichern.";
 "Choose a %@ reference account for this %@ transaction." = "Wähle ein %@-Verrechnungskonto für diese %@-Buchung.";
 
 /* iPhone guided tour */
