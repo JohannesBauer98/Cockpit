@@ -623,7 +623,7 @@ public final class PortfolioStore {
     var statement: OpaquePointer?
     guard
       sqlite3_prepare_v2(input, "SELECT document,name FROM project WHERE id=1", -1, &statement, nil)
-        == SQLITE_OK
+        == SQLITE_OK, let statement
     else { throw StoreError.invalidData }
     defer { sqlite3_finalize(statement) }
     guard sqlite3_step(statement) == SQLITE_ROW else { throw StoreError.invalidData }
