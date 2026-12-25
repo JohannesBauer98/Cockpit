@@ -472,8 +472,16 @@ private final class QuoteRedirectPolicy: NSObject, URLSessionTaskDelegate, @unch
   }
 }
 
-private func publicQuoteSessionConfiguration(proxyPort: UInt16) -> URLSessionConfiguration {
+private func publicQuoteSessionConfiguration(proxyPort: UInt16) throws -> URLSessionConfiguration {
   let configuration = URLSessionConfiguration.ephemeral
+  #if os(iOS)
+  // CFNetwork's HTTPS dictionary keys are unavailable on iOS. Never fall
+  // back to a direct connection if the validating loopback proxy fails.
+  guard let port = NWEndpoint.Port(rawValue: proxyPort) else { throw PublicQuoteProxyError.resolution }
+  var proxy = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .ipv4(.loopback), port: port))
+  proxy.allowFailover = false
+  configuration.proxyConfigurations = [proxy]
+  #else
   let proxy: [AnyHashable: Any] = [
     kCFNetworkProxiesHTTPEnable as String: true,
     kCFNetworkProxiesHTTPProxy as String: "127.0.0.1",
@@ -485,6 +493,7 @@ private func publicQuoteSessionConfiguration(proxyPort: UInt16) -> URLSessionCon
     kCFNetworkProxiesExceptionsList as String: [String](),
   ]
   configuration.connectionProxyDictionary = proxy
+  #endif
   configuration.httpCookieStorage = nil
   configuration.httpShouldSetCookies = false
   return configuration
@@ -500,7 +509,7 @@ func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
   let proxyPort = try await proxy.start()
   defer { proxy.stop() }
   let session = URLSession(
-    configuration: publicQuoteSessionConfiguration(proxyPort: proxyPort),
+    configuration: try publicQuoteSessionConfiguration(proxyPort: proxyPort),
     delegate: QuoteRedirectPolicy(), delegateQueue: nil)
   defer { session.invalidateAndCancel() }
   var request = URLRequest(url: url)
